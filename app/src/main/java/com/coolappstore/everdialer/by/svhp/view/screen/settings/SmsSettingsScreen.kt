@@ -1019,11 +1019,14 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         val appNameOptions = listOf("Ever SMS", "Ever Messages", "SMS", "Messages", "Chats")
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name") },
+            title = { Text("App Name in App Drawer") },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNameOptions.forEach { nameOption ->
-                        Row(
+                        val isSelected = smsAppName == nameOption
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
@@ -1031,19 +1034,24 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
                                     showAppNameDialog = false
                                 }
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            RadioButton(
-                                selected = smsAppName == nameOption,
-                                onClick = {
-                                    prefs.setString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, nameOption)
-                                    updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
-                                    showAppNameDialog = false
-                                }
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = {
+                                        prefs.setString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, nameOption)
+                                        updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
+                                        showAppNameDialog = false
+                                    }
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                            }
                         }
                     }
                 }

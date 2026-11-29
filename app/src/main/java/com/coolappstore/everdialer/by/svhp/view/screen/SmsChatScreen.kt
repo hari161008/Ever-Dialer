@@ -271,21 +271,6 @@ fun SmsChatScreen(
     var pendingCountdown by remember { mutableIntStateOf(0) }
     var pendingMessagePayload by remember { mutableStateOf<String?>(null) }
 
-    // Eliminate shadow glitching during screen opening / motion blur transitions
-    var isChatEntering by remember { mutableStateOf(true) }
-    val enterAnimDuration: Int = remember {
-        animDuration(SETTINGS_ANIM_DURATION_ENTER)
-    }
-    LaunchedEffect(Unit) {
-        delay(enterAnimDuration.toLong())
-        isChatEntering = false
-    }
-    val inputBarShadowElevation by animateDpAsState(
-        targetValue = if (isChatEntering) 0.dp else 4.dp,
-        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
-        label = "inputBarShadowElevation"
-    )
-
     // Speech to text launcher
     val sttLauncher = rememberVoiceSearchLauncher { spokenText ->
         val updated = if (messageText.isBlank()) spokenText else "$messageText $spokenText"
@@ -1213,7 +1198,7 @@ fun SmsChatScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(64.dp),
                                 tonalElevation = 2.dp,
-                                shadowElevation = inputBarShadowElevation
+                                shadowElevation = 2.dp
                             ) {
                                 IconButton(
                                     onClick = {
@@ -1240,7 +1225,7 @@ fun SmsChatScreen(
                             shape = RoundedCornerShape(32.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             tonalElevation = 2.dp,
-                            shadowElevation = inputBarShadowElevation,
+                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         ) {
                         Row(

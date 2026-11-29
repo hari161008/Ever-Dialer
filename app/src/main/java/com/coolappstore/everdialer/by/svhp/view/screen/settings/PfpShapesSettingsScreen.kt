@@ -57,8 +57,6 @@ fun PfpShapesSettingsScreen(
     val settingsVer by prefs.settingsChanged.collectAsState()
     var highlightedKey by remember { mutableStateOf(highlightKey) }
 
-    var showApplyAllDialog by remember { mutableStateOf(false) }
-
     val appSections = remember {
         listOf(
             PfpScreenTarget(
@@ -179,7 +177,16 @@ fun PfpShapesSettingsScreen(
                             iconContainerColor = ColorIndigo,
                             trailingIcon = Icons.Default.ChevronRight,
                             modifier = Modifier.settingsSearchHighlight("apply_all_pfp_shapes", highlightedKey) { highlightedKey = null },
-                            onClick = { showApplyAllDialog = true }
+                            onClick = {
+                                navigator.navigate(
+                                    PfpShapeChooserScreenDestination(
+                                        title = "Apply Shape to All Screens",
+                                        shapePrefKey = PreferenceManager.KEY_CONTACTS_PFP_SHAPE,
+                                        animatePrefKey = PreferenceManager.KEY_CONTACTS_PFP_SHAPE_ANIMATE,
+                                        applyToAll = true
+                                    )
+                                )
+                            }
                         )
                     }
                 }
@@ -317,27 +324,5 @@ fun PfpShapesSettingsScreen(
                 }
             }
         }
-    }
-
-    if (showApplyAllDialog) {
-        val allTargets = remember { appSections + callUiSections }
-        var tempAnimate by remember { mutableStateOf(false) }
-        val currentSampleShape = remember(settingsVer) {
-            prefs.getString(PreferenceManager.KEY_CONTACTS_PFP_SHAPE, "circle") ?: "circle"
-        }
-
-        PfpShapeChooserDialog(
-            currentShapeKey = currentSampleShape,
-            animateRotation = tempAnimate,
-            onAnimateRotationChange = { tempAnimate = it },
-            onSelectShape = { chosenKey ->
-                allTargets.forEach { target ->
-                    prefs.setString(target.shapePrefKey, chosenKey)
-                    prefs.setBoolean(target.animatePrefKey, tempAnimate)
-                }
-            },
-            onDismiss = { showApplyAllDialog = false },
-            title = "Apply Shape to All Screens"
-        )
     }
 }

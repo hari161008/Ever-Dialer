@@ -1203,7 +1203,7 @@ object BackupManager {
 
                     // Re-apply Contacts launcher alias
                     val contactsIconEnabled = prefMgr?.getBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, true) ?: true
-                    val contactsAppName = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Contacts") ?: "Contacts"
+                    val contactsAppName = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
                     val contactsIcon = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
                     com.coolappstore.everdialer.by.svhp.view.screen.settings.updateContactsLauncherAliasFull(context, contactsIconEnabled, contactsAppName, contactsIcon)
 

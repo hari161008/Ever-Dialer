@@ -60,7 +60,7 @@ fun ContactsSettingsScreen(
         prefs.getBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, true)
     }
     val contactsAppName = remember(settingsVer) {
-        prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Contacts") ?: "Contacts"
+        prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
     }
     val contactsAppIcon = remember(settingsVer) {
         prefs.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
@@ -71,7 +71,7 @@ fun ContactsSettingsScreen(
     }
 
     if (showAppNameDialog) {
-        val appNameOptions = listOf("Contacts", "Ever Contacts", "Phonebook", "People", "Address Book")
+        val appNameOptions = listOf("Ever Contacts", "Contacts", "Phonebook", "People", "Address Book")
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
             title = { Text("App Name in App Drawer") },
@@ -167,8 +167,60 @@ fun ContactsSettingsScreen(
                 .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Launcher / App Drawer Section
             RivoAnimatedSection(delayMs = 0L) {
+                Column {
+                    Text(
+                        "Display",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
+                        RivoListItem(
+                            headline = "Contacts to display",
+                            supporting = "Choose which accounts' contacts are shown",
+                            leadingIcon = Icons.Outlined.Contacts,
+                            iconContainerColor = ColorBlue,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("contacts_to_display", highlightedKey) { highlightedKey = null },
+                            onClick = { showContactsToDisplayDialog = true }
+                        )
+                    }
+                }
+            }
+
+            RivoAnimatedSection(delayMs = 20L) {
+                Column {
+                    Text(
+                        "Profile Picture",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
+                        RivoListItem(
+                            headline = "PFP Shape",
+                            supporting = PfpShapeRegistry.getDisplayLabel(contactsPfpShape),
+                            leadingIcon = if (contactsPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
+                            iconContainerColor = ColorPurple,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("contacts_pfp_shape", highlightedKey) { highlightedKey = null },
+                            onClick = {
+                                navigator.navigate(
+                                    PfpShapeChooserScreenDestination(
+                                        title = "Contacts PFP Shape",
+                                        shapePrefKey = PreferenceManager.KEY_CONTACTS_PFP_SHAPE,
+                                        animatePrefKey = PreferenceManager.KEY_CONTACTS_PFP_SHAPE_ANIMATE
+                                    )
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+
+            // Launcher / App Drawer Section
+            RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
                         "App Drawer",
@@ -208,7 +260,7 @@ fun ContactsSettingsScreen(
                         val contactsAppIconLabel = when (contactsAppIcon) {
                             "google" -> if (AppFeatures.isFdroidOrPlay) "Ggl" else "Google"
                             "nothing" -> "NOTHING"
-                            "lineageos" -> if (AppFeatures.isFdroidOrPlay) "Line" else "LineageOS"
+                            "blue_contacts" -> "Blue Contacts"
                             "windows_phone" -> "Windows Phone"
                             "bubble_blue" -> "Bubble Blue"
                             "purple" -> "Purple Velvet"
@@ -229,58 +281,6 @@ fun ContactsSettingsScreen(
                                 if (contactsLauncherIconEnabled) {
                                     navigator.navigate(ContactsAppIconScreenDestination)
                                 }
-                            }
-                        )
-                    }
-                }
-            }
-
-            RivoAnimatedSection(delayMs = 20L) {
-                Column {
-                    Text(
-                        "Display",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = rivoHeadingColor(),
-                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
-                    )
-                    RivoExpressiveCard {
-                        RivoListItem(
-                            headline = "Contacts to display",
-                            supporting = "Choose which accounts' contacts are shown",
-                            leadingIcon = Icons.Outlined.Contacts,
-                            iconContainerColor = ColorBlue,
-                            trailingIcon = Icons.Default.ChevronRight,
-                            modifier = Modifier.settingsSearchHighlight("contacts_to_display", highlightedKey) { highlightedKey = null },
-                            onClick = { showContactsToDisplayDialog = true }
-                        )
-                    }
-                }
-            }
-
-            RivoAnimatedSection(delayMs = 40L) {
-                Column {
-                    Text(
-                        "Profile Picture",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = rivoHeadingColor(),
-                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
-                    )
-                    RivoExpressiveCard {
-                        RivoListItem(
-                            headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(contactsPfpShape),
-                            leadingIcon = if (contactsPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
-                            iconContainerColor = ColorPurple,
-                            trailingIcon = Icons.Default.ChevronRight,
-                            modifier = Modifier.settingsSearchHighlight("contacts_pfp_shape", highlightedKey) { highlightedKey = null },
-                            onClick = {
-                                navigator.navigate(
-                                    PfpShapeChooserScreenDestination(
-                                        title = "Contacts PFP Shape",
-                                        shapePrefKey = PreferenceManager.KEY_CONTACTS_PFP_SHAPE,
-                                        animatePrefKey = PreferenceManager.KEY_CONTACTS_PFP_SHAPE_ANIMATE
-                                    )
-                                )
                             }
                         )
                     }

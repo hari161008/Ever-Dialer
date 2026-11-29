@@ -1111,7 +1111,7 @@
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -1125,7 +1125,7 @@
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -1317,13 +1317,13 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Contacts Launcher Aliases: LineageOS Icon -->
+        <!-- Contacts Launcher Aliases: Blue Contacts Icon -->
         <activity-alias
-            android:name=".ContactsLauncherAliasContacts_LineageOS"
+            android:name=".ContactsLauncherAliasContacts_BlueContacts"
             android:targetActivity=".MainActivity"
             android:label="Contacts"
-            android:icon="@mipmap/ic_launcher_contacts_lineageos"
-            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
             android:enabled="false"
             android:exported="true">
             <intent-filter>
@@ -1333,11 +1333,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".ContactsLauncherAliasEverContacts_LineageOS"
+            android:name=".ContactsLauncherAliasEverContacts_BlueContacts"
             android:targetActivity=".MainActivity"
             android:label="Ever Contacts"
-            android:icon="@mipmap/ic_launcher_contacts_lineageos"
-            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
             android:enabled="false"
             android:exported="true">
             <intent-filter>
@@ -1347,11 +1347,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".ContactsLauncherAliasPhonebook_LineageOS"
+            android:name=".ContactsLauncherAliasPhonebook_BlueContacts"
             android:targetActivity=".MainActivity"
             android:label="Phonebook"
-            android:icon="@mipmap/ic_launcher_contacts_lineageos"
-            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
             android:enabled="false"
             android:exported="true">
             <intent-filter>
@@ -1361,11 +1361,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".ContactsLauncherAliasPeople_LineageOS"
+            android:name=".ContactsLauncherAliasPeople_BlueContacts"
             android:targetActivity=".MainActivity"
             android:label="People"
-            android:icon="@mipmap/ic_launcher_contacts_lineageos"
-            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
             android:enabled="false"
             android:exported="true">
             <intent-filter>
@@ -1375,11 +1375,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".ContactsLauncherAliasAddressBook_LineageOS"
+            android:name=".ContactsLauncherAliasAddressBook_BlueContacts"
             android:targetActivity=".MainActivity"
             android:label="Address Book"
-            android:icon="@mipmap/ic_launcher_contacts_lineageos"
-            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
             android:enabled="false"
             android:exported="true">
             <intent-filter>

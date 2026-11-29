@@ -65,7 +65,7 @@ internal fun buildContactsIcons(context: android.content.Context) = listOf(
     ContactsAppIconEntry("default", "Default", context.resources.getIdentifier("ic_launcher_contacts", "mipmap", context.packageName)),
     ContactsAppIconEntry("google", if (AppFeatures.isFdroidOrPlay) "Ggl" else "Google", context.resources.getIdentifier("ic_launcher_contacts_google", "mipmap", context.packageName)),
     ContactsAppIconEntry("nothing", "NOTHING", context.resources.getIdentifier("ic_launcher_contacts_nothing", "mipmap", context.packageName)),
-    ContactsAppIconEntry("lineageos", if (AppFeatures.isFdroidOrPlay) "Line" else "LineageOS", context.resources.getIdentifier("ic_launcher_contacts_lineageos", "mipmap", context.packageName)),
+    ContactsAppIconEntry("blue_contacts", "Blue Contacts", context.resources.getIdentifier("ic_launcher_contacts_blue_contacts", "mipmap", context.packageName)),
     ContactsAppIconEntry("windows_phone", "Windows Phone", context.resources.getIdentifier("ic_launcher_contacts_windows_phone", "mipmap", context.packageName)),
     ContactsAppIconEntry("bubble_blue", "Bubble Blue", context.resources.getIdentifier("ic_launcher_contacts_bubble_blue", "mipmap", context.packageName)),
     ContactsAppIconEntry("purple", "Purple Velvet", context.resources.getIdentifier("ic_launcher_contacts_purple", "mipmap", context.packageName)),
@@ -89,14 +89,14 @@ internal fun updateContactsLauncherAliasFull(
         "People" to "People",
         "Address Book" to "AddressBook"
     )
-    val appNames = listOf("Contacts", "Ever Contacts", "Phonebook", "People", "Address Book")
-    val icons = listOf("default", "google", "nothing", "lineageos", "windows_phone", "bubble_blue", "purple", "amoled", "coral", "neon_green", "yellow")
+    val appNames = listOf("Ever Contacts", "Contacts", "Phonebook", "People", "Address Book")
+    val icons = listOf("default", "google", "nothing", "blue_contacts", "windows_phone", "bubble_blue", "purple", "amoled", "coral", "neon_green", "yellow")
 
-    val nameSuffix = nameKeyMap[appName] ?: "Contacts"
+    val nameSuffix = nameKeyMap[appName] ?: "EverContacts"
     val iconSuffix = when (iconKey) {
         "google" -> "_Google"
         "nothing" -> "_Nothing"
-        "lineageos" -> "_LineageOS"
+        "blue_contacts" -> "_BlueContacts"
         "windows_phone" -> "_WindowsPhone"
         "bubble_blue" -> "_BubbleBlue"
         "purple" -> "_Purple"
@@ -126,7 +126,7 @@ internal fun updateContactsLauncherAliasFull(
             val curIconSuffix = when (icon) {
                 "google" -> "_Google"
                 "nothing" -> "_Nothing"
-                "lineageos" -> "_LineageOS"
+                "blue_contacts" -> "_BlueContacts"
                 "windows_phone" -> "_WindowsPhone"
                 "bubble_blue" -> "_BubbleBlue"
                 "purple" -> "_Purple"
@@ -169,7 +169,8 @@ fun ContactsAppIconScreen(navigator: DestinationsNavigator) {
 
     val icons = remember { buildContactsIcons(context) }
     var selectedKey by remember(settingsVer) {
-        mutableStateOf(prefs.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default")
+        val key = prefs.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
+        mutableStateOf(if (key == "lineageos") "default" else key)
     }
 
     val iconBitmaps = remember {
@@ -211,7 +212,7 @@ fun ContactsAppIconScreen(navigator: DestinationsNavigator) {
                             selectedKey = entry.key
                             prefs.setString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, entry.key)
                             val contactsLauncherIconEnabled = prefs.getBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, true)
-                            val contactsAppName = prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Contacts") ?: "Contacts"
+                            val contactsAppName = prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
                             updateContactsLauncherAliasFull(context, contactsLauncherIconEnabled, contactsAppName, entry.key)
                         }
                         .padding(8.dp)

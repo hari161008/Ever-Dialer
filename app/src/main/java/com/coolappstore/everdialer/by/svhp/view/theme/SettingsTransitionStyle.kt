@@ -292,6 +292,7 @@ val settingsRoutes = setOf(
     "auto_backup_settings_screen",
     "app_icon_screen",
     "sms_app_icon_screen",
+    "contacts_app_icon_screen",
     "custom_font_screen",
     "dialpad_settings_screen",
     "dialpad_customisation_screen",

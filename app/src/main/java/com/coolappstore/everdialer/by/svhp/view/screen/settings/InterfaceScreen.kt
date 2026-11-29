@@ -2082,11 +2082,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     onDismissRequest = { showAppNameDialog = false },
                     title = { Text("App Name") },
                     text = {
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             appNamePresets.forEach { entry ->
                                 val isSelected = selectedAppNameKey == entry.key
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable {
@@ -2096,15 +2097,30 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             showAppNameDialog = false
                                         }
                                 ) {
-                                    RadioButton(selected = isSelected, onClick = null)
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(entry.label, style = MaterialTheme.typography.bodyLarge)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedAppNameKey = entry.key
+                                                prefs.setString(PreferenceManager.KEY_APP_NAME_PRESET, entry.key)
+                                                applyAppNamePreset(context, prefs, entry)
+                                                showAppNameDialog = false
+                                            }
+                                        )
+                                        Spacer(Modifier.width(12.dp))
+                                        Text(entry.label, style = MaterialTheme.typography.bodyLarge)
+                                    }
                                 }
                             }
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { showAppNameDialog = false }) { Text("Done") }
+                        TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
                     }
                 )
             }

@@ -40,10 +40,36 @@ fun PfpShapeChooserScreen(
     navigator: DestinationsNavigator,
     title: String = "PFP Shape",
     shapePrefKey: String,
-    animatePrefKey: String
+    animatePrefKey: String,
+    applyToAll: Boolean = false
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
+
+    val allShapeKeys = remember {
+        listOf(
+            PreferenceManager.KEY_CONTACTS_PFP_SHAPE,
+            PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE,
+            PreferenceManager.KEY_FAVORITES_PFP_SHAPE,
+            PreferenceManager.KEY_DIALPAD_PFP_SHAPE,
+            PreferenceManager.KEY_CONTACT_INFO_PFP_SHAPE,
+            PreferenceManager.KEY_SMS_PFP_SHAPE,
+            PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHAPE,
+            PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHAPE
+        )
+    }
+    val allAnimateKeys = remember {
+        listOf(
+            PreferenceManager.KEY_CONTACTS_PFP_SHAPE_ANIMATE,
+            PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE_ANIMATE,
+            PreferenceManager.KEY_FAVORITES_PFP_SHAPE_ANIMATE,
+            PreferenceManager.KEY_DIALPAD_PFP_SHAPE_ANIMATE,
+            PreferenceManager.KEY_CONTACT_INFO_PFP_SHAPE_ANIMATE,
+            PreferenceManager.KEY_SMS_PFP_SHAPE_ANIMATE,
+            PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHAPE_ANIMATE,
+            PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHAPE_ANIMATE
+        )
+    }
 
     var animateRotation by remember(settingsVer) {
         mutableStateOf(prefs.getBoolean(animatePrefKey, false))
@@ -61,7 +87,13 @@ fun PfpShapeChooserScreen(
     fun saveShapes(keys: Set<String>) {
         selectedKeys = keys
         val stringValue = keys.joinToString(",")
-        prefs.setString(shapePrefKey, stringValue)
+        if (applyToAll) {
+            allShapeKeys.forEach { key ->
+                prefs.setString(key, stringValue)
+            }
+        } else {
+            prefs.setString(shapePrefKey, stringValue)
+        }
     }
 
     Scaffold(
@@ -134,7 +166,13 @@ fun PfpShapeChooserScreen(
                                 checked = animateRotation,
                                 onCheckedChange = { isChecked ->
                                     animateRotation = isChecked
-                                    prefs.setBoolean(animatePrefKey, isChecked)
+                                    if (applyToAll) {
+                                        allAnimateKeys.forEach { key ->
+                                            prefs.setBoolean(key, isChecked)
+                                        }
+                                    } else {
+                                        prefs.setBoolean(animatePrefKey, isChecked)
+                                    }
                                 }
                             )
                             HorizontalDivider(
