@@ -285,6 +285,7 @@ val settingsRoutes = setOf(
     "custom_background_picker_screen",
     "contact_pfp_customization_screen",
     "pfp_shape_chooser_screen",
+    "pfp_shapes_settings_screen",
     "liquid_glass_elements_screen",
     "blur_effects_elements_screen",
     "backup_settings_screen",

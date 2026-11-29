@@ -63,6 +63,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import android.telecom.TelecomManager
+import com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSimSlot
 import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -1457,140 +1458,19 @@ fun SmsScreen(
                                         expanded = showConversationMenu,
                                         onDismissRequest = { showConversationMenu = false }
                                     ) {
-                                        RivoDropdownMenuItem(
-                                            text = "Call",
-                                            icon = Icons.Default.Call,
-                                            iconTint = Color(0xFF4CAF50),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                makeCall(context, conv.address, null)
-                                            },
-                                            trailingContent = if (hasTwoSims && conv.address.isNotBlank()) {
-                                                {
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Surface(
-                                                            onClick = {
-                                                                showConversationMenu = false
-                                                                makeCall(context, conv.address, account1)
-                                                            },
-                                                            shape = RoundedCornerShape(8.dp),
-                                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                            modifier = Modifier.size(width = 36.dp, height = 32.dp)
-                                                        ) {
-                                                            Box(contentAlignment = Alignment.Center) {
-                                                                SimSlotBadge(slot = 0)
-                                                            }
-                                                        }
-                                                        Surface(
-                                                            onClick = {
-                                                                showConversationMenu = false
-                                                                makeCall(context, conv.address, account2)
-                                                            },
-                                                            shape = RoundedCornerShape(8.dp),
-                                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                            modifier = Modifier.size(width = 36.dp, height = 32.dp)
-                                                        ) {
-                                                            Box(contentAlignment = Alignment.Center) {
-                                                                SimSlotBadge(slot = 1)
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            } else null
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Float",
-                                            icon = Icons.Outlined.PictureInPicture,
-                                            iconTint = Color(0xFF00ACC1),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                if (!android.provider.Settings.canDrawOverlays(context)) {
-                                                    try {
-                                                        val intent = android.content.Intent(
-                                                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                            android.net.Uri.parse("package:${context.packageName}")
-                                                        )
-                                                        context.startActivity(intent)
-                                                    } catch (_: Exception) {}
-                                                } else {
-                                                    FloatingSmsService.start(
-                                                        context = context,
-                                                        threadId = conv.threadId,
-                                                        address = conv.address,
-                                                        contactName = conv.contactName,
-                                                        photoUri = conv.photoUri
-                                                    )
-                                                }
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = if (isPinned) "Unpin chat" else "Pin chat",
-                                            icon = Icons.Default.PushPin,
-                                            iconTint = Color(0xFFFF9800),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                prefs.setSmsThreadPinned(conv.threadId, !isPinned)
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = if (isMuted) "Unmute notifications" else "Mute notifications",
-                                            icon = if (isMuted) Icons.Default.NotificationsActive else Icons.Default.NotificationsOff,
-                                            iconTint = Color(0xFF9C27B0),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                prefs.setSmsMuted(conv.address, !isMuted)
-                                                Toast.makeText(context, if (isMuted) "Unmuted ${conv.contactName ?: conv.address}" else "Muted notifications from ${conv.contactName ?: conv.address}", Toast.LENGTH_SHORT).show()
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = if (conv.isRead) "Mark as unread" else "Mark as read",
-                                            icon = if (conv.isRead) Icons.Outlined.MarkChatUnread else Icons.Outlined.MarkChatRead,
-                                            iconTint = Color(0xFF3F51B5),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                if (conv.isRead) {
-                                                    smsVM.markThreadAsUnread(conv.threadId)
-                                                } else {
-                                                    smsVM.markThreadAsRead(conv.threadId)
-                                                }
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Select",
-                                            icon = Icons.Default.CheckBox,
-                                            iconTint = Color(0xFF2196F3),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                selectedThreadIds.add(conv.threadId)
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Block number",
-                                            icon = Icons.Outlined.Block,
-                                            iconTint = Color(0xFFFF5722),
-                                            isDestructive = true,
-                                            onClick = {
-                                                showConversationMenu = false
-                                                com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.block(context, prefs, conv.address)
-                                                Toast.makeText(context, "Blocked ${conv.contactName ?: conv.address}", Toast.LENGTH_SHORT).show()
-                                            }
-                                        )
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Delete",
-                                            icon = Icons.Outlined.Delete,
-                                            iconTint = MaterialTheme.colorScheme.error,
-                                            isDestructive = true,
-                                            onClick = {
-                                                showConversationMenu = false
-                                                threadToDelete = conv
-                                            }
+                                        SmsConversationContextMenuItems(
+                                            context = context,
+                                            prefs = prefs,
+                                            smsVM = smsVM,
+                                            conv = conv,
+                                            isPinned = isPinned,
+                                            isMuted = isMuted,
+                                            hasTwoSims = hasTwoSims,
+                                            account1 = account1,
+                                            account2 = account2,
+                                            selectedThreadIds = selectedThreadIds,
+                                            onDismiss = { showConversationMenu = false },
+                                            onDeleteRequest = { threadToDelete = conv }
                                         )
                                     }
                                 }
@@ -1736,140 +1616,19 @@ fun SmsScreen(
                                         expanded = showConversationMenu,
                                         onDismissRequest = { showConversationMenu = false }
                                     ) {
-                                        RivoDropdownMenuItem(
-                                            text = "Call",
-                                            icon = Icons.Default.Call,
-                                            iconTint = Color(0xFF4CAF50),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                makeCall(context, conv.address, null)
-                                            },
-                                            trailingContent = if (hasTwoSims && conv.address.isNotBlank()) {
-                                                {
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Surface(
-                                                            onClick = {
-                                                                showConversationMenu = false
-                                                                makeCall(context, conv.address, account1)
-                                                            },
-                                                            shape = RoundedCornerShape(8.dp),
-                                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                            modifier = Modifier.size(width = 36.dp, height = 32.dp)
-                                                        ) {
-                                                            Box(contentAlignment = Alignment.Center) {
-                                                                SimSlotBadge(slot = 0)
-                                                            }
-                                                        }
-                                                        Surface(
-                                                            onClick = {
-                                                                showConversationMenu = false
-                                                                makeCall(context, conv.address, account2)
-                                                            },
-                                                            shape = RoundedCornerShape(8.dp),
-                                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                            modifier = Modifier.size(width = 36.dp, height = 32.dp)
-                                                        ) {
-                                                            Box(contentAlignment = Alignment.Center) {
-                                                                SimSlotBadge(slot = 1)
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            } else null
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Float",
-                                            icon = Icons.Outlined.PictureInPicture,
-                                            iconTint = Color(0xFF00ACC1),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                if (!android.provider.Settings.canDrawOverlays(context)) {
-                                                    try {
-                                                        val intent = android.content.Intent(
-                                                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                            android.net.Uri.parse("package:${context.packageName}")
-                                                        )
-                                                        context.startActivity(intent)
-                                                    } catch (_: Exception) {}
-                                                } else {
-                                                    FloatingSmsService.start(
-                                                        context = context,
-                                                        threadId = conv.threadId,
-                                                        address = conv.address,
-                                                        contactName = conv.contactName,
-                                                        photoUri = conv.photoUri
-                                                    )
-                                                }
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = if (isPinned) "Unpin chat" else "Pin chat",
-                                            icon = Icons.Default.PushPin,
-                                            iconTint = Color(0xFFFF9800),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                prefs.setSmsThreadPinned(conv.threadId, !isPinned)
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = if (isMuted) "Unmute notifications" else "Mute notifications",
-                                            icon = if (isMuted) Icons.Default.NotificationsActive else Icons.Default.NotificationsOff,
-                                            iconTint = Color(0xFF9C27B0),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                prefs.setSmsMuted(conv.address, !isMuted)
-                                                Toast.makeText(context, if (isMuted) "Unmuted ${conv.contactName ?: conv.address}" else "Muted notifications from ${conv.contactName ?: conv.address}", Toast.LENGTH_SHORT).show()
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = if (conv.isRead) "Mark as unread" else "Mark as read",
-                                            icon = if (conv.isRead) Icons.Outlined.MarkChatUnread else Icons.Outlined.MarkChatRead,
-                                            iconTint = Color(0xFF3F51B5),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                if (conv.isRead) {
-                                                    smsVM.markThreadAsUnread(conv.threadId)
-                                                } else {
-                                                    smsVM.markThreadAsRead(conv.threadId)
-                                                }
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Select",
-                                            icon = Icons.Default.CheckBox,
-                                            iconTint = Color(0xFF2196F3),
-                                            onClick = {
-                                                showConversationMenu = false
-                                                selectedThreadIds.add(conv.threadId)
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Block number",
-                                            icon = Icons.Outlined.Block,
-                                            iconTint = Color(0xFFFF5722),
-                                            isDestructive = true,
-                                            onClick = {
-                                                showConversationMenu = false
-                                                com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.block(context, prefs, conv.address)
-                                                Toast.makeText(context, "Blocked ${conv.contactName ?: conv.address}", Toast.LENGTH_SHORT).show()
-                                            }
-                                        )
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Delete",
-                                            icon = Icons.Outlined.Delete,
-                                            iconTint = MaterialTheme.colorScheme.error,
-                                            isDestructive = true,
-                                            onClick = {
-                                                showConversationMenu = false
-                                                threadToDelete = conv
-                                            }
+                                        SmsConversationContextMenuItems(
+                                            context = context,
+                                            prefs = prefs,
+                                            smsVM = smsVM,
+                                            conv = conv,
+                                            isPinned = isPinned,
+                                            isMuted = isMuted,
+                                            hasTwoSims = hasTwoSims,
+                                            account1 = account1,
+                                            account2 = account2,
+                                            selectedThreadIds = selectedThreadIds,
+                                            onDismiss = { showConversationMenu = false },
+                                            onDeleteRequest = { threadToDelete = conv }
                                         )
                                     }
                                 }
@@ -2338,6 +2097,185 @@ private fun SmsLoadingView() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = pulseAlpha)
             )
+        }
+    }
+}
+
+@Composable
+private fun SmsConversationContextMenuItems(
+    context: android.content.Context,
+    prefs: com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager,
+    smsVM: com.coolappstore.everdialer.by.svhp.controller.SmsViewModel,
+    conv: SmsConversation,
+    isPinned: Boolean,
+    isMuted: Boolean,
+    hasTwoSims: Boolean,
+    account1: android.telecom.PhoneAccountHandle?,
+    account2: android.telecom.PhoneAccountHandle?,
+    selectedThreadIds: androidx.compose.runtime.snapshots.SnapshotStateList<Long>,
+    onDismiss: () -> Unit,
+    onDeleteRequest: () -> Unit
+) {
+    val defaultKeys = remember {
+        listOf("call", "float", "pin_chat", "mute_notifications", "mark_read_unread", "select", "block_number", "delete")
+    }
+    val visibleKeys = remember {
+        ContextMenuPrefs.resolvedKeys(prefs, ContextMenuPrefs.SECTION_SMS_SECTION, defaultKeys)
+    }
+
+    visibleKeys.forEach { menuKey ->
+        when (menuKey) {
+            "call" -> {
+                RivoDropdownMenuItem(
+                    text = "Call",
+                    icon = Icons.Default.Call,
+                    iconTint = Color(0xFF4CAF50),
+                    onClick = {
+                        onDismiss()
+                        makeCall(context, conv.address, null)
+                    },
+                    trailingContent = if (hasTwoSims && conv.address.isNotBlank()) {
+                        {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    onClick = {
+                                        onDismiss()
+                                        makeCall(context, conv.address, account1)
+                                    },
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    modifier = Modifier.size(width = 36.dp, height = 32.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        SimSlotBadge(slot = 0)
+                                    }
+                                }
+                                Surface(
+                                    onClick = {
+                                        onDismiss()
+                                        makeCall(context, conv.address, account2)
+                                    },
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    modifier = Modifier.size(width = 36.dp, height = 32.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        SimSlotBadge(slot = 1)
+                                    }
+                                }
+                            }
+                        }
+                    } else null
+                )
+            }
+            "float" -> {
+                RivoDropdownMenuItem(
+                    text = "Float",
+                    icon = Icons.Outlined.PictureInPicture,
+                    iconTint = Color(0xFF00ACC1),
+                    onClick = {
+                        onDismiss()
+                        if (!android.provider.Settings.canDrawOverlays(context)) {
+                            try {
+                                val intent = android.content.Intent(
+                                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    android.net.Uri.parse("package:${context.packageName}")
+                                )
+                                context.startActivity(intent)
+                            } catch (_: Exception) {}
+                        } else {
+                            FloatingSmsService.start(
+                                context = context,
+                                threadId = conv.threadId,
+                                address = conv.address,
+                                contactName = conv.contactName,
+                                photoUri = conv.photoUri
+                            )
+                        }
+                    }
+                )
+            }
+            "pin_chat" -> {
+                RivoDropdownMenuItem(
+                    text = if (isPinned) "Unpin chat" else "Pin chat",
+                    icon = Icons.Default.PushPin,
+                    iconTint = Color(0xFFFF9800),
+                    onClick = {
+                        onDismiss()
+                        prefs.setSmsThreadPinned(conv.threadId, !isPinned)
+                    }
+                )
+            }
+            "mute_notifications" -> {
+                RivoDropdownMenuItem(
+                    text = if (isMuted) "Unmute notifications" else "Mute notifications",
+                    icon = if (isMuted) Icons.Default.NotificationsActive else Icons.Default.NotificationsOff,
+                    iconTint = Color(0xFF9C27B0),
+                    onClick = {
+                        onDismiss()
+                        prefs.setSmsMuted(conv.address, !isMuted)
+                        android.widget.Toast.makeText(
+                            context,
+                            if (isMuted) "Unmuted ${conv.contactName ?: conv.address}" else "Muted notifications from ${conv.contactName ?: conv.address}",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                )
+            }
+            "mark_read_unread" -> {
+                RivoDropdownMenuItem(
+                    text = if (conv.isRead) "Mark as unread" else "Mark as read",
+                    icon = if (conv.isRead) Icons.Outlined.MarkChatUnread else Icons.Outlined.MarkChatRead,
+                    iconTint = Color(0xFF3F51B5),
+                    onClick = {
+                        onDismiss()
+                        if (conv.isRead) {
+                            smsVM.markThreadAsUnread(conv.threadId)
+                        } else {
+                            smsVM.markThreadAsRead(conv.threadId)
+                        }
+                    }
+                )
+            }
+            "select" -> {
+                RivoDropdownMenuItem(
+                    text = "Select",
+                    icon = Icons.Default.CheckBox,
+                    iconTint = Color(0xFF2196F3),
+                    onClick = {
+                        onDismiss()
+                        selectedThreadIds.add(conv.threadId)
+                    }
+                )
+            }
+            "block_number" -> {
+                RivoDropdownMenuItem(
+                    text = "Block number",
+                    icon = Icons.Outlined.Block,
+                    iconTint = Color(0xFFFF5722),
+                    isDestructive = true,
+                    onClick = {
+                        onDismiss()
+                        com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.block(context, prefs, conv.address)
+                        android.widget.Toast.makeText(context, "Blocked ${conv.contactName ?: conv.address}", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
+            "delete" -> {
+                RivoDropdownMenuItem(
+                    text = "Delete",
+                    icon = Icons.Outlined.Delete,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    isDestructive = true,
+                    onClick = {
+                        onDismiss()
+                        onDeleteRequest()
+                    }
+                )
+            }
         }
     }
 }

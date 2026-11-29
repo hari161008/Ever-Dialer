@@ -2,7 +2,7 @@
 <br>
 
 <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Assets/Banner%20and%20Icon/Ever%20Dialer%20Banner.png" width="100%" />
-Ever Dialer is the best replacement of <a href="https://play.google.com/store/apps/details?id=com.google.android.dialer">Google Dialer</a> and <a href="https://play.google.com/store/apps/details?id=com.hb.dialer.free">True Phone</a> which has 300+ FEATURES !! it can RECORD CALLS without announcements and without root, it has Material You design with dynamic colours, aesthetic, smooth and fluid animations, open source, heavily and much more customizable like <a href="https://play.google.com/store/apps/details?id=com.hb.dialer.free">True Phone</a>, NO ADS, some more extra features like taking notes of each contact or taking a quick note from a window when you are on a call, It has a dedicated SMS feature which shows in the app drawer list too and finally IT's 100% FREEEE !!!!
+Ever Dialer is the best replacement of <a href="https://play.google.com/store/apps/details?id=com.google.android.dialer">Google Dialer</a> and <a href="https://play.google.com/store/apps/details?id=com.hb.dialer.free">True Phone</a> which has 360+ FEATURES !! it can RECORD CALLS without announcements and without root, it has Material You design with dynamic colours, aesthetic, smooth and fluid animations, open source, heavily and much more customizable like <a href="https://play.google.com/store/apps/details?id=com.hb.dialer.free">True Phone</a>, NO ADS, some more extra features like taking notes of each contact or taking a quick note from a window when you are on a call, It has a dedicated SMS feature which shows in the app drawer list too and finally IT's 100% FREEEE !!!!
 <br><br>
 <b>Note:</b> Since this app requires Shizuku for some features, the Shizuku service stops automatically in the Official Shizuku App. To prevent this happening, Uninstall the Original Shizuku and Install this <b>Shizuku Fork (<a href="https://github.com/thedjchi/Shizuku">Click Here</a>) </b> and after installed, then run shizuku normally and make sure that you go to shizuku app, on the top right, click settings icon and click <b>"Watchdog"</b> which prevents Shizuku service from Stopping !!)
 
@@ -104,7 +104,7 @@ GitHub: [Download](https://github.com/hari161008/Ever-Dialer/releases) ⬇️
 
 ---
 
-# Features of Ever Dialer & Ever SMS (307 + 🔥) .✦ ݁˖
+# Features of Ever Dialer & Ever SMS (360 + 🔥) .✦ ݁˖
 
 ### 1. 📞 Core Telephony & Call Placement <br><br>
 1. 📞 **Make & Receive Phone Calls** – Full-featured, reliable default phone dialer and call manager for Android.
@@ -518,6 +518,87 @@ GitHub: [Download](https://github.com/hari161008/Ever-Dialer/releases) ⬇️
 ### 27. 🔔 Notification Center & Missed Call Badge System <br><br>
 306. 🔴 **Launcher Icon Missed Call Badge Counter** – Live synchronized numeric badge counter on the launcher app icon indicating unread missed calls.
 307. 🎛️ **Granular Notification Channel & Alert Customization** – Deep configuration controls for heads-up alerts, lock screen visibility, vibration patterns, and auto-dismissal on viewing.
+
+---
+
+### 28. 🖥️ PC Connect & Bluetooth Desktop Sync Suite <br><br>
+308. 🖥️ **Ever Dialer PC Companion Integration** – Wirelessly pair and synchronize phone data with Ever Dialer PC on Windows or Linux over Bluetooth.
+309. 🔄 **Real-Time Bluetooth Data Synchronization** – Seamless two-way background synchronization of active phone state, notifications, and caller information.
+310. ⭐ **Synchronize Starred & VIP Favourites** – Wirelessly mirror your favorite pinned contacts directly onto your desktop workspace.
+311. 📜 **Synchronize Chronological Call History** – Access incoming, outgoing, and missed call logs with caller IDs and timestamps on PC.
+312. 👥 **Full Contacts Database Sync** – Browse and search your complete phonebook and contact details on your computer screen.
+313. 💬 **SMS & Conversation Threads Sync** – Read and view SMS text messaging conversations and chat histories directly on PC.
+314. 📝 **Contact Notes & Call Notes Sync** – Keep contact notes and call memos synchronized across both phone and desktop.
+315. 👤 **Contact Profile Pictures (PFP) Sync** – High-resolution contact avatar and caller picture synchronization to desktop calling cards.
+316. 🌈 **Synchronized Dynamic Color Theming** – Synchronizes your phone's Material You Monet accent colors to the desktop interface for a unified look.
+317. ⚙️ **Dedicated PC Sync Settings Dashboard** – Monitor Bluetooth pairing status, connected devices, last synced timestamps, and trigger one-tap manual syncs.
+
+---
+
+### 29. 💠 Expressive 32 Profile Picture (PFP) Shapes & 360° Rotation Engine <br><br>
+318. 💠 **32 Expressive Geometric PFP Shapes** – Choose from 32 distinct avatar cutout geometries: *Circle*, *Square*, *Diamond*, *Soft Star (8-Point)*, *Rounded Hexagon*, *Arch*, *Wide Hexagon*, *Cloud (10-Lobe)*, *Clover (4-Lobe)*, *Tilted Squircle*, *Sunburst (16-Point)*, *Star (12-Point)*, *Squircle*, *Scallop (8-Lobe)*, *Rounded Triangle*, *Flower (8-Petal)*, *Rounded Pentagon*, *Tilted Oval*, *Diagonal Pill*, *Heart*, *Pixel Square*, *Sharp Star (12-Point)*, *Double Bun*, *Soft Triangle*, *Dome*, *Scallop (10-Lobe)*, *Scallop (12-Lobe)*, *Wavy Circle (10-Wave)*, *Soft Hexagon*, *Cushion (4-Corner)*, *Soft Clover (4-Lobe)*, and *Cookie (16-Wave)*.
+319. 📱 **Dedicated Full-Screen PFP Shape Chooser Page** – Clean full-screen chooser interface with animated open/close transitions, responsive 3-column shape grid, and instant visual feedback.
+320. 🎯 **Per-Domain PFP Shape Customization** – Configure avatar shapes independently for 9 distinct app surfaces: *Call Logs*, *Contacts List*, *Dialpad Search*, *Favourites*, *SMS Messages*, *Contact Info*, *Ongoing Call UI*, *Incoming Call UI*, and *Custom Background Cards*.
+321. 🔄 **Hardware-Accelerated 360° Shape Rotation Animation** – Smooth, continuous 360° rotating outer mask while the inner contact photo remains perfectly upright and stationary.
+322. 🚀 **120fps Zero-Lag Global Rotation Ticker Architecture** – Single lightweight `LocalPfpRotationAngle` root ticker powering animations across thousands of avatars simultaneously without per-item animation overhead.
+323. 🎲 **Choose Multiple Shapes (Per-Contact Randomizer)** – Select multiple PFP shape designs simultaneously; contacts dynamically pick randomly among selected shapes for variety across lists.
+324. 🖼️ **Counter-Rotated Photo Masking Physics** – Counter-rotates and scales the inner photo by 1.18x to eliminate unmasked edge gaps during continuous shape rotation.
+325. 🔲 **Pixel Square & Custom Corner Geometries** – Precision 8-vertex polygons with micro-rounded corners offering sharp, retro-modern aesthetic options.
+326. 👁️ **Live Interactive Shape Chooser Preview** – Real-time animated shape preview in the chooser screen reflecting rotation toggles and multi-selection immediately.
+
+---
+
+### 30. 🔐 Advanced Multi-Method App Authentication & Security <br><br>
+327. 🛡️ **Four Authentication Methods** – Secure your app with *System Biometrics (Fingerprint/Face Unlock)*, *Graphic Pattern Lock*, *Numeric PIN*, or *Alphanumeric Password*.
+328. ✏️ **Interactive 3x3 Pattern Lock Studio** – Smooth kinetic pattern lock canvas with enlarged touch zones, animated connection trails, and vibration feedback.
+329. 🔒 **Multi-Step Pattern Setup with Hidden Step-1 Pattern** – Two-step pattern confirmation workflow that automatically conceals the first pattern during confirmation to prevent accidental peek exposure.
+330. ⚡ **Verify Without Clicking Enter (Auto-Verify)** – Optional security feature that immediately unlocks upon typing the correct PIN or password without requiring an Enter or Confirm tap.
+331. 👁️ **Adaptive Numpad & Submit Button Visibility** – Automatically hides the tick/enter button on numeric PIN and password screens when auto-verify is enabled for seamless single-step entry.
+332. 🧹 **Automatic Input Reset on Failure** – Automatically clears typed PIN digits, passwords, and pattern trails on incorrect entry so you can retry immediately.
+333. 🔢 **Dynamic Numeric PIN Dots Display** – Clean minimalist PIN screen displaying indicator dots only as digits are typed, avoiding fixed placeholder dots.
+334. 🛡️ **App Launch & Action Protection Scopes** – Require authentication upon opening the app, before viewing call recordings, or when placing sensitive calls.
+335. 🕶️ **Light & Dark Mode Adaptive Authentication Theme** – Authentication surfaces dynamically adapt status bar and contrast colors for crisp visibility across Light and Dark themes.
+
+---
+
+### 31. 🗂️ Custom Categories & Tab Pill Manager (Call Logs & SMS) <br><br>
+336. 🗂️ **Custom Categories for Call Logs** – Create custom category pills (e.g. Family, Office, VIP) and filter call logs to show specific contacts.
+337. 🏷️ **Default Category for Call Logs** – Choose which category tab opens automatically whenever the Call Logs screen is launched.
+338. 💬 **Custom Categories for SMS Messages** – Create and manage custom SMS categories (Personal, Banking, OTPs, Work) to declutter message threads.
+339. 📌 **Default Category for SMS** – Choose which message category displays by default upon opening Ever SMS.
+340. ↕️ **Calls Section Elements Drag-and-Drop Reorder** – Drag handles to rearrange and toggle visibility of Today, Missed, Outgoing, Call Time, Contacts, and Groups summary cards.
+341. 🎛️ **Category Visibility & Pill Order Customization** – Reorder category pills horizontally and hide unused system categories from the top bar.
+342. 👥 **Account-Based Category Filtering** – Associate custom categories with specific Google, Phone, or SIM accounts.
+
+---
+
+### 32. 💬 Advanced SMS Chat Experience & Dual-SIM Messaging <br><br>
+343. 📱 **Show SIM Card Badge in Chat Messages** – Display dedicated, color-coded SIM 1 or SIM 2 indicator badges directly beside timestamps on message bubbles.
+344. 📏 **Customizable Message Text Size** – Fine-tune in-chat message font sizes with presets (*Small 14sp*, *Normal 16sp*, *Large 18sp*, *Extra Large 22sp*) or continuous scaling.
+345. 🎨 **Automatic Distinct Avatar Colors in SMS** – Algorithmically generates harmonious, vibrant avatar colors for contacts to quickly distinguish conversations.
+346. 👤 **SMS Chat Header Rotating Contact Avatar** – Top app bar displays the contact's customized PFP shape with optional 360° rotation animation.
+347. 📞 **Direct Call Header Shortcut in SMS** – One-tap phone call button directly in the SMS conversation toolbar to instantly dial the active contact.
+348. 💾 **Persistent Per-Thread Message Drafts** – Automatically saves unsent typed messages per recipient so drafts are never lost when switching conversations.
+349. 🛡️ **Block & Filter SMS Senders** – Seamlessly blacklists spam message senders with one tap from the chat context menu.
+
+---
+
+### 33. 🔍 Universal Settings Search & Deep-Link Highlights <br><br>
+350. 🔍 **Global Cross-Screen Settings Search Engine** – Instant fuzzy search indexing over 100+ configurable settings and features across all settings sub-screens.
+351. 💡 **Animated Scroll & Glowing Flash Highlights** – Tapping a search result automatically navigates directly to the target screen, scrolls it into view, and pulses with a glowing accent flash.
+352. 🎙️ **Integrated Voice Search for Settings** – Search through settings hands-free using speech-to-text voice recognition.
+353. 🕒 **Persistent Settings Search History** – Remembers recent search queries with one-tap query recall and quick clear options.
+354. 🏷️ **Live Dynamic Feature Counter Badge** – Real-time counter badge on the main settings screen showing total searchable features.
+
+---
+
+### 34. 👤 Contact Details Experience & Custom Profile Card Studio <br><br>
+355. 👤 **Contact Details PFP Size Slider** – Freely scale contact profile pictures from a compact circle (10%) up to an immersive full-bleed header square (100%).
+356. 🌌 **Radial Ambient Avatar Glow** – Dynamic multi-stop radial gradient glow behind contact avatars that automatically matches contact theme colors.
+357. 🖼️ **Full-Screen High-Resolution PFP Zoom Preview** – Tap any contact photo to open a high-res lightbox preview with predictive back gesture dismiss.
+358. 🎬 **Custom Header Backgrounds (Wallpaper, Picture, Video)** – Set personalized wallpapers, gallery photos, or looping videos behind contact profiles with pan, zoom, blur, and speed controls.
+359. 🔀 **Smart Duplicate Number Suppression** – Intelligently identifies and consolidates duplicate phone numbers within the same contact card.
+360. 📇 **Per-Contact Preferred Number Assignment** – Designate primary phone numbers to bypass number pickers on direct dials and messages.
 
 ---
 

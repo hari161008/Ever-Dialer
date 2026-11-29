@@ -39,7 +39,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -54,6 +59,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -65,6 +73,7 @@ import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.sms.SmsEventBus
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsCache
+import com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSimSlot
@@ -79,6 +88,8 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
+import com.coolappstore.everdialer.by.svhp.view.theme.animDuration
+import com.coolappstore.everdialer.by.svhp.view.theme.SETTINGS_ANIM_DURATION_ENTER
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
@@ -259,6 +270,21 @@ fun SmsChatScreen(
     var pendingSendJob by remember { mutableStateOf<Job?>(null) }
     var pendingCountdown by remember { mutableIntStateOf(0) }
     var pendingMessagePayload by remember { mutableStateOf<String?>(null) }
+
+    // Eliminate shadow glitching during screen opening / motion blur transitions
+    var isChatEntering by remember { mutableStateOf(true) }
+    val enterAnimDuration: Int = remember {
+        animDuration(SETTINGS_ANIM_DURATION_ENTER)
+    }
+    LaunchedEffect(Unit) {
+        delay(enterAnimDuration.toLong())
+        isChatEntering = false
+    }
+    val inputBarShadowElevation by animateDpAsState(
+        targetValue = if (isChatEntering) 0.dp else 4.dp,
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+        label = "inputBarShadowElevation"
+    )
 
     // Speech to text launcher
     val sttLauncher = rememberVoiceSearchLauncher { spokenText ->
@@ -699,8 +725,8 @@ fun SmsChatScreen(
                         FilledIconButton(
                             onClick = { navigator.navigateUp() },
                             colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.primary
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             shape = CircleShape,
                             modifier = Modifier
@@ -1187,7 +1213,7 @@ fun SmsChatScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(64.dp),
                                 tonalElevation = 2.dp,
-                                shadowElevation = 4.dp
+                                shadowElevation = inputBarShadowElevation
                             ) {
                                 IconButton(
                                     onClick = {
@@ -1214,7 +1240,7 @@ fun SmsChatScreen(
                             shape = RoundedCornerShape(32.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             tonalElevation = 2.dp,
-                            shadowElevation = 4.dp,
+                            shadowElevation = inputBarShadowElevation,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         ) {
                         Row(
@@ -1768,6 +1794,111 @@ private fun buildClickableMessageText(text: String, linkColor: Color): Annotated
     }
 }
 
+private class DropBubbleShape(
+    private val isOutgoing: Boolean,
+    private val cornerRadius: Dp = 18.dp,
+    private val dropDepth: Dp = 5.dp
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ): Outline {
+        val drop = with(density) { dropDepth.toPx() }.coerceAtMost(size.height * 0.25f)
+        val baseBottom = size.height - drop
+        val maxR = (minOf(size.width, baseBottom) / 2f).coerceAtLeast(0f)
+        val r = with(density) { cornerRadius.toPx() }.coerceAtMost(maxR)
+        val w = size.width
+        val h = size.height
+
+        val path = Path().apply {
+            if (isOutgoing) {
+                // Top-left corner
+                moveTo(r, 0f)
+                // Top edge
+                lineTo(w - r, 0f)
+                // Top-right corner
+                arcTo(
+                    rect = Rect(w - 2 * r, 0f, w, 2 * r),
+                    startAngleDegrees = -90f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false
+                )
+                // Right edge straight down to the sharp drop tip
+                lineTo(w, h)
+                // Curve smoothly up from the drop tip to the bottom baseline
+                val ctrl1X = w - with(density) { 3.dp.toPx() }
+                val ctrl1Y = h - with(density) { 0.5.dp.toPx() }
+                val ctrl2X = w - with(density) { 10.dp.toPx() }
+                val ctrl2Y = baseBottom
+                val endX = (w - with(density) { 18.dp.toPx() }).coerceAtLeast(r)
+                cubicTo(ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, endX, baseBottom)
+                // Bottom edge
+                lineTo(r, baseBottom)
+                // Bottom-left corner
+                arcTo(
+                    rect = Rect(0f, baseBottom - 2 * r, 2 * r, baseBottom),
+                    startAngleDegrees = 90f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false
+                )
+                // Left edge
+                lineTo(0f, r)
+                // Top-left corner
+                arcTo(
+                    rect = Rect(0f, 0f, 2 * r, 2 * r),
+                    startAngleDegrees = 180f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false
+                )
+                close()
+            } else {
+                // Incoming bubble: drop corner at bottom-left
+                // Top-left corner
+                moveTo(r, 0f)
+                // Top edge
+                lineTo(w - r, 0f)
+                // Top-right corner
+                arcTo(
+                    rect = Rect(w - 2 * r, 0f, w, 2 * r),
+                    startAngleDegrees = -90f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false
+                )
+                // Right edge
+                lineTo(w, baseBottom - r)
+                // Bottom-right corner
+                arcTo(
+                    rect = Rect(w - 2 * r, baseBottom - 2 * r, w, baseBottom),
+                    startAngleDegrees = 0f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false
+                )
+                // Bottom edge to start of drop curve
+                val startX = (with(density) { 18.dp.toPx() }).coerceAtMost(w - r)
+                lineTo(startX, baseBottom)
+                // Curve down to sharp drop tip at (0, h)
+                val ctrl2X = with(density) { 10.dp.toPx() }
+                val ctrl2Y = baseBottom
+                val ctrl1X = with(density) { 3.dp.toPx() }
+                val ctrl1Y = h - with(density) { 0.5.dp.toPx() }
+                cubicTo(ctrl2X, ctrl2Y, ctrl1X, ctrl1Y, 0f, h)
+                // Left edge from drop tip up to top-left corner
+                lineTo(0f, r)
+                // Top-left corner
+                arcTo(
+                    rect = Rect(0f, 0f, 2 * r, 2 * r),
+                    startAngleDegrees = 180f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false
+                )
+                close()
+            }
+        }
+        return Outline.Generic(path)
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ChatBubble(
@@ -1848,13 +1979,9 @@ private fun ChatBubble(
             )
         }
 
+        val bubbleShape = remember(isOut) { DropBubbleShape(isOut) }
         Surface(
-            shape = RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 16.dp,
-                bottomStart = if (isOut) 16.dp else 4.dp,
-                bottomEnd = if (isOut) 4.dp else 16.dp
-            ),
+            shape = bubbleShape,
             border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
             color = bubbleColor,
             modifier = Modifier
@@ -1874,7 +2001,7 @@ private fun ChatBubble(
                     }
                 )
         ) {
-            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 10.dp)) {
                 // MMS Image attachments
                 if (message.isMms && message.parts.isNotEmpty()) {
                     message.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
@@ -1956,65 +2083,78 @@ private fun ChatBubble(
                 }
             }
 
+            val defaultMsgMenuKeys = remember {
+                listOf("pin_message", "star_message", "select", "copy_text", "delete")
+            }
+            val visibleMsgKeys = remember(showMessageMenu) {
+                ContextMenuPrefs.resolvedKeys(prefs, ContextMenuPrefs.SECTION_SMS_CHAT, defaultMsgMenuKeys)
+            }
+
             RivoDropdownMenu(
                 expanded = showMessageMenu,
                 onDismissRequest = { showMessageMenu = false }
             ) {
-                RivoDropdownMenuItem(
-                    text = if (isPinned) "Unpin message" else "Pin message",
-                    icon = Icons.Default.PushPin,
-                    iconTint = Color(0xFFFF9800),
-                    onClick = {
-                        showMessageMenu = false
-                        prefs.setSmsMessagePinned(message.id, !isPinned)
+                visibleMsgKeys.forEach { key ->
+                    when (key) {
+                        "pin_message" -> {
+                            RivoDropdownMenuItem(
+                                text = if (isPinned) "Unpin message" else "Pin message",
+                                icon = Icons.Default.PushPin,
+                                iconTint = Color(0xFFFF9800),
+                                onClick = {
+                                    showMessageMenu = false
+                                    prefs.setSmsMessagePinned(message.id, !isPinned)
+                                }
+                            )
+                        }
+                        "star_message" -> {
+                            RivoDropdownMenuItem(
+                                text = if (isStarred) "Unstar message" else "Star message",
+                                icon = if (isStarred) Icons.Default.StarOutline else Icons.Default.Star,
+                                iconTint = Color(0xFFFFB300),
+                                onClick = {
+                                    showMessageMenu = false
+                                    prefs.setSmsMessageStarred(message.id, !isStarred)
+                                    smsVM.refreshStarredMessages(prefs.getStarredSmsMessages())
+                                }
+                            )
+                        }
+                        "select" -> {
+                            RivoDropdownMenuItem(
+                                text = "Select",
+                                icon = Icons.Default.SelectAll,
+                                iconTint = Color(0xFF2196F3),
+                                onClick = {
+                                    showMessageMenu = false
+                                    onSelectClick()
+                                }
+                            )
+                        }
+                        "copy_text" -> {
+                            RivoDropdownMenuItem(
+                                text = "Copy text",
+                                icon = Icons.Default.ContentCopy,
+                                iconTint = Color(0xFF009688),
+                                onClick = {
+                                    showMessageMenu = false
+                                    onCopyClick()
+                                }
+                            )
+                        }
+                        "delete" -> {
+                            RivoDropdownMenuItem(
+                                text = "Delete",
+                                icon = Icons.Outlined.Delete,
+                                iconTint = MaterialTheme.colorScheme.error,
+                                isDestructive = true,
+                                onClick = {
+                                    showMessageMenu = false
+                                    onDeleteClick()
+                                }
+                            )
+                        }
                     }
-                )
-                RivoDropdownMenuItem(
-                    text = if (isStarred) "Unstar message" else "Star message",
-                    icon = if (isStarred) Icons.Default.StarOutline else Icons.Default.Star,
-                    iconTint = Color(0xFFFFB300),
-                    onClick = {
-                        showMessageMenu = false
-                        prefs.setSmsMessageStarred(message.id, !isStarred)
-                        smsVM.refreshStarredMessages(prefs.getStarredSmsMessages())
-                    }
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-                RivoDropdownMenuItem(
-                    text = "Select",
-                    icon = Icons.Default.SelectAll,
-                    iconTint = Color(0xFF2196F3),
-                    onClick = {
-                        showMessageMenu = false
-                        onSelectClick()
-                    }
-                )
-                RivoDropdownMenuItem(
-                    text = "Copy text",
-                    icon = Icons.Default.ContentCopy,
-                    iconTint = Color(0xFF009688),
-                    onClick = {
-                        showMessageMenu = false
-                        onCopyClick()
-                    }
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-                RivoDropdownMenuItem(
-                    text = "Delete",
-                    icon = Icons.Outlined.Delete,
-                    iconTint = MaterialTheme.colorScheme.error,
-                    isDestructive = true,
-                    onClick = {
-                        showMessageMenu = false
-                        onDeleteClick()
-                    }
-                )
+                }
             }
         }
 

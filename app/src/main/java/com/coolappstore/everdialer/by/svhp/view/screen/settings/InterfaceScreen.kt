@@ -7,7 +7,9 @@ import com.ramcosta.composedestinations.generated.destinations.ContactInfoSettin
 import com.ramcosta.composedestinations.generated.destinations.ContactsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.FavouritesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NotesSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.PfpShapesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NavigationSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
 import com.coolappstore.everdialer.by.svhp.view.theme.AppFontHelper
 import android.app.Activity
 import android.net.Uri
@@ -154,7 +156,6 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var saturationLevelLight by remember { mutableFloatStateOf(prefs.getSaturationLevel(false)) }
     var saturationLevelDark  by remember { mutableFloatStateOf(prefs.getSaturationLevel(true)) }
     var cornerRadius        by remember { mutableFloatStateOf(prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f)) }
-    var isRoundnessExpanded by remember { mutableStateOf(false) }
     var solidIcons          by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false)) }
     var solidIconsDynamic   by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false)) }
     var solidIconsLightStyle by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_SOLID_ICONS_LIGHT, PreferenceManager.SOLID_ICONS_STYLE_DIM) ?: PreferenceManager.SOLID_ICONS_STYLE_DIM) }
@@ -272,18 +273,20 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
 
 
     // ── Context Menu Elements ──────────────────────────────────────────────
-    // Top level: 3 fixed sections (Favourites, Call Logs, Contacts) — these are just
+    // Top level: fixed sections (Favourites, Call Logs, Contacts, SMS) — these are just
     // navigation rows (no checkbox/drag here). Tapping one opens a sub-dialog listing
     // that section's actual long-press context menu entries, each with a checkbox to
     // show/hide it and a drag handle to reorder it (same pattern as Tab Sections).
     var showContextMenuDialog by remember { mutableStateOf(false) }
+    var showSmsContextMenuDialog by remember { mutableStateOf(false) }
     var activeContextMenuSection by remember { mutableStateOf<String?>(null) }
 
     data class ContextMenuSection(val key: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
     val contextMenuSections = listOf(
         ContextMenuSection("favorites", "Favourites", Icons.Outlined.FavoriteBorder),
         ContextMenuSection("call_logs", "Call Logs",  Icons.Outlined.History),
-        ContextMenuSection("contacts",  "Contacts",   Icons.Outlined.Person)
+        ContextMenuSection("contacts",  "Contacts",   Icons.Outlined.Person),
+        ContextMenuSection("sms",       "SMS",        Icons.AutoMirrored.Filled.Chat)
     )
 
     data class ContextMenuItemOption(val key: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
@@ -328,6 +331,23 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             ContextMenuItemOption("block_contact",     "Block/Unblock contact",     Icons.Default.Block),
             ContextMenuItemOption("fake_call",         "Fake Call",                 Icons.Outlined.PhoneCallback),
             ContextMenuItemOption("delete_contact",    "Delete contact",            Icons.Default.Delete)
+        ),
+        "sms_section" to listOf(
+            ContextMenuItemOption("call",               "Call",                      Icons.Default.Call),
+            ContextMenuItemOption("float",              "Float",                     Icons.Outlined.PictureInPicture),
+            ContextMenuItemOption("pin_chat",           "Pin chat",                  Icons.Default.PushPin),
+            ContextMenuItemOption("mute_notifications", "Mute notifications",        Icons.Default.NotificationsOff),
+            ContextMenuItemOption("mark_read_unread",   "Mark as read/unread",       Icons.Outlined.MarkChatRead),
+            ContextMenuItemOption("select",             "Select",                    Icons.Default.CheckBox),
+            ContextMenuItemOption("block_number",       "Block number",              Icons.Outlined.Block),
+            ContextMenuItemOption("delete",             "Delete",                    Icons.Outlined.Delete)
+        ),
+        "sms_chat" to listOf(
+            ContextMenuItemOption("pin_message",        "Pin message",               Icons.Default.PushPin),
+            ContextMenuItemOption("star_message",       "Star message",              Icons.Default.Star),
+            ContextMenuItemOption("select",             "Select",                    Icons.Default.CheckBox),
+            ContextMenuItemOption("copy_text",          "Copy text",                 Icons.Default.ContentCopy),
+            ContextMenuItemOption("delete",             "Delete",                    Icons.Outlined.Delete)
         )
     )
 
@@ -338,14 +358,15 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     // missing from a previously-saved (older) order are appended so new entries always show.
     val contextMenuOrders = remember {
         mutableStateMapOf<String, MutableList<String>>().apply {
-            contextMenuSections.forEach { section ->
-                val validKeys = contextMenuItemsBySection[section.key].orEmpty().map { it.key }
-                val saved = prefs.getString(contextMenuOrderKey(section.key), null)
+            val allConfigurableSections = listOf("favorites", "call_logs", "contacts", "sms_section", "sms_chat")
+            allConfigurableSections.forEach { sectionKey ->
+                val validKeys = contextMenuItemsBySection[sectionKey].orEmpty().map { it.key }
+                val saved = prefs.getString(contextMenuOrderKey(sectionKey), null)
                 val savedKeys = saved?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList()
                 val list = mutableStateListOf<String>()
                 list.addAll(savedKeys.filter { it in validKeys })
                 validKeys.forEach { key -> if (key !in list) list.add(key) }
-                if (section.key == "call_logs") {
+                if (sectionKey == "call_logs") {
                     val copyIdx = list.indexOf("copy_number")
                     val addIdx = list.indexOf("add_to_contacts")
                     val deleteIdx = list.indexOf("delete_call_log")
@@ -354,16 +375,16 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             list.removeAt(addIdx)
                             val newCopyIdx = list.indexOf("copy_number")
                             list.add(newCopyIdx + 1, "add_to_contacts")
-                            prefs.setString(contextMenuOrderKey(section.key), list.joinToString(","))
+                            prefs.setString(contextMenuOrderKey(sectionKey), list.joinToString(","))
                         } else if (addIdx != copyIdx + 1 && (deleteIdx == -1 || copyIdx < deleteIdx)) {
                             list.removeAt(addIdx)
                             val newCopyIdx = list.indexOf("copy_number")
                             list.add(newCopyIdx + 1, "add_to_contacts")
-                            prefs.setString(contextMenuOrderKey(section.key), list.joinToString(","))
+                            prefs.setString(contextMenuOrderKey(sectionKey), list.joinToString(","))
                         }
                     }
                 }
-                if (section.key == "contacts" && "call" in list) {
+                if (sectionKey == "contacts" && "call" in list) {
                     val selectIdx = list.indexOf("select")
                     val callIdx = list.indexOf("call")
                     val deleteIdx = list.indexOf("delete_contact")
@@ -371,10 +392,10 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         list.removeAt(callIdx)
                         val targetIdx = if (selectIdx != -1) selectIdx + 1 else 0
                         list.add(targetIdx, "call")
-                        prefs.setString(contextMenuOrderKey(section.key), list.joinToString(","))
+                        prefs.setString(contextMenuOrderKey(sectionKey), list.joinToString(","))
                     }
                 }
-                this[section.key] = list
+                this[sectionKey] = list
             }
         }
     }
@@ -580,7 +601,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     .padding(vertical = 2.dp)
                                     .clickable {
                                         showContextMenuDialog = false
-                                        activeContextMenuSection = section.key
+                                        if (section.key == "sms") {
+                                            showSmsContextMenuDialog = true
+                                        } else {
+                                            activeContextMenuSection = section.key
+                                        }
                                     }
                             ) {
                                 Row(
@@ -615,13 +640,116 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         )
     }
 
+    // ── Context Menu Elements: SMS sub-options dialog (SMS section vs SMS Chat) ─
+    if (showSmsContextMenuDialog) {
+        AlertDialog(
+            onDismissRequest = { showSmsContextMenuDialog = false },
+            icon = { Icon(Icons.AutoMirrored.Filled.Chat, null, tint = ColorOrange) },
+            title = { Text("SMS Context Menu") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "Choose which SMS context menu you want to customize.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    showSmsContextMenuDialog = false
+                                    activeContextMenuSection = "sms_section"
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Chat,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text("SMS section", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                Icon(
+                                    imageVector = Icons.Default.ChevronRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    showSmsContextMenuDialog = false
+                                    activeContextMenuSection = "sms_chat"
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.QuestionAnswer,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text("SMS Chat", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                Icon(
+                                    imageVector = Icons.Default.ChevronRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSmsContextMenuDialog = false }) { Text("Done") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showSmsContextMenuDialog = false
+                    showContextMenuDialog = true
+                }) { Text("Back") }
+            }
+        )
+    }
+
     // ── Context Menu Elements: per-section entries (checkbox + drag to reorder) ─
     activeContextMenuSection?.let { sectionKey ->
-        val section = contextMenuSections.firstOrNull { it.key == sectionKey }
+        val sectionLabel = when (sectionKey) {
+            "sms_section" -> "SMS Section"
+            "sms_chat"    -> "SMS Chat"
+            else          -> contextMenuSections.firstOrNull { it.key == sectionKey }?.label ?: sectionKey
+        }
+        val sectionIcon = when (sectionKey) {
+            "sms_section" -> Icons.AutoMirrored.Filled.Chat
+            "sms_chat"    -> Icons.Default.QuestionAnswer
+            else          -> contextMenuSections.firstOrNull { it.key == sectionKey }?.icon ?: Icons.Default.ViewWeek
+        }
         val sectionItems = contextMenuItemsBySection[sectionKey].orEmpty()
         val sectionOrder = contextMenuOrders[sectionKey]
 
-        if (section != null && sectionOrder != null) {
+        if (sectionOrder != null && sectionItems.isNotEmpty()) {
             val density = LocalDensity.current
             val haptic = LocalHapticFeedback.current
             val rowHeightDp = 52.dp
@@ -636,8 +764,8 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
 
             AlertDialog(
                 onDismissRequest = { activeContextMenuSection = null },
-                icon = { Icon(section.icon, null, tint = ColorOrange) },
-                title = { Text("${section.label} Context Menu") },
+                icon = { Icon(sectionIcon, null, tint = ColorOrange) },
+                title = { Text("$sectionLabel Context Menu") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
@@ -748,8 +876,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 },
                 dismissButton = {
                     TextButton(onClick = {
+                        val wasSms = sectionKey in listOf("sms_section", "sms_chat")
                         activeContextMenuSection = null
-                        showContextMenuDialog = true
+                        if (wasSms) {
+                            showSmsContextMenuDialog = true
+                        } else {
+                            showContextMenuDialog = true
+                        }
                     }) { Text("Back") }
                 }
             )
@@ -1430,112 +1563,61 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
                                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-                                    val radiusInt = cornerRadius.roundToInt()
-                                    val cornerLabel = when {
-                                        radiusInt == 0 -> "0 dp (Sharp)"
-                                        radiusInt >= 28 -> "$radiusInt dp (Curved)"
-                                        else -> "$radiusInt dp (Rounded)"
-                                    }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .then(if (isInteractive) Modifier.clickable { isRoundnessExpanded = !isRoundnessExpanded } else Modifier)
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        com.coolappstore.everdialer.by.svhp.view.components.RivoIconBox(
-                                            icon = Icons.Outlined.RoundedCorner,
-                                            iconContainerColor = ColorTeal
-                                        )
-                                        Spacer(Modifier.width(16.dp))
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text("App Roundness", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                            Text(
-                                                cornerLabel,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        FilledTonalIconButton(
-                                            onClick = {
-                                                cornerRadius = 28f
-                                                prefs.setFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f)
-                                            },
-                                            modifier = Modifier.size(28.dp),
-                                            shape = CircleShape,
-                                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
                                         ) {
-                                            Icon(
-                                                Icons.Default.Refresh,
-                                                contentDescription = "Reset roundness",
-                                                modifier = Modifier.size(15.dp)
+                                            com.coolappstore.everdialer.by.svhp.view.components.RivoIconBox(
+                                                icon = Icons.Outlined.RoundedCorner,
+                                                iconContainerColor = ColorTeal
                                             )
-                                        }
-                                        Spacer(Modifier.width(4.dp))
-                                        IconButton(
-                                            onClick = { isRoundnessExpanded = !isRoundnessExpanded },
-                                            modifier = Modifier.size(28.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isRoundnessExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                                contentDescription = if (isRoundnessExpanded) "Collapse" else "Expand",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                    }
-
-                                    AnimatedVisibility(
-                                        visible = isRoundnessExpanded,
-                                        enter = expandVertically() + fadeIn(),
-                                        exit = shrinkVertically() + fadeOut()
-                                    ) {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 16.dp)
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                modifier = Modifier.fillMaxWidth()
-                                            ) {
+                                            Spacer(Modifier.width(16.dp))
+                                            Column {
                                                 Text(
-                                                    "Corner Radius",
-                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    "App Roundness",
+                                                    style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = FontWeight.Medium,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "$radiusInt dp",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.primary
+                                                    "Adjust sharpness or roundness across the whole app",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            Spacer(Modifier.height(4.dp))
-                                            Text(
-                                                "Adjust sharpness or roundness across the whole app",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Spacer(Modifier.height(8.dp))
-                                            Slider(
-                                                value = cornerRadius,
-                                                onValueChange = {
-                                                    cornerRadius = it
-                                                    prefs.setFloat(PreferenceManager.KEY_CORNER_RADIUS, it)
-                                                },
-                                                onValueChangeFinished = {
-                                                    prefs.setFloat(PreferenceManager.KEY_CORNER_RADIUS, cornerRadius)
-                                                },
-                                                valueRange = 0f..36f,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
                                         }
+                                        val radiusInt = cornerRadius.roundToInt()
+                                        Text(
+                                            "$radiusInt dp",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .clickable {
+                                                    cornerRadius = 28f
+                                                    prefs.setFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f)
+                                                }
+                                                .padding(horizontal = 4.dp, vertical = 2.dp)
+                                        )
                                     }
+                                    Spacer(Modifier.height(10.dp))
+                                    Slider(
+                                        value = cornerRadius,
+                                        onValueChange = {
+                                            cornerRadius = it
+                                            prefs.setFloat(PreferenceManager.KEY_CORNER_RADIUS, it)
+                                        },
+                                        onValueChangeFinished = {
+                                            prefs.setFloat(PreferenceManager.KEY_CORNER_RADIUS, cornerRadius)
+                                        },
+                                        valueRange = 0f..36f,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
                                 }
                             }
                         }
@@ -1664,7 +1746,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                 )
                                             }
                                         }
-                                        val displayScaleText = if (animationScale == 1.0f || animationScale == 2.0f) "${animationScale.toInt()}x" else String.format(java.util.Locale.US, "%.1fx", animationScale)
+                                        val displayScaleText = if (animationScale % 1.0f == 0.0f) "${animationScale.toInt()}x" else String.format(java.util.Locale.US, "%.1fx", animationScale)
                                         Text(
                                             displayScaleText,
                                             style = MaterialTheme.typography.labelLarge,
@@ -1676,12 +1758,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     Slider(
                                         value = animationScale,
                                         onValueChange = {
-                                            val snapped = ((it * 10f).roundToInt() / 10f).coerceIn(0.2f, 2.0f)
+                                            val snapped = ((it * 10f).roundToInt() / 10f).coerceIn(0.2f, 4.0f)
                                             animationScale = snapped
                                             prefs.setAnimationScale(snapped)
                                         },
-                                        valueRange = 0.2f..2.0f,
-                                        steps = 17,
+                                        valueRange = 0.2f..4.0f,
+                                        steps = 37,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                 }
@@ -1829,6 +1911,17 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 HorizontalDivider(Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 RivoListItem(
+                                    headline = "Pfp shapes",
+                                    supporting = "Customize profile picture shapes across all screens",
+                                    leadingIcon = Icons.Outlined.AccountCircle,
+                                    iconContainerColor = ColorPurple,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("pfp_shapes_settings_link", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(PfpShapesSettingsScreenDestination()) }
+                                )
+                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                RivoListItem(
                                     headline = "Navigation",
                                     supporting = "Customize tab sections, default tab, and bottom bar appearance",
                                     leadingIcon = Icons.Default.ViewWeek,
@@ -1836,6 +1929,17 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     trailingIcon = Icons.Default.ChevronRight,
                                     modifier = Modifier.settingsSearchHighlight("navigation_settings_link", highlightedKey) { highlightedKey = null },
                                     onClick = { navigator.navigate(NavigationSettingsScreenDestination()) }
+                                )
+                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                RivoListItem(
+                                    headline = "Swipe Actions",
+                                    supporting = "Configure left and right swipe gestures for Call Logs, Contacts, Call Recordings, Notes, and Messages",
+                                    leadingIcon = Icons.Outlined.Swipe,
+                                    iconContainerColor = Color(0xFF673AB7),
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("swipe_actions", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(SwipeActionsScreenDestination()) }
                                 )
                                 HorizontalDivider(Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))

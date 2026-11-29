@@ -9,9 +9,11 @@ package com.coolappstore.everdialer.by.svhp.controller.util
  */
 object ContextMenuPrefs {
 
-    const val SECTION_FAVORITES = "favorites"
-    const val SECTION_CALL_LOGS = "call_logs"
-    const val SECTION_CONTACTS  = "contacts"
+    const val SECTION_FAVORITES   = "favorites"
+    const val SECTION_CALL_LOGS   = "call_logs"
+    const val SECTION_CONTACTS    = "contacts"
+    const val SECTION_SMS_SECTION = "sms_section"
+    const val SECTION_SMS_CHAT    = "sms_chat"
 
     private fun orderKey(section: String) = "context_menu_${section}_order"
     private fun showKey(section: String, itemKey: String) = "context_menu_${section}_show_$itemKey"

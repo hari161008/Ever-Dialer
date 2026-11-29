@@ -242,7 +242,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Tap Haptics", "Vibration on taps across the app", "tap_haptics", Icons.Outlined.Vibration, GsColorPurple),
         GlobalSettingsSearchEntry("Ring Haptic", "Incoming call vibration pattern, beat sync, and intensity", "ring_haptic", Icons.Outlined.RingVolume, GsColorPurple) { it.navigate(com.ramcosta.composedestinations.generated.destinations.RingHapticScreenDestination) },
         GlobalSettingsSearchEntry("Scroll Haptics", "Vibrate on scroll gestures across the app", "scroll_haptics", Icons.Outlined.SwipeVertical, GsColorIndigo),
-        GlobalSettingsSearchEntry("Authentication", "App lock, biometrics, and PIN/password", "authentication", Icons.Default.Fingerprint, Color(0xFF6750A4)),
+        GlobalSettingsSearchEntry("Authentication", "App lock, biometrics, PIN, password, or pattern", "authentication", Icons.Default.Fingerprint, Color(0xFF6750A4)),
         GlobalSettingsSearchEntry("Contacts Hider", "Hide contacts behind a secret code", "contacts_hider", Icons.Outlined.Lock, Color(0xFF5E35B1)),
         GlobalSettingsSearchEntry("Fake Call", "Schedule fake incoming calls without calling the real person", "fake_call", Icons.Outlined.PhoneCallback, GsColorRed),
         GlobalSettingsSearchEntry("Call Recording", "Open Ever Call Recorder", "call_recording", Icons.Default.FiberManualRecord, Color(0xFFE53935)),
@@ -251,7 +251,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Notifications", "PC Connect, Call Recording, and 4G/5G Switcher notifications", "notifications", Icons.Outlined.Notifications, GsColorOrange) { it.navigate(NotificationsSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Show blocked numbers in call logs", "Display calls from blocked numbers in your call history", "show_blocked_calls_in_call_logs", Icons.Outlined.PersonOff, GsColorBluGrey),
         GlobalSettingsSearchEntry("Auto Check For Updates", "Automatically check for updates when the app opens", "auto_check_updates", Icons.Default.Autorenew, GsColorAmber) { it.navigate(UpdatesScreenDestination) },
-        GlobalSettingsSearchEntry("Backup And Restore", "Save or restore app configuration, settings and calling cards", "backup_and_restore", Icons.Default.Backup, GsColorGreen) { it.navigate(BackupSettingsScreenDestination(initialTab = 0)) },
+        GlobalSettingsSearchEntry("Backup And Restore", "Save or restore app configuration, preferences, calling cards, notes, contacts, call logs & recordings", "backup_and_restore", Icons.Default.Backup, GsColorGreen) { it.navigate(BackupSettingsScreenDestination(initialTab = 0)) },
         GlobalSettingsSearchEntry("About Ever Dialer", "Version $APP_VERSION · Developer info", "about_app", Icons.Outlined.Info, GsColorBluGrey),
 
         // ── App Settings screen ──────────────────────────────────────────────────
@@ -333,7 +333,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Do Not Disturb", "Manage Do Not Disturb access", "dnd_settings", Icons.Outlined.VolumeUp, GsColorIndigo) { it.navigate(SoundVibrationScreenDestination(highlightKey = "dnd_settings")) },
 
         // ── Authentication (Biometric) screen ────────────────────────────────────
-        GlobalSettingsSearchEntry("Authentication Method", "System biometrics, PIN, or password", "auth_method", Icons.Default.Fingerprint, Color(0xFF6750A4)) { it.navigate(BiometricScreenDestination(highlightKey = "auth_method")) },
+        GlobalSettingsSearchEntry("Authentication Method", "System biometrics, PIN, password, or pattern", "auth_method", Icons.Default.Fingerprint, Color(0xFF6750A4)) { it.navigate(BiometricScreenDestination(highlightKey = "auth_method")) },
         GlobalSettingsSearchEntry("Verify without clicking enter", "Automatically verify PIN or password without pressing enter", "auth_auto_verify", Icons.Default.CheckCircle, GsColorGreen) { it.navigate(BiometricScreenDestination(highlightKey = "auth_auto_verify")) },
         GlobalSettingsSearchEntry("Lock App on Open", "Require authentication whenever the app opens", "lock_app_open", Icons.Default.Fingerprint, GsColorRed) { it.navigate(BiometricScreenDestination(highlightKey = "lock_app_open")) },
         GlobalSettingsSearchEntry("Lock Call Actions", "Require authentication for sensitive call actions", "lock_call_actions", Icons.Default.Fingerprint, GsColorTeal) { it.navigate(BiometricScreenDestination(highlightKey = "lock_call_actions")) },
@@ -370,6 +370,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Incoming Call PFP Shape", "Incoming Call: Choose avatar shape, 360° rotation animation & multiple shapes", "incoming_pfp_shape", Icons.Outlined.AccountCircle, GsColorGreen) { it.navigate(IncomingCallUIScreenDestination(highlightKey = "incoming_pfp_shape")) },
         GlobalSettingsSearchEntry("Animate Shape Rotation", "PFP Shape: Smooth 360° rotating mask while contact photo stays upright", "animate_shape_rotation", Icons.Default.Autorenew, GsColorPurple) { it.navigate(CallLogsSettingsScreenDestination(highlightKey = "call_logs_pfp_shape")) },
         GlobalSettingsSearchEntry("Choose Multiple Shapes", "PFP Shape: Select multiple designs to randomize avatar shape per contact", "choose_multiple_shapes", Icons.Default.Category, GsColorAmber) { it.navigate(CallLogsSettingsScreenDestination(highlightKey = "call_logs_pfp_shape")) },
+        GlobalSettingsSearchEntry("Pfp Shapes", "UI Elements: Customize avatar and profile picture shapes across all screens", "pfp_shapes_settings_link", Icons.Outlined.AccountCircle, GsColorPurple) { it.navigate(com.ramcosta.composedestinations.generated.destinations.PfpShapesSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Navigation Settings", "UI Elements: Customize tab sections, default tab, and bottom bar appearance", "navigation_settings_link", Icons.Default.ViewWeek, GsColorIndigo) { it.navigate(NavigationSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Context Menu Elements", "UI Elements: Customize Favourites, Call Logs, and Contacts context menus", "context_menu_elements", Icons.Default.MoreVert, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "context_menu_elements")) },
         GlobalSettingsSearchEntry("Contact Info Elements", "UI Elements: Toggle and drag to reorder elements in contact details", "contact_info_elements", Icons.Default.Contacts, GsColorAmber) { it.navigate(ContactInfoSettingsScreenDestination(highlightKey = "contact_info_elements")) },

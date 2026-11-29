@@ -402,7 +402,7 @@ fun BackupSettingsScreen(
                                 CardDivider()
                                 RivoSwitchListItem(
                                     headline = "Backup settings",
-                                    supporting = "Preferences, widgets, liquid glass, blur effects & app configuration",
+                                    supporting = "Preferences, app lock, PFP shapes, PC sync, widgets & customizations",
                                     leadingIcon = Icons.Outlined.Settings,
                                     iconContainerColor = Color(0xFF4CAF50),
                                     checked = backupSettings,
@@ -411,7 +411,7 @@ fun BackupSettingsScreen(
                                 CardDivider()
                                 RivoSwitchListItem(
                                     headline = "Backup calling cards",
-                                    supporting = "Saved calling cards, contact backgrounds, caller UI & PFP customization",
+                                    supporting = "Calling cards, custom backgrounds, caller UI, avatars & PFP customization",
                                     leadingIcon = Icons.Outlined.ContactPhone,
                                     iconContainerColor = Color(0xFF2196F3),
                                     checked = backupCallingCards,
@@ -553,7 +553,7 @@ fun BackupSettingsScreen(
                                 RivoExpressiveCard {
                                     RivoSwitchListItem(
                                         headline = "Restore settings",
-                                        supporting = if (contents.hasSettings || contents.hasLiquidGlass) "App preferences, widgets, liquid glass, blur effects & configuration" else "Not present in this backup",
+                                        supporting = if (contents.hasSettings || contents.hasLiquidGlass) "Preferences, app lock, PFP shapes, PC sync, widgets & customizations" else "Not present in this backup",
                                         leadingIcon = Icons.Outlined.Settings,
                                         iconContainerColor = Color(0xFF4CAF50),
                                         checked = restoreSettings,
@@ -563,7 +563,7 @@ fun BackupSettingsScreen(
                                     CardDivider()
                                     RivoSwitchListItem(
                                         headline = "Restore calling cards",
-                                        supporting = if (contents.hasCallingCards) "Saved calling cards, contact backgrounds, caller UI & PFP customization" else "Not present in this backup",
+                                        supporting = if (contents.hasCallingCards) "Calling cards, custom backgrounds, caller UI, avatars & PFP customization" else "Not present in this backup",
                                         leadingIcon = Icons.Outlined.ContactPhone,
                                         iconContainerColor = Color(0xFF2196F3),
                                         checked = restoreCallingCards,

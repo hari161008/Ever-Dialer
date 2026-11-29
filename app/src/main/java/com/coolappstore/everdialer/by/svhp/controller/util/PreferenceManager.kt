@@ -52,13 +52,13 @@ class PreferenceManager(context: Context) {
 
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == KEY_ANIMATION_SCALE) {
-            currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 2.0f)
+            currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
         }
         _settingsChanged.value += 1
     }
 
     init {
-        currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 2.0f)
+        currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
         prefs.registerOnSharedPreferenceChangeListener(listener)
     }
 
@@ -770,10 +770,10 @@ class PreferenceManager(context: Context) {
     fun setAnimationStyle(style: String) =
         setString(KEY_ANIMATION_STYLE, style)
 
-    fun getAnimationScale(): Float = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 2.0f)
+    fun getAnimationScale(): Float = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
 
     fun setAnimationScale(scale: Float) {
-        val rounded = ((scale * 10f).roundToInt() / 10f).coerceIn(0.2f, 2.0f)
+        val rounded = ((scale * 10f).roundToInt() / 10f).coerceIn(0.2f, 4.0f)
         prefs.edit().putFloat(KEY_ANIMATION_SCALE, rounded).apply()
         currentAnimationScale = rounded
         _settingsChanged.value += 1
@@ -1560,6 +1560,9 @@ class PreferenceManager(context: Context) {
         const val KEY_SMS_LAUNCHER_ICON_ENABLED     = "sms_launcher_icon_enabled"
         const val KEY_SMS_LAUNCHER_APP_NAME         = "sms_launcher_app_name"
         const val KEY_SMS_SELECTED_APP_ICON         = "sms_selected_app_icon"
+        const val KEY_CONTACTS_LAUNCHER_ICON_ENABLED = "contacts_launcher_icon_enabled"
+        const val KEY_CONTACTS_LAUNCHER_APP_NAME     = "contacts_launcher_app_name"
+        const val KEY_CONTACTS_SELECTED_APP_ICON     = "contacts_selected_app_icon"
         const val KEY_PINNED_SMS_THREADS            = "pinned_sms_threads"
         const val KEY_PINNED_SMS_MESSAGES           = "pinned_sms_messages"
         const val KEY_STARRED_SMS_MESSAGES          = "starred_sms_messages"

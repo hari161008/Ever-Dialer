@@ -49,6 +49,8 @@ object BackupManager {
     const val PREFS_WIDGET = "recent_calls_widget_prefs"
     const val PREFS_DIRECT_CALL_WIDGET = "direct_call_widget_prefs"
     const val PREFS_CONTACT_INFO_WIDGET = "contact_info_widget_prefs"
+    const val PREFS_MULTI_CALL_RECORDS = "multi_call_records_store"
+    const val PREFS_UPDATE = "app_update_prefs"
 
     val KNOWN_PREFS = listOf(
         PREFS_RIVO,
@@ -62,7 +64,9 @@ object BackupManager {
         PREFS_MISSED_CALL_DURATION,
         PREFS_WIDGET,
         PREFS_DIRECT_CALL_WIDGET,
-        PREFS_CONTACT_INFO_WIDGET
+        PREFS_CONTACT_INFO_WIDGET,
+        PREFS_MULTI_CALL_RECORDS,
+        PREFS_UPDATE
     )
 
     fun getBackupDir(context: Context): File {
@@ -87,6 +91,9 @@ object BackupManager {
                 key.startsWith("show_incoming_") ||
                 key.startsWith("show_ongoing_") ||
                 key.startsWith("show_fullscreen_") ||
+                key.startsWith("dialpad_bg_") ||
+                key.endsWith("_pfp_shape") ||
+                key.endsWith("_pfp_shape_animate") ||
                 key == PreferenceManager.KEY_SHOW_INCOMING_CALL_UI ||
                 key == PreferenceManager.KEY_SHOW_CALLER_UI ||
                 key == PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS ||
@@ -1193,6 +1200,17 @@ object BackupManager {
                     val smsAppName = prefMgr?.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
                     val smsIcon = prefMgr?.getString(PreferenceManager.KEY_SMS_SELECTED_APP_ICON, "default") ?: "default"
                     com.coolappstore.everdialer.by.svhp.view.screen.settings.updateSmsLauncherAliasFull(context, smsIconEnabled, smsAppName, smsIcon)
+
+                    // Re-apply Contacts launcher alias
+                    val contactsIconEnabled = prefMgr?.getBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, true) ?: true
+                    val contactsAppName = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Contacts") ?: "Contacts"
+                    val contactsIcon = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
+                    com.coolappstore.everdialer.by.svhp.view.screen.settings.updateContactsLauncherAliasFull(context, contactsIconEnabled, contactsAppName, contactsIcon)
+
+                    // Re-schedule Auto Backup if configured
+                    try {
+                        AutoBackupManager.scheduleAutoBackup(context)
+                    } catch (_: Throwable) {}
                 }
             } catch (_: Throwable) {}
 
@@ -1504,22 +1522,18 @@ object BackupManager {
                         val currentPath = prefs.getString(pathKey, "") ?: ""
                         val file = if (currentPath.isNotBlank()) File(currentPath) else null
                         if (file == null || !file.exists()) {
-                            val candidatePng = File(bgDir, "custom_bg_${prefix}.png")
-                            val candidateJpg = File(bgDir, "custom_bg_${prefix}.jpg")
-                            val candidateMp4 = File(bgDir, "custom_bg_${prefix}.mp4")
-                            when {
-                                candidatePng.exists() -> {
-                                    editor.putString(pathKey, candidatePng.absolutePath)
-                                    modified = true
-                                }
-                                candidateJpg.exists() -> {
-                                    editor.putString(pathKey, candidateJpg.absolutePath)
-                                    modified = true
-                                }
-                                candidateMp4.exists() -> {
-                                    editor.putString(pathKey, candidateMp4.absolutePath)
-                                    modified = true
-                                }
+                            val candidates = listOf(
+                                File(bgDir, "custom_bg_${prefix}.png"),
+                                File(bgDir, "custom_bg_${prefix}.jpg"),
+                                File(bgDir, "custom_bg_${prefix}.mp4"),
+                                File(bgDir, "${prefix}_bg.png"),
+                                File(bgDir, "${prefix}_bg.jpg"),
+                                File(bgDir, "${prefix}_bg.mp4")
+                            )
+                            val matched = candidates.firstOrNull { it.exists() }
+                            if (matched != null) {
+                                editor.putString(pathKey, matched.absolutePath)
+                                modified = true
                             }
                         }
                     }
@@ -1531,22 +1545,20 @@ object BackupManager {
                         val currentPath = prefs.getString(pathKey, "") ?: ""
                         val file = if (currentPath.isNotBlank()) File(currentPath) else null
                         if (file == null || !file.exists()) {
-                            val candidatePng = File(bgDir, "custom_pfp_${prefix}.png")
-                            val candidateJpg = File(bgDir, "custom_pfp_${prefix}.jpg")
-                            val candidateMp4 = File(bgDir, "custom_pfp_${prefix}.mp4")
-                            when {
-                                candidatePng.exists() -> {
-                                    editor.putString(pathKey, candidatePng.absolutePath)
-                                    modified = true
-                                }
-                                candidateJpg.exists() -> {
-                                    editor.putString(pathKey, candidateJpg.absolutePath)
-                                    modified = true
-                                }
-                                candidateMp4.exists() -> {
-                                    editor.putString(pathKey, candidateMp4.absolutePath)
-                                    modified = true
-                                }
+                            val candidates = listOf(
+                                File(bgDir, "custom_pfp_${prefix}.png"),
+                                File(bgDir, "custom_pfp_${prefix}.jpg"),
+                                File(bgDir, "custom_pfp_${prefix}.mp4"),
+                                File(bgDir, "${prefix}_pfp.png"),
+                                File(bgDir, "${prefix}_pfp.jpg"),
+                                File(bgDir, "${prefix}_pfp.mp4"),
+                                File(bgDir, "${prefix}_custom_pfp.png"),
+                                File(bgDir, "${prefix}_custom_pfp.jpg")
+                            )
+                            val matched = candidates.firstOrNull { it.exists() }
+                            if (matched != null) {
+                                editor.putString(pathKey, matched.absolutePath)
+                                modified = true
                             }
                         }
                     }

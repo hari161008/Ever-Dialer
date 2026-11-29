@@ -1104,6 +1104,802 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Contacts Launcher Aliases: Default Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_round"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Google Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_Google"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_google"
+            android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_Google"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_google"
+            android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_Google"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_google"
+            android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_Google"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_google"
+            android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_Google"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_google"
+            android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: NOTHING Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_Nothing"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_nothing"
+            android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_Nothing"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_nothing"
+            android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_Nothing"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_nothing"
+            android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_Nothing"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_nothing"
+            android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_Nothing"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_nothing"
+            android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: LineageOS Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_LineageOS"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_lineageos"
+            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_LineageOS"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_lineageos"
+            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_LineageOS"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_lineageos"
+            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_LineageOS"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_lineageos"
+            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_LineageOS"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_lineageos"
+            android:roundIcon="@mipmap/ic_launcher_contacts_lineageos_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Windows Phone Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_WindowsPhone"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_windows_phone"
+            android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_WindowsPhone"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_windows_phone"
+            android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_WindowsPhone"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_windows_phone"
+            android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_WindowsPhone"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_windows_phone"
+            android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_WindowsPhone"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_windows_phone"
+            android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Bubble Blue Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_BubbleBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_BubbleBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_BubbleBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_BubbleBlue"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_BubbleBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Purple Velvet Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_Purple"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_purple"
+            android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_Purple"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_purple"
+            android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_Purple"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_purple"
+            android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_Purple"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_purple"
+            android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_Purple"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_purple"
+            android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Amoled / GrapheneOS Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_Amoled"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_amoled"
+            android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_Amoled"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_amoled"
+            android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_Amoled"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_amoled"
+            android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_Amoled"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_amoled"
+            android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_Amoled"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_amoled"
+            android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Coral Sunset Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_Coral"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_coral"
+            android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_Coral"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_coral"
+            android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_Coral"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_coral"
+            android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_Coral"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_coral"
+            android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_Coral"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_coral"
+            android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Neon Mint Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_NeonGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_neon_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_NeonGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_neon_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_NeonGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_neon_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_NeonGreen"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_neon_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_NeonGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_neon_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Contacts Launcher Aliases: Yellow Icon -->
+        <activity-alias
+            android:name=".ContactsLauncherAliasContacts_Yellow"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_yellow"
+            android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_Yellow"
+            android:targetActivity=".MainActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_yellow"
+            android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_Yellow"
+            android:targetActivity=".MainActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_yellow"
+            android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasPeople_Yellow"
+            android:targetActivity=".MainActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_yellow"
+            android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_Yellow"
+            android:targetActivity=".MainActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_yellow"
+            android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ContactsLauncherAlias"
+            android:targetActivity=".MainActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+
 
         <activity-alias
             android:name=".MainActivityDefaultIcon"

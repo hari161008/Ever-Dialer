@@ -314,11 +314,16 @@ class MainActivity : FragmentActivity() {
                 val launchedFromSmsAlias = remember {
                     intent?.component?.className?.contains("SmsLauncherAlias") == true
                 }
+                val launchedFromContactsAlias = remember {
+                    intent?.component?.className?.contains("ContactsLauncherAlias") == true
+                }
 
                 // Compute start destination from prefs — done once so no flash
                 val startDestination = remember {
                     if (launchedFromSmsAlias) {
                         SmsScreenDestination()
+                    } else if (launchedFromContactsAlias) {
+                        ContactScreenDestination
                     } else {
                         when (prefs.getString(PreferenceManager.KEY_DEFAULT_TAB, "calls") ?: "calls") {
                             "favorites"  -> FavoritesScreenDestination
@@ -1300,6 +1305,14 @@ class MainActivity : FragmentActivity() {
 
         if (intent.component?.className?.contains("SmsLauncherAlias") == true) {
             navController.navigate(SmsScreenDestination().route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+            }
+            return
+        }
+
+        if (intent.component?.className?.contains("ContactsLauncherAlias") == true) {
+            navController.navigate(ContactScreenDestination.route) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true
             }
