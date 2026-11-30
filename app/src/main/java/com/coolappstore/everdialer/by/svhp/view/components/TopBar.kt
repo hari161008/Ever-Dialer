@@ -424,6 +424,7 @@ fun SettingsBackIconButton(
     val iconShape = remember(settingsVer) { prefs.getIconShape() }
     val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
     val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
     val backShapeKey = remember(iconShape) {
         IconShapeRegistry.resolveShapeKey(iconShape, "settings_back_btn")
     }
@@ -447,7 +448,7 @@ fun SettingsBackIconButton(
         },
         shape = backButtonShape,
         modifier = modifier
-            .size(44.dp * iconSizeScale)
+            .size(44.dp * iconBgShapeScale)
             .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = containerBg,
@@ -540,6 +541,7 @@ fun SettingsPillTopAppBar(
                     val iconShape = remember(settingsVer) { prefs.getIconShape() }
                     val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                     val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                    val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
                     val backShapeKey = remember(iconShape) {
                         IconShapeRegistry.resolveShapeKey(iconShape, "settings_pill_back")
                     }
@@ -564,7 +566,7 @@ fun SettingsPillTopAppBar(
                         enabled = true,
                         shape = backButtonShape,
                         modifier = Modifier
-                            .size(44.dp * iconSizeScale)
+                            .size(44.dp * iconBgShapeScale)
                             .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = backBtnBg,

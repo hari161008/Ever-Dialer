@@ -52,7 +52,7 @@ fun NewMessageScreen(
         prefs.getBoolean(PreferenceManager.KEY_SMS_MOBILE_ONLY, false)
     }
     val autoColor = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_AUTO_COLOR_AVATARS, true)
+        prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
     }
 
     var searchQuery by remember { mutableStateOf("") }

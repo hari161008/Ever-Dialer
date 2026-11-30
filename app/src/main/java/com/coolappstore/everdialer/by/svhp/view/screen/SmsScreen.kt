@@ -88,6 +88,8 @@ import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScr
 import com.ramcosta.composedestinations.generated.destinations.NewMessageScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsChatScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsArchiveListScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsTrashListScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
@@ -166,7 +168,7 @@ fun SmsScreen(
         prefs.getBoolean(PreferenceManager.KEY_SMS_UNREAD_AT_TOP, true)
     }
     val autoColor = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_AUTO_COLOR_AVATARS, true)
+        prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
     }
     val showAvatar = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_AVATAR, true)
@@ -220,29 +222,38 @@ fun SmsScreen(
     }
 
     val pinnedThreads = remember(settingsVer) { prefs.getPinnedSmsThreads() }
+    val archivedThreads = remember(settingsVer) { prefs.getSmsArchivedThreadIds() }
+    val trashThreads = remember(settingsVer) { prefs.getSmsTrashThreadIds() }
+    val showArchiveDotPref = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SMS_ARCHIVE_NOTIF_DOT, true) }
+    val hasArchivedUnread = remember(rawConversations, archivedThreads, showArchiveDotPref) {
+        showArchiveDotPref && rawConversations.any { archivedThreads.contains(it.threadId) && (!it.isRead || it.unreadCount > 0) }
+    }
+    val activeRawConversations = remember(rawConversations, archivedThreads, trashThreads) {
+        rawConversations.filterNot { archivedThreads.contains(it.threadId) || trashThreads.contains(it.threadId) }
+    }
     val starredMessages by smsVM.starredMessages.collectAsState()
 
-    val filterConversations: (String) -> List<SmsConversation> = remember(rawConversations, favoriteNumbers, favoriteNames, customCategories) {
+    val filterConversations: (String) -> List<SmsConversation> = remember(activeRawConversations, favoriteNumbers, favoriteNames, customCategories) {
         { filter ->
             val custom = customCategories.firstOrNull { it.id == filter }
             val byFilter = when {
                 custom != null -> {
-                    rawConversations.filter { conv ->
+                    activeRawConversations.filter { conv ->
                         custom.contactPhones.any { numbersLikelyMatch(conv.address, it) }
                     }
                 }
                 filter == "favourites" -> {
-                    rawConversations.filter { conv ->
+                    activeRawConversations.filter { conv ->
                         favoriteNames.contains(conv.contactName?.trim()?.lowercase()) ||
                         favoriteNumbers.any { numbersLikelyMatch(conv.address, it) }
                     }
                 }
-                filter == "contacts" -> rawConversations.filter { !it.contactName.isNullOrBlank() }
-                filter == "unknown" -> rawConversations.filter { it.contactName.isNullOrBlank() }
-                filter == "otp" -> rawConversations.filter { conv ->
+                filter == "contacts" -> activeRawConversations.filter { !it.contactName.isNullOrBlank() }
+                filter == "unknown" -> activeRawConversations.filter { it.contactName.isNullOrBlank() }
+                filter == "otp" -> activeRawConversations.filter { conv ->
                     OTP_REGEX.containsMatchIn(conv.snippet)
                 }
-                else -> rawConversations
+                else -> activeRawConversations
             }
             byFilter.sortedByDescending { it.date }
         }
@@ -264,7 +275,7 @@ fun SmsScreen(
         }
     }
 
-    val conversations = remember(rawConversations, selectedFilter, favoriteNumbers, favoriteNames, pinnedThreads) {
+    val conversations = remember(activeRawConversations, selectedFilter, favoriteNumbers, favoriteNames, pinnedThreads) {
         filterConversations(selectedFilter)
     }
 
@@ -457,16 +468,74 @@ fun SmsScreen(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                // Quik Settings
-                                IconButton(onClick = {
-                                    com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.92f, 0.06f)
-                                    navigator.navigate(SmsSettingsScreenDestination())
-                                }) {
-                                    Icon(
-                                        Icons.Outlined.Settings,
-                                        contentDescription = "Quik SMS Settings",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                // 3-dot Menu (Archive, Trash, SMS Settings)
+                                var showTopMenu by remember { mutableStateOf(false) }
+                                Box {
+                                    FilledIconButton(
+                                        onClick = { showTopMenu = true },
+                                        shape = CircleShape,
+                                        modifier = Modifier.size(40.dp),
+                                        colors = IconButtonDefaults.filledIconButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.size(24.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                Icons.Default.MoreVert,
+                                                contentDescription = "More options",
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                            if (hasArchivedUnread) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .align(Alignment.TopEnd)
+                                                        .size(8.dp)
+                                                        .background(MaterialTheme.colorScheme.primary, CircleShape)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    RivoDropdownMenu(
+                                        expanded = showTopMenu,
+                                        onDismissRequest = { showTopMenu = false }
+                                    ) {
+                                        RivoDropdownMenuItem(
+                                            text = "Archive",
+                                            icon = Icons.Outlined.Archive,
+                                            iconTint = Color(0xFF673AB7),
+                                            onClick = {
+                                                showTopMenu = false
+                                                navigator.navigate(SmsArchiveListScreenDestination)
+                                            }
+                                        )
+                                        RivoDropdownMenuItem(
+                                            text = "Trash",
+                                            icon = Icons.Outlined.Delete,
+                                            iconTint = MaterialTheme.colorScheme.error,
+                                            onClick = {
+                                                showTopMenu = false
+                                                navigator.navigate(SmsTrashListScreenDestination)
+                                            }
+                                        )
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                                        )
+                                        RivoDropdownMenuItem(
+                                            text = "SMS Settings",
+                                            icon = Icons.Outlined.Settings,
+                                            iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            onClick = {
+                                                showTopMenu = false
+                                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.92f, 0.06f)
+                                                navigator.navigate(SmsSettingsScreenDestination())
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1643,25 +1712,31 @@ fun SmsScreen(
 
     // Delete single thread confirmation
     threadToDelete?.let { conv ->
+        val moveToTrash = prefs.getBoolean(PreferenceManager.KEY_SMS_MOVE_TO_TRASH, true)
         AlertDialog(
             onDismissRequest = { threadToDelete = null },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete conversation?") },
-            text = { Text("Delete conversation with ${conv.contactName ?: conv.address}?") },
+            title = { Text(if (moveToTrash) "Move to trash?" else "Delete conversation?") },
+            text = { Text(if (moveToTrash) "Move conversation with ${conv.contactName ?: conv.address} to trash?" else "Delete conversation with ${conv.contactName ?: conv.address}?") },
             confirmButton = {
                 TextButton(
                     onClick = {
                         val tid = conv.threadId
                         threadToDelete = null
-                        if (!DefaultSmsManager.isDefaultSms(context)) {
-                            showDefaultSmsRequiredDialog = true
+                        if (moveToTrash) {
+                            prefs.setSmsThreadInTrash(tid, true)
+                            android.widget.Toast.makeText(context, "Moved to trash", android.widget.Toast.LENGTH_SHORT).show()
                         } else {
-                            smsVM.deleteThread(tid)
+                            if (!DefaultSmsManager.isDefaultSms(context)) {
+                                showDefaultSmsRequiredDialog = true
+                            } else {
+                                smsVM.deleteThread(tid)
+                            }
                         }
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(if (moveToTrash) "Move to trash" else "Delete")
                 }
             },
             dismissButton = {
@@ -1674,26 +1749,32 @@ fun SmsScreen(
 
     // Delete multiple selected threads confirmation
     if (showDeleteMultipleDialog) {
+        val moveToTrash = prefs.getBoolean(PreferenceManager.KEY_SMS_MOVE_TO_TRASH, true)
         AlertDialog(
             onDismissRequest = { showDeleteMultipleDialog = false },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete ${selectedThreadIds.size} conversations?") },
-            text = { Text("All messages in the selected conversations will be permanently deleted.") },
+            title = { Text(if (moveToTrash) "Move ${selectedThreadIds.size} conversations to trash?" else "Delete ${selectedThreadIds.size} conversations?") },
+            text = { Text(if (moveToTrash) "Selected conversations will be moved to trash." else "All messages in the selected conversations will be permanently deleted.") },
             confirmButton = {
                 TextButton(
                     onClick = {
                         val toDelete = selectedThreadIds.toList()
                         selectedThreadIds.clear()
                         showDeleteMultipleDialog = false
-                        if (!DefaultSmsManager.isDefaultSms(context)) {
-                            showDefaultSmsRequiredDialog = true
+                        if (moveToTrash) {
+                            toDelete.forEach { prefs.setSmsThreadInTrash(it, true) }
+                            android.widget.Toast.makeText(context, "Moved to trash", android.widget.Toast.LENGTH_SHORT).show()
                         } else {
-                            smsVM.deleteMultipleThreads(toDelete)
+                            if (!DefaultSmsManager.isDefaultSms(context)) {
+                                showDefaultSmsRequiredDialog = true
+                            } else {
+                                smsVM.deleteMultipleThreads(toDelete)
+                            }
                         }
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete All")
+                    Text(if (moveToTrash) "Move to trash" else "Delete All")
                 }
             },
             dismissButton = {
@@ -1800,7 +1881,7 @@ private fun SelectionActionButton(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ConversationItemRow(
+internal fun ConversationItemRow(
     conversation: SmsConversation,
     timeStr: String,
     isSelected: Boolean,
@@ -2117,7 +2198,7 @@ private fun SmsConversationContextMenuItems(
     onDeleteRequest: () -> Unit
 ) {
     val defaultKeys = remember {
-        listOf("call", "float", "pin_chat", "mute_notifications", "mark_read_unread", "select", "block_number", "delete")
+        listOf("call", "float", "pin_chat", "mute_notifications", "mark_read_unread", "select", "block_number", "archive", "delete")
     }
     val visibleKeys = remember {
         ContextMenuPrefs.resolvedKeys(prefs, ContextMenuPrefs.SECTION_SMS_SECTION, defaultKeys)
@@ -2169,6 +2250,10 @@ private fun SmsConversationContextMenuItems(
                             }
                         }
                     } else null
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                 )
             }
             "float" -> {
@@ -2250,6 +2335,10 @@ private fun SmsConversationContextMenuItems(
                         selectedThreadIds.add(conv.threadId)
                     }
                 )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                )
             }
             "block_number" -> {
                 RivoDropdownMenuItem(
@@ -2261,6 +2350,23 @@ private fun SmsConversationContextMenuItems(
                         onDismiss()
                         com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.block(context, prefs, conv.address)
                         android.widget.Toast.makeText(context, "Blocked ${conv.contactName ?: conv.address}", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
+            "archive" -> {
+                val isArchived = prefs.isSmsThreadArchived(conv.threadId)
+                RivoDropdownMenuItem(
+                    text = if (isArchived) "Unarchive" else "Archive",
+                    icon = Icons.Outlined.Archive,
+                    iconTint = Color(0xFF673AB7),
+                    onClick = {
+                        onDismiss()
+                        prefs.setSmsThreadArchived(conv.threadId, !isArchived)
+                        android.widget.Toast.makeText(
+                            context,
+                            if (isArchived) "Unarchived chat" else "Chat archived",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
                     }
                 )
             }

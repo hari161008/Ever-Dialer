@@ -65,6 +65,9 @@ fun IconShapesScreen(
     var iconSize by remember(settingsVer) {
         mutableStateOf(prefs.getIconSize())
     }
+    var iconBgShapeSize by remember(settingsVer) {
+        mutableStateOf(prefs.getIconBgShapeSize())
+    }
 
     fun triggerHaptic() {
         if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
@@ -88,6 +91,14 @@ fun IconShapesScreen(
             0.65f + (iconSize - 0.10f) / 0.40f * 0.35f
         } else {
             1.0f + (iconSize - 0.50f) / 0.50f * 0.45f
+        }
+    }
+
+    val iconBgScaleMultiplier = remember(iconBgShapeSize) {
+        if (iconBgShapeSize <= 0.50f) {
+            0.65f + (iconBgShapeSize - 0.10f) / 0.40f * 0.35f
+        } else {
+            1.0f + (iconBgShapeSize - 0.50f) / 0.50f * 0.45f
         }
     }
 
@@ -198,7 +209,7 @@ fun IconShapesScreen(
                                             shapeKey = resolvedKey,
                                             shape = shape,
                                             animateRotation = animateRotation,
-                                            modifier = Modifier.size(46.dp * iconScaleMultiplier)
+                                            modifier = Modifier.size(46.dp * iconBgScaleMultiplier)
                                         ) {
                                             Surface(
                                                 color = color.copy(alpha = 0.18f),
@@ -289,6 +300,66 @@ fun IconShapesScreen(
                                     onValueChange = {
                                         iconSize = it
                                         prefs.setIconSize(it)
+                                    },
+                                    valueRange = 0.10f..1.0f,
+                                    steps = 17,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                )
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 12.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                                )
+
+                                // Icon Background Shape Slider
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = Color(0xFF9C27B0).copy(alpha = 0.15f),
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Outlined.Category,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF9C27B0),
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            "Icon Background Shape",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                                        modifier = Modifier.padding(start = 8.dp)
+                                    ) {
+                                        Text(
+                                            "${(iconBgShapeSize * 100).roundToInt()}%",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                                Slider(
+                                    value = iconBgShapeSize,
+                                    onValueChange = {
+                                        iconBgShapeSize = it
+                                        prefs.setIconBgShapeSize(it)
                                     },
                                     valueRange = 0.10f..1.0f,
                                     steps = 17,

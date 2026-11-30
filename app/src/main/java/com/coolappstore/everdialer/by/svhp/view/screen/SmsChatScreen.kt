@@ -220,7 +220,7 @@ fun SmsChatScreen(
         prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_STT, true)
     }
     val autoColor = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_AUTO_COLOR_AVATARS, true)
+        prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
     }
     val smsAvatarConfig = com.coolappstore.everdialer.by.svhp.view.components.rememberAvatarDisplayConfig(
         prefs,
@@ -712,6 +712,7 @@ fun SmsChatScreen(
                         val iconShape = remember(settingsVer) { prefs.getIconShape() }
                         val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                         val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                        val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
                         val backShapeKey = remember(iconShape) {
                             IconShapeRegistry.resolveShapeKey(iconShape, "sms_chat_back")
                         }
@@ -730,7 +731,7 @@ fun SmsChatScreen(
                             shape = backButtonShape,
                             modifier = Modifier
                                 .padding(start = 6.dp)
-                                .size(48.dp * iconSizeScale)
+                                .size(48.dp * iconBgShapeScale)
                                 .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                         ) {
                             Icon(

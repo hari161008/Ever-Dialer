@@ -853,6 +853,51 @@ class PreferenceManager(context: Context) {
         }
     }
 
+    fun getIconBgShapeSize(): Float {
+        return getFloat(KEY_ICON_BG_SHAPE_SIZE, DEFAULT_ICON_BG_SHAPE_SIZE).coerceIn(0.10f, 1.0f)
+    }
+
+    fun setIconBgShapeSize(size: Float) {
+        setFloat(KEY_ICON_BG_SHAPE_SIZE, size.coerceIn(0.10f, 1.0f))
+    }
+
+    fun getIconBgShapeScale(): Float {
+        val f = getIconBgShapeSize()
+        return if (f <= 0.50f) {
+            0.65f + (f - 0.10f) / 0.40f * 0.35f
+        } else {
+            1.0f + (f - 0.50f) / 0.50f * 0.45f
+        }
+    }
+
+    fun getSmsArchivedThreadIds(): Set<Long> =
+        getString(KEY_SMS_ARCHIVED_THREAD_IDS, "")?.split(",")?.mapNotNull { it.trim().toLongOrNull() }?.toSet() ?: emptySet()
+
+    fun isSmsThreadArchived(threadId: Long): Boolean =
+        getSmsArchivedThreadIds().contains(threadId)
+
+    fun setSmsThreadArchived(threadId: Long, archived: Boolean) {
+        val current = getSmsArchivedThreadIds().toMutableSet()
+        if (archived) current.add(threadId) else current.remove(threadId)
+        setString(KEY_SMS_ARCHIVED_THREAD_IDS, current.joinToString(","))
+    }
+
+    fun getSmsTrashThreadIds(): Set<Long> =
+        getString(KEY_SMS_TRASH_THREAD_IDS, "")?.split(",")?.mapNotNull { it.trim().toLongOrNull() }?.toSet() ?: emptySet()
+
+    fun isSmsThreadInTrash(threadId: Long): Boolean =
+        getSmsTrashThreadIds().contains(threadId)
+
+    fun setSmsThreadInTrash(threadId: Long, inTrash: Boolean) {
+        val current = getSmsTrashThreadIds().toMutableSet()
+        if (inTrash) current.add(threadId) else current.remove(threadId)
+        setString(KEY_SMS_TRASH_THREAD_IDS, current.joinToString(","))
+    }
+
+    fun clearSmsTrash() {
+        setString(KEY_SMS_TRASH_THREAD_IDS, "")
+    }
+
     fun getContactInfoPfpSize(): Float {
         if (!contains(KEY_CONTACT_INFO_PFP_SIZE)) return DEFAULT_CONTACT_INFO_PFP_SIZE
         val v = getFloat(KEY_CONTACT_INFO_PFP_SIZE, DEFAULT_CONTACT_INFO_PFP_SIZE)
@@ -1273,6 +1318,8 @@ class PreferenceManager(context: Context) {
         const val KEY_ICON_SHAPE_ANIMATE    = "icon_shape_animate"
         const val KEY_ICON_SIZE             = "icon_size"
         const val DEFAULT_ICON_SIZE         = 0.50f
+        const val KEY_ICON_BG_SHAPE_SIZE    = "icon_bg_shape_size"
+        const val DEFAULT_ICON_BG_SHAPE_SIZE = 0.50f
         const val KEY_SHOW_AVATARS_CALLS    = "show_avatars_calls"
         const val KEY_SHOW_AVATARS_CONTACTS = "show_avatars_contacts"
         const val KEY_CONTACTS_SORT_BY      = "contacts_sort_by"
@@ -1635,6 +1682,11 @@ class PreferenceManager(context: Context) {
         const val KEY_MUTED_SMS_ADDRESSES           = "muted_sms_addresses"
         const val KEY_SCHEDULED_SMS                 = "scheduled_sms_list"
         const val KEY_SMS_FLOATING_BUBBLE           = "sms_floating_bubble"
+        const val KEY_SMS_KEEP_CHATS_ARCHIVED       = "sms_keep_chats_archived"
+        const val KEY_SMS_ARCHIVE_NOTIF_DOT         = "sms_archive_notif_dot"
+        const val KEY_SMS_MOVE_TO_TRASH             = "sms_move_to_trash"
+        const val KEY_SMS_ARCHIVED_THREAD_IDS       = "sms_archived_thread_ids"
+        const val KEY_SMS_TRASH_THREAD_IDS          = "sms_trash_thread_ids"
 
         const val KEY_APP_OPEN_COUNT                = "app_open_count"
         const val KEY_LAST_APP_VERSION              = "last_app_version"

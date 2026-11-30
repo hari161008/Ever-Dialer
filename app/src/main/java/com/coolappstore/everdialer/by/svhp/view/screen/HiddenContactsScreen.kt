@@ -78,6 +78,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                     val iconShape = remember(settingsVersion) { prefs.getIconShape() }
                     val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
                     val iconSizeScale = remember(settingsVersion) { prefs.getIconSizeScale() }
+                    val iconBgShapeScale = remember(settingsVersion) { prefs.getIconBgShapeScale() }
                     val backShapeKey = remember(iconShape) {
                         IconShapeRegistry.resolveShapeKey(iconShape, "hidden_contacts_back")
                     }
@@ -92,7 +93,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                         shape = backButtonShape,
                         modifier = Modifier
                             .padding(start = 8.dp)
-                            .size(40.dp * iconSizeScale)
+                            .size(40.dp * iconBgShapeScale)
                             .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

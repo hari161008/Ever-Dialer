@@ -313,6 +313,12 @@ val settingsRoutes = setOf(
     "ratings_web_view_screen",
     "donate_web_view_screen",
     "sms_settings_screen",
+    "sms_appearance_settings_screen",
+    "sms_sending_receiving_settings_screen",
+    "avatars_settings_screen",
+    "sms_archive_settings_screen",
+    "sms_archive_list_screen",
+    "sms_trash_list_screen",
     "sms_chat_screen",
     "new_message_screen",
     "blocked_numbers_screen",
@@ -336,7 +342,7 @@ fun isSettingsRoute(route: String?): Boolean {
     if (route == null) return false
     val base = route.substringBefore("?").substringBefore("/")
     if (route.contains("recordings_screen", ignoreCase = true) && route.contains("openedFromSettings=true", ignoreCase = true)) return true
-    return base in settingsRoutes || base.contains("icon_shape", ignoreCase = true) || base.contains("pfp_shape", ignoreCase = true) || base.contains("settings", ignoreCase = true) || base.contains("customis", ignoreCase = true) || base.contains("about", ignoreCase = true) || base.contains("contact_details", ignoreCase = true) || base.contains("call_log_detail", ignoreCase = true) || base.contains("search", ignoreCase = true) || base.contains("contact_edit", ignoreCase = true) || base.contains("sms_chat", ignoreCase = true) || base.contains("new_message", ignoreCase = true) || base.contains("blocked", ignoreCase = true) || base.contains("ussd", ignoreCase = true) || base.contains("scheduled", ignoreCase = true)
+    return base in settingsRoutes || base.contains("icon_shape", ignoreCase = true) || base.contains("pfp_shape", ignoreCase = true) || base.contains("settings", ignoreCase = true) || base.contains("customis", ignoreCase = true) || base.contains("about", ignoreCase = true) || base.contains("contact_details", ignoreCase = true) || base.contains("call_log_detail", ignoreCase = true) || base.contains("search", ignoreCase = true) || base.contains("contact_edit", ignoreCase = true) || base.contains("sms_chat", ignoreCase = true) || base.contains("new_message", ignoreCase = true) || base.contains("blocked", ignoreCase = true) || base.contains("ussd", ignoreCase = true) || base.contains("scheduled", ignoreCase = true) || base.contains("sms_archive", ignoreCase = true) || base.contains("sms_trash", ignoreCase = true) || base.contains("avatars", ignoreCase = true)
 }
 
 fun isSettingsRoute(entry: NavBackStackEntry?): Boolean {

@@ -1240,6 +1240,7 @@ fun ContactDetailsScreen(
                         val iconShape = remember(settingsVer) { prefs.getIconShape() }
                         val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                         val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                        val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
                         val backShapeKey = remember(iconShape) {
                             IconShapeRegistry.resolveShapeKey(iconShape, "contact_details_back")
                         }
@@ -1258,7 +1259,7 @@ fun ContactDetailsScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(44.dp * iconSizeScale)
+                                    .size(44.dp * iconBgShapeScale)
                                     .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                     .clip(backButtonShape)
                                     .background(topFloatingBg),

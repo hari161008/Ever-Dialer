@@ -547,6 +547,7 @@ fun RivoStatCard(
     val iconShape = remember(settingsVer) { prefs.getIconShape() }
     val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
     val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
     val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
@@ -626,7 +627,7 @@ fun RivoStatCard(
                 shape = badgeShape,
                 color = iconBgColor,
                 modifier = Modifier
-                    .size(34.dp * iconSizeScale)
+                    .size(34.dp * iconBgShapeScale)
                     .align(Alignment.TopEnd)
                     .then(if (shouldAnimateBadge) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
             ) {
@@ -828,6 +829,7 @@ fun RivoIconBox(
     val iconShape = remember(settingsVer) { prefs.getIconShape() }
     val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
     val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
     val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
@@ -888,7 +890,7 @@ fun RivoIconBox(
         fgColor
     }
 
-    val effectiveBoxSize = size * iconSizeScale
+    val effectiveBoxSize = size * iconBgShapeScale
     val effectiveIconSize = iconSize * iconSizeScale
 
     Surface(

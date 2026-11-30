@@ -9,6 +9,7 @@ import com.ramcosta.composedestinations.generated.destinations.ContactInfoSettin
 import com.ramcosta.composedestinations.generated.destinations.ContactsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.FavouritesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NotesSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.AvatarsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PfpShapesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NavigationSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
@@ -1987,60 +1988,15 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
-                                RivoSwitchListItem(
-                                    headline = "Show Avatars in Calls",
-                                    supporting = "Displays avatars in call history and logs",
-                                    leadingIcon = Icons.Outlined.Call,
-                                    iconContainerColor = ColorIndigo,
-                                    checked = showAvatarsInCalls,
-                                    modifier = Modifier.settingsSearchHighlight("avatar_calls", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = { showAvatarsInCalls = it; prefs.setBoolean(PreferenceManager.KEY_SHOW_AVATARS_CALLS, it) }
-                                )
-                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                RivoSwitchListItem(
-                                    headline = "Show Avatars in Contacts",
-                                    supporting = "Displays avatars in contacts list",
-                                    leadingIcon = Icons.Outlined.Person,
-                                    iconContainerColor = ColorTeal,
-                                    checked = showAvatarsInContacts,
-                                    modifier = Modifier.settingsSearchHighlight("avatar_contacts", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = { showAvatarsInContacts = it; prefs.setBoolean(PreferenceManager.KEY_SHOW_AVATARS_CONTACTS, it) }
-                                )
-                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                RivoSwitchListItem(
-                                    headline = "Show Picture in Avatar",
-                                    supporting = "Shows the contact picture if available",
-                                    leadingIcon = Icons.Outlined.AccountCircle,
-                                    iconContainerColor = ColorGreen,
-                                    checked = showPicture,
-                                    modifier = Modifier.settingsSearchHighlight("avatar_picture", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = { showPicture = it; prefs.setBoolean(PreferenceManager.KEY_SHOW_PICTURE, it) }
-                                )
-                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                RivoSwitchListItem(
-                                    headline = "Show First Letter in Avatar",
-                                    supporting = "Displays letter when picture is missing",
-                                    leadingIcon = Icons.Outlined.TextFields,
-                                    iconContainerColor = ColorAmber,
-                                    checked = showFirstLetter,
-                                    modifier = Modifier.settingsSearchHighlight("avatar_first_letter", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = { showFirstLetter = it; prefs.setBoolean(PreferenceManager.KEY_SHOW_FIRST_LETTER, it) }
-                                )
-                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                RivoSwitchListItem(
-                                    headline = "Show avatar in SMS",
-                                    supporting = "Display contact avatar in SMS messages list",
+                                RivoListItem(
+                                    headline = "Avatars",
+                                    supporting = "Visibility in calls, contacts and SMS, contact picture, initials, and colors",
                                     leadingIcon = Icons.Outlined.AccountCircle,
                                     iconContainerColor = ColorPurple,
-                                    checked = showAvatarSms,
-                                    modifier = Modifier.settingsSearchHighlight("sms_show_avatar", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = {
-                                        showAvatarSms = it
-                                        prefs.setBoolean(PreferenceManager.KEY_SMS_SHOW_AVATAR, it)
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("avatars_settings_link", highlightedKey) { highlightedKey = null },
+                                    onClick = {
+                                        navigator.navigate(AvatarsSettingsScreenDestination())
                                     }
                                 )
                             }

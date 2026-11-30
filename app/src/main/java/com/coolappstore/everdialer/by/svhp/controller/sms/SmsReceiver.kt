@@ -124,6 +124,12 @@ class SmsReceiver : BroadcastReceiver() {
 
                 // Resolve contact name and photo for notification
                 val prefs = PreferenceManager(context)
+                if (threadId > 0 && prefs.isSmsThreadArchived(threadId)) {
+                    val keepArchived = prefs.getBoolean(PreferenceManager.KEY_SMS_KEEP_CHATS_ARCHIVED, true)
+                    if (!keepArchived) {
+                        prefs.setSmsThreadArchived(threadId, false)
+                    }
+                }
                 val isBlocked = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.isBlocked(context, prefs, address)
                 val isMuted = prefs.isSmsMuted(address)
 
@@ -275,7 +281,7 @@ class SmsReceiver : BroadcastReceiver() {
             null
         } ?: run {
             val prefs = PreferenceManager(context)
-            val autoColor = prefs.getBoolean(PreferenceManager.KEY_SMS_AUTO_COLOR_AVATARS, true)
+            val autoColor = prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
             createAvatarBitmap(context, displayName, autoColor)
         }
 

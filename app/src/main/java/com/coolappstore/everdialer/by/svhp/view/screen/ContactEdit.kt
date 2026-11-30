@@ -318,6 +318,7 @@ fun ContactEditScreen(
                     val iconShape = remember(settingsVersion) { prefs.getIconShape() }
                     val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
                     val iconSizeScale = remember(settingsVersion) { prefs.getIconSizeScale() }
+                    val iconBgShapeScale = remember(settingsVersion) { prefs.getIconBgShapeScale() }
                     val backShapeKey = remember(iconShape) {
                         IconShapeRegistry.resolveShapeKey(iconShape, "contact_edit_back")
                     }
@@ -332,7 +333,7 @@ fun ContactEditScreen(
                         shape = backButtonShape,
                         modifier = Modifier
                             .padding(start = 8.dp)
-                            .size(40.dp * iconSizeScale)
+                            .size(40.dp * iconBgShapeScale)
                             .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
