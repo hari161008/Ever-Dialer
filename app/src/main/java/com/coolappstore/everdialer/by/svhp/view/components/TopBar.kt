@@ -332,6 +332,9 @@ fun SettingsIconButton(
     }
     val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
     val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
+    val safeContainerSize = (50.dp * iconBgShapeScale).coerceIn(40.dp, 56.dp)
+    val safeIconSize = (22.dp * iconSizeScale).coerceIn(16.dp, 28.dp)
     val settingsShapeKey = remember(iconShape) {
         IconShapeRegistry.resolveShapeKey(iconShape, "top_bar_settings")
     }
@@ -364,7 +367,7 @@ fun SettingsIconButton(
             navigator.navigate(SettingsScreenDestination())
         },
         modifier = modifier
-            .size(52.dp * iconSizeScale)
+            .size(safeContainerSize)
             .zIndex(if (isExpanded) 1000f else 2f)
             .graphicsLayer {
                 val s = settingsScale * bounceScale.value
@@ -397,7 +400,7 @@ fun SettingsIconButton(
                 contentDescription = "Settings",
                 tint = settingsFgColor,
                 modifier = Modifier
-                    .size(22.dp * iconSizeScale)
+                    .size(safeIconSize)
                     .then(if (shouldAnimateSettings) Modifier.graphicsLayer {
                         rotationZ = -rotationAngleProvider()
                         scaleX = 1.18f
@@ -566,7 +569,7 @@ fun SettingsPillTopAppBar(
                         enabled = true,
                         shape = backButtonShape,
                         modifier = Modifier
-                            .size(44.dp * iconBgShapeScale)
+                            .size((44.dp * iconBgShapeScale).coerceIn(36.dp, 50.dp))
                             .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = backBtnBg,
@@ -579,7 +582,7 @@ fun SettingsPillTopAppBar(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
                             modifier = Modifier
-                                .size(22.dp * iconSizeScale)
+                                .size((22.dp * iconSizeScale).coerceIn(16.dp, 26.dp))
                                 .then(if (shouldAnimateBack) Modifier.graphicsLayer {
                                     rotationZ = -rotationAngleProvider()
                                     scaleX = 1.18f

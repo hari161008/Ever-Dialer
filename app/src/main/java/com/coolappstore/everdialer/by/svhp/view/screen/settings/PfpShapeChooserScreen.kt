@@ -11,6 +11,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.PhotoSizeSelectLarge
+import androidx.compose.material.icons.outlined.AspectRatio
+import kotlin.math.roundToInt
+
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +87,28 @@ fun PfpShapeChooserScreen(
     var chooseMultipleShapes by remember(rawShapePref) {
         mutableStateOf(PfpShapeRegistry.parseShapeKeys(rawShapePref).size > 1)
     }
+    var pfpSize by remember(settingsVer) {
+        mutableStateOf(prefs.getPfpSize(shapePrefKey))
+    }
+    var pfpBgShapeSize by remember(settingsVer) {
+        mutableStateOf(prefs.getPfpBgShapeSize(shapePrefKey))
+    }
+
+    val pfpScaleMultiplier = remember(pfpSize) {
+        if (pfpSize <= 0.50f) {
+            0.65f + (pfpSize - 0.10f) / 0.40f * 0.35f
+        } else {
+            1.0f + (pfpSize - 0.50f) / 0.50f * 0.45f
+        }
+    }
+
+    val pfpBgScaleMultiplier = remember(pfpBgShapeSize) {
+        if (pfpBgShapeSize <= 0.50f) {
+            0.65f + (pfpBgShapeSize - 0.10f) / 0.40f * 0.35f
+        } else {
+            1.0f + (pfpBgShapeSize - 0.50f) / 0.50f * 0.45f
+        }
+    }
 
     fun saveShapes(keys: Set<String>) {
         selectedKeys = keys
@@ -148,6 +174,215 @@ fun PfpShapeChooserScreen(
                     }
                 }
             }
+
+            // Live preview card showing sample profile avatars
+            item(span = { GridItemSpan(3) }) {
+                RivoAnimatedSection(delayMs = 10L) {
+                    Column {
+                        Text(
+                            "Preview",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = rivoHeadingColor(),
+                            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                        )
+                        RivoExpressiveCard {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 16.dp, horizontal = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val previewContacts = remember {
+                                    listOf(
+                                        Pair("Alice", Color(0xFFE91E63)),
+                                        Pair("Bob", Color(0xFF009688)),
+                                        Pair("Carol", Color(0xFF3F51B5)),
+                                        Pair("David", Color(0xFFFF9800))
+                                    )
+                                }
+
+                                previewContacts.forEachIndexed { idx, (name, color) ->
+                                    val resolvedKey = remember(selectedKeys, idx) {
+                                        val list = selectedKeys.toList()
+                                        if (list.isEmpty()) "circle"
+                                        else list[idx % list.size]
+                                    }
+                                    val shape = remember(resolvedKey) {
+                                        PfpShapeRegistry.getShape(resolvedKey)
+                                    }
+
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        RotatingPfpShapeContainer(
+                                            shapeKey = resolvedKey,
+                                            shape = shape,
+                                            animateRotation = animateRotation,
+                                            modifier = Modifier.size(50.dp * pfpBgScaleMultiplier)
+                                        ) {
+                                            Surface(
+                                                color = color.copy(alpha = 0.22f),
+                                                modifier = Modifier.fillMaxSize()
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Text(
+                                                        text = name.take(1),
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = color,
+                                                        modifier = Modifier.size(24.dp * pfpScaleMultiplier).wrapContentSize(Alignment.Center)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Text(
+                                            text = name,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Sliders for PFP size and Container shape size
+            item(span = { GridItemSpan(3) }) {
+                RivoAnimatedSection(delayMs = 15L) {
+                    Column {
+                        Text(
+                            "Avatar & Container Size",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = rivoHeadingColor(),
+                            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                        )
+                        RivoExpressiveCard {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = Color(0xFF00BCD4).copy(alpha = 0.15f),
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Outlined.PhotoSizeSelectLarge,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF00BCD4),
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            "PFP Size",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                                        modifier = Modifier.padding(start = 8.dp)
+                                    ) {
+                                        Text(
+                                            "${(pfpSize * 100).roundToInt()}%",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                                Slider(
+                                    value = pfpSize,
+                                    onValueChange = {
+                                        pfpSize = it
+                                        prefs.setPfpSize(it, shapePrefKey, applyToAll)
+                                    },
+                                    valueRange = 0.10f..1.0f,
+                                    steps = 17,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                )
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 12.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                                )
+
+                                // PFP Background Shape Slider
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = Color(0xFF9C27B0).copy(alpha = 0.15f),
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Outlined.AspectRatio,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF9C27B0),
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            "PFP Background Shape",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                                        modifier = Modifier.padding(start = 8.dp)
+                                    ) {
+                                        Text(
+                                            "${(pfpBgShapeSize * 100).roundToInt()}%",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                                Slider(
+                                    value = pfpBgShapeSize,
+                                    onValueChange = {
+                                        pfpBgShapeSize = it
+                                        prefs.setPfpBgShapeSize(it, shapePrefKey, applyToAll)
+                                    },
+                                    valueRange = 0.10f..1.0f,
+                                    steps = 17,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
 
             // Options card: Animate Shape Rotation + Choose Multiple Shapes
             item(span = { GridItemSpan(3) }) {

@@ -6,11 +6,15 @@ import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -104,7 +108,7 @@ fun SmsAppearanceSettingsScreen(
         prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_BUBBLE, false)
     }
     val smsLauncherIconEnabled = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_LAUNCHER_ICON_ENABLED, false)
+        prefs.getBoolean(PreferenceManager.KEY_SMS_LAUNCHER_ICON_ENABLED, true)
     }
     val smsAppName = remember(settingsVer) {
         prefs.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
@@ -128,11 +132,12 @@ fun SmsAppearanceSettingsScreen(
                 )
             }
         ) { paddingValues ->
+            val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = 16.dp),
+                    .padding(top = paddingValues.calculateTopPadding()),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Section 1: Display & Text
@@ -340,6 +345,9 @@ fun SmsAppearanceSettingsScreen(
                             }
                         }
                     }
+                }
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }

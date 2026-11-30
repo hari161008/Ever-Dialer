@@ -870,6 +870,62 @@ class PreferenceManager(context: Context) {
         }
     }
 
+    fun getPfpSize(prefKey: String? = null): Float {
+        val key = if (prefKey != null) "${prefKey}_size" else KEY_PFP_SIZE
+        return getFloat(key, getFloat(KEY_PFP_SIZE, DEFAULT_ICON_SIZE)).coerceIn(0.10f, 1.0f)
+    }
+
+    fun setPfpSize(size: Float, prefKey: String? = null, applyToAll: Boolean = false) {
+        val v = size.coerceIn(0.10f, 1.0f)
+        setFloat(KEY_PFP_SIZE, v)
+        if (prefKey != null) {
+            setFloat("${prefKey}_size", v)
+        }
+        if (applyToAll) {
+            val allKeys = listOf(
+                KEY_CONTACTS_PFP_SHAPE,
+                KEY_CALL_LOGS_PFP_SHAPE,
+                KEY_FAVORITES_PFP_SHAPE,
+                KEY_DIALPAD_PFP_SHAPE,
+                KEY_CONTACT_INFO_PFP_SHAPE,
+                KEY_SMS_PFP_SHAPE,
+                KEY_INCOMING_CUSTOM_PFP_SHAPE,
+                KEY_ONGOING_CUSTOM_PFP_SHAPE
+            )
+            allKeys.forEach { k ->
+                setFloat("${k}_size", v)
+            }
+        }
+    }
+
+    fun getPfpBgShapeSize(prefKey: String? = null): Float {
+        val key = if (prefKey != null) "${prefKey}_bg_size" else KEY_PFP_BG_SHAPE_SIZE
+        return getFloat(key, getFloat(KEY_PFP_BG_SHAPE_SIZE, DEFAULT_ICON_BG_SHAPE_SIZE)).coerceIn(0.10f, 1.0f)
+    }
+
+    fun setPfpBgShapeSize(size: Float, prefKey: String? = null, applyToAll: Boolean = false) {
+        val v = size.coerceIn(0.10f, 1.0f)
+        setFloat(KEY_PFP_BG_SHAPE_SIZE, v)
+        if (prefKey != null) {
+            setFloat("${prefKey}_bg_size", v)
+        }
+        if (applyToAll) {
+            val allKeys = listOf(
+                KEY_CONTACTS_PFP_SHAPE,
+                KEY_CALL_LOGS_PFP_SHAPE,
+                KEY_FAVORITES_PFP_SHAPE,
+                KEY_DIALPAD_PFP_SHAPE,
+                KEY_CONTACT_INFO_PFP_SHAPE,
+                KEY_SMS_PFP_SHAPE,
+                KEY_INCOMING_CUSTOM_PFP_SHAPE,
+                KEY_ONGOING_CUSTOM_PFP_SHAPE
+            )
+            allKeys.forEach { k ->
+                setFloat("${k}_bg_size", v)
+            }
+        }
+    }
+
     fun getSmsArchivedThreadIds(): Set<Long> =
         getString(KEY_SMS_ARCHIVED_THREAD_IDS, "")?.split(",")?.mapNotNull { it.trim().toLongOrNull() }?.toSet() ?: emptySet()
 
@@ -1320,6 +1376,8 @@ class PreferenceManager(context: Context) {
         const val DEFAULT_ICON_SIZE         = 0.50f
         const val KEY_ICON_BG_SHAPE_SIZE    = "icon_bg_shape_size"
         const val DEFAULT_ICON_BG_SHAPE_SIZE = 0.50f
+        const val KEY_PFP_SIZE               = "pfp_avatar_size"
+        const val KEY_PFP_BG_SHAPE_SIZE      = "pfp_bg_shape_size"
         const val KEY_SHOW_AVATARS_CALLS    = "show_avatars_calls"
         const val KEY_SHOW_AVATARS_CONTACTS = "show_avatars_contacts"
         const val KEY_CONTACTS_SORT_BY      = "contacts_sort_by"

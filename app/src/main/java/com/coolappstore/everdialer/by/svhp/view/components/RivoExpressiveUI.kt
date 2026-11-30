@@ -831,9 +831,10 @@ fun RivoIconBox(
     val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
     val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
     val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
     val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
-    val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
+    val themePrimary = MaterialTheme.colorScheme.primary
     val (bgColor, fgColor) = if (solidIcons) {
         if (solidIconsDynamic) {
             if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
@@ -850,13 +851,13 @@ fun RivoIconBox(
                 container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else MaterialTheme.colorScheme.onPrimaryContainer)
             }
         } else {
-            val baseColor = iconContainerColor ?: MaterialTheme.colorScheme.primary
+            val baseColor = iconContainerColor ?: themePrimary
             val adjusted = adjustIconColorForTheme(baseColor, isDark)
             val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(adjusted.toArgb()) > 0.45
             adjusted to (if (isBright) Color(0xFF1C1B1F) else Color.White)
         }
     } else {
-        val baseColor = iconContainerColor ?: MaterialTheme.colorScheme.primary
+        val baseColor = iconContainerColor ?: themePrimary
         val adjusted = adjustIconColorForTheme(baseColor, isDark)
         adjusted.copy(alpha = if (isDark) 0.22f else 0.14f) to adjusted
     }
@@ -1785,8 +1786,8 @@ fun RivoDropdownMenuItem(
                 val iconShape = remember(settingsVer2) { prefs2.getIconShape() }
                 val solidMode = solidIcons || (liquidGlass2 && lgDropdown)
                 val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-                val solidStyle = remember(settingsVer2, isDark) { prefs2.getSolidIconsStyle(isDark) }
                 val isSaturatedActive = remember(settingsVer2, isDark) { prefs2.isSaturatedForTheme(isDark) }
+                val solidStyle = remember(settingsVer2, isDark) { prefs2.getSolidIconsStyle(isDark) }
 
                 val (iconBgColor, iconTintColor) = when {
                     solidMode && isDestructive -> {
@@ -1827,25 +1828,51 @@ fun RivoDropdownMenuItem(
                     }
                 }
 
-                val chipIconScale = remember(settingsVer2) { prefs2.getIconSizeScale() }
+                val iconSizeScale = remember(settingsVer2) { prefs2.getIconSizeScale() }
+                val iconBgShapeScale = remember(settingsVer2) { prefs2.getIconBgShapeScale() }
+                val iconAnimate = remember(settingsVer2) { prefs2.getIconShapeAnimate() }
+                val effectiveShapeKey = remember(iconShape, icon?.name ?: text) {
+                    IconShapeRegistry.resolveShapeKey(iconShape, icon?.name ?: text)
+                }
+                val resolvedShape = IconShapeRegistry.resolveShape(effectiveShapeKey, RoundedCornerShape(11.dp), 0.dp)
+                val shouldAnimate = iconAnimate && IconShapeRegistry.isExpressive(effectiveShapeKey)
+                val rotationAngleProvider = LocalPfpRotationAngle.current
+
+                val effectiveBoxSize = 36.dp * iconBgShapeScale
+                val effectiveIconSize = 22.dp * iconSizeScale
+                val effectiveBitmapSize = 28.dp * iconSizeScale
+
                 Surface(
-                    shape = IconShapeRegistry.resolveShape(iconShape, RoundedCornerShape(11.dp), 0.dp),
+                    shape = resolvedShape,
                     color = if (iconBitmap != null) Color.Transparent else iconBgColor,
-                    modifier = Modifier.size(36.dp * chipIconScale)
+                    modifier = Modifier
+                        .size(effectiveBoxSize)
+                        .then(if (shouldAnimate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (shouldAnimate) Modifier.graphicsLayer {
+                                    rotationZ = -rotationAngleProvider()
+                                    scaleX = 1.18f
+                                    scaleY = 1.18f
+                                } else Modifier
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
                         if (iconBitmap != null) {
                             androidx.compose.foundation.Image(
                                 bitmap = iconBitmap,
                                 contentDescription = null,
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.size(effectiveBitmapSize)
                             )
                         } else if (icon != null) {
                             Icon(
                                 imageVector        = icon,
                                 contentDescription = null,
                                 tint               = iconTintColor,
-                                modifier           = Modifier.size(22.dp)
+                                modifier           = Modifier.size(effectiveIconSize)
                             )
                         }
                     }

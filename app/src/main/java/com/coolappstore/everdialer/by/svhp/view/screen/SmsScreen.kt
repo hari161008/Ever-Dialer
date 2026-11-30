@@ -224,12 +224,15 @@ fun SmsScreen(
     val pinnedThreads = remember(settingsVer) { prefs.getPinnedSmsThreads() }
     val archivedThreads = remember(settingsVer) { prefs.getSmsArchivedThreadIds() }
     val trashThreads = remember(settingsVer) { prefs.getSmsTrashThreadIds() }
+    val locallyHiddenThreads = remember { mutableStateListOf<Long>() }
     val showArchiveDotPref = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SMS_ARCHIVE_NOTIF_DOT, true) }
     val hasArchivedUnread = remember(rawConversations, archivedThreads, showArchiveDotPref) {
         showArchiveDotPref && rawConversations.any { archivedThreads.contains(it.threadId) && (!it.isRead || it.unreadCount > 0) }
     }
-    val activeRawConversations = remember(rawConversations, archivedThreads, trashThreads) {
-        rawConversations.filterNot { archivedThreads.contains(it.threadId) || trashThreads.contains(it.threadId) }
+    val activeRawConversations = remember(rawConversations, archivedThreads, trashThreads, locallyHiddenThreads.toList()) {
+        rawConversations.filterNot {
+            archivedThreads.contains(it.threadId) || trashThreads.contains(it.threadId) || locallyHiddenThreads.contains(it.threadId)
+        }
     }
     val starredMessages by smsVM.starredMessages.collectAsState()
 
@@ -742,7 +745,7 @@ fun SmsScreen(
             }
             listStates[currentFilter] = currentListState
             ScrollHapticsEffect(currentListState)
-            val currentConversations = remember(rawConversations, currentFilter, favoriteNumbers, favoriteNames, customCategories) {
+            val currentConversations = remember(activeRawConversations, currentFilter, favoriteNumbers, favoriteNames, customCategories) {
                 filterConversations(currentFilter)
             }
             val (pinnedConvs, unpinnedConvs) = remember(currentConversations, pinnedThreads) {
@@ -1723,6 +1726,7 @@ fun SmsScreen(
                     onClick = {
                         val tid = conv.threadId
                         threadToDelete = null
+                        locallyHiddenThreads.add(tid)
                         if (moveToTrash) {
                             prefs.setSmsThreadInTrash(tid, true)
                             android.widget.Toast.makeText(context, "Moved to trash", android.widget.Toast.LENGTH_SHORT).show()
@@ -1759,6 +1763,7 @@ fun SmsScreen(
                 TextButton(
                     onClick = {
                         val toDelete = selectedThreadIds.toList()
+                        locallyHiddenThreads.addAll(toDelete)
                         selectedThreadIds.clear()
                         showDeleteMultipleDialog = false
                         if (moveToTrash) {

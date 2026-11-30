@@ -18,6 +18,8 @@ import android.app.Activity
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -1226,14 +1228,15 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             .padding(horizontal = 16.dp, vertical = 6.dp)
                                     ) {
                                         Surface(
-                                            shape = RoundedCornerShape(50.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            shape = RoundedCornerShape(24.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                                                    .padding(horizontal = 6.dp, vertical = 5.dp),
                                                 horizontalArrangement = Arrangement.SpaceEvenly,
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
@@ -1264,7 +1267,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                                 )
                                                             }
                                                         },
-                                                        shape = RoundedCornerShape(50.dp),
+                                                        shape = RoundedCornerShape(20.dp),
                                                         border = null,
                                                         colors = FilterChipDefaults.filterChipColors(
                                                             containerColor = Color.Transparent,
@@ -1280,15 +1283,17 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         Spacer(modifier = Modifier.height(8.dp))
 
                                         Surface(
-                                            shape = RoundedCornerShape(50.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            shape = RoundedCornerShape(24.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(horizontal = 6.dp, vertical = 6.dp),
-                                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                                    .horizontalScroll(rememberScrollState())
+                                                    .padding(horizontal = 6.dp, vertical = 5.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 val modesList = listOf("Light" to "light", "Dark" to "dark", "White" to "white", "Black" to "black")
@@ -1310,10 +1315,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         label = {
                                                             Text(
                                                                 label,
+                                                                style = MaterialTheme.typography.bodyMedium,
                                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                             )
                                                         },
-                                                        shape = RoundedCornerShape(50.dp),
+                                                        shape = RoundedCornerShape(20.dp),
                                                         border = null,
                                                         colors = FilterChipDefaults.filterChipColors(
                                                             containerColor = Color.Transparent,
@@ -1516,7 +1522,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 )
                                 RivoListItem(
                                     headline = "Icon Shapes and Size",
-                                    supporting = "Customize icon shapes and size across the app",
+                                    supporting = "Personalize icon shapes, styles and size across the app",
                                     leadingIcon = Icons.Outlined.Category,
                                     iconContainerColor = Color(0xFF00BCD4),
                                     trailingIcon = Icons.Default.ChevronRight,
@@ -1727,20 +1733,10 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(40.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(ColorTeal),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    Icons.Outlined.Speed,
-                                                    contentDescription = null,
-                                                    tint = Color.White,
-                                                    modifier = Modifier.size(22.dp)
-                                                )
-                                            }
+                                            com.coolappstore.everdialer.by.svhp.view.components.RivoIconBox(
+                                                icon = Icons.Outlined.Speed,
+                                                iconContainerColor = ColorTeal
+                                            )
                                             Column {
                                                 Text(
                                                     "App Animations",

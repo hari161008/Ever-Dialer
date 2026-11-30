@@ -1159,11 +1159,12 @@ fun SmsChatScreen(
                 }
 
                 // Floating bottom container (delayed sending countdown + floating input bar on transparent background)
+                val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .navigationBarsPadding()
+                        .padding(bottom = navBarBottom)
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     // Quik Delayed Sending Countdown Banner
@@ -1178,7 +1179,9 @@ fun SmsChatScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 6.dp),
-                            shadowElevation = 3.dp
+                            tonalElevation = 2.dp,
+                            shadowElevation = 0.dp,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         ) {
                             Row(
                                 modifier = Modifier
@@ -1213,14 +1216,32 @@ fun SmsChatScreen(
                         verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // Separate Floating Voice Button with circular primary color background
+                        // Floating Voice Button adapting to icon shape, rotation and size settings
                         if (showStt) {
+                            val iconShape = remember(settingsVer) { prefs.getIconShape() }
+                            val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+                            val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                            val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
+                            val voiceShapeKey = remember(iconShape) {
+                                IconShapeRegistry.resolveShapeKey(iconShape, "sms_chat_voice")
+                            }
+                            val voiceButtonShape = remember(voiceShapeKey) {
+                                IconShapeRegistry.resolveShape(voiceShapeKey, CircleShape, 0.dp)
+                            }
+                            val shouldAnimateVoice = iconAnimate && IconShapeRegistry.isExpressive(voiceShapeKey)
+                            val rotationAngleProvider = LocalPfpRotationAngle.current
+                            val voiceBtnSize = (56.dp * iconBgShapeScale).coerceIn(44.dp, 68.dp)
+                            val voiceIconSize = (26.dp * iconSizeScale).coerceIn(18.dp, 34.dp)
+
                             Surface(
-                                shape = CircleShape,
+                                shape = voiceButtonShape,
                                 color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(64.dp),
+                                modifier = Modifier
+                                    .size(voiceBtnSize)
+                                    .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                                 tonalElevation = 2.dp,
-                                shadowElevation = 2.dp
+                                shadowElevation = 4.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
                             ) {
                                 IconButton(
                                     onClick = {
@@ -1232,29 +1253,35 @@ fun SmsChatScreen(
                                         Icons.Default.Mic,
                                         contentDescription = "Speech to Text",
                                         tint = MaterialTheme.colorScheme.onPrimary,
-                                        modifier = Modifier.size(28.dp)
+                                        modifier = Modifier
+                                            .size(voiceIconSize)
+                                            .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
                                     )
                                 }
                             }
                         }
 
-                        // Floating Text Box Pill with perfect circular sides & increased height
+                        // Floating Text Box Pill with stable elevation & subtle border
+                        val isMultiLine = messageText.contains('\n')
+                        val textPillShape = remember(isMultiLine) {
+                            if (isMultiLine) RoundedCornerShape(24.dp) else CircleShape
+                        }
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
-                                .defaultMinSize(minHeight = 64.dp)
+                                .defaultMinSize(minHeight = 56.dp)
                                 .heightIn(max = 140.dp),
-                            shape = RoundedCornerShape(32.dp),
+                            shape = textPillShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             tonalElevation = 2.dp,
-                            shadowElevation = 2.dp,
+                            shadowElevation = 4.dp,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 18.dp, end = 5.dp, top = 5.dp, bottom = 5.dp),
-                            verticalAlignment = Alignment.Bottom,
+                                .padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             BasicTextField(
@@ -1265,7 +1292,7 @@ fun SmsChatScreen(
                                 },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(vertical = 16.dp),
+                                    .padding(vertical = 12.dp),
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 17.sp,
@@ -1801,104 +1828,78 @@ private fun buildClickableMessageText(text: String, linkColor: Color): Annotated
     }
 }
 
-private class DropBubbleShape(
+private class WindowsPhoneBubbleShape(
     private val isOutgoing: Boolean,
-    private val cornerRadius: Dp = 18.dp,
-    private val dropDepth: Dp = 5.dp
+    private val cornerRadius: Dp = 14.dp,
+    private val tailHeight: Dp = 9.dp,
+    private val tailWidth: Dp = 10.dp
 ) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density
     ): Outline {
-        val drop = with(density) { dropDepth.toPx() }.coerceAtMost(size.height * 0.25f)
-        val baseBottom = size.height - drop
-        val maxR = (minOf(size.width, baseBottom) / 2f).coerceAtLeast(0f)
-        val r = with(density) { cornerRadius.toPx() }.coerceAtMost(maxR)
+        val tw = with(density) { tailWidth.toPx() }.coerceAtMost(size.width * 0.25f)
+        val th = with(density) { tailHeight.toPx() }.coerceAtMost(size.height * 0.40f)
+        val r = with(density) { cornerRadius.toPx() }
+            .coerceAtMost((size.width - tw) / 2f)
+            .coerceAtMost((size.height - th) / 2f)
+            .coerceAtLeast(0f)
         val w = size.width
         val h = size.height
 
         val path = Path().apply {
             if (isOutgoing) {
-                // Top-left corner
+                // Outgoing bubble: 3 curved corners (top-left, top-right, bottom-left)
+                // and 4th pointy corner at bottom-right with triangular tail pointing right
+                val bodyRight = w - tw
                 moveTo(r, 0f)
-                // Top edge
-                lineTo(w - r, 0f)
-                // Top-right corner
-                arcTo(
-                    rect = Rect(w - 2 * r, 0f, w, 2 * r),
-                    startAngleDegrees = -90f,
-                    sweepAngleDegrees = 90f,
-                    forceMoveTo = false
-                )
-                // Right edge straight down to the sharp drop tip
+                lineTo(bodyRight - r, 0f)
+                if (r > 0f) {
+                    arcTo(Rect(bodyRight - 2 * r, 0f, bodyRight, 2 * r), -90f, 90f, false)
+                } else {
+                    lineTo(bodyRight, 0f)
+                }
+                lineTo(bodyRight, h - th)
                 lineTo(w, h)
-                // Curve smoothly up from the drop tip to the bottom baseline
-                val ctrl1X = w - with(density) { 3.dp.toPx() }
-                val ctrl1Y = h - with(density) { 0.5.dp.toPx() }
-                val ctrl2X = w - with(density) { 10.dp.toPx() }
-                val ctrl2Y = baseBottom
-                val endX = (w - with(density) { 18.dp.toPx() }).coerceAtLeast(r)
-                cubicTo(ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, endX, baseBottom)
-                // Bottom edge
-                lineTo(r, baseBottom)
-                // Bottom-left corner
-                arcTo(
-                    rect = Rect(0f, baseBottom - 2 * r, 2 * r, baseBottom),
-                    startAngleDegrees = 90f,
-                    sweepAngleDegrees = 90f,
-                    forceMoveTo = false
-                )
-                // Left edge
+                lineTo(r, h)
+                if (r > 0f) {
+                    arcTo(Rect(0f, h - 2 * r, 2 * r, h), 90f, 90f, false)
+                } else {
+                    lineTo(0f, h)
+                }
                 lineTo(0f, r)
-                // Top-left corner
-                arcTo(
-                    rect = Rect(0f, 0f, 2 * r, 2 * r),
-                    startAngleDegrees = 180f,
-                    sweepAngleDegrees = 90f,
-                    forceMoveTo = false
-                )
+                if (r > 0f) {
+                    arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false)
+                } else {
+                    lineTo(0f, 0f)
+                }
                 close()
             } else {
-                // Incoming bubble: drop corner at bottom-left
-                // Top-left corner
-                moveTo(r, 0f)
-                // Top edge
+                // Incoming bubble: 3 curved corners (top-right, bottom-right, bottom-left)
+                // and 4th pointy corner at top-left with triangular tail pointing left
+                val bodyLeft = tw
+                moveTo(0f, 0f)
                 lineTo(w - r, 0f)
-                // Top-right corner
-                arcTo(
-                    rect = Rect(w - 2 * r, 0f, w, 2 * r),
-                    startAngleDegrees = -90f,
-                    sweepAngleDegrees = 90f,
-                    forceMoveTo = false
-                )
-                // Right edge
-                lineTo(w, baseBottom - r)
-                // Bottom-right corner
-                arcTo(
-                    rect = Rect(w - 2 * r, baseBottom - 2 * r, w, baseBottom),
-                    startAngleDegrees = 0f,
-                    sweepAngleDegrees = 90f,
-                    forceMoveTo = false
-                )
-                // Bottom edge to start of drop curve
-                val startX = (with(density) { 18.dp.toPx() }).coerceAtMost(w - r)
-                lineTo(startX, baseBottom)
-                // Curve down to sharp drop tip at (0, h)
-                val ctrl2X = with(density) { 10.dp.toPx() }
-                val ctrl2Y = baseBottom
-                val ctrl1X = with(density) { 3.dp.toPx() }
-                val ctrl1Y = h - with(density) { 0.5.dp.toPx() }
-                cubicTo(ctrl2X, ctrl2Y, ctrl1X, ctrl1Y, 0f, h)
-                // Left edge from drop tip up to top-left corner
-                lineTo(0f, r)
-                // Top-left corner
-                arcTo(
-                    rect = Rect(0f, 0f, 2 * r, 2 * r),
-                    startAngleDegrees = 180f,
-                    sweepAngleDegrees = 90f,
-                    forceMoveTo = false
-                )
+                if (r > 0f) {
+                    arcTo(Rect(w - 2 * r, 0f, w, 2 * r), -90f, 90f, false)
+                } else {
+                    lineTo(w, 0f)
+                }
+                lineTo(w, h - r)
+                if (r > 0f) {
+                    arcTo(Rect(w - 2 * r, h - 2 * r, w, h), 0f, 90f, false)
+                } else {
+                    lineTo(w, h)
+                }
+                lineTo(bodyLeft + r, h)
+                if (r > 0f) {
+                    arcTo(Rect(bodyLeft, h - 2 * r, bodyLeft + 2 * r, h), 90f, 90f, false)
+                } else {
+                    lineTo(bodyLeft, h)
+                }
+                lineTo(bodyLeft, th)
+                lineTo(0f, 0f)
                 close()
             }
         }
@@ -1986,7 +1987,13 @@ private fun ChatBubble(
             )
         }
 
-        val bubbleShape = remember(isOut) { DropBubbleShape(isOut) }
+        val appCornerRadius = remember(settingsVer) { prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f) }
+        val bubbleCornerRadius = remember(appCornerRadius) {
+            if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
+        }
+        val bubbleShape = remember(isOut, bubbleCornerRadius) {
+            WindowsPhoneBubbleShape(isOutgoing = isOut, cornerRadius = bubbleCornerRadius)
+        }
         Surface(
             shape = bubbleShape,
             border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
@@ -2008,7 +2015,14 @@ private fun ChatBubble(
                     }
                 )
         ) {
-            Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 10.dp)) {
+            Column(
+                modifier = Modifier.padding(
+                    start = if (isOut) 14.dp else 20.dp,
+                    end = if (isOut) 20.dp else 14.dp,
+                    top = 8.dp,
+                    bottom = 10.dp
+                )
+            ) {
                 // MMS Image attachments
                 if (message.isMms && message.parts.isNotEmpty()) {
                     message.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
