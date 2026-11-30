@@ -1,6 +1,8 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
 import com.ramcosta.composedestinations.generated.destinations.CustomFontScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.ramcosta.composedestinations.generated.destinations.CallLogsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialpadSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactInfoSettingsScreenDestination
@@ -140,6 +142,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     val isInteractive = lifecycleState.isAtLeast(Lifecycle.State.STARTED)
 
     val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -162,7 +165,8 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var solidIconsDarkStyle  by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_SOLID_ICONS_DARK, PreferenceManager.SOLID_ICONS_STYLE_DIM) ?: PreferenceManager.SOLID_ICONS_STYLE_DIM) }
     var showSolidIconsLightDialog by remember { mutableStateOf(false) }
     var showSolidIconsDarkDialog  by remember { mutableStateOf(false) }
-    var circleIcons         by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CIRCLE_ICONS, false)) }
+    val iconShape           = remember(settingsVer) { prefs.getIconShape() }
+    val iconAnimate         = remember(settingsVer) { prefs.getIconShapeAnimate() }
     var showFirstLetter     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_FIRST_LETTER, true)) }
     var colorfulAvatars     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)) }
     var showAvatarsInCalls    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_AVATARS_CALLS, true)) }
@@ -1509,14 +1513,18 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
-                                RivoSwitchListItem(
-                                    headline = "Circle Icons",
-                                    supporting = "Use circle shapes for icons across the app",
-                                    leadingIcon = Icons.Outlined.Lens,
+                                RivoListItem(
+                                    headline = "Icon Shapes and Size",
+                                    supporting = "Customize icon shapes and size across the app",
+                                    leadingIcon = Icons.Outlined.Category,
                                     iconContainerColor = Color(0xFF00BCD4),
-                                    checked = circleIcons,
-                                    modifier = Modifier.settingsSearchHighlight("circle_icons", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = { circleIcons = it; prefs.setBoolean(PreferenceManager.KEY_CIRCLE_ICONS, it) }
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    trailingText = IconShapeRegistry.getDisplayLabel(iconShape, iconAnimate),
+                                    modifier = Modifier
+                                        .settingsSearchHighlight("icon_shapes", highlightedKey) { highlightedKey = null }
+                                        .settingsSearchHighlight("icon_shapes_and_size", highlightedKey) { highlightedKey = null }
+                                        .settingsSearchHighlight("circle_icons", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(IconShapesScreenDestination()) }
                                 )
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),

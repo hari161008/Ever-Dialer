@@ -43,6 +43,11 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import androidx.compose.ui.graphics.graphicsLayer
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
 private data class EditableField(val id: Long, val value: String)
@@ -64,6 +69,8 @@ fun ContactEditScreen(
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val allContacts by contactsVM.allContacts.collectAsState()
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVersion by prefs.settingsChanged.collectAsState()
     
     var resolvedContact by remember { mutableStateOf<Contact?>(null) }
     var isInitialized by remember { mutableStateOf(false) }
@@ -308,8 +315,41 @@ fun ContactEditScreen(
                     ) 
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navigator.navigateUp() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    val iconShape = remember(settingsVersion) { prefs.getIconShape() }
+                    val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
+                    val iconSizeScale = remember(settingsVersion) { prefs.getIconSizeScale() }
+                    val backShapeKey = remember(iconShape) {
+                        IconShapeRegistry.resolveShapeKey(iconShape, "contact_edit_back")
+                    }
+                    val backButtonShape = remember(backShapeKey) {
+                        IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                    }
+                    val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                    val rotationAngleProvider = LocalPfpRotationAngle.current
+
+                    FilledIconButton(
+                        onClick = { navigator.navigateUp() },
+                        shape = backButtonShape,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .size(40.dp * iconSizeScale)
+                            .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            modifier = Modifier
+                                .size(22.dp * iconSizeScale)
+                                .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                    rotationZ = -rotationAngleProvider()
+                                    scaleX = 1.18f
+                                    scaleY = 1.18f
+                                } else Modifier)
+                        )
                     }
                 },
                 actions = {

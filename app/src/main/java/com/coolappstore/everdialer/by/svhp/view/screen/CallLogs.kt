@@ -12,7 +12,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -68,6 +72,7 @@ fun CallLogFullScreen(
     }
     val telecomManager = remember { context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager }
     val prefs = koinInject<PreferenceManager>()
+    val settingsVersion by prefs.settingsChanged.collectAsState()
     val simPref = remember { prefs.getInt(PreferenceManager.KEY_DEFAULT_SIM, prefs.getDefaultSimIndexDefault()) }
 
     var showSimPicker by remember { mutableStateOf(false) }
@@ -126,8 +131,41 @@ fun CallLogFullScreen(
                         )
                     },
                     navigationIcon = {
-                        IconButton(onClick = { closeWithAnimation() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        val iconShape = remember(settingsVersion) { prefs.getIconShape() }
+                        val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
+                        val iconSizeScale = remember(settingsVersion) { prefs.getIconSizeScale() }
+                        val backShapeKey = remember(iconShape) {
+                            IconShapeRegistry.resolveShapeKey(iconShape, "call_logs_back")
+                        }
+                        val backButtonShape = remember(backShapeKey) {
+                            IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                        }
+                        val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                        val rotationAngleProvider = LocalPfpRotationAngle.current
+
+                        FilledIconButton(
+                            onClick = { closeWithAnimation() },
+                            shape = backButtonShape,
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .size(40.dp * iconSizeScale)
+                                .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                modifier = Modifier
+                                    .size(22.dp * iconSizeScale)
+                                    .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                        rotationZ = -rotationAngleProvider()
+                                        scaleX = 1.18f
+                                        scaleY = 1.18f
+                                    } else Modifier)
+                            )
                         }
                     },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -140,7 +178,6 @@ fun CallLogFullScreen(
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
-                val settingsVersion by prefs.settingsChanged.collectAsState()
                 val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
                 val isSaturatedActive = remember(settingsVersion, isDark) { prefs.isSaturatedForTheme(isDark) }
                 val isDynamic = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }

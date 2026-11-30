@@ -90,6 +90,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.ExpressiveShapeHolder
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.featureShape
 import androidx.compose.ui.graphics.compositeOver
@@ -542,7 +544,9 @@ fun RivoStatCard(
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
     val solidIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
-    val circleIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CIRCLE_ICONS, false) }
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
     val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
@@ -611,22 +615,38 @@ fun RivoStatCard(
                 .padding(12.dp)
         ) {
             // Icon placed in the top right corner
-            val badgeShape = if (circleIcons) CircleShape else RoundedCornerShape(11.dp)
+            val badgeShapeKey = remember(iconShape, icon.name) {
+                IconShapeRegistry.resolveShapeKey(iconShape, icon.name)
+            }
+            val badgeShape = IconShapeRegistry.resolveShape(badgeShapeKey, RoundedCornerShape(11.dp), 0.dp)
+            val shouldAnimateBadge = iconAnimate && IconShapeRegistry.isExpressive(badgeShapeKey)
+            val rotationAngleProvider = LocalPfpRotationAngle.current
+
             Surface(
                 shape = badgeShape,
                 color = iconBgColor,
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(34.dp * iconSizeScale)
                     .align(Alignment.TopEnd)
+                    .then(if (shouldAnimateBadge) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
             ) {
                 Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (shouldAnimateBadge) Modifier.graphicsLayer {
+                                rotationZ = -rotationAngleProvider()
+                                scaleX = 1.18f
+                                scaleY = 1.18f
+                            } else Modifier
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = iconContentColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(20.dp * iconSizeScale)
                     )
                 }
             }
@@ -805,7 +825,9 @@ fun RivoIconBox(
     val settingsVer by prefs.settingsChanged.collectAsState()
     val isExpressive = isMaterialExpressive()
     val solidIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
-    val circleIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CIRCLE_ICONS, false) }
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
     val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
@@ -838,14 +860,18 @@ fun RivoIconBox(
     }
 
     val cornerRadius = (size.value * (14f / 44f)).dp
-    val defaultShape = if (circleIcons) {
-        CircleShape
-    } else if (isExpressive) {
+    val defaultShape = if (isExpressive) {
         val baseColor = iconContainerColor ?: MaterialTheme.colorScheme.primary
         featureShape(baseColor).toShape()
     } else {
         RoundedCornerShape(cornerRadius)
     }
+    val effectiveShapeKey = remember(iconShape, icon.name) {
+        IconShapeRegistry.resolveShapeKey(iconShape, icon.name)
+    }
+    val resolvedShape = IconShapeRegistry.resolveShape(effectiveShapeKey, defaultShape, 0.dp)
+    val shouldAnimate = iconAnimate && IconShapeRegistry.isExpressive(effectiveShapeKey)
+    val rotationAngleProvider = LocalPfpRotationAngle.current
 
     val finalBgColor = if (isExpressive && !solidIcons) {
         val baseColor = iconContainerColor ?: MaterialTheme.colorScheme.primary
@@ -862,17 +888,35 @@ fun RivoIconBox(
         fgColor
     }
 
+    val effectiveBoxSize = size * iconSizeScale
+    val effectiveIconSize = iconSize * iconSizeScale
+
     Surface(
-        modifier = modifier.size(size).scale(iconScale).alpha(iconAlpha),
-        shape = shape ?: defaultShape,
+        modifier = modifier
+            .size(effectiveBoxSize)
+            .scale(iconScale)
+            .alpha(iconAlpha)
+            .then(if (shouldAnimate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+        shape = shape ?: resolvedShape,
         color = finalBgColor,
         shadowElevation = 0.dp
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (shouldAnimate) Modifier.graphicsLayer {
+                        rotationZ = -rotationAngleProvider()
+                        scaleX = 1.18f
+                        scaleY = 1.18f
+                    } else Modifier
+                ),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(
                 icon, null,
                 tint = finalFgColor,
-                modifier = Modifier.size(iconSize)
+                modifier = Modifier.size(effectiveIconSize)
             )
         }
     }
@@ -1736,7 +1780,7 @@ fun RivoDropdownMenuItem(
             if (icon != null || iconBitmap != null) {
                 val solidIcons = remember(settingsVer2) { prefs2.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
                 val solidIconsDynamic = remember(settingsVer2) { prefs2.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
-                val circleIcons = remember(settingsVer2) { prefs2.getBoolean(PreferenceManager.KEY_CIRCLE_ICONS, false) }
+                val iconShape = remember(settingsVer2) { prefs2.getIconShape() }
                 val solidMode = solidIcons || (liquidGlass2 && lgDropdown)
                 val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
                 val solidStyle = remember(settingsVer2, isDark) { prefs2.getSolidIconsStyle(isDark) }
@@ -1781,10 +1825,11 @@ fun RivoDropdownMenuItem(
                     }
                 }
 
+                val chipIconScale = remember(settingsVer2) { prefs2.getIconSizeScale() }
                 Surface(
-                    shape = if (circleIcons) CircleShape else RoundedCornerShape(11.dp),
+                    shape = IconShapeRegistry.resolveShape(iconShape, RoundedCornerShape(11.dp), 0.dp),
                     color = if (iconBitmap != null) Color.Transparent else iconBgColor,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(36.dp * chipIconScale)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         if (iconBitmap != null) {

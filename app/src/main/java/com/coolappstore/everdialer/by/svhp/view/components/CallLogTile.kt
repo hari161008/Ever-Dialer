@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material.icons.automirrored.filled.CallMissed
@@ -239,6 +240,8 @@ fun CallLogTileSimple(
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val actionButtonShape = remember(iconShape) { IconShapeRegistry.resolveShape(iconShape, CircleShape, 0.dp) }
     val is24H = if (use24HourTime != null) {
         use24HourTime
     } else {
@@ -313,11 +316,11 @@ fun CallLogTileSimple(
                 ) {
                     if (matchingRecording != null && onRecordingClick != null) {
                         Surface(
-                            shape = CircleShape,
+                            shape = actionButtonShape,
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                             modifier = Modifier
                                 .size(32.dp)
-                                .clip(CircleShape)
+                                .clip(actionButtonShape)
                                 .clickable { onRecordingClick(matchingRecording) }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -332,11 +335,11 @@ fun CallLogTileSimple(
                     }
                     if (onCallClick != null) {
                         Surface(
-                            shape = CircleShape,
+                            shape = actionButtonShape,
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
                             modifier = Modifier
                                 .size(32.dp)
-                                .clip(CircleShape)
+                                .clip(actionButtonShape)
                                 .clickable { onCallClick(log) }
                         ) {
                             Box(contentAlignment = Alignment.Center) {

@@ -816,6 +816,68 @@ class PreferenceManager(context: Context) {
         }
     }
 
+    fun getIconShape(): String {
+        val saved = getString(KEY_ICON_SHAPE, null)
+        if (saved != null) return saved
+        if (getBoolean(KEY_CIRCLE_ICONS, false)) return "circle"
+        return "default"
+    }
+
+    fun setIconShape(shapeKey: String) {
+        setString(KEY_ICON_SHAPE, shapeKey)
+        setBoolean(KEY_CIRCLE_ICONS, shapeKey == "circle")
+    }
+
+    fun getIconShapeAnimate(): Boolean {
+        return getBoolean(KEY_ICON_SHAPE_ANIMATE, false)
+    }
+
+    fun setIconShapeAnimate(animate: Boolean) {
+        setBoolean(KEY_ICON_SHAPE_ANIMATE, animate)
+    }
+
+    fun getIconSize(): Float {
+        return getFloat(KEY_ICON_SIZE, DEFAULT_ICON_SIZE).coerceIn(0.10f, 1.0f)
+    }
+
+    fun setIconSize(size: Float) {
+        setFloat(KEY_ICON_SIZE, size.coerceIn(0.10f, 1.0f))
+    }
+
+    fun getIconSizeScale(): Float {
+        val f = getIconSize()
+        return if (f <= 0.50f) {
+            0.65f + (f - 0.10f) / 0.40f * 0.35f
+        } else {
+            1.0f + (f - 0.50f) / 0.50f * 0.45f
+        }
+    }
+
+    fun getContactInfoPfpSize(): Float {
+        if (!contains(KEY_CONTACT_INFO_PFP_SIZE)) return DEFAULT_CONTACT_INFO_PFP_SIZE
+        val v = getFloat(KEY_CONTACT_INFO_PFP_SIZE, DEFAULT_CONTACT_INFO_PFP_SIZE)
+        // If it was the legacy 0.60f default and not customized, migrate to 0.50f
+        if (v == 0.60f && !getBoolean("contact_info_pfp_size_customized", false)) {
+            return DEFAULT_CONTACT_INFO_PFP_SIZE
+        }
+        return v.coerceIn(0.10f, 1.0f)
+    }
+
+    fun setContactInfoPfpSize(size: Float) {
+        setBoolean("contact_info_pfp_size_customized", true)
+        setFloat(KEY_CONTACT_INFO_PFP_SIZE, size)
+    }
+
+    fun calculateContactInfoPfpSizeDp(fraction: Float): androidx.compose.ui.unit.Dp {
+        val f = fraction.coerceIn(0.10f, 1.0f)
+        val dpVal = if (f <= 0.50f) {
+            160f + (f - 0.10f).coerceAtLeast(0f) * (240f - 160f) / 0.40f
+        } else {
+            240f + (f - 0.50f) * (400f - 240f) / 0.50f
+        }
+        return androidx.compose.ui.unit.Dp(dpVal)
+    }
+
     fun getSaturationLevel(isDark: Boolean): Float {
         val defaultLevel = getFloat(KEY_SATURATION_LEVEL, 1.0f)
         return if (isDark) {
@@ -1207,6 +1269,10 @@ class PreferenceManager(context: Context) {
         const val SOLID_ICONS_STYLE_BRIGHT  = "bright"
         const val SOLID_ICONS_STYLE_DIM     = "dim"
         const val KEY_CIRCLE_ICONS          = "circle_icons"
+        const val KEY_ICON_SHAPE            = "icon_shape"
+        const val KEY_ICON_SHAPE_ANIMATE    = "icon_shape_animate"
+        const val KEY_ICON_SIZE             = "icon_size"
+        const val DEFAULT_ICON_SIZE         = 0.50f
         const val KEY_SHOW_AVATARS_CALLS    = "show_avatars_calls"
         const val KEY_SHOW_AVATARS_CONTACTS = "show_avatars_contacts"
         const val KEY_CONTACTS_SORT_BY      = "contacts_sort_by"
@@ -1663,7 +1729,8 @@ class PreferenceManager(context: Context) {
         const val KEY_ONGOING_CUSTOM_PFP_SHAPE_ANIMATE      = "ongoing_custom_pfp_shape_animate" // Boolean, default false
 
         // Contact Info PFP Customization (Size & Shape)
-        const val KEY_CONTACT_INFO_PFP_SIZE                 = "contact_info_pfp_size"            // Float 0.1f..1.0f, default 0.60f (60%)
+        const val KEY_CONTACT_INFO_PFP_SIZE                 = "contact_info_pfp_size"            // Float 0.1f..1.0f, default 0.50f (50%)
+        const val DEFAULT_CONTACT_INFO_PFP_SIZE             = 0.50f
         const val KEY_CONTACT_INFO_PFP_SHAPE                = "contact_info_pfp_shape"           // "circle" | "square" | expressive shape key, default "circle"
         const val KEY_CONTACT_INFO_PFP_SHAPE_ANIMATE        = "contact_info_pfp_shape_animate"   // Boolean, default false
 

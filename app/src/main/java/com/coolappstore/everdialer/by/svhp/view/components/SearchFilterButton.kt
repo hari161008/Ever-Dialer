@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import org.koin.compose.koinInject
 
@@ -89,6 +91,13 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
     val state = remember(settingsVer) { prefs.getSearchFilterState() }
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val shapeKey = remember(iconShape) { IconShapeRegistry.resolveShapeKey(iconShape, "search_filter") }
+    val buttonShape = remember(shapeKey) { IconShapeRegistry.resolveShape(shapeKey, CircleShape, 0.dp) }
+    val shouldAnimate = iconAnimate && IconShapeRegistry.isExpressive(shapeKey)
+    val rotationAngleProvider = LocalPfpRotationAngle.current
 
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
@@ -110,15 +119,29 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
     Box(modifier = modifier) {
         Surface(
             onClick = { expanded = true },
-            modifier = Modifier.size(size),
-            shape = CircleShape,
+            modifier = Modifier
+                .size(size * iconSizeScale)
+                .then(if (shouldAnimate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+            shape = buttonShape,
             color = buttonBg
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (shouldAnimate) Modifier.graphicsLayer {
+                            rotationZ = -rotationAngleProvider()
+                            scaleX = 1.18f
+                            scaleY = 1.18f
+                        } else Modifier
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
                 Icon(
                     imageVector = Icons.Default.FilterList,
                     contentDescription = "Filter search results",
-                    tint = buttonFg
+                    tint = buttonFg,
+                    modifier = Modifier.size(24.dp * iconSizeScale)
                 )
             }
         }

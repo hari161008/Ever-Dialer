@@ -83,6 +83,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLa
 import com.coolappstore.everdialer.by.svhp.controller.util.ScheduledSmsManager
 import com.coolappstore.everdialer.by.svhp.modal.data.ScheduledSmsEntry
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
@@ -707,21 +709,40 @@ fun SmsChatScreen(
                         }
                     },
                     navigationIcon = {
+                        val iconShape = remember(settingsVer) { prefs.getIconShape() }
+                        val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+                        val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                        val backShapeKey = remember(iconShape) {
+                            IconShapeRegistry.resolveShapeKey(iconShape, "sms_chat_back")
+                        }
+                        val backButtonShape = remember(backShapeKey) {
+                            IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                        }
+                        val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                        val rotationAngleProvider = LocalPfpRotationAngle.current
+
                         FilledIconButton(
                             onClick = { navigator.navigateUp() },
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
-                            shape = CircleShape,
+                            shape = backButtonShape,
                             modifier = Modifier
                                 .padding(start = 6.dp)
-                                .size(48.dp)
+                                .size(48.dp * iconSizeScale)
+                                .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back",
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier
+                                    .size(26.dp * iconSizeScale)
+                                    .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                        rotationZ = -rotationAngleProvider()
+                                        scaleX = 1.18f
+                                        scaleY = 1.18f
+                                    } else Modifier)
                             )
                         }
                     },

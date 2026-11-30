@@ -3,7 +3,11 @@ package com.coolappstore.everdialer.by.svhp.view.screen
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -36,6 +40,7 @@ import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 @Composable
 fun HiddenContactsScreen(navigator: DestinationsNavigator) {
     val prefs = koinInject<PreferenceManager>()
+    val settingsVersion by prefs.settingsChanged.collectAsState()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val allContacts by contactsVM.allContacts.collectAsState()
     val context = LocalContext.current
@@ -70,8 +75,41 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
             TopAppBar(
                 title = { Text("Hidden Contacts", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator.navigateUp() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                    val iconShape = remember(settingsVersion) { prefs.getIconShape() }
+                    val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
+                    val iconSizeScale = remember(settingsVersion) { prefs.getIconSizeScale() }
+                    val backShapeKey = remember(iconShape) {
+                        IconShapeRegistry.resolveShapeKey(iconShape, "hidden_contacts_back")
+                    }
+                    val backButtonShape = remember(backShapeKey) {
+                        IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                    }
+                    val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                    val rotationAngleProvider = LocalPfpRotationAngle.current
+
+                    FilledIconButton(
+                        onClick = { navigator.navigateUp() },
+                        shape = backButtonShape,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .size(40.dp * iconSizeScale)
+                            .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            modifier = Modifier
+                                .size(22.dp * iconSizeScale)
+                                .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                    rotationZ = -rotationAngleProvider()
+                                    scaleX = 1.18f
+                                    scaleY = 1.18f
+                                } else Modifier)
+                        )
                     }
                 },
                 actions = {

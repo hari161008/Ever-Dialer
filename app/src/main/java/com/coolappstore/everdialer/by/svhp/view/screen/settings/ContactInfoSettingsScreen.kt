@@ -115,7 +115,7 @@ fun ContactInfoSettingsScreen(
     }
 
     var contactInfoPfpSize by remember {
-        mutableFloatStateOf(prefs.getFloat(PreferenceManager.KEY_CONTACT_INFO_PFP_SIZE, 0.60f).coerceIn(0.10f, 1.0f))
+        mutableFloatStateOf(prefs.getContactInfoPfpSize())
     }
     var contactInfoPfpShape by remember(settingsVer) {
         mutableStateOf(prefs.getString(PreferenceManager.KEY_CONTACT_INFO_PFP_SHAPE, "circle") ?: "circle")
@@ -387,7 +387,11 @@ fun ContactInfoSettingsScreen(
                     )
                     RivoExpressiveCard {
                         // PFP Size Slider
-                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Column(
+                            modifier = Modifier
+                                .settingsSearchHighlight("contact_info_pfp_size", highlightedKey) { highlightedKey = null }
+                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -435,7 +439,7 @@ fun ContactInfoSettingsScreen(
                                 value = contactInfoPfpSize,
                                 onValueChange = {
                                     contactInfoPfpSize = it
-                                    prefs.setFloat(PreferenceManager.KEY_CONTACT_INFO_PFP_SIZE, it)
+                                    prefs.setContactInfoPfpSize(it)
                                 },
                                 valueRange = 0.10f..1.0f,
                                 steps = 17,

@@ -7,7 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -139,11 +143,39 @@ fun GroupsScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (!showGroupsTab && navController.previousBackStackEntry != null) {
-                                IconButton(onClick = { navController.popBackStack() }) {
+                                val iconShape = remember(settingsVersion) { prefs.getIconShape() }
+                                val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
+                                val iconSizeScale = remember(settingsVersion) { prefs.getIconSizeScale() }
+                                val backShapeKey = remember(iconShape) {
+                                    IconShapeRegistry.resolveShapeKey(iconShape, "groups_back")
+                                }
+                                val backButtonShape = remember(backShapeKey) {
+                                    IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                                }
+                                val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                                val rotationAngleProvider = LocalPfpRotationAngle.current
+
+                                FilledIconButton(
+                                    onClick = { navController.popBackStack() },
+                                    shape = backButtonShape,
+                                    modifier = Modifier
+                                        .size(40.dp * iconSizeScale)
+                                        .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        contentColor = MaterialTheme.colorScheme.onSurface
+                                    )
+                                ) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = "Back",
-                                        tint = MaterialTheme.colorScheme.onSurface
+                                        modifier = Modifier
+                                            .size(22.dp * iconSizeScale)
+                                            .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                                rotationZ = -rotationAngleProvider()
+                                                scaleX = 1.18f
+                                                scaleY = 1.18f
+                                            } else Modifier)
                                     )
                                 }
                                 Spacer(Modifier.width(8.dp))

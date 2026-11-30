@@ -101,7 +101,10 @@ import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSimSlot
 import com.coolappstore.everdialer.by.svhp.controller.util.placeCallWithSimPreference
 import com.coolappstore.everdialer.by.svhp.controller.util.placeCallWithContactSimPreference
+import androidx.compose.ui.graphics.graphicsLayer
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.WHATSAPP_PACKAGES
 import com.coolappstore.everdialer.by.svhp.controller.util.isAnyPackageInstalled
 import com.coolappstore.everdialer.by.svhp.controller.util.isWhatsAppInstalled
@@ -230,7 +233,7 @@ fun ContactDetailsScreen(
     // so the actions shown here always match what's configured for the contact's context menu.
     val settingsVer by prefs.settingsChanged.collectAsState()
     val pfpSizeFraction = remember(settingsVer) {
-        prefs.getFloat(PreferenceManager.KEY_CONTACT_INFO_PFP_SIZE, 0.60f).coerceIn(0.10f, 1.0f)
+        prefs.getContactInfoPfpSize()
     }
     val pfpShapeSetting = remember(settingsVer) {
         prefs.getSelectedPfpShape()
@@ -253,11 +256,11 @@ fun ContactDetailsScreen(
         when {
             isFullWidthSquare -> RoundedCornerShape(0.dp)
             effectivePfpShapeKey == "circle" -> CircleShape
-            effectivePfpShapeKey == "square" -> RoundedCornerShape((28 * (pfpSizeFraction / 0.60f).coerceIn(0.5f, 1.5f)).dp)
+            effectivePfpShapeKey == "square" -> RoundedCornerShape((28 * (pfpSizeFraction / 0.50f).coerceIn(0.5f, 1.5f)).dp)
             else -> com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.getShape(effectivePfpShapeKey)
         }
     }
-    val pfpSizeDp = (400 * pfpSizeFraction).dp
+    val pfpSizeDp = prefs.calculateContactInfoPfpSizeDp(pfpSizeFraction)
     val selectedAppIcon = remember(settingsVer) {
         prefs.getString(com.coolappstore.everdialer.by.svhp.view.screen.settings.KEY_SELECTED_APP_ICON, "default") ?: "default"
     }
@@ -1234,6 +1237,18 @@ fun ContactDetailsScreen(
                             MaterialTheme.colorScheme.onSurface
                         }
 
+                        val iconShape = remember(settingsVer) { prefs.getIconShape() }
+                        val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+                        val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                        val backShapeKey = remember(iconShape) {
+                            IconShapeRegistry.resolveShapeKey(iconShape, "contact_details_back")
+                        }
+                        val backButtonShape = remember(backShapeKey) {
+                            IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                        }
+                        val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                        val rotationAngleProvider = LocalPfpRotationAngle.current
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1243,16 +1258,24 @@ fun ContactDetailsScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(topFloatingBg),
+                                    .size(44.dp * iconSizeScale)
+                                    .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                    .clip(backButtonShape)
+                                    .background(topFloatingBg),
                                 contentAlignment = Alignment.Center
                             ) {
                                 IconButton(onClick = { closeWithAnimation() }) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = "Back",
-                                        tint = topFloatingContentColor
+                                        tint = topFloatingContentColor,
+                                        modifier = Modifier
+                                            .size(24.dp * iconSizeScale)
+                                            .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                                rotationZ = -rotationAngleProvider()
+                                                scaleX = 1.18f
+                                                scaleY = 1.18f
+                                            } else Modifier)
                                     )
                                 }
                             }

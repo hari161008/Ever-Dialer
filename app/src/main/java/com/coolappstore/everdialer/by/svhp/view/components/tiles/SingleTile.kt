@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -71,7 +72,7 @@ fun SingleTile(
     val haptic  = LocalHapticFeedback.current
     val prefs   = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
-    val circleIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CIRCLE_ICONS, false) }
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
     var showMenu              by remember { mutableStateOf(false) }
     // Sync with external isMenuOpen
     LaunchedEffect(isMenuOpen) { if (isMenuOpen) showMenu = true }
@@ -195,7 +196,7 @@ fun SingleTile(
                                 )
                             else Modifier
                         ),
-                    shape              = if (circleIcons) CircleShape else RoundedCornerShape(14.dp)
+                    shape              = IconShapeRegistry.resolveShape(iconShape, RoundedCornerShape(14.dp), 0.dp)
                 )
             }
 

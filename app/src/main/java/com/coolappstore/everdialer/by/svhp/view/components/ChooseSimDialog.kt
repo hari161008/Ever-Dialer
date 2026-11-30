@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -92,7 +93,7 @@ private fun RivoChoiceRow(
 ) {
     val prefs = org.koin.compose.koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
-    val circleIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CIRCLE_ICONS, false) }
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
@@ -104,7 +105,7 @@ private fun RivoChoiceRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = if (circleIcons) CircleShape else RoundedCornerShape(14.dp),
+                shape = IconShapeRegistry.resolveShape(iconShape, RoundedCornerShape(14.dp), 0.dp),
                 color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.size(44.dp)
             ) {

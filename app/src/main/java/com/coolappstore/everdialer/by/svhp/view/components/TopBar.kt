@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -281,7 +283,7 @@ fun SettingsIconButton(
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
     val solidIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
     val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
-    val circleIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CIRCLE_ICONS, false) }
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
     val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
     val isBackgroundTarget = remember(settingsVer) { prefs.getSaturatedTarget() == PreferenceManager.SATURATED_TARGET_BACKGROUND }
 
@@ -323,13 +325,19 @@ fun SettingsIconButton(
 
     val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
     val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
-    val settingsShape = if (circleIcons) {
-        CircleShape
-    } else if (isExpressive) {
+    val defaultSettingsShape = if (isExpressive) {
         com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Cookie9Sided.toShape()
     } else {
         RoundedCornerShape((appRoundness * (16f / 28f)).dp)
     }
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val settingsShapeKey = remember(iconShape) {
+        IconShapeRegistry.resolveShapeKey(iconShape, "top_bar_settings")
+    }
+    val settingsShape = IconShapeRegistry.resolveShape(settingsShapeKey, defaultSettingsShape, 0.dp)
+    val shouldAnimateSettings = iconAnimate && IconShapeRegistry.isExpressive(settingsShapeKey)
+    val rotationAngleProvider = LocalPfpRotationAngle.current
 
     var iconCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
@@ -356,12 +364,15 @@ fun SettingsIconButton(
             navigator.navigate(SettingsScreenDestination())
         },
         modifier = modifier
-            .size(52.dp)
+            .size(52.dp * iconSizeScale)
             .zIndex(if (isExpanded) 1000f else 2f)
             .graphicsLayer {
                 val s = settingsScale * bounceScale.value
                 scaleX = s
                 scaleY = s
+                if (shouldAnimateSettings) {
+                    rotationZ = rotationAngleProvider()
+                }
                 transformOrigin = TransformOrigin.Center
             }
             .onGloballyPositioned { coords ->
@@ -385,7 +396,13 @@ fun SettingsIconButton(
                 imageVector = Icons.Default.Tune,
                 contentDescription = "Settings",
                 tint = settingsFgColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier
+                    .size(22.dp * iconSizeScale)
+                    .then(if (shouldAnimateSettings) Modifier.graphicsLayer {
+                        rotationZ = -rotationAngleProvider()
+                        scaleX = 1.18f
+                        scaleY = 1.18f
+                    } else Modifier)
             )
         }
     }
@@ -404,6 +421,18 @@ fun SettingsBackIconButton(
     val containerBg = if (isSaturatedActive && isSaturatedContainer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest
     val contentFg = if (isSaturatedActive && isSaturatedContainer) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
 
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val backShapeKey = remember(iconShape) {
+        IconShapeRegistry.resolveShapeKey(iconShape, "settings_back_btn")
+    }
+    val backButtonShape = remember(backShapeKey) {
+        IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+    }
+    val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+    val rotationAngleProvider = LocalPfpRotationAngle.current
+
     val context = LocalContext.current
     FilledIconButton(
         onClick = {
@@ -416,7 +445,10 @@ fun SettingsBackIconButton(
             }
             onClick()
         },
-        modifier = modifier,
+        shape = backButtonShape,
+        modifier = modifier
+            .size(44.dp * iconSizeScale)
+            .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = containerBg,
             contentColor = contentFg,
@@ -426,7 +458,14 @@ fun SettingsBackIconButton(
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Back"
+            contentDescription = "Back",
+            modifier = Modifier
+                .size(22.dp * iconSizeScale)
+                .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                    rotationZ = -rotationAngleProvider()
+                    scaleX = 1.18f
+                    scaleY = 1.18f
+                } else Modifier)
         )
     }
 }
@@ -498,6 +537,18 @@ fun SettingsPillTopAppBar(
                     } else {
                         MaterialTheme.colorScheme.onPrimaryContainer
                     }
+                    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+                    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+                    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                    val backShapeKey = remember(iconShape) {
+                        IconShapeRegistry.resolveShapeKey(iconShape, "settings_pill_back")
+                    }
+                    val backButtonShape = remember(backShapeKey) {
+                        IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                    }
+                    val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                    val rotationAngleProvider = LocalPfpRotationAngle.current
+
                     FilledIconButton(
                         onClick = {
                             if (!isInteractive) return@FilledIconButton
@@ -511,7 +562,10 @@ fun SettingsPillTopAppBar(
                             onBackClick()
                         },
                         enabled = true,
-                        modifier = Modifier.size(44.dp),
+                        shape = backButtonShape,
+                        modifier = Modifier
+                            .size(44.dp * iconSizeScale)
+                            .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = backBtnBg,
                             contentColor = backBtnFg,
@@ -522,7 +576,13 @@ fun SettingsPillTopAppBar(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier
+                                .size(22.dp * iconSizeScale)
+                                .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                    rotationZ = -rotationAngleProvider()
+                                    scaleX = 1.18f
+                                    scaleY = 1.18f
+                                } else Modifier)
                         )
                     }
                     Spacer(Modifier.width(10.dp))
