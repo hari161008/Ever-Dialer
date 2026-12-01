@@ -1,7 +1,13 @@
 #!/system/bin/sh
 SKIPUNZIP=0
 
+MODULE_ARCH="__MODULE_ARCH__"
+
 . "$MODPATH/utils.sh"
+
+if [ -n "$MODULE_ARCH" ] && [ "$MODULE_ARCH" != "__MODULE_ARCH__" ] && [ "$MODULE_ARCH" != "$ARCH" ]; then
+    abort "! Wrong architecture! Your device: $ARCH, Module: $MODULE_ARCH"
+fi
 
 APK_DIR="$MODPATH/system/priv-app/EverDialer"
 APK_PATH="$APK_DIR/EverDialer.apk"
