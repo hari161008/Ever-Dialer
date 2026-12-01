@@ -1,0 +1,112 @@
+name: Build & Release APK + KernelSU Module
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "zulu"
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Extract version metadata
+        id: meta
+        run: |
+          VERSION_NAME=$(grep -m1 'versionName' app/build.gradle | sed -E 's/.*"(.*)".*/\1/')
+          VERSION_CODE=$(grep -m1 'versionCode' app/build.gradle | sed -E 's/.*=[[:space:]]*([0-9]+).*/\1/')
+          TAG="v${VERSION_NAME#v}"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "VERSION_CODE=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "TAG=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Build GitHub Release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleGithubRelease --no-daemon
+
+      - name: Package KernelSU Module & Release Assets
+        run: |
+          UPDATE_JSON="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/update/ever-dialer-update.json"
+          bash scripts/build_ksu_module.sh \
+            --version "${{ steps.meta.outputs.VERSION_NAME }}" \
+            --version-code "${{ steps.meta.outputs.VERSION_CODE }}" \
+            --update-json "${UPDATE_JSON}" \
+            --out-dir "./build/release"
+          ls -lh ./build/release
+
+      - name: Generate Release Notes
+        id: notes
+        run: |
+          cat << 'EOF' > release_notes.md
+          ### Ever Dialer ${{ steps.meta.outputs.TAG }}
+
+          - **APK**: `ever-dialer-${{ steps.meta.outputs.TAG }}.apk`
+          - **KernelSU Module**: `ever-dialer-ksu-${{ steps.meta.outputs.TAG }}.zip`
+            - Systemlessly replaces device stock dialers (e.g. `com.android.dialer`, `com.google.android.dialer`, OEM dialers)
+            - Installs Ever Dialer as a privileged system app (`/system/priv-app/EverDialer`)
+            - Automatically grants all runtime & special permissions and sets Ever Dialer as the default dialer
+          EOF
+
+      - name: Upload GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.TAG }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Ever Dialer $TAG" --notes-file release_notes.md
+            gh release upload "$TAG" ./build/release/* --clobber
+          else
+            gh release create "$TAG" ./build/release/* --title "Ever Dialer $TAG" --notes-file release_notes.md
+          fi
+
+      - name: Update KernelSU module updateJson
+        run: |
+          cp -f release_notes.md build.tmp
+          git checkout -f update || git switch --discard-changes --orphan update
+          cp -f build.tmp build.md
+
+          TAG="${{ steps.meta.outputs.TAG }}"
+          VERSION_CODE="${{ steps.meta.outputs.VERSION_CODE }}"
+          ZIP_NAME=$(basename ./build/release/*-ksu-*.zip)
+          DL_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ZIP_NAME}"
+
+          cat << EOF > ever-dialer-update.json
+          {
+            "version": "${TAG}",
+            "versionCode": ${VERSION_CODE},
+            "zipUrl": "${DL_URL}",
+            "changelog": "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/update/build.md"
+          }
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add build.md ever-dialer-update.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Bump Ever Dialer to ${TAG} (${VERSION_CODE})"
+            git push origin HEAD:update
+          else
+            echo "No updateJson changes"
+          fi

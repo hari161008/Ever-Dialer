@@ -1,0 +1,7 @@
+id=ever-dialer
+name=Ever Dialer
+version=__VERSION__
+versionCode=__VERSION_CODE__
+author=svhp
+description=Systemlessly replaces the device default dialer with Ever Dialer, sets it as the default dialer, and grants all permissions.
+updateJson=__UPDATE_JSON__
