@@ -16,14 +16,56 @@
 package com.coolappstore.everdialer.by.svhp
 
 import android.app.Application
+import android.content.ComponentCallbacks2
+import coil.Coil
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
+import com.coolappstore.everdialer.by.svhp.controller.util.CallLogsCache
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.SmsCache
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.applyIcon
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.buildIcons
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
-class RivoApp : Application() {
+class RivoApp : Application(), ImageLoaderFactory {
+
+    override fun newImageLoader(): ImageLoader {
+        return ImageLoader.Builder(this)
+            .memoryCache {
+                MemoryCache.Builder(this)
+                    .maxSizePercent(0.08)
+                    .build()
+            }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(cacheDir.resolve("image_cache"))
+                    .maxSizeBytes(20L * 1024L * 1024L)
+                    .build()
+            }
+            .allowRgb565(true)
+            .crossfade(false)
+            .build()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            CallLogsCache.clearInMemory()
+            SmsCache.clearInMemory()
+            runCatching { Coil.imageLoader(this).memoryCache?.trimMemory(level) }
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        CallLogsCache.clearInMemory()
+        SmsCache.clearInMemory()
+        runCatching { Coil.imageLoader(this).memoryCache?.clear() }
+    }
     override fun onCreate() {
         super.onCreate()
         AppFeatures.init(this)

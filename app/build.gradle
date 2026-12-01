@@ -34,7 +34,8 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             signingConfig signingConfigs.release
             debuggable = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -83,15 +84,6 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-}
-
-androidComponents {
-    beforeVariants(selector().all()) { variant ->
-        if (variant.flavorName == "play" && variant.buildType == "release") {
-            variant.minifyEnabled = true
-            variant.shrinkResources = true
-        }
     }
 }
 

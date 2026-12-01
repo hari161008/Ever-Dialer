@@ -43,7 +43,9 @@ class SipRegistrationService : Service() {
             val incomingEnabled = prefs.isSipIncomingCallsEnabled()
 
             SipConnectionService.ensureRegistered(context, accounts)
-            runCatching { GlobalContext.get().get<SipManager>().syncAccounts(accounts) }
+            if (hasEnabled || SipManager.isInstanceCreated) {
+                runCatching { GlobalContext.get().get<SipManager>().syncAccounts(accounts) }
+            }
 
             if (hasEnabled && incomingEnabled) {
                 start(context)

@@ -48,3 +48,16 @@
 -keep class com.google.zxing.** { *; }
 -dontwarn coil.**
 -dontwarn androidx.biometric.**
+
+# 7. Linphone SIP SDK (JNI callbacks and native bindings)
+-keep class org.linphone.** { *; }
+-dontwarn org.linphone.**
+
+# 8. Recorder & NetworkSwitch modules (AIDL / Shizuku / Root shell / hiddenapi)
+-keep class com.coolappstore.evercallrecorder.by.svhp.** { *; }
+-keep class com.supernova.networkswitch.** { *; }
+-keep interface rikka.shizuku.** { *; }
+-dontwarn rikka.shizuku.**
+-dontwarn android.os.ServiceManager
+-dontwarn com.android.internal.telephony.ITelephony$Stub
+-dontwarn com.android.internal.telephony.ITelephony

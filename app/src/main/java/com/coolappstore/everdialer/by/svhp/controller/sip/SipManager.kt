@@ -39,6 +39,10 @@ class SipManager(
     }
 
     private val appContext = context.applicationContext
+
+    init {
+        isInstanceCreated = true
+    }
     private val mainHandler = Handler(Looper.getMainLooper())
     private val lock = Any()
 
@@ -405,5 +409,8 @@ class SipManager(
     companion object {
         private const val TAG = "SipManager"
         private const val ITERATE_INTERVAL_MS = 20L
+        @Volatile
+        var isInstanceCreated = false
+            private set
     }
 }

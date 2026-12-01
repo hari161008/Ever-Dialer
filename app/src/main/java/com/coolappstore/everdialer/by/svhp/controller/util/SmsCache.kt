@@ -51,6 +51,12 @@ object SmsCache {
 
     fun setThreadMessages(threadId: Long, messages: List<SmsMessage>, address: String? = null) {
         if (threadId > 0) {
+            if (threadMessagesCache.size >= 20 && !threadMessagesCache.containsKey(threadId)) {
+                val iterator = threadMessagesCache.keys.iterator()
+                if (iterator.hasNext()) {
+                    threadMessagesCache.remove(iterator.next())
+                }
+            }
             threadMessagesCache[threadId] = messages
             if (!address.isNullOrBlank()) {
                 val normalized = normalizeAddress(address)
@@ -59,6 +65,12 @@ object SmsCache {
                 }
             }
         }
+    }
+
+    fun clearInMemory() {
+        inMemoryCache = null
+        threadMessagesCache.clear()
+        addressThreadMap.clear()
     }
 
     fun removeThreadMessages(threadId: Long) {
