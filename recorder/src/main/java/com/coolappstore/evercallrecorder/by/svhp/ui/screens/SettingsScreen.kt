@@ -917,29 +917,77 @@ private fun AudioSection(preferences: AppPreferences, updateTrigger: Int, action
 
 @Composable
 private fun SecuritySection(preferences: AppPreferences, updateTrigger: Int, actions: SettingsActions) {
+    val privilegeMode        = remember(updateTrigger) { preferences.getPrivilegeMode() }
     val autoManageShizuku    = remember(updateTrigger) { preferences.isShizukuAutoManageEnabled() }
     val shizukuStartOnRecord = remember(updateTrigger) { preferences.isShizukuStartOnRecordEnabled() }
     val shizukuKeepAlive     = remember(updateTrigger) { preferences.isShizukuKeepAliveEnabled() }
     val shizukuAuthKey       = remember(updateTrigger) { preferences.getShizukuAuthKey() }
+    val rootGranted          = remember(updateTrigger) {
+        com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.hasPermissionCached()
+    }
     SettingsSection(title = stringResource(R.string.settings_section_security), icon = Icons.Outlined.Shield) {
-        ToggleListItem(label = stringResource(R.string.settings_shizuku_auto_manage), checked = autoManageShizuku, onCheckedChange = { actions.setShizukuAutoManageEnabled(it) }, description = stringResource(R.string.settings_shizuku_auto_manage_desc))
-        AnimatedVisibility(visible = autoManageShizuku, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-            Column {
-                var textState by remember(shizukuAuthKey) { mutableStateOf(shizukuAuthKey) }
-                val keyboardController = LocalSoftwareKeyboardController.current
-                var isFocused by remember { mutableStateOf(false) }
-                OutlinedTextField(
-                    value = textState,
-                    onValueChange = { textState = it },
-                    label = { Text(stringResource(R.string.settings_shizuku_auth_key)) },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).onFocusChanged { isFocused = it.isFocused },
-                    singleLine = true,
-                    visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = KeyboardType.Password, showKeyboardOnFocus = true),
-                    keyboardActions = KeyboardActions(onDone = { actions.setShizukuAuthKey(textState); keyboardController?.hide() })
+        val privilegeOptions = listOf(
+            OptionItem(
+                key = AppPreferences.PrivilegeMode.SHIZUKU.key,
+                label = stringResource(R.string.privilege_mode_shizuku),
+                description = stringResource(R.string.privilege_mode_shizuku_desc)
+            ),
+            OptionItem(
+                key = AppPreferences.PrivilegeMode.ROOT.key,
+                label = stringResource(R.string.privilege_mode_root),
+                description = stringResource(R.string.privilege_mode_root_desc)
+            )
+        )
+        val selectedPrivilege = privilegeOptions.find { it.key == privilegeMode.key } ?: privilegeOptions.first()
+        M3DropdownField(
+            label = stringResource(R.string.privilege_mode_label),
+            selected = selectedPrivilege,
+            options = privilegeOptions,
+            onOptionSelected = { actions.setPrivilegeMode(AppPreferences.PrivilegeMode.fromKey(it.key)) }
+        )
+
+        if (privilegeMode == AppPreferences.PrivilegeMode.ROOT) {
+            Text(
+                text = stringResource(R.string.settings_root_not_needed_shizuku),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+            )
+            if (rootGranted) {
+                Text(
+                    text = stringResource(R.string.settings_root_status_granted),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                 )
-                ToggleListItem(label = stringResource(R.string.settings_shizuku_start_on_record), checked = shizukuStartOnRecord, onCheckedChange = { actions.setShizukuStartOnRecordEnabled(it) }, description = stringResource(R.string.settings_shizuku_start_on_record_desc))
-                ToggleListItem(label = stringResource(R.string.settings_shizuku_keep_alive), checked = shizukuKeepAlive, onCheckedChange = { actions.setShizukuKeepAliveEnabled(it) }, description = stringResource(R.string.settings_shizuku_keep_alive_desc))
+            } else {
+                OutlinedButton(
+                    onClick = { actions.requestRootAccess() },
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                ) {
+                    Text(stringResource(R.string.settings_root_status_not_granted))
+                }
+            }
+        } else {
+            ToggleListItem(label = stringResource(R.string.settings_shizuku_auto_manage), checked = autoManageShizuku, onCheckedChange = { actions.setShizukuAutoManageEnabled(it) }, description = stringResource(R.string.settings_shizuku_auto_manage_desc))
+            AnimatedVisibility(visible = autoManageShizuku, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+                Column {
+                    var textState by remember(shizukuAuthKey) { mutableStateOf(shizukuAuthKey) }
+                    val keyboardController = LocalSoftwareKeyboardController.current
+                    var isFocused by remember { mutableStateOf(false) }
+                    OutlinedTextField(
+                        value = textState,
+                        onValueChange = { textState = it },
+                        label = { Text(stringResource(R.string.settings_shizuku_auth_key)) },
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).onFocusChanged { isFocused = it.isFocused },
+                        singleLine = true,
+                        visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = KeyboardType.Password, showKeyboardOnFocus = true),
+                        keyboardActions = KeyboardActions(onDone = { actions.setShizukuAuthKey(textState); keyboardController?.hide() })
+                    )
+                    ToggleListItem(label = stringResource(R.string.settings_shizuku_start_on_record), checked = shizukuStartOnRecord, onCheckedChange = { actions.setShizukuStartOnRecordEnabled(it) }, description = stringResource(R.string.settings_shizuku_start_on_record_desc))
+                    ToggleListItem(label = stringResource(R.string.settings_shizuku_keep_alive), checked = shizukuKeepAlive, onCheckedChange = { actions.setShizukuKeepAliveEnabled(it) }, description = stringResource(R.string.settings_shizuku_keep_alive_desc))
+                }
             }
         }
     }
@@ -1097,6 +1145,8 @@ private fun SettingsScreenPreview() {
             override fun setShizukuStartOnRecordEnabled(enabled: Boolean) {}
             override fun setShizukuKeepAliveEnabled(enabled: Boolean) {}
             override fun setShizukuAuthKey(key: String) {}
+            override fun setPrivilegeMode(mode: AppPreferences.PrivilegeMode) {}
+            override fun requestRootAccess() {}
             override fun setFileNameTemplate(template: String) {}
             override fun setAccentColor(argb: Int) {}
             override fun setAutoDeleteByTimeEnabled(enabled: Boolean) {}

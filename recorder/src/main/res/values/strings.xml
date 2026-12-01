@@ -287,6 +287,7 @@
     <string name="recording_notification_title">Recording in progress</string>
     <string name="recording_notification_press_to_start">Press to start recording</string>
     <string name="recording_notification_waiting_shizuku">Waiting for Shizuku Server to start...</string>
+    <string name="recording_notification_waiting_root">Starting Root recording service...</string>
     <string name="recording_notification_press_to_pause">Press to pause recording</string>
     <string name="recording_notification_press_to_resume">Press to resume recording</string>
     <string name="recording_toast_standby">Entering standby for %1$s call.</string>
@@ -326,4 +327,19 @@
     <string name="recording_shizuku_not_started">Shizuku-Server process is stopped. Please start Shizuku and ensure it is always able to run when the app wants to record audio.</string>
     <string name="recording_shizuku_permission_denied">Please allow the application to use Shizuku. Permission was denied.</string>
     <string name="recording_shizuku_auth_key_missing">Shizuku Intents authentication key is missing. Please enter it in the app settings.</string>
+
+    <!-- Root Access Support -->
+    <string name="privilege_mode_label">Access method</string>
+    <string name="privilege_mode_shizuku">Shizuku (ADB)</string>
+    <string name="privilege_mode_shizuku_desc">Non-root call recording via Shizuku</string>
+    <string name="privilege_mode_root">Root (su)</string>
+    <string name="privilege_mode_root_desc">Direct call recording using root privileges</string>
+    <string name="permission_root_label">Root Access</string>
+    <string name="permission_root_description">Required to start the audio recording (RootShellService) with root privileges.</string>
+    <string name="settings_root_status_granted">Root access granted</string>
+    <string name="settings_root_status_not_granted">Root access not granted — tap to request</string>
+    <string name="settings_root_not_needed_shizuku">Using root mode — Shizuku is not required.</string>
+    <string name="recording_error_root_disconnected_unexpectedly">Root service disconnected unexpectedly, causing the recording process to stop.</string>
+    <string name="recording_root_not_started">Failed to start the root recording service. Ensure root access is available and granted.</string>
+    <string name="recording_root_permission_denied">Root access was denied or is unavailable on this device.</string>
 </resources>
