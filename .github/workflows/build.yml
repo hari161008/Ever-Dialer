@@ -60,7 +60,7 @@ jobs:
           cat << 'EOF' > release_notes.md
           ### Ever Dialer ${{ steps.meta.outputs.TAG }}
 
-          Per-architecture builds for smaller APK & KernelSU module size (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`):
+          Per-architecture builds for smaller APK & KernelSU module size (`arm64-v8a`, `armeabi-v7a`):
 
           - **APKs**: `ever-dialer-${{ steps.meta.outputs.TAG }}-<arch>.apk`
           - **KernelSU Modules**: `ever-dialer-ksu-${{ steps.meta.outputs.TAG }}-<arch>.zip`

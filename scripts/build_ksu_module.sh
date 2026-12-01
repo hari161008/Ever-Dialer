@@ -60,8 +60,6 @@ map_ksu_arch() {
     case "$1" in
         arm64-v8a) echo "arm64" ;;
         armeabi-v7a) echo "arm" ;;
-        x86_64) echo "x64" ;;
-        x86) echo "x86" ;;
         *) echo "" ;;
     esac
 }
@@ -69,7 +67,7 @@ map_ksu_arch() {
 detect_abi_from_filename() {
     local fname
     fname="$(basename "$1")"
-    for abi in arm64-v8a armeabi-v7a x86_64 x86 universal; do
+    for abi in arm64-v8a armeabi-v7a universal; do
         if [[ "$fname" == *"-${abi}-"* || "$fname" == *"-${abi}."* ]]; then
             echo "$abi"
             return 0

@@ -25,14 +25,6 @@ case "$ARCH" in
         ARCH_LIB="arm64-v8a"
         LIB_DIR="arm64"
         ;;
-    x86)
-        ARCH_LIB="x86"
-        LIB_DIR="x86"
-        ;;
-    x64)
-        ARCH_LIB="x86_64"
-        LIB_DIR="x86_64"
-        ;;
     *)
         abort "! Unsupported architecture: $ARCH"
         ;;
