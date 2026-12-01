@@ -55,6 +55,7 @@ STAGING_DIR="$(mktemp -d)"
 trap 'rm -rf "$STAGING_DIR"' EXIT
 
 mkdir -p "$OUT_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 cp -r "$MODULE_SRC"/. "$STAGING_DIR"/
 
 # Place APK in system/priv-app/EverDialer/EverDialer.apk
