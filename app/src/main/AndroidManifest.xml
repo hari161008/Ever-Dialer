@@ -2797,6 +2797,21 @@
             </intent-filter>
         </service>
 
+        <!-- SIP Calling: self-managed ConnectionService bridging Linphone SIP/RTP into Telecom -->
+        <service
+            android:name=".controller.sip.SipConnectionService"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.ConnectionService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".controller.sip.SipRegistrationService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall" />
+
 
         <receiver
             android:name=".controller.FakeCallReceiver"

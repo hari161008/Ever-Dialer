@@ -8,8 +8,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.telecom.Call
+import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import com.coolappstore.everdialer.by.svhp.controller.sip.SipConnectionService
 import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -349,7 +351,46 @@ fun getSimSlotForPhoneAccountId(context: Context, phoneAccountId: String?): Int 
     } catch (_: Exception) { -1 }
 }
 
+fun isSipTarget(target: String): Boolean {
+    val trimmed = target.trim()
+    return trimmed.startsWith("sip:", ignoreCase = true) || trimmed.contains("@")
+}
+
 fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle? = null, skipConfirm: Boolean = false) {
+    val isSip = isSipTarget(number) || SipConnectionService.isSipPhoneAccountHandle(context, accountHandle)
+    if (isSip) {
+        val sipTarget = number.trim().replace("\\s+".toRegex(), "").removePrefix("sip:").removePrefix("SIP:")
+        if (sipTarget.isEmpty()) return
+
+        val enabledSip = PreferenceManager(context).getSipAccounts().filter {
+            it.enabled && it.username.isNotBlank() && it.domain.isNotBlank()
+        }
+        val resolvedHandle = when {
+            SipConnectionService.isSipPhoneAccountHandle(context, accountHandle) -> accountHandle
+            else -> {
+                val chosen = enabledSip.firstOrNull { it.isDefaultForSipUri } ?: enabledSip.firstOrNull()
+                chosen?.let { SipConnectionService.phoneAccountHandle(context, it.id) }
+            }
+        }
+        if (resolvedHandle == null) {
+            android.util.Log.w("EverDialerCall", "makeCall: no enabled SIP account for '$sipTarget'")
+            return
+        }
+        SipConnectionService.ensureRegistered(context, enabledSip)
+        val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager ?: return
+        val uri = Uri.fromParts(PhoneAccount.SCHEME_SIP, sipTarget, null)
+        val extras = Bundle().apply {
+            putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, resolvedHandle)
+        }
+        try {
+            android.util.Log.d("EverDialerCall", "placeCall SIP uri=$uri account=${resolvedHandle.id}")
+            telecomManager.placeCall(uri, extras)
+        } catch (e: Throwable) {
+            android.util.Log.e("EverDialerCall", "placeCall SIP threw exception", e)
+        }
+        return
+    }
+
     val sanitized = number.trim().replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
     if (sanitized.isEmpty()) {
         android.util.Log.w("EverDialerCall", "makeCall: empty number after sanitizing '$number', aborting")
@@ -549,6 +590,29 @@ fun getOrderedSimAccounts(
         }
     }
 
+    // Append enabled SIP accounts so SimPickerDialog offers SIM 1 / SIM 2 / SIP in one sheet.
+    if (availableAccounts.isNullOrEmpty()) {
+        val sipAccounts = PreferenceManager(context).getSipAccounts().filter {
+            it.enabled && it.username.isNotBlank() && it.domain.isNotBlank()
+        }
+        if (sipAccounts.isNotEmpty()) {
+            SipConnectionService.ensureRegistered(context, sipAccounts)
+            for (sip in sipAccounts) {
+                distinctAccounts.add(
+                    SimAccountInfo(
+                        handle = SipConnectionService.phoneAccountHandle(context, sip.id),
+                        slotIndex = -1,
+                        displayName = sip.label.ifBlank { "${sip.username}@${sip.domain}" },
+                        carrierName = "SIP (${sip.transport.name})",
+                        number = "${sip.username}@${sip.domain}",
+                        isSimSubscription = false,
+                        colorInt = sim1Color
+                    )
+                )
+            }
+        }
+    }
+
     // Sort strictly: slot 0 (SIM 1) first, slot 1 (SIM 2) second, other accounts after
     return distinctAccounts.sortedWith(compareBy(
         { if (it.slotIndex in 0..1) it.slotIndex else 100 },
@@ -567,11 +631,27 @@ fun placeCallWithSimPreference(
     simPref: Int,
     onShowSimPicker: () -> Unit
 ) {
+    if (isSipTarget(number)) {
+        val enabledSip = PreferenceManager(context).getSipAccounts().filter {
+            it.enabled && it.username.isNotBlank() && it.domain.isNotBlank()
+        }
+        val defaultSip = enabledSip.firstOrNull { it.isDefaultForSipUri }
+        if (enabledSip.size > 1 && defaultSip == null) {
+            onShowSimPicker()
+        } else {
+            makeCall(context, number)
+        }
+        return
+    }
+
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
     val hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
     if (hasPhoneState && telecomManager != null) {
         val accounts = try { telecomManager.callCapablePhoneAccounts } catch (_: Throwable) { emptyList() }
-        if (accounts.size > 1) {
+        val sipCount = PreferenceManager(context).getSipAccounts().count {
+            it.enabled && it.username.isNotBlank() && it.domain.isNotBlank()
+        }
+        if (accounts.size + sipCount > 1) {
             val useSimFromCallLog = context.getSharedPreferences("rivo_prefs", Context.MODE_PRIVATE)
                 .getBoolean(PreferenceManager.KEY_USE_SIM_FROM_CALL_LOG, false)
             if (useSimFromCallLog || simPref == 3) {

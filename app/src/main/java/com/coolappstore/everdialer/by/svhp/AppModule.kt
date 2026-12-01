@@ -29,6 +29,12 @@ val appModule = module {
         SmsRepository(androidContext(), androidContext().contentResolver)
     }
     single {
+        com.coolappstore.everdialer.by.svhp.controller.sip.SipManager(
+            androidContext(),
+            get()
+        )
+    }
+    single {
         com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager(
             androidContext(),
             get(),

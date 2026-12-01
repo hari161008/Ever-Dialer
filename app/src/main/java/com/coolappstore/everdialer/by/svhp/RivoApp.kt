@@ -38,6 +38,9 @@ class RivoApp : Application() {
         } catch (_: Throwable) {}
         com.coolappstore.everdialer.by.svhp.controller.FakeCallConnectionService.ensureRegistered(this)
         try {
+            com.coolappstore.everdialer.by.svhp.controller.sip.SipRegistrationService.syncServiceState(this)
+        } catch (_: Throwable) {}
+        try {
             val syncManager = org.koin.core.context.GlobalContext.get().get<com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager>()
             val prefs = PreferenceManager(this)
             if (prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_BLUETOOTH_ENABLED, false)) {

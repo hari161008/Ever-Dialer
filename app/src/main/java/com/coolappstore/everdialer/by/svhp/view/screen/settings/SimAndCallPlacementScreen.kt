@@ -33,6 +33,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.ContactGroup
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.ramcosta.composedestinations.generated.destinations.CallAccountsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SpeedDialScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SoundVibrationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
@@ -208,6 +209,19 @@ fun SimAndCallPlacementScreen(
                 Column {
                     SimCallSectionLabel("Accounts & Placement")
                     RivoExpressiveCard {
+                        RivoListItem(
+                            headline = "SIP & Calling Accounts",
+                            supporting = "Configure SIP VoIP accounts and calling accounts",
+                            leadingIcon = Icons.Outlined.PhoneInTalk,
+                            iconContainerColor = ColorBlue,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("sip_accounts", highlightedKey) { highlightedKey = null },
+                            onClick = { navigator.navigate(CallAccountsScreenDestination) }
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
                         RivoListItem(
                             headline = "Default SIM",
                             supporting = when (defaultSim) {
