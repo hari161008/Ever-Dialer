@@ -124,6 +124,7 @@ import com.ramcosta.composedestinations.generated.destinations.RaiseToAnswerScre
 import com.ramcosta.composedestinations.generated.destinations.RainModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecordingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.CallAccountsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SimAndCallPlacementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SoundVibrationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
@@ -269,6 +270,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
 
         // ── Sim And Call Placement screen ──────────────────────────────────────
         GlobalSettingsSearchEntry("Sim And Call Placement", "Default SIM, SIM colors, confirm calls, contacts", "sim_and_call_placement", Icons.Outlined.SimCard, GsColorGreen) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "sim_and_call_placement")) },
+        GlobalSettingsSearchEntry("SIP & Calling Accounts", "Configure SIP VoIP accounts and calling accounts", "sip_accounts", Icons.Outlined.PhoneInTalk, GsColorBlue) { it.navigate(CallAccountsScreenDestination) },
         GlobalSettingsSearchEntry("Sound & Vibration", "Ringtones and dialpad tones", "sound_vibration_link", Icons.Outlined.VolumeUp, GsColorBlue) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "sound_vibration_link")) },
         GlobalSettingsSearchEntry("Default SIM", "Which SIM is used to place calls", "default_sim", Icons.Outlined.SimCard, GsColorGreen) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "default_sim")) },
         GlobalSettingsSearchEntry("Confirm placing a call", "Ask for confirmation before placing any outgoing call", "confirm_placing_call", Icons.Outlined.CheckCircle, Color(0xFF3F51B5)) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "confirm_placing_call")) },

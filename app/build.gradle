@@ -34,7 +34,8 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             signingConfig signingConfigs.release
             debuggable = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -84,13 +85,13 @@ android {
         compose = true
         buildConfig = true
     }
-}
 
-androidComponents {
-    beforeVariants(selector().all()) { variant ->
-        if (variant.flavorName == "play" && variant.buildType == "release") {
-            variant.minifyEnabled = true
-            variant.shrinkResources = true
+    splits {
+        abi {
+            enable gradle.startParameter.taskNames.any { it.toLowerCase().contains('assemble') } || project.hasProperty('splitAbi')
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            universalApk false
         }
     }
 }
@@ -131,6 +132,7 @@ dependencies {
 
     implementation "io.coil-kt:coil-compose:2.7.0"
     implementation 'com.google.zxing:core:3.5.4'
+    implementation 'org.linphone:linphone-sdk-android:5.5.45'
 
 
     testImplementation 'junit:junit:4.13.2'

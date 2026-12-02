@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="com.coolappstore.everdialer.by.svhp">
+        <permission name="android.permission.MANAGE_ONGOING_CALLS" />
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+        <permission name="android.permission.SCHEDULE_EXACT_ALARM" />
+        <permission name="android.permission.USE_EXACT_ALARM" />
+        <permission name="android.permission.USE_FULL_SCREEN_INTENT" />
+        <permission name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    </privapp-permissions>
+</permissions>

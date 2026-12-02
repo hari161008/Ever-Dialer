@@ -32,6 +32,10 @@ object CallLogsCache {
         inMemoryCache = logs
     }
 
+    fun clearInMemory() {
+        inMemoryCache = null
+    }
+
     private fun cacheFile(context: Context): File =
         File(context.filesDir, CACHE_FILE_NAME)
 

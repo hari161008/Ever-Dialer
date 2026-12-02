@@ -10,6 +10,7 @@ package com.coolappstore.evercallrecorder.by.svhp.onboarding
 
 import android.content.Context
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.system.permissions.PermissionChecks
 import com.coolappstore.evercallrecorder.by.svhp.system.storage.SafHelper
@@ -45,6 +46,8 @@ object OnboardingStatus {
         val storageSelected: Boolean,
         val shizukuRunning: Boolean,
         val shizukuPermissionGranted: Boolean,
+        val privilegeMode: AppPreferences.PrivilegeMode = AppPreferences.PrivilegeMode.SHIZUKU,
+        val rootGranted: Boolean = false,
         val skipped: Boolean = false
     ) {
         /**
@@ -53,6 +56,10 @@ object OnboardingStatus {
          */
         fun isComplete(): Boolean {
             if (skipped) return disclaimerAccepted
+            val elevatedReady = when (privilegeMode) {
+                AppPreferences.PrivilegeMode.ROOT    -> rootGranted
+                AppPreferences.PrivilegeMode.SHIZUKU -> shizukuRunning && shizukuPermissionGranted
+            }
             return disclaimerAccepted &&
                 notificationsGranted &&
                 contactsGranted &&
@@ -60,8 +67,7 @@ object OnboardingStatus {
                 callLogGranted &&
                 batteryExempted &&
                 storageSelected &&
-                shizukuRunning &&
-                shizukuPermissionGranted
+                elevatedReady
         }
     }
 
@@ -73,6 +79,7 @@ object OnboardingStatus {
      * @return A fully populated [Status] reflecting the current device state.
      */
     fun getStatus(context: Context, preferences: AppPreferences): Status {
+        val mode = preferences.getPrivilegeMode()
         return Status(
             disclaimerAccepted       = preferences.isDisclaimerAccepted(),
             notificationsGranted     = PermissionChecks.hasNotificationPermission(context),
@@ -85,7 +92,9 @@ object OnboardingStatus {
             shizukuRunning           = ShizukuConnectionManager.isAvailable() || preferences.isShizukuAutoManageEnabled(),
             // We provide the context to use the Android Permission system as a fallback. Since if isShizukuAutoManageEnabled is enabled, we can assume the
             // shizuku server may not be running at the moment.
-            shizukuPermissionGranted = ShizukuConnectionManager.hasPermission(context)
+            shizukuPermissionGranted = ShizukuConnectionManager.hasPermission(context),
+            privilegeMode            = mode,
+            rootGranted              = RootConnectionManager.hasPermissionCached()
         )
     }
 }

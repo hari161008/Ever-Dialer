@@ -80,7 +80,9 @@ fun PermissionsScreen(
         onPermissionGranted()
     }
 
-    if (status.shizukuPermissionGranted && ShizukuConnectionManager.hasPermission(activityContext)) {
+    if (status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU &&
+        status.shizukuPermissionGranted && ShizukuConnectionManager.hasPermission(activityContext)
+    ) {
         if (ShizukuConnectionManager.isAvailable()) {
             val requiredPermissions = listOf(Manifest.permission.CAPTURE_AUDIO_OUTPUT)
             val missingPermissions = requiredPermissions.filter { !ShizukuConnectionManager.checkServerPermission(it) }
@@ -107,8 +109,13 @@ fun PermissionsScreen(
         )
     }
 
-    // Auto-pop next permission when Shizuku is ready and a runtime permission is still missing
-    val autoGrantable = status.shizukuRunning && status.shizukuPermissionGranted &&
+    val elevatedReady = when (status.privilegeMode) {
+        AppPreferences.PrivilegeMode.ROOT    -> status.rootGranted
+        AppPreferences.PrivilegeMode.SHIZUKU -> status.shizukuRunning && status.shizukuPermissionGranted
+    }
+
+    // Auto-pop next permission when elevated access is ready and a runtime permission is still missing
+    val autoGrantable = elevatedReady &&
         (!status.notificationsGranted || !status.contactsGranted ||
          !status.phoneStateGranted   || !status.callLogGranted ||
          !status.batteryExempted     || !status.storageSelected)
@@ -122,6 +129,9 @@ fun PermissionsScreen(
     PermissionsContent(
         status = status,
         onGrantAccessButtonClick = grantAccess,
+        onPrivilegeModeSelected = { mode ->
+            viewModel.setPrivilegeMode(mode, onPermissionGranted)
+        },
         onSkipButtonClick = onSkip,
         modifier = modifier
     )
@@ -146,6 +156,7 @@ fun PermissionsScreen(
 fun PermissionsContent(
     status: OnboardingStatus.Status,
     onGrantAccessButtonClick: () -> Unit,
+    onPrivilegeModeSelected: (AppPreferences.PrivilegeMode) -> Unit = {},
     onSkipButtonClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -155,8 +166,13 @@ fun PermissionsContent(
     val tertiaryCont  = MaterialTheme.colorScheme.tertiaryContainer
     val onPrimaryCont = MaterialTheme.colorScheme.onPrimaryContainer
 
+    val elevatedGranted = when (status.privilegeMode) {
+        AppPreferences.PrivilegeMode.ROOT    -> status.rootGranted
+        AppPreferences.PrivilegeMode.SHIZUKU -> status.shizukuRunning && status.shizukuPermissionGranted
+    }
+
     val grantedCount = listOf(
-        status.shizukuRunning && status.shizukuPermissionGranted,
+        elevatedGranted,
         status.notificationsGranted, status.contactsGranted,
         status.phoneStateGranted,    status.callLogGranted,
         status.batteryExempted,      status.storageSelected
@@ -332,17 +348,49 @@ fun PermissionsContent(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                PermissionRow(
-                    icon = Icons.Outlined.DeveloperMode,
-                    label = stringResource(R.string.permission_shizuku_label),
-                    description = stringResource(R.string.permission_shizuku_description),
-                    granted = status.shizukuRunning && status.shizukuPermissionGranted,
-                    statusOverride = when {
-                        !status.shizukuRunning           -> stringResource(R.string.permission_shizuku_not_running)
-                        !status.shizukuPermissionGranted -> stringResource(R.string.permissions_status_required)
-                        else                             -> null
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+                ) {
+                    val modes = AppPreferences.PrivilegeMode.entries
+                    modes.forEachIndexed { index, mode ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
+                            selected = status.privilegeMode == mode,
+                            onClick = { onPrivilegeModeSelected(mode) },
+                            label = {
+                                Text(
+                                    text = when (mode) {
+                                        AppPreferences.PrivilegeMode.SHIZUKU -> stringResource(R.string.privilege_mode_shizuku)
+                                        AppPreferences.PrivilegeMode.ROOT    -> stringResource(R.string.privilege_mode_root)
+                                    },
+                                    maxLines = 1
+                                )
+                            }
+                        )
                     }
-                )
+                }
+
+                if (status.privilegeMode == AppPreferences.PrivilegeMode.ROOT) {
+                    PermissionRow(
+                        icon = Icons.Outlined.AdminPanelSettings,
+                        label = stringResource(R.string.permission_root_label),
+                        description = stringResource(R.string.permission_root_description),
+                        granted = status.rootGranted,
+                        statusOverride = if (!status.rootGranted) stringResource(R.string.permissions_status_required) else null
+                    )
+                } else {
+                    PermissionRow(
+                        icon = Icons.Outlined.DeveloperMode,
+                        label = stringResource(R.string.permission_shizuku_label),
+                        description = stringResource(R.string.permission_shizuku_description),
+                        granted = status.shizukuRunning && status.shizukuPermissionGranted,
+                        statusOverride = when {
+                            !status.shizukuRunning           -> stringResource(R.string.permission_shizuku_not_running)
+                            !status.shizukuPermissionGranted -> stringResource(R.string.permissions_status_required)
+                            else                             -> null
+                        }
+                    )
+                }
                 PermissionRow(Icons.Outlined.Notifications,       stringResource(R.string.permission_notifications_label), stringResource(R.string.permission_notifications_description), status.notificationsGranted)
                 PermissionRow(Icons.Outlined.Contacts,            stringResource(R.string.permission_contacts_label),      stringResource(R.string.permission_contacts_description),      status.contactsGranted)
                 PermissionRow(Icons.Outlined.Phone,               stringResource(R.string.permission_phone_state_label),   stringResource(R.string.permission_phone_state_description),   status.phoneStateGranted)
@@ -360,18 +408,19 @@ fun PermissionsContent(
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
+                        val openShizuku = status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU && !status.shizukuRunning
                         val icon = when {
-                            status.isComplete()    -> Icons.Outlined.Check
-                            !status.shizukuRunning -> Icons.Outlined.OpenInNew
-                            else                   -> Icons.Outlined.LockOpen
+                            status.isComplete() -> Icons.Outlined.Check
+                            openShizuku         -> Icons.Outlined.OpenInNew
+                            else                -> Icons.Outlined.LockOpen
                         }
                         Icon(icon, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = when {
-                                status.isComplete()    -> stringResource(R.string.general_continue)
-                                !status.shizukuRunning -> stringResource(R.string.permission_shizuku_open)
-                                else                   -> stringResource(R.string.permissions_grant_access)
+                                status.isComplete() -> stringResource(R.string.general_continue)
+                                openShizuku         -> stringResource(R.string.permission_shizuku_open)
+                                else                -> stringResource(R.string.permissions_grant_access)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold

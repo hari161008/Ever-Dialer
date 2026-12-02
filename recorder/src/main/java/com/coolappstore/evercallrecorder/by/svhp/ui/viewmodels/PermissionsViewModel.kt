@@ -14,12 +14,16 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 
+import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.onboarding.OnboardingStatus
 import com.coolappstore.evercallrecorder.by.svhp.system.openAppSettings
 import com.coolappstore.evercallrecorder.by.svhp.system.openShizukuManager
 import com.coolappstore.evercallrecorder.by.svhp.ui.screens.PermissionsScreen
+import kotlinx.coroutines.launch
 
 /**
  * The "Brain" of the permissions setup flow.
@@ -48,15 +52,39 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
      * @param showStorageChoice        Shows the popup letting the user pick between a SAF folder or private app storage.
      * @param onPermissionGranted      Called after any step completes so the UI can refresh.
      */
+    fun setPrivilegeMode(mode: AppPreferences.PrivilegeMode, onUpdated: () -> Unit) {
+        AppPreferences(appContext).setPrivilegeMode(mode)
+        if (mode == AppPreferences.PrivilegeMode.ROOT && !RootConnectionManager.hasPermissionCached()) {
+            viewModelScope.launch {
+                RootConnectionManager.checkAndRequestRoot()
+                onUpdated()
+            }
+        } else {
+            onUpdated()
+        }
+    }
+
+    fun requestRootAccess(onComplete: () -> Unit) {
+        viewModelScope.launch {
+            RootConnectionManager.checkAndRequestRoot()
+            onComplete()
+        }
+    }
+
     fun onGrantAccess(
         status: OnboardingStatus.Status,
         requestRuntimePermission: (String) -> Unit,
         showStorageChoice: () -> Unit,
         onPermissionGranted: () -> Unit
     ) {
+        if (status.privilegeMode == AppPreferences.PrivilegeMode.ROOT && !status.rootGranted) {
+            requestRootAccess(onPermissionGranted)
+            return
+        }
+
         when {
-            !status.shizukuRunning           -> appContext.openShizukuManager()
-            !status.shizukuPermissionGranted -> ShizukuConnectionManager.requestPermission()
+            status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU && !status.shizukuRunning -> appContext.openShizukuManager()
+            status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU && !status.shizukuPermissionGranted -> ShizukuConnectionManager.requestPermission()
             !status.notificationsGranted     -> requestRuntimePermission(Manifest.permission.POST_NOTIFICATIONS)
             !status.contactsGranted          -> requestRuntimePermission(Manifest.permission.READ_CONTACTS)
             !status.phoneStateGranted        -> requestRuntimePermission(Manifest.permission.READ_PHONE_STATE)

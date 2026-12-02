@@ -720,7 +720,10 @@ class MainActivity : FragmentActivity() {
                         val railPaddingStart = 0.dp
                         val railPaddingEnd   = 0.dp
 
-                        val liquidGlassBackdropLandscape = rememberLayerBackdrop()
+                        val liquidGlassEnabled = remember(settingsVer) {
+                            prefs2.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false)
+                        }
+                        val liquidGlassBackdropLandscape = if (liquidGlassEnabled) rememberLayerBackdrop() else null
                         CompositionLocalProvider(LocalLiquidGlassBackdrop provides liquidGlassBackdropLandscape) {
                         Row(modifier = Modifier.fillMaxSize()) {
                             Surface(
@@ -935,14 +938,17 @@ class MainActivity : FragmentActivity() {
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
-                                    .layerBackdrop(liquidGlassBackdropLandscape)
+                                    .then(if (liquidGlassBackdropLandscape != null) Modifier.layerBackdrop(liquidGlassBackdropLandscape) else Modifier)
                             ) {
                                 DestinationsNavHost(navGraph = NavGraphs.root, navController = navController, start = startDestination, defaultTransitions = TabTransitionStyle)
                             }
                         }
                         } // end CompositionLocalProvider landscape
                     } else {
-                        val liquidGlassBackdrop = rememberLayerBackdrop()
+                        val liquidGlassEnabled = remember(settingsVer) {
+                            prefs2.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false)
+                        }
+                        val liquidGlassBackdrop = if (liquidGlassEnabled) rememberLayerBackdrop() else null
                         CompositionLocalProvider(LocalLiquidGlassBackdrop provides liquidGlassBackdrop) {
                             Scaffold(
                                 bottomBar = { BottomBar(navController) },
@@ -953,7 +959,7 @@ class MainActivity : FragmentActivity() {
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(scaffoldPadding)
-                                        .layerBackdrop(liquidGlassBackdrop)
+                                        .then(if (liquidGlassBackdrop != null) Modifier.layerBackdrop(liquidGlassBackdrop) else Modifier)
                                         .then(
                                             if (hasOngoingCall)
                                                 Modifier.consumeWindowInsets(WindowInsets.statusBars)

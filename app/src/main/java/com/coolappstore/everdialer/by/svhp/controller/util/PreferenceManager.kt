@@ -2,10 +2,13 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.coolappstore.everdialer.by.svhp.modal.data.SipAccount
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class PreferenceManager(context: Context) {
     private val appContext = context.applicationContext
@@ -1263,7 +1266,23 @@ class PreferenceManager(context: Context) {
     fun getAutoDeleteBackupsCountValue(): Int = getInt(KEY_AUTO_DELETE_BACKUPS_COUNT_VALUE, 5)
     fun setAutoDeleteBackupsCountValue(value: Int) = setInt(KEY_AUTO_DELETE_BACKUPS_COUNT_VALUE, value)
 
+    // ponytail: storing credentials in rivo_prefs; switch to EncryptedSharedPreferences / Android Keystore wrapper if threat model requires at-rest encryption.
+    fun getSipAccounts(): List<SipAccount> {
+        val raw = prefs.getString(KEY_SIP_ACCOUNTS, null) ?: return emptyList()
+        return runCatching { sipJson.decodeFromString<List<SipAccount>>(raw) }.getOrDefault(emptyList())
+    }
+
+    fun saveSipAccounts(accounts: List<SipAccount>) {
+        setString(KEY_SIP_ACCOUNTS, sipJson.encodeToString(accounts))
+    }
+
+    fun isSipIncomingCallsEnabled(): Boolean = getBoolean(KEY_SIP_INCOMING_CALLS_ENABLED, true)
+    fun setSipIncomingCallsEnabled(enabled: Boolean) = setBoolean(KEY_SIP_INCOMING_CALLS_ENABLED, enabled)
+
     companion object {
+        private val sipJson = Json { ignoreUnknownKeys = true }
+        const val KEY_SIP_ACCOUNTS = "sip_accounts"
+        const val KEY_SIP_INCOMING_CALLS_ENABLED = "sip_incoming_calls_enabled"
         const val KEY_APP_LANGUAGE = "app_language"
         const val LANGUAGE_SYSTEM = "system"
         const val LANGUAGE_ENGLISH = "en"
