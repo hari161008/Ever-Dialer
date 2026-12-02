@@ -81,9 +81,6 @@ fun SmsSendingReceivingSettingsScreen(
     val deliveryReports = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_DELIVERY_REPORTS, false)
     }
-    val unreadAtTop = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_UNREAD_AT_TOP, true)
-    }
     val signatureEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_SIGNATURE_ENABLED, false)
     }
@@ -214,11 +211,11 @@ fun SmsSendingReceivingSettingsScreen(
                     }
                 }
 
-                // Section 3: Delivery & Organization
+                // Section 3: Delivery
                 item {
                     RivoAnimatedSection(delayMs = 80L) {
                         Column {
-                            RivoSectionHeader("Delivery & Organization")
+                            RivoSectionHeader("Delivery")
                             RivoExpressiveCard {
                                 Column {
                                     // Delivery Reports
@@ -229,17 +226,6 @@ fun SmsSendingReceivingSettingsScreen(
                                         iconContainerColor = ColorTeal,
                                         checked = deliveryReports,
                                         onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_DELIVERY_REPORTS, it) }
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                                    // Unread at top
-                                    RivoSwitchListItem(
-                                        headline = "Unread conversations at top",
-                                        supporting = "Pin unread chats above read conversations",
-                                        leadingIcon = Icons.Outlined.MarkChatUnread,
-                                        iconContainerColor = ColorIndigo,
-                                        checked = unreadAtTop,
-                                        onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_UNREAD_AT_TOP, it) }
                                     )
                                 }
                             }

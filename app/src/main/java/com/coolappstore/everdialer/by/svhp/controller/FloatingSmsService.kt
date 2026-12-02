@@ -141,6 +141,7 @@ class FloatingSmsService : Service() {
 
         fun start(context: Context, items: List<FloatingBubbleData>) {
             if (items.isEmpty()) return
+            if (!Settings.canDrawOverlays(context)) return
             val intent = Intent(context, FloatingSmsService::class.java).apply {
                 val tids = items.map { it.threadId }.toLongArray()
                 val addrs = ArrayList(items.map { it.address })
@@ -151,7 +152,9 @@ class FloatingSmsService : Service() {
                 putStringArrayListExtra(EXTRA_CONTACT_NAMES, names)
                 putStringArrayListExtra(EXTRA_PHOTO_URIS, photos)
             }
-            context.startService(intent)
+            try {
+                context.startService(intent)
+            } catch (_: Throwable) {}
         }
 
         fun start(context: Context, threadId: Long, address: String, contactName: String? = null, photoUri: String? = null) {
@@ -250,10 +253,17 @@ class FloatingSmsService : Service() {
     }
 
     private fun addBubble(item: FloatingBubbleData) {
-        val existing = activeBubbles.find { it.data.threadId == item.threadId || (item.address.isNotBlank() && it.data.address == item.address) }
+        val existing = activeBubbles.find {
+            (item.threadId > 0 && it.data.threadId == item.threadId) ||
+                (item.address.isNotBlank() && it.data.address.isNotBlank() &&
+                    (it.data.address.equals(item.address, ignoreCase = true) ||
+                        android.telephony.PhoneNumberUtils.compare(it.data.address, item.address)))
+        }
         if (existing != null) {
-            existing.view.visibility = View.VISIBLE
-            existing.setBubbleVisible(true)
+            if (chatView == null) {
+                existing.view.visibility = View.VISIBLE
+                existing.setBubbleVisible(true)
+            }
             return
         }
 
@@ -274,9 +284,11 @@ class FloatingSmsService : Service() {
         }
 
         val holderRef = arrayOfNulls<BubbleHolder>(1)
-        val isBubbleVisibleState = mutableStateOf(true)
+        val shouldShowNow = chatView == null
+        val isBubbleVisibleState = mutableStateOf(shouldShowNow)
 
         val cv = ComposeView(this).apply {
+            visibility = if (shouldShowNow) View.VISIBLE else View.GONE
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setViewTreeLifecycleOwner(lifecycleOwner)
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)

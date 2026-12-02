@@ -17,7 +17,9 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
+import android.provider.Settings
 import android.provider.Telephony
+import android.telephony.PhoneNumberUtils
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
@@ -137,17 +139,26 @@ class SmsReceiver : BroadcastReceiver() {
                 val isFloatingChatOpenForThis = FloatingSmsService.isChatOpenFor(address, threadId)
 
                 if (!isBlocked && !isMuted && !isInSmsSection && !isFloatingChatOpenForThis) {
-                    val (contactName, photoUri) = resolveContact(context, address)
+                    val resolvedContact = resolveContact(context, address)
                     showSmsNotification(
                         context = context,
                         sender = address,
-                        contactName = contactName,
-                        photoUri = photoUri,
+                        contactName = resolvedContact.name,
+                        photoUri = resolvedContact.photoUri,
                         message = fullBody,
                         threadId = threadId,
                         messageId = insertedMessageId,
                         timestamp = timestamp
                     )
+                    if (shouldTriggerFloatingBubble(context, prefs, address, resolvedContact)) {
+                        FloatingSmsService.start(
+                            context = context,
+                            threadId = threadId,
+                            address = address,
+                            contactName = resolvedContact.name,
+                            photoUri = resolvedContact.photoUri
+                        )
+                    }
                 }
             } finally {
                 pendingResult.finish()
@@ -155,24 +166,85 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun resolveContact(context: Context, phoneNumber: String): Pair<String?, String?> {
+    private data class ResolvedSmsContact(
+        val name: String?,
+        val photoUri: String?,
+        val isContact: Boolean,
+        val isFavorite: Boolean
+    )
+
+    private fun shouldTriggerFloatingBubble(
+        context: Context,
+        prefs: PreferenceManager,
+        senderAddress: String,
+        resolvedContact: ResolvedSmsContact
+    ): Boolean {
+        if (!prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_BUBBLE, false)) return false
+        if (!Settings.canDrawOverlays(context)) return false
+
+        val useSpecific = prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_USE_SPECIFIC, false)
+        if (useSpecific) {
+            val rawSpecific = prefs.getString(PreferenceManager.KEY_SMS_FLOATING_SPECIFIC_NUMBERS, "") ?: ""
+            val specificNumbers = rawSpecific.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            if (specificNumbers.isEmpty()) return false
+            val normalizedIncoming = senderAddress.filter(Char::isDigit).takeLast(10)
+            return specificNumbers.any { saved ->
+                val normalizedSaved = saved.filter(Char::isDigit).takeLast(10)
+                (normalizedIncoming.isNotEmpty() && normalizedSaved.isNotEmpty() && normalizedIncoming == normalizedSaved) ||
+                    PhoneNumberUtils.compare(context, senderAddress, saved)
+            }
+        }
+
+        val showUnknown = prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_UNKNOWN, true)
+        val showContacts = prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_CONTACTS, true)
+        val showFavourites = prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_FAVOURITES, true)
+
+        return when {
+            !resolvedContact.isContact -> showUnknown
+            resolvedContact.isFavorite -> showFavourites || showContacts
+            else -> showContacts
+        }
+    }
+
+    private fun resolveContact(context: Context, phoneNumber: String): ResolvedSmsContact {
         return try {
             val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phoneNumber))
             context.contentResolver.query(
                 uri,
-                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME, ContactsContract.PhoneLookup.PHOTO_URI),
+                arrayOf(
+                    ContactsContract.PhoneLookup.DISPLAY_NAME,
+                    ContactsContract.PhoneLookup.PHOTO_URI,
+                    ContactsContract.PhoneLookup.STARRED
+                ),
                 null,
                 null,
                 null
             )?.use { c ->
-                if (c.moveToFirst()) {
-                    val name = c.getString(0)
-                    val photo = c.getString(1)
-                    Pair(name, photo)
-                } else Pair(null, null)
-            } ?: Pair(null, null)
+                var found = false
+                var name: String? = null
+                var photo: String? = null
+                var isFavorite = false
+                while (c.moveToNext()) {
+                    found = true
+                    if (name.isNullOrBlank()) {
+                        name = c.getString(0)?.takeIf { it.isNotBlank() }
+                    }
+                    if (photo.isNullOrBlank()) {
+                        photo = c.getString(1)?.takeIf { it.isNotBlank() }
+                    }
+                    if (c.getInt(2) == 1) {
+                        isFavorite = true
+                    }
+                }
+                ResolvedSmsContact(
+                    name = name,
+                    photoUri = photo,
+                    isContact = found,
+                    isFavorite = isFavorite
+                )
+            } ?: ResolvedSmsContact(null, null, isContact = false, isFavorite = false)
         } catch (_: Throwable) {
-            Pair(null, null)
+            ResolvedSmsContact(null, null, isContact = false, isFavorite = false)
         }
     }
 

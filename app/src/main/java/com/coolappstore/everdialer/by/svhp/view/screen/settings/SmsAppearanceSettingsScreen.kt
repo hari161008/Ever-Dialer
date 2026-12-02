@@ -3,9 +3,22 @@ package com.coolappstore.everdialer.by.svhp.view.screen.settings
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,30 +29,54 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.SpeakerNotes
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,24 +87,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
+import com.coolappstore.everdialer.by.svhp.modal.data.Contact
+import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
+import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
+import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.CreateSmsCategoryScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PfpShapeChooserScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsAppIconScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 private val ColorBlue     = Color(0xFF2196F3)
@@ -77,20 +125,32 @@ private val ColorIndigo   = Color(0xFF3F51B5)
 private val ColorTeal     = Color(0xFF009688)
 private val ColorRed      = Color(0xFFE53935)
 
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun SmsAppearanceSettingsScreen(
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
+    highlightKey: String? = null
 ) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
+    val contactsRepo = koinInject<IContactsRepository>()
     val settingsVer by prefs.settingsChanged.collectAsState()
+    var highlightedKey by remember { mutableStateOf(highlightKey) }
 
     val textSize = remember(settingsVer) {
         prefs.getFloat(PreferenceManager.KEY_SMS_CHAT_TEXT_SIZE, 16f)
     }
     val showSimInChat = remember(settingsVer) {
         prefs.isShowSimInChat(context)
+    }
+    val showAllUnreadOnTop = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_ALL_UNREAD_ON_TOP, false)
+    }
+    var showCategoriesDialog by remember { mutableStateOf(false) }
+    var showDefaultCategoryDialog by remember { mutableStateOf(false) }
+    var defaultSmsCategory by remember(settingsVer) {
+        mutableStateOf(prefs.getDefaultSmsCategory())
     }
     val showAvatar = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_AVATAR, true)
@@ -107,6 +167,43 @@ fun SmsAppearanceSettingsScreen(
     val floatingBubble = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_BUBBLE, false)
     }
+    val floatingShowUnknown = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_UNKNOWN, true)
+    }
+    val floatingShowContacts = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_CONTACTS, true)
+    }
+    val floatingShowFavourites = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_FAVOURITES, true)
+    }
+    val floatingUseSpecific = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_FLOATING_USE_SPECIFIC, false)
+    }
+    val floatingSpecificNumbersRaw = remember(settingsVer) {
+        prefs.getString(PreferenceManager.KEY_SMS_FLOATING_SPECIFIC_NUMBERS, "") ?: ""
+    }
+    val selectedSpecificNumbers = remember(floatingSpecificNumbersRaw) {
+        if (floatingSpecificNumbersRaw.isBlank()) emptySet()
+        else floatingSpecificNumbersRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+    var allContacts by remember { mutableStateOf<List<Contact>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        allContacts = withContext(Dispatchers.IO) {
+            runCatching { contactsRepo.getContacts() }.getOrDefault(emptyList())
+        }
+    }
+    val selectedSpecificContactCount = remember(selectedSpecificNumbers, allContacts) {
+        allContacts.count { c ->
+            c.phoneNumbers.any { n ->
+                val normN = n.filter(Char::isDigit).takeLast(10)
+                selectedSpecificNumbers.any { s ->
+                    val normS = s.filter(Char::isDigit).takeLast(10)
+                    normN.isNotEmpty() && normN == normS
+                }
+            }
+        }
+    }
+    var showSpecificContactPicker by remember { mutableStateOf(false) }
     val smsLauncherIconEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_LAUNCHER_ICON_ENABLED, true)
     }
@@ -140,6 +237,44 @@ fun SmsAppearanceSettingsScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // Section 0: Categories
+                item {
+                    RivoAnimatedSection(delayMs = 10L) {
+                        Column {
+                            RivoSectionHeader("Categories")
+                            RivoExpressiveCard {
+                                Column {
+                                    RivoListItem(
+                                        headline = "Category",
+                                        supporting = "Customize pills, reorder, visibility & custom categories",
+                                        leadingIcon = Icons.Default.Category,
+                                        iconContainerColor = ColorPurple,
+                                        trailingIcon = Icons.Default.ChevronRight,
+                                        modifier = Modifier.settingsSearchHighlight("sms_category", highlightedKey) { highlightedKey = null },
+                                        onClick = { showCategoriesDialog = true }
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                                    val allSmsCategories = remember(settingsVer, showCategoriesDialog, showDefaultCategoryDialog) {
+                                        prefs.getAllSmsCategories()
+                                    }
+                                    val currentSmsCategoryLabel = remember(defaultSmsCategory, allSmsCategories) {
+                                        allSmsCategories.firstOrNull { it.id == defaultSmsCategory }?.name ?: "All"
+                                    }
+                                    RivoListItem(
+                                        headline = "Default Category",
+                                        supporting = "Choose which category opens when SMS screen starts (currently: $currentSmsCategoryLabel)",
+                                        leadingIcon = Icons.Default.Tab,
+                                        iconContainerColor = ColorPurple,
+                                        trailingIcon = Icons.Default.ChevronRight,
+                                        modifier = Modifier.settingsSearchHighlight("sms_default_category", highlightedKey) { highlightedKey = null },
+                                        onClick = { showDefaultCategoryDialog = true }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Section 1: Display & Text
                 item {
                     RivoAnimatedSection(delayMs = 20L) {
@@ -172,6 +307,18 @@ fun SmsAppearanceSettingsScreen(
                                         iconContainerColor = ColorIndigo,
                                         checked = showSimInChat,
                                         onCheckedChange = { prefs.setShowSimInChat(it) }
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                                    // Show all unread messages on top
+                                    RivoSwitchListItem(
+                                        headline = "Show all unread messages on top",
+                                        supporting = "Group all unread chats under a separate Unread section at the top",
+                                        leadingIcon = Icons.Outlined.MarkChatUnread,
+                                        iconContainerColor = ColorBlue,
+                                        checked = showAllUnreadOnTop,
+                                        modifier = Modifier.settingsSearchHighlight("sms_show_all_unread_on_top", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_SHOW_ALL_UNREAD_ON_TOP, it) }
                                     )
                                 }
                             }
@@ -271,6 +418,152 @@ fun SmsAppearanceSettingsScreen(
                                             prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_BUBBLE, checked)
                                         }
                                     )
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                    )
+
+                                    // Floating SMS audience pills
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .alpha(if (floatingBubble) 1f else 0.45f)
+                                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                                    ) {
+                                        Text(
+                                            text = "Show popup from",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(bottom = 8.dp)
+                                        )
+                                        val normalPillColors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                            disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                            disabledSelectedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                        )
+                                        FlowRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            val unknownSelected = floatingShowUnknown && !floatingUseSpecific
+                                            FilterChip(
+                                                selected = unknownSelected,
+                                                enabled = floatingBubble && !floatingUseSpecific,
+                                                onClick = {
+                                                    prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_UNKNOWN, !floatingShowUnknown)
+                                                },
+                                                label = { Text("Unknown") },
+                                                leadingIcon = if (unknownSelected) {
+                                                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                                } else null,
+                                                shape = CircleShape,
+                                                colors = normalPillColors,
+                                                border = null
+                                            )
+
+                                            val contactsSelected = floatingShowContacts && !floatingUseSpecific
+                                            FilterChip(
+                                                selected = contactsSelected,
+                                                enabled = floatingBubble && !floatingUseSpecific,
+                                                onClick = {
+                                                    prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_CONTACTS, !floatingShowContacts)
+                                                },
+                                                label = { Text("Contacts") },
+                                                leadingIcon = if (contactsSelected) {
+                                                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                                } else null,
+                                                shape = CircleShape,
+                                                colors = normalPillColors,
+                                                border = null
+                                            )
+
+                                            val favouritesSelected = floatingShowFavourites && !floatingUseSpecific
+                                            FilterChip(
+                                                selected = favouritesSelected,
+                                                enabled = floatingBubble && !floatingUseSpecific,
+                                                onClick = {
+                                                    prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_FAVOURITES, !floatingShowFavourites)
+                                                },
+                                                label = { Text("Favourites") },
+                                                leadingIcon = if (favouritesSelected) {
+                                                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                                } else null,
+                                                shape = CircleShape,
+                                                colors = normalPillColors,
+                                                border = null
+                                            )
+
+                                            FilterChip(
+                                                selected = floatingUseSpecific,
+                                                enabled = floatingBubble,
+                                                onClick = {
+                                                    val next = !floatingUseSpecific
+                                                    prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_USE_SPECIFIC, next)
+                                                    if (next && selectedSpecificNumbers.isEmpty()) {
+                                                        showSpecificContactPicker = true
+                                                    }
+                                                },
+                                                label = { Text("Choose specific contacts") },
+                                                leadingIcon = if (floatingUseSpecific) {
+                                                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                                } else null,
+                                                shape = CircleShape,
+                                                colors = normalPillColors,
+                                                border = null
+                                            )
+                                        }
+
+                                        AnimatedVisibility(
+                                            visible = floatingUseSpecific,
+                                            enter = expandVertically() + fadeIn(),
+                                            exit = shrinkVertically() + fadeOut()
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(50.dp),
+                                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                                modifier = Modifier
+                                                    .padding(top = 10.dp)
+                                                    .clickable(enabled = floatingBubble) {
+                                                        showSpecificContactPicker = true
+                                                    }
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    Icon(
+                                                        Icons.Outlined.Person,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Text(
+                                                        text = if (selectedSpecificContactCount > 0) {
+                                                            "$selectedSpecificContactCount contact${if (selectedSpecificContactCount == 1) "" else "s"} selected · Tap to edit"
+                                                        } else {
+                                                            "No contacts selected · Tap to choose"
+                                                        },
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                    Icon(
+                                                        Icons.Default.ChevronRight,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -434,5 +727,317 @@ fun SmsAppearanceSettingsScreen(
                 TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
             }
         )
+    }
+
+    if (showSpecificContactPicker) {
+        FloatingSmsContactPickerDialog(
+            contacts = allContacts,
+            initialSelectedNumbers = selectedSpecificNumbers,
+            onDone = { newNumbers ->
+                prefs.setString(PreferenceManager.KEY_SMS_FLOATING_SPECIFIC_NUMBERS, newNumbers.joinToString(","))
+                showSpecificContactPicker = false
+            },
+            onDismiss = { showSpecificContactPicker = false }
+        )
+    }
+
+    if (showCategoriesDialog) {
+        com.coolappstore.everdialer.by.svhp.view.components.SmsCategoriesDialog(
+            onDismissRequest = { showCategoriesDialog = false },
+            onAddClick = {
+                showCategoriesDialog = false
+                navigator.navigate(CreateSmsCategoryScreenDestination())
+            },
+            onEditClick = { categoryId ->
+                showCategoriesDialog = false
+                navigator.navigate(CreateSmsCategoryScreenDestination(categoryId = categoryId))
+            }
+        )
+    }
+
+    if (showDefaultCategoryDialog) {
+        val visibleCategories = remember(showDefaultCategoryDialog) {
+            val all = prefs.getAllSmsCategories()
+            val hidden = prefs.getHiddenSmsCategories()
+            all.filterNot { hidden.contains(it.id) }
+        }
+        AlertDialog(
+            onDismissRequest = { showDefaultCategoryDialog = false },
+            icon = { Icon(Icons.Default.Tab, null, tint = ColorPurple) },
+            title = { Text("Default Category") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "Choose which category opens when SMS starts.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    visibleCategories.forEach { option ->
+                        val isSelected = defaultSmsCategory == option.id
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        defaultSmsCategory = option.id
+                                        prefs.setDefaultSmsCategory(option.id)
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (option.isCustom) Icons.Default.People else Icons.Default.Category,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    option.name,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                    else MaterialTheme.colorScheme.onSurface
+                                )
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = {
+                                        defaultSmsCategory = option.id
+                                        prefs.setDefaultSmsCategory(option.id)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text("Done") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun FloatingSmsContactPickerDialog(
+    contacts: List<Contact>,
+    initialSelectedNumbers: Set<String>,
+    onDone: (Set<String>) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var selectedNumbers by remember {
+        mutableStateOf(initialSelectedNumbers.map { it.filter(Char::isDigit).takeLast(10) }.toSet())
+    }
+    var searchQuery by remember { mutableStateOf("") }
+
+    fun normalise(n: String) = n.filter(Char::isDigit).takeLast(10)
+
+    fun isContactSelected(contact: Contact) =
+        contact.phoneNumbers.any { normalise(it) in selectedNumbers }
+
+    fun toggleContact(contact: Contact) {
+        val nums = contact.phoneNumbers.map(::normalise).filter { it.isNotEmpty() }.toSet()
+        selectedNumbers = if (isContactSelected(contact)) selectedNumbers - nums
+        else selectedNumbers + nums
+    }
+
+    fun selectAll() {
+        selectedNumbers = contacts.flatMap { c -> c.phoneNumbers.map(::normalise) }.filter { it.isNotEmpty() }.toSet()
+    }
+
+    val filteredContacts = remember(contacts, searchQuery) {
+        if (searchQuery.isBlank()) contacts.sortedBy { it.name.lowercase() }
+        else contacts.filter { c ->
+            c.name.contains(searchQuery, ignoreCase = true) ||
+                c.phoneNumbers.any { it.contains(searchQuery) }
+        }.sortedBy { it.name.lowercase() }
+    }
+
+    val selectedContactCount = contacts.count(::isContactSelected)
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Scaffold(
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                topBar = {
+                    Column {
+                        SettingsPillTopAppBar(
+                            title = "Select Contacts",
+                            onBackClick = onDismiss,
+                            actions = {
+                                TextButton(onClick = ::selectAll) {
+                                    Text("Select All", fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        )
+
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text("Search contacts…") },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Search,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            trailingIcon = {
+                                AnimatedVisibility(visible = searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(
+                                            Icons.Default.Close,
+                                            contentDescription = "Clear",
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(28.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                            )
+                        )
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.surface
+            ) { padding ->
+                Box(Modifier.fillMaxSize().padding(padding)) {
+                    if (contacts.isEmpty()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    } else if (filteredContacts.isEmpty()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.SearchOff,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                )
+                                Text(
+                                    "No contacts found",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(bottom = 96.dp)
+                        ) {
+                            items(filteredContacts, key = { it.id }) { contact ->
+                                val checked = isContactSelected(contact)
+                                val rowBg by animateColorAsState(
+                                    if (checked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                                    else Color.Transparent,
+                                    tween(180),
+                                    label = "smsFloatCb${contact.id}"
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(rowBg)
+                                        .clickable { toggleContact(contact) }
+                                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                ) {
+                                    RivoAvatar(
+                                        name = contact.name,
+                                        photoUri = contact.photoUri,
+                                        modifier = Modifier.size(46.dp)
+                                    )
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = contact.name.ifBlank { "Unknown" },
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        if (contact.phoneNumbers.isNotEmpty()) {
+                                            Text(
+                                                text = contact.phoneNumbers.first(),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                    Checkbox(
+                                        checked = checked,
+                                        onCheckedChange = { toggleContact(contact) }
+                                    )
+                                }
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = 76.dp),
+                                    thickness = 0.5.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                )
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = selectedContactCount > 0 || initialSelectedNumbers.isNotEmpty(),
+                        enter = slideInVertically { it } + fadeIn(tween(200)),
+                        exit = slideOutVertically { it } + fadeOut(tween(150)),
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 28.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                val finalNumbers = contacts
+                                    .filter(::isContactSelected)
+                                    .flatMap { c -> c.phoneNumbers.map { it.filter(Char::isDigit).takeLast(10) } }
+                                    .filter { it.isNotEmpty() }
+                                    .toSet()
+                                onDone(finalNumbers)
+                            },
+                            shape = RoundedCornerShape(50),
+                            modifier = Modifier.height(52.dp),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 0.dp,
+                                pressedElevation = 0.dp,
+                                hoveredElevation = 0.dp
+                            )
+                        ) {
+                            Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = "Done  ·  $selectedContactCount selected",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

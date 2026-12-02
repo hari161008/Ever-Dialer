@@ -219,12 +219,8 @@ fun RivoAvatar(
                 }
             } else MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
         }
-        effectiveSolidIcons -> {
-            if (solidIconsDynamic) solidBgColor to solidContentColor
-            else if (effectiveColorfulAvatars) avatarColors[abs(colorKey.hashCode()) % avatarColors.size] to Color.White
-            else solidBgColor to solidContentColor
-        }
         effectiveColorfulAvatars -> avatarColors[abs(colorKey.hashCode()) % avatarColors.size] to Color.White
+        effectiveSolidIcons -> solidBgColor to solidContentColor
         else -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
     }
 

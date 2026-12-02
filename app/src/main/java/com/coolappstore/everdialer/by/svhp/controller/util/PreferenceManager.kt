@@ -1710,6 +1710,7 @@ class PreferenceManager(context: Context) {
 
         // Quik SMS Settings Keys
         const val KEY_SMS_UNREAD_AT_TOP             = "sms_unread_at_top"
+        const val KEY_SMS_SHOW_ALL_UNREAD_ON_TOP    = "sms_show_all_unread_on_top"
         const val KEY_SMS_SEND_DELAY_SECONDS        = "sms_send_delay_seconds" // 0, 3, 5, 10
         const val KEY_SHOW_SIM_IN_CHAT              = "show_sim_in_sms_chat"
         const val KEY_SMS_DELIVERY_REPORTS          = "sms_delivery_reports"
@@ -1740,6 +1741,11 @@ class PreferenceManager(context: Context) {
         const val KEY_MUTED_SMS_ADDRESSES           = "muted_sms_addresses"
         const val KEY_SCHEDULED_SMS                 = "scheduled_sms_list"
         const val KEY_SMS_FLOATING_BUBBLE           = "sms_floating_bubble"
+        const val KEY_SMS_FLOATING_SHOW_UNKNOWN     = "sms_floating_show_unknown"
+        const val KEY_SMS_FLOATING_SHOW_CONTACTS    = "sms_floating_show_contacts"
+        const val KEY_SMS_FLOATING_SHOW_FAVOURITES  = "sms_floating_show_favourites"
+        const val KEY_SMS_FLOATING_USE_SPECIFIC     = "sms_floating_use_specific"
+        const val KEY_SMS_FLOATING_SPECIFIC_NUMBERS = "sms_floating_specific_numbers"
         const val KEY_SMS_KEEP_CHATS_ARCHIVED       = "sms_keep_chats_archived"
         const val KEY_SMS_ARCHIVE_NOTIF_DOT         = "sms_archive_notif_dot"
         const val KEY_SMS_MOVE_TO_TRASH             = "sms_move_to_trash"

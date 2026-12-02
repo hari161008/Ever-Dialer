@@ -67,10 +67,12 @@ android {
         github {
             dimension "distribution"
             applicationId "com.coolappstore.everdialer.by.svhp"
+            proguardFile 'proguard-foss-safe.pro'
         }
         fdroid {
             dimension "distribution"
             applicationId "com.everlasting.projects.by.svhp.freedroid"
+            proguardFile 'proguard-foss-safe.pro'
         }
         play {
             dimension "distribution"
@@ -88,7 +90,9 @@ android {
 
 androidComponents {
     beforeVariants(selector().all()) { variant ->
-        if (variant.flavorName == "play" && variant.buildType == "release") {
+        if (variant.buildType == "release" &&
+            (variant.flavorName == "play" || variant.flavorName == "github" || variant.flavorName == "fdroid")
+        ) {
             variant.minifyEnabled = true
             variant.shrinkResources = true
         }

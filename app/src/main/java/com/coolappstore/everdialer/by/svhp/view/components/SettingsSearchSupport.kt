@@ -132,6 +132,7 @@ import com.ramcosta.composedestinations.generated.destinations.VolumeDndScreenDe
 import com.ramcosta.composedestinations.generated.destinations.PcConnectScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PcSyncSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NotificationsSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsAppearanceSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CreateCallCategoryScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CreateSmsCategoryScreenDestination
@@ -459,9 +460,10 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Default Category (Call Logs)", "Call Logs: Choose which category opens when call logs screen starts", "call_default_category", Icons.Default.Tab, GsColorPurple) { it.navigate(CallLogsSettingsScreenDestination(highlightKey = "call_default_category")) },
         GlobalSettingsSearchEntry("Create Call Category", "Call Logs: Create custom category and choose contacts to display in call logs", "create_call_category", Icons.Default.Category, GsColorPurple) { it.navigate(CreateCallCategoryScreenDestination()) },
         GlobalSettingsSearchEntry("SMS Settings", "Quik SMS settings, appearance, sending, and gestures", "sms_settings_link", Icons.Outlined.Sms, GsColorPurple) { it.navigate(SmsSettingsScreenDestination()) },
-        GlobalSettingsSearchEntry("Category (SMS)", "SMS: Customize pills, reorder, visibility & custom categories", "sms_category", Icons.Default.Category, GsColorPurple) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_category")) },
-        GlobalSettingsSearchEntry("Default Category (SMS)", "SMS: Choose which category opens when SMS screen starts", "sms_default_category", Icons.Default.Tab, GsColorPurple) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_default_category")) },
+        GlobalSettingsSearchEntry("Category (SMS)", "SMS Appearance: Customize pills, reorder, visibility & custom categories", "sms_category", Icons.Default.Category, GsColorPurple) { it.navigate(SmsAppearanceSettingsScreenDestination(highlightKey = "sms_category")) },
+        GlobalSettingsSearchEntry("Default Category (SMS)", "SMS Appearance: Choose which category opens when SMS screen starts", "sms_default_category", Icons.Default.Tab, GsColorPurple) { it.navigate(SmsAppearanceSettingsScreenDestination(highlightKey = "sms_default_category")) },
         GlobalSettingsSearchEntry("Create SMS Category", "SMS: Create custom category and choose contacts to display in SMS logs", "create_sms_category", Icons.Default.Category, GsColorPurple) { it.navigate(CreateSmsCategoryScreenDestination()) },
+        GlobalSettingsSearchEntry("Show all unread messages on top", "SMS Appearance: Show a separate Unread section at the top of SMS", "sms_show_all_unread_on_top", Icons.Outlined.MarkChatUnread, GsColorBlue) { it.navigate(SmsAppearanceSettingsScreenDestination(highlightKey = "sms_show_all_unread_on_top")) },
 
         // ── SMS Nested Settings ──────────────────────────────────────────────────
         GlobalSettingsSearchEntry("Message Text Size", "SMS: Customize message font size in chats", "sms_text_size", Icons.Outlined.FormatSize, GsColorPurple) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_text_size")) },

@@ -163,9 +163,9 @@ fun SmsScreen(
         prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
     }
 
-    // Quik preference: unread at top
-    val unreadAtTop = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_UNREAD_AT_TOP, true)
+    // Show all unread messages in a dedicated section at the top (default: off -> pure time order)
+    val showAllUnreadOnTop = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_ALL_UNREAD_ON_TOP, false)
     }
     val autoColor = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
@@ -262,18 +262,10 @@ fun SmsScreen(
         }
     }
 
-    val groupConversations: (List<SmsConversation>) -> Map<String, List<SmsConversation>> = remember(unreadAtTop) {
+    val groupConversations: (List<SmsConversation>) -> Map<String, List<SmsConversation>> = remember {
         { convList ->
             convList.groupBy { conv ->
                 if (conv.date <= 0) "Older" else formatDateHeader(conv.date)
-            }.mapValues { (_, list) ->
-                if (unreadAtTop) {
-                    val unread = list.filter { !it.isRead }
-                    val read = list.filter { it.isRead }
-                    unread + read
-                } else {
-                    list
-                }
             }
         }
     }
@@ -751,8 +743,15 @@ fun SmsScreen(
             val (pinnedConvs, unpinnedConvs) = remember(currentConversations, pinnedThreads) {
                 currentConversations.partition { pinnedThreads.contains(it.threadId) }
             }
-            val currentGrouped = remember(unpinnedConvs, unreadAtTop) {
-                groupConversations(unpinnedConvs)
+            val (unreadConvs, remainingUnpinnedConvs) = remember(unpinnedConvs, showAllUnreadOnTop) {
+                if (showAllUnreadOnTop) {
+                    unpinnedConvs.partition { !it.isRead || it.unreadCount > 0 }
+                } else {
+                    emptyList<SmsConversation>() to unpinnedConvs
+                }
+            }
+            val currentGrouped = remember(remainingUnpinnedConvs) {
+                groupConversations(remainingUnpinnedConvs)
             }
             val allScheduled = remember(settingsVer, currentFilter) {
                 if (currentFilter == "scheduled") {
@@ -1395,9 +1394,11 @@ fun SmsScreen(
                     }
                 }
 
-                    // Pinned conversations container (above all other containers)
-                    if (pinnedConvs.isNotEmpty()) {
-                        item(key = "header_${currentFilter}_pinned", contentType = "sectionHeader") {
+                    // Pinned and Unread top containers (each rendered as a single unified card container)
+                    for ((sectionTitle, sectionConvs) in listOf("Pinned" to pinnedConvs, "Unread" to unreadConvs)) {
+                        if (sectionConvs.isEmpty()) continue
+                        val keyPrefix = sectionTitle.lowercase()
+                        item(key = "header_${currentFilter}_$keyPrefix", contentType = "sectionHeader") {
                             Box(
                                 modifier = Modifier
                                     .padding(horizontal = 4.dp, vertical = 4.dp)
@@ -1407,17 +1408,17 @@ fun SmsScreen(
                                         fadeOutSpec = tween(450, easing = FastOutLinearInEasing)
                                     )
                             ) {
-                                RivoSectionHeader(title = "Pinned")
+                                RivoSectionHeader(title = sectionTitle)
                             }
                         }
 
                         itemsIndexed(
-                            items = pinnedConvs,
-                            key = { _, it -> "pinned_${it.threadId}" },
+                            items = sectionConvs,
+                            key = { _, it -> "${keyPrefix}_${it.threadId}" },
                             contentType = { _, _ -> "conversationItem" }
                         ) { index, conv ->
                             val isFirst = index == 0
-                            val isLast = index == pinnedConvs.size - 1
+                            val isLast = index == sectionConvs.size - 1
                             val cornerRadius = 28.dp
                             val topStart = if (isFirst) cornerRadius else 0.dp
                             val topEnd = if (isFirst) cornerRadius else 0.dp
@@ -1430,7 +1431,7 @@ fun SmsScreen(
                                 bottomEnd = bottomEnd
                             )
                             val isSelected = selectedThreadIds.contains(conv.threadId)
-                            val isPinned = true
+                            val isPinned = pinnedThreads.contains(conv.threadId)
                             val isMuted = prefs.isSmsMuted(conv.address)
                             var showConversationMenu by remember { mutableStateOf(false) }
 

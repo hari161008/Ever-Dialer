@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
+import android.graphics.BlurMaskFilter
 import android.os.Build
 import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionInfo
@@ -39,14 +40,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -1211,6 +1218,7 @@ fun SmsChatScreen(
                     }
 
                     // Floating Input Bar Row
+                    val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Bottom,
@@ -1238,9 +1246,10 @@ fun SmsChatScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .size(voiceBtnSize)
-                                    .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                                    .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                    .softDropShadow(shape = voiceButtonShape, elevation = 4.dp, isDark = isDarkSurface),
                                 tonalElevation = 2.dp,
-                                shadowElevation = 4.dp,
+                                shadowElevation = 0.dp,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
                             ) {
                                 IconButton(
@@ -1261,7 +1270,7 @@ fun SmsChatScreen(
                             }
                         }
 
-                        // Floating Text Box Pill with stable elevation & subtle border
+                        // Floating Text Box Pill with stable 2D soft shadow (avoids HWUI RenderNode elevation glitch after enter transition) & subtle border
                         val isMultiLine = messageText.contains('\n')
                         val textPillShape = remember(isMultiLine) {
                             if (isMultiLine) RoundedCornerShape(24.dp) else CircleShape
@@ -1270,11 +1279,12 @@ fun SmsChatScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .defaultMinSize(minHeight = 56.dp)
-                                .heightIn(max = 140.dp),
+                                .heightIn(max = 140.dp)
+                                .softDropShadow(shape = textPillShape, elevation = 4.dp, isDark = isDarkSurface),
                             shape = textPillShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             tonalElevation = 2.dp,
-                            shadowElevation = 4.dp,
+                            shadowElevation = 0.dp,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         ) {
                         Row(
@@ -1828,45 +1838,87 @@ private fun buildClickableMessageText(text: String, linkColor: Color): Annotated
     }
 }
 
+/**
+ * Draws a soft 2D Canvas shadow behind [shape] using BlurMaskFilter instead of HWUI's 3D
+ * RenderNode shadowElevation, preventing the one-time shadow glitch when the enter transition
+ * tears down its compositing layer.
+ */
+@Composable
+private fun Modifier.softDropShadow(
+    shape: Shape,
+    elevation: Dp = 4.dp,
+    isDark: Boolean = false
+): Modifier {
+    val ambientPaint = remember { Paint() }
+    val spotPaint = remember { Paint() }
+    return this.drawBehind {
+        val elevPx = elevation.toPx()
+        if (elevPx <= 0f) return@drawBehind
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val ambientBlur = (elevPx * 1.15f).coerceAtLeast(1f)
+        val spotBlur = (elevPx * 1.45f).coerceAtLeast(1f)
+        val spotOffsetY = elevPx * 0.45f
+
+        ambientPaint.color = Color.Black.copy(alpha = if (isDark) 0.24f else 0.08f)
+        ambientPaint.asFrameworkPaint().maskFilter = BlurMaskFilter(ambientBlur, BlurMaskFilter.Blur.NORMAL)
+
+        spotPaint.color = Color.Black.copy(alpha = if (isDark) 0.34f else 0.14f)
+        spotPaint.asFrameworkPaint().maskFilter = BlurMaskFilter(spotBlur, BlurMaskFilter.Blur.NORMAL)
+
+        drawIntoCanvas { canvas ->
+            canvas.drawOutline(outline, ambientPaint)
+            translate(top = spotOffsetY) {
+                canvas.drawOutline(outline, spotPaint)
+            }
+        }
+    }
+}
+
 private class WindowsPhoneBubbleShape(
     private val isOutgoing: Boolean,
     private val cornerRadius: Dp = 14.dp,
-    private val tailHeight: Dp = 9.dp,
-    private val tailWidth: Dp = 10.dp
+    private val tailHeight: Dp = 14.dp,
+    private val tailWidth: Dp = 20.dp
 ) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density
     ): Outline {
-        val tw = with(density) { tailWidth.toPx() }.coerceAtMost(size.width * 0.25f)
-        val th = with(density) { tailHeight.toPx() }.coerceAtMost(size.height * 0.40f)
-        val r = with(density) { cornerRadius.toPx() }
-            .coerceAtMost((size.width - tw) / 2f)
-            .coerceAtMost((size.height - th) / 2f)
-            .coerceAtLeast(0f)
         val w = size.width
         val h = size.height
+        val th = with(density) { tailHeight.toPx() }.coerceAtMost(h * 0.42f).coerceAtLeast(0f)
 
         val path = Path().apply {
             if (isOutgoing) {
-                // Outgoing bubble: 3 curved corners (top-left, top-right, bottom-left)
-                // and 4th pointy corner at bottom-right with triangular tail pointing right
-                val bodyRight = w - tw
+                // Outgoing bubble: 3 rounded corners + big right-angle triangle at the outermost bottom-right corner
+                val bodyBottom = (h - th).coerceAtLeast(0f)
+                val r = with(density) { cornerRadius.toPx() }
+                    .coerceAtMost(w / 2f)
+                    .coerceAtMost(bodyBottom / 2f)
+                    .coerceAtLeast(0f)
+                val tw = with(density) { tailWidth.toPx() }
+                    .coerceAtMost((w - r).coerceAtLeast(0f) * 0.70f)
+                    .coerceAtLeast(0f)
+
                 moveTo(r, 0f)
-                lineTo(bodyRight - r, 0f)
+                lineTo(w - r, 0f)
                 if (r > 0f) {
-                    arcTo(Rect(bodyRight - 2 * r, 0f, bodyRight, 2 * r), -90f, 90f, false)
+                    arcTo(Rect(w - 2 * r, 0f, w, 2 * r), -90f, 90f, false)
                 } else {
-                    lineTo(bodyRight, 0f)
+                    lineTo(w, 0f)
                 }
-                lineTo(bodyRight, h - th)
-                lineTo(w, h)
-                lineTo(r, h)
-                if (r > 0f) {
-                    arcTo(Rect(0f, h - 2 * r, 2 * r, h), 90f, 90f, false)
+                if (tw > 1f && th > 1f) {
+                    lineTo(w, h)
+                    lineTo(w - tw, bodyBottom)
                 } else {
-                    lineTo(0f, h)
+                    lineTo(w, bodyBottom)
+                }
+                lineTo(r, bodyBottom)
+                if (r > 0f) {
+                    arcTo(Rect(0f, bodyBottom - 2 * r, 2 * r, bodyBottom), 90f, 90f, false)
+                } else {
+                    lineTo(0f, bodyBottom)
                 }
                 lineTo(0f, r)
                 if (r > 0f) {
@@ -1876,15 +1928,28 @@ private class WindowsPhoneBubbleShape(
                 }
                 close()
             } else {
-                // Incoming bubble: 3 curved corners (top-right, bottom-right, bottom-left)
-                // and 4th pointy corner at top-left with triangular tail pointing left
-                val bodyLeft = tw
-                moveTo(0f, 0f)
-                lineTo(w - r, 0f)
-                if (r > 0f) {
-                    arcTo(Rect(w - 2 * r, 0f, w, 2 * r), -90f, 90f, false)
+                // Incoming bubble: 3 rounded corners + big right-angle triangle at the outermost top-left corner
+                val bodyTop = th
+                val bodyHeight = (h - bodyTop).coerceAtLeast(0f)
+                val r = with(density) { cornerRadius.toPx() }
+                    .coerceAtMost(w / 2f)
+                    .coerceAtMost(bodyHeight / 2f)
+                    .coerceAtLeast(0f)
+                val tw = with(density) { tailWidth.toPx() }
+                    .coerceAtMost((w - r).coerceAtLeast(0f) * 0.70f)
+                    .coerceAtLeast(0f)
+
+                if (tw > 1f && th > 1f) {
+                    moveTo(0f, 0f)
+                    lineTo(tw, bodyTop)
                 } else {
-                    lineTo(w, 0f)
+                    moveTo(0f, bodyTop)
+                }
+                lineTo(w - r, bodyTop)
+                if (r > 0f) {
+                    arcTo(Rect(w - 2 * r, bodyTop, w, bodyTop + 2 * r), -90f, 90f, false)
+                } else {
+                    lineTo(w, bodyTop)
                 }
                 lineTo(w, h - r)
                 if (r > 0f) {
@@ -1892,14 +1957,13 @@ private class WindowsPhoneBubbleShape(
                 } else {
                     lineTo(w, h)
                 }
-                lineTo(bodyLeft + r, h)
+                lineTo(r, h)
                 if (r > 0f) {
-                    arcTo(Rect(bodyLeft, h - 2 * r, bodyLeft + 2 * r, h), 90f, 90f, false)
+                    arcTo(Rect(0f, h - 2 * r, 2 * r, h), 90f, 90f, false)
                 } else {
-                    lineTo(bodyLeft, h)
+                    lineTo(0f, h)
                 }
-                lineTo(bodyLeft, th)
-                lineTo(0f, 0f)
+                lineTo(0f, if (tw > 1f && th > 1f) 0f else bodyTop)
                 close()
             }
         }
@@ -2017,10 +2081,10 @@ private fun ChatBubble(
         ) {
             Column(
                 modifier = Modifier.padding(
-                    start = if (isOut) 14.dp else 20.dp,
-                    end = if (isOut) 20.dp else 14.dp,
-                    top = 8.dp,
-                    bottom = 10.dp
+                    start = 14.dp,
+                    end = 14.dp,
+                    top = if (isOut) 9.dp else 23.dp,
+                    bottom = if (isOut) 23.dp else 9.dp
                 )
             ) {
                 // MMS Image attachments
