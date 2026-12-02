@@ -1,17 +1,23 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BluetoothConnected
 import androidx.compose.material.icons.outlined.BluetoothSearching
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -23,10 +29,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.PcSyncService
 import com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PcSyncStatus
@@ -159,6 +168,22 @@ fun PcSyncSettingsScreen(navigator: DestinationsNavigator, highlightKey: String?
             }
 
             RivoAnimatedSection(delayMs = 0L) {
+                PcDownloadLinuxWindowsCard(
+                    onClick = {
+                        try {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://hariprabhu.com/Ever-Dialer-PC/")
+                            )
+                            context.startActivity(intent)
+                        } catch (_: Throwable) {
+                            Toast.makeText(context, "Could not open browser", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                )
+            }
+
+            RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     SectionLabel("Connection")
                     RivoExpressiveCard {
@@ -206,6 +231,118 @@ fun PcSyncSettingsScreen(navigator: DestinationsNavigator, highlightKey: String?
                                 )
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PcDownloadLinuxWindowsCard(onClick: () -> Unit) {
+    val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val badgeBg = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.20f else 0.12f)
+    val badgeFg = MaterialTheme.colorScheme.primary
+
+    Surface(
+        shape = RoundedCornerShape(30.dp),
+        color = Color.Transparent,
+        shadowElevation = 0.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(30.dp))
+            .clickable { onClick() }
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            WhimsicalDreamyCardBackground(
+                isDark = isDark,
+                modifier = Modifier.matchParentSize()
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.tertiary
+                                )
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ModernDownloadIcon(
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = badgeBg
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.AutoAwesome,
+                                contentDescription = null,
+                                tint = badgeFg,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = "EVER DIALER PC",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.9.sp,
+                                color = badgeFg
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Download for Linux And Windows",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = titleColor
+                    )
+
+                    Text(
+                        text = "Unlock more of Ever Dialer",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = subtitleColor
+                    )
+                }
+
+                Surface(
+                    shape = CircleShape,
+                    color = badgeBg,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = "Open in browser",
+                            tint = badgeFg,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }

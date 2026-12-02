@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
@@ -33,7 +35,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +85,9 @@ fun PcConnectScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     val settingsVer by prefs.settingsChanged.collectAsState()
     val bluetoothSyncEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_BLUETOOTH_ENABLED, false)
+    }
+    var promoDismissed by remember(settingsVer) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PC_CONNECT_PROMO_DISMISSED, false))
     }
 
     val syncStatus by syncManager.status.collectAsState()
@@ -164,6 +179,28 @@ fun PcConnectScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            // ── Dismissible Dreamy PC App Promo Card (Top of PC Sync Container) ──
+            AnimatedVisibility(
+                visible = !promoDismissed,
+                enter = fadeIn(tween(260)) + expandVertically(tween(280)),
+                exit = fadeOut(tween(200)) + shrinkVertically(tween(240))
+            ) {
+                RivoAnimatedSection(delayMs = 0L) {
+                    PcDownloadPromoCard(
+                        onDismiss = {
+                            promoDismissed = true
+                            prefs.setBoolean(PreferenceManager.KEY_PC_CONNECT_PROMO_DISMISSED, true)
+                        },
+                        onActionClick = {
+                            triggerHaptic()
+                            navigator.navigate(
+                                com.ramcosta.composedestinations.generated.destinations.PcSyncSettingsScreenDestination()
+                            )
+                        }
+                    )
+                }
+            }
+
             // ── Unified Connected Hero Card & Sync Action Area (Above "To sync") ──
             RivoAnimatedSection(delayMs = 0L) {
                 Surface(
@@ -880,4 +917,348 @@ private fun formatSyncTime(timestamp: Long?): String {
     if (timestamp == null || timestamp <= 0L) return "Never"
     val sdf = SimpleDateFormat("h:mm a", Locale.getDefault())
     return sdf.format(Date(timestamp))
+}
+
+@Composable
+private fun PcDownloadPromoCard(
+    onDismiss: () -> Unit,
+    onActionClick: () -> Unit
+) {
+    val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val chipBg = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.20f else 0.12f)
+    val chipFg = MaterialTheme.colorScheme.primary
+    val closeBg = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.40f else 0.65f)
+    val closeFg = MaterialTheme.colorScheme.onSurface
+
+    Surface(
+        shape = RoundedCornerShape(30.dp),
+        color = Color.Transparent,
+        shadowElevation = 0.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(30.dp))
+            .clickable { onActionClick() }
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            WhimsicalDreamyCardBackground(
+                isDark = isDark,
+                modifier = Modifier.matchParentSize()
+            )
+
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(10.dp)
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(closeBg)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Close",
+                    tint = closeFg,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, top = 18.dp, end = 50.dp, bottom = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = chipBg
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.AutoAwesome,
+                            contentDescription = null,
+                            tint = chipFg,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "LINUX & WINDOWS",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                            color = chipFg
+                        )
+                    }
+                }
+
+                Text(
+                    text = "Get the Ever Dialer PC App",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = titleColor
+                )
+
+                Text(
+                    text = "To use this feature, you must download the Ever Dialer PC app, which unlocks a ton of features available for Linux and Windows.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = bodyColor,
+                    lineHeight = 18.sp
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Button(
+                    onClick = onActionClick,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    ModernDownloadIcon(
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Open PC Connect Settings",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Sleek modern download glyph with smooth rounded strokes and a minimalist curved dock tray.
+ */
+@Composable
+internal fun ModernDownloadIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = (w * 0.115f).coerceAtLeast(2.2f)
+
+        // Vertical arrow stem
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.50f, h * 0.14f),
+            end = Offset(w * 0.50f, h * 0.62f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round
+        )
+
+        // Smooth rounded arrow chevron
+        val chevron = Path().apply {
+            moveTo(w * 0.30f, h * 0.45f)
+            lineTo(w * 0.50f, h * 0.65f)
+            lineTo(w * 0.70f, h * 0.45f)
+        }
+        drawPath(
+            path = chevron,
+            color = tint,
+            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+
+        // Curved minimalist dock tray
+        val tray = Path().apply {
+            moveTo(w * 0.18f, h * 0.68f)
+            quadraticTo(w * 0.18f, h * 0.85f, w * 0.36f, h * 0.85f)
+            lineTo(w * 0.64f, h * 0.85f)
+            quadraticTo(w * 0.82f, h * 0.85f, w * 0.82f, h * 0.68f)
+        }
+        drawPath(
+            path = tray,
+            color = tint,
+            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+    }
+}
+
+/**
+ * Shared 2D whimsical dreamy Canvas background driven by Material You dynamic colors,
+ * with aurora gradients, rolling hills, drifting clouds, crescent moon, and twinkling sparkles.
+ */
+@Composable
+internal fun WhimsicalDreamyCardBackground(
+    isDark: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val primary = colorScheme.primary
+    val primaryContainer = colorScheme.primaryContainer
+    val secondaryContainer = colorScheme.secondaryContainer
+    val tertiary = colorScheme.tertiary
+    val tertiaryContainer = colorScheme.tertiaryContainer
+    val surface = colorScheme.surface
+    val surfaceHigh = colorScheme.surfaceContainerHigh
+
+    val skyStart = lerp(surfaceHigh, primaryContainer, if (isDark) 0.42f else 0.52f)
+    val skyMid = lerp(surfaceHigh, secondaryContainer, if (isDark) 0.35f else 0.44f)
+    val skyEnd = lerp(surfaceHigh, tertiaryContainer, if (isDark) 0.40f else 0.50f)
+
+    val hillBackColor = lerp(primaryContainer, surfaceHigh, if (isDark) 0.35f else 0.15f).copy(alpha = if (isDark) 0.48f else 0.55f)
+    val hillFrontColor = lerp(tertiaryContainer, secondaryContainer, 0.5f).copy(alpha = if (isDark) 0.44f else 0.52f)
+    val cloudColor = if (isDark) Color.White.copy(alpha = 0.09f) else surface.copy(alpha = 0.68f)
+    val moonColor = lerp(tertiary, Color.White, if (isDark) 0.45f else 0.25f).copy(alpha = if (isDark) 0.85f else 0.78f)
+    val moonGlowColor = tertiary.copy(alpha = if (isDark) 0.28f else 0.30f)
+    val starColor = lerp(primary, Color.White, if (isDark) 0.55f else 0.08f)
+    val dotColor = lerp(tertiary, primary, 0.45f)
+
+    val infinite = rememberInfiniteTransition(label = "dreamyBg")
+    val twinkle by infinite.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "dreamyTwinkle"
+    )
+    val drift by infinite.animateFloat(
+        initialValue = -6f,
+        targetValue = 6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(4200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "dreamyDrift"
+    )
+
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        // 1. Dynamic dreamy sky gradient
+        drawRect(
+            brush = Brush.linearGradient(
+                colors = listOf(skyStart, skyMid, skyEnd),
+                start = Offset.Zero,
+                end = Offset(w, h)
+            )
+        )
+
+        // 2. Soft dynamic aurora orbs
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(primary.copy(alpha = if (isDark) 0.22f else 0.20f), Color.Transparent),
+                center = Offset(w * 0.18f, h * 0.22f),
+                radius = w * 0.45f
+            ),
+            radius = w * 0.45f,
+            center = Offset(w * 0.18f, h * 0.22f)
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(tertiary.copy(alpha = if (isDark) 0.20f else 0.22f), Color.Transparent),
+                center = Offset(w * 0.85f, h * 0.72f),
+                radius = w * 0.42f
+            ),
+            radius = w * 0.42f,
+            center = Offset(w * 0.85f, h * 0.72f)
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(colorScheme.secondary.copy(alpha = if (isDark) 0.16f else 0.18f), Color.Transparent),
+                center = Offset(w * 0.65f, h * 0.15f),
+                radius = w * 0.32f
+            ),
+            radius = w * 0.32f,
+            center = Offset(w * 0.65f, h * 0.15f)
+        )
+
+        // 3. Layered dreamy rolling hills along the bottom
+        val hillBack = Path().apply {
+            moveTo(0f, h * 0.76f)
+            cubicTo(w * 0.25f, h * 0.56f, w * 0.52f, h * 0.88f, w, h * 0.64f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(path = hillBack, color = hillBackColor)
+
+        val hillFront = Path().apply {
+            moveTo(0f, h * 0.88f)
+            cubicTo(w * 0.35f, h * 0.72f, w * 0.72f, h * 0.96f, w, h * 0.78f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(path = hillFront, color = hillFrontColor)
+
+        // 4. Fluffy 2D whimsical clouds
+        fun drawCloud(cx: Float, cy: Float, scale: Float) {
+            drawCircle(cloudColor, radius = 16f * scale, center = Offset(cx - 18f * scale, cy + 4f * scale))
+            drawCircle(cloudColor, radius = 22f * scale, center = Offset(cx, cy - 2f * scale))
+            drawCircle(cloudColor, radius = 17f * scale, center = Offset(cx + 20f * scale, cy + 3f * scale))
+            drawCircle(cloudColor, radius = 13f * scale, center = Offset(cx + 34f * scale, cy + 7f * scale))
+        }
+        drawCloud(w * 0.80f + drift, h * 0.48f, 1.35f)
+        drawCloud(w * 0.22f - drift * 0.6f, h * 0.82f, 1.05f)
+
+        // 5. True transparent crescent moon with dynamic radial glow
+        val moonCenter = Offset(w * 0.84f, h * 0.26f)
+        val moonRadius = (h * 0.11f).coerceIn(14f, 24f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(moonGlowColor, Color.Transparent),
+                center = moonCenter,
+                radius = moonRadius * 2.4f
+            ),
+            radius = moonRadius * 2.4f,
+            center = moonCenter
+        )
+        val fullMoon = Path().apply {
+            addOval(Rect(moonCenter.x - moonRadius, moonCenter.y - moonRadius, moonCenter.x + moonRadius, moonCenter.y + moonRadius))
+        }
+        val cutout = Path().apply {
+            val cx = moonCenter.x + moonRadius * 0.42f
+            val cy = moonCenter.y - moonRadius * 0.22f
+            val rCut = moonRadius * 0.86f
+            addOval(Rect(cx - rCut, cy - rCut, cx + rCut, cy + rCut))
+        }
+        val crescent = Path().apply {
+            op(fullMoon, cutout, PathOperation.Difference)
+        }
+        drawPath(path = crescent, color = moonColor)
+
+        // 6. Twinkling 4-point stars & whimsical floating dots
+        fun drawSparkle(center: Offset, sizePx: Float, alpha: Float) {
+            val sparklePath = Path().apply {
+                moveTo(center.x, center.y - sizePx)
+                quadraticTo(center.x, center.y, center.x + sizePx, center.y)
+                quadraticTo(center.x, center.y, center.x, center.y + sizePx)
+                quadraticTo(center.x, center.y, center.x - sizePx, center.y)
+                quadraticTo(center.x, center.y, center.x, center.y - sizePx)
+                close()
+            }
+            drawPath(sparklePath, color = starColor.copy(alpha = alpha))
+        }
+
+        drawSparkle(Offset(w * 0.68f, h * 0.18f), 11f, 0.80f * twinkle)
+        drawSparkle(Offset(w * 0.92f, h * 0.44f), 8f, 0.65f * (1.45f - twinkle).coerceIn(0.35f, 1f))
+        drawSparkle(Offset(w * 0.56f, h * 0.74f), 9f, 0.70f * twinkle)
+        drawSparkle(Offset(w * 0.10f, h * 0.16f), 7f, 0.55f * (1.45f - twinkle).coerceIn(0.35f, 1f))
+
+        drawCircle(dotColor.copy(alpha = 0.45f * twinkle), radius = 3.5f, center = Offset(w * 0.74f, h * 0.34f))
+        drawCircle(dotColor.copy(alpha = 0.35f), radius = 2.5f, center = Offset(w * 0.62f, h * 0.28f))
+        drawCircle(dotColor.copy(alpha = 0.40f * twinkle), radius = 3f, center = Offset(w * 0.89f, h * 0.62f))
+        drawCircle(dotColor.copy(alpha = 0.30f), radius = 2.5f, center = Offset(w * 0.38f, h * 0.12f))
+    }
 }

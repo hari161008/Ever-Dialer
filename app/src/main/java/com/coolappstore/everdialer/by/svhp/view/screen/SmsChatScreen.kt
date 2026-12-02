@@ -2014,8 +2014,7 @@ private fun ChatBubble(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(rowBg)
+            .background(rowBg, RoundedCornerShape(16.dp))
             .combinedClickable(
                 onClick = {
                     if (isSelectionMode) {
