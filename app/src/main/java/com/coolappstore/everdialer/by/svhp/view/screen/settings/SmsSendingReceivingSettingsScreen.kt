@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -293,7 +294,7 @@ fun SmsSendingReceivingSettingsScreen(
                         Switch(checked = tempEnabled, onCheckedChange = { tempEnabled = it })
                     }
                     if (tempEnabled) {
-                        OutlinedTextField(
+                        AnimatedTypingOutlinedTextField(
                             value = tempSignature,
                             onValueChange = { tempSignature = it },
                             placeholder = { Text("e.g. Sent via Ever Dialer") },

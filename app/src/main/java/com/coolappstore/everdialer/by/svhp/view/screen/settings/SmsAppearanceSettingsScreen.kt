@@ -138,9 +138,6 @@ fun SmsAppearanceSettingsScreen(
     val settingsVer by prefs.settingsChanged.collectAsState()
     var highlightedKey by remember { mutableStateOf(highlightKey) }
 
-    val textSize = remember(settingsVer) {
-        prefs.getFloat(PreferenceManager.KEY_SMS_CHAT_TEXT_SIZE, 16f)
-    }
     val showSimInChat = remember(settingsVer) {
         prefs.isShowSimInChat(context)
     }
@@ -214,7 +211,6 @@ fun SmsAppearanceSettingsScreen(
         prefs.getString(PreferenceManager.KEY_SMS_SELECTED_APP_ICON, "default") ?: "default"
     }
 
-    var showTextSizeDialog by remember { mutableStateOf(false) }
     var showAppNameDialog by remember { mutableStateOf(false) }
     val appNameOptions = remember { listOf("Ever SMS", "Ever Messages", "SMS", "Messages", "Chats") }
 
@@ -281,23 +277,6 @@ fun SmsAppearanceSettingsScreen(
                             RivoSectionHeader("Display & Text")
                             RivoExpressiveCard {
                                 Column {
-                                    // Text Size
-                                    RivoListItem(
-                                        headline = "Message text size",
-                                        supporting = when (textSize) {
-                                            14f -> "Small (14sp)"
-                                            16f -> "Normal (16sp)"
-                                            18f -> "Large (18sp)"
-                                            22f -> "Extra Large (22sp)"
-                                            else -> "${textSize.toInt()}sp"
-                                        },
-                                        leadingIcon = Icons.Outlined.FormatSize,
-                                        iconContainerColor = ColorPurple,
-                                        trailingIcon = Icons.Default.ChevronRight,
-                                        onClick = { showTextSizeDialog = true }
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
                                     // Show SIM in Chat (moved from sending/receiving)
                                     RivoSwitchListItem(
                                         headline = "Show SIM in Chat",
@@ -643,43 +622,6 @@ fun SmsAppearanceSettingsScreen(
                 }
             }
         }
-    }
-
-    if (showTextSizeDialog) {
-        val options = listOf(14f to "Small (14sp)", 16f to "Normal (16sp)", 18f to "Large (18sp)", 22f to "Extra Large (22sp)")
-        AlertDialog(
-            onDismissRequest = { showTextSizeDialog = false },
-            title = { Text("Message Text Size") },
-            text = {
-                Column {
-                    options.forEach { (size, label) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    prefs.setFloat(PreferenceManager.KEY_SMS_CHAT_TEXT_SIZE, size)
-                                    showTextSizeDialog = false
-                                }
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = textSize == size,
-                                onClick = {
-                                    prefs.setFloat(PreferenceManager.KEY_SMS_CHAT_TEXT_SIZE, size)
-                                    showTextSizeDialog = false
-                                }
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = size.sp))
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showTextSizeDialog = false }) { Text("Cancel") }
-            }
-        )
     }
 
     if (showAppNameDialog) {

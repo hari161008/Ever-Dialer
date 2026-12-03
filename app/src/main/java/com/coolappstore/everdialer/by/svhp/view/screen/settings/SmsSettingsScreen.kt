@@ -62,6 +62,7 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.BlockedSmsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsAppIconScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsAppearanceSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsChatCustomizationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsSendingReceivingSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsArchiveSettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -382,12 +383,34 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                         RivoExpressiveCard {
                             RivoListItem(
                                 headline = "Appearance",
-                                supporting = "Categories, message text size, unread on top, avatars, composer, and app drawer icon",
+                                supporting = "Categories, unread on top, avatars, composer, and app drawer icon",
                                 leadingIcon = Icons.Outlined.Palette,
                                 iconContainerColor = ColorPurple,
                                 trailingIcon = Icons.Default.ChevronRight,
                                 onClick = {
                                     navigator.navigate(SmsAppearanceSettingsScreenDestination())
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Chat customisation Section
+            item {
+                RivoAnimatedSection(delayMs = 60L) {
+                    Column {
+                        RivoSectionHeader("Chat customisation")
+                        RivoExpressiveCard {
+                            RivoListItem(
+                                headline = "Chat customisation",
+                                supporting = "Wallpaper, bubble colors, text size & blur effects",
+                                leadingIcon = Icons.Outlined.Wallpaper,
+                                iconContainerColor = ColorTeal,
+                                trailingIcon = Icons.Default.ChevronRight,
+                                modifier = Modifier.settingsSearchHighlight("sms_chat_customization", highlightedKey) { highlightedKey = null },
+                                onClick = {
+                                    navigator.navigate(SmsChatCustomizationScreenDestination())
                                 }
                             )
                         }

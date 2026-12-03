@@ -103,6 +103,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.FakeCallManager
 import com.coolappstore.everdialer.by.svhp.controller.util.DialpadToneStyle
 import com.coolappstore.everdialer.by.svhp.controller.util.DialpadTonePlayer
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -1445,7 +1446,7 @@ fun DialPadContent(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedTextField(
+                    AnimatedTypingOutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier
@@ -2043,7 +2044,7 @@ fun DialPadContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedTextField(
+                AnimatedTypingOutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier

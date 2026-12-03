@@ -45,6 +45,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.SwipeableItemContainer
 import com.coolappstore.everdialer.by.svhp.controller.util.SwipeActionHelper
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import androidx.compose.material3.ButtonDefaults
@@ -736,7 +737,7 @@ fun NoteEditorDialog(
                     ) { Text("Save") }
                 }
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
+                AnimatedTypingOutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier

@@ -74,6 +74,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLauncher
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.SearchHistorySection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
@@ -828,7 +829,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         border = BorderStroke(1.dp, if (isSaturatedActive && (isBackgroundTarget || isSaturatedContainer)) Color.Transparent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        TextField(
+                        AnimatedTypingTextField(
                             value = settingsSearchQuery,
                             onValueChange = { settingsSearchQuery = it },
                             modifier = Modifier

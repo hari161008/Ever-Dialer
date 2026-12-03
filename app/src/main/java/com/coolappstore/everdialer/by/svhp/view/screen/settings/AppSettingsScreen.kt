@@ -446,7 +446,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
 
-                                OutlinedTextField(
+                                AnimatedTypingOutlinedTextField(
                                     value = quickReply1,
                                     onValueChange = {
                                         quickReply1 = it
@@ -459,7 +459,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
-                                OutlinedTextField(
+                                AnimatedTypingOutlinedTextField(
                                     value = quickReply2,
                                     onValueChange = {
                                         quickReply2 = it
@@ -472,7 +472,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
-                                OutlinedTextField(
+                                AnimatedTypingOutlinedTextField(
                                     value = quickReply3,
                                     onValueChange = {
                                         quickReply3 = it

@@ -715,23 +715,9 @@ fun SettingsPillTopAppBar(
         else -> solidPillBackground
     }
 
-    Box(
-        modifier = if (isAtBottom) {
-            modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp)
-        } else {
-            modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
-        },
-        contentAlignment = Alignment.CenterStart
-    ) {
+    val mainPill: @Composable (Modifier) -> Unit = { pillModifier ->
         Surface(
-            modifier = Modifier
+            modifier = pillModifier
                 .wrapContentSize()
                 .wpTurnstileHeader()
                 .then(pillEffectModifier),
@@ -840,12 +826,13 @@ fun SettingsPillTopAppBar(
                 }
             }
         }
+    }
 
+    val endActionsPill: @Composable (Modifier) -> Unit = { pillModifier ->
         if (endActions != null) {
             Surface(
-                modifier = Modifier
+                modifier = pillModifier
                     .wrapContentSize()
-                    .align(Alignment.CenterEnd)
                     .then(pillEffectModifier),
                 shape = pillShape,
                 color = effectivePillColor,
@@ -863,6 +850,39 @@ fun SettingsPillTopAppBar(
                     endActions()
                 }
             }
+        }
+    }
+
+    Box(
+        modifier = if (isAtBottom) {
+            modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp)
+        } else {
+            modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
+        },
+        contentAlignment = if (isAtBottom) Alignment.Center else Alignment.CenterStart
+    ) {
+        if (isAtBottom) {
+            if (endActions == null) {
+                mainPill(Modifier)
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    mainPill(Modifier.weight(1f, fill = false))
+                    endActionsPill(Modifier)
+                }
+            }
+        } else {
+            mainPill(Modifier)
+            endActionsPill(Modifier.align(Alignment.CenterEnd))
         }
     }
 }

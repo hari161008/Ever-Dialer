@@ -149,7 +149,7 @@ fun AppSearchBar(
                 }
             }
         } else {
-            BasicTextField(
+            AnimatedTypingBasicTextField(
                 value = query,
                 onValueChange = onQueryChange,
                 modifier = Modifier

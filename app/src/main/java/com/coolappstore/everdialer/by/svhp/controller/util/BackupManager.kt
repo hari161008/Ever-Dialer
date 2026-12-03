@@ -267,6 +267,49 @@ object BackupManager {
                             }
                         }
                     }
+
+                    // Backup SMS chat custom wallpaper files referenced in rivo_prefs
+                    val smsWallpaperMap = JSONObject()
+                    rivoPrefs.all.forEach { (key, value) ->
+                        if ((key == "sms_custom_global_wallpaper_uri" || key.startsWith("sms_custom_wallpaper_uri_")) &&
+                            value is String && value.isNotBlank()
+                        ) {
+                            try {
+                                val parsed = android.net.Uri.parse(value)
+                                val sourceFile = when {
+                                    parsed.scheme == "file" && !parsed.path.isNullOrBlank() -> File(parsed.path!!)
+                                    parsed.scheme == null -> File(value)
+                                    else -> null
+                                }
+                                val entryName = "${key.replace(Regex("[^a-zA-Z0-9_]"), "_")}.img"
+                                val copied = when {
+                                    sourceFile != null && sourceFile.exists() && sourceFile.isFile -> {
+                                        zip.putNextEntry(ZipEntry("sms_wallpapers/$entryName"))
+                                        FileInputStream(sourceFile).use { it.copyTo(zip) }
+                                        zip.closeEntry()
+                                        true
+                                    }
+                                    parsed.scheme == "content" -> {
+                                        context.contentResolver.openInputStream(parsed)?.use { input ->
+                                            zip.putNextEntry(ZipEntry("sms_wallpapers/$entryName"))
+                                            input.copyTo(zip)
+                                            zip.closeEntry()
+                                            true
+                                        } ?: false
+                                    }
+                                    else -> false
+                                }
+                                if (copied) {
+                                    smsWallpaperMap.put(key, entryName)
+                                }
+                            } catch (_: Exception) {}
+                        }
+                    }
+                    if (smsWallpaperMap.length() > 0) {
+                        zip.putNextEntry(ZipEntry("sms_wallpapers/manifest.json"))
+                        zip.write(smsWallpaperMap.toString().toByteArray(Charsets.UTF_8))
+                        zip.closeEntry()
+                    }
                 }
 
                 // 4.5. Backup hidden contact photos
@@ -751,6 +794,37 @@ object BackupManager {
                                     val bgFile = File(bgDir, fileName)
                                     bgFile.parentFile?.mkdirs()
                                     FileOutputStream(bgFile).use { zip.copyTo(it) }
+                                    restoredAny = true
+                                }
+                            }
+                        }
+                        name == "sms_wallpapers/manifest.json" -> {
+                            if (restoreSettings) {
+                                try {
+                                    val manifestJson = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
+                                    val wallDir = File(context.filesDir, "sms_wallpapers").apply { if (!exists()) mkdirs() }
+                                    val rivoPrefs = context.getSharedPreferences(PREFS_RIVO, Context.MODE_PRIVATE)
+                                    val editor = rivoPrefs.edit()
+                                    manifestJson.keys().forEach { prefKey ->
+                                        val entryFile = manifestJson.optString(prefKey, "")
+                                        if (entryFile.isNotBlank()) {
+                                            val targetUri = android.net.Uri.fromFile(File(wallDir, entryFile)).toString()
+                                            editor.putString(prefKey, targetUri)
+                                        }
+                                    }
+                                    editor.apply()
+                                    restoredAny = true
+                                } catch (_: Exception) {}
+                            }
+                        }
+                        name.startsWith("sms_wallpapers/") -> {
+                            if (restoreSettings) {
+                                val fileName = name.removePrefix("sms_wallpapers/")
+                                if (fileName.isNotEmpty() && !fileName.contains("..")) {
+                                    val wallDir = File(context.filesDir, "sms_wallpapers").apply { if (!exists()) mkdirs() }
+                                    val outFile = File(wallDir, fileName)
+                                    outFile.parentFile?.mkdirs()
+                                    FileOutputStream(outFile).use { zip.copyTo(it) }
                                     restoredAny = true
                                 }
                             }

@@ -73,6 +73,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ISmsRepository
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
 import com.coolappstore.everdialer.by.svhp.view.screen.SimCardIconWithNumber
@@ -1287,7 +1288,7 @@ private fun FloatingChatOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        TextField(
+                        AnimatedTypingTextField(
                             value = inputText,
                             onValueChange = { inputText = it },
                             textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp, color = MaterialTheme.colorScheme.onSurface),

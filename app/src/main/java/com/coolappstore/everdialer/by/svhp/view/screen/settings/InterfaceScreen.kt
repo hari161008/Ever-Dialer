@@ -78,6 +78,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import android.os.Build
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -1160,7 +1161,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         catch (_: Exception) { Color.Gray }
                                                     )
                                                 )
-                                                OutlinedTextField(
+                                                AnimatedTypingOutlinedTextField(
                                                     value = hexInput,
                                                     onValueChange = { v ->
                                                         hexInput = v.trimStart('#').uppercase().take(6)
@@ -1474,10 +1475,37 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         }
                     }
 
-                // ── Roundness ───────────────────────────────────────────
+                // ── Text Animation ──────────────────────────────────────
+                    RivoAnimatedSection(delayMs = 72L) {
+                        Column {
+                            Text("Text Animation", style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
+                            RivoExpressiveCard {
+                                val textAnimEnabled = remember(settingsVer) {
+                                    prefs.getBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, false)
+                                }
+                                RivoListItem(
+                                    headline = "Text animation",
+                                    supporting = if (textAnimEnabled) {
+                                        "Active · Typing, deletion particles & cursor effects"
+                                    } else {
+                                        "Off · Tap to enable typing & cursor effects"
+                                    },
+                                    leadingIcon = Icons.Outlined.TextFields,
+                                    iconContainerColor = Color(0xFFE91E63),
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("text_animation_link", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.TextAnimationScreenDestination()) }
+                                )
+                            }
+                        }
+                    }
+
+                // ── Roundness & Layout ──────────────────────────────────
                     RivoAnimatedSection(delayMs = 75L) {
                         Column {
-                            Text("Roundness", style = MaterialTheme.typography.labelLarge,
+                            Text("Roundness & Layout", style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1539,24 +1567,21 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     )
                                 }
                             }
-                        }
-                    }
-
-                // ── Settings Heading Position ───────────────────────────
-                    RivoAnimatedSection(delayMs = 77L) {
-                        RivoExpressiveCard {
-                            RivoSwitchListItem(
-                                headline = "Show Back button and settings heading at bottom",
-                                supporting = "Place the floating back button and heading pill at the bottom of Settings screens",
-                                leadingIcon = Icons.Outlined.VerticalAlignBottom,
-                                iconContainerColor = ColorTeal,
-                                checked = settingsHeaderAtBottom,
-                                modifier = Modifier.settingsSearchHighlight("settings_header_at_bottom", highlightedKey) { highlightedKey = null },
-                                onCheckedChange = {
-                                    settingsHeaderAtBottom = it
-                                    prefs.setBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, it)
-                                }
-                            )
+                            Spacer(Modifier.height(12.dp))
+                            RivoExpressiveCard {
+                                RivoSwitchListItem(
+                                    headline = "Show Back button and settings heading at bottom",
+                                    supporting = "Move header pill to bottom center",
+                                    leadingIcon = Icons.Outlined.VerticalAlignBottom,
+                                    iconContainerColor = ColorTeal,
+                                    checked = settingsHeaderAtBottom,
+                                    modifier = Modifier.settingsSearchHighlight("settings_header_at_bottom", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = {
+                                        settingsHeaderAtBottom = it
+                                        prefs.setBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, it)
+                                    }
+                                )
+                            }
                         }
                     }
 

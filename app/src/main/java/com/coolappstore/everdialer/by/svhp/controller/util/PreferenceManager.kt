@@ -50,9 +50,70 @@ class PreferenceManager(context: Context) {
     private val _settingsChanged = MutableStateFlow(0)
     val settingsChanged: StateFlow<Int> = _settingsChanged.asStateFlow()
 
+    private fun readTextAnimationConfig(): TextAnimationConfig = TextAnimationConfig(
+        enabled = prefs.getBoolean(KEY_TEXT_ANIM_ENABLED, false),
+        speed = prefs.getString(KEY_TEXT_ANIM_SPEED, TEXT_ANIM_SPEED_NORMAL) ?: TEXT_ANIM_SPEED_NORMAL,
+        curve = prefs.getString(KEY_TEXT_ANIM_CURVE, TEXT_ANIM_CURVE_SOFT) ?: TEXT_ANIM_CURVE_SOFT,
+        fromBlur = prefs.getBoolean(KEY_TEXT_ANIM_FROM_BLUR, true),
+        slideFromAbove = prefs.getBoolean(KEY_TEXT_ANIM_SLIDE_FROM_ABOVE, true),
+        growFromPoint = prefs.getBoolean(KEY_TEXT_ANIM_GROW_FROM_POINT, true),
+        rotateIn = prefs.getBoolean(KEY_TEXT_ANIM_ROTATE_IN, true),
+        fadeOut = prefs.getBoolean(KEY_TEXT_ANIM_FADE_OUT, true),
+        scatter = prefs.getBoolean(KEY_TEXT_ANIM_SCATTER, true),
+        scatterInto = prefs.getString(KEY_TEXT_ANIM_SCATTER_INTO, TEXT_ANIM_SCATTER_DUST) ?: TEXT_ANIM_SCATTER_DUST,
+        particleAmount = prefs.getString(KEY_TEXT_ANIM_PARTICLE_AMOUNT, TEXT_ANIM_PARTICLES_NORMAL) ?: TEXT_ANIM_PARTICLES_NORMAL,
+        burstIntoSendButton = prefs.getBoolean(KEY_TEXT_ANIM_BURST_SEND, true),
+        smoothCursor = prefs.getBoolean(KEY_TEXT_ANIM_SMOOTH_CURSOR, true),
+        cursorSpeed = prefs.getString(KEY_TEXT_ANIM_CURSOR_SPEED, TEXT_ANIM_CURSOR_SPEED_SMOOTH) ?: TEXT_ANIM_CURSOR_SPEED_SMOOTH,
+        cursorShape = prefs.getString(KEY_TEXT_ANIM_CURSOR_SHAPE, TEXT_ANIM_CURSOR_SHAPE_UNDERLINE) ?: TEXT_ANIM_CURSOR_SHAPE_UNDERLINE,
+        cursorColor = prefs.getString(KEY_TEXT_ANIM_CURSOR_COLOR, TEXT_ANIM_CURSOR_COLOR_RAINBOW) ?: TEXT_ANIM_CURSOR_COLOR_RAINBOW,
+        softBlinking = prefs.getBoolean(KEY_TEXT_ANIM_SOFT_BLINKING, true),
+        liquidCursor = prefs.getBoolean(KEY_TEXT_ANIM_LIQUID_CURSOR, true),
+        liquidSelection = prefs.getBoolean(KEY_TEXT_ANIM_LIQUID_SELECTION, true),
+        cursorTrail = prefs.getBoolean(KEY_TEXT_ANIM_CURSOR_TRAIL, false),
+        hapticFeedback = prefs.getBoolean(KEY_TEXT_ANIM_HAPTIC_FEEDBACK, true)
+    )
+
+    private val _textAnimationConfig = MutableStateFlow(readTextAnimationConfig())
+    val textAnimationConfig: StateFlow<TextAnimationConfig> = _textAnimationConfig.asStateFlow()
+
+    private fun syncTextAnimationFlows() {
+        _textAnimationConfig.value = readTextAnimationConfig()
+    }
+
+    fun resetTextAnimationDefaults() {
+        prefs.edit()
+            .putString(KEY_TEXT_ANIM_SPEED, TEXT_ANIM_SPEED_NORMAL)
+            .putString(KEY_TEXT_ANIM_CURVE, TEXT_ANIM_CURVE_SOFT)
+            .putBoolean(KEY_TEXT_ANIM_FROM_BLUR, true)
+            .putBoolean(KEY_TEXT_ANIM_SLIDE_FROM_ABOVE, true)
+            .putBoolean(KEY_TEXT_ANIM_GROW_FROM_POINT, true)
+            .putBoolean(KEY_TEXT_ANIM_ROTATE_IN, true)
+            .putBoolean(KEY_TEXT_ANIM_FADE_OUT, true)
+            .putBoolean(KEY_TEXT_ANIM_SCATTER, true)
+            .putString(KEY_TEXT_ANIM_SCATTER_INTO, TEXT_ANIM_SCATTER_DUST)
+            .putString(KEY_TEXT_ANIM_PARTICLE_AMOUNT, TEXT_ANIM_PARTICLES_NORMAL)
+            .putBoolean(KEY_TEXT_ANIM_BURST_SEND, true)
+            .putBoolean(KEY_TEXT_ANIM_SMOOTH_CURSOR, true)
+            .putString(KEY_TEXT_ANIM_CURSOR_SPEED, TEXT_ANIM_CURSOR_SPEED_SMOOTH)
+            .putString(KEY_TEXT_ANIM_CURSOR_SHAPE, TEXT_ANIM_CURSOR_SHAPE_UNDERLINE)
+            .putString(KEY_TEXT_ANIM_CURSOR_COLOR, TEXT_ANIM_CURSOR_COLOR_RAINBOW)
+            .putBoolean(KEY_TEXT_ANIM_SOFT_BLINKING, true)
+            .putBoolean(KEY_TEXT_ANIM_LIQUID_CURSOR, true)
+            .putBoolean(KEY_TEXT_ANIM_LIQUID_SELECTION, true)
+            .putBoolean(KEY_TEXT_ANIM_CURSOR_TRAIL, false)
+            .putBoolean(KEY_TEXT_ANIM_HAPTIC_FEEDBACK, true)
+            .apply()
+        syncTextAnimationFlows()
+        _settingsChanged.value += 1
+    }
+
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == KEY_ANIMATION_SCALE) {
             currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
+        }
+        if (key == null || key.startsWith("text_anim_")) {
+            syncTextAnimationFlows()
         }
         _settingsChanged.value += 1
     }
@@ -60,23 +121,25 @@ class PreferenceManager(context: Context) {
     init {
         currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
         prefs.registerOnSharedPreferenceChangeListener(listener)
+        syncTextAnimationFlows()
     }
 
     fun getBoolean(key: String, defaultValue: Boolean) = prefs.getBoolean(key, defaultValue)
-    fun setBoolean(key: String, value: Boolean)        { prefs.edit().putBoolean(key, value).apply(); _settingsChanged.value += 1 }
+    fun setBoolean(key: String, value: Boolean)        { prefs.edit().putBoolean(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getString(key: String, defaultValue: String?)  = prefs.getString(key, defaultValue)
-    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); _settingsChanged.value += 1 }
+    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getInt(key: String, defaultValue: Int)         = prefs.getInt(key, defaultValue)
     fun setInt(key: String, value: Int)                { prefs.edit().putInt(key, value).apply(); _settingsChanged.value += 1 }
     fun getFloat(key: String, defaultValue: Float)     = prefs.getFloat(key, defaultValue)
     fun setFloat(key: String, value: Float)            { prefs.edit().putFloat(key, value).apply(); _settingsChanged.value += 1 }
     fun getLong(key: String, defaultValue: Long)       = prefs.getLong(key, defaultValue)
     fun setLong(key: String, value: Long)              { prefs.edit().putLong(key, value).apply(); _settingsChanged.value += 1 }
-    fun remove(key: String)                            { prefs.edit().remove(key).apply(); _settingsChanged.value += 1 }
+    fun remove(key: String)                            { prefs.edit().remove(key).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun contains(key: String): Boolean                 = prefs.contains(key)
     fun getAllKeys(): Set<String>                      = prefs.all.keys
     fun notifyChanged() {
         currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
+        syncTextAnimationFlows()
         _settingsChanged.value += 1
     }
 
@@ -2090,7 +2153,119 @@ class PreferenceManager(context: Context) {
         const val KEY_CONTACT_INFO_BG_DIM          = "contact_info_bg_dim"
         const val KEY_CONTACT_INFO_BG_BLUR         = "contact_info_bg_blur"
         const val KEY_CONTACT_INFO_BG_VIDEO_SPEED  = "contact_info_bg_video_speed"
+
+        // Text Animation Engine (master toggle, appearance, deletion, cursor, feedback)
+        const val KEY_TEXT_ANIM_ENABLED            = "text_anim_enabled"
+        const val KEY_TEXT_ANIM_SPEED              = "text_anim_speed"
+        const val KEY_TEXT_ANIM_CURVE              = "text_anim_curve"
+        const val KEY_TEXT_ANIM_FROM_BLUR          = "text_anim_from_blur"
+        const val KEY_TEXT_ANIM_SLIDE_FROM_ABOVE   = "text_anim_slide_from_above"
+        const val KEY_TEXT_ANIM_GROW_FROM_POINT    = "text_anim_grow_from_point"
+        const val KEY_TEXT_ANIM_ROTATE_IN          = "text_anim_rotate_in"
+
+        const val KEY_TEXT_ANIM_FADE_OUT           = "text_anim_fade_out"
+        const val KEY_TEXT_ANIM_SCATTER            = "text_anim_scatter"
+        const val KEY_TEXT_ANIM_SCATTER_INTO       = "text_anim_scatter_into"
+        const val KEY_TEXT_ANIM_PARTICLE_AMOUNT    = "text_anim_particle_amount"
+        const val KEY_TEXT_ANIM_BURST_SEND         = "text_anim_burst_send"
+
+        const val KEY_TEXT_ANIM_SMOOTH_CURSOR      = "text_anim_smooth_cursor"
+        const val KEY_TEXT_ANIM_CURSOR_SPEED       = "text_anim_cursor_speed"
+        const val KEY_TEXT_ANIM_CURSOR_SHAPE       = "text_anim_cursor_shape"
+        const val KEY_TEXT_ANIM_CURSOR_COLOR       = "text_anim_cursor_color"
+        const val KEY_TEXT_ANIM_SOFT_BLINKING      = "text_anim_soft_blinking"
+        const val KEY_TEXT_ANIM_LIQUID_CURSOR      = "text_anim_liquid_cursor"
+        const val KEY_TEXT_ANIM_LIQUID_SELECTION   = "text_anim_liquid_selection"
+        const val KEY_TEXT_ANIM_CURSOR_TRAIL       = "text_anim_cursor_trail"
+
+        const val KEY_TEXT_ANIM_HAPTIC_FEEDBACK    = "text_anim_haptic_feedback"
+
+        const val TEXT_ANIM_SPEED_FAST             = "fast"
+        const val TEXT_ANIM_SPEED_NORMAL           = "normal"
+        const val TEXT_ANIM_SPEED_SMOOTH           = "smooth"
+        const val TEXT_ANIM_SPEED_SLOW             = "slow"
+
+        const val TEXT_ANIM_CURVE_SOFT             = "soft"
+        const val TEXT_ANIM_CURVE_LINEAR           = "linear"
+        const val TEXT_ANIM_CURVE_SMOOTH           = "smooth"
+        const val TEXT_ANIM_CURVE_OVERSHOOT        = "overshoot"
+        const val TEXT_ANIM_CURVE_ELASTIC          = "elastic"
+        const val TEXT_ANIM_CURVE_BOUNCE           = "bounce"
+
+        const val TEXT_ANIM_SCATTER_DUST           = "dust"
+        const val TEXT_ANIM_SCATTER_SNOWFLAKES     = "snowflakes"
+        const val TEXT_ANIM_SCATTER_SAKURA         = "sakura_petals"
+        const val TEXT_ANIM_SCATTER_LETTERS        = "letters"
+        const val TEXT_ANIM_SCATTER_FALLING_LETTERS = "falling_letters"
+
+        const val TEXT_ANIM_PARTICLES_FEW          = "few"
+        const val TEXT_ANIM_PARTICLES_NORMAL       = "normal"
+        const val TEXT_ANIM_PARTICLES_MANY         = "many"
+        const val TEXT_ANIM_PARTICLES_MAXIMUM      = "maximum"
+
+        const val TEXT_ANIM_CURSOR_SPEED_SMOOTH    = "smooth"
+        const val TEXT_ANIM_CURSOR_SPEED_NORMAL    = "normal"
+        const val TEXT_ANIM_CURSOR_SPEED_FAST      = "fast"
+        const val TEXT_ANIM_CURSOR_SPEED_VERY_FAST = "very_fast"
+
+        const val TEXT_ANIM_CURSOR_SHAPE_NORMAL    = "normal"
+        const val TEXT_ANIM_CURSOR_SHAPE_THIN      = "thin"
+        const val TEXT_ANIM_CURSOR_SHAPE_BOLD      = "bold"
+        const val TEXT_ANIM_CURSOR_SHAPE_BLOCK     = "block"
+        const val TEXT_ANIM_CURSOR_SHAPE_UNDERLINE = "underline"
+
+        const val TEXT_ANIM_CURSOR_COLOR_THEME     = "theme"
+        const val TEXT_ANIM_CURSOR_COLOR_ACCENT    = "accent"
+        const val TEXT_ANIM_CURSOR_COLOR_RAINBOW   = "rainbow"
     }
+}
+
+data class TextAnimationConfig(
+    val enabled: Boolean = false,
+    val speed: String = PreferenceManager.TEXT_ANIM_SPEED_NORMAL,
+    val curve: String = PreferenceManager.TEXT_ANIM_CURVE_SOFT,
+    val fromBlur: Boolean = true,
+    val slideFromAbove: Boolean = true,
+    val growFromPoint: Boolean = true,
+    val rotateIn: Boolean = true,
+    val fadeOut: Boolean = true,
+    val scatter: Boolean = true,
+    val scatterInto: String = PreferenceManager.TEXT_ANIM_SCATTER_DUST,
+    val particleAmount: String = PreferenceManager.TEXT_ANIM_PARTICLES_NORMAL,
+    val burstIntoSendButton: Boolean = true,
+    val smoothCursor: Boolean = true,
+    val cursorSpeed: String = PreferenceManager.TEXT_ANIM_CURSOR_SPEED_SMOOTH,
+    val cursorShape: String = PreferenceManager.TEXT_ANIM_CURSOR_SHAPE_UNDERLINE,
+    val cursorColor: String = PreferenceManager.TEXT_ANIM_CURSOR_COLOR_RAINBOW,
+    val softBlinking: Boolean = true,
+    val liquidCursor: Boolean = true,
+    val liquidSelection: Boolean = true,
+    val cursorTrail: Boolean = false,
+    val hapticFeedback: Boolean = true
+) {
+    val characterDurationMs: Int
+        get() = when (speed) {
+            PreferenceManager.TEXT_ANIM_SPEED_FAST -> 150
+            PreferenceManager.TEXT_ANIM_SPEED_SMOOTH -> 520
+            PreferenceManager.TEXT_ANIM_SPEED_SLOW -> 820
+            else -> 300
+        }
+
+    val cursorDurationMs: Int
+        get() = when (cursorSpeed) {
+            PreferenceManager.TEXT_ANIM_CURSOR_SPEED_VERY_FAST -> 45
+            PreferenceManager.TEXT_ANIM_CURSOR_SPEED_FAST -> 95
+            PreferenceManager.TEXT_ANIM_CURSOR_SPEED_NORMAL -> 175
+            else -> 310
+        }
+
+    val particlesPerChar: Int
+        get() = when (particleAmount) {
+            PreferenceManager.TEXT_ANIM_PARTICLES_FEW -> 4
+            PreferenceManager.TEXT_ANIM_PARTICLES_MANY -> 14
+            PreferenceManager.TEXT_ANIM_PARTICLES_MAXIMUM -> 24
+            else -> 8
+        }
 }
 
 data class SmsCustomCategory(

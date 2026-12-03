@@ -133,7 +133,9 @@ import com.ramcosta.composedestinations.generated.destinations.PcConnectScreenDe
 import com.ramcosta.composedestinations.generated.destinations.PcSyncSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NotificationsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsAppearanceSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsChatCustomizationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.TextAnimationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CreateCallCategoryScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CreateSmsCategoryScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -342,7 +344,11 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         // ── Interface screen ──────────────────────────────────────────────────────
         GlobalSettingsSearchEntry("Dynamic Colors", "Match app colors to your wallpaper (Material You)", "dynamic_colors", Icons.Outlined.Palette, GsColorPurple) { it.navigate(InterfaceScreenDestination(highlightKey = "dynamic_colors")) },
         GlobalSettingsSearchEntry("Saturated Colors", "Apply rich saturated colors behind containers", "saturated_colors", Icons.Outlined.Palette, GsColorAmber) { it.navigate(InterfaceScreenDestination(highlightKey = "saturated_colors")) },
-        GlobalSettingsSearchEntry("Show Back button and settings heading at bottom", "Move the floating back button and heading pill to the bottom of Settings screens", "settings_header_at_bottom", Icons.Outlined.VerticalAlignBottom, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "settings_header_at_bottom")) },
+        GlobalSettingsSearchEntry("Show Back button and settings heading at bottom", "Move the floating back button and heading pill to the bottom center of Settings screens", "settings_header_at_bottom", Icons.Outlined.VerticalAlignBottom, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "settings_header_at_bottom")) },
+        GlobalSettingsSearchEntry("Text Animation", "Character typing, deletion particles & cursor effects", "text_animation_link", Icons.Outlined.TextFields, GsColorPink) { it.navigate(TextAnimationScreenDestination()) },
+        GlobalSettingsSearchEntry("Text Animation — Appearance & Speed", "Blur, slide from above, grow from a point, rotate in & curves", "text_anim_speed", Icons.Outlined.TextFields, GsColorBlue) { it.navigate(TextAnimationScreenDestination(highlightKey = "text_anim_speed")) },
+        GlobalSettingsSearchEntry("Text Animation — Deletion Scatter", "Dust, snowflakes, sakura petals, letters & burst into send button", "text_anim_scatter", Icons.Outlined.TextFields, GsColorAmber) { it.navigate(TextAnimationScreenDestination(highlightKey = "text_anim_scatter")) },
+        GlobalSettingsSearchEntry("Text Animation — Liquid Cursor & Selection", "Cursor shape, rainbow color, soft blinking & trail", "text_anim_liquid_cursor", Icons.Outlined.TextFields, GsColorPurple) { it.navigate(TextAnimationScreenDestination(highlightKey = "text_anim_liquid_cursor")) },
         GlobalSettingsSearchEntry("Material Liquid You Glass", "Liquid glass visual effects", "liquid_glass_toggle", Icons.Outlined.Palette, GsColorBlue) { it.navigate(InterfaceScreenDestination(highlightKey = "liquid_glass_toggle")) },
         GlobalSettingsSearchEntry("Elements to have liquid glass effect", "Choose where liquid glass effects apply", "liquid_glass_elements_link", Icons.Outlined.Palette, GsColorBlue) { it.navigate(InterfaceScreenDestination(highlightKey = "liquid_glass_elements_link")) },
         GlobalSettingsSearchEntry("Material Blur Effects", "Blur effects across the interface", "blur_effects_toggle", Icons.Outlined.Palette, GsColorIndigo) { it.navigate(InterfaceScreenDestination(highlightKey = "blur_effects_toggle")) },
@@ -469,7 +475,8 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show all unread messages on top", "SMS Appearance: Show a separate Unread section at the top of SMS", "sms_show_all_unread_on_top", Icons.Outlined.MarkChatUnread, GsColorBlue) { it.navigate(SmsAppearanceSettingsScreenDestination(highlightKey = "sms_show_all_unread_on_top")) },
 
         // ── SMS Nested Settings ──────────────────────────────────────────────────
-        GlobalSettingsSearchEntry("Message Text Size", "SMS: Customize message font size in chats", "sms_text_size", Icons.Outlined.FormatSize, GsColorPurple) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_text_size")) },
+        GlobalSettingsSearchEntry("Chat Customisation", "SMS: Wallpaper, bubble colors, text size & blur effects", "sms_chat_customization", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
+        GlobalSettingsSearchEntry("Message Text Size", "SMS Chat Customisation: Customize message font size in chats", "sms_text_size", Icons.Outlined.FormatSize, GsColorPurple) { it.navigate(SmsChatCustomizationScreenDestination()) },
         GlobalSettingsSearchEntry("Automatic Avatar Colors", "SMS: Generate distinct avatar colors for contacts", "sms_auto_color_avatars", Icons.Outlined.Palette, GsColorGreen) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_auto_color_avatars")) },
         GlobalSettingsSearchEntry("Show Avatar in SMS", "SMS: Show contact avatars in message logs", "sms_show_avatar", Icons.Outlined.AccountCircle, GsColorPurple) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_show_avatar")) },
         GlobalSettingsSearchEntry("Show Speech-to-Text Button", "SMS: Display microphone button in message composer", "sms_show_stt", Icons.Outlined.Mic, GsColorAmber) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_show_stt")) },
@@ -540,7 +547,7 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth().clip(searchShape)
         ) {
-            TextField(
+            AnimatedTypingTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier

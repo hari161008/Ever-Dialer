@@ -57,6 +57,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
@@ -1080,7 +1081,7 @@ fun PasswordCredentialView(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                OutlinedTextField(
+                AnimatedTypingOutlinedTextField(
                     value = password,
                     onValueChange = {
                         password = it
@@ -1119,7 +1120,7 @@ fun PasswordCredentialView(
                 )
 
                 if (!isVerify) {
-                    OutlinedTextField(
+                    AnimatedTypingOutlinedTextField(
                         value = confirmPassword,
                         onValueChange = { confirmPassword = it; errorText = "" },
                         label = { Text("Confirm Password") },
