@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
+import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
@@ -35,6 +37,7 @@ import com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.DialpadCustomisationScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
@@ -407,6 +410,30 @@ fun IconShapesScreen(
                                     }
                                     triggerHaptic()
                                 }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Dialpad customisation shortcut card
+            item(span = { GridItemSpan(3) }) {
+                RivoAnimatedSection(delayMs = 28L) {
+                    Column {
+                        Text(
+                            "Dialpad",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = rivoHeadingColor(),
+                            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                        )
+                        RivoExpressiveCard {
+                            RivoListItem(
+                                headline = "Customise Dialpad Shape and Size",
+                                supporting = "Adjust dialpad button shapes, spacing, height & letter size",
+                                leadingIcon = Icons.Outlined.Dialpad,
+                                iconContainerColor = Color(0xFF9C27B0),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = { navigator.navigate(DialpadCustomisationScreenDestination) }
                             )
                         }
                     }

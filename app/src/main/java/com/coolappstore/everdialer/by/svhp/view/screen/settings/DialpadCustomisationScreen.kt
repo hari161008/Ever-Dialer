@@ -20,7 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -28,6 +31,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -247,63 +251,86 @@ fun DialpadCustomisationScreen(
         }
 
         val previewSection: @Composable () -> Unit = {
-            // ── TOP CONTAINER: REAL PREVIEW OF DIALPAD SCREEN ───────────────
-            RivoAnimatedSection(delayMs = 0L) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 12.dp, end = 4.dp, bottom = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+            // ── TOP CONTAINER: REAL 1:1 PROPORTIONAL PREVIEW OF DIALPAD SCREEN ──
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 4.dp, bottom = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Preview",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor()
+                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isPreviewLocked) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                        },
+                        modifier = Modifier.size(32.dp)
                     ) {
-                        Text(
-                            "Preview",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = rivoHeadingColor()
-                        )
-                        Surface(
-                            shape = CircleShape,
-                            color = if (isPreviewLocked) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-                            },
-                            modifier = Modifier.size(32.dp)
+                        IconButton(
+                            onClick = { isPreviewLocked = !isPreviewLocked },
+                            modifier = Modifier.fillMaxSize()
                         ) {
-                            IconButton(
-                                onClick = { isPreviewLocked = !isPreviewLocked },
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    imageVector = if (isPreviewLocked) Icons.Filled.Lock else Icons.Outlined.LockOpen,
-                                    contentDescription = if (isPreviewLocked) "Unlock preview scrolling" else "Lock preview from scrolling",
-                                    tint = if (isPreviewLocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp)
+                            Icon(
+                                imageVector = if (isPreviewLocked) Icons.Filled.Lock else Icons.Outlined.LockOpen,
+                                contentDescription = if (isPreviewLocked) "Unlock preview scrolling" else "Lock preview from scrolling",
+                                tint = if (isPreviewLocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+
+                // Real screen dimensions scaled uniformly so preview proportions match the actual dialpad 1:1
+                val configuration = LocalConfiguration.current
+                val rawW = configuration.screenWidthDp.toFloat().coerceAtLeast(320f)
+                val rawH = configuration.screenHeightDp.toFloat().coerceAtLeast(560f)
+                val frameW = minOf(rawW, rawH)
+                val frameH = maxOf(rawW, rawH)
+                val targetPreviewH = minOf(345f, frameH * 0.40f)
+                val previewScale = minOf(178f / frameW, targetPreviewH / frameH)
+                val currentDensity = LocalDensity.current
+
+                // Frame-locked canvas shadow so there is zero hardware RenderNode lag during screen transitions
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .drawBehind {
+                            val baseCorner = (44f * previewScale).dp.toPx()
+                            for (step in 3 downTo 1) {
+                                val spread = (step * 2.5f).dp.toPx()
+                                val yOff = (step * 1.2f).dp.toPx()
+                                drawRoundRect(
+                                    color = Color.Black.copy(alpha = 0.045f * (4 - step)),
+                                    topLeft = Offset(-spread, -spread + yOff),
+                                    size = Size(size.width + spread * 2f, size.height + spread * 2f),
+                                    cornerRadius = CornerRadius(baseCorner + spread, baseCorner + spread)
                                 )
                             }
                         }
-                    }
-
-                    // Phone frame mockup container (scaled down for compact preview)
-                    val currentDensity = LocalDensity.current
-                    val previewScale = 0.80f
-                    Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                        CompositionLocalProvider(
-                            LocalDensity provides Density(
-                                density = currentDensity.density * previewScale,
-                                fontScale = currentDensity.fontScale
-                            )
+                ) {
+                    CompositionLocalProvider(
+                        LocalDensity provides Density(
+                            density = currentDensity.density * previewScale,
+                            fontScale = currentDensity.fontScale
+                        )
+                    ) {
+                        Card(
+                            modifier = Modifier
+                                .width(frameW.dp)
+                                .height(frameH.dp),
+                            shape = RoundedCornerShape(44.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(3.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                         ) {
-                            Card(
-                                modifier = Modifier
-                                    .width(225.dp)
-                                    .height(465.dp),
-                                shape = RoundedCornerShape(28.dp),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-                            ) {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 // Custom Background Layer
                                 if (hasCustomBg) {
@@ -339,18 +366,18 @@ fun DialpadCustomisationScreen(
                                                     Column(
                                                         horizontalAlignment = Alignment.CenterHorizontally,
                                                         verticalArrangement = Arrangement.Center,
-                                                        modifier = Modifier.padding(16.dp)
+                                                        modifier = Modifier.padding(24.dp)
                                                     ) {
                                                         Icon(
                                                             imageVector = Icons.Outlined.Wallpaper,
                                                             contentDescription = null,
-                                                            modifier = Modifier.size(36.dp),
+                                                            modifier = Modifier.size(64.dp),
                                                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
                                                         )
-                                                        Spacer(modifier = Modifier.height(8.dp))
+                                                        Spacer(modifier = Modifier.height(12.dp))
                                                         Text(
                                                             text = "Device Wallpaper",
-                                                            style = MaterialTheme.typography.labelSmall,
+                                                            style = MaterialTheme.typography.titleMedium,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     }
@@ -373,10 +400,10 @@ fun DialpadCustomisationScreen(
                                                         .graphicsLayer {
                                                             scaleX = bgZoom
                                                             scaleY = bgZoom
-                                                            translationX = bgPanX * 0.28f
-                                                            translationY = bgPanY * 0.28f
+                                                            translationX = bgPanX
+                                                            translationY = bgPanY
                                                         }
-                                                        .then(if (bgBlur > 0f) Modifier.blur((bgBlur * 0.5f).dp) else Modifier)
+                                                        .then(if (bgBlur > 0f) Modifier.blur(bgBlur.dp) else Modifier)
                                                 )
                                             } else {
                                                 AsyncImage(
@@ -388,10 +415,10 @@ fun DialpadCustomisationScreen(
                                                         .graphicsLayer {
                                                             scaleX = bgZoom
                                                             scaleY = bgZoom
-                                                            translationX = bgPanX * 0.28f
-                                                            translationY = bgPanY * 0.28f
+                                                            translationX = bgPanX
+                                                            translationY = bgPanY
                                                         }
-                                                        .then(if (bgBlur > 0f) Modifier.blur((bgBlur * 0.5f).dp) else Modifier)
+                                                        .then(if (bgBlur > 0f) Modifier.blur(bgBlur.dp) else Modifier)
                                                 )
                                             }
                                         }
@@ -405,56 +432,58 @@ fun DialpadCustomisationScreen(
                                     }
                                 }
 
-                                // Dialpad UI Elements inside Preview
+                                // Real Dialpad Screen UI at true screen dimensions (frameW x frameH)
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     // Top Sheet Handle
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(top = 2.dp, bottom = 4.dp),
+                                            .padding(top = 6.dp, bottom = 4.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Surface(
                                             shape = RoundedCornerShape(percent = 50),
                                             color = if (hasCustomBg) (if (isBrightBg) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.6f)) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
-                                            modifier = Modifier.size(width = 32.dp, height = 3.5.dp)
+                                            modifier = Modifier.size(width = 48.dp, height = 5.dp)
                                         ) {}
                                     }
 
                                     // Search Bar Row (Search field + Dismiss circular X button)
                                     Row(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Surface(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .height(30.dp),
-                                            shape = RoundedCornerShape(18.dp),
+                                                .height(50.dp),
+                                            shape = RoundedCornerShape(26.dp),
                                             color = previewContainerBg,
                                             border = previewBorder
                                         ) {
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxSize()
-                                                    .padding(horizontal = 8.dp),
+                                                    .padding(horizontal = 16.dp),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Icon(
                                                     Icons.Default.Search,
                                                     contentDescription = null,
                                                     tint = previewIconTint.copy(alpha = 0.75f),
-                                                    modifier = Modifier.size(13.dp)
+                                                    modifier = Modifier.size(22.dp)
                                                 )
-                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Spacer(modifier = Modifier.width(10.dp))
                                                 Text(
                                                     "Search contacts...",
-                                                    fontSize = 9.5.sp,
+                                                    fontSize = 15.sp,
                                                     color = previewTextSecondary,
                                                     maxLines = 1,
                                                     softWrap = false
@@ -462,21 +491,20 @@ fun DialpadCustomisationScreen(
                                             }
                                         }
 
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Spacer(modifier = Modifier.width(10.dp))
 
-                                        // Circular Close Button (as on actual screen)
                                         Surface(
                                             shape = CircleShape,
                                             color = previewContainerBg,
                                             border = previewBorder,
-                                            modifier = Modifier.size(30.dp)
+                                            modifier = Modifier.size(50.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
                                                 Icon(
                                                     Icons.Default.Close,
                                                     contentDescription = null,
                                                     tint = previewIconTint,
-                                                    modifier = Modifier.size(13.dp)
+                                                    modifier = Modifier.size(22.dp)
                                                 )
                                             }
                                         }
@@ -486,78 +514,76 @@ fun DialpadCustomisationScreen(
                                     Surface(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                        shape = RoundedCornerShape(16.dp),
+                                            .padding(horizontal = 4.dp, vertical = 4.dp),
+                                        shape = RoundedCornerShape(24.dp),
                                         color = previewContainerBg,
                                         border = previewBorder
                                     ) {
                                         Column(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 8.dp, vertical = 6.dp),
-                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
-                                            // Item 1
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Box(
                                                     modifier = Modifier
-                                                        .size(24.dp)
-                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .size(42.dp)
+                                                        .clip(RoundedCornerShape(14.dp))
                                                         .background(Color(0xFFE91E63)),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Text(
                                                         "A",
-                                                        fontSize = 10.sp,
+                                                        fontSize = 18.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         color = Color.White
                                                     )
                                                 }
-                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Spacer(modifier = Modifier.width(12.dp))
                                                 Column {
                                                     Text(
                                                         "Account Info",
-                                                        fontSize = 9.sp,
+                                                        fontSize = 15.sp,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = previewTextPrimary,
                                                         maxLines = 1
                                                     )
                                                     Text(
                                                         "*199#",
-                                                        fontSize = 7.5.sp,
+                                                        fontSize = 12.5.sp,
                                                         color = previewTextSecondary,
                                                         maxLines = 1
                                                     )
                                                 }
                                             }
-                                            // Item 2
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Box(
                                                     modifier = Modifier
-                                                        .size(24.dp)
-                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .size(42.dp)
+                                                        .clip(RoundedCornerShape(14.dp))
                                                         .background(Color(0xFFFF5722)),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Text(
                                                         "S",
-                                                        fontSize = 10.sp,
+                                                        fontSize = 18.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         color = Color.White
                                                     )
                                                 }
-                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Spacer(modifier = Modifier.width(12.dp))
                                                 Column {
                                                     Text(
                                                         "Sim Rupees",
-                                                        fontSize = 9.sp,
+                                                        fontSize = 15.sp,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = previewTextPrimary,
                                                         maxLines = 1
                                                     )
                                                     Text(
                                                         "*111#",
-                                                        fontSize = 7.5.sp,
+                                                        fontSize = 12.5.sp,
                                                         color = previewTextSecondary,
                                                         maxLines = 1
                                                     )
@@ -568,27 +594,63 @@ fun DialpadCustomisationScreen(
 
                                     Spacer(modifier = Modifier.weight(1f))
 
-                                    // Real Dialpad Card Mockup (faithfully replicating actual Dialpad screen)
+                                    // ── Exact 1:1 Dialpad Layout Matching DIalpad.kt ──
+                                    val availableWidth = frameW - 16f
+                                    val availableRowWidth = (availableWidth - 12f).coerceAtLeast(160f)
                                     val customShapeIsCompact = isCustomButtons && IconShapeRegistry.parseShapeKeys(customShapePref).none {
                                         it == IconShapeRegistry.KEY_DEFAULT || it == IconShapeRegistry.KEY_SQUARE
                                     }
-                                    val rowSpacingV = if (isGridButtons) 0.dp else (4f * heightScale * spacingHeightScale).coerceIn(0f, 12f).dp
-                                    val baseGapH = if (isCircleButtons || customShapeIsCompact) 14f else 6f
-                                    val gapH = if (isGridButtons) 0.dp else (baseGapH * spacingWidthScale).coerceIn(0f, 44f).dp
-                                    val maxCellW = ((197f - gapH.value * 2f) / 3f).coerceAtLeast(14f)
-                                    val keyH = if (isCircleButtons) {
-                                        (26f * heightScale * minOf(buttonHeightScale, buttonWidthScale)).coerceIn(12f, minOf(38f, maxCellW)).dp
+                                    val screenHeightScale = if (frameH < 580f) (frameH / 580f).coerceIn(0.78f, 1.0f) else 1.0f
+                                    val screenProgress = ((frameH - 700f) / 260f).coerceIn(0f, 1f)
+                                    val baseScreenKeyH = (if (isCircleButtons) {
+                                        (62f + 6f * screenProgress) * screenHeightScale
                                     } else {
-                                        (26f * heightScale * buttonHeightScale).coerceIn(12f, 38f).dp
+                                        (59f + 7f * screenProgress) * screenHeightScale
+                                    }) * heightScale
+                                    val calculatedKeyH = baseScreenKeyH * buttonHeightScale
+                                    val baseKeyHeight = calculatedKeyH.coerceIn(24f, 102f).dp
+                                    val scaleFactor = (baseScreenKeyH / 59f).coerceIn(0.85f, 1.35f)
+
+                                    val standardKeySpacingBase = ((6.dp * scaleFactor).coerceIn(5.dp, 8.dp) * heightScale)
+                                    val standardKeySpacingV = (standardKeySpacingBase.value * spacingHeightScale).coerceIn(0f, 36f).dp
+                                    val maxSpacingH = ((availableRowWidth - 84f) / 2f).coerceAtLeast(0f)
+                                    val standardKeySpacingH = (standardKeySpacingBase.value * spacingWidthScale).coerceIn(0f, maxSpacingH).dp
+
+                                    val maxAllowedKeyW = ((availableRowWidth - standardKeySpacingH.value * 2f) / 3f).coerceAtLeast(24f)
+                                    val defaultStandardKeyW = ((availableRowWidth - standardKeySpacingBase.value * 2f) / 3f).coerceAtLeast(40f) * 0.90f
+                                    val standardKeyWidth = if (isGridButtons) {
+                                        (availableRowWidth / 3f).dp
+                                    } else {
+                                        (defaultStandardKeyW.coerceIn(80f, 112f) * buttonWidthScale).coerceIn(24f, maxAllowedKeyW).dp
                                     }
-                                    val rawKeyW = if (isCircleButtons || customShapeIsCompact) keyH.value else 58f * buttonWidthScale
-                                    val keyW = rawKeyW.coerceIn(14f, maxCellW).dp
-                                    val defaultKeyShape = if (isCircleButtons) CircleShape else RoundedCornerShape(13.dp)
+
+                                    val circleSpacingV = (((8.dp * scaleFactor).coerceIn(6.dp, 10.dp) * heightScale).value * spacingHeightScale).coerceIn(0f, 36f).dp
+                                    val maxCircleDiameterFromW = ((availableRowWidth - 48f) / 3f).coerceAtLeast(48f)
+                                    val baseCircleDiameter = (minOf(62f + 6f * screenProgress, maxCircleDiameterFromW) * screenHeightScale * heightScale).coerceIn(44f, 76f)
+                                    val circleDiameter = (baseCircleDiameter * minOf(buttonWidthScale, buttonHeightScale)).coerceIn(24f, maxAllowedKeyW).dp
+
+                                    val circleSpacingH = run {
+                                        val baseDia = if (customShapeIsCompact) baseKeyHeight.value else baseCircleDiameter
+                                        val targetDia = if (customShapeIsCompact) baseKeyHeight.value else circleDiameter.value
+                                        val remainingForGaps = (availableRowWidth - (baseDia * 3f) - 48f).coerceAtLeast(24f)
+                                        val baseGap = (remainingForGaps / 2f).coerceIn(16f, 32f)
+                                        (baseGap * spacingWidthScale).coerceIn(0f, ((availableRowWidth - targetDia * 3f) / 2f).coerceAtLeast(0f)).dp
+                                    }
+
+                                    val effectiveKeySpacingV = if (isGridButtons) 0.dp else if (isCircleButtons) circleSpacingV else standardKeySpacingV
+                                    val effectiveKeySpacingH = if (isGridButtons) 0.dp else if (isCircleButtons || customShapeIsCompact) circleSpacingH else standardKeySpacingH
+                                    val keyWidth = when {
+                                        isCircleButtons -> circleDiameter
+                                        customShapeIsCompact -> baseKeyHeight.coerceAtMost(maxAllowedKeyW.dp)
+                                        else -> standardKeyWidth
+                                    }
+                                    val keyHeight = if (isCircleButtons) circleDiameter else baseKeyHeight
+                                    val callH = if (isCircleButtons || isGridButtons) minOf(keyWidth, keyHeight) else keyHeight
                                     val letterScale = if (isCustomButtons) customLetterSizeScale else dialpadLetterSizeScale
                                     val bgScale = if (isCustomButtons) customBgShapeScale else 1.0f
 
                                     Surface(
-                                        shape = if (isGridButtons) RectangleShape else RoundedCornerShape(24.dp),
+                                        shape = if (isGridButtons) RectangleShape else RoundedCornerShape(32.dp),
                                         color = if (isGridButtons && hasCustomBg) Color.Transparent else previewContainerBg,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
@@ -598,77 +660,96 @@ fun DialpadCustomisationScreen(
                                                 .padding(
                                                     start = 6.dp,
                                                     end = 6.dp,
-                                                    top = (5 * heightScale).dp,
-                                                    bottom = (10 * heightScale).dp
+                                                    top = ((8 * scaleFactor).coerceIn(6f, 10f) * heightScale).dp,
+                                                    bottom = ((16 * scaleFactor).coerceIn(12f, 20f) * heightScale).dp
                                                 ),
                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(rowSpacingV)
+                                            verticalArrangement = Arrangement.spacedBy(effectiveKeySpacingV)
                                         ) {
-                                            // Typing Box with Backspace Button (matching real dialpad)
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically
+                                            // Typing Box + Backspace Header Row (matching DIalpad.kt)
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 8.dp),
+                                                contentAlignment = Alignment.Center
                                             ) {
+                                                val backspaceSpace = (56 * scaleFactor).coerceIn(44f, 60f).dp
                                                 Box(
                                                     modifier = Modifier
-                                                        .weight(1f)
-                                                        .height((28 * heightScale).coerceIn(22f, 36f).dp)
-                                                        .clip(RoundedCornerShape(16.dp))
-                                                        .background(
-                                                            if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.65f))
-                                                            else MaterialTheme.colorScheme.surfaceContainer
-                                                        ),
-                                                    contentAlignment = Alignment.Center
+                                                        .fillMaxWidth()
+                                                        .padding(end = backspaceSpace)
                                                 ) {
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        Text(
-                                                            "1#",
-                                                            fontSize = 15.sp,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            color = previewTextPrimary
-                                                        )
-                                                        Text(
-                                                            "|",
-                                                            fontSize = 15.sp,
-                                                            fontWeight = FontWeight.Normal,
-                                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-                                                        )
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .defaultMinSize(minHeight = ((46 * scaleFactor).coerceIn(40f, 48f) * (0.85f + 0.15f * heightScale)).dp)
+                                                            .clip(RoundedCornerShape(24.dp))
+                                                            .background(
+                                                                if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.65f))
+                                                                else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.30f)
+                                                            )
+                                                            .padding(vertical = (5 * scaleFactor).coerceIn(4f, 6f).dp, horizontal = 14.dp),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                                            Text(
+                                                                "1#",
+                                                                fontSize = (28 * scaleFactor).coerceIn(22f, 34f).sp,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                color = previewTextPrimary
+                                                            )
+                                                            Text(
+                                                                "|",
+                                                                fontSize = (28 * scaleFactor).coerceIn(22f, 34f).sp,
+                                                                fontWeight = FontWeight.Normal,
+                                                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                                                            )
+                                                        }
                                                     }
                                                 }
 
-                                                Spacer(modifier = Modifier.width(6.dp))
-
-                                                // Backspace Button
+                                                // Backspace Button (matching BackspaceActionButton)
                                                 val backspaceKey = if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, "Backspace") else IconShapeRegistry.KEY_DEFAULT
-                                                val backspaceShape = if (isCustomButtons) IconShapeRegistry.resolveShape(backspaceKey, RoundedCornerShape(12.dp), 0.dp) else RoundedCornerShape(12.dp)
+                                                val backspaceShape = if (isCustomButtons) IconShapeRegistry.resolveShape(backspaceKey, RoundedCornerShape(24.dp), 0.dp) else RoundedCornerShape(24.dp)
                                                 val backspaceRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(backspaceKey)
-                                                val backspaceBaseSize = (28 * heightScale).coerceIn(22f, 34f)
-                                                val backspaceSize = (backspaceBaseSize * bgScale).coerceIn(14f, 34f).dp
-                                                Surface(
-                                                    shape = backspaceShape,
-                                                    color = if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.70f)) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                    border = previewBorder,
+                                                val backspaceBaseSize = (48 * scaleFactor).coerceIn(42f, 52f).dp
+                                                val backspaceSize = if (isCustomButtons) {
+                                                    (backspaceBaseSize * bgScale).coerceIn(18.dp, minOf(backspaceBaseSize, 54.dp))
+                                                } else backspaceBaseSize
+
+                                                Box(
                                                     modifier = Modifier
-                                                        .size(backspaceSize)
-                                                        .then(if (backspaceRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                                        .align(Alignment.CenterEnd)
+                                                        .padding(end = 4.dp)
+                                                        .size(backspaceBaseSize),
+                                                    contentAlignment = Alignment.Center
                                                 ) {
-                                                    Box(
-                                                        contentAlignment = Alignment.Center,
-                                                        modifier = Modifier.then(if (backspaceRotate) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
+                                                    Surface(
+                                                        shape = backspaceShape,
+                                                        color = if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.70f)) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                        border = previewBorder,
+                                                        modifier = Modifier
+                                                            .requiredSize(backspaceSize)
+                                                            .then(if (backspaceRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                                     ) {
-                                                        Icon(
-                                                            Icons.Outlined.Backspace,
-                                                            contentDescription = null,
-                                                            tint = previewIconTint,
-                                                            modifier = Modifier.size((13f * letterScale).dp)
-                                                        )
+                                                        Box(
+                                                            contentAlignment = Alignment.Center,
+                                                            modifier = Modifier.then(if (backspaceRotate) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
+                                                        ) {
+                                                            Icon(
+                                                                Icons.Outlined.Backspace,
+                                                                contentDescription = null,
+                                                                tint = previewIconTint,
+                                                                modifier = Modifier.size(24.dp * letterScale)
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
 
-                                            Spacer(modifier = Modifier.height((2 * heightScale).dp))
+                                            Spacer(modifier = Modifier.height(((6 * scaleFactor).coerceIn(4f, 10f) * heightScale).dp))
 
-                                            // 4 Keypad Rows with actual Digits AND Sub-letters
+                                            // 4 Keypad Rows with exact DIalpad.kt font and button formulas
                                             val keyData = listOf(
                                                 listOf("1" to "", "2" to "ABC", "3" to "DEF"),
                                                 listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
@@ -678,17 +759,22 @@ fun DialpadCustomisationScreen(
 
                                             if (isGridButtons) {
                                                 val gridDividerColor = if (hasCustomBg) {
-                                                    if (isDark) Color.White.copy(alpha = 0.55f) else Color.Black.copy(alpha = 0.45f)
+                                                    if (isBrightBg) Color.Black.copy(alpha = 0.50f) else Color.White.copy(alpha = 0.50f)
                                                 } else {
-                                                    if (isDark) Color.White.copy(alpha = 0.45f) else Color(0xFF8E9299)
+                                                    if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.70f)
+                                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
                                                 }
                                                 Column(
-                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 4.dp)
                                                 ) {
                                                     HorizontalDivider(color = gridDividerColor, thickness = 1.5.dp)
                                                     for (row in keyData) {
                                                         Row(
-                                                            modifier = Modifier.fillMaxWidth().height(keyH),
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .height(baseKeyHeight),
                                                             verticalAlignment = Alignment.CenterVertically
                                                         ) {
                                                             row.forEachIndexed { colIndex, (digit, sub) ->
@@ -700,7 +786,19 @@ fun DialpadCustomisationScreen(
                                                                             .background(gridDividerColor)
                                                                     )
                                                                 }
-                                                                val showSub = sub.isNotBlank() && (showAlphabetsBelowNumbers || sub == "+")
+                                                                val isStar = digit == "*"
+                                                                val isPlusSub = sub.trim() == "+"
+                                                                val showSub = sub.isNotBlank() && (showAlphabetsBelowNumbers || isPlusSub)
+                                                                val baseMainSize = if (showSub) 32f else 38f
+                                                                val baseSubSize = if (isPlusSub) 11.5f else 9.5f
+                                                                val maxContentH = (baseKeyHeight.value - (if (letterScale > 1.0f) 4f else 14f)).coerceAtLeast(10f)
+                                                                val targetMainH = baseMainSize * scaleFactor * letterScale
+                                                                val targetSubH = baseSubSize * scaleFactor * letterScale
+                                                                val renderedTotalH = targetMainH + (if (showSub) targetSubH else 0f) + (if (showSub) 1f else 0f)
+                                                                val fitRatio = if (renderedTotalH > maxContentH) (maxContentH / renderedTotalH).coerceIn(0.45f, 1.0f) else 1.0f
+                                                                val finalMainSp = (targetMainH * fitRatio).coerceAtLeast(6f).sp
+                                                                val finalSubSp = (targetSubH * fitRatio).coerceAtLeast(4f).sp
+
                                                                 Box(
                                                                     modifier = Modifier
                                                                         .weight(1f)
@@ -708,25 +806,32 @@ fun DialpadCustomisationScreen(
                                                                     contentAlignment = Alignment.Center
                                                                 ) {
                                                                     Column(
-                                                                        modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp),
+                                                                        modifier = Modifier
+                                                                            .fillMaxSize()
+                                                                            .padding(horizontal = 4.dp, vertical = 2.dp),
                                                                         horizontalAlignment = Alignment.CenterHorizontally,
                                                                         verticalArrangement = Arrangement.Center
                                                                     ) {
                                                                         Text(
                                                                             text = digit,
-                                                                            fontSize = ((if (showSub) 12f else 16f) * letterScale).sp,
-                                                                            fontWeight = if (showSub) FontWeight.SemiBold else FontWeight.Normal,
-                                                                            color = previewKeyText,
-                                                                            lineHeight = ((if (showSub) 12f else 16f) * letterScale).sp
+                                                                            fontSize = finalMainSp,
+                                                                            fontWeight = if (isStar) FontWeight.SemiBold else (if (!showSub) FontWeight.Normal else FontWeight.Medium),
+                                                                            color = previewTextPrimary,
+                                                                            lineHeight = finalMainSp,
+                                                                            maxLines = 1,
+                                                                            softWrap = false
                                                                         )
                                                                         if (showSub) {
+                                                                            Spacer(modifier = Modifier.height(1.dp))
                                                                             Text(
                                                                                 text = sub,
-                                                                                fontSize = (5.5f * letterScale).sp,
-                                                                                fontWeight = FontWeight.SemiBold,
-                                                                                letterSpacing = 0.4.sp,
-                                                                                color = previewKeySubText,
-                                                                                lineHeight = (6f * letterScale).sp
+                                                                                fontSize = finalSubSp,
+                                                                                fontWeight = if (isPlusSub) FontWeight.Bold else FontWeight.Normal,
+                                                                                letterSpacing = if (isPlusSub) 0.sp else 0.4.sp,
+                                                                                color = previewTextPrimary.copy(alpha = 0.75f),
+                                                                                lineHeight = finalSubSp,
+                                                                                maxLines = 1,
+                                                                                softWrap = false
                                                                             )
                                                                         }
                                                                     }
@@ -737,60 +842,95 @@ fun DialpadCustomisationScreen(
                                                     }
                                                 }
                                             } else {
+                                                val defaultKeyCorner = minOf(keyHeight / 2, 26.dp)
+                                                val defaultKeyShape = if (isCircleButtons) CircleShape else RoundedCornerShape(defaultKeyCorner)
                                                 for (row in keyData) {
                                                     Row(
                                                         modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.spacedBy(gapH, Alignment.CenterHorizontally),
+                                                        horizontalArrangement = Arrangement.spacedBy(effectiveKeySpacingH, Alignment.CenterHorizontally),
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
                                                         for ((digit, sub) in row) {
                                                             val resolvedKey = if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, digit) else IconShapeRegistry.KEY_DEFAULT
-                                                            val btnShape = if (isCustomButtons) IconShapeRegistry.resolveShape(resolvedKey, defaultKeyShape, 0.dp) else defaultKeyShape
+                                                            val btnShape = if (isCustomButtons) IconShapeRegistry.resolveShape(resolvedKey, RoundedCornerShape(defaultKeyCorner), 0.dp) else defaultKeyShape
                                                             val shouldRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(resolvedKey)
-                                                            val visualW = (if (shouldRotate) minOf(keyW.value, keyH.value) else keyW.value) * bgScale
-                                                            val visualH = (if (shouldRotate) minOf(keyW.value, keyH.value) else keyH.value) * bgScale
-                                                            val maxButtonW = maxCellW + (gapH.value * 0.4f).coerceAtMost(3f)
-                                                            val effW = visualW.coerceIn(10f, maxButtonW).dp
-                                                            val effH = visualH.coerceIn(10f, 38f).dp
+                                                            val rawCustomW = (keyWidth * bgScale).coerceIn(18.dp, keyWidth + 4.dp)
+                                                            val rawCustomH = (keyHeight * bgScale).coerceIn(18.dp, 92.dp)
+                                                            val customSq = (minOf(keyWidth, keyHeight) * bgScale).coerceIn(18.dp, minOf(keyWidth + 4.dp, 92.dp))
+                                                            val effW = when {
+                                                                isCustomButtons -> if (shouldRotate) customSq else rawCustomW
+                                                                isCircleButtons -> minOf(keyWidth, keyHeight)
+                                                                else -> keyWidth
+                                                            }
+                                                            val effH = when {
+                                                                isCustomButtons -> if (shouldRotate) customSq else rawCustomH
+                                                                isCircleButtons -> minOf(keyWidth, keyHeight)
+                                                                else -> keyHeight
+                                                            }
+
+                                                            val isStar = digit == "*"
+                                                            val isPlusSub = sub.trim() == "+"
+                                                            val showSub = sub.isNotBlank() && (showAlphabetsBelowNumbers || isPlusSub)
+                                                            val baseMainSize = if (isStar) {
+                                                                if (isCircleButtons) (if (showSub) 32f else 38f) else (if (showSub) 28f else 35f)
+                                                            } else {
+                                                                if (isCircleButtons) (if (showSub) 28f else 36f) else (if (showSub) 25f else 34f)
+                                                            }
+                                                            val baseSubSize = if (isPlusSub) 11.5f else 9.5f
+                                                            val maxContentH = (effH.value - (if (letterScale > 1.0f || isCustomButtons) 4f else 14f)).coerceAtLeast(10f)
+                                                            val targetMainH = baseMainSize * scaleFactor * letterScale
+                                                            val targetSubH = baseSubSize * scaleFactor * letterScale
+                                                            val renderedTotalH = targetMainH + (if (showSub) targetSubH else 0f) + (if (showSub) 1f else 0f)
+                                                            val fitRatio = if (renderedTotalH > maxContentH) (maxContentH / renderedTotalH).coerceIn(0.45f, 1.0f) else 1.0f
+                                                            val finalMainSp = (targetMainH * fitRatio).coerceAtLeast(6f).sp
+                                                            val finalSubSp = (targetSubH * fitRatio).coerceAtLeast(4f).sp
 
                                                             Box(
-                                                                modifier = Modifier
-                                                                    .width(keyW)
-                                                                    .height(maxOf(keyH, effH)),
+                                                                modifier = if (isCustomButtons) {
+                                                                    Modifier.width(keyWidth).height(maxOf(keyHeight, effH))
+                                                                } else {
+                                                                    Modifier.size(width = effW, height = effH)
+                                                                },
                                                                 contentAlignment = Alignment.Center
                                                             ) {
                                                                 Surface(
                                                                     shape = btnShape,
                                                                     color = previewKeyBg,
                                                                     border = previewBorder,
-                                                                    modifier = Modifier
-                                                                        .requiredSize(width = effW, height = effH)
-                                                                        .then(if (shouldRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                                                    modifier = (if (isCustomButtons) {
+                                                                        Modifier.requiredSize(width = effW, height = effH)
+                                                                    } else {
+                                                                        Modifier.size(width = effW, height = effH)
+                                                                    }).then(if (shouldRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                                                 ) {
-                                                                    val showSub = sub.isNotBlank() && (showAlphabetsBelowNumbers || sub == "+")
                                                                     Column(
                                                                         modifier = Modifier
                                                                             .fillMaxSize()
-                                                                            .padding(horizontal = 2.dp)
+                                                                            .padding(horizontal = 4.dp, vertical = 2.dp)
                                                                             .then(if (shouldRotate) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier),
                                                                         horizontalAlignment = Alignment.CenterHorizontally,
                                                                         verticalArrangement = Arrangement.Center
                                                                     ) {
                                                                         Text(
                                                                             text = digit,
-                                                                            fontSize = ((if (showSub) 11.5f else 15.5f) * letterScale).sp,
-                                                                            fontWeight = if (showSub) FontWeight.Bold else FontWeight.SemiBold,
+                                                                            fontSize = finalMainSp,
+                                                                            fontWeight = if (isStar) FontWeight.SemiBold else (if (!showSub) FontWeight.Normal else FontWeight.Medium),
                                                                             color = previewKeyText,
-                                                                            lineHeight = ((if (showSub) 12f else 16f) * letterScale).sp
+                                                                            lineHeight = finalMainSp,
+                                                                            maxLines = 1,
+                                                                            softWrap = false
                                                                         )
                                                                         if (showSub) {
+                                                                            Spacer(modifier = Modifier.height(1.dp))
                                                                             Text(
                                                                                 text = sub,
-                                                                                fontSize = (5.5f * letterScale).sp,
-                                                                                fontWeight = FontWeight.SemiBold,
-                                                                                letterSpacing = 0.4.sp,
+                                                                                fontSize = finalSubSp,
+                                                                                fontWeight = if (isPlusSub) FontWeight.Bold else FontWeight.Normal,
+                                                                                letterSpacing = if (isPlusSub) 0.sp else 0.4.sp,
                                                                                 color = previewKeySubText,
-                                                                                lineHeight = (6f * letterScale).sp
+                                                                                lineHeight = finalSubSp,
+                                                                                maxLines = 1,
+                                                                                softWrap = false
                                                                             )
                                                                         }
                                                                     }
@@ -801,88 +941,97 @@ fun DialpadCustomisationScreen(
                                                 }
                                             }
 
-                                            Spacer(modifier = Modifier.height((if (isGridButtons) 6 else 2 * heightScale.toInt()).dp))
+                                            if (isGridButtons) {
+                                                Spacer(modifier = Modifier.height((16.dp * scaleFactor).coerceIn(12.dp, 24.dp)))
+                                            }
 
-                                            // Action Row (Add Contact, Call Button, Options/Spacer)
+                                            // Action Row (Add Contact, Call Button, Spacer) matching DIalpad.kt
+                                            val actionRowMinH = if (isCustomButtons && bgScale > 1.0f) {
+                                                (callH * bgScale).coerceAtMost(92.dp)
+                                            } else callH
+
                                             Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = if (isGridButtons) Arrangement.SpaceEvenly else Arrangement.spacedBy(gapH, Alignment.CenterHorizontally),
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(min = actionRowMinH),
+                                                horizontalArrangement = if (isGridButtons) Arrangement.SpaceEvenly else Arrangement.spacedBy(effectiveKeySpacingH, Alignment.CenterHorizontally),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 // Add Contact Button
                                                 if (isGridButtons) {
                                                     Box(
-                                                        modifier = Modifier.size(keyH),
+                                                        modifier = Modifier.size(callH),
                                                         contentAlignment = Alignment.Center
                                                     ) {
                                                         Icon(
-                                                            Icons.Outlined.PersonAdd,
+                                                            Icons.Default.PersonAdd,
                                                             contentDescription = null,
                                                             tint = previewIconTint,
-                                                            modifier = Modifier.size(15.dp)
+                                                            modifier = Modifier.size(28.dp * letterScale)
                                                         )
                                                     }
                                                 } else {
                                                     val addKey = if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, "Add Contact") else IconShapeRegistry.KEY_DEFAULT
-                                                    val addShape = if (isCustomButtons) IconShapeRegistry.resolveShape(addKey, defaultKeyShape, 0.dp) else defaultKeyShape
+                                                    val addShape = if (isCustomButtons) IconShapeRegistry.resolveShape(addKey, RoundedCornerShape(28.dp), 0.dp) else (if (isCircleButtons) CircleShape else RoundedCornerShape(28.dp))
                                                     val addRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(addKey)
-                                                    val addW = (if (addRotate) minOf(keyW.value, keyH.value) else keyW.value) * bgScale
-                                                    val addH = (if (addRotate) minOf(keyW.value, keyH.value) else keyH.value) * bgScale
-                                                    val effAddW = addW.coerceIn(10f, maxCellW + (gapH.value * 0.4f).coerceAtMost(3f)).dp
-                                                    val effAddH = addH.coerceIn(10f, 38f).dp
+                                                    val effAddW = if (isCustomButtons) (keyWidth * bgScale).coerceIn(18.dp, keyWidth + 4.dp) else (if (isCircleButtons) minOf(keyWidth, callH) else keyWidth)
+                                                    val effAddH = if (isCustomButtons) (callH * bgScale).coerceIn(18.dp, 92.dp) else (if (isCircleButtons) minOf(keyWidth, callH) else callH)
+                                                    val addSq = minOf(effAddW, effAddH)
+
                                                     Box(
-                                                        modifier = Modifier
-                                                            .width(keyW)
-                                                            .height(maxOf(keyH, effAddH)),
+                                                        modifier = Modifier.width(keyWidth).height(callH),
                                                         contentAlignment = Alignment.Center
                                                     ) {
                                                         Surface(
                                                             shape = addShape,
-                                                            color = previewKeyBg,
+                                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                             border = previewBorder,
-                                                            modifier = Modifier
-                                                                .requiredSize(width = effAddW, height = effAddH)
-                                                                .then(if (addRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                                            modifier = (if (isCustomButtons) {
+                                                                if (addRotate) Modifier.requiredSize(addSq) else Modifier.requiredSize(width = effAddW, height = effAddH)
+                                                            } else {
+                                                                Modifier.size(width = effAddW, height = effAddH)
+                                                            }).then(if (addRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                                         ) {
                                                             Box(
                                                                 contentAlignment = Alignment.Center,
                                                                 modifier = Modifier.then(if (addRotate) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
                                                             ) {
                                                                 Icon(
-                                                                    Icons.Outlined.PersonAdd,
+                                                                    Icons.Default.PersonAdd,
                                                                     contentDescription = null,
                                                                     tint = previewIconTint,
-                                                                    modifier = Modifier.size((13f * letterScale).dp)
+                                                                    modifier = Modifier.size(28.dp * letterScale)
                                                                 )
                                                             }
                                                         }
                                                     }
                                                 }
 
-                                                // Green Call Button (realistic call pill or custom shape)
+                                                // Call Button
                                                 val callKey = if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, "Call") else IconShapeRegistry.KEY_DEFAULT
-                                                val defaultCallShape = if (isCircleButtons || isGridButtons) CircleShape else RoundedCornerShape(percent = 50)
+                                                val defaultCallShape = if (isCircleButtons || isGridButtons) CircleShape else RoundedCornerShape(28.dp)
                                                 val callShape = if (isCustomButtons) IconShapeRegistry.resolveShape(callKey, defaultCallShape, 0.dp) else defaultCallShape
                                                 val callRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(callKey)
-                                                val baseCallW = if (isCircleButtons || isGridButtons) keyH.value else keyW.value
-                                                val callW = (if (callRotate) minOf(baseCallW, keyH.value) else baseCallW) * bgScale
-                                                val callH = (if (callRotate) minOf(baseCallW, keyH.value) else keyH.value) * bgScale
-                                                val effCallW = callW.coerceIn(10f, maxCellW + (gapH.value * 0.4f).coerceAtMost(3f)).dp
-                                                val effCallH = callH.coerceIn(10f, 38f).dp
+                                                val baseCallW = if (isCircleButtons || isGridButtons) callH else keyWidth
+                                                val effCallW = if (isCustomButtons) (baseCallW * bgScale).coerceIn(18.dp, baseCallW + 4.dp) else baseCallW
+                                                val effCallH = if (isCustomButtons) (callH * bgScale).coerceIn(18.dp, 92.dp) else callH
+                                                val callSq = minOf(effCallW, effCallH)
 
                                                 Box(
                                                     modifier = Modifier
-                                                        .width(if (isCircleButtons || isGridButtons) keyH else keyW)
-                                                        .height(maxOf(keyH, effCallH)),
+                                                        .width(if (isCircleButtons || isGridButtons) callH else keyWidth)
+                                                        .height(callH),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Surface(
                                                         shape = callShape,
-                                                        color = if (isGridButtons) Color.White.copy(alpha = 0.35f) else Color(0xFF2E7D32),
-                                                        shadowElevation = if (isGridButtons) 0.dp else 2.dp,
-                                                        modifier = Modifier
-                                                            .requiredSize(width = effCallW, height = effCallH)
-                                                            .then(if (callRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                                        color = if (isGridButtons && hasCustomBg) (if (isDark) Color.White.copy(alpha = 0.35f) else Color.Black.copy(alpha = 0.35f)) else Color(0xFF34A853),
+                                                        shadowElevation = 0.dp,
+                                                        modifier = (if (isCustomButtons) {
+                                                            if (callRotate) Modifier.requiredSize(callSq) else Modifier.requiredSize(width = effCallW, height = effCallH)
+                                                        } else {
+                                                            Modifier.size(width = effCallW, height = effCallH)
+                                                        }).then(if (callRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                                     ) {
                                                         Box(
                                                             contentAlignment = Alignment.Center,
@@ -892,28 +1041,23 @@ fun DialpadCustomisationScreen(
                                                                 Icons.Filled.Call,
                                                                 contentDescription = null,
                                                                 tint = Color.White,
-                                                                modifier = Modifier.size((14f * letterScale).dp)
+                                                                modifier = Modifier.size(28.dp * letterScale)
                                                             )
                                                         }
                                                     }
                                                 }
 
-                                                // Right item: Spacer for Grid, or Spacer
+                                                // Right spacer
                                                 if (isGridButtons) {
-                                                    Spacer(modifier = Modifier.size(keyH))
+                                                    Spacer(modifier = Modifier.size(callH))
                                                 } else {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .width(keyW)
-                                                            .height(keyH)
-                                                    )
+                                                    Spacer(modifier = Modifier.width(keyWidth))
                                                 }
                                             }
                                         }
                                     }
                                 }
                             }
-                        }
                         }
                     }
                 }
