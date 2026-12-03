@@ -22,7 +22,9 @@ object MissedCallBadgeManager {
     const val MISSED_CALLS_NOTIF_ID = 4001
 
     fun getUnreadMissedCallsCount(context: Context): Int {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
+        if (!DefaultDialerManager.isCallLogAccessAllowed(context) ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
+        ) {
             return 0
         }
         return try {
@@ -129,7 +131,9 @@ object MissedCallBadgeManager {
     }
 
     fun updateBadge(context: Context, explicitCount: Int? = null) {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
+        if (!DefaultDialerManager.isCallLogAccessAllowed(context) ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
+        ) {
             return
         }
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
@@ -333,7 +337,8 @@ object MissedCallBadgeManager {
     }
 
     fun markCallLogMissedAsReadSilently(context: Context) {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED ||
+        if (!DefaultDialerManager.isCallLogAccessAllowed(context) ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
             return
         }

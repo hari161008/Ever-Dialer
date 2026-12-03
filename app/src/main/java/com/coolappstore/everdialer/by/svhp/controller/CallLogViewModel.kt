@@ -98,7 +98,9 @@ class CallLogViewModel(
 
     private fun ensureObservers() {
         try {
-            if (!callLogObserverRegistered && androidx.core.content.ContextCompat.checkSelfPermission(
+            if (!callLogObserverRegistered &&
+                com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication()) &&
+                androidx.core.content.ContextCompat.checkSelfPermission(
                     getApplication(),
                     android.Manifest.permission.READ_CALL_LOG
                 ) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -282,7 +284,7 @@ class CallLogViewModel(
             val entriesToDelete = currentLogs.filter { "${it.number}|${it.date}" in keys }
             if (entriesToDelete.isNotEmpty()) {
                 callLogRepo.deleteCallLogs(entriesToDelete)
-            } else {
+            } else if (com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication())) {
                 // Fallback if entries not found in memory
                 keys.forEach { key ->
                     val parts = key.split("|", limit = 2)
@@ -312,6 +314,7 @@ class CallLogViewModel(
     }
 
     fun loadOlderHistory() {
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication())) return
         val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
         if (isNewLogic || _isFullHistoryLoaded.value || _isLoadingMore.value) return
         viewModelScope.launch(Dispatchers.IO) {
@@ -336,6 +339,15 @@ class CallLogViewModel(
     }
 
     private suspend fun fetchLogsInternal() {
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication())) {
+            cachedLogs = emptyList()
+            withContext(Dispatchers.Main) {
+                if (_allCallLogs.value.isNotEmpty()) {
+                    _allCallLogs.value = emptyList()
+                }
+            }
+            return
+        }
         ensureObservers()
         if (isFetching) {
             // Queue another fetch so concurrent calls/notifications are never dropped
@@ -381,7 +393,8 @@ class CallLogViewModel(
             } while (pendingRefresh)
 
             try {
-                if (androidx.core.content.ContextCompat.checkSelfPermission(
+                if (com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication()) &&
+                    androidx.core.content.ContextCompat.checkSelfPermission(
                         getApplication(),
                         android.Manifest.permission.READ_CALL_LOG
                     ) == android.content.pm.PackageManager.PERMISSION_GRANTED

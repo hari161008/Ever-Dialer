@@ -104,10 +104,12 @@ class SmsRepository(
     }
 
     private fun hasReadSmsPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+        com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager.isSmsAccessAllowed(context) &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
 
     private fun hasSendSmsPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+        com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager.isSmsAccessAllowed(context) &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
 
     /**
      * Map all canonical recipient IDs to their raw phone numbers/addresses.
@@ -549,6 +551,7 @@ class SmsRepository(
 
     override suspend fun sendSms(address: String, body: String, subId: Int?): Boolean = withContext(Dispatchers.IO) {
         if (address.isBlank() || body.isBlank()) return@withContext false
+        if (!hasSendSmsPermission()) return@withContext false
 
         return@withContext try {
             val smsManager: SmsManager = if (subId != null && subId >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -602,6 +605,7 @@ class SmsRepository(
     }
 
     override suspend fun deleteThread(threadId: Long): Boolean = withContext(Dispatchers.IO) {
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager.isSmsAccessAllowed(context)) return@withContext false
         return@withContext try {
             var count = 0
             // 1. Delete conversation via standard Android MmsSms Threads URI
@@ -657,6 +661,7 @@ class SmsRepository(
     }
 
     override suspend fun deleteMessage(messageId: Long, isMms: Boolean): Boolean = withContext(Dispatchers.IO) {
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager.isSmsAccessAllowed(context)) return@withContext false
         return@withContext try {
             var count = 0
             if (isMms) {
@@ -695,6 +700,7 @@ class SmsRepository(
     }
 
     override suspend fun markThreadAsRead(threadId: Long): Unit = withContext(Dispatchers.IO) {
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager.isSmsAccessAllowed(context)) return@withContext
         try {
             val values = ContentValues().apply {
                 put(Telephony.Sms.READ, 1)

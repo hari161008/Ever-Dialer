@@ -170,7 +170,9 @@ class MissedCallPopupService : Service() {
             var targetDate = System.currentTimeMillis() - 240_000L
             var targetRingSec = 2L
 
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context) &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+            ) {
                 try {
                     val projection = arrayOf(
                         CallLog.Calls.NUMBER,

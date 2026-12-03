@@ -19,6 +19,7 @@ fun PermissionDeniedView(
     icon: ImageVector,
     title: String,
     description: String,
+    buttonLabel: String = "Grant Permission",
     onGrantClick: () -> Unit
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -80,7 +81,7 @@ fun PermissionDeniedView(
         ) {
             Icon(icon, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Grant Permission", fontWeight = FontWeight.SemiBold)
+            Text(buttonLabel, fontWeight = FontWeight.SemiBold)
         }
     }
 }

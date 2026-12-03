@@ -129,8 +129,12 @@ class CallLogRepository(
     }
 
     override fun getCallLogs(limit: Int?): List<CallLogEntry> = try {
-        val effectiveLimit = limit
-        getCallLogsInternal(effectiveLimit)
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
+            emptyList()
+        } else {
+            val effectiveLimit = limit
+            getCallLogsInternal(effectiveLimit)
+        }
     } catch (_: SecurityException) {
         // READ_CALL_LOG / READ_CONTACTS not granted (e.g. right after a fresh install before
         // the user answers the permission prompt) - fail safe instead of crashing.
@@ -140,9 +144,10 @@ class CallLogRepository(
     }
 
     override fun getLatestCallDate(): Long? = try {
-        val hasPermission = androidx.core.content.ContextCompat.checkSelfPermission(
-            context, android.Manifest.permission.READ_CALL_LOG
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val hasPermission = com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context) &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.READ_CALL_LOG
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
         if (!hasPermission) null
         else {
             contentResolver.query(
@@ -618,6 +623,7 @@ class CallLogRepository(
 
     override fun deleteCallLogs(entries: Collection<CallLogEntry>): Boolean {
         if (entries.isEmpty()) return true
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) return false
         return try {
             val allIds = entries.flatMap { it.callIds }.filter { it > 0 }.distinct()
             if (allIds.isNotEmpty()) {

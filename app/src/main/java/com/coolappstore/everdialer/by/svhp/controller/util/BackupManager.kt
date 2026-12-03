@@ -431,7 +431,7 @@ object BackupManager {
                     }
                 }
 
-                if (backupCallLogs) {
+                if (backupCallLogs && DefaultDialerManager.isCallLogAccessAllowed(context)) {
                     try {
                         val cursor = context.contentResolver.query(
                             android.provider.CallLog.Calls.CONTENT_URI,
@@ -483,7 +483,7 @@ object BackupManager {
                     }
                 }
 
-                if (backupSms) {
+                if (backupSms && DefaultSmsManager.isSmsAccessAllowed(context)) {
                     try {
                         val cursor = context.contentResolver.query(
                             android.provider.Telephony.Sms.CONTENT_URI,
@@ -978,7 +978,7 @@ object BackupManager {
                             }
                         }
                         name == "call_logs/call_logs.json" -> {
-                            if (restoreCallLogs) {
+                            if (restoreCallLogs && DefaultDialerManager.isCallLogAccessAllowed(context)) {
                                 try {
                                     val jsonStr = zip.readBytes().toString(Charsets.UTF_8)
                                     val jsonArray = JSONArray(jsonStr)
@@ -1049,7 +1049,7 @@ object BackupManager {
                             }
                         }
                         name == "sms/sms_messages.json" -> {
-                            if (restoreSms) {
+                            if (restoreSms && DefaultSmsManager.isSmsAccessAllowed(context)) {
                                 try {
                                     val jsonStr = zip.readBytes().toString(Charsets.UTF_8)
                                     val jsonArray = JSONArray(jsonStr)

@@ -363,6 +363,9 @@ class PcBluetoothSyncManager(
     }
 
     private fun computeCallLogFingerprint(): String {
+        if (!DefaultDialerManager.isCallLogAccessAllowed(context) ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
+        ) return "none"
         return try {
             context.contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
@@ -376,6 +379,9 @@ class PcBluetoothSyncManager(
     }
 
     private fun computeSmsFingerprint(): String {
+        if (!DefaultSmsManager.isSmsAccessAllowed(context) ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED
+        ) return ""
         val sb = StringBuilder()
         try {
             context.contentResolver.query(
@@ -535,11 +541,15 @@ class PcBluetoothSyncManager(
         }
 
         try {
-            context.contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, contentObserver)
+            if (DefaultDialerManager.isCallLogAccessAllowed(context)) {
+                context.contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, contentObserver)
+            }
             context.contentResolver.registerContentObserver(ContactsContract.Contacts.CONTENT_URI, true, contentObserver)
-            context.contentResolver.registerContentObserver(Telephony.Sms.CONTENT_URI, true, contentObserver)
-            context.contentResolver.registerContentObserver(Telephony.Sms.Inbox.CONTENT_URI, true, contentObserver)
-            context.contentResolver.registerContentObserver(Uri.parse("content://mms-sms/conversations"), true, contentObserver)
+            if (DefaultSmsManager.isSmsAccessAllowed(context)) {
+                context.contentResolver.registerContentObserver(Telephony.Sms.CONTENT_URI, true, contentObserver)
+                context.contentResolver.registerContentObserver(Telephony.Sms.Inbox.CONTENT_URI, true, contentObserver)
+                context.contentResolver.registerContentObserver(Uri.parse("content://mms-sms/conversations"), true, contentObserver)
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register content observers: ${e.message}")
         }
@@ -785,22 +795,24 @@ class PcBluetoothSyncManager(
                             val id = cmdObj.optString("id")
                             val number = cmdObj.optString("number")
                             Log.i(TAG, "Executing delete_call_log id=$id, number=$number")
-                            try {
-                                if (id.isNotBlank() && id.toLongOrNull() != null) {
-                                    context.contentResolver.delete(
-                                        CallLog.Calls.CONTENT_URI,
-                                        "${CallLog.Calls._ID} = ?",
-                                        arrayOf(id)
-                                    )
-                                } else if (number.isNotBlank()) {
-                                    context.contentResolver.delete(
-                                        CallLog.Calls.CONTENT_URI,
-                                        "${CallLog.Calls.NUMBER} = ?",
-                                        arrayOf(number)
-                                    )
+                            if (DefaultDialerManager.isCallLogAccessAllowed(context)) {
+                                try {
+                                    if (id.isNotBlank() && id.toLongOrNull() != null) {
+                                        context.contentResolver.delete(
+                                            CallLog.Calls.CONTENT_URI,
+                                            "${CallLog.Calls._ID} = ?",
+                                            arrayOf(id)
+                                        )
+                                    } else if (number.isNotBlank()) {
+                                        context.contentResolver.delete(
+                                            CallLog.Calls.CONTENT_URI,
+                                            "${CallLog.Calls.NUMBER} = ?",
+                                            arrayOf(number)
+                                        )
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e(TAG, "Error deleting call log: ${e.message}")
                                 }
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Error deleting call log: ${e.message}")
                             }
                             lastCallsFp = computeCallLogFingerprint()
                             sendCallLogs(writer)
@@ -1335,7 +1347,9 @@ class PcBluetoothSyncManager(
 
     suspend fun sendCallLogs(writer: BufferedWriter) = withContext(Dispatchers.IO) {
         try {
-            if (prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_CALL_LOGS, true)) {
+            if (DefaultDialerManager.isCallLogAccessAllowed(context) &&
+                prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_CALL_LOGS, true)
+            ) {
                 writePacket(writer, "sync_calls", serializeCallLogs())
             }
         } catch (e: Exception) {
@@ -1345,7 +1359,9 @@ class PcBluetoothSyncManager(
 
     suspend fun sendSms(writer: BufferedWriter) = withContext(Dispatchers.IO) {
         try {
-            if (prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_SMS, true)) {
+            if (DefaultSmsManager.isSmsAccessAllowed(context) &&
+                prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_SMS, true)
+            ) {
                 writePacket(writer, "sync_sms", serializeSms())
             }
         } catch (e: Exception) {

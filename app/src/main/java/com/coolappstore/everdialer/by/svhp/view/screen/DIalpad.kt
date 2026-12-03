@@ -103,6 +103,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.FakeCallManager
 import com.coolappstore.everdialer.by.svhp.controller.util.DialpadToneStyle
 import com.coolappstore.everdialer.by.svhp.controller.util.DialpadTonePlayer
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.normalizeNumberDigits
 import com.coolappstore.everdialer.by.svhp.controller.util.getWhatsAppIcon
@@ -1781,9 +1783,15 @@ fun DialPadContent(
                     val availableH = (panelH - vertPadding * 2).value.coerceAtLeast(180f)
                     val availableW = (panelW - horizPadding * 2).value.coerceAtLeast(160f)
 
+                    val spacingHeightScale = remember(settingsState) { prefs.getDialpadIconSpacingHeightScale() }
+                    val spacingWidthScale = remember(settingsState) { prefs.getDialpadIconSpacingWidthScale() }
+                    val buttonHeightScale = remember(settingsState) { prefs.getDialpadButtonHeightScale() }
+                    val buttonWidthScale = remember(settingsState) { prefs.getDialpadButtonWidthScale() }
+
                     // Vertical row spacing and row height
-                    val rowSpacing = 4.dp
-                    val calculatedKeyH = ((availableH - (4f * rowSpacing.value)) / 5f).coerceIn(40f, 66f)
+                    val rowSpacing = (4f * spacingHeightScale).dp
+                    val baseCalculatedKeyH = ((availableH - (4f * rowSpacing.value)) / 5f).coerceIn(36f, 66f)
+                    val calculatedKeyH = (baseCalculatedKeyH * buttonHeightScale).coerceIn(28f, (availableH - 4f * rowSpacing.value) / 5f)
                     val keyHeight = calculatedKeyH.dp
                     val scaleFactor = (calculatedKeyH / 46f).coerceIn(0.75f, 1.15f)
 
@@ -1794,13 +1802,18 @@ fun DialPadContent(
                     val isGridButtons = buttonStyle == PreferenceManager.DIALPAD_BUTTON_STYLE_GRID
 
                     // 3 columns: 2 horizontal gaps
-                    val colSpacing: Dp = if (isCircleButtons) {
-                        ((availableW - calculatedKeyH * 3f) / 2.5f).coerceIn(12f, 32f).dp
+                    val baseColSpacing: Float = if (isCircleButtons) {
+                        ((availableW - calculatedKeyH * 3f) / 2.5f).coerceIn(12f, 32f)
                     } else {
-                        (8.dp * scaleFactor).coerceIn(6.dp, 10.dp)
+                        (8f * scaleFactor).coerceIn(6f, 10f)
                     }
-                    val maxKeyW = ((availableW - (2f * colSpacing.value)) / 3f).coerceAtLeast(48f)
-                    val keyWidth: Dp = if (isCircleButtons) keyHeight else (maxKeyW.dp * 0.91f).coerceIn(48.dp, 114.dp)
+                    val colSpacing: Dp = (baseColSpacing * spacingWidthScale).coerceIn(0f, ((availableW - 96f) / 2f).coerceAtLeast(0f)).dp
+                    val maxKeyW = ((availableW - (2f * colSpacing.value)) / 3f).coerceAtLeast(32f)
+                    val keyWidth: Dp = if (isCircleButtons) {
+                        keyHeight.coerceAtMost(maxKeyW.dp)
+                    } else {
+                        ((maxKeyW * 0.91f) * buttonWidthScale).coerceIn(32f, maxKeyW).dp
+                    }
 
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Column(
@@ -2409,6 +2422,10 @@ fun DialPadContent(
             val heightScalePref = remember(settingsState) {
                 prefs.getFloat(PreferenceManager.KEY_DIALPAD_HEIGHT_SCALE, 1.0f).coerceIn(0.80f, 1.30f)
             }
+            val spacingHeightScale = remember(settingsState) { prefs.getDialpadIconSpacingHeightScale() }
+            val spacingWidthScale = remember(settingsState) { prefs.getDialpadIconSpacingWidthScale() }
+            val buttonHeightScale = remember(settingsState) { prefs.getDialpadButtonHeightScale() }
+            val buttonWidthScale = remember(settingsState) { prefs.getDialpadButtonWidthScale() }
 
             // Dynamic, responsive dialpad key sizing:
             // Ensures dialpad buttons scale gracefully across various phone sizes:
@@ -2423,31 +2440,41 @@ fun DialPadContent(
                 (62f + 6f * screenProgress) * heightScale
             } else {
                 (59f + 7f * screenProgress) * heightScale
-            }) * heightScalePref
-            val baseKeyHeight: Dp = calculatedKeyH.dp
+            }) * heightScalePref * buttonHeightScale
+            val baseKeyHeight: Dp = calculatedKeyH.coerceIn(32f, 110f).dp
 
-            val scaleFactor = (calculatedKeyH / 59f).coerceIn(0.85f, 1.35f)
+            val scaleFactor = (calculatedKeyH / 59f).coerceIn(0.80f, 1.35f)
             val actionSize: Dp = baseKeyHeight
 
             // Spacing between keys dynamically adapts to row width
-            val standardKeySpacing: Dp = ((6.dp * scaleFactor).coerceIn(5.dp, 8.dp) * heightScalePref)
+            val standardKeySpacingBase: Dp = ((6.dp * scaleFactor).coerceIn(5.dp, 8.dp) * heightScalePref)
+            val standardKeySpacingV: Dp = (standardKeySpacingBase.value * spacingHeightScale).coerceIn(0f, 24f).dp
+            val maxSpacingH = ((availableRowWidth - 108f) / 2f).coerceAtLeast(0f)
+            val standardKeySpacingH: Dp = (standardKeySpacingBase.value * spacingWidthScale).coerceIn(0f, maxSpacingH).dp
 
             // Dynamic key width for 3 keys in a row
-            val maxAllowedKeyW = ((availableRowWidth - standardKeySpacing.value * 2f) / 3f).coerceAtLeast(40f).dp
-            val standardKeyWidth: Dp = if (isGridButtons) (availableRowWidth / 3f).dp else (maxAllowedKeyW * 0.90f).coerceIn(80.dp, 112.dp)
-
-            // For circle buttons: balanced circular touch targets
-            val circleSpacingV: Dp = ((8.dp * scaleFactor).coerceIn(6.dp, 10.dp) * heightScalePref)
-            val maxCircleDiameterFromW = ((availableRowWidth - 48f) / 3f).coerceAtLeast(48f)
-            val circleDiameter: Dp = (minOf(62f + 6f * screenProgress, maxCircleDiameterFromW) * heightScale * heightScalePref).coerceIn(44f, 76f).dp
-
-            val circleSpacingH: Dp = run {
-                val remainingForGaps = (availableRowWidth - (circleDiameter.value * 3f) - 48f).coerceAtLeast(24f)
-                (remainingForGaps / 2f).coerceIn(16f, 32f).dp
+            val maxAllowedKeyW = ((availableRowWidth - standardKeySpacingH.value * 2f) / 3f).coerceAtLeast(36f)
+            val defaultStandardKeyW = ((availableRowWidth - standardKeySpacingBase.value * 2f) / 3f).coerceAtLeast(40f) * 0.90f
+            val standardKeyWidth: Dp = if (isGridButtons) {
+                (availableRowWidth / 3f).dp
+            } else {
+                (defaultStandardKeyW.coerceIn(80f, 112f) * buttonWidthScale).coerceIn(36f, maxAllowedKeyW).dp
             }
 
-            val effectiveKeySpacingV: Dp = if (isGridButtons) 0.dp else if (isCircleButtons) circleSpacingV else standardKeySpacing
-            val effectiveKeySpacingH: Dp = if (isGridButtons) 0.dp else if (isCircleButtons) circleSpacingH else standardKeySpacing
+            // For circle buttons: balanced circular touch targets
+            val circleSpacingV: Dp = (((8.dp * scaleFactor).coerceIn(6.dp, 10.dp) * heightScalePref).value * spacingHeightScale).coerceIn(0f, 24f).dp
+            val maxCircleDiameterFromW = ((availableRowWidth - 48f) / 3f).coerceAtLeast(48f)
+            val baseCircleDiameter = (minOf(62f + 6f * screenProgress, maxCircleDiameterFromW) * heightScale * heightScalePref).coerceIn(44f, 76f)
+            val circleDiameter: Dp = (baseCircleDiameter * minOf(buttonWidthScale, buttonHeightScale)).coerceIn(32f, maxAllowedKeyW).dp
+
+            val circleSpacingH: Dp = run {
+                val remainingForGaps = (availableRowWidth - (baseCircleDiameter * 3f) - 48f).coerceAtLeast(24f)
+                val baseGap = (remainingForGaps / 2f).coerceIn(16f, 32f)
+                (baseGap * spacingWidthScale).coerceIn(0f, ((availableRowWidth - circleDiameter.value * 3f) / 2f).coerceAtLeast(0f)).dp
+            }
+
+            val effectiveKeySpacingV: Dp = if (isGridButtons) 0.dp else if (isCircleButtons) circleSpacingV else standardKeySpacingV
+            val effectiveKeySpacingH: Dp = if (isGridButtons) 0.dp else if (isCircleButtons) circleSpacingH else standardKeySpacingH
             val keyWidth: Dp = if (isCircleButtons) circleDiameter else standardKeyWidth
             val keyHeight: Dp = if (isCircleButtons) circleDiameter else baseKeyHeight
             val callH: Dp = if (isCircleButtons || isGridButtons) minOf(keyWidth, keyHeight) else keyHeight
@@ -2457,17 +2484,20 @@ fun DialPadContent(
 
             // SIM button width for 4 buttons in a row with 3 gaps
             val simBtnW: Dp = if (isCircleButtons) {
-                minOf(circleDiameter * 0.88f, ((digitRowWidth.value - 24f) / 4f).dp).coerceIn(48.dp, 60.dp)
+                minOf(circleDiameter * 0.88f, ((digitRowWidth.value - 24f) / 4f).dp).coerceIn(36.dp, 64.dp)
             } else {
                 minOf(
                     keyWidth,
-                    ((availableRowWidth - effectiveKeySpacingH.value * 3f) / 4f).coerceAtLeast(36f).dp
+                    ((availableRowWidth - effectiveKeySpacingH.value * 3f) / 4f).coerceAtLeast(32f).dp
                 )
             }
             val effectiveSimCallH: Dp = if (isCircleButtons) simBtnW else callH
             val simRowSpacingH: Dp = if (isCircleButtons) {
-                ((digitRowWidth.value - simBtnW.value * 4f) / 3f).coerceIn(8f, 20f).dp
-            } else effectiveKeySpacingH
+                (((digitRowWidth.value - simBtnW.value * 4f) / 3f).coerceIn(6f, 20f) * spacingWidthScale)
+                    .coerceIn(0f, ((availableRowWidth - simBtnW.value * 4f) / 3f).coerceAtLeast(0f)).dp
+            } else {
+                effectiveKeySpacingH.value.coerceAtMost(((availableRowWidth - simBtnW.value * 4f) / 3f).coerceAtLeast(0f)).dp
+            }
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -3033,7 +3063,21 @@ fun DialerActionExpressive(
     }
     val isCircleButtons = buttonStyle == PreferenceManager.DIALPAD_BUTTON_STYLE_CIRCLE
     val isGridButtons = buttonStyle == PreferenceManager.DIALPAD_BUTTON_STYLE_GRID
-    val buttonShape = if (isCircleButtons || (isGridButtons && isCallButton)) {
+    val isCustomButtons = buttonStyle == PreferenceManager.DIALPAD_BUTTON_STYLE_CUSTOM
+    val customShapePref = remember(settingsState) { prefs.getDialpadCustomShape() }
+    val customAnimate = remember(settingsState) { prefs.getDialpadCustomShapeAnimate() }
+    val customLetterScale = remember(settingsState) { prefs.getDialpadCustomLetterSizeScale() }
+    val customBgShapeScale = remember(settingsState) { prefs.getDialpadCustomBgShapeScale() }
+    val resolvedCustomKey = remember(customShapePref, contentDescription, isCustomButtons) {
+        if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, contentDescription)
+        else IconShapeRegistry.KEY_DEFAULT
+    }
+    val shouldAnimateCustom = isCustomButtons && customAnimate && IconShapeRegistry.isExpressive(resolvedCustomKey)
+    val rotationAngleProvider = LocalPfpRotationAngle.current
+
+    val buttonShape = if (isCustomButtons) {
+        IconShapeRegistry.resolveShape(resolvedCustomKey, RoundedCornerShape(cornerRadius), 0.dp)
+    } else if (isCircleButtons || (isGridButtons && isCallButton)) {
         CircleShape
     } else if (isGridButtons) {
         CircleShape
@@ -3051,15 +3095,23 @@ fun DialerActionExpressive(
     val useBackdropBlur = blurEnabled && !useLiquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val actionContent = @Composable {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.then(
+                if (shouldAnimateCustom) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() }
+                else Modifier
+            )
+        ) {
+            val contentScale = if (isCustomButtons) customLetterScale else 1.0f
             if (simSlotNumber != null) {
                 SimCardIconWithNumber(
                     simSlotNumber = simSlotNumber,
                     tint = animatedContentColor,
-                    isLarge = isLarge
+                    isLarge = isLarge,
+                    modifier = Modifier.scale(contentScale)
                 )
             } else {
-                Icon(icon, contentDescription, modifier = Modifier.size(if (isLarge) 28.dp else 24.dp))
+                Icon(icon, contentDescription, modifier = Modifier.size((if (isLarge) 28.dp else 24.dp) * contentScale))
             }
         }
     }
@@ -3069,7 +3121,22 @@ fun DialerActionExpressive(
         contentAlignment = Alignment.Center
     ) {
         val targetSize = if (isCircleButtons) minOf(maxWidth, maxHeight) else null
-        val btnModifier = if (targetSize != null) Modifier.size(targetSize) else Modifier.fillMaxSize()
+        val baseBtnModifier = if (isCustomButtons) {
+            if (shouldAnimateCustom) {
+                val sq = minOf(maxWidth, maxHeight) * customBgShapeScale
+                Modifier.size(sq)
+            } else {
+                Modifier.size(width = maxWidth * customBgShapeScale, height = maxHeight * customBgShapeScale)
+            }
+        } else if (targetSize != null) {
+            Modifier.size(targetSize)
+        } else {
+            Modifier.fillMaxSize()
+        }
+        val btnModifier = baseBtnModifier.then(
+            if (shouldAnimateCustom) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() }
+            else Modifier
+        )
 
         if (useLiquidGlass && liquidGlassBackdrop != null) {
             Box(
@@ -3193,8 +3260,28 @@ fun DialPadKey(
     }
     val isCircleButtons = buttonStyle == PreferenceManager.DIALPAD_BUTTON_STYLE_CIRCLE
     val isGridButtons = buttonStyle == PreferenceManager.DIALPAD_BUTTON_STYLE_GRID
-    val buttonWidth = if (isCircleButtons) minOf(keyWidth, keyHeight) else keyWidth
-    val buttonHeight = if (isCircleButtons) minOf(keyWidth, keyHeight) else keyHeight
+    val isCustomButtons = buttonStyle == PreferenceManager.DIALPAD_BUTTON_STYLE_CUSTOM
+    val customShapePref = remember(settingsState) { prefs.getDialpadCustomShape() }
+    val customAnimate = remember(settingsState) { prefs.getDialpadCustomShapeAnimate() }
+    val customLetterScale = remember(settingsState) { prefs.getDialpadCustomLetterSizeScale() }
+    val customBgShapeScale = remember(settingsState) { prefs.getDialpadCustomBgShapeScale() }
+    val resolvedCustomKey = remember(customShapePref, number, isCustomButtons) {
+        if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, number)
+        else IconShapeRegistry.KEY_DEFAULT
+    }
+    val shouldAnimateCustom = isCustomButtons && customAnimate && IconShapeRegistry.isExpressive(resolvedCustomKey)
+    val rotationAngleProvider = LocalPfpRotationAngle.current
+
+    val buttonWidth = when {
+        isCustomButtons -> if (shouldAnimateCustom) minOf(keyWidth, keyHeight) * customBgShapeScale else keyWidth * customBgShapeScale
+        isCircleButtons -> minOf(keyWidth, keyHeight)
+        else -> keyWidth
+    }
+    val buttonHeight = when {
+        isCustomButtons -> if (shouldAnimateCustom) minOf(keyWidth, keyHeight) * customBgShapeScale else keyHeight * customBgShapeScale
+        isCircleButtons -> minOf(keyWidth, keyHeight)
+        else -> keyHeight
+    }
     val showAlphabets = remember(settingsState) { prefs.isDialpadShowAlphabets() }
     val isStarKey = number == "*"
     val isPlusSubKey = letters.trim() == "+"
@@ -3207,7 +3294,9 @@ fun DialPadKey(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "ButtonShapeAnimation"
     )
-    val buttonShape = if (isGridButtons) {
+    val buttonShape = if (isCustomButtons) {
+        IconShapeRegistry.resolveShape(resolvedCustomKey, RoundedCornerShape(cornerRadius), 0.dp)
+    } else if (isGridButtons) {
         RectangleShape
     } else if (isCircleButtons) {
         CircleShape
@@ -3315,16 +3404,17 @@ fun DialPadKey(
         if (compact) 9f else 9.5f
     }
 
-    // Safe height budget inside button: leave at least 14dp total margin (7dp top + 7dp bottom)
+    // Safe height budget inside button: leave at least 14dp total margin (or 8dp for custom letter sizing)
     val buttonHeightVal = buttonHeight.value
-    val maxContentHeight = (buttonHeightVal - 14f).coerceAtLeast(14f)
+    val maxContentHeight = (buttonHeightVal - (if (isCustomButtons) 8f else 14f)).coerceAtLeast(14f)
 
     // Gap between digit and letters (0 in compact to save space, 1dp in normal)
     val gapHeight = if (showSubInKey) (if (compact) 0f else 1f) else 0f
 
-    // Total raw text height scaled by scaleFactor and user appearance font settings
-    val targetMainH = baseMainSize * scaleFactor * userFontFactor
-    val targetSubH = baseSubSize * scaleFactor * userFontFactor
+    // Total raw text height scaled by scaleFactor, user appearance font settings, and custom letter size
+    val letterScaleFactor = if (isCustomButtons) customLetterScale else 1.0f
+    val targetMainH = baseMainSize * scaleFactor * userFontFactor * letterScaleFactor
+    val targetSubH = baseSubSize * scaleFactor * userFontFactor * letterScaleFactor
     val renderedTotalH = (targetMainH + (if (showSubInKey) targetSubH else 0f)) * currentFontScale + gapHeight
 
     // If rendered text exceeds safe button height budget, scale down smoothly so it NEVER touches or crosses the button edge
@@ -3369,6 +3459,10 @@ fun DialPadKey(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 4.dp, vertical = 2.dp)
+                .then(
+                    if (shouldAnimateCustom) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() }
+                    else Modifier
+                )
         ) {
             Text(
                 text = number,
@@ -3415,7 +3509,11 @@ fun DialPadKey(
         width = if (isCircleButtons) buttonWidth else keyWidth,
         height = if (isCircleButtons) buttonHeight else keyHeight
     )
-    val btnSizeModifier = if (isGridButtons && overrideWidth == null) Modifier.fillMaxSize() else Modifier.size(width = buttonWidth, height = buttonHeight)
+    val baseBtnSizeModifier = if (isGridButtons && overrideWidth == null) Modifier.fillMaxSize() else Modifier.size(width = buttonWidth, height = buttonHeight)
+    val btnSizeModifier = baseBtnSizeModifier.then(
+        if (shouldAnimateCustom) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() }
+        else Modifier
+    )
 
     Box(
         modifier = keyBoxModifier,

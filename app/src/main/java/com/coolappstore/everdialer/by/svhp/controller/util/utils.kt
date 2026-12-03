@@ -614,7 +614,9 @@ fun placeCallWithSimPreference(
  * the contact's own choice is "According to settings".
  */
 fun queryRecentSimSlot(context: Context, number: String): Int? {
-    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return null
+    if (!DefaultDialerManager.isCallLogAccessAllowed(context) ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
+    ) return null
     return try {
         val cr = context.contentResolver
         val uri = android.provider.CallLog.Calls.CONTENT_URI

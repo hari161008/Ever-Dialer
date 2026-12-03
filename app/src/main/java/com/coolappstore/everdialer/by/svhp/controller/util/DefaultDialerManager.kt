@@ -7,8 +7,17 @@ import android.os.Build
 import android.provider.Settings
 import android.telecom.TelecomManager
 import androidx.activity.result.ActivityResultLauncher
+import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 
 object DefaultDialerManager {
+
+    /**
+     * Play policy requires the app to be actively registered as the default Phone handler
+     * before requesting or accessing Call Log data. Non-Play builds keep full access.
+     */
+    fun isCallLogAccessAllowed(context: Context): Boolean {
+        return !AppFeatures.isPlayStore || isDefaultDialer(context)
+    }
 
     /**
      * Checks whether Ever Dialer is currently the default dialer.

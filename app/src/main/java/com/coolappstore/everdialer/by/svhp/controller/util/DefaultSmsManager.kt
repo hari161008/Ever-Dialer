@@ -7,8 +7,17 @@ import android.os.Build
 import android.provider.Settings
 import android.provider.Telephony
 import androidx.activity.result.ActivityResultLauncher
+import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 
 object DefaultSmsManager {
+
+    /**
+     * Play policy requires the app to be actively registered as the default SMS handler
+     * before requesting or accessing SMS data. Non-Play builds keep full access.
+     */
+    fun isSmsAccessAllowed(context: Context): Boolean {
+        return !AppFeatures.isPlayStore || isDefaultSms(context)
+    }
 
     /**
      * Checks whether Ever Dialer is currently the default SMS app.

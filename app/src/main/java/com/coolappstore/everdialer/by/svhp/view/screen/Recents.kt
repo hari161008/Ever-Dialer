@@ -127,6 +127,38 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
 
     // Hoisted selection state
     val context = LocalContext.current
+    val recentsLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var isCallLogAllowed by remember {
+        mutableStateOf(com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context))
+    }
+    val defaultDialerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) {
+        val allowed = com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)
+        isCallLogAllowed = allowed
+        if (allowed) {
+            try {
+                org.koin.core.context.GlobalContext.get().getOrNull<CallLogViewModel>()?.refreshLogs()
+            } catch (_: Throwable) {}
+        }
+    }
+    DisposableEffect(recentsLifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                val allowed = com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)
+                if (allowed != isCallLogAllowed) {
+                    isCallLogAllowed = allowed
+                    if (allowed) {
+                        try {
+                            org.koin.core.context.GlobalContext.get().getOrNull<CallLogViewModel>()?.refreshLogs()
+                        } catch (_: Throwable) {}
+                    }
+                }
+            }
+        }
+        recentsLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { recentsLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var selectionMode by remember { mutableStateOf(false) }
     var selectedLogs by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showSelectionDeleteConfirm by remember { mutableStateOf(false) }
@@ -520,8 +552,15 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
             CallLogFullContent(
                 navController = navController,
                 navigator = navigator,
-                isGranted = permState.status == PermissionStatus.Granted,
-                onRequestPermission = { permState.launchPermissionRequest() },
+                isGranted = permState.status == PermissionStatus.Granted && isCallLogAllowed,
+                needsDefaultDialer = !isCallLogAllowed,
+                onRequestPermission = {
+                    if (!isCallLogAllowed) {
+                        com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.requestDefaultDialer(defaultDialerLauncher, context)
+                    } else {
+                        permState.launchPermissionRequest()
+                    }
+                },
                 listState = listState,
                 selectionMode = selectionMode,
                 selectedLogs = selectedLogs,
@@ -777,6 +816,7 @@ fun CallLogFullContent(
     navController: NavController,
     navigator: DestinationsNavigator,
     isGranted: Boolean,
+    needsDefaultDialer: Boolean = false,
     onRequestPermission: () -> Unit,
     listState: androidx.compose.foundation.lazy.LazyListState,
     selectionMode: Boolean = false,
@@ -1595,9 +1635,14 @@ fun CallLogFullContent(
         }
     } else {
         PermissionDeniedView(
-            icon = Icons.Default.Call,
-            title = "Call History",
-            description = "Ever Dialer needs access to your call logs to show your recent activity and missed calls.",
+            icon = if (needsDefaultDialer) Icons.Default.PhoneAndroid else Icons.Default.Call,
+            title = if (needsDefaultDialer) "Default Phone App" else "Call History",
+            description = if (needsDefaultDialer) {
+                "Set Ever Dialer as your default phone app to view and manage your call history."
+            } else {
+                "Ever Dialer needs access to your call logs to show your recent activity and missed calls."
+            },
+            buttonLabel = if (needsDefaultDialer) "Set as Default" else "Grant Permission",
             onGrantClick = onRequestPermission
         )
     }

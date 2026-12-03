@@ -258,6 +258,84 @@ class PreferenceManager(context: Context) {
         setBoolean(KEY_DIALPAD_CIRCLE_BUTTONS, normalized == DIALPAD_BUTTON_STYLE_CIRCLE)
     }
 
+    private fun scaleAroundHalf(f: Float, minScale: Float, maxScale: Float): Float {
+        return if (f <= 0.50f) {
+            minScale + (f - 0.10f) / 0.40f * (1.0f - minScale)
+        } else {
+            1.0f + (f - 0.50f) / 0.50f * (maxScale - 1.0f)
+        }
+    }
+
+    fun getDialpadIconSpacingHeight(): Float =
+        getFloat(KEY_DIALPAD_ICON_SPACING_HEIGHT, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.0f, 1.0f)
+
+    fun setDialpadIconSpacingHeight(value: Float) =
+        setFloat(KEY_DIALPAD_ICON_SPACING_HEIGHT, value.coerceIn(0.0f, 1.0f))
+
+    fun getDialpadIconSpacingHeightScale(): Float {
+        val f = getDialpadIconSpacingHeight()
+        return if (f <= 0.50f) f / 0.50f else 1.0f + (f - 0.50f) / 0.50f * 1.2f
+    }
+
+    fun getDialpadIconSpacingWidth(): Float =
+        getFloat(KEY_DIALPAD_ICON_SPACING_WIDTH, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.0f, 1.0f)
+
+    fun setDialpadIconSpacingWidth(value: Float) =
+        setFloat(KEY_DIALPAD_ICON_SPACING_WIDTH, value.coerceIn(0.0f, 1.0f))
+
+    fun getDialpadIconSpacingWidthScale(): Float {
+        val f = getDialpadIconSpacingWidth()
+        return if (f <= 0.50f) f / 0.50f else 1.0f + (f - 0.50f) / 0.50f * 1.5f
+    }
+
+    fun getDialpadButtonHeight(): Float =
+        getFloat(KEY_DIALPAD_BUTTON_HEIGHT, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
+
+    fun setDialpadButtonHeight(value: Float) =
+        setFloat(KEY_DIALPAD_BUTTON_HEIGHT, value.coerceIn(0.10f, 1.0f))
+
+    fun getDialpadButtonHeightScale(): Float =
+        scaleAroundHalf(getDialpadButtonHeight(), 0.65f, 1.45f)
+
+    fun getDialpadButtonWidth(): Float =
+        getFloat(KEY_DIALPAD_BUTTON_WIDTH, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
+
+    fun setDialpadButtonWidth(value: Float) =
+        setFloat(KEY_DIALPAD_BUTTON_WIDTH, value.coerceIn(0.10f, 1.0f))
+
+    fun getDialpadButtonWidthScale(): Float =
+        scaleAroundHalf(getDialpadButtonWidth(), 0.60f, 1.35f)
+
+    fun getDialpadCustomShape(): String =
+        getString(KEY_DIALPAD_CUSTOM_SHAPE, "default") ?: "default"
+
+    fun setDialpadCustomShape(shapeKey: String) =
+        setString(KEY_DIALPAD_CUSTOM_SHAPE, shapeKey)
+
+    fun getDialpadCustomShapeAnimate(): Boolean =
+        getBoolean(KEY_DIALPAD_CUSTOM_SHAPE_ANIMATE, false)
+
+    fun setDialpadCustomShapeAnimate(animate: Boolean) =
+        setBoolean(KEY_DIALPAD_CUSTOM_SHAPE_ANIMATE, animate)
+
+    fun getDialpadCustomLetterSize(): Float =
+        getFloat(KEY_DIALPAD_CUSTOM_LETTER_SIZE, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
+
+    fun setDialpadCustomLetterSize(size: Float) =
+        setFloat(KEY_DIALPAD_CUSTOM_LETTER_SIZE, size.coerceIn(0.10f, 1.0f))
+
+    fun getDialpadCustomLetterSizeScale(): Float =
+        scaleAroundHalf(getDialpadCustomLetterSize(), 0.65f, 1.45f)
+
+    fun getDialpadCustomBgShapeSize(): Float =
+        getFloat(KEY_DIALPAD_CUSTOM_BG_SHAPE_SIZE, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
+
+    fun setDialpadCustomBgShapeSize(size: Float) =
+        setFloat(KEY_DIALPAD_CUSTOM_BG_SHAPE_SIZE, size.coerceIn(0.10f, 1.0f))
+
+    fun getDialpadCustomBgShapeScale(): Float =
+        scaleAroundHalf(getDialpadCustomBgShapeSize(), 0.65f, 1.45f)
+
     fun getContactSimChoice(contactKey: String, fallbackNumber: String? = null): String {
         val choice = getString(KEY_CONTACT_SIM_CHOICE_PREFIX + contactKey, SIM_CHOICE_SETTINGS) ?: SIM_CHOICE_SETTINGS
         if (choice != SIM_CHOICE_SETTINGS) return choice
@@ -1401,6 +1479,7 @@ class PreferenceManager(context: Context) {
         const val DIALPAD_BUTTON_STYLE_CIRCLE   = "circle"
         const val DIALPAD_BUTTON_STYLE_SQUIRCLE = "default"
         const val DIALPAD_BUTTON_STYLE_GRID     = "grid"
+        const val DIALPAD_BUTTON_STYLE_CUSTOM   = "custom"
         const val KEY_HIDE_RATE_AND_REVIEW  = "hide_rate_and_review"
         const val KEY_RATE_REVIEW_HIDDEN_SECRET = "rate_review_hidden_secret"
         // Written by the bundled Ever Call Recorder module (:recorder) directly into this same
@@ -1785,8 +1864,17 @@ class PreferenceManager(context: Context) {
         const val ANSWER_STYLE_MODERN           = "google_modern"
         const val ANSWER_STYLE_CLASSIC          = "google_classic"
 
-        // Dialpad Customization (Height Scale & Custom Background)
-        const val KEY_DIALPAD_HEIGHT_SCALE        = "dialpad_height_scale"       // Float, default 1.0f (0.80f..1.30f)
+        // Dialpad Customization (Height Scale, Spacing, Button Size, Custom Shapes & Custom Background)
+        const val DEFAULT_DIALPAD_SLIDER_PERCENT     = 0.50f
+        const val KEY_DIALPAD_HEIGHT_SCALE           = "dialpad_height_scale"          // Float, default 1.0f (0.80f..1.30f)
+        const val KEY_DIALPAD_ICON_SPACING_HEIGHT    = "dialpad_icon_spacing_height"   // Float, default 0.50f (0.0f..1.0f)
+        const val KEY_DIALPAD_ICON_SPACING_WIDTH     = "dialpad_icon_spacing_width"    // Float, default 0.50f (0.0f..1.0f)
+        const val KEY_DIALPAD_BUTTON_HEIGHT          = "dialpad_button_height"         // Float, default 0.50f (0.10f..1.0f)
+        const val KEY_DIALPAD_BUTTON_WIDTH           = "dialpad_button_width"          // Float, default 0.50f (0.10f..1.0f)
+        const val KEY_DIALPAD_CUSTOM_SHAPE           = "dialpad_custom_shape"          // String, default "default"
+        const val KEY_DIALPAD_CUSTOM_SHAPE_ANIMATE   = "dialpad_custom_shape_animate"  // Boolean, default false
+        const val KEY_DIALPAD_CUSTOM_LETTER_SIZE     = "dialpad_custom_letter_size"    // Float, default 0.50f (0.10f..1.0f)
+        const val KEY_DIALPAD_CUSTOM_BG_SHAPE_SIZE   = "dialpad_custom_bg_shape_size"  // Float, default 0.50f (0.10f..1.0f)
         const val KEY_DIALPAD_BG_TYPE             = "dialpad_bg_type"            // "none" | "wallpaper" | "picture" | "video"
         const val KEY_DIALPAD_BG_PATH             = "dialpad_bg_path"
         const val KEY_DIALPAD_BG_ZOOM             = "dialpad_bg_zoom"

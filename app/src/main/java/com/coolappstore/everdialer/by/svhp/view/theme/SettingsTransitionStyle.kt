@@ -298,6 +298,7 @@ val settingsRoutes = setOf(
     "custom_font_screen",
     "dialpad_settings_screen",
     "dialpad_customisation_screen",
+    "dialpad_button_shapes_screen",
     "default_message_app_screen",
     "navigation_settings_screen",
     "pc_connect_screen",

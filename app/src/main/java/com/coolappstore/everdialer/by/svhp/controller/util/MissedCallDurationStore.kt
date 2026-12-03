@@ -135,7 +135,7 @@ object MissedCallDurationStore {
     }
 
     fun updateProviderDuration(context: Context, number: String, durationSec: Long) {
-        if (durationSec <= 0) return
+        if (durationSec <= 0 || !DefaultDialerManager.isCallLogAccessAllowed(context)) return
         val handler = Handler(Looper.getMainLooper())
         val updateWork = Runnable {
             try {
@@ -159,6 +159,7 @@ object MissedCallDurationStore {
     }
 
     fun updateProviderBlockedCall(context: Context, number: String, durationSec: Long, callDate: Long) {
+        if (!DefaultDialerManager.isCallLogAccessAllowed(context)) return
         val finalDuration = durationSec.coerceAtLeast(1L)
         val handler = Handler(Looper.getMainLooper())
         var updateCount = 0

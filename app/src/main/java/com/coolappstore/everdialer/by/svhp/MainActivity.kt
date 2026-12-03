@@ -159,9 +159,6 @@ class MainActivity : FragmentActivity() {
     private val requestPermissionsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ ->
-        if (AppFeatures.isPlayStore) {
-            showPlayPermissionsPage = false
-        }
         try {
             GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel>()?.fetchContacts()
             GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
@@ -172,7 +169,7 @@ class MainActivity : FragmentActivity() {
         val needsWelcome = AppFeatures.showAndroid14WelcomeDialog &&
             !DefaultDialerManager.isDefaultDialer(this) &&
             (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-        if (!DefaultDialerManager.isDefaultDialer(this) && !needsWelcome) {
+        if (!AppFeatures.isPlayStore && !DefaultDialerManager.isDefaultDialer(this) && !needsWelcome) {
             requestDefaultDialer()
         }
     }
@@ -230,20 +227,23 @@ class MainActivity : FragmentActivity() {
         isAppUnlocked = !(biometricType.isNotEmpty() && appLockEnabled)
 
         val hasBasicPermissions = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED &&
+            (AppFeatures.isPlayStore || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED)
 
         val isFirstLaunch = !prefs.getBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, false)
         val needsWelcome = AppFeatures.showAndroid14WelcomeDialog &&
             !DefaultDialerManager.isDefaultDialer(this) &&
             (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 
-        if (!hasBasicPermissions) {
-            if (AppFeatures.isPlayStore) {
+        if (AppFeatures.isPlayStore) {
+            val needsPlayOnboarding = !hasBasicPermissions ||
+                !DefaultDialerManager.isDefaultDialer(this) ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
+            if (needsPlayOnboarding) {
                 showPlayPermissionsPage = true
-            } else {
-                requestRequiredPermissions()
             }
+        } else if (!hasBasicPermissions) {
+            requestRequiredPermissions()
         } else if (!DefaultDialerManager.isDefaultDialer(this) && !needsWelcome) {
             requestDefaultDialer()
         }
@@ -1006,14 +1006,13 @@ class MainActivity : FragmentActivity() {
                     }
                     if (AppFeatures.isPlayStore && showPlayPermissionsPage) {
                         com.coolappstore.everdialer.by.svhp.view.screen.PlayPermissionsScreen(
-                            onGrantPermissions = {
-                                requestRequiredPermissions()
-                            },
-                            onRequestDefaultDialer = {
-                                requestDefaultDialer()
-                            },
                             onDismiss = {
                                 showPlayPermissionsPage = false
+                                try {
+                                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel>()?.fetchContacts()
+                                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
+                                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.SmsViewModel>()?.refreshConversations()
+                                } catch (_: Throwable) {}
                             }
                         )
                     }
@@ -1553,15 +1552,9 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         isAppInForeground = true
-        if (AppFeatures.isPlayStore && showPlayPermissionsPage) {
-            val hasBasic = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED &&
-                ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED &&
-                ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
-            if (hasBasic) {
-                showPlayPermissionsPage = false
-            }
-        }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
+        if (DefaultDialerManager.isCallLogAccessAllowed(this) &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+        ) {
             com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsRead(this)
             try {
                 org.koin.core.context.GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()

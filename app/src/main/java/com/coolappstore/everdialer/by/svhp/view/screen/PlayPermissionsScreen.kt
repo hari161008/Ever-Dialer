@@ -44,19 +44,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
 import com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity
+import org.koin.core.context.GlobalContext
 
 private data class PermissionItemState(
     val icon: ImageVector,
     val label: String,
     val description: String,
     val granted: Boolean,
+    val statusOverride: String? = null,
     val onClick: () -> Unit
 )
 
 @Composable
 fun PlayPermissionsScreen(
-    onGrantPermissions: () -> Unit,
-    onRequestDefaultDialer: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -66,10 +66,19 @@ fun PlayPermissionsScreen(
 
     var refreshTrigger by remember { mutableIntStateOf(0) }
 
+    val refreshViewModels = {
+        try {
+            GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel>()?.fetchContacts()
+            GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
+            GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.SmsViewModel>()?.refreshConversations()
+        } catch (_: Throwable) {}
+    }
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 refreshTrigger++
+                refreshViewModels()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -78,16 +87,51 @@ fun PlayPermissionsScreen(
         }
     }
 
+    val phonePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        refreshTrigger++
+    }
+
+    val contactsPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        refreshTrigger++
+        refreshViewModels()
+    }
+
+    val callLogPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        refreshTrigger++
+        refreshViewModels()
+    }
+
+    val notificationsPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        refreshTrigger++
+    }
+
+    val defaultDialerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        refreshTrigger++
+        refreshViewModels()
+    }
+
     val smsPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) {
         refreshTrigger++
+        refreshViewModels()
     }
 
     val defaultSmsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) {
         refreshTrigger++
+        refreshViewModels()
     }
 
     val openOverlaySettings = {
@@ -115,13 +159,14 @@ fun PlayPermissionsScreen(
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED
     }
 
-    val callLogGranted = remember(refreshTrigger) {
-        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALL_LOG) == PackageManager.PERMISSION_GRANTED
-    }
-
     val defaultDialerGranted = remember(refreshTrigger) {
         DefaultDialerManager.isDefaultDialer(context)
+    }
+
+    val callLogGranted = remember(refreshTrigger) {
+        defaultDialerGranted &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALL_LOG) == PackageManager.PERMISSION_GRANTED
     }
 
     val overlayGranted = remember(refreshTrigger) {
@@ -133,7 +178,8 @@ fun PlayPermissionsScreen(
     }
 
     val smsGranted = remember(refreshTrigger) {
-        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED &&
+        defaultSmsGranted &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -145,39 +191,91 @@ fun PlayPermissionsScreen(
         }
     }
 
+    val requestPhonePermissions = {
+        phonePermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.CALL_PHONE,
+                Manifest.permission.READ_PHONE_STATE,
+                Manifest.permission.ANSWER_PHONE_CALLS
+            )
+        )
+    }
+
+    val requestContactsPermissions = {
+        contactsPermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.READ_CONTACTS,
+                Manifest.permission.WRITE_CONTACTS
+            )
+        )
+    }
+
+    val requestCallLogPermissions = {
+        // Play Policy: never request Call Log permissions until Default Phone role is held.
+        if (DefaultDialerManager.isDefaultDialer(context)) {
+            callLogPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_CALL_LOG,
+                    Manifest.permission.WRITE_CALL_LOG
+                )
+            )
+        } else {
+            DefaultDialerManager.requestDefaultDialer(defaultDialerLauncher, context)
+        }
+    }
+
+    val requestSmsPermissions = {
+        // Play Policy: never request SMS permissions until Default SMS role is held.
+        if (DefaultSmsManager.isDefaultSms(context)) {
+            smsPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_SMS,
+                    Manifest.permission.SEND_SMS,
+                    Manifest.permission.RECEIVE_SMS
+                )
+            )
+        } else {
+            DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context)
+        }
+    }
+
     val permissionsList = remember(
-        phoneGranted, contactsGranted, callLogGranted,
-        defaultDialerGranted, overlayGranted, defaultSmsGranted,
-        smsGranted, notificationsGranted
+        defaultDialerGranted, phoneGranted, contactsGranted, callLogGranted,
+        overlayGranted, defaultSmsGranted, smsGranted, notificationsGranted
     ) {
         val list = mutableListOf(
+            PermissionItemState(
+                icon = Icons.Outlined.PhoneAndroid,
+                label = "Default Phone App",
+                description = "Sets Ever Dialer as your device's default dialer for seamless in-call management and call history.",
+                granted = defaultDialerGranted,
+                onClick = { DefaultDialerManager.requestDefaultDialer(defaultDialerLauncher, context) }
+            ),
             PermissionItemState(
                 icon = Icons.Outlined.Phone,
                 label = "Phone Calls & State",
                 description = "Essential to make and answer calls, display active in-call controls, and monitor call state.",
                 granted = phoneGranted,
-                onClick = { onGrantPermissions() }
+                onClick = { requestPhonePermissions() }
             ),
             PermissionItemState(
                 icon = Icons.Outlined.Contacts,
                 label = "Contacts",
                 description = "Required to display your contacts list, enable T9 dialer search, and identify caller names.",
                 granted = contactsGranted,
-                onClick = { onGrantPermissions() }
+                onClick = { requestContactsPermissions() }
             ),
             PermissionItemState(
                 icon = Icons.Outlined.History,
                 label = "Call History",
-                description = "Required to display recent incoming, outgoing, and missed call logs with quick redial.",
+                description = if (defaultDialerGranted) {
+                    "Required to display recent incoming, outgoing, and missed call logs with quick redial."
+                } else {
+                    "Set Ever Dialer as your Default Phone App first to view and manage recent call logs."
+                },
                 granted = callLogGranted,
-                onClick = { onGrantPermissions() }
-            ),
-            PermissionItemState(
-                icon = Icons.Outlined.PhoneAndroid,
-                label = "Default Phone App",
-                description = "Sets Ever Dialer as your device's default dialer for seamless in-call management.",
-                granted = defaultDialerGranted,
-                onClick = { onRequestDefaultDialer() }
+                statusOverride = if (!defaultDialerGranted) "Set Default" else null,
+                onClick = { requestCallLogPermissions() }
             ),
             PermissionItemState(
                 icon = Icons.Outlined.Layers,
@@ -196,17 +294,14 @@ fun PlayPermissionsScreen(
             PermissionItemState(
                 icon = Icons.Outlined.MarkChatRead,
                 label = "SMS & Messaging",
-                description = "Allows reading and sending text messages, viewing message threads, and sending quick replies.",
+                description = if (defaultSmsGranted) {
+                    "Allows reading and sending text messages, viewing message threads, and sending quick replies."
+                } else {
+                    "Set Ever Dialer as your Default SMS App first to view threads and send messages."
+                },
                 granted = smsGranted,
-                onClick = {
-                    smsPermissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.READ_SMS,
-                            Manifest.permission.SEND_SMS,
-                            Manifest.permission.RECEIVE_SMS
-                        )
-                    )
-                }
+                statusOverride = if (!defaultSmsGranted) "Set Default" else null,
+                onClick = { requestSmsPermissions() }
             )
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -216,7 +311,9 @@ fun PlayPermissionsScreen(
                     label = "Notifications",
                     description = "Required to display incoming call alerts on screen and ongoing call notification controls.",
                     granted = notificationsGranted,
-                    onClick = { onGrantPermissions() }
+                    onClick = {
+                        notificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                 )
             )
         }
@@ -241,20 +338,16 @@ fun PlayPermissionsScreen(
 
     val grantNextAccess = {
         when {
-            !phoneGranted || !contactsGranted || !callLogGranted -> onGrantPermissions()
-            !defaultDialerGranted -> onRequestDefaultDialer()
+            !defaultDialerGranted -> DefaultDialerManager.requestDefaultDialer(defaultDialerLauncher, context)
+            !phoneGranted -> requestPhonePermissions()
+            !contactsGranted -> requestContactsPermissions()
+            !callLogGranted -> requestCallLogPermissions()
             !overlayGranted -> openOverlaySettings()
             !defaultSmsGranted -> DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context)
-            !smsGranted -> {
-                smsPermissionLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.READ_SMS,
-                        Manifest.permission.SEND_SMS,
-                        Manifest.permission.RECEIVE_SMS
-                    )
-                )
+            !smsGranted -> requestSmsPermissions()
+            !notificationsGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                notificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            !notificationsGranted -> onGrantPermissions()
             else -> onDismiss()
         }
     }
@@ -448,6 +541,7 @@ fun PlayPermissionsScreen(
                             label = item.label,
                             description = item.description,
                             granted = item.granted,
+                            statusOverride = item.statusOverride,
                             onClick = item.onClick
                         )
                     }

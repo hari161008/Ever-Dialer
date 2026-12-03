@@ -100,6 +100,11 @@ class RecentCallsFactory(
 
     private fun fetchFromContentResolver(): List<WidgetCallEntry> {
         val result = mutableListOf<WidgetCallEntry>()
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context) ||
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALL_LOG) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            return result
+        }
         return try {
             val projection = arrayOf(
                 CallLog.Calls.NUMBER,

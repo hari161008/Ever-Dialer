@@ -142,6 +142,8 @@ fun SmsScreen(
         contract = ActivityResultContracts.StartActivityForResult()
     ) {
         isDefaultSms = DefaultSmsManager.isDefaultSms(context)
+        hasSmsPermissions = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
         smsVM.refreshConversations()
     }
 
@@ -309,6 +311,20 @@ fun SmsScreen(
         if (!cleanSharedText.isNullOrBlank()) {
             navigator.navigate(NewMessageScreenDestination(initialText = cleanSharedText))
         }
+    }
+
+    val smsLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(smsLifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                isDefaultSms = DefaultSmsManager.isDefaultSms(context)
+                hasSmsPermissions = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+                smsVM.refreshConversations()
+            }
+        }
+        smsLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { smsLifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     LaunchedEffect(Unit) {
@@ -821,8 +837,8 @@ fun SmsScreen(
                     }
                 }
 
-                // Permissions prompt banner
-                if (isSmsEnabled && !hasSmsPermissions) {
+                // Permissions prompt banner (Play Policy: only prompt for SMS permissions after Default SMS role is held)
+                if (isSmsEnabled && !hasSmsPermissions && DefaultSmsManager.isSmsAccessAllowed(context)) {
                     item(key = "banner_permissions") {
                         Surface(
                             onClick = {

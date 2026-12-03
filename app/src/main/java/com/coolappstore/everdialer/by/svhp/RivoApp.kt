@@ -50,7 +50,9 @@ class RivoApp : Application() {
 
     private fun initMissedCallBadgeObserver() {
         try {
-            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.READ_CALL_LOG) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(this) &&
+                androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.READ_CALL_LOG) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
                 contentResolver.registerContentObserver(
                     android.provider.CallLog.Calls.CONTENT_URI,
                     true,
