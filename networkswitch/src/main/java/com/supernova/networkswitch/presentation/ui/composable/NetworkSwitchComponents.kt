@@ -14,9 +14,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.supernova.networkswitch.R
 import com.supernova.networkswitch.domain.model.CompatibilityState
 import com.supernova.networkswitch.domain.model.ControlMethod
 import com.supernova.networkswitch.domain.model.NetworkMode
@@ -49,7 +51,7 @@ fun MasterSwitchOffBanner(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
-                text = "4G/5G Switcher is turned off",
+                text = stringResource(R.string.ns_master_off_banner),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onError
@@ -83,16 +85,16 @@ fun MasterSwitchCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Enable 4G/5G Switcher",
+                    text = stringResource(R.string.ns_master_enable_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = if (enabled)
-                        "The feature is active. Turn off to fully disable it, including in the background."
+                        stringResource(R.string.ns_master_enable_on_desc)
                     else
-                        "Off by default. Turn on to allow this feature to check compatibility and switch network modes.",
+                        stringResource(R.string.ns_master_enable_off_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -151,7 +153,7 @@ fun CompatibilityCard(
                     CircularProgressIndicator(modifier = Modifier.size(40.dp))
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Checking compatibility…",
+                        text = stringResource(R.string.ns_checking_compatibility),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -166,7 +168,7 @@ fun CompatibilityCard(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Device Compatible",
+                        text = stringResource(R.string.ns_device_compatible),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -177,7 +179,7 @@ fun CompatibilityCard(
                         shape = RoundedCornerShape(50),
                     ) {
                         Text(
-                            text = "Using ${currentControlMethod.displayName()}",
+                            text = stringResource(R.string.ns_using_method, currentControlMethod.displayName()),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.Medium,
@@ -194,7 +196,7 @@ fun CompatibilityCard(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "${compatibilityState.method.displayName()} Access Denied",
+                        text = stringResource(R.string.ns_access_denied, compatibilityState.method.displayName()),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -202,9 +204,9 @@ fun CompatibilityCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (compatibilityState.method == ControlMethod.ROOT)
-                            "Please grant root access to use this app"
+                            stringResource(R.string.ns_grant_root_desc)
                         else
-                            "Please grant Shizuku permission or install Shizuku",
+                            stringResource(R.string.ns_grant_shizuku_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -213,7 +215,7 @@ fun CompatibilityCard(
                     FilledTonalButton(
                         onClick = onRetryClick,
                         shape = RoundedCornerShape(16.dp)
-                    ) { Text("Retry", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(stringResource(R.string.ns_retry), fontWeight = FontWeight.SemiBold) }
                 }
                 
                 is CompatibilityState.Incompatible -> {
@@ -224,14 +226,26 @@ fun CompatibilityCard(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Device Not Compatible",
+                        text = stringResource(R.string.ns_device_not_compatible),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(4.dp))
+                    val localizedReason = when {
+                        compatibilityState.reason == "4G/5G Switcher is turned off" ->
+                            stringResource(R.string.ns_master_off_banner)
+                        compatibilityState.reason == "Shizuku service not running" ->
+                            stringResource(R.string.ns_shizuku_not_running)
+                        compatibilityState.reason.startsWith("Shizuku not available: ") ->
+                            stringResource(
+                                R.string.ns_shizuku_not_available,
+                                compatibilityState.reason.removePrefix("Shizuku not available: ")
+                            )
+                        else -> compatibilityState.reason
+                    }
                     Text(
-                        text = compatibilityState.reason,
+                        text = localizedReason,
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -240,7 +254,7 @@ fun CompatibilityCard(
                     FilledTonalButton(
                         onClick = onRetryClick,
                         shape = RoundedCornerShape(16.dp)
-                    ) { Text("Retry", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(stringResource(R.string.ns_retry), fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -282,7 +296,7 @@ fun NetworkToggleCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "Network Mode",
+                    text = stringResource(R.string.ns_network_mode),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -297,7 +311,7 @@ fun NetworkToggleCard(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = if (currentMode != null) currentMode.displayName else "Network mode unavailable",
+                        text = if (currentMode != null) currentMode.displayName else stringResource(R.string.ns_network_mode_unavailable),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (currentMode != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -305,9 +319,9 @@ fun NetworkToggleCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (currentMode != null) {
-                            "Tap below to switch to the configured alternate mode"
+                            stringResource(R.string.ns_tap_to_switch)
                         } else {
-                            "Unable to detect current network mode"
+                            stringResource(R.string.ns_unable_to_detect)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -371,14 +385,14 @@ fun QuickSettingsHintCard(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Pro Tip",
+                    text = stringResource(R.string.ns_pro_tip),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Add the \"Network Switch Toggle\" tile to your Quick Settings for instant network switching. Pull down your notification panel, tap the pencil icon, and add the tile.",
+                    text = stringResource(R.string.ns_quick_settings_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.coolappstore.everdialer.by.svhp.controller.util.CallButtonPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoIconBox
@@ -183,7 +184,7 @@ fun ActionButtonsSettingsScreen(
                 RivoAnimatedSection(delayMs = 0L) {
                     Column {
                         Text(
-                            "Layout & Behavior",
+                            tr("Layout & Behavior"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -220,7 +221,7 @@ fun ActionButtonsSettingsScreen(
                 RivoAnimatedSection(delayMs = 20L) {
                     Column {
                         Text(
-                            "Sizing",
+                            tr("Sizing"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -241,12 +242,12 @@ fun ActionButtonsSettingsScreen(
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Container Height",
+                                            tr("Container Height"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Adjust the height of the container in the ongoing call screen",
+                                            tr("Adjust the height of the container in the ongoing call screen"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -278,9 +279,9 @@ fun ActionButtonsSettingsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Compact", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Compact"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("${(containerHeight * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                                    Text("Tall", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Tall"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
 
                                 HorizontalDivider(
@@ -302,12 +303,12 @@ fun ActionButtonsSettingsScreen(
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Icon Size",
+                                            tr("Icon Size"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Adjust the size of the ongoing call icons",
+                                            tr("Adjust the size of the ongoing call icons"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -339,9 +340,9 @@ fun ActionButtonsSettingsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Small", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Small"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("${(elementSize * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                                    Text("Large", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Large"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
 
                                 HorizontalDivider(
@@ -363,12 +364,12 @@ fun ActionButtonsSettingsScreen(
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Hang Up Button Width",
+                                            tr("Hang Up Button Width"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Adjust the width of the hang up button",
+                                            tr("Adjust the width of the hang up button"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -402,7 +403,7 @@ fun ActionButtonsSettingsScreen(
                                                 )
                                                 if (hangupWidth > 0.5f) {
                                                     Text(
-                                                        "End Call",
+                                                        tr("End Call"),
                                                         color = Color.White,
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold
@@ -443,9 +444,9 @@ fun ActionButtonsSettingsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Narrow", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Narrow"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("${(hangupWidth * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                                    Text("Full Width", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Full Width"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -495,7 +496,7 @@ private fun FeatureButtonsPreview(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "Preview",
+            tr("Preview"),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
@@ -519,12 +520,12 @@ private fun FeatureButtonsPreview(
                 ) {
                     Icon(
                         Icons.Default.Refresh,
-                        contentDescription = "Reset Layout",
+                        contentDescription = tr("Reset Layout"),
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        "Reset Layout",
+                        tr("Reset Layout"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -545,7 +546,7 @@ private fun FeatureButtonsPreview(
                     ) {
                         Icon(
                             Icons.Default.Add,
-                            contentDescription = "Show/hide buttons",
+                            contentDescription = tr("Show/hide buttons"),
                             modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
@@ -564,7 +565,7 @@ private fun FeatureButtonsPreview(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    spec.label,
+                                    tr(spec.label),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (itemEnabled) FontWeight.Medium else FontWeight.Normal
                                 )
@@ -685,7 +686,7 @@ private fun FeatureButtonsPreview(
                                     }
                                     if (showNamesEnabled) {
                                         Text(
-                                            spec.label,
+                                            tr(spec.label),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.85f),
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
@@ -711,7 +712,7 @@ private fun FeatureButtonsPreview(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(22.dp))
                                 if (hangupWidth > 0.5f) {
-                                    Text("End Call", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                    Text(tr("End Call"), color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -724,9 +725,9 @@ private fun FeatureButtonsPreview(
     Spacer(Modifier.height(8.dp))
     Text(
         if (freeformEnabled)
-            "Drag any button — including Hang Up — anywhere in the preview to place it."
+            tr("Drag any button — including Hang Up — anywhere in the preview to place it.")
         else
-            "Tap a button, then tap another to swap their positions. Hang Up always stays last.",
+            tr("Tap a button, then tap another to swap their positions. Hang Up always stays last."),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -815,7 +816,7 @@ private fun FreeformButtonsArea(
                 }
                 if (showNamesEnabled) {
                     Text(
-                        spec.label,
+                        tr(spec.label),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.85f),
                         maxLines = 1,

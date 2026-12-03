@@ -43,6 +43,10 @@ import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteEntry
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.LocaleAwareDateFormat
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.SwipeableItemContainer
 import com.coolappstore.everdialer.by.svhp.controller.util.SwipeActionHelper
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
@@ -131,7 +135,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
     if (showNotesDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showNotesDeleteConfirm = false },
-            title = { Text("Delete ${selectedNotes.size} notes?") },
+            title = { Text(tr("Delete %1\$d notes?", selectedNotes.size)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -141,9 +145,9 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                         notes = NoteManager.getAllNotes(context)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Delete") }
+                ) { Text(tr("Delete")) }
             },
-            dismissButton = { TextButton(onClick = { showNotesDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showNotesDeleteConfirm = false }) { Text(tr("Cancel")) } }
         )
     }
     var selectedNote by remember { mutableStateOf<NoteEntry?>(null) }
@@ -167,10 +171,10 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
             "share" -> {
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Note: ${note.contactName}")
+                    putExtra(Intent.EXTRA_SUBJECT, context.trStr("Note: %1\$s", note.contactName))
                     putExtra(Intent.EXTRA_TEXT, note.content)
                 }
-                context.startActivity(Intent.createChooser(intent, "Share Note"))
+                context.startActivity(Intent.createChooser(intent, context.trStr("Share Note")))
             }
             "delete", "delete_call_log", "delete_contact" -> {
                 noteToDelete = note
@@ -208,7 +212,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                 if (note.phoneNumber.isNotBlank()) {
                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone Number", note.phoneNumber))
-                    android.widget.Toast.makeText(context, "Number copied", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, context.trStr("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -226,17 +230,17 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
     if (showDeleteConfirm && noteToDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Note") },
-            text = { Text("Delete note for ${noteToDelete!!.contactName}?") },
+            title = { Text(tr("Delete Note")) },
+            text = { Text(tr("Delete note for %1\$s?", noteToDelete!!.contactName)) },
             confirmButton = {
                 TextButton(onClick = {
                     NoteManager.deleteNoteFile(noteToDelete!!.file)
                     showDeleteConfirm = false
                     refreshNotes()
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(tr("Delete"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("Cancel")) }
             }
         )
     }
@@ -311,13 +315,13 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        "No Notes Yet",
+                        tr("No Notes Yet"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Notes taken during calls appear here",
+                        tr("Notes taken during calls appear here"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.padding(top = 4.dp)
@@ -419,10 +423,10 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                             val note = selectedNote!!
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "Note: ${note.contactName}")
+                                putExtra(Intent.EXTRA_SUBJECT, context.trStr("Note: %1\$s", note.contactName))
                                 putExtra(Intent.EXTRA_TEXT, note.content)
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share Note"))
+                            context.startActivity(Intent.createChooser(intent, context.trStr("Share Note")))
                             selectedNote = null
                         }
                     )
@@ -468,7 +472,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                                 Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                             Text(
-                                "${selectedNotes.size} selected",
+                                tr("%1\$d selected", selectedNotes.size),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.weight(1f)
@@ -479,22 +483,22 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                                 }
                                 DropdownMenu(expanded = showNotesSelectionMenu, onDismissRequest = { showNotesSelectionMenu = false }) {
                                     DropdownMenuItem(
-                                        text = { Text("Delete") },
+                                        text = { Text(tr("Delete")) },
                                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = { showNotesSelectionMenu = false; if (selectedNotes.isNotEmpty()) showNotesDeleteConfirm = true }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Share") },
+                                        text = { Text(tr("Share")) },
                                         leadingIcon = { Icon(Icons.Default.Share, null) },
                                         onClick = {
                                             showNotesSelectionMenu = false
                                             val text = notes.filter { selectedNotes.contains(it.file.absolutePath) }.joinToString("\n\n") { "${it.contactName}: ${it.content}" }
                                             val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                                            context.startActivity(Intent.createChooser(intent, "Share Notes"))
+                                            context.startActivity(Intent.createChooser(intent, context.trStr("Share Notes")))
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Select All") },
+                                        text = { Text(tr("Select All")) },
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                         onClick = { showNotesSelectionMenu = false; selectedNotes = notes.map { it.file.absolutePath }.toSet() }
                                     )
@@ -577,8 +581,9 @@ private fun highlightedText(text: String, query: String?): androidx.compose.ui.t
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NoteCard(note: NoteEntry, photoUri: String? = null, isSelected: Boolean = false, selectionMode: Boolean = false, highlightQuery: String? = null, onClick: () -> Unit, onLongClick: () -> Unit) {
-    val dateStr = remember(note.lastModified) {
-        SimpleDateFormat("MMM d, yyyy HH:mm", Locale.getDefault()).format(Date(note.lastModified))
+    val appLang = LocalAppLanguage.current
+    val dateStr = remember(note.lastModified, appLang) {
+        LocaleAwareDateFormat("MMM d, yyyy HH:mm").format(Date(note.lastModified))
     }
 
     // Briefly (and then persistently, while this note is the search-result match) tints the
@@ -733,7 +738,7 @@ fun NoteEditorDialog(
                             onDismiss()
                         },
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("Save") }
+                    ) { Text(tr("Save")) }
                 }
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
@@ -742,7 +747,7 @@ fun NoteEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 200.dp),
-                    placeholder = { Text("Type your note here...") },
+                    placeholder = { Text(tr("Type your note here...")) },
                     shape = RoundedCornerShape(16.dp),
                     minLines = 8,
                     visualTransformation = if (!highlightQuery.isNullOrBlank())

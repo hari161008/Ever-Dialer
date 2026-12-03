@@ -21,6 +21,7 @@ import android.telecom.Call
 import android.util.Log
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import kotlin.math.sqrt
 
 /**
@@ -95,7 +96,7 @@ class RainModeService : Service(), SensorEventListener {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(
-                NotificationChannel(channelId, "Rain Mode", NotificationManager.IMPORTANCE_MIN).apply {
+                NotificationChannel(channelId, trStr("Rain Mode"), NotificationManager.IMPORTANCE_MIN).apply {
                     setShowBadge(false)
                 }
             )
@@ -109,8 +110,8 @@ class RainModeService : Service(), SensorEventListener {
 
         val notification: Notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Rain Mode")
-            .setContentText("Listening for shake gesture…")
+            .setContentTitle(trStr("Rain Mode"))
+            .setContentText(trStr("Listening for shake gesture…"))
             .setContentIntent(contentIntent)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MIN)
             .setOngoing(true)

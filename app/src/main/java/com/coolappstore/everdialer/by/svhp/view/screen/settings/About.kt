@@ -62,6 +62,7 @@ import com.coolappstore.everdialer.by.svhp.TELEGRAM_DEV_URL
 import com.coolappstore.everdialer.by.svhp.TELEGRAM_SUPPORT_URL
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.openLink
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
@@ -179,7 +180,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                             .data(R.mipmap.ic_launcher)
                                             .crossfade(true)
                                             .build(),
-                                        contentDescription = "Ever Dialer Icon",
+                                        contentDescription = tr("Ever Dialer Icon"),
                                         modifier = Modifier.size(68.dp),
                                         contentScale = ContentScale.Fit
                                     )
@@ -201,7 +202,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 )
 
                                 Text(
-                                    text = "Modern. Fast. Reliable.",
+                                    text = tr("Modern. Fast. Reliable."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -255,7 +256,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                                 tint = MaterialTheme.colorScheme.onSecondaryContainer
                                             )
                                             Text(
-                                                text = "GPL-3.0",
+                                                text = tr("GPL-3.0"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -575,7 +576,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Ever Dialer • Material You • Built with ♥",
+                    text = tr("Ever Dialer • Material You • Built with ♥"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -585,8 +586,8 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         if (AppFeatures.isDonationAvailable) {
             if (showDonateDialog) {
                 DonateOptionDialog(
-                    title = "Donate",
-                    description = "Choose how you'd like to open the donation page:",
+                    title = tr("Donate"),
+                    description = tr("Choose how you'd like to open the donation page:"),
                     icon = Icons.Default.Favorite,
                     iconTint = MaterialTheme.colorScheme.primary,
                     onDismiss = { showDonateDialog = false },
@@ -608,8 +609,8 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
 
             if (showBmacDialog) {
                 DonateOptionDialog(
-                    title = "Buy Me A Coffee",
-                    description = "Choose how you'd like to open Buy Me A Coffee:",
+                    title = tr("Buy Me A Coffee"),
+                    description = tr("Choose how you'd like to open Buy Me A Coffee:"),
                     icon = Icons.Filled.LocalCafe,
                     iconTint = Color(0xFFFF9800),
                     onDismiss = { showBmacDialog = false },
@@ -631,8 +632,8 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
 
             if (showGithubSponsorDialog) {
                 DonateOptionDialog(
-                    title = "GitHub Sponsors",
-                    description = "Choose how you'd like to open GitHub Sponsors:",
+                    title = tr("GitHub Sponsors"),
+                    description = tr("Choose how you'd like to open GitHub Sponsors:"),
                     icon = Icons.Default.Favorite,
                     iconTint = Color(0xFFEA4AAA),
                     onDismiss = { showGithubSponsorDialog = false },
@@ -1037,7 +1038,7 @@ private fun DonateContainer(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "SUPPORT DEVELOPMENT",
+                            text = tr("SUPPORT DEVELOPMENT"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onErrorContainer,
@@ -1047,14 +1048,14 @@ private fun DonateContainer(
                 }
 
                 Text(
-                    text = "Donate",
+                    text = tr("Donate"),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
-                    text = "Support this open-source project and future updates. Every contribution matters!",
+                    text = tr("Support this open-source project and future updates. Every contribution matters!"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth(0.68f)
@@ -1083,7 +1084,7 @@ private fun DonateContainer(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Contribute",
+                            text = tr("Contribute"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -1204,7 +1205,7 @@ fun BuyMeACoffeeButton(
                 )
 
                 Text(
-                    text = "Buy Me A Coffee",
+                    text = tr("Buy Me A Coffee"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF231600),
@@ -1319,7 +1320,7 @@ fun GitHubSponsorButton(
                 )
 
                 Text(
-                    text = "GitHub Sponsor",
+                    text = tr("GitHub Sponsor"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -1470,7 +1471,7 @@ private fun AboutStatCard(
             }
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
-                    text = value,
+                    text = tr(value),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -1478,7 +1479,7 @@ private fun AboutStatCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = label,
+                    text = tr(label),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1

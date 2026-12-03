@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -62,10 +63,10 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
     }
 
     val bgLabel = when (ongoingBgType) {
-        "wallpaper" -> "Device Wallpaper"
-        "picture"   -> "Custom Picture"
-        "video"     -> "Custom Video"
-        else        -> "None (Default)"
+        "wallpaper" -> tr("Device Wallpaper")
+        "picture"   -> tr("Custom Picture")
+        "video"     -> tr("Custom Video")
+        else        -> tr("None (Default)")
     }
 
     Scaffold(
@@ -99,7 +100,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoAnimatedSection(delayMs = 0L) {
                         Column {
                             Text(
-                                "Full Screen Display",
+                                tr("Full Screen Display"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -143,7 +144,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoAnimatedSection(delayMs = 20L) {
                         Column {
                             Text(
-                                "Appearance & Background",
+                                tr("Appearance & Background"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -151,7 +152,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             RivoExpressiveCard {
                                 com.coolappstore.everdialer.by.svhp.view.components.RivoListItem(
                                     headline = "Background And Contact PFP Customisation",
-                                    supporting = "Currently: $bgLabel",
+                                    supporting = tr("Currently: %1\$s", bgLabel),
                                     leadingIcon = Icons.Outlined.Wallpaper,
                                     iconContainerColor = Color(0xFF9C27B0),
                                     trailingIcon = Icons.Default.ChevronRight,
@@ -180,7 +181,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 )
                                 RivoListItem(
                                     headline = "PFP Shape",
-                                    supporting = PfpShapeRegistry.getDisplayLabel(ongoingPfpShape),
+                                    supporting = PfpShapeRegistry.localizedDisplayLabel(ongoingPfpShape),
                                     leadingIcon = if (ongoingPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                                     iconContainerColor = Color(0xFF9C27B0),
                                     trailingIcon = Icons.Default.ChevronRight,
@@ -237,7 +238,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoAnimatedSection(delayMs = 40L) {
                         Column {
                             Text(
-                                "Action Buttons",
+                                tr("Action Buttons"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

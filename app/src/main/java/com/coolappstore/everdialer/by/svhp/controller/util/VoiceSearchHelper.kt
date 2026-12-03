@@ -10,10 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 
 object VoiceSearchHelper {
-    fun createSpeechIntent(): Intent {
+    fun createSpeechIntent(context: Context): Intent {
         return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to search...")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, context.trStr("Speak to search..."))
         }
     }
 
@@ -22,9 +22,9 @@ object VoiceSearchHelper {
         launcher: androidx.activity.result.ActivityResultLauncher<Intent>
     ) {
         try {
-            launcher.launch(createSpeechIntent())
+            launcher.launch(createSpeechIntent(context))
         } catch (_: Exception) {
-            Toast.makeText(context, "Voice search not available on this device", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.trStr("Voice search not available on this device"), Toast.LENGTH_SHORT).show()
         }
     }
 }

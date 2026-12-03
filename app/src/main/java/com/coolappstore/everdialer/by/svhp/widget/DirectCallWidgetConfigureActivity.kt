@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
@@ -121,7 +122,7 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
             val contact = pendingContactForNumberChoice!!
             AlertDialog(
                 onDismissRequest = { pendingContactForNumberChoice = null },
-                title = { Text("Choose Number for ${contact.name}") },
+                title = { Text(tr("Choose Number for %1\$s", contact.name)) },
                 text = {
                     Column {
                         contact.phoneNumbers.forEach { number ->
@@ -159,7 +160,7 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
                 confirmButton = {},
                 dismissButton = {
                     TextButton(onClick = { pendingContactForNumberChoice = null }) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                 }
             )
@@ -168,10 +169,10 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Direct Dial Shortcut") },
+                    title = { Text(tr("Direct Dial Shortcut")) },
                     navigationIcon = {
                         IconButton(onClick = onCancel) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"))
                         }
                     }
                 )
@@ -186,12 +187,12 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contact…") },
+                    placeholder = { Text(tr("Search contact…")) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                                Icon(Icons.Default.Close, contentDescription = tr("Clear"))
                             }
                         }
                     },
@@ -208,7 +209,7 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
                     }
                 } else if (filteredContacts.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No contacts with phone numbers found", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("No contacts with phone numbers found"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {

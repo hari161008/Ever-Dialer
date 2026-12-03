@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -151,7 +153,7 @@ fun DonateWebViewScreen(navigator: DestinationsNavigator) {
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = tr("Back"),
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -162,7 +164,7 @@ fun DonateWebViewScreen(navigator: DestinationsNavigator) {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, currentUrl)
                     }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share"))
+                    context.startActivity(Intent.createChooser(shareIntent, context.trStr("Share")))
                 },
                 shape          = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -172,7 +174,7 @@ fun DonateWebViewScreen(navigator: DestinationsNavigator) {
             ) {
                 Icon(
                     Icons.Default.Share,
-                    contentDescription = "Share",
+                    contentDescription = tr("Share"),
                     modifier = Modifier.size(24.dp)
                 )
             }

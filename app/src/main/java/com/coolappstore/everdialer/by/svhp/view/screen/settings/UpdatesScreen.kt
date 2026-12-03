@@ -76,6 +76,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.fetchReleaseForVersio
 import com.coolappstore.everdialer.by.svhp.controller.util.getApkDestinationFile
 import com.coolappstore.everdialer.by.svhp.controller.util.installApkAndScheduleDelete
 import com.coolappstore.everdialer.by.svhp.controller.util.isNewerVersion
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -258,15 +259,15 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                         }
                     }
                 },
-                title = { Text("Download Failed", fontWeight = FontWeight.Bold) },
-                text = { Text("Something went wrong while downloading the update. Please check your internet connection and try again.") },
+                title = { Text(tr("Download Failed"), fontWeight = FontWeight.Bold) },
+                text = { Text(tr("Something went wrong while downloading the update. Please check your internet connection and try again.")) },
                 confirmButton = {
                     Button(
                         onClick = { downloadState = DownloadState.Idle },
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("OK")
+                        Text(tr("OK"))
                     }
                 }
             )
@@ -361,7 +362,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                 RivoExpressiveCard {
                     RivoListItem(
                         headline = "Compare Release Notes",
-                        supporting = "Compare installed v$APP_VERSION with the latest release",
+                        supporting = tr("Compare installed v%1\$s with the latest release", APP_VERSION),
                         leadingIcon = Icons.Outlined.Difference,
                         iconContainerColor = MaterialTheme.colorScheme.primary,
                         trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
@@ -392,7 +393,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                         RivoSwitchListItem(
                             headline = "Notify Updates",
                             supporting = if (notifyUpdatesEnabled)
-                                "Checking every $notifyUpdatesValue ${if (notifyUpdatesUnit == "hours") "hour(s)" else "day(s)"} in the background"
+                                tr("Checking every %1\$s %2\$s in the background", notifyUpdatesValue, tr(if (notifyUpdatesUnit == "hours") "hour(s)" else "day(s)"))
                             else
                                 "Periodically check for new releases in background and notify when an update is available",
                             leadingIcon = Icons.Outlined.NotificationsActive,
@@ -466,7 +467,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                         UpdateNotificationManager.scheduleUpdateCheck(context)
                                     }
                                 },
-                                label = { Text("Hours") }
+                                label = { Text(tr("Hours")) }
                             )
                             FilterChip(
                                 selected = notifyUpdatesUnit == "days",
@@ -477,7 +478,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                         UpdateNotificationManager.scheduleUpdateCheck(context)
                                     }
                                 },
-                                label = { Text("Days") }
+                                label = { Text(tr("Days")) }
                             )
                         }
                     }
@@ -559,26 +560,26 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
                 ) { state ->
                     when (state) {
                         is CheckState.Checking -> ExpressiveStatusChip(
-                            text = "Checking…",
+                            text = tr("Checking…"),
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             pulsing = true
                         )
                         is CheckState.Done -> if (state.isNewer && state.latest != null) {
                             ExpressiveStatusChip(
-                                text = "New v${state.latest.tagName}",
+                                text = tr("New v%1\$s", state.latest.tagName),
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
                         } else {
                             ExpressiveStatusChip(
-                                text = "Latest Build",
+                                text = tr("Latest Build"),
                                 containerColor = MaterialTheme.colorScheme.secondary,
                                 contentColor = MaterialTheme.colorScheme.onSecondary
                             )
                         }
                         is CheckState.Failed -> ExpressiveStatusChip(
-                            text = "Error",
+                            text = tr("Error"),
                             containerColor = MaterialTheme.colorScheme.error,
                             contentColor = MaterialTheme.colorScheme.onError
                         )
@@ -593,7 +594,7 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "EVER DIALER",
+                    text = tr("EVER DIALER"),
                     style = MaterialTheme.typography.labelSmall,
                     color = tagColor,
                     fontWeight = FontWeight.Bold,
@@ -609,14 +610,14 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
                     label = "heroTitle"
                 ) { state ->
                     val (title, subtitle) = when (state) {
-                        is CheckState.Checking -> "Checking for updates…" to "Connecting to release repository"
+                        is CheckState.Checking -> tr("Checking for updates…") to tr("Connecting to release repository")
                         is CheckState.Done -> if (state.isNewer && state.latest != null) {
-                            "Update Available!" to "Version v${state.latest.tagName} is ready to download"
+                            tr("Update Available!") to tr("Version v%1\$s is ready to download", state.latest.tagName)
                         } else {
-                            "You're Up to Date" to "Ever Dialer v$APP_VERSION is the latest version"
+                            tr("You're Up to Date") to tr("Ever Dialer v%1\$s is the latest version", APP_VERSION)
                         }
-                        is CheckState.Failed -> "Update Check Failed" to "Could not connect to release server"
-                        else -> "Ever Dialer Updates" to "Current installed build v$APP_VERSION"
+                        is CheckState.Failed -> tr("Update Check Failed") to tr("Could not connect to release server")
+                        else -> tr("Ever Dialer Updates") to tr("Current installed build v%1\$s", APP_VERSION)
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -750,8 +751,8 @@ private fun ExpressiveStatusChip(
 private fun VersionStatsRow(checkState: CheckState) {
     val latestVersionText = when (checkState) {
         is CheckState.Done -> checkState.latest?.tagName?.let { "v$it" } ?: "v$APP_VERSION"
-        is CheckState.Checking -> "Checking…"
-        is CheckState.Failed -> "Unavailable"
+        is CheckState.Checking -> tr("Checking…")
+        is CheckState.Failed -> tr("Unavailable")
         else -> "v$APP_VERSION"
     }
 
@@ -762,7 +763,7 @@ private fun VersionStatsRow(checkState: CheckState) {
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         ExpressiveStatCard(
-            label = "Installed",
+            label = tr("Installed"),
             value = "v$APP_VERSION",
             icon = Icons.Outlined.PhoneAndroid,
             modifier = Modifier.weight(1f),
@@ -771,7 +772,7 @@ private fun VersionStatsRow(checkState: CheckState) {
         )
 
         ExpressiveStatCard(
-            label = "Latest Release",
+            label = tr("Latest Release"),
             value = latestVersionText,
             icon = if (isNewer) Icons.Outlined.CloudDownload else Icons.Outlined.CheckCircle,
             modifier = Modifier.weight(1f),
@@ -873,7 +874,7 @@ private fun ExpressiveActionArea(
                     Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Download & Install v${state.latest.tagName}",
+                        tr("Download & Install v%1\$s", state.latest.tagName),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -894,7 +895,7 @@ private fun ExpressiveActionArea(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Try Again", fontWeight = FontWeight.Bold)
+                    Text(tr("Try Again"), fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -917,7 +918,7 @@ private fun ExpressiveActionArea(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.width(12.dp))
-                    Text("Checking for updates…", fontWeight = FontWeight.Medium)
+                    Text(tr("Checking for updates…"), fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -935,7 +936,7 @@ private fun ExpressiveActionArea(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Check for Updates", fontWeight = FontWeight.SemiBold)
+                    Text(tr("Check for Updates"), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1002,7 +1003,7 @@ private fun ExpressiveReleaseNotesCard(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            "New Release",
+                                            tr("New Release"),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.SemiBold
@@ -1079,14 +1080,14 @@ private fun ExpressiveReleaseNotesCard(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    "You're on the latest build",
+                                    tr("You're on the latest build"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
 
                                 Text(
-                                    "There are no pending updates. You're enjoying the most recent version of Ever Dialer.",
+                                    tr("There are no pending updates. You're enjoying the most recent version of Ever Dialer."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1110,7 +1111,7 @@ private fun ExpressiveReleaseNotesCard(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Text(
-                                                "View Installed Version Notes",
+                                                tr("View Installed Version Notes"),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onPrimary,
                                                 fontWeight = FontWeight.SemiBold
@@ -1154,13 +1155,13 @@ private fun ExpressiveReleaseNotesCard(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                "Couldn't check for updates",
+                                tr("Couldn't check for updates"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                "Unable to reach the GitHub releases repository. Please verify your connection.",
+                                tr("Unable to reach the GitHub releases repository. Please verify your connection."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1207,7 +1208,7 @@ private fun NotesShimmerPlaceholder() {
 private fun ReleaseNotesText(rawNotes: String?) {
     if (rawNotes.isNullOrBlank()) {
         Text(
-            "No release notes were provided for this version.",
+            tr("No release notes were provided for this version."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1530,16 +1531,16 @@ private fun PermissionToDownloadDialog(
         },
         title = {
             Text(
-                if (readyToInstall) "Install Update?" else "Download Update?",
+                if (readyToInstall) tr("Install Update?") else tr("Download Update?"),
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
                 if (readyToInstall)
-                    "Ever Dialer v$latestVersion has already been downloaded. Would you like to install it now?"
+                    tr("Ever Dialer v%1\$s has already been downloaded. Would you like to install it now?", latestVersion)
                 else
-                    "Ever Dialer v$latestVersion is available (you have v$currentVersion). The APK will be downloaded to your Downloads folder."
+                    tr("Ever Dialer v%1\$s is available (you have v%2\$s). The APK will be downloaded to your Downloads folder.", latestVersion, currentVersion)
             )
         },
         confirmButton = {
@@ -1548,7 +1549,7 @@ private fun PermissionToDownloadDialog(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text(if (readyToInstall) "Install Now" else "Download")
+                Text(if (readyToInstall) tr("Install Now") else tr("Download"))
             }
         },
         dismissButton = {
@@ -1556,7 +1557,7 @@ private fun PermissionToDownloadDialog(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text("Not Now")
+                Text(tr("Not Now"))
             }
         }
     )
@@ -1593,7 +1594,7 @@ private fun DownloadingDialog(latestVersion: String, progress: Float) {
                 }
             }
         },
-        title = { Text("Downloading v$latestVersion", fontWeight = FontWeight.Bold) },
+        title = { Text(tr("Downloading v%1\$s", latestVersion), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1619,7 +1620,7 @@ private fun DownloadingDialog(latestVersion: String, progress: Float) {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "Installing when ready…",
+                        tr("Installing when ready…"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1671,7 +1672,7 @@ private fun CompareReleaseNotesSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Compare Release Notes",
+                    tr("Compare Release Notes"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -1682,7 +1683,7 @@ private fun CompareReleaseNotesSheet(
                 ) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = tr("Close"),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -1691,13 +1692,13 @@ private fun CompareReleaseNotesSheet(
             val hasLatest = latestVersion != null
             if (hasLatest) {
                 ExpressiveSegmentedTab(
-                    options = listOf("Installed · v$installedVersion", "Latest · v$latestVersion"),
+                    options = listOf(tr("Installed · v%1\$s", installedVersion), tr("Latest · v%1\$s", latestVersion)),
                     selectedIndex = selectedTab,
                     onSelect = { selectedTab = it }
                 )
             } else {
                 Text(
-                    "Showing release notes for your installed version.",
+                    tr("Showing release notes for your installed version."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1742,7 +1743,7 @@ private fun CompareReleaseNotesSheet(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Close", fontWeight = FontWeight.Bold)
+                Text(tr("Close"), fontWeight = FontWeight.Bold)
             }
         }
     }

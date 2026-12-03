@@ -11,8 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.supernova.networkswitch.R
 import com.supernova.networkswitch.domain.model.NetworkMode
 import com.supernova.networkswitch.presentation.ui.components.NetworkSwitchCardShape
 
@@ -59,12 +61,12 @@ fun NetworkModeConfigCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "Network Mode Configuration",
+                        text = stringResource(R.string.network_mode_config),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Choose which two modes to toggle between",
+                        text = stringResource(R.string.ns_choose_two_modes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -74,7 +76,7 @@ fun NetworkModeConfigCard(
             Spacer(modifier = Modifier.height(20.dp))
 
             NetworkModeSelector(
-                label = "Mode A",
+                label = stringResource(R.string.mode_a_label),
                 selectedMode = modeA,
                 onModeSelected = onModeASelected
             )
@@ -82,7 +84,7 @@ fun NetworkModeConfigCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             NetworkModeSelector(
-                label = "Mode B",
+                label = stringResource(R.string.mode_b_label),
                 selectedMode = modeB,
                 onModeSelected = onModeBSelected
             )
@@ -96,7 +98,7 @@ fun NetworkModeConfigCard(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Toggle will switch between",
+                        text = stringResource(R.string.ns_toggle_will_switch_between),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -135,7 +137,7 @@ fun NetworkModeConfigCard(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Mode A and Mode B must be different",
+                            text = stringResource(R.string.ns_modes_must_be_different),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -161,7 +163,7 @@ fun NetworkModeConfigCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
-                Text("Save Configuration", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.save_configuration), fontWeight = FontWeight.SemiBold)
             }
         }
     }

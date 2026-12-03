@@ -29,6 +29,7 @@ import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.R
 import com.coolappstore.everdialer.by.svhp.controller.FloatingSmsService
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -316,17 +317,17 @@ class SmsReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "SMS Messages",
+                context.trStr("SMS Messages"),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifications for incoming SMS messages"
+                description = context.trStr("Notifications for incoming SMS messages")
                 enableVibration(true)
             }
             nm.createNotificationChannel(channel)
         }
 
         val notifId = if (threadId > 0) threadId.toInt() else sender.hashCode()
-        val displayName = contactName ?: sender
+        val displayName = contactName ?: if (sender == "Unknown") context.trStr("Unknown") else sender
 
         // 1. Content PendingIntent -> Opens conversation in Ever Dialer
         val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -390,7 +391,7 @@ class SmsReceiver : BroadcastReceiver() {
 
         // Inline Reply Action (RemoteInput)
         val replyRemoteInput = RemoteInput.Builder(SmsActionReceiver.KEY_TEXT_REPLY)
-            .setLabel("Reply to $displayName...")
+            .setLabel(context.trStr("Reply to %1\$s...", displayName))
             .build()
 
         val replyBroadcastIntent = Intent(context, SmsActionReceiver::class.java).apply {
@@ -410,25 +411,25 @@ class SmsReceiver : BroadcastReceiver() {
         // Action buttons for NotificationCompat
         val replyAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_reply,
-            "Reply",
+            context.trStr("Reply"),
             replyPendingIntent
         ).addRemoteInput(replyRemoteInput).build()
 
         val markReadAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_mark_read,
-            "Mark Read",
+            context.trStr("Mark Read"),
             markReadPendingIntent
         ).build()
 
         val deleteAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_delete,
-            "Delete",
+            context.trStr("Delete"),
             deletePendingIntent
         ).build()
 
         // 5. Native Material You MessagingStyle
         val userPerson = Person.Builder()
-            .setName("Me")
+            .setName(context.trStr("Me"))
             .build()
 
         val senderPersonBuilder = Person.Builder()

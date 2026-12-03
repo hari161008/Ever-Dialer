@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
@@ -113,10 +114,10 @@ class ContactInfoWidgetConfigureActivity : ComponentActivity() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Contact Info Shortcut") },
+                    title = { Text(tr("Contact Info Shortcut")) },
                     navigationIcon = {
                         IconButton(onClick = onCancel) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"))
                         }
                     }
                 )
@@ -131,12 +132,12 @@ class ContactInfoWidgetConfigureActivity : ComponentActivity() {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contact…") },
+                    placeholder = { Text(tr("Search contact…")) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                                Icon(Icons.Default.Close, contentDescription = tr("Clear"))
                             }
                         }
                     },
@@ -153,7 +154,7 @@ class ContactInfoWidgetConfigureActivity : ComponentActivity() {
                     }
                 } else if (filteredContacts.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No contacts found", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("No contacts found"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {

@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager
 import com.coolappstore.everdialer.by.svhp.controller.util.FakeCallManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.SwipeableItemContainer
 import com.coolappstore.everdialer.by.svhp.controller.util.SwipeActionHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.deduplicatePhoneNumbers
@@ -411,7 +413,7 @@ fun ContactListItem(
     )
 
     val headline = contact.name.ifEmpty {
-        contact.phoneNumbers.firstOrNull() ?: "Unknown"
+        contact.phoneNumbers.firstOrNull() ?: tr("Unknown")
     }
 
     // Delete confirmation dialog
@@ -450,7 +452,7 @@ fun ContactListItem(
                 contactsVM.moveContact(contact, target) { success ->
                     Toast.makeText(
                         context,
-                        if (success) "Moved to ${target.label}" else "Couldn't move contact",
+                        if (success) context.trStr("Moved to %1\$s", context.trStr(target.label)) else context.trStr("Couldn't move contact"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -513,7 +515,7 @@ fun ContactListItem(
                 if (numToCall.isNotBlank()) {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("phone_number", numToCall))
-                    Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.trStr("Number copied"), Toast.LENGTH_SHORT).show()
                 }
             }
             "share", "share_contact" -> {
@@ -522,7 +524,7 @@ fun ContactListItem(
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, shareText)
                 }
-                context.startActivity(Intent.createChooser(intent, "Share contact"))
+                context.startActivity(Intent.createChooser(intent, context.trStr("Share contact")))
             }
             "toggle_favorite" -> contactsVM.toggleFavorite(contact)
             "block_contact" -> {
@@ -532,7 +534,7 @@ fun ContactListItem(
                     BlockedNumbersManager.toggle(context, prefs, number)
                     Toast.makeText(
                         context,
-                        if (isBlocked) "Contact unblocked" else "Contact blocked",
+                        if (isBlocked) context.trStr("Contact unblocked") else context.trStr("Contact blocked"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -542,7 +544,7 @@ fun ContactListItem(
                 if (numToCall.isNotBlank()) {
                     val isLaunched = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, numToCall)
                     if (!isLaunched) {
-                        Toast.makeText(context, "Truecaller is not installed", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -796,7 +798,7 @@ fun ContactListItem(
                             val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
                             val numToCopy = primaryNum ?: contact.phoneNumbers.firstOrNull() ?: ""
                             clipboard.setPrimaryClip(ClipData.newPlainText("Phone number", numToCopy))
-                            Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Number copied"), Toast.LENGTH_SHORT).show()
                         }
                     )
                     "call_chat_via" -> RivoDropdownMenuItem(
@@ -834,7 +836,7 @@ fun ContactListItem(
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, "${contact.name}\n${numbersToShare.joinToString(", ")}")
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share contact"))
+                            context.startActivity(Intent.createChooser(intent, context.trStr("Share contact")))
                         }
                     )
                     "toggle_favorite" -> RivoDropdownMenuItem(
@@ -868,7 +870,7 @@ fun ContactListItem(
                                 BlockedNumbersManager.toggle(context, prefs, number)
                                 Toast.makeText(
                                     context,
-                                    if (contactNumberBlocked) "Contact unblocked" else "Contact blocked",
+                                    if (contactNumberBlocked) context.trStr("Contact unblocked") else context.trStr("Contact blocked"),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }

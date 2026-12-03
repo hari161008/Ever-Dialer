@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -83,14 +84,14 @@ fun LanguageSettingsScreen(
                         languages.forEachIndexed { index, lang ->
                             val isSelected = currentLangCode.equals(lang.code, ignoreCase = true)
                             val itemHeadline = if (lang.code == PreferenceManager.LANGUAGE_SYSTEM || lang.code == PreferenceManager.LANGUAGE_ENGLISH) {
-                                lang.nativeTitle
+                                tr(lang.nativeTitle)
                             } else {
-                                "${lang.nativeTitle} (${lang.title})"
+                                "${lang.nativeTitle} (${tr(lang.title)})"
                             }
                             val itemSupporting = if (lang.code == PreferenceManager.LANGUAGE_SYSTEM) {
-                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Follow System")
+                                tr("Follow System")
                             } else {
-                                lang.subtitle
+                                tr(lang.subtitle)
                             }
 
                             RivoListItem(

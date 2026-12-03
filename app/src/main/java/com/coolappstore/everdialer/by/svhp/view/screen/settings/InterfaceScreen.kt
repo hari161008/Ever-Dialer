@@ -75,6 +75,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.roundToInt
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import android.os.Build
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -121,8 +123,8 @@ private fun triggerRestartPrompt(
 ) {
     scope.launch {
         val result = snackbarHostState.showSnackbar(
-            message = "Restart required to apply theme changes fully.",
-            actionLabel = "Restart",
+            message = context.trStr("Restart required to apply theme changes fully."),
+            actionLabel = context.trStr("Restart"),
             duration = SnackbarDuration.Long
         )
         if (result == SnackbarResult.ActionPerformed) {
@@ -446,11 +448,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         AlertDialog(
             onDismissRequest = { showAnimationStyleDialog = false },
             icon = { Icon(Icons.Outlined.Animation, null, tint = ColorTeal) },
-            title = { Text("Animation Style") },
+            title = { Text(tr("Animation Style")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose the page transition animation style used when navigating between screens.",
+                        tr("Choose the page transition animation style used when navigating between screens."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -478,7 +480,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    label,
+                                    tr(label),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.weight(1f),
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -501,7 +503,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAnimationStyleDialog = false }) { Text("Done") }
+                TextButton(onClick = { showAnimationStyleDialog = false }) { Text(tr("Done")) }
             }
         )
     }
@@ -511,11 +513,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         AlertDialog(
             onDismissRequest = { showDefaultTabDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorIndigo) },
-            title = { Text("Default Tab Section") },
+            title = { Text(tr("Default Tab Section")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which tab opens when the app starts.",
+                        tr("Choose which tab opens when the app starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -547,7 +549,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    option.label,
+                                    tr(option.label),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.weight(1f),
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -570,7 +572,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultTabDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultTabDialog = false }) { Text(tr("Done")) }
             }
         )
     }
@@ -589,11 +591,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         AlertDialog(
             onDismissRequest = { showContextMenuDialog = false },
             icon = { Icon(Icons.Default.ViewWeek, null, tint = ColorOrange) },
-            title = { Text("Context Menu Elements") },
+            title = { Text(tr("Context Menu Elements")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose a section to view and customize its long-press context menu.",
+                        tr("Choose a section to view and customize its long-press context menu."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -629,7 +631,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Spacer(Modifier.width(10.dp))
-                                    Text(section.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                    Text(tr(section.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                     Icon(
                                         imageVector = Icons.Default.ChevronRight,
                                         contentDescription = null,
@@ -642,7 +644,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showContextMenuDialog = false }) { Text("Done") }
+                TextButton(onClick = { showContextMenuDialog = false }) { Text(tr("Done")) }
             }
         )
     }
@@ -652,11 +654,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         AlertDialog(
             onDismissRequest = { showSmsContextMenuDialog = false },
             icon = { Icon(Icons.AutoMirrored.Filled.Chat, null, tint = ColorOrange) },
-            title = { Text("SMS Context Menu") },
+            title = { Text(tr("SMS Context Menu")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which SMS context menu you want to customize.",
+                        tr("Choose which SMS context menu you want to customize."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -686,7 +688,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text("SMS section", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                Text(tr("SMS section"), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
                                     contentDescription = null,
@@ -718,7 +720,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text("SMS Chat", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                Text(tr("SMS Chat"), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
                                     contentDescription = null,
@@ -730,13 +732,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSmsContextMenuDialog = false }) { Text("Done") }
+                TextButton(onClick = { showSmsContextMenuDialog = false }) { Text(tr("Done")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showSmsContextMenuDialog = false
                     showContextMenuDialog = true
-                }) { Text("Back") }
+                }) { Text(tr("Back")) }
             }
         )
     }
@@ -744,9 +746,9 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     // ── Context Menu Elements: per-section entries (checkbox + drag to reorder) ─
     activeContextMenuSection?.let { sectionKey ->
         val sectionLabel = when (sectionKey) {
-            "sms_section" -> "SMS Section"
-            "sms_chat"    -> "SMS Chat"
-            else          -> contextMenuSections.firstOrNull { it.key == sectionKey }?.label ?: sectionKey
+            "sms_section" -> tr("SMS Section")
+            "sms_chat"    -> tr("SMS Chat")
+            else          -> tr(contextMenuSections.firstOrNull { it.key == sectionKey }?.label ?: sectionKey)
         }
         val sectionIcon = when (sectionKey) {
             "sms_section" -> Icons.AutoMirrored.Filled.Chat
@@ -772,11 +774,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             AlertDialog(
                 onDismissRequest = { activeContextMenuSection = null },
                 icon = { Icon(sectionIcon, null, tint = ColorOrange) },
-                title = { Text("$sectionLabel Context Menu") },
+                title = { Text(tr("%1\$s Context Menu", sectionLabel)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            "Choose which entries are visible, and drag the handle to reorder them in the context menu.",
+                            tr("Choose which entries are visible, and drag the handle to reorder them in the context menu."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -790,6 +792,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         ) {
                             sectionOrder.forEach { itemKey ->
                                 val option = sectionItems.firstOrNull { it.key == itemKey } ?: return@forEach
+                                val localizedOptionLabel = tr(option.label)
                                 val isDragging = draggedKey == itemKey
                                 key(itemKey) {
                                 Surface(
@@ -818,7 +821,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(Modifier.width(10.dp))
-                                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                        Text(localizedOptionLabel, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(
                                             checked = itemChecked(itemKey),
                                             onCheckedChange = { setItemChecked(itemKey, it) },
@@ -830,7 +833,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         Spacer(Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Filled.DragHandle,
-                                            contentDescription = "Reorder ${option.label}",
+                                            contentDescription = tr("Reorder %1\$s", localizedOptionLabel),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier
                                                 .padding(start = 4.dp)
@@ -879,7 +882,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { activeContextMenuSection = null }) { Text("Done") }
+                    TextButton(onClick = { activeContextMenuSection = null }) { Text(tr("Done")) }
                 },
                 dismissButton = {
                     TextButton(onClick = {
@@ -890,7 +893,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         } else {
                             showContextMenuDialog = true
                         }
-                    }) { Text("Back") }
+                    }) { Text(tr("Back")) }
                 }
             )
         }
@@ -925,12 +928,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── App Theme ────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 0L) {
                         Column {
-                            Text("App Theme", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("App Theme"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text("Color Mode", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(tr("Color Mode"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                                     Spacer(Modifier.height(12.dp))
                                     themeOptions.chunked(3).forEach { rowItems ->
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -957,7 +960,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     val isPillBright = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.primary.toArgb()) > 0.40
                                                     val selectedTextColor = if (isPillBright) Color(0xFF1C1B1F) else Color.White
                                                     Box(contentAlignment = Alignment.Center) {
-                                                        Text(option.label, style = MaterialTheme.typography.labelMedium,
+                                                        Text(tr(option.label), style = MaterialTheme.typography.labelMedium,
                                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                                             color = if (selected) selectedTextColor
                                                                     else MaterialTheme.colorScheme.onSurface)
@@ -977,7 +980,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Display & Font Size",
+                                            tr("Display & Font Size"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -998,7 +1001,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         ) {
                                             Icon(
                                                 Icons.Default.Refresh,
-                                                contentDescription = "Reset scale",
+                                                contentDescription = tr("Reset scale"),
                                                 modifier = Modifier.size(15.dp)
                                             )
                                         }
@@ -1012,7 +1015,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Display Scaling",
+                                            tr("Display Scaling"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -1043,7 +1046,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Font Size",
+                                            tr("Font Size"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -1072,7 +1075,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Theme Colors ──────────────────────────────────────
                     RivoAnimatedSection(delayMs = 60L) {
                         Column {
-                            Text("Theme Colors", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("Theme Colors"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1103,7 +1106,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                         )
                                         Column(modifier = Modifier.padding(16.dp)) {
-                                            Text("Primary Color", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(tr("Primary Color"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                             Spacer(Modifier.height(12.dp))
                                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                                 items(presetColors) { color ->
@@ -1143,7 +1146,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                                 Spacer(Modifier.width(8.dp))
-                                                Text("Pick Custom Color (Interactive)")
+                                                Text(tr("Pick Custom Color (Interactive)"))
                                                 Spacer(Modifier.weight(1f))
                                                 Box(
                                                     modifier = Modifier
@@ -1171,7 +1174,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         hexInput = v.trimStart('#').uppercase().take(6)
                                                         hexError = false
                                                     },
-                                                    label = { Text("Hex Color") },
+                                                    label = { Text(tr("Hex Color")) },
                                                     prefix = { Text("#") },
                                                     isError = hexError,
                                                     singleLine = true,
@@ -1182,13 +1185,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         keyboardController?.hide()
                                                     }),
                                                     shape = RoundedCornerShape(12.dp),
-                                                    supportingText = if (hexError) {{ Text("Enter a valid 6-digit hex code") }} else null
+                                                    supportingText = if (hexError) {{ Text(tr("Enter a valid 6-digit hex code")) }} else null
                                                 )
                                                 Button(onClick = {
                                                     applyHexColor(hexInput)
                                                     keyboardController?.hide()
                                                 }, shape = RoundedCornerShape(12.dp)) {
-                                                    Text("Apply")
+                                                    Text(tr("Apply"))
                                                 }
                                             }
                                         }
@@ -1262,7 +1265,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         label = {
                                                             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                                 Text(
-                                                                    label,
+                                                                    tr(label),
                                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                                 )
                                                             }
@@ -1314,7 +1317,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         },
                                                         label = {
                                                             Text(
-                                                                label,
+                                                                tr(label),
                                                                 style = MaterialTheme.typography.bodyMedium,
                                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                             )
@@ -1357,7 +1360,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         modifier = Modifier.size(18.dp)
                                                     )
                                                     Text(
-                                                        "Light Mode Intensity",
+                                                        tr("Light Mode Intensity"),
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -1403,7 +1406,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         modifier = Modifier.size(18.dp)
                                                     )
                                                     Text(
-                                                        "Dark Mode Intensity",
+                                                        tr("Dark Mode Intensity"),
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -1483,7 +1486,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     onClick = { showSolidIconsLightDialog = true },
                                                     colors = solidChipColors,
                                                     label = {
-                                                        Text("Light: ${if (solidIconsLightStyle == "bright") "Bright" else "Dim"}")
+                                                        Text(tr("Light: %1\$s", if (solidIconsLightStyle == "bright") tr("Bright") else tr("Dim")))
                                                     },
                                                     leadingIcon = {
                                                         Icon(
@@ -1500,7 +1503,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     onClick = { showSolidIconsDarkDialog = true },
                                                     colors = solidChipColors,
                                                     label = {
-                                                        Text("Dark: ${if (solidIconsDarkStyle == "bright") "Bright" else "Dim"}")
+                                                        Text(tr("Dark: %1\$s", if (solidIconsDarkStyle == "bright") tr("Bright") else tr("Dim")))
                                                     },
                                                     leadingIcon = {
                                                         Icon(
@@ -1526,7 +1529,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     leadingIcon = Icons.Outlined.Category,
                                     iconContainerColor = Color(0xFF00BCD4),
                                     trailingIcon = Icons.Default.ChevronRight,
-                                    trailingText = IconShapeRegistry.getDisplayLabel(iconShape, iconAnimate),
+                                    trailingText = IconShapeRegistry.localizedDisplayLabel(iconShape, iconAnimate),
                                     modifier = Modifier
                                         .settingsSearchHighlight("icon_shapes", highlightedKey) { highlightedKey = null }
                                         .settingsSearchHighlight("icon_shapes_and_size", highlightedKey) { highlightedKey = null }
@@ -1553,7 +1556,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Fonts ───────────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 70L) {
                         Column {
-                            Text("Fonts", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("Fonts"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1573,7 +1576,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Roundness ───────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 75L) {
                         Column {
-                            Text("Roundness", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("Roundness"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1593,13 +1596,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             Spacer(Modifier.width(16.dp))
                                             Column {
                                                 Text(
-                                                    "App Roundness",
+                                                    tr("App Roundness"),
                                                     style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = FontWeight.Medium,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "Adjust sharpness or roundness across the whole app",
+                                                    tr("Adjust sharpness or roundness across the whole app"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -1607,7 +1610,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         }
                                         val radiusInt = cornerRadius.roundToInt()
                                         Text(
-                                            "$radiusInt dp",
+                                            tr("%1\$d dp", radiusInt),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -1641,7 +1644,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Liquid Glass ─────────────────────────────────────
                     RivoAnimatedSection(delayMs = 80L) {
                         Column {
-                            Text("Visual Effects", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("Visual Effects"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -1659,12 +1662,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         )
                                         Column {
                                             Text(
-                                                "Not supported on this device",
+                                                tr("Not supported on this device"),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             Text(
-                                                "Blur and Liquid Glass require Android 12 or higher",
+                                                tr("Blur and Liquid Glass require Android 12 or higher"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                             )
@@ -1674,10 +1677,10 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             } else {
                             RivoExpressiveCard {
                                 val statusText = when {
-                                    liquidGlass && blurEffects -> "Liquid Glass & Blur active • Tap to configure"
-                                    liquidGlass -> "Liquid Glass active • Tap to configure"
-                                    blurEffects -> "Blur active • Tap to configure"
-                                    else -> "Disabled • Tap to configure"
+                                    liquidGlass && blurEffects -> tr("Liquid Glass & Blur active • Tap to configure")
+                                    liquidGlass -> tr("Liquid Glass active • Tap to configure")
+                                    blurEffects -> tr("Blur active • Tap to configure")
+                                    else -> tr("Disabled • Tap to configure")
                                 }
                                 RivoListItem(
                                     headline = "Liquid and Blur effects",
@@ -1739,13 +1742,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             )
                                             Column {
                                                 Text(
-                                                    "App Animations",
+                                                    tr("App Animations"),
                                                     style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = FontWeight.Medium,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "Adjust animation speed across the whole app",
+                                                    tr("Adjust animation speed across the whole app"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -1811,7 +1814,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Call UI ───────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 100L) {
                         Column {
-                            Text("Call UI", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("Call UI"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1845,7 +1848,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── UI Element Visibility ────────────────────────────
                     RivoAnimatedSection(delayMs = 130L) {
                         Column {
-                            Text("UI Elements", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("UI Elements"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1980,7 +1983,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Avatars ──────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 160L) {
                         Column {
-                            Text("Avatars", style = MaterialTheme.typography.labelLarge,
+                            Text(tr("Avatars"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -2002,7 +2005,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── App ─────────────────────────────────────────
                     Column {
                         Text(
-                            "App",
+                            tr("App"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -2025,7 +2028,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         RivoExpressiveCard {
                             RivoListItem(
                                 headline = "App Name (Change)",
-                                supporting = "Currently: " + (appNamePresets.firstOrNull { it.key == selectedAppNameKey }?.label ?: "Ever Dialer (Default)"),
+                                supporting = tr("Currently: %1\$s", tr(appNamePresets.firstOrNull { it.key == selectedAppNameKey }?.label ?: "Ever Dialer (Default)")),
                                 leadingIcon = Icons.Outlined.Badge,
                                 iconContainerColor = ColorTeal,
                                 modifier = Modifier.settingsSearchHighlight("app_name_link", highlightedKey) { highlightedKey = null },
@@ -2040,7 +2043,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             if (showAppNameDialog) {
                 AlertDialog(
                     onDismissRequest = { showAppNameDialog = false },
-                    title = { Text("App Name") },
+                    title = { Text(tr("App Name")) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             appNamePresets.forEach { entry ->
@@ -2073,14 +2076,14 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             }
                                         )
                                         Spacer(Modifier.width(12.dp))
-                                        Text(entry.label, style = MaterialTheme.typography.bodyLarge)
+                                        Text(tr(entry.label), style = MaterialTheme.typography.bodyLarge)
                                     }
                                 }
                             }
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
+                        TextButton(onClick = { showAppNameDialog = false }) { Text(tr("Cancel")) }
                     }
                 )
             }
@@ -2088,7 +2091,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             if (showSolidIconsLightDialog) {
                 AlertDialog(
                     onDismissRequest = { showSolidIconsLightDialog = false },
-                    title = { Text("Solid Icons in Light Mode") },
+                    title = { Text(tr("Solid Icons in Light Mode")) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(
@@ -2112,15 +2115,15 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     RadioButton(selected = isSelected, onClick = null)
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
-                                        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(tr(title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                        Text(tr(sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { showSolidIconsLightDialog = false }) { Text("Done") }
+                        TextButton(onClick = { showSolidIconsLightDialog = false }) { Text(tr("Done")) }
                     }
                 )
             }
@@ -2128,7 +2131,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             if (showSolidIconsDarkDialog) {
                 AlertDialog(
                     onDismissRequest = { showSolidIconsDarkDialog = false },
-                    title = { Text("Solid Icons in Dark Mode") },
+                    title = { Text(tr("Solid Icons in Dark Mode")) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(
@@ -2152,15 +2155,15 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     RadioButton(selected = isSelected, onClick = null)
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
-                                        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(tr(title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                        Text(tr(sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { showSolidIconsDarkDialog = false }) { Text("Done") }
+                        TextButton(onClick = { showSolidIconsDarkDialog = false }) { Text(tr("Done")) }
                     }
                 )
             }
@@ -2226,7 +2229,7 @@ private fun FloatingColorPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Color Picker",
+                        text = tr("Color Picker"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -2246,7 +2249,7 @@ private fun FloatingColorPickerDialog(
 
                 // 2D Saturation-Value Panel with Pointer Reticle
                 Text(
-                    text = "Shade & Brightness",
+                    text = tr("Shade & Brightness"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2322,7 +2325,7 @@ private fun FloatingColorPickerDialog(
 
                 // Hue Slider with pointer
                 Text(
-                    text = "Hue Spectrum",
+                    text = tr("Hue Spectrum"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2398,7 +2401,7 @@ private fun FloatingColorPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Hex Code",
+                        text = tr("Hex Code"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2419,14 +2422,14 @@ private fun FloatingColorPickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                     Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = { onColorSelected(currentColor) },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Select Color")
+                        Text(tr("Select Color"))
                     }
                 }
             }

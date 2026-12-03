@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -82,7 +83,7 @@ fun DialpadSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Customise",
+                        tr("Customise"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -116,7 +117,7 @@ fun DialpadSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Profile Picture",
+                        tr("Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -124,7 +125,7 @@ fun DialpadSettingsScreen(
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(dialpadPfpShape),
+                            supporting = PfpShapeRegistry.localizedDisplayLabel(dialpadPfpShape),
                             leadingIcon = if (dialpadPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                             iconContainerColor = ColorPurple,
                             trailingIcon = Icons.Default.ChevronRight,
@@ -146,7 +147,7 @@ fun DialpadSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "Dialpad Options",
+                        tr("Dialpad Options"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

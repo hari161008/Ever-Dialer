@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 @Composable
 fun PermissionDeniedView(
@@ -59,7 +60,7 @@ fun PermissionDeniedView(
         }
         Spacer(modifier = Modifier.height(28.dp))
         Text(
-            text = title,
+            text = tr(title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -68,7 +69,7 @@ fun PermissionDeniedView(
         Text(
             modifier = Modifier.padding(horizontal = 8.dp),
             textAlign = TextAlign.Center,
-            text = description,
+            text = tr(description),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -81,7 +82,7 @@ fun PermissionDeniedView(
         ) {
             Icon(icon, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(buttonLabel, fontWeight = FontWeight.SemiBold)
+            Text(tr(buttonLabel), fontWeight = FontWeight.SemiBold)
         }
     }
 }

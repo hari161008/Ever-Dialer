@@ -57,12 +57,12 @@ object ContactRingtoneUtils {
     /** Human-readable label for the ringtone picker row: the ringtone's own title, "Silent" for
      *  an explicitly-silent contact, or "Default (System Ringtone)" when nothing custom is set. */
     fun ringtoneLabel(context: Context, uri: Uri?): String {
-        if (uri == null) return "Default (System Ringtone)"
-        if (uri == Uri.EMPTY || uri.toString().isBlank()) return "Silent"
+        if (uri == null) return context.trStr("Default (System Ringtone)")
+        if (uri == Uri.EMPTY || uri.toString().isBlank()) return context.trStr("Silent")
         return try {
-            RingtoneManager.getRingtone(context, uri)?.getTitle(context) ?: "Custom"
+            RingtoneManager.getRingtone(context, uri)?.getTitle(context) ?: context.trStr("Custom")
         } catch (_: Exception) {
-            "Custom"
+            context.trStr("Custom")
         }
     }
 }

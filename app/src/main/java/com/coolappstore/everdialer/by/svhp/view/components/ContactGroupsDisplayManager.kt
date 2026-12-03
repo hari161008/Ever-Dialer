@@ -38,6 +38,7 @@ import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.modal.data.ContactAccount
 import com.coolappstore.everdialer.by.svhp.modal.data.ContactGroup
@@ -205,12 +206,12 @@ fun ContactsToDisplaySheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "Contacts & Groups",
+                    tr("Contacts & Groups"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 IconButton(onClick = { dismissSmoothly() }) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = tr("Close"))
                 }
             }
 
@@ -228,14 +229,14 @@ fun ContactsToDisplaySheet(
             ) {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
-                        "MANAGE CONTACT GROUPS",
+                        tr("MANAGE CONTACT GROUPS"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                         letterSpacing = 0.8.sp
                     )
                     Text(
-                        "Drag slider handle to reorder groups",
+                        tr("Drag slider handle to reorder groups"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -253,13 +254,13 @@ fun ContactsToDisplaySheet(
                             tint = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Clean up", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        Text(tr("Clean up"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     }
                     if (showCleanConfirm) {
                         AlertDialog(
                             onDismissRequest = { showCleanConfirm = false },
-                            title = { Text("Clean Up Groups") },
-                            text = { Text("Remove auto-imported system groups and keep only your groups, or clear all groups?") },
+                            title = { Text(tr("Clean Up Groups")) },
+                            text = { Text(tr("Remove auto-imported system groups and keep only your groups, or clear all groups?")) },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
@@ -267,7 +268,7 @@ fun ContactsToDisplaySheet(
                                         showCleanConfirm = false
                                     }
                                 ) {
-                                    Text("Remove Imported")
+                                    Text(tr("Remove Imported"))
                                 }
                             },
                             dismissButton = {
@@ -278,10 +279,10 @@ fun ContactsToDisplaySheet(
                                             showCleanConfirm = false
                                         }
                                     ) {
-                                        Text("Clear All", color = MaterialTheme.colorScheme.error)
+                                        Text(tr("Clear All"), color = MaterialTheme.colorScheme.error)
                                     }
                                     TextButton(onClick = { showCleanConfirm = false }) {
-                                        Text("Cancel")
+                                        Text(tr("Cancel"))
                                     }
                                 }
                             }
@@ -311,7 +312,7 @@ fun ContactsToDisplaySheet(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            "No contact groups created yet. Tap Add to create one.",
+                            tr("No contact groups created yet. Tap Add to create one."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -374,8 +375,9 @@ fun ContactsToDisplaySheet(
                                         color = if (isSelected) MaterialTheme.colorScheme.primary
                                                 else MaterialTheme.colorScheme.onSurface
                                     )
+                                    val baseCount = tr("%1\$d contacts", group.contactIds.size)
                                     val subtitle = buildString {
-                                        append("${group.contactIds.size} contacts")
+                                        append(baseCount)
                                         val rawTarget = group.targetLabel?.ifBlank { null } ?: group.accountName?.ifBlank { null }
                                         if (!rawTarget.isNullOrBlank()) {
                                             val emailInBracketsRegex = Regex("\\s*\\([^)]*@[^)]*\\)")
@@ -385,7 +387,7 @@ fun ContactsToDisplaySheet(
                                             }
                                             if (cleaned.isNotBlank()) {
                                                 append(" · ")
-                                                append(cleaned)
+                                                append(tr(cleaned))
                                             }
                                         }
                                     }
@@ -408,7 +410,7 @@ fun ContactsToDisplaySheet(
                                 ) {
                                     Icon(
                                         if (isGroupHidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                        contentDescription = if (isGroupHidden) "Show in contacts" else "Hide from contacts",
+                                        contentDescription = tr(if (isGroupHidden) "Show in contacts" else "Hide from contacts"),
                                         modifier = Modifier.size(18.dp),
                                         tint = if (isGroupHidden) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                                else MaterialTheme.colorScheme.primary
@@ -422,7 +424,7 @@ fun ContactsToDisplaySheet(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Edit,
-                                        contentDescription = "Edit group",
+                                        contentDescription = tr("Edit group"),
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
@@ -480,7 +482,7 @@ fun ContactsToDisplaySheet(
                                 ) {
                                     Icon(
                                         Icons.Outlined.DragHandle,
-                                        contentDescription = "Drag to reorder",
+                                        contentDescription = tr("Drag to reorder"),
                                         modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -503,7 +505,7 @@ fun ContactsToDisplaySheet(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                if (isGroupsExpanded) "Show less" else "Show more (${groupsList.size - 4}+)",
+                                if (isGroupsExpanded) tr("Show less") else tr("Show more (%1\$d+)", groupsList.size - 4),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -528,7 +530,7 @@ fun ContactsToDisplaySheet(
                 ) {
                     Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Delete")
+                    Text(tr("Delete"))
                 }
 
                 Button(
@@ -538,7 +540,7 @@ fun ContactsToDisplaySheet(
                 ) {
                     Icon(Icons.Outlined.GroupAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Add Group")
+                    Text(tr("Add Group"))
                 }
             }
 
@@ -557,14 +559,14 @@ fun ContactsToDisplaySheet(
             ) {
                 Column {
                     Text(
-                        "CONTACTS TO DISPLAY",
+                        tr("CONTACTS TO DISPLAY"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                         letterSpacing = 0.8.sp
                     )
                     Text(
-                        "Select accounts to filter displayed contacts",
+                        tr("Select accounts to filter displayed contacts"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -608,14 +610,14 @@ fun ContactsToDisplaySheet(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "All Contacts",
+                            tr("All Contacts"),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isAllChecked) FontWeight.Bold else FontWeight.Medium,
                             color = if (isAllChecked) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            "$totalCount contacts",
+                            tr("%1\$d contacts", totalCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -696,14 +698,14 @@ fun ContactsToDisplaySheet(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                acc.displayName,
+                                tr(acc.displayName),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (isAccChecked) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isAccChecked) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                "${acc.contactCount} contacts",
+                                tr("%1\$d contacts", acc.contactCount),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -811,19 +813,19 @@ fun AddContactGroupDialog(
                         )
                         Column {
                             Text(
-                                "Create Contact Group",
+                                tr("Create Contact Group"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Organize contacts into custom groups",
+                                tr("Organize contacts into custom groups"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Cancel")
+                        Icon(Icons.Default.Close, contentDescription = tr("Cancel"))
                     }
                 }
 
@@ -833,15 +835,15 @@ fun AddContactGroupDialog(
                 OutlinedTextField(
                     value = groupName,
                     onValueChange = { groupName = it },
-                    label = { Text("Group Name") },
-                    placeholder = { Text("e.g. Family, Work, Friends") },
+                    label = { Text(tr("Group Name")) },
+                    placeholder = { Text(tr("e.g. Family, Work, Friends")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Label, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                     trailingIcon = {
                         if (groupName.isNotEmpty()) {
                             IconButton(onClick = { groupName = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                                Icon(Icons.Default.Close, contentDescription = tr("Clear"))
                             }
                         }
                     },
@@ -890,16 +892,16 @@ fun AddContactGroupDialog(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Save group to",
+                                tr("Save group to"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             val targetTitle = when {
                                 currentTarget?.accountType?.contains("google", ignoreCase = true) == true ->
-                                    if (currentTarget.accountName?.contains("@") == true) "Gmail (${currentTarget.accountName})"
-                                    else "Gmail / Google"
-                                currentTarget?.accountType == null -> "Local (This phone only)"
-                                else -> currentTarget.label
+                                    if (currentTarget.accountName?.contains("@") == true) tr("Gmail (%1\$s)", currentTarget.accountName)
+                                    else tr("Gmail / Google")
+                                currentTarget?.accountType == null -> tr("Local (This phone only)")
+                                else -> tr(currentTarget.label)
                             }
                             Text(
                                 text = targetTitle,
@@ -913,7 +915,7 @@ fun AddContactGroupDialog(
                             shape = RoundedCornerShape(18.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
                         ) {
-                            Text("Change", style = MaterialTheme.typography.labelSmall)
+                            Text(tr("Change"), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -924,14 +926,14 @@ fun AddContactGroupDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contacts by name or number…") },
+                    placeholder = { Text(tr("Search contacts by name or number…")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                Icon(Icons.Default.Close, contentDescription = tr("Clear search"))
                             }
                         }
                     },
@@ -960,7 +962,7 @@ fun AddContactGroupDialog(
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                "${selectedContactIds.size} of ${filteredContacts.size} selected",
+                                tr("%1\$d of %2\$d selected", selectedContactIds.size, filteredContacts.size),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.SemiBold,
@@ -974,12 +976,12 @@ fun AddContactGroupDialog(
                                     selectedContactIds = filteredContacts.map { it.id }.toSet()
                                 }
                             ) {
-                                Text("Select All", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("Select All"), style = MaterialTheme.typography.labelMedium)
                             }
                             TextButton(
                                 onClick = { selectedContactIds = emptySet() }
                             ) {
-                                Text("Clear", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("Clear"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -1069,7 +1071,7 @@ fun AddContactGroupDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                     Button(
                         onClick = {
@@ -1096,7 +1098,7 @@ fun AddContactGroupDialog(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Create Group")
+                        Text(tr("Create Group"))
                     }
                 }
             }
@@ -1165,19 +1167,19 @@ fun EditContactGroupDialog(
                         )
                         Column {
                             Text(
-                                "Edit Contact Group",
+                                tr("Edit Contact Group"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Update group name and member contacts",
+                                tr("Update group name and member contacts"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Cancel")
+                        Icon(Icons.Default.Close, contentDescription = tr("Cancel"))
                     }
                 }
 
@@ -1187,15 +1189,15 @@ fun EditContactGroupDialog(
                 OutlinedTextField(
                     value = groupName,
                     onValueChange = { groupName = it },
-                    label = { Text("Group Name") },
-                    placeholder = { Text("e.g. Family, Work, Friends") },
+                    label = { Text(tr("Group Name")) },
+                    placeholder = { Text(tr("e.g. Family, Work, Friends")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Label, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                     trailingIcon = {
                         if (groupName.isNotEmpty()) {
                             IconButton(onClick = { groupName = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                                Icon(Icons.Default.Close, contentDescription = tr("Clear"))
                             }
                         }
                     },
@@ -1210,14 +1212,14 @@ fun EditContactGroupDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contacts by name or number…") },
+                    placeholder = { Text(tr("Search contacts by name or number…")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                Icon(Icons.Default.Close, contentDescription = tr("Clear search"))
                             }
                         }
                     },
@@ -1246,7 +1248,7 @@ fun EditContactGroupDialog(
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                "${selectedContactIds.size} of ${filteredContacts.size} selected",
+                                tr("%1\$d of %2\$d selected", selectedContactIds.size, filteredContacts.size),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.SemiBold,
@@ -1260,12 +1262,12 @@ fun EditContactGroupDialog(
                                     selectedContactIds = filteredContacts.map { it.id }.toSet()
                                 }
                             ) {
-                                Text("Select All", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("Select All"), style = MaterialTheme.typography.labelMedium)
                             }
                             TextButton(
                                 onClick = { selectedContactIds = emptySet() }
                             ) {
-                                Text("Clear", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("Clear"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -1355,7 +1357,7 @@ fun EditContactGroupDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                     Button(
                         onClick = {
@@ -1377,7 +1379,7 @@ fun EditContactGroupDialog(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Save Changes")
+                        Text(tr("Save Changes"))
                     }
                 }
             }
@@ -1398,15 +1400,15 @@ fun DeleteContactGroupDialog(
 
     if (showConfirmDialog) {
         val count = selectedGroupIds.size
-        val firstGroupName = groups.find { it.id in selectedGroupIds }?.name ?: "Group"
-        val titleText = if (count == 1) "Delete \"$firstGroupName\"?" else "Delete $count Contact Groups?"
+        val firstGroupName = groups.find { it.id in selectedGroupIds }?.name ?: tr("Group")
+        val titleText = if (count == 1) tr("Delete \"%1\$s\"?", firstGroupName) else tr("Delete %1\$d Contact Groups?", count)
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity(prefs = prefs) {
             AlertDialog(
                 onDismissRequest = { showConfirmDialog = false },
                 title = { Text(titleText, fontWeight = FontWeight.Bold) },
                 text = {
                     Text(
-                        "Are you sure you want to delete the selected contact group(s)? The contacts inside these groups will not be deleted."
+                        tr("Are you sure you want to delete the selected contact group(s)? The contacts inside these groups will not be deleted.")
                     )
                 },
                 confirmButton = {
@@ -1419,12 +1421,12 @@ fun DeleteContactGroupDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("Delete")
+                        Text(tr("Delete"))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showConfirmDialog = false }) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                 }
             )
@@ -1467,19 +1469,19 @@ fun DeleteContactGroupDialog(
                         )
                         Column {
                             Text(
-                                "Delete Contact Groups",
+                                tr("Delete Contact Groups"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Select groups to remove",
+                                tr("Select groups to remove"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close")
+                        Icon(Icons.Default.Close, contentDescription = tr("Close"))
                     }
                 }
 
@@ -1493,7 +1495,7 @@ fun DeleteContactGroupDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "No contact groups to delete.",
+                            tr("No contact groups to delete."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1513,7 +1515,7 @@ fun DeleteContactGroupDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "${selectedGroupIds.size} of ${groups.size} selected",
+                                tr("%1\$d of %2\$d selected", selectedGroupIds.size, groups.size),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.SemiBold
@@ -1525,12 +1527,12 @@ fun DeleteContactGroupDialog(
                                         selectedGroupIds = groups.map { it.id }.toSet()
                                     }
                                 ) {
-                                    Text("Select All", style = MaterialTheme.typography.labelMedium)
+                                    Text(tr("Select All"), style = MaterialTheme.typography.labelMedium)
                                 }
                                 TextButton(
                                     onClick = { selectedGroupIds = emptySet() }
                                 ) {
-                                    Text("Clear", style = MaterialTheme.typography.labelMedium)
+                                    Text(tr("Clear"), style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
@@ -1587,7 +1589,7 @@ fun DeleteContactGroupDialog(
                                                         else MaterialTheme.colorScheme.onSurface
                                             )
                                             Text(
-                                                "${group.contactIds.size} contacts",
+                                                tr("%1\$d contacts", group.contactIds.size),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1626,7 +1628,7 @@ fun DeleteContactGroupDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
 
                     Button(
@@ -1641,7 +1643,7 @@ fun DeleteContactGroupDialog(
                     ) {
                         Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (selectedGroupIds.isNotEmpty()) "Delete (${selectedGroupIds.size})" else "Delete")
+                        Text(if (selectedGroupIds.isNotEmpty()) tr("Delete (%1\$d)", selectedGroupIds.size) else tr("Delete"))
                     }
                 }
             }
@@ -1682,12 +1684,12 @@ fun SelectGroupSaveTargetDialog(
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(
-                                "Save Group To",
+                                tr("Save Group To"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                if (groupName.isNotBlank()) "Choose account/storage for \"$groupName\"" else "Choose account or storage destination",
+                                if (groupName.isNotBlank()) tr("Choose account/storage for \"%1\$s\"", groupName) else tr("Choose account or storage destination"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1723,8 +1725,8 @@ fun SelectGroupSaveTargetDialog(
                             }
                             Spacer(Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Device", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                Text("This phone only", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(tr("Device"), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                Text(tr("This phone only"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     } else {
@@ -1761,13 +1763,13 @@ fun SelectGroupSaveTargetDialog(
                                 Column(modifier = Modifier.weight(1f)) {
                                     val (title, sub) = when {
                                         target.accountType?.contains("google", ignoreCase = true) == true -> {
-                                            val t = if (target.accountName?.contains("@") == true) "Gmail (${target.accountName})" else "Gmail / Google"
-                                            t to (target.subLabel ?: "Google Account")
+                                            val t = if (target.accountName?.contains("@") == true) tr("Gmail (%1\$s)", target.accountName) else tr("Gmail / Google")
+                                            t to tr(target.subLabel ?: "Google Account")
                                         }
                                         target.accountType == null -> {
-                                            "Local (Device Storage)" to "This phone only"
+                                            tr("Local (Device Storage)") to tr("This phone only")
                                         }
-                                        else -> target.label to target.subLabel
+                                        else -> tr(target.label) to target.subLabel?.let { tr(it) }
                                     }
                                     Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                                     if (sub != null) {
@@ -1789,7 +1791,7 @@ fun SelectGroupSaveTargetDialog(
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        TextButton(onClick = onDismiss) { Text("Cancel") }
+                        TextButton(onClick = onDismiss) { Text(tr("Cancel")) }
                     }
                 }
             }

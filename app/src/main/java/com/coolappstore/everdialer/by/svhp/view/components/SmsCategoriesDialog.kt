@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsCategoryItem
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import org.koin.compose.koinInject
 
 @Composable
@@ -74,7 +75,7 @@ fun SmsCategoriesDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Category",
+                    text = tr("Category"),
                     style = MaterialTheme.typography.headlineSmall
                 )
                 IconButton(
@@ -86,7 +87,7 @@ fun SmsCategoriesDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Add Category"
+                        contentDescription = tr("Add Category")
                     )
                 }
             }
@@ -94,7 +95,7 @@ fun SmsCategoriesDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Choose which category pills are visible, and drag the handle to reorder them in the SMS logs section.",
+                    text = tr("Choose which category pills are visible, and drag the handle to reorder them in the SMS logs section."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -132,7 +133,7 @@ fun SmsCategoriesDialog(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = item.name,
+                                        text = if (item.isCustom) item.name else tr(item.name),
                                         style = MaterialTheme.typography.bodyLarge,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -145,7 +146,7 @@ fun SmsCategoriesDialog(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Edit,
-                                                    contentDescription = "Edit ${item.name}",
+                                                    contentDescription = tr("Edit %1\$s", item.name),
                                                     tint = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -160,7 +161,7 @@ fun SmsCategoriesDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Outlined.Delete,
-                                                contentDescription = "Delete ${item.name}",
+                                                contentDescription = tr("Delete %1\$s", item.name),
                                                 tint = MaterialTheme.colorScheme.error,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -183,7 +184,7 @@ fun SmsCategoriesDialog(
 
                                     Icon(
                                         imageVector = Icons.Filled.DragHandle,
-                                        contentDescription = "Reorder ${item.name}",
+                                        contentDescription = tr("Reorder %1\$s", if (item.isCustom) item.name else tr(item.name)),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
                                             .padding(start = 4.dp)
@@ -233,12 +234,12 @@ fun SmsCategoriesDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismissRequest) {
-                Text("Done")
+                Text(tr("Done"))
             }
         },
         dismissButton = {
             TextButton(onClick = { resetToDefault() }) {
-                Text("Default")
+                Text(tr("Default"))
             }
         }
     )

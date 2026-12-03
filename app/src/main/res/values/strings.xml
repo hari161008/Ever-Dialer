@@ -1,6 +1,9 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Ever Dialer</string>
     <string name="widget_description">Recent calls with quick dial</string>
+    <string name="widget_recent_calls_title" tools:ignore="MissingTranslation">Recent Calls</string>
+    <string name="widget_open_dialer" tools:ignore="MissingTranslation">Open dialer</string>
+    <string name="widget_call_desc" tools:ignore="MissingTranslation">Call</string>
     <string name="widget_direct_call_title">Direct Dial</string>
     <string name="widget_direct_call_description">Call a contact with one tap</string>
     <string name="widget_contact_info_title">Contact Info</string>

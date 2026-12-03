@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 /**
  * Second step of the "Add to Home Screen" flow (Contact Info screen): lets the person choose
@@ -35,28 +36,28 @@ fun ShortcutActionDialog(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Add to Home Screen",
+                        tr("Add to Home Screen"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
                     )
                     ShortcutActionRow(
                         icon = Icons.Default.Person,
-                        label = "Open contact info",
-                        subLabel = "Shortcut opens this contact's info page",
+                        label = tr("Open contact info"),
+                        subLabel = tr("Shortcut opens this contact's info page"),
                         onClick = onOpenContactInfo
                     )
                     ShortcutActionRow(
                         icon = Icons.Default.Call,
-                        label = "Call directly",
-                        subLabel = "Shortcut calls this contact right away",
+                        label = tr("Call directly"),
+                        subLabel = tr("Shortcut calls this contact right away"),
                         onClick = onCallDirectly
                     )
                     Spacer(Modifier.height(8.dp))
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(tr("Cancel")) }
                 }
             }
         }

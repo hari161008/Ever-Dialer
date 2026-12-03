@@ -144,10 +144,10 @@ object MissedCallBadgeManager {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
                     CHANNEL_MISSED_CALLS_ID,
-                    "Missed Calls",
+                    context.trStr("Missed Calls"),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Notifications and home screen badges for missed calls"
+                    description = context.trStr("Notifications and home screen badges for missed calls")
                     setShowBadge(true)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 }
@@ -226,20 +226,20 @@ object MissedCallBadgeManager {
                     activeMap.values.forEach { entry ->
                         val notifId = getNotifIdForKey(entry.key)
                         val displayName = entry.name?.ifBlank { null }
-                            ?: entry.number.ifBlank { "Unknown" }
+                            ?: entry.number.ifBlank { context.trStr("Unknown") }
 
                         val title = if (entry.count >= 2) {
-                            "Missed call from $displayName (${entry.count})"
+                            context.trStr("Missed call from %1\$s (%2\$d)", displayName, entry.count)
                         } else {
-                            "Missed call from $displayName"
+                            context.trStr("Missed call from %1\$s", displayName)
                         }
 
                         val contentText = if (!entry.name.isNullOrBlank() && entry.name != entry.number && entry.number.isNotBlank()) {
-                            if (entry.count >= 2) "${entry.number} • ${entry.count} missed calls" else entry.number
+                            if (entry.count >= 2) context.trStr("%1\$s • %2\$d missed calls", entry.number, entry.count) else entry.number
                         } else if (entry.count >= 2) {
-                            "${entry.count} missed calls"
+                            context.trStr("%1\$d missed calls", entry.count)
                         } else {
-                            "Tap to view call history"
+                            context.trStr("Tap to view call history")
                         }
 
                         val openIntent = Intent(context, MainActivity::class.java).apply {
@@ -290,7 +290,7 @@ object MissedCallBadgeManager {
                             )
                             builder.addAction(
                                 android.R.drawable.stat_notify_missed_call,
-                                "Call back",
+                                context.trStr("Call back"),
                                 callPendingIntent
                             )
 
@@ -305,7 +305,7 @@ object MissedCallBadgeManager {
                             )
                             builder.addAction(
                                 android.R.drawable.sym_action_chat,
-                                "Message",
+                                context.trStr("Message"),
                                 msgPendingIntent
                             )
                         }

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 /**
  * Dialog shown when tapping to view contact details for a merged conference call or a 2-person
@@ -41,7 +42,7 @@ fun MultiCallContactSelectionDialog(
     onSelectContact: (contactId: String?, number: String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val title = if (isMergedCall) "Call merge of 2 people" else "2 people in call"
+    val title = if (isMergedCall) tr("Call merge of 2 people") else tr("2 people in call")
     val icon = if (isMergedCall) Icons.Default.CallMerge else Icons.Default.Group
 
     AlertDialog(
@@ -72,7 +73,7 @@ fun MultiCallContactSelectionDialog(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Select contact to view details",
+                    text = tr("Select contact to view details"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -90,7 +91,7 @@ fun MultiCallContactSelectionDialog(
                     displayName = name1?.takeIf { it.isNotBlank() } ?: number1,
                     phoneNumber = number1,
                     photoUri = photoUri1,
-                    tagLabel = if (isMergedCall) "Participant 1" else "Active line",
+                    tagLabel = if (isMergedCall) tr("Participant 1") else tr("Active line"),
                     tagContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     tagContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = {
@@ -104,7 +105,7 @@ fun MultiCallContactSelectionDialog(
                     displayName = name2?.takeIf { it.isNotBlank() } ?: number2,
                     phoneNumber = number2,
                     photoUri = photoUri2,
-                    tagLabel = if (isMergedCall) "Participant 2" else "On hold",
+                    tagLabel = if (isMergedCall) tr("Participant 2") else tr("On hold"),
                     tagContainerColor = if (isMergedCall) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
                     tagContentColor = if (isMergedCall) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = {
@@ -117,7 +118,7 @@ fun MultiCallContactSelectionDialog(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(tr("Cancel"))
             }
         }
     )

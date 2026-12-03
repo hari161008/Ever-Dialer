@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.ContactAccountInfo
 import com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity
 import kotlinx.coroutines.Dispatchers
@@ -87,7 +88,7 @@ fun DeleteContactDialog(
                         }
                         Spacer(Modifier.width(16.dp))
                         Text(
-                            "Delete Contact",
+                            tr("Delete Contact"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -116,7 +117,7 @@ fun DeleteContactDialog(
                         }
                     } else {
                         Text(
-                            text = "Where should \"$contactName\" be deleted from?",
+                            text = tr("Where should \"%1\$s\" be deleted from?", contactName),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
@@ -163,15 +164,15 @@ fun DeleteContactDialog(
                                 Spacer(Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = account.displayName,
+                                        text = tr(account.displayName),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium,
                                         color = if (isClickable) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
                                     )
                                     val subText = when {
-                                        account.isReadOnly -> "Read-only account"
+                                        account.isReadOnly -> tr("Read-only account")
                                         !account.accountName.isNullOrBlank() && account.accountName != account.displayName -> account.accountName
-                                        account.isSim -> "SIM Card"
+                                        account.isSim -> tr("SIM Card")
                                         else -> null
                                     }
                                     if (subText != null) {
@@ -223,13 +224,13 @@ fun DeleteContactDialog(
                             Spacer(Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Everywhere",
+                                    text = tr("Everywhere"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.error
                                 )
                                 Text(
-                                    text = "Delete from all accounts and device",
+                                    text = tr("Delete from all accounts and device"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -249,7 +250,7 @@ fun DeleteContactDialog(
                             onClick = onDismiss,
                             enabled = !isDeleting
                         ) {
-                            Text("Cancel")
+                            Text(tr("Cancel"))
                         }
                     }
                 }

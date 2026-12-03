@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -175,11 +177,11 @@ fun CallLogsSettingsScreen(
         AlertDialog(
             onDismissRequest = { showCallUIDialog = false },
             icon = { Icon(Icons.Default.Dashboard, null, tint = ColorOrange) },
-            title = { Text("Calls Section Elements") },
+            title = { Text(tr("Calls Section Elements")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Toggle which stat cards appear in the Calls home screen, and drag the handle to reorder them.",
+                        tr("Toggle which stat cards appear in the Calls home screen, and drag the handle to reorder them."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -221,7 +223,7 @@ fun CallLogsSettingsScreen(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(Modifier.width(10.dp))
-                                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                        Text(tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(
                                             checked = callUIChecked(itemKey),
                                             onCheckedChange = { setCallUIChecked(itemKey, it) },
@@ -233,7 +235,7 @@ fun CallLogsSettingsScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Filled.DragHandle,
-                                            contentDescription = "Reorder ${option.label}",
+                                            contentDescription = tr("Reorder %1\$s", tr(option.label)),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier
                                                 .padding(start = 4.dp)
@@ -282,10 +284,10 @@ fun CallLogsSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showCallUIDialog = false }) { Text("Done") }
+                TextButton(onClick = { showCallUIDialog = false }) { Text(tr("Done")) }
             },
             dismissButton = {
-                TextButton(onClick = { resetCallUIToDefault() }) { Text("Default") }
+                TextButton(onClick = { resetCallUIToDefault() }) { Text(tr("Default")) }
             }
         )
     }
@@ -313,11 +315,11 @@ fun CallLogsSettingsScreen(
         AlertDialog(
             onDismissRequest = { showDefaultCategoryDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorPurple) },
-            title = { Text("Default Category") },
+            title = { Text(tr("Default Category")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which category opens when the call logs screen starts.",
+                        tr("Choose which category opens when the call logs screen starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -349,7 +351,7 @@ fun CallLogsSettingsScreen(
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    option.name,
+                                    tr(option.name),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.weight(1f),
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -372,7 +374,7 @@ fun CallLogsSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text(tr("Done")) }
             }
         )
     }
@@ -399,7 +401,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Calls Screen Elements",
+                        tr("Calls Screen Elements"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -434,12 +436,10 @@ fun CallLogsSettingsScreen(
                         val allCallCategories = remember(showCategoriesDialog, showDefaultCategoryDialog) {
                             prefs.getAllCallCategories()
                         }
-                        val currentCallCategoryLabel = remember(defaultCallCategory, allCallCategories) {
-                            allCallCategories.firstOrNull { it.id == defaultCallCategory }?.name ?: "All"
-                        }
+                        val currentCallCategoryLabel = allCallCategories.firstOrNull { it.id == defaultCallCategory }?.name?.let { tr(it) } ?: tr("All")
                         RivoListItem(
                             headline = "Default Category",
-                            supporting = "Choose which category opens when the call logs screen starts (currently: $currentCallCategoryLabel)",
+                            supporting = tr("Choose which category opens when the call logs screen starts (currently: %1\$s)", currentCallCategoryLabel),
                             leadingIcon = Icons.Default.Tab,
                             iconContainerColor = ColorPurple,
                             trailingIcon = Icons.Default.ChevronRight,
@@ -452,7 +452,7 @@ fun CallLogsSettingsScreen(
                         )
                         RivoListItem(
                             headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(callLogsPfpShape),
+                            supporting = PfpShapeRegistry.localizedDisplayLabel(callLogsPfpShape),
                             leadingIcon = if (callLogsPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                             iconContainerColor = ColorPurple,
                             trailingIcon = Icons.Default.ChevronRight,
@@ -478,7 +478,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "Call Log Options",
+                        tr("Call Log Options"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -522,7 +522,7 @@ fun CallLogsSettingsScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "In call logs, long pressing the all button will show a menu to choose grouped based on number or by date.",
+                                    text = tr("In call logs, long pressing the all button will show a menu to choose grouped based on number or by date."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -566,7 +566,7 @@ fun CallLogsSettingsScreen(
                         )
                         RivoSwitchListItem(
                             headline = "Name non contacts as Unknown",
-                            supporting = if (nameNonContactsAsUnknown) "Show \"Unknown\" as the name for numbers not in your contacts" else "Directly show the phone number instead of \"Unknown\"",
+                            supporting = if (nameNonContactsAsUnknown) tr("Show \"Unknown\" as the name for numbers not in your contacts") else tr("Directly show the phone number instead of \"Unknown\""),
                             leadingIcon = Icons.Outlined.PersonOff,
                             iconContainerColor = ColorTeal,
                             checked = nameNonContactsAsUnknown,
@@ -598,7 +598,7 @@ fun CallLogsSettingsScreen(
                         )
                         RivoSwitchListItem(
                             headline = "Call Time Format in call logs",
-                            supporting = if (callTimeFormat24h) "Showing call times in 24-hour format" else "Showing call times in 12-hour format",
+                            supporting = if (callTimeFormat24h) tr("Showing call times in 24-hour format") else tr("Showing call times in 12-hour format"),
                             leadingIcon = Icons.Outlined.Schedule,
                             iconContainerColor = ColorAmber,
                             checked = callTimeFormat24h,
@@ -614,7 +614,7 @@ fun CallLogsSettingsScreen(
                         )
                         RivoSwitchListItem(
                             headline = "Talk time in call logs",
-                            supporting = if (showTalkTimeInCallLogs) "Showing call duration for answered calls below the time" else "Call duration hidden in call logs",
+                            supporting = if (showTalkTimeInCallLogs) tr("Showing call duration for answered calls below the time") else tr("Call duration hidden in call logs"),
                             leadingIcon = Icons.Outlined.Timer,
                             iconContainerColor = ColorGreen,
                             checked = showTalkTimeInCallLogs,
@@ -630,7 +630,7 @@ fun CallLogsSettingsScreen(
                         )
                         RivoSwitchListItem(
                             headline = "Missed Call Duration",
-                            supporting = if (showMissedCallDuration) "Showing ringing duration for missed calls below the time" else "Missed call duration hidden in call logs",
+                            supporting = if (showMissedCallDuration) tr("Showing ringing duration for missed calls below the time") else tr("Missed call duration hidden in call logs"),
                             leadingIcon = Icons.AutoMirrored.Filled.CallMissed,
                             iconContainerColor = ColorRed,
                             checked = showMissedCallDuration,
@@ -671,7 +671,7 @@ fun CallLogsSettingsScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Reset missed call duration every",
+                                text = tr("Reset missed call duration every"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -707,7 +707,7 @@ fun CallLogsSettingsScreen(
                                     prefs.setString(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_UNIT, "hours")
                                 },
                                 enabled = autoResetMissedCallDurationEnabled,
-                                label = { Text("Hours") }
+                                label = { Text(tr("Hours")) }
                             )
                             FilterChip(
                                 selected = autoResetMissedCallDurationUnit == "days",
@@ -716,7 +716,7 @@ fun CallLogsSettingsScreen(
                                     prefs.setString(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_UNIT, "days")
                                 },
                                 enabled = autoResetMissedCallDurationEnabled,
-                                label = { Text("Days") }
+                                label = { Text(tr("Days")) }
                             )
                         }
                         Row(
@@ -729,7 +729,7 @@ fun CallLogsSettingsScreen(
                                     MissedCallDurationStore.clear(context)
                                     prefs.setLong(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_LAST_RESET, System.currentTimeMillis())
                                     prefs.notifyChanged()
-                                    Toast.makeText(context, "Missed call duration reset", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.trStr("Missed call duration reset"), Toast.LENGTH_SHORT).show()
                                 },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
@@ -743,7 +743,7 @@ fun CallLogsSettingsScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Reset right now")
+                                Text(tr("Reset right now"))
                             }
                         }
                         HorizontalDivider(
@@ -753,8 +753,8 @@ fun CallLogsSettingsScreen(
                         RivoSwitchListItem(
                             headline = "Auto Delete Unknown No in call log",
                             supporting = if (autoDeleteUnknownEnabled)
-                                "Deletes call log entries from unsaved numbers older than $autoDeleteUnknownValue ${if (autoDeleteUnknownUnit == "hours") "hour(s)" else "day(s)"}"
-                            else "Set a duration below, then turn this on to remove old call log entries from numbers not in your contacts",
+                                tr("Deletes call log entries from unsaved numbers older than %1\$s %2\$s", autoDeleteUnknownValue, tr(if (autoDeleteUnknownUnit == "hours") "hour(s)" else "day(s)"))
+                            else tr("Set a duration below, then turn this on to remove old call log entries from numbers not in your contacts"),
                             leadingIcon = Icons.Outlined.AutoDelete,
                             iconContainerColor = ColorRed,
                             checked = autoDeleteUnknownEnabled,
@@ -798,7 +798,7 @@ fun CallLogsSettingsScreen(
                                     autoDeleteUnknownUnit = "days"
                                     prefs.setString(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_UNIT, "days")
                                 },
-                                label = { Text("Days") }
+                                label = { Text(tr("Days")) }
                             )
                             FilterChip(
                                 selected = autoDeleteUnknownUnit == "hours",
@@ -806,7 +806,7 @@ fun CallLogsSettingsScreen(
                                     autoDeleteUnknownUnit = "hours"
                                     prefs.setString(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_UNIT, "hours")
                                 },
-                                label = { Text("Hours") }
+                                label = { Text(tr("Hours")) }
                             )
                         }
                     }

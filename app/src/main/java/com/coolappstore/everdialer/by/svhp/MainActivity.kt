@@ -83,6 +83,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.placeCallHonoringContactSim
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.numbersLikelyMatch
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.components.SimPickerDialog
 import com.coolappstore.everdialer.by.svhp.controller.util.enqueueApkDownload
@@ -617,7 +618,7 @@ class MainActivity : FragmentActivity() {
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = "Call is Ongoing — Tap to return",
+                                    text = tr("Call is Ongoing — Tap to return"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = Color.White,
                                     fontWeight = FontWeight.SemiBold
@@ -788,7 +789,7 @@ class MainActivity : FragmentActivity() {
                                                 when (tabKey) {
                                                     "favorites" -> if (showFavoritesRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == FavoritesScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Favourites", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, tr("Favourites"), modifier = Modifier.size(24.dp)) },
                                                         label = "Favourites",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -800,7 +801,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                     "calls" -> if (showCallsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == RecentScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.History else Icons.Outlined.History, "Calls", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.History else Icons.Outlined.History, tr("Calls"), modifier = Modifier.size(24.dp)) },
                                                         label = "Calls",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -812,7 +813,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                     "contacts" -> if (showContactsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == ContactScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Person else Icons.Outlined.Person, "Contacts", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Person else Icons.Outlined.Person, tr("Contacts"), modifier = Modifier.size(24.dp)) },
                                                         label = "Contacts",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -824,7 +825,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                     "sms" -> if (showSmsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == SmsScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Chat else Icons.Outlined.Chat, "SMS", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Chat else Icons.Outlined.Chat, tr("SMS"), modifier = Modifier.size(24.dp)) },
                                                         label = "SMS",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -836,7 +837,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                     "groups" -> if (showGroupsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == GroupsScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Group else Icons.Outlined.Group, "Groups", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Group else Icons.Outlined.Group, tr("Groups"), modifier = Modifier.size(24.dp)) },
                                                         label = "Groups",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -848,7 +849,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                     "recordings" -> if (showRecordingsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == RecordingsScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.FiberManualRecord else Icons.Outlined.FiberManualRecord, "Recordings", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.FiberManualRecord else Icons.Outlined.FiberManualRecord, tr("Recordings"), modifier = Modifier.size(24.dp)) },
                                                         label = "Recordings",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -860,7 +861,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                     "notes" -> if (showNotesRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == NotesScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Note else Icons.Outlined.Note, "Notes", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Note else Icons.Outlined.Note, tr("Notes"), modifier = Modifier.size(24.dp)) },
                                                         label = "Notes",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -872,7 +873,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                     "dialpad" -> if (showDialpadRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == DialPadScreenDestination.route } == true,
-                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Dialpad else Icons.Outlined.Dialpad, "Dialpad", modifier = Modifier.size(24.dp)) },
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Dialpad else Icons.Outlined.Dialpad, tr("Dialpad"), modifier = Modifier.size(24.dp)) },
                                                         label = "Dialpad",
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
@@ -901,7 +902,7 @@ class MainActivity : FragmentActivity() {
                                             selected = currentDest?.hierarchy?.any {
                                                 it.route?.substringBefore("?")?.contains("settings", ignoreCase = true) == true
                                             } == true,
-                                            icon = { _ -> Icon(Icons.Default.Tune, "Settings", modifier = Modifier.size(24.dp)) },
+                                            icon = { _ -> Icon(Icons.Default.Tune, tr("Settings"), modifier = Modifier.size(24.dp)) },
                                             label = "Settings",
                                             paddingStart = railPaddingStart,
                                             paddingEnd = railPaddingEnd,
@@ -1691,7 +1692,7 @@ private fun RailItem(
             }
         }
         Text(
-            text = label,
+            text = label.tr(),
             style = MaterialTheme.typography.labelSmall,
             color = contentColor,
             maxLines = 1,

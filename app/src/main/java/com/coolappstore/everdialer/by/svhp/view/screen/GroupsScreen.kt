@@ -37,6 +37,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.ContactGroup
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity
@@ -169,7 +170,7 @@ fun GroupsScreen(
                                 ) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Back",
+                                        contentDescription = tr("Back"),
                                         modifier = Modifier
                                             .size(22.dp * iconSizeScale)
                                             .then(if (shouldAnimateBack) Modifier.graphicsLayer {
@@ -182,7 +183,7 @@ fun GroupsScreen(
                                 Spacer(Modifier.width(8.dp))
                             }
                             Text(
-                                text = "Groups",
+                                text = tr("Groups"),
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -194,7 +195,7 @@ fun GroupsScreen(
                                 IconButton(onClick = { showSortMenu = true }) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.Sort,
-                                        contentDescription = "Sort by",
+                                        contentDescription = tr("Sort by"),
                                         tint = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
@@ -203,7 +204,7 @@ fun GroupsScreen(
                                     onDismissRequest = { showSortMenu = false }
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Default") },
+                                        text = { Text(tr("Default")) },
                                         onClick = {
                                             groupSortOrder = "default"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "default")
@@ -214,7 +215,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Name (A to Z)") },
+                                        text = { Text(tr("Name (A to Z)")) },
                                         onClick = {
                                             groupSortOrder = "name_asc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "name_asc")
@@ -225,7 +226,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Name (Z to A)") },
+                                        text = { Text(tr("Name (Z to A)")) },
                                         onClick = {
                                             groupSortOrder = "name_desc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "name_desc")
@@ -236,7 +237,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Most Contacts") },
+                                        text = { Text(tr("Most Contacts")) },
                                         onClick = {
                                             groupSortOrder = "count_desc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "count_desc")
@@ -247,7 +248,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Least Contacts") },
+                                        text = { Text(tr("Least Contacts")) },
                                         onClick = {
                                             groupSortOrder = "count_asc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "count_asc")
@@ -264,7 +265,7 @@ fun GroupsScreen(
                                 IconButton(onClick = { showCleanDialog = true }) {
                                     Icon(
                                         Icons.Outlined.DeleteSweep,
-                                        contentDescription = "Clean Up Groups",
+                                        contentDescription = tr("Clean Up Groups"),
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -272,8 +273,8 @@ fun GroupsScreen(
                             if (showCleanDialog) {
                                 AlertDialog(
                                     onDismissRequest = { showCleanDialog = false },
-                                    title = { Text("Clean Up Groups") },
-                                    text = { Text("Do you want to remove all auto-imported system groups and keep only your groups, or clear all groups?") },
+                                    title = { Text(tr("Clean Up Groups")) },
+                                    text = { Text(tr("Do you want to remove all auto-imported system groups and keep only your groups, or clear all groups?")) },
                                     confirmButton = {
                                         TextButton(
                                             onClick = {
@@ -281,7 +282,7 @@ fun GroupsScreen(
                                                 showCleanDialog = false
                                             }
                                         ) {
-                                            Text("Remove Imported")
+                                            Text(tr("Remove Imported"))
                                         }
                                     },
                                     dismissButton = {
@@ -292,10 +293,10 @@ fun GroupsScreen(
                                                     showCleanDialog = false
                                                 }
                                             ) {
-                                                Text("Clear All", color = MaterialTheme.colorScheme.error)
+                                                Text(tr("Clear All"), color = MaterialTheme.colorScheme.error)
                                             }
                                             TextButton(onClick = { showCleanDialog = false }) {
-                                                Text("Cancel")
+                                                Text(tr("Cancel"))
                                             }
                                         }
                                     }
@@ -304,7 +305,7 @@ fun GroupsScreen(
                             IconButton(onClick = { showAddGroupDialog = true }) {
                                 Icon(
                                     Icons.Filled.GroupAdd,
-                                    contentDescription = "Add Group",
+                                    contentDescription = tr("Add Group"),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -355,13 +356,13 @@ fun GroupsScreen(
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "All Contacts",
+                                    tr("All Contacts"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    "${allContacts.size} contacts",
+                                    tr("%1\$d contacts", allContacts.size),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -379,7 +380,7 @@ fun GroupsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "No contact groups found",
+                                tr("No contact groups found"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -415,8 +416,9 @@ fun GroupsScreen(
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
+                                    val baseCount = tr("%1\$d contacts", group.contactIds.size)
                                     val subtitle = buildString {
-                                        append("${group.contactIds.size} contacts")
+                                        append(baseCount)
                                         val rawTarget = group.targetLabel?.ifBlank { null } ?: group.accountName?.ifBlank { null }
                                         if (!rawTarget.isNullOrBlank()) {
                                             val emailInBracketsRegex = Regex("\\s*\\([^)]*@[^)]*\\)")
@@ -426,7 +428,7 @@ fun GroupsScreen(
                                             }
                                             if (cleaned.isNotBlank()) {
                                                 append(" · ")
-                                                append(cleaned)
+                                                append(tr(cleaned))
                                             }
                                         }
                                     }
@@ -443,7 +445,7 @@ fun GroupsScreen(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Edit,
-                                        contentDescription = "Edit group",
+                                        contentDescription = tr("Edit group"),
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -478,13 +480,13 @@ fun GroupsScreen(
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Ungrouped",
+                                    tr("Ungrouped"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    "$ungroupedCount contacts",
+                                    tr("%1\$d contacts", ungroupedCount),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
@@ -138,7 +140,7 @@ fun SimAndCallPlacementScreen(
         }
         AlertDialog(
             onDismissRequest = { showSimDialog = false },
-            title = { Text("Default SIM") },
+            title = { Text(tr("Default SIM")) },
             text = {
                 Column {
                     simOptions.forEach { (index, label) ->
@@ -161,7 +163,7 @@ fun SimAndCallPlacementScreen(
                                 onClick = selectOption
                             )
                             Text(
-                                text = label,
+                                text = tr(label),
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.padding(start = 8.dp)
                             )
@@ -171,7 +173,7 @@ fun SimAndCallPlacementScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showSimDialog = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -211,11 +213,11 @@ fun SimAndCallPlacementScreen(
                         RivoListItem(
                             headline = "Default SIM",
                             supporting = when (defaultSim) {
-                                0 -> "Ask every time"
-                                1 -> "SIM 1"
-                                2 -> "SIM 2"
-                                3 -> "Use SIM based on call logs"
-                                else -> "Ask every time"
+                                0 -> tr("Ask every time")
+                                1 -> tr("SIM 1")
+                                2 -> tr("SIM 2")
+                                3 -> tr("Use SIM based on call logs")
+                                else -> tr("Ask every time")
                             },
                             leadingIcon = Icons.Outlined.SimCard,
                             iconContainerColor = ColorGreen,
@@ -306,7 +308,7 @@ fun SimAndCallPlacementScreen(
                         )
                         RivoSwitchListItem(
                             headline = "Missed Call Notification",
-                            supporting = if (missedCallNotification) "Showing missed call notifications through Ever Dialer" else "Missed call notifications disabled in Ever Dialer",
+                            supporting = if (missedCallNotification) tr("Showing missed call notifications through Ever Dialer") else tr("Missed call notifications disabled in Ever Dialer"),
                             leadingIcon = Icons.AutoMirrored.Filled.CallMissed,
                             iconContainerColor = ColorRed,
                             checked = missedCallNotification,
@@ -341,12 +343,12 @@ fun SimAndCallPlacementScreen(
                         RivoListItem(
                             headline = "Default speaker",
                             supporting = if (usePreviousAudioConfig) {
-                                "Use previously used configuration"
+                                tr("Use previously used configuration")
                             } else {
                                 when (defaultSpeakerRoute) {
-                                    PreferenceManager.SPEAKER_ROUTE_EAR -> "Ear speaker"
-                                    PreferenceManager.SPEAKER_ROUTE_SPEAKER -> "Speaker"
-                                    else -> "External speaker"
+                                    PreferenceManager.SPEAKER_ROUTE_EAR -> tr("Ear speaker")
+                                    PreferenceManager.SPEAKER_ROUTE_SPEAKER -> tr("Speaker")
+                                    else -> tr("External speaker")
                                 }
                             },
                             leadingIcon = Icons.Outlined.VolumeUp,
@@ -398,7 +400,7 @@ fun SimAndCallPlacementScreen(
                                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         )
                                     } catch (_: Exception) {
-                                        Toast.makeText(context, "Couldn't open system settings", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.trStr("Couldn't open system settings"), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
@@ -427,7 +429,7 @@ fun SimAndCallPlacementScreen(
 @Composable
 private fun SimCallSectionLabel(text: String) {
     Text(
-        text = text,
+        text = tr(text),
         style = MaterialTheme.typography.titleMedium,
         color = rivoHeadingColor(),
         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

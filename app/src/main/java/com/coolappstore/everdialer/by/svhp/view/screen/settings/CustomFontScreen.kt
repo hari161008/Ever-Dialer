@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
@@ -180,9 +182,9 @@ fun CustomFontScreen(
                     }
                     prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, fontFile.absolutePath)
                     selectedFontId = fontFile.absolutePath
-                    Toast.makeText(context, "Custom font loaded", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.trStr("Custom font loaded"), Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
-                    Toast.makeText(context, "Failed to load font file: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.trStr("Failed to load font file: %1\$s", e.localizedMessage ?: ""), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -254,7 +256,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
-                                        text = AppFontHelper.getFontDisplayName(selectedFontId),
+                                        text = tr(AppFontHelper.getFontDisplayName(selectedFontId)),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -262,7 +264,7 @@ fun CustomFontScreen(
                             }
                             Spacer(Modifier.weight(1f))
                             Text(
-                                text = "Live Preview",
+                                text = tr("Live Preview"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -270,7 +272,7 @@ fun CustomFontScreen(
 
                         // Preview Heading
                         Text(
-                            text = "The quick brown fox jumps over the lazy dog.",
+                            text = tr("The quick brown fox jumps over the lazy dog."),
                             fontFamily = activePreviewFamily,
                             fontSize = (19 * fontSizeScale * fontHeightScale).sp,
                             fontWeight = previewHeadingWeight,
@@ -288,7 +290,7 @@ fun CustomFontScreen(
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = "Sphinx of black quartz, judge my vow. Ever Dialer pairs Material You expressive typography with dynamic color theming across all screens.",
+                                    text = tr("Sphinx of black quartz, judge my vow. Ever Dialer pairs Material You expressive typography with dynamic color theming across all screens."),
                                     fontFamily = activePreviewFamily,
                                     fontSize = (14 * fontSizeScale * fontHeightScale).sp,
                                     fontWeight = previewBodyWeight,
@@ -327,14 +329,14 @@ fun CustomFontScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Font Adjustments",
+                                        tr("Font Adjustments"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     if (!isFontAdjustmentsExpanded) {
                                         Text(
-                                            "Height ${(fontHeightScale * 100).roundToInt()}%, Width ${(fontWidthScale * 100).roundToInt()}%, Weight ${fontWeightOverride.roundToInt()}",
+                                            tr("Height %1\$d%%, Width %2\$d%%, Weight %3\$d", (fontHeightScale * 100).roundToInt(), (fontWidthScale * 100).roundToInt(), fontWeightOverride.roundToInt()),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -366,7 +368,7 @@ fun CustomFontScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.Refresh,
-                                            contentDescription = "Reset adjustments",
+                                            contentDescription = tr("Reset adjustments"),
                                             modifier = Modifier.size(15.dp)
                                         )
                                     }
@@ -376,7 +378,7 @@ fun CustomFontScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isFontAdjustmentsExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isFontAdjustmentsExpanded) "Collapse" else "Expand",
+                                            contentDescription = tr(if (isFontAdjustmentsExpanded) "Collapse" else "Expand"),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -397,7 +399,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Height",
+                                            tr("Height"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -428,7 +430,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Width",
+                                            tr("Width"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -454,15 +456,15 @@ fun CustomFontScreen(
 
                                     // Weight Slider
                                     val weightLabel = when (fontWeightOverride.roundToInt()) {
-                                        in 100..150 -> "Thin (100)"
-                                        in 151..250 -> "Extra Light (200)"
-                                        in 251..350 -> "Light (300)"
-                                        in 351..450 -> "Normal (400)"
-                                        in 451..550 -> "Medium (500)"
-                                        in 551..650 -> "Semi Bold (600)"
-                                        in 651..750 -> "Bold (700)"
-                                        in 751..850 -> "Extra Bold (800)"
-                                        else -> "Black (900)"
+                                        in 100..150 -> tr("Thin (100)")
+                                        in 151..250 -> tr("Extra Light (200)")
+                                        in 251..350 -> tr("Light (300)")
+                                        in 351..450 -> tr("Normal (400)")
+                                        in 451..550 -> tr("Medium (500)")
+                                        in 551..650 -> tr("Semi Bold (600)")
+                                        in 651..750 -> tr("Bold (700)")
+                                        in 751..850 -> tr("Extra Bold (800)")
+                                        else -> tr("Black (900)")
                                     }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -470,7 +472,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Weight",
+                                            tr("Weight"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -498,9 +500,9 @@ fun CustomFontScreen(
                                     // Orientation Slider
                                     val orientationDeg = fontOrientation.roundToInt()
                                     val orientationLabel = when {
-                                        orientationDeg == 0 -> "0° (Upright)"
-                                        orientationDeg > 0 -> "+${orientationDeg}° (Italic)"
-                                        else -> "${orientationDeg}° (Reverse)"
+                                        orientationDeg == 0 -> tr("0° (Upright)")
+                                        orientationDeg > 0 -> tr("+%1\$d° (Italic)", orientationDeg)
+                                        else -> tr("%1\$d° (Reverse)", orientationDeg)
                                     }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -508,7 +510,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Orientation",
+                                            tr("Orientation"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -535,9 +537,9 @@ fun CustomFontScreen(
                                     // Font Corner Rounding Slider
                                     val fontRoundPercent = (fontRoundness * 100).roundToInt()
                                     val fontRoundLabel = when {
-                                        fontRoundPercent == 0 -> "0% (Sharp)"
-                                        fontRoundPercent >= 75 -> "$fontRoundPercent% (Curved)"
-                                        else -> "$fontRoundPercent% (Rounded)"
+                                        fontRoundPercent == 0 -> tr("0% (Sharp)")
+                                        fontRoundPercent >= 75 -> tr("%1\$d%% (Curved)", fontRoundPercent)
+                                        else -> tr("%1\$d%% (Rounded)", fontRoundPercent)
                                     }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -546,13 +548,13 @@ fun CustomFontScreen(
                                     ) {
                                         Column {
                                             Text(
-                                                "Font Corner Rounding",
+                                                tr("Font Corner Rounding"),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Medium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Text(
-                                                "Round sharp corners in font letters",
+                                                tr("Round sharp corners in font letters"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -593,14 +595,14 @@ fun CustomFontScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Display & Font Size",
+                                        tr("Display & Font Size"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     if (!isDisplaySizeExpanded) {
                                         Text(
-                                            "Display ${(displayScale * 100).roundToInt()}%, Font ${(fontSizeScale * 100).roundToInt()}%",
+                                            tr("Display %1\$d%%, Font %2\$d%%", (displayScale * 100).roundToInt(), (fontSizeScale * 100).roundToInt()),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -626,7 +628,7 @@ fun CustomFontScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.Refresh,
-                                            contentDescription = "Reset scale",
+                                            contentDescription = tr("Reset scale"),
                                             modifier = Modifier.size(15.dp)
                                         )
                                     }
@@ -636,7 +638,7 @@ fun CustomFontScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isDisplaySizeExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isDisplaySizeExpanded) "Collapse" else "Expand",
+                                            contentDescription = tr(if (isDisplaySizeExpanded) "Collapse" else "Expand"),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -657,7 +659,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Display Scaling",
+                                            tr("Display Scaling"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -688,7 +690,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Font Size",
+                                            tr("Font Size"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -741,7 +743,7 @@ fun CustomFontScreen(
                             ) {
                                 Icon(
                                     Icons.Default.FolderOpen,
-                                    contentDescription = "Pick .ttf file",
+                                    contentDescription = tr("Pick .ttf file"),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -761,13 +763,13 @@ fun CustomFontScreen(
                                     }
                             ) {
                                 Text(
-                                    text = if (customFile != null) "Imported Font (${customFile.name})" else "Pick external .ttf file",
+                                    text = if (customFile != null) tr("Imported Font (%1\$s)", customFile.name) else tr("Pick external .ttf file"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isCustomFileActive) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isCustomFileActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = if (customFile != null) "Tap to activate or replace" else "Load any TrueType font from device storage",
+                                    text = if (customFile != null) tr("Tap to activate or replace") else tr("Load any TrueType font from device storage"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -784,7 +786,7 @@ fun CustomFontScreen(
                                 ) {
                                     Icon(
                                         Icons.Default.DeleteOutline,
-                                        contentDescription = "Delete imported font",
+                                        contentDescription = tr("Delete imported font"),
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -845,7 +847,7 @@ fun CustomFontScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.Info,
-                                            contentDescription = "About & License for ${fontItem.name}",
+                                            contentDescription = tr("About & License for %1\$s", tr(fontItem.name)),
                                             tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -855,7 +857,7 @@ fun CustomFontScreen(
                                     // Font title and designer
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = fontItem.name,
+                                            text = tr(fontItem.name),
                                             fontFamily = fontItem.fontFamily,
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -864,7 +866,7 @@ fun CustomFontScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "${fontItem.styleTag} • ${fontItem.designer.split(",").firstOrNull() ?: fontItem.designer}",
+                                            text = "${tr(fontItem.styleTag)} • ${fontItem.designer.split(",").firstOrNull() ?: fontItem.designer}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -937,7 +939,7 @@ fun FontInfoLicenseDialog(
                         modifier = Modifier.size(24.dp)
                     )
                     Text(
-                        text = fontItem.name,
+                        text = tr(fontItem.name),
                         fontFamily = fontItem.fontFamily,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -951,7 +953,7 @@ fun FontInfoLicenseDialog(
                     modifier = Modifier.padding(top = 4.dp)
                 ) {
                     Text(
-                        text = fontItem.styleTag,
+                        text = tr(fontItem.styleTag),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                     )
@@ -968,7 +970,7 @@ fun FontInfoLicenseDialog(
                 // Designer info
                 Column {
                     Text(
-                        text = "DESIGNER",
+                        text = tr("DESIGNER"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -983,13 +985,13 @@ fun FontInfoLicenseDialog(
                 // About section
                 Column {
                     Text(
-                        text = "ABOUT",
+                        text = tr("ABOUT"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = fontItem.about,
+                        text = tr(fontItem.about),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
@@ -1010,7 +1012,7 @@ fun FontInfoLicenseDialog(
                     ) {
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("View on Google Fonts / Project")
+                        Text(tr("View on Google Fonts / Project"))
                     }
                 }
 
@@ -1022,7 +1024,7 @@ fun FontInfoLicenseDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "LICENSE",
+                            text = tr("LICENSE"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -1032,7 +1034,7 @@ fun FontInfoLicenseDialog(
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = if (showFullLicense) "Hide text" else "Show license text",
+                                text = tr(if (showFullLicense) "Hide text" else "Show license text"),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -1071,14 +1073,14 @@ fun FontInfoLicenseDialog(
                                         onClick = {
                                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                             clipboard.setPrimaryClip(ClipData.newPlainText("Font License", fontItem.licenseText))
-                                            Toast.makeText(context, "License copied to clipboard", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.trStr("License copied to clipboard"), Toast.LENGTH_SHORT).show()
                                         },
                                         shape = CircleShape,
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                                     ) {
                                         Icon(Icons.Outlined.ContentCopy, null, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Copy", style = MaterialTheme.typography.labelSmall)
+                                        Text(tr("Copy"), style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                                 Text(
@@ -1101,7 +1103,7 @@ fun FontInfoLicenseDialog(
                 onClick = onDismiss,
                 shape = CircleShape
             ) {
-                Text("Close")
+                Text(tr("Close"))
             }
         }
     )

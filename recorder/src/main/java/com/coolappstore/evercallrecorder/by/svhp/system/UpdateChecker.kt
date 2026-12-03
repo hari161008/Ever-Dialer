@@ -12,6 +12,8 @@ import android.os.Build
 import android.os.Environment
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.coolappstore.evercallrecorder.by.svhp.R
+import com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -99,9 +101,10 @@ fun enqueueApkDownload(context: Context, apkUrl: String): Long? {
         // Delete only if it exists (version check is done by caller before reaching here)
         if (file.exists()) file.delete()
 
+        val res = RecorderLocaleHelper.localizedResources(context)
         val request = DownloadManager.Request(Uri.parse(apkUrl)).apply {
-            setTitle("Ever Call Recorder Update")
-            setDescription("Downloading latest version…")
+            setTitle(res.getString(R.string.rec_update_notif_title))
+            setDescription(res.getString(R.string.rec_update_notif_desc))
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, APK_FILE_NAME)
             setAllowedOverMetered(true)
@@ -158,7 +161,8 @@ fun installApkAndScheduleDelete(context: Context, file: File) {
         }
     } catch (e: Exception) {
         try { installApkLegacy(context, file) } catch (_: Exception) {
-            Toast.makeText(context, "Install failed: ${e.message}", Toast.LENGTH_LONG).show()
+            val res = RecorderLocaleHelper.localizedResources(context)
+            Toast.makeText(context, res.getString(R.string.rec_install_failed, e.message ?: ""), Toast.LENGTH_LONG).show()
         }
     }
 }

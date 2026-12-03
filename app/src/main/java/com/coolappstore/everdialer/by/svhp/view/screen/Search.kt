@@ -81,6 +81,9 @@ import org.koin.compose.viewmodel.koinActivityViewModel
 
 import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLauncher
+import com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 /**
  * Matches note text against a query loosely: words can appear in any order and punctuation is
@@ -300,8 +303,9 @@ fun ContactSearchContent(
         val groups: List<com.coolappstore.everdialer.by.svhp.modal.data.ContactGroup>,
         val settings: List<GlobalSettingsSearchEntry>
     )
+    val appLang = LocalAppLanguage.current
     val emptySearchResults = remember { SearchResults(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList()) }
-    val searchResults = remember(query, contactIndex, callLogs, smsConversations, allNotes, recordings, visibleContactGroups, globalSettings, filterState) {
+    val searchResults = remember(query, contactIndex, callLogs, smsConversations, allNotes, recordings, visibleContactGroups, globalSettings, filterState, appLang) {
         val q = query
         if (q.isBlank()) {
             return@remember if (filterState.groups && visibleContactGroups.isNotEmpty()) {
@@ -376,8 +380,12 @@ fun ContactSearchContent(
 
         val sr = if (!filterState.settings) emptyList()
         else globalSettings.filter { entry ->
+            val tTitle = AppStrings.get(entry.title, appLang)
+            val tSub = AppStrings.get(entry.subtitle, appLang)
             com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.title, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.subtitle, q)
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.subtitle, q) ||
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(tTitle, q) ||
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(tSub, q)
         }
 
         SearchResults(fc, ncr, srSms, cnr, rnr, rr, gr, sr)
@@ -457,7 +465,7 @@ fun ContactSearchContent(
                 ) {
                     Icon(Icons.Default.Call, null, tint = MaterialTheme.colorScheme.primary)
                     Text(
-                        text = "Call $query",
+                        text = tr("Call %1\$s", query),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.weight(1f)
@@ -467,7 +475,7 @@ fun ContactSearchContent(
                         keyboardController?.hide()
                         navigator.navigate(DialPadScreenDestination(initialNumber = query))
                     }) {
-                        Text("Open Dialpad", color = MaterialTheme.colorScheme.primary)
+                        Text(tr("Open Dialpad"), color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -528,7 +536,7 @@ fun ContactSearchContent(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                 )
                                 Text(
-                                    "Universal Search",
+                                    tr("Universal Search"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -549,7 +557,7 @@ fun ContactSearchContent(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                             )
                             Text(
-                                "No results for \"$query\"",
+                                tr("No results for \"%1\$s\"", query),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -582,7 +590,7 @@ fun ContactSearchContent(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
                             Text(
-                                text = "$totalResults Result${if (totalResults != 1) "s" else ""}",
+                                text = if (totalResults == 1) tr("1 Result") else tr("%1\$d Results", totalResults),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
@@ -668,7 +676,7 @@ fun ContactSearchContent(
                                                             keyboardController?.hide()
                                                             navigator.navigate(DialPadScreenDestination(initialNumber = entry.number))
                                                         }) {
-                                                            Icon(Icons.Default.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
+                                                            Icon(Icons.Default.Call, contentDescription = tr("Call"), tint = MaterialTheme.colorScheme.primary)
                                                         }
                                                     },
                                                     onClick = {
@@ -821,7 +829,7 @@ fun ContactSearchContent(
                                             Column {
                                                 SingleTile(
                                                     title = group.name,
-                                                    subtitle = "${group.contactIds.size} ${if (group.contactIds.size == 1) "contact" else "contacts"}",
+                                                    subtitle = if (group.contactIds.size == 1) tr("1 contact") else tr("%1\$d contacts", group.contactIds.size),
                                                     icon = Icons.Default.Group,
                                                     iconContainerColor = Color(0xFF2196F3),
                                                     onClick = {
@@ -868,7 +876,7 @@ fun ContactSearchContent(
                                         ) {
                                             Column {
                                                 SingleTile(
-                                                    title = note.contactName.ifBlank { note.phoneNumber.ifBlank { "Unknown" } },
+                                                    title = note.contactName.ifBlank { note.phoneNumber.ifBlank { tr("Unknown") } },
                                                     subtitle = note.content,
                                                     icon = Icons.Default.StickyNote2,
                                                     phoneNumber = note.phoneNumber,

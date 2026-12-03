@@ -5,10 +5,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.supernova.networkswitch.R
 
 /**
  * Floating popup shown right after the universal 4G/5G Switcher toggle is turned on, explaining
@@ -33,13 +35,13 @@ fun NetworkSwitchFloatingHint(
         ) {
             Column(modifier = Modifier.padding(22.dp)) {
                 Text(
-                    text = "Heads up",
+                    text = stringResource(R.string.ns_heads_up),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "If your internet connection is broken due this is feature, please turn off this feature and then go to Settings > Network and internet > SIMs and mobile > choose the SIM > Preferred network type > switch 5G to 4G and 4G to 5G and then turn off and on the SIM, it will fix the issue.",
+                    text = stringResource(R.string.ns_heads_up_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -50,7 +52,7 @@ fun NetworkSwitchFloatingHint(
                     modifier = Modifier
                         .align(androidx.compose.ui.Alignment.End)
                 ) {
-                    Text("Got it", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ns_got_it), fontWeight = FontWeight.SemiBold)
                 }
             }
         }

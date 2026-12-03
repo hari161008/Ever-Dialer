@@ -31,6 +31,8 @@ import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
 import com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -142,7 +144,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = "Block a number")
+                Icon(Icons.Outlined.Add, contentDescription = tr("Block a number"))
             }
         },
         containerColor = MaterialTheme.colorScheme.surface
@@ -194,7 +196,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        "Ever Dialer Blocker",
+                                        tr("Ever Dialer Blocker"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -204,7 +206,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                         color = MaterialTheme.colorScheme.primaryContainer
                                     ) {
                                         Text(
-                                            "Default",
+                                            tr("Default"),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -214,7 +216,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 }
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Direct blocking in Ever Dialer • Takes and syncs numbers with system blocker",
+                                    tr("Direct blocking in Ever Dialer • Takes and syncs numbers with system blocker"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -265,13 +267,13 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "System Blocker",
+                                    tr("System Blocker"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Android system blocker • May not work on some phones",
+                                    tr("Android system blocker • May not work on some phones"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -344,14 +346,14 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                     Spacer(modifier = Modifier.width(14.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "System Blocker Unavailable",
+                                            text = tr("System Blocker Unavailable"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onErrorContainer
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = "Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking.",
+                                            text = tr("Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
                                         )
@@ -419,7 +421,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 onValueChange = { listSearchQuery = it },
                                 placeholder = {
                                     Text(
-                                        "Search blocked list…",
+                                        tr("Search blocked list…"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                     )
@@ -435,7 +437,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 trailingIcon = {
                                     if (listSearchQuery.isNotBlank()) {
                                         IconButton(onClick = { listSearchQuery = "" }) {
-                                            Icon(Icons.Outlined.Close, contentDescription = "Clear", modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Outlined.Close, contentDescription = tr("Clear"), modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 },
@@ -471,7 +473,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    "Blocked Numbers",
+                                    tr("Blocked Numbers"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -495,7 +497,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 modifier = Modifier.size(34.dp),
                                 shape = RoundedCornerShape(50)
                             ) {
-                                Icon(Icons.Outlined.Add, "Add number", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.Add, tr("Add number"), modifier = Modifier.size(18.dp))
                             }
                         }
 
@@ -538,7 +540,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                         }
                                     }
                                     Text(
-                                        "No numbers blocked",
+                                        tr("No numbers blocked"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -549,7 +551,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                     ) {
                                         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Block a number", fontWeight = FontWeight.SemiBold)
+                                        Text(tr("Block a number"), fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -561,7 +563,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    "No matching blocked numbers",
+                                    tr("No matching blocked numbers"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -612,13 +614,13 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                 onClick = {
                                                     BlockedNumbersManager.unblock(context, prefs, number)
                                                     reloadBlockedList()
-                                                    Toast.makeText(context, "Unblocked $number", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, context.trStr("Unblocked %1\$s", number), Toast.LENGTH_SHORT).show()
                                                 },
                                                 modifier = Modifier.size(36.dp)
                                             ) {
                                                 Icon(
                                                     Icons.Outlined.Delete,
-                                                    contentDescription = "Unblock",
+                                                    contentDescription = tr("Unblock"),
                                                     tint = MaterialTheme.colorScheme.error,
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -695,7 +697,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
         fun blockNumber(number: String) {
             BlockedNumbersManager.block(context, prefs, number)
             reloadBlockedList()
-            Toast.makeText(context, "Blocked $number", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.trStr("Blocked %1\$s", number), Toast.LENGTH_SHORT).show()
         }
 
         val maxDialogHeightDp = LocalConfiguration.current.screenHeightDp.dp * 0.85f
@@ -737,7 +739,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 }
                             }
                             Text(
-                                "Block a Number",
+                                tr("Block a Number"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -747,7 +749,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 onClick = { showAddBlockDialog = false },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Close", modifier = Modifier.size(20.dp))
+                                Icon(Icons.Outlined.Close, contentDescription = tr("Close"), modifier = Modifier.size(20.dp))
                             }
                         }
 
@@ -763,7 +765,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                     onValueChange = { addSearchQuery = it },
                                     placeholder = {
                                         Text(
-                                            "Search name or number…",
+                                            tr("Search name or number…"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                         )
@@ -783,7 +785,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                             exit = fadeOut() + scaleOut()
                                         ) {
                                             IconButton(onClick = { addSearchQuery = "" }) {
-                                                Icon(Icons.Outlined.Close, contentDescription = "Clear", modifier = Modifier.size(18.dp))
+                                                Icon(Icons.Outlined.Close, contentDescription = tr("Clear"), modifier = Modifier.size(18.dp))
                                             }
                                         }
                                     },
@@ -849,7 +851,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                             )
                                             Spacer(Modifier.width(6.dp))
                                             Text(
-                                                label,
+                                                tr(label),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                                 color = contentColor
@@ -888,7 +890,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                             color = MaterialTheme.colorScheme.primary
                                                         )
                                                         Text(
-                                                            "Loading call logs…",
+                                                            tr("Loading call logs…"),
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -899,7 +901,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                         Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.4f), modifier = Modifier.size(36.dp))
                                                         Text(
-                                                            if (addSearchQuery.isBlank()) "No call logs found." else "No results for \"$addSearchQuery\"",
+                                                            if (addSearchQuery.isBlank()) tr("No call logs found.") else tr("No results for \"%1\$s\"", addSearchQuery),
                                                             style = MaterialTheme.typography.bodyMedium,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -957,7 +959,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                                         ) {
                                                                             Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
-                                                                            Text("Blocked", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                                                            Text(tr("Blocked"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                                                                         }
                                                                     }
                                                                 } else {
@@ -969,7 +971,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                     ) {
                                                                         Icon(Icons.Outlined.Block, null, modifier = Modifier.size(14.dp))
                                                                         Spacer(Modifier.width(4.dp))
-                                                                        Text("Block", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                                                        Text(tr("Block"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                                                                     }
                                                                 }
                                                             }
@@ -993,7 +995,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                             color = MaterialTheme.colorScheme.primary
                                                         )
                                                         Text(
-                                                            "Loading contacts…",
+                                                            tr("Loading contacts…"),
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -1004,7 +1006,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                         Icon(Icons.Outlined.Contacts, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.4f), modifier = Modifier.size(36.dp))
                                                         Text(
-                                                            if (addSearchQuery.isBlank()) "No contacts found." else "No results for \"$addSearchQuery\"",
+                                                            if (addSearchQuery.isBlank()) tr("No contacts found.") else tr("No results for \"%1\$s\"", addSearchQuery),
                                                             style = MaterialTheme.typography.bodyMedium,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -1062,7 +1064,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                                         ) {
                                                                             Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
-                                                                            Text("Blocked", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                                                            Text(tr("Blocked"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                                                                         }
                                                                     }
                                                                 } else {
@@ -1074,7 +1076,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                     ) {
                                                                         Icon(Icons.Outlined.Block, null, modifier = Modifier.size(14.dp))
                                                                         Spacer(Modifier.width(4.dp))
-                                                                        Text("Block", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                                                        Text(tr("Block"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                                                                     }
                                                                 }
                                                             }
@@ -1094,7 +1096,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                             OutlinedTextField(
                                                 value = blockedNumberInput,
                                                 onValueChange = { blockedNumberInput = it },
-                                                label = { Text("Phone number to block") },
+                                                label = { Text(tr("Phone number to block")) },
                                                 placeholder = { Text("+1 234 567 8900") },
                                                 leadingIcon = {
                                                     Icon(Icons.Outlined.Dialpad, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -1106,7 +1108,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                         exit = fadeOut() + scaleOut()
                                                     ) {
                                                         IconButton(onClick = { blockedNumberInput = "" }) {
-                                                            Icon(Icons.Outlined.Close, contentDescription = "Clear")
+                                                            Icon(Icons.Outlined.Close, contentDescription = tr("Clear"))
                                                         }
                                                     }
                                                 },
@@ -1136,7 +1138,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                             ) {
                                                 Icon(Icons.Outlined.Block, contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(Modifier.width(8.dp))
-                                                Text("Block Number", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                                Text(tr("Block Number"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }
@@ -1153,7 +1155,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 onClick = { showAddBlockDialog = false },
                                 shape = RoundedCornerShape(50)
                             ) {
-                                Text("Done", fontWeight = FontWeight.SemiBold)
+                                Text(tr("Done"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

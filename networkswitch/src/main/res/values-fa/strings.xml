@@ -1,0 +1,99 @@
+<resources>
+    <string name="ns_app_name">تغییر شبکه</string>
+    <string name="network_switch">تغییر شبکه</string>
+
+    <!-- Configuration -->
+    <string name="network_mode_config">پیکربندی حالت شبکه</string>
+    <string name="network_mode_config_desc">انتخاب کنید بین کدام دو حالت شبکه جابه‌جا شوید</string>
+    <string name="mode_a_label">حالت A</string>
+    <string name="mode_b_label">حالت B</string>
+    <string name="save_configuration">ذخیره پیکربندی</string>
+    <string name="configuration_saved">پیکربندی با موفقیت ذخیره شد</string>
+
+    <!-- General UI & Settings -->
+    <string name="ns_settings">تنظیمات</string>
+    <string name="ns_back">بازگشت</string>
+    <string name="ns_control_method">روش کنترل</string>
+    <string name="ns_refresh_compatibility">بررسی مجدد سازگاری</string>
+    <string name="ns_control_method_desc">انتخاب کنید برنامه چگونه تنظیمات شبکه را کنترل کند. روش روت به دستگاه روت‌شده نیاز دارد، در حالی که روش Shizuku روی دستگاه‌های بدون روت که Shizuku دارند کار می‌کند.</string>
+    <string name="ns_root_method">روش روت</string>
+    <string name="ns_root_method_desc">نیازمند دستگاه روت‌شده با دسترسی روت</string>
+    <string name="ns_shizuku_method">روش Shizuku</string>
+    <string name="ns_shizuku_method_desc">کار با دستگاه‌های بدون روت از طریق سرویس Shizuku</string>
+    <string name="ns_compatible">سازگار</string>
+    <string name="ns_permission_denied">دسترسی رد شد</string>
+    <string name="ns_error">خطا</string>
+    <string name="ns_not_available">در دسترس نیست</string>
+    <string name="ns_about">درباره</string>
+    <string name="ns_source_code">کد منبع</string>
+    <string name="ns_open_source_licenses">مجوزهای متن‌باز</string>
+
+    <!-- Main Screen & Cards -->
+    <string name="ns_master_off_banner">تغییردهنده 4G/5G خاموش است</string>
+    <string name="ns_master_enable_title">فعال‌سازی تغییردهنده 4G/5G</string>
+    <string name="ns_master_enable_on_desc">این قابلیت فعال است. برای غیرفعال‌سازی کامل آن (از جمله در پس‌زمینه)، آن را خاموش کنید.</string>
+    <string name="ns_master_enable_off_desc">به‌طور پیش‌فرض خاموش است. برای بررسی سازگاری و تغییر حالت‌های شبکه آن را روشن کنید.</string>
+    <string name="ns_checking_compatibility">در حال بررسی سازگاری…</string>
+    <string name="ns_device_compatible">دستگاه سازگار است</string>
+    <string name="ns_using_method">در حال استفاده از %1$s</string>
+    <string name="ns_access_denied">دسترسی %1$s رد شد</string>
+    <string name="ns_grant_root_desc">لطفاً برای استفاده از این برنامه دسترسی روت را اعطا کنید</string>
+    <string name="ns_grant_shizuku_desc">لطفاً مجوز Shizuku را اعطا کنید یا Shizuku را نصب کنید</string>
+    <string name="ns_retry">تلاش مجدد</string>
+    <string name="ns_device_not_compatible">دستگاه سازگار نیست</string>
+    <string name="ns_network_mode">حالت شبکه</string>
+    <string name="ns_network_mode_unavailable">حالت شبکه در دسترس نیست</string>
+    <string name="ns_tap_to_switch">برای جابه‌جایی به حالت جایگزین پیکربندی‌شده، دکمه زیر را لمس کنید</string>
+    <string name="ns_unable_to_detect">امکان تشخیص حالت شبکه فعلی وجود ندارد</string>
+    <string name="ns_switch_to">تغییر به %1$s</string>
+    <string name="ns_pro_tip">نکته کاربردی</string>
+    <string name="ns_quick_settings_hint">کاشی «تغییر شبکه» را به تنظیمات سریع اضافه کنید تا فوراً بین حالت‌های شبکه جابه‌جا شوید. پنل اعلان را پایین بکشید، آیکون مداد را بزنید و کاشی را اضافه کنید.</string>
+    <string name="ns_heads_up">توجه</string>
+    <string name="ns_heads_up_body">اگر به دلیل این قابلیت اتصال اینترنت شما دچار مشکل شد، این قابلیت را خاموش کنید و سپس به تنظیمات &gt; شبکه و اینترنت &gt; سیم‌کارت‌ها و شبکه همراه &gt; انتخاب سیم‌کارت &gt; نوع شبکه ترجیحی بروید و بین 5G و 4G جابه‌جا کنید و سپس سیم‌کارت را خاموش و روشن کنید تا مشکل برطرف شود.</string>
+    <string name="ns_got_it">متوجه شدم</string>
+
+    <!-- Mode Config -->
+    <string name="ns_choose_two_modes">انتخاب کنید بین کدام دو حالت جابه‌جا شوید</string>
+    <string name="ns_toggle_will_switch_between">دکمه تغییر بین این دو حالت جابه‌جا می‌شود</string>
+    <string name="ns_toggle_will_switch_between_colon">دکمه تغییر بین این دو حالت جابه‌جا می‌شود:</string>
+    <string name="ns_configuration_preview">پیش‌نمایش پیکربندی</string>
+    <string name="ns_modes_must_be_different">حالت A و حالت B باید متفاوت باشند</string>
+
+    <!-- Automation -->
+    <string name="ns_switch_screen_title">تغییر بر اساس وضعیت صفحه</string>
+    <string name="ns_switch_screen_subtitle">تغییر خودکار حالت شبکه هنگام روشن یا خاموش شدن صفحه</string>
+    <string name="ns_when_screen_off">وقتی صفحه خاموش است</string>
+    <string name="ns_when_screen_on">وقتی صفحه روشن است</string>
+    <string name="ns_switch_battery_title">تغییر بر اساس ذخیره نیرو</string>
+    <string name="ns_switch_battery_subtitle">تغییر خودکار حالت شبکه هنگام روشن شدن ذخیره نیرو</string>
+    <string name="ns_when_battery_saver_on">وقتی ذخیره نیرو روشن است</string>
+    <string name="ns_switch_app_title">تغییر بر اساس اجرای برنامه</string>
+    <string name="ns_switch_app_subtitle">تغییر خودکار حالت شبکه هنگام باز شدن برنامه انتخاب‌شده</string>
+    <string name="ns_usage_access_required">دسترسی Usage Access لازم است</string>
+    <string name="ns_usage_access_desc">این برنامه برای تشخیص برنامه باز فعلی به مجوز Usage Access نیاز دارد.</string>
+    <string name="ns_grant_usage_access">اعطای دسترسی استفاده</string>
+    <string name="ns_select_apps">انتخاب برنامه‌ها</string>
+    <string name="ns_loading_apps">در حال بارگذاری برنامه‌ها…</string>
+    <string name="ns_no_apps_configured">هنوز هیچ برنامه‌ای پیکربندی نشده است</string>
+    <string name="ns_one_app_configured">۱ برنامه پیکربندی شده</string>
+    <string name="ns_apps_configured">%1$d برنامه پیکربندی شده</string>
+    <string name="ns_close">بستن</string>
+    <string name="ns_search_apps">جستجوی برنامه‌ها</string>
+    <string name="ns_clear_search">پاک کردن جستجو</string>
+    <string name="ns_no_apps_found">هیچ برنامه‌ای در این دستگاه یافت نشد</string>
+    <string name="ns_no_apps_match">هیچ برنامه‌ای با «%1$s» مطابقت ندارد</string>
+    <string name="ns_none">هیچ‌کدام</string>
+    <string name="ns_automation_notif_title">اعلان سرویس خودکارسازی</string>
+    <string name="ns_automation_notif_subtitle">نمایش اعلان در نوار وضعیت هنگام اجرای سرویس خودکارسازی</string>
+
+    <!-- Services -->
+    <string name="ns_notif_channel_name">خودکارسازی حالت شبکه</string>
+    <string name="ns_notif_channel_desc">قوانین تغییر خودکار حالت شبکه را در پس‌زمینه فعال نگه می‌دارد</string>
+    <string name="ns_notif_title">خودکارسازی تغییردهنده 4G/5G فعال است</string>
+    <string name="ns_notif_text">در حال پایش تغییرات صفحه، ذخیره نیرو یا برنامه‌ها</string>
+    <string name="ns_tile_label">تغییردهنده 4G/5G</string>
+    <string name="ns_tile_turned_off">در تنظیمات برنامه خاموش شده است</string>
+    <string name="ns_tile_config_not_loaded">پیکربندی بارگذاری نشد</string>
+    <string name="ns_shizuku_not_running">سرویس Shizuku در حال اجرا نیست</string>
+    <string name="ns_shizuku_not_available">سرویس Shizuku در دسترس نیست: %1$s</string>
+</resources>

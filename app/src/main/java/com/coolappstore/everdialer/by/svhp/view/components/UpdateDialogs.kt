@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import kotlin.math.roundToInt
 
 /**
@@ -121,7 +122,7 @@ fun UpdateCheckingDialog() {
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Checking for Updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(tr("Checking for Updates"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "Connecting to update repository…",
                 style = MaterialTheme.typography.bodySmall,
@@ -166,7 +167,7 @@ fun UpdateUpToDateDialog(currentVersion: String, onDismiss: () -> Unit) {
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("You're Up to Date", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(tr("You're Up to Date"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "Ever Dialer v$currentVersion is the latest version available.",
                 style = MaterialTheme.typography.bodySmall,
@@ -180,7 +181,7 @@ fun UpdateUpToDateDialog(currentVersion: String, onDismiss: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = successColor)
-        ) { Text("Great!") }
+        ) { Text(tr("Great!")) }
     }
 }
 
@@ -224,7 +225,7 @@ fun UpdateAvailableDialog(
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                "Update Available",
+                tr("Update Available"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -242,7 +243,7 @@ fun UpdateAvailableDialog(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            VersionChip(label = "Installed", version = "v$currentVersion", highlighted = false, modifier = Modifier.weight(1f))
+            VersionChip(label = tr("Installed"), version = "v$currentVersion", highlighted = false, modifier = Modifier.weight(1f))
             
             Icon(
                 Icons.AutoMirrored.Filled.ArrowForward,
@@ -253,7 +254,7 @@ fun UpdateAvailableDialog(
                     .size(20.dp)
             )
             
-            VersionChip(label = "Latest", version = "v$latestVersion", highlighted = true, accent = accent, modifier = Modifier.weight(1f))
+            VersionChip(label = tr("Latest"), version = "v$latestVersion", highlighted = true, accent = accent, modifier = Modifier.weight(1f))
         }
 
         Column(
@@ -268,7 +269,7 @@ fun UpdateAvailableDialog(
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accent)
             ) {
-                Text("View Update", fontWeight = FontWeight.Bold)
+                Text(tr("View Update"), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
@@ -284,7 +285,7 @@ fun UpdateAvailableDialog(
                     .height(44.dp),
                 shape = RoundedCornerShape(18.dp)
             ) {
-                Text("Later", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Later"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -351,7 +352,7 @@ fun UpdateDownloadingDialog(latestVersion: String, progress: Float) {
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Downloading Update", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(tr("Downloading Update"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("v$latestVersion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
@@ -371,7 +372,7 @@ fun UpdateDownloadingDialog(latestVersion: String, progress: Float) {
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("${(animatedProgress * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                Text("Installing when ready…", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Installing when ready…"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -417,7 +418,7 @@ fun UpdateErrorDialog(message: String = "Could not check for updates. Please try
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Update Check Failed", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(tr("Update Check Failed"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
 
@@ -427,7 +428,7 @@ fun UpdateErrorDialog(message: String = "Could not check for updates. Please try
             shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("OK")
+            Text(tr("OK"))
         }
     }
 }

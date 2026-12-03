@@ -69,8 +69,13 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.controller.sms.SmsEventBus
+import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+import com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ISmsRepository
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
@@ -381,12 +386,12 @@ class FloatingSmsService : Service() {
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Dismiss",
+                        contentDescription = tr("Dismiss"),
                         tint = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
-                        text = "Dismiss",
+                        text = tr("Dismiss"),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
@@ -706,7 +711,7 @@ private fun getDayKey(timestamp: Long): Long {
     return cal.timeInMillis
 }
 
-private fun formatChatDateHeader(timestamp: Long): String {
+private fun formatChatDateHeader(timestamp: Long, langCode: String): String {
     var time = timestamp
     if (time in 1..999999999999L) {
         time *= 1000L
@@ -720,10 +725,10 @@ private fun formatChatDateHeader(timestamp: Long): String {
     val msgDay = cal.get(Calendar.DAY_OF_YEAR)
 
     return when {
-        todayYear == msgYear && todayDay == msgDay -> "Today"
-        todayYear == msgYear && todayDay - msgDay == 1 -> "Yesterday"
-        todayYear - msgYear == 1 && todayDay == 1 && msgDay >= 365 -> "Yesterday"
-        else -> SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date(time))
+        todayYear == msgYear && todayDay == msgDay -> AppStrings.get("Today", langCode)
+        todayYear == msgYear && todayDay - msgDay == 1 -> AppStrings.get("Yesterday", langCode)
+        todayYear - msgYear == 1 && todayDay == 1 && msgDay >= 365 -> AppStrings.get("Yesterday", langCode)
+        else -> SimpleDateFormat("d MMMM yyyy", AppLanguageManager.resolveLocale(langCode)).format(Date(time))
     }
 }
 
@@ -780,6 +785,7 @@ private fun FloatingChatOverlay(
     onOpenFullApp: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val appLang = LocalAppLanguage.current
     val coroutineScope = rememberCoroutineScope()
     val smsRepo = remember {
         try {
@@ -859,8 +865,8 @@ private fun FloatingChatOverlay(
     }
 
     val is24Hour = remember { android.text.format.DateFormat.is24HourFormat(context) }
-    val timeFormat = remember(is24Hour) {
-        SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
+    val timeFormat = remember(is24Hour, appLang) {
+        SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm a", AppLanguageManager.resolveLocale(appLang))
     }
 
     val subscriptionManager = remember {
@@ -941,14 +947,14 @@ private fun FloatingChatOverlay(
         }
     }
 
-    val chatListItems = remember(messages) {
+    val chatListItems = remember(messages, appLang) {
         val items = mutableListOf<FloatingChatListItem>()
         var currentDayKey = -1L
         for (message in messages) {
             val dayKey = getDayKey(message.date)
             if (dayKey != currentDayKey) {
                 currentDayKey = dayKey
-                items.add(FloatingChatListItem.DateHeader(dayKey, formatChatDateHeader(message.date)))
+                items.add(FloatingChatListItem.DateHeader(dayKey, formatChatDateHeader(message.date, appLang)))
             }
             items.add(FloatingChatListItem.Message(message))
         }
@@ -1000,7 +1006,7 @@ private fun FloatingChatOverlay(
                 }
                 context.startActivity(intent)
             } catch (_: Exception) {
-                Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Cannot open link"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -1097,7 +1103,7 @@ private fun FloatingChatOverlay(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Call,
-                                contentDescription = "Call",
+                                contentDescription = tr("Call"),
                                 tint = Color(0xFF4CAF50),
                                 modifier = Modifier.size(21.dp)
                             )
@@ -1110,7 +1116,7 @@ private fun FloatingChatOverlay(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = "Open in app",
+                                contentDescription = tr("Open in app"),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(21.dp)
                             )
@@ -1123,7 +1129,7 @@ private fun FloatingChatOverlay(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Hide",
+                                contentDescription = tr("Hide"),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(21.dp)
                             )
@@ -1201,8 +1207,8 @@ private fun FloatingChatOverlay(
                                                 onClick = {
                                                     if (msg.body.isNotBlank()) {
                                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                        clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", msg.body))
-                                                        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                                                        clipboard.setPrimaryClip(ClipData.newPlainText(context.trStr("SMS Message"), msg.body))
+                                                        Toast.makeText(context, context.trStr("Copied to clipboard"), Toast.LENGTH_SHORT).show()
                                                     }
                                                 },
                                                 onLongClick = {
@@ -1215,7 +1221,7 @@ private fun FloatingChatOverlay(
                                                 msg.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
                                                     AsyncImage(
                                                         model = Uri.parse(part.uri),
-                                                        contentDescription = "MMS Image",
+                                                        contentDescription = tr("MMS Image"),
                                                         contentScale = ContentScale.Crop,
                                                         modifier = Modifier
                                                             .fillMaxWidth()
@@ -1246,7 +1252,7 @@ private fun FloatingChatOverlay(
                                                 if (isPinned) {
                                                     Icon(
                                                         imageVector = Icons.Default.PushPin,
-                                                        contentDescription = "Pinned",
+                                                        contentDescription = tr("Pinned"),
                                                         tint = textColor.copy(alpha = 0.7f),
                                                         modifier = Modifier.size(12.dp)
                                                     )
@@ -1254,7 +1260,7 @@ private fun FloatingChatOverlay(
                                                 if (isStarred) {
                                                     Icon(
                                                         imageVector = Icons.Default.Star,
-                                                        contentDescription = "Starred",
+                                                        contentDescription = tr("Starred"),
                                                         tint = Color(0xFFFFB300),
                                                         modifier = Modifier.size(12.dp)
                                                     )
@@ -1291,7 +1297,7 @@ private fun FloatingChatOverlay(
                             value = inputText,
                             onValueChange = { inputText = it },
                             textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp, color = MaterialTheme.colorScheme.onSurface),
-                            placeholder = { Text("Text message", style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp)) },
+                            placeholder = { Text(tr("Text message"), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp)) },
                             modifier = Modifier.weight(1f),
                             maxLines = 3,
                             colors = TextFieldDefaults.colors(
@@ -1353,7 +1359,7 @@ private fun FloatingChatOverlay(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "Send",
+                                contentDescription = tr("Send"),
                                 tint = if (canSend) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                 modifier = Modifier.size(20.dp)
                             )
@@ -1428,8 +1434,8 @@ private fun FloatingChatOverlay(
                                     onClick = {
                                         activeMenuMessage = null
                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", menuMsg.body))
-                                        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                                        clipboard.setPrimaryClip(ClipData.newPlainText(context.trStr("SMS Message"), menuMsg.body))
+                                        Toast.makeText(context, context.trStr("Copied to clipboard"), Toast.LENGTH_SHORT).show()
                                     }
                                 )
                                 RivoDropdownMenuItem(
@@ -1443,7 +1449,7 @@ private fun FloatingChatOverlay(
                                             type = "text/plain"
                                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         }
-                                        context.startActivity(Intent.createChooser(sendIntent, "Share Message").apply {
+                                        context.startActivity(Intent.createChooser(sendIntent, context.trStr("Share Message")).apply {
                                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         })
                                     }

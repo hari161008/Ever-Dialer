@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 // painterResource() cannot load the launcher mipmap because on API 26+ it's an AdaptiveIconDrawable
 // (<adaptive-icon> XML), which is neither a VectorDrawable nor a rasterized PNG/WEBP — it throws
 // IllegalArgumentException and crashes. Rendering the resolved application icon Drawable onto a
@@ -125,13 +126,13 @@ private fun DialogBanner(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                title,
+                tr(title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Text(
-                subtitle,
+                tr(subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
             )
@@ -173,7 +174,7 @@ fun Android14WelcomeDialog(
                         modifier = Modifier.size(20.dp).padding(top = 1.dp)
                     )
                     Text(
-                        "Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store.",
+                        tr("Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         lineHeight = 18.sp
@@ -181,10 +182,10 @@ fun Android14WelcomeDialog(
                 }
             }
 
-            StepRow(number = "1", icon = Icons.Default.TouchApp,     text = "Long-press Ever Dialer icon → tap App info")
-            StepRow(number = "2", icon = Icons.Default.MoreVert,     text = "Tap the ⋮ menu (top-right corner)")
-            StepRow(number = "3", icon = Icons.Default.LockOpen,     text = "Tap \"Allow restricted settings\"")
-            StepRow(number = "4", icon = Icons.Default.Celebration,  text = "Return here and set as default dialer. Enjoy!")
+            StepRow(number = "1", icon = Icons.Default.TouchApp,     text = tr("Long-press Ever Dialer icon → tap App info"))
+            StepRow(number = "2", icon = Icons.Default.MoreVert,     text = tr("Tap the ⋮ menu (top-right corner)"))
+            StepRow(number = "3", icon = Icons.Default.LockOpen,     text = tr("Tap \"Allow restricted settings\""))
+            StepRow(number = "4", icon = Icons.Default.Celebration,  text = tr("Return here and set as default dialer. Enjoy!"))
 
             Spacer(Modifier.height(4.dp))
 
@@ -196,13 +197,13 @@ fun Android14WelcomeDialog(
                     onClick = onAppInfo,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("App Info") }
+                ) { Text(tr("App Info")) }
 
                 Button(
                     onClick = onContinue,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("Continue") }
+                ) { Text(tr("Continue")) }
             }
         }
     }
@@ -240,7 +241,7 @@ fun FullScreenIntentDialog(
                         modifier = Modifier.size(20.dp).padding(top = 1.dp)
                     )
                     Text(
-                        "Android disables full-screen notifications for new apps by default. Without it, the incoming call screen won't show when your phone is locked.",
+                        tr("Android disables full-screen notifications for new apps by default. Without it, the incoming call screen won't show when your phone is locked."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         lineHeight = 18.sp
@@ -248,9 +249,9 @@ fun FullScreenIntentDialog(
                 }
             }
 
-            StepRow(number = "1", icon = Icons.Default.TouchApp,    text = "Tap \"Enable\" below to open system settings")
-            StepRow(number = "2", icon = Icons.Default.ToggleOn,    text = "Turn on \"Allow full screen notifications\"")
-            StepRow(number = "3", icon = Icons.Default.Celebration, text = "Return here — incoming calls will now show full-screen")
+            StepRow(number = "1", icon = Icons.Default.TouchApp,    text = tr("Tap \"Enable\" below to open system settings"))
+            StepRow(number = "2", icon = Icons.Default.ToggleOn,    text = tr("Turn on \"Allow full screen notifications\""))
+            StepRow(number = "3", icon = Icons.Default.Celebration, text = tr("Return here — incoming calls will now show full-screen"))
 
             Spacer(Modifier.height(4.dp))
 
@@ -262,13 +263,13 @@ fun FullScreenIntentDialog(
                     onClick = onSkip,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("Later") }
+                ) { Text(tr("Later")) }
 
                 Button(
                     onClick = onEnable,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("Enable") }
+                ) { Text(tr("Enable")) }
             }
         }
     }
@@ -333,7 +334,7 @@ fun TelegramJoinDialog(
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
                     ) {
                         Text(
-                            label,
+                            tr(label),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -360,13 +361,13 @@ fun TelegramJoinDialog(
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Join the Community",
+                    tr("Join the Community"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    "Stay in the loop with every release",
+                    tr("Stay in the loop with every release"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                 )
@@ -380,7 +381,7 @@ fun TelegramJoinDialog(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "Support the developer by joining the Telegram channel & group. It's the best way to stay updated, request features, and get help.",
+                tr("Support the developer by joining the Telegram channel & group. It's the best way to stay updated, request features, and get help."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -393,9 +394,9 @@ fun TelegramJoinDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FeatureChip(icon = Icons.Outlined.Announcement, label = "Announcements")
-                FeatureChip(icon = Icons.Outlined.BugReport,    label = "Bug Fixes")
-                FeatureChip(icon = Icons.Outlined.Star,         label = "Rate")
+                FeatureChip(icon = Icons.Outlined.Announcement, label = tr("Announcements"))
+                FeatureChip(icon = Icons.Outlined.BugReport,    label = tr("Bug Fixes"))
+                FeatureChip(icon = Icons.Outlined.Star,         label = tr("Rate"))
             }
 
             Surface(
@@ -410,7 +411,7 @@ fun TelegramJoinDialog(
                 ) {
                     Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                     Text(
-                        "Links also available in Settings → About",
+                        tr("Links also available in Settings → About"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -426,14 +427,14 @@ fun TelegramJoinDialog(
             ) {
                 Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Join Telegram", fontWeight = FontWeight.Bold)
+                Text(tr("Join Telegram"), fontWeight = FontWeight.Bold)
             }
 
             TextButton(
                 onClick = onSkip,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Maybe Later", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Maybe Later"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -515,7 +516,7 @@ fun DonateDialog(
                         modifier = Modifier.size(24.dp)
                     )
                     Text(
-                        "Donate to this open source project using \"UPI, Buy me a coffee or GitHub Sponsor\"",
+                        tr("Donate to this open source project using \"UPI, Buy me a coffee or GitHub Sponsor\""),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -525,7 +526,7 @@ fun DonateDialog(
             }
 
             Text(
-                "Your contribution helps keep Ever Dialer completely free, privacy-friendly, and actively maintained.",
+                tr("Your contribution helps keep Ever Dialer completely free, privacy-friendly, and actively maintained."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -546,7 +547,7 @@ fun DonateDialog(
                     shape = RoundedCornerShape(50)
                 ) {
                     Text(
-                        if (secondsRemaining > 0) "Later (${secondsRemaining}s)" else "Later",
+                        if (secondsRemaining > 0) tr("Later (%1\$ds)", secondsRemaining) else tr("Later"),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -561,7 +562,7 @@ fun DonateDialog(
                 ) {
                     Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Donate", fontWeight = FontWeight.Bold)
+                    Text(tr("Donate"), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -601,7 +602,7 @@ fun DonateOptionDialog(
             },
             title = {
                 Text(
-                    text = title,
+                    text = tr(title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -612,7 +613,7 @@ fun DonateOptionDialog(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = description,
+                        text = tr(description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -650,7 +651,7 @@ fun DonateOptionDialog(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel", fontWeight = FontWeight.SemiBold)
+                    Text(tr("Cancel"), fontWeight = FontWeight.SemiBold)
                 }
             }
         )

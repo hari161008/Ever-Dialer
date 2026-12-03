@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -248,7 +249,7 @@ fun AppIconScreen(navigator: DestinationsNavigator) {
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap,
-                                contentDescription = entry.label,
+                                contentDescription = tr(entry.label),
                                 modifier = Modifier
                                     .size(72.dp)
                                     .clip(RoundedCornerShape(16.dp))
@@ -259,7 +260,7 @@ fun AppIconScreen(navigator: DestinationsNavigator) {
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = entry.label,
+                        text = tr(entry.label),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (isSelected) MaterialTheme.colorScheme.primary

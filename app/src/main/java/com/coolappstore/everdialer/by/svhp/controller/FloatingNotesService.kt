@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -71,7 +73,7 @@ class FloatingNotesService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY }
-        val name   = intent?.getStringExtra(EXTRA_CONTACT_NAME) ?: "Unknown"
+        val name   = intent?.getStringExtra(EXTRA_CONTACT_NAME) ?: trStr("Unknown")
         val number = intent?.getStringExtra(EXTRA_PHONE_NUMBER) ?: ""
         removeOverlay()
         showOverlay(name, number)
@@ -220,7 +222,7 @@ private fun FloatingNoteOverlay(
                             // Only Close button – Save icon removed
                             SpringIconButton(onClick = { saveAndDismiss() }) {
                                 Icon(
-                                    Icons.Default.Close, "Close",
+                                    Icons.Default.Close, tr("Close"),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -235,7 +237,7 @@ private fun FloatingNoteOverlay(
                             modifier      = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 90.dp, max = 240.dp),
-                            placeholder   = { Text("Type your note here…") },
+                            placeholder   = { Text(tr("Type your note here…")) },
                             shape         = RoundedCornerShape(14.dp),
                             minLines      = 3,
                             maxLines      = 9
@@ -260,7 +262,7 @@ private fun FloatingNoteOverlay(
                                 interactionSource = btnSrc,
                                 modifier          = Modifier.graphicsLayer(scaleX = btnScale, scaleY = btnScale),
                                 shape             = RoundedCornerShape(12.dp)
-                            ) { Text("Save & Close") }
+                            ) { Text(tr("Save & Close")) }
                         }
                     }
                 }

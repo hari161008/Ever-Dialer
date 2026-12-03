@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.controller.util
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import java.util.Locale
@@ -20,6 +21,15 @@ fun tr(key: String): String {
 }
 
 /**
+ * Convenience composable to translate and format a string key with arguments using [LocalAppLanguage].
+ */
+@Composable
+fun tr(key: String, vararg args: Any?): String {
+    val lang = LocalAppLanguage.current
+    return AppStrings.format(key, lang, *args)
+}
+
+/**
  * String extension to translate inline within composables.
  */
 @Composable
@@ -30,20 +40,37 @@ fun String.tr(): String {
 }
 
 /**
+ * Non-composable Context helpers for Toasts, notifications, and Services.
+ */
+fun Context.trStr(key: String): String {
+    val lang = PreferenceManager(this).getAppLanguage()
+    return AppStrings.get(key, lang)
+}
+
+fun Context.trStr(key: String, vararg args: Any?): String {
+    val lang = PreferenceManager(this).getAppLanguage()
+    return AppStrings.format(key, lang, *args)
+}
+
+/**
  * Centralized in-memory translation repository for Ever Dialer UI strings.
  * Guarantees zero crashes and complete fallback to English whenever a translation key is missing.
  */
 object AppStrings {
 
-    fun get(key: String, langCode: String): String {
+    @Volatile
+    var currentLanguage: String = PreferenceManager.LANGUAGE_SYSTEM
+
+    fun get(key: String, langCode: String = currentLanguage): String {
         val targetLang = if (langCode == PreferenceManager.LANGUAGE_SYSTEM) {
-            Locale.getDefault().language.lowercase()
+            AppLanguageManager.resolveLocale(langCode).language.lowercase(Locale.ROOT)
         } else {
-            langCode.lowercase()
+            langCode.lowercase(Locale.ROOT)
         }
 
         val map = when (targetLang) {
             PreferenceManager.LANGUAGE_ARABIC, "ar" -> ARABIC
+            PreferenceManager.LANGUAGE_FARSI, "fa" -> FARSI
             PreferenceManager.LANGUAGE_HINDI, "hi" -> HINDI
             PreferenceManager.LANGUAGE_TAMIL, "ta" -> TAMIL
             else -> null
@@ -51,6 +78,310 @@ object AppStrings {
 
         return map?.get(key) ?: key
     }
+
+    fun format(key: String, langCode: String = currentLanguage, vararg args: Any?): String {
+        val template = get(key, langCode)
+        return try {
+            String.format(AppLanguageManager.resolveLocale(langCode), template, *args)
+        } catch (_: Throwable) {
+            template
+        }
+    }
+
+    private val FARSI: Map<String, String> = mapOf(
+        // Navigation & Tabs
+        "Favourites" to "علاقه‌مندی‌ها",
+        "Favorites" to "علاقه‌مندی‌ها",
+        "Calls" to "تماس‌ها",
+        "Recents" to "تماس‌های اخیر",
+        "Contacts" to "مخاطبین",
+        "SMS" to "پیامک",
+        "Groups" to "گروه‌ها",
+        "Recordings" to "ضبط‌ها",
+        "Notes" to "یادداشت‌ها",
+        "Dialpad" to "صفحه‌کلید شماره‌گیری",
+        "Search in Ever Dialer" to "جستجو در Ever Dialer",
+        "Search" to "جستجو",
+        "Settings" to "تنظیمات",
+
+        // Settings Sections
+        "General" to "عمومی",
+        "Appearance" to "ظاهر",
+        "Gestures" to "حرکات",
+        "Call Screen" to "صفحه تماس",
+        "Advanced" to "پیشرفته",
+        "Backup & Restore" to "پشتیبان‌گیری و بازیابی",
+        "Languages" to "زبان‌ها",
+        "About" to "درباره",
+
+        // Settings Items
+        "Default Phone App" to "برنامه تلفن پیش‌فرض",
+        "Make Ever Dialer your primary phone application" to "Ever Dialer را به عنوان برنامه اصلی تلفن خود قرار دهید",
+        "Speed Dial" to "شماره‌گیری سریع",
+        "Quick Responses" to "پاسخ‌های سریع",
+        "Blocked Numbers" to "شماره‌های مسدودشده",
+        "Manage blocked phone numbers" to "مدیریت شماره‌های تلفن مسدودشده",
+        "Sound & Vibration" to "صدا و لرزش",
+        "Display & Theme" to "نمایش و پوسته",
+        "Swipe Actions" to "اقدامات کشیدن",
+        "Call Recording" to "ضبط تماس",
+        "SIM Cards" to "سیم‌کارت‌ها",
+        "Configure default SIM and preferences" to "پیکربندی سیم‌کارت پیش‌فرض و ترجیحات",
+        "App language and layout direction" to "زبان برنامه و جهت چیدمان",
+        "About Ever Dialer" to "درباره Ever Dialer",
+        "Version" to "نسخه",
+        "Search settings" to "جستجو در تنظیمات",
+        "Back" to "بازگشت",
+
+        // Languages Screen
+        "Choose App Language" to "انتخاب زبان برنامه",
+        "Right-to-Left (RTL)" to "راست‌به‌چپ (RTL)",
+        "Selecting Arabic activates Right-to-Left layout throughout the app, mirroring navigation and swipes while preserving standard dialpad keys." to "انتخاب زبان‌های راست‌به‌چپ مانند فارسی و عربی، چیدمان راست‌به‌چپ را در سراسر برنامه فعال می‌کند و پیمایش و کشیدن را قرینه می‌کند، در حالی که استاندارد صفحه‌کلید شماره‌گیری حفظ می‌شود.",
+        "System default" to "پیش‌فرض سیستم",
+        "Follow System" to "پیروی از سیستم",
+        "English" to "انگلیسی",
+        "Arabic" to "عربی",
+        "Farsi" to "فارسی",
+        "Hindi" to "هندی",
+        "Tamil" to "تامیلی",
+
+        // Call Logs & Filters
+        "All" to "همه",
+        "Missed" to "ازدست‌رفته",
+        "Known" to "شناخته‌شده",
+        "Unknown" to "ناشناس",
+        "Incoming" to "ورودی",
+        "Outgoing" to "خروجی",
+        "Blocked" to "مسدودشده",
+        "Today" to "امروز",
+        "Call Time" to "مدت تماس",
+        "No recent calls" to "تماس اخیری وجود ندارد",
+        "No call history found" to "سابقه تماسی یافت نشد",
+        "Clear call log" to "پاک کردن گزارش تماس",
+        "Delete" to "حذف",
+        "Cancel" to "لغو",
+        "Delete entries?" to "موارد حذف شوند؟",
+        "This will permanently delete the selected call log entries." to "این کار موارد انتخاب‌شده از گزارش تماس را برای همیشه حذف می‌کند.",
+        "Grouped based on date" to "دسته‌بندی‌شده بر اساس تاریخ",
+
+        // Contacts
+        "Search contacts" to "جستجوی مخاطبین",
+        "Search contacts..." to "جستجوی مخاطبین...",
+        "Create contact" to "ایجاد مخاطب",
+        "Create new contact" to "ایجاد مخاطب جدید",
+        "Add Contact" to "افزودن مخاطب",
+        "Add a new contact" to "افزودن یک مخاطب جدید",
+        "Add to existing contact" to "افزودن به مخاطب موجود",
+        "Select contact" to "انتخاب مخاطب",
+        "No contacts found" to "مخاطبی یافت نشد",
+        "Ungrouped" to "بدون گروه",
+        "Call" to "تماس",
+        "Message" to "پیام",
+        "Edit" to "ویرایش",
+        "Share" to "اشتراک‌گذاری",
+        "Add favorite" to "افزودن به علاقه‌مندی‌ها",
+        "Add to favorites" to "افزودن به علاقه‌مندی‌ها",
+        "Remove from favorites" to "حذف از علاقه‌مندی‌ها",
+        "No favorites yet" to "هنوز علاقه‌مندی وجود ندارد",
+        "No favourites yet" to "هنوز علاقه‌مندی وجود ندارد",
+        "No Favorites Yet" to "هنوز علاقه‌مندی وجود ندارد",
+        "Star a contact to add them here" to "برای افزودن مخاطب به اینجا، آن را ستاره‌دار کنید",
+        "Add a new number to existing contact" to "افزودن شماره جدید به مخاطب موجود",
+        "Mobile" to "موبایل",
+        "Home" to "منزل",
+        "Work" to "محل کار",
+        "Other" to "سایر",
+
+        // In-Call & Call Activity
+        "Incoming Call" to "تماس ورودی",
+        "Calling" to "در حال تماس",
+        "Calling..." to "در حال تماس...",
+        "Call Ended" to "تماس پایان یافت",
+        "On Hold" to "در انتظار",
+        "Choose account" to "انتخاب حساب",
+        "Declined" to "رد شد",
+        "Hanging up..." to "در حال قطع تماس...",
+        "Connecting..." to "در حال اتصال...",
+        "Swipe to answer" to "برای پاسخ دادن بکشید",
+        "Swipe to decline" to "برای رد کردن بکشید",
+        "Answer" to "پاسخ",
+        "Decline" to "رد کردن",
+        "Mute" to "بی‌صدا",
+        "Unmute" to "رفع بی‌صدا",
+        "Speaker" to "بلندگو",
+        "Keypad" to "صفحه‌کلید",
+        "Hold" to "نگه‌داشتن",
+        "Unhold" to "ادامه تماس",
+        "Merge" to "ادغام",
+        "Merge Calls" to "ادغام تماس‌ها",
+        "Add Person" to "افزودن فرد",
+        "Add call" to "افزودن تماس",
+        "Note" to "یادداشت",
+        "Record" to "ضبط",
+        "Stop" to "توقف",
+        "Recording" to "در حال ضبط",
+        "Bluetooth" to "بلوتوث",
+        "Hang Up" to "قطع تماس",
+        "End call" to "پایان تماس",
+        "Auto Redial?" to "شماره‌گیری مجدد خودکار؟",
+        "Redial" to "شماره‌گیری مجدد",
+        "Redial attempts" to "تلاش‌های شماره‌گیری مجدد",
+
+        // Common Actions
+        "OK" to "تایید",
+        "Done" to "انجام شد",
+        "Save" to "ذخیره",
+        "Close" to "بستن",
+        "Apply" to "اعمال",
+        "Reset" to "بازنشانی",
+        "Open" to "باز کردن",
+        "Yes" to "بله",
+        "No" to "خیر",
+        "Voicemail" to "پست صوتی",
+        "Clear" to "پاک کردن",
+
+        // Additional UI Strings
+        "Select All" to "انتخاب همه",
+        "Deselect All" to "لغو انتخاب همه",
+        "Select" to "انتخاب",
+        "Delete Recording?" to "حذف ضبط؟",
+        "Recording Info" to "اطلاعات ضبط",
+        "Call recording is turned off" to "ضبط تماس خاموش است",
+        "Calls aren't being monitored or recorded. Tap to turn it on in Settings." to "تماس‌ها نظارت یا ضبط نمی‌شوند. برای روشن کردن به تنظیمات بروید.",
+        "Checking for Updates" to "در حال بررسی برای به‌روزرسانی‌ها",
+        "You're Up to Date" to "برنامه شما به‌روز است",
+        "Great!" to "عالی!",
+        "View Update" to "مشاهده به‌روزرسانی",
+        "Later" to "بعداً",
+        "Downloading Update" to "در حال دانلود به‌روزرسانی",
+        "Installing when ready…" to "نصب هنگام آماده شدن…",
+        "Update Check Failed" to "بررسی به‌روزرسانی ناموفق بود",
+        "Choose Sim" to "انتخاب سیم‌کارت",
+        "Choose Default Number" to "انتخاب شماره پیش‌فرض",
+        "Ask Every Time" to "هر بار پرسیده شود",
+        "Select Number" to "انتخاب شماره",
+        "Call is Ongoing — Tap to return" to "تماس در جریان است — برای بازگشت ضربه بزنید",
+        "Set Up App Lock" to "تنظیم قفل برنامه",
+        "Create a PIN" to "ایجاد رمز PIN",
+        "Confirm your PIN" to "تایید رمز PIN",
+        "Create a Password" to "ایجاد رمز عبور",
+        "Confirm password" to "تایید رمز عبور",
+        "Unlock with Biometrics" to "باز کردن با بیومتریک",
+        "App Lock Enabled" to "قفل برنامه فعال شد",
+        "Type your note here…" to "یادداشت خود را اینجا بنویسید…",
+        "Type your note here..." to "یادداشت خود را اینجا بنویسید...",
+        "Save & Close" to "ذخیره و بستن",
+        "Type a message..." to "تایپ پیام...",
+        "Grouped based on number" to "دسته‌بندی‌شده بر اساس شماره",
+        "App Lock" to "قفل برنامه",
+        "Add Code" to "افزودن کد",
+        "Title / Name *" to "عنوان / نام *",
+        "Code or Number *" to "کد یا شماره *",
+        "Description / Note (Optional)" to "توضیحات / یادداشت (اختیاری)",
+        "Delete Custom Code?" to "حذف کد سفارشی؟",
+        "Check for Updates" to "بررسی برای به‌روزرسانی",
+        "Delayed Sending" to "ارسال با تاخیر",
+        "Message Signature" to "امضای پیام",
+        "Enable signature" to "فعال‌سازی امضا",
+        "Maximum MMS Size" to "حداکثر اندازه MMS",
+        "Swipe Right Action" to "اقدام کشیدن به راست",
+        "Swipe Left Action" to "اقدام کشیدن به چپ",
+        "Show Favourites in list" to "نمایش علاقه‌مندی‌ها در فهرست",
+        "Volume DND" to "DND دکمه‌های صدا",
+        "Auto Call Haptics" to "بازخورد لمسی خودکار تماس",
+        "Edit Ring Haptic" to "ویرایش لرزش زنگ",
+        "Ring Haptic" to "لرزش زنگ",
+        "Call Haptic" to "لرزش تماس",
+        "Test Call Haptic" to "تست لرزش تماس",
+        "Clear all" to "پاک کردن همه",
+        "Clear All" to "پاک کردن همه",
+        "Reassign / Replace" to "تخصیص مجدد / جایگزینی",
+        "Remove Speed Dial" to "حذف شماره‌گیری سریع",
+        "Voicemail Number" to "شماره پست صوتی",
+        "Call Voicemail" to "تماس با پست صوتی",
+        "Change Voicemail Number" to "تغییر شماره پست صوتی",
+        "Reset to Carrier Default" to "بازنشانی به پیش‌فرض اپراتور",
+        "No custom codes saved yet" to "هنوز هیچ کد سفارشی ذخیره نشده است",
+        "Hidden Contacts" to "مخاطبین پنهان",
+        "Contacts Hider Settings" to "تنظیمات مخفی‌کننده مخاطبین",
+        "Remove Imported" to "حذف موارد واردشده",
+        "Clean Up Groups" to "پاکسازی گروه‌ها",
+        "Open SMS Settings" to "باز کردن تنظیمات پیامک",
+        "Default SMS app required" to "برنامه پیامک پیش‌فرض الزامی است",
+        "Set as default" to "تنظیم به عنوان پیش‌فرض",
+        "Empty trash" to "خالی کردن سطل زباله",
+        "Empty trash?" to "خالی کردن سطل زباله؟",
+        "Delete permanently" to "حذف دائمی",
+        "Delete permanently?" to "حذف دائمی؟",
+        "Send now" to "ارسال اکنون",
+        "Change date" to "تغییر تاریخ",
+        "Change time" to "تغییر زمان",
+        "Add Phone" to "افزودن تلفن",
+        "Add Email" to "افزودن ایمیل",
+        "Add Address" to "افزودن آدرس",
+        "Birthday" to "تاریخ تولد",
+        "Description" to "توضیحات",
+        "Visibility" to "قابلیت دیدن",
+        "Show full history" to "نمایش کامل سابقه",
+        "Contact QR" to "QR مخاطب",
+        "Use" to "استفاده",
+        "Name (A to Z)" to "نام (الف تا ی)",
+        "Name (Z to A)" to "نام (ی تا الف)",
+        "Most Contacts" to "بیشترین مخاطبین",
+        "Least Contacts" to "کمترین مخاطبین",
+        "Select text" to "انتخاب متن",
+        "Copy all" to "کپی همه",
+        "Schedule" to "زمان‌بندی",
+        "Next" to "بعدی",
+        "Compact" to "فشرده",
+        "Tall" to "بلند",
+        "Small" to "کوچک",
+        "Large" to "بزرگ",
+        "Narrow" to "باریک",
+        "Full Width" to "عرض کامل",
+        "End Call" to "پایان تماس",
+        "Category Name" to "نام دسته‌بندی",
+        "Specified" to "مشخص‌شده",
+        "Exclude" to "استثنا",
+        "Choose Backup Credential" to "انتخاب اعتبار پشتیبان",
+        "Animation Style" to "سبک پویانمایی",
+        "Context Menu Elements" to "عناصر منوی سیاق",
+        "App Theme" to "پوسته برنامه",
+        "Color Mode" to "حالت رنگ",
+        "Theme Colors" to "رنگ‌های پوسته",
+        "Primary Color" to "رنگ اصلی",
+        "Hex Color" to "کد رنگ هگز",
+        "Fonts" to "قلم‌ها",
+        "Roundness" to "گردی گوشه‌ها",
+        "Visual Effects" to "جلوه‌های بصری",
+        "Call UI" to "رابط کاربری تماس",
+        "UI Elements" to "عناصر رابط کاربری",
+        "Avatars" to "آواتارها",
+        "App Name" to "نام برنامه",
+        "Syncing with PC…" to "در حال همگام‌سازی با کامپیوتر…",
+        "Connecting…" to "در حال اتصال…",
+        "Retry Sync" to "تلاش مجدد همگام‌سازی",
+        "Timeline" to "خط زمانی",
+        "Recorder" to "ضبط‌کننده",
+        "Strength" to "شدت",
+        "Time offset" to "افست زمانی",
+        "Auto" to "خودکار",
+        "Custom" to "سفارشی",
+        "Intensity" to "شدت",
+        "How Auto Beat Haptics works" to "نحوه کارکرد بازخورد لمسی خودکار",
+        "Beat Sensitivity" to "حسایت ضربه",
+        "Haptic Strength" to "شدت لرزش",
+        "Heads up" to "توجه",
+        "Got it" to "متوجه شدم",
+        "Retry" to "تلاش مجدد",
+        "Device Compatible" to "دستگاه سازگار است",
+        "Device Not Compatible" to "دستگاه سازگار نیست",
+        "Network Mode" to "حالت شبکه",
+        "Configuration Preview" to "پیش‌نمایش پیکربندی",
+        "Save Configuration" to "ذخیره پیکربندی",
+        "Grant Usage Access" to "اعطای دسترسی استفاده",
+        "Search apps" to "جستجوی برنامه‌ها"
+    )
 
     private val ARABIC: Map<String, String> = mapOf(
         // Navigation & Tabs
@@ -105,6 +436,7 @@ object AppStrings {
         "Follow System" to "حسب النظام",
         "English" to "الإنجليزية",
         "Arabic" to "العربية",
+        "Farsi" to "الفارسية",
         "Hindi" to "الهندية",
         "Tamil" to "التاميلية",
 
@@ -257,6 +589,7 @@ object AppStrings {
         "Follow System" to "सिस्टम के अनुसार",
         "English" to "अंग्रेज़ी",
         "Arabic" to "अरबी",
+        "Farsi" to "फरसी",
         "Hindi" to "हिन्दी",
         "Tamil" to "तमिल",
 
@@ -409,6 +742,7 @@ object AppStrings {
         "Follow System" to "கணினி அமைப்புப்படி",
         "English" to "ஆங்கிலம்",
         "Arabic" to "அரபு",
+        "Farsi" to "தமிழ்",
         "Hindi" to "இந்தி",
         "Tamil" to "தமிழ்",
 

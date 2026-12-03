@@ -76,12 +76,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.system.BiometricAvailability
 import com.coolappstore.evercallrecorder.by.svhp.system.checkBiometricAvailability
@@ -108,6 +111,7 @@ fun AppLockSetupDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
 
     var step by remember { mutableStateOf(AppLockSetupStep.CHOOSE_METHOD) }
@@ -201,11 +205,11 @@ fun AppLockSetupDialog(
     fun handlePasswordSubmit() {
         when {
             passwordInput.length < APP_LOCK_PASSWORD_MIN_LENGTH -> {
-                passwordError = "Use at least $APP_LOCK_PASSWORD_MIN_LENGTH characters"
+                passwordError = resources.getString(R.string.rec_app_lock_min_chars_error, APP_LOCK_PASSWORD_MIN_LENGTH)
                 passwordShakeTrigger++
             }
             passwordInput != passwordConfirmInput -> {
-                passwordError = "Passwords don't match"
+                passwordError = resources.getString(R.string.rec_app_lock_passwords_mismatch)
                 passwordShakeTrigger++
                 passwordConfirmInput = ""
             }
@@ -224,7 +228,10 @@ fun AppLockSetupDialog(
             if (biometricAttempt == 0 && hasShownBiometricPrompt) return@LaunchedEffect
             biometricError = null
             hasShownBiometricPrompt = true
-            showBiometricPrompt("Confirm it's you", "Use your fingerprint or face to enable App Lock")
+            showBiometricPrompt(
+                resources.getString(R.string.rec_app_lock_confirm_you_lower),
+                resources.getString(R.string.rec_app_lock_enable_bio_subtitle)
+            )
         }
     }
 
@@ -244,13 +251,13 @@ fun AppLockSetupDialog(
                 ) {
                     AnimatedVisibility(visible = step != AppLockSetupStep.CHOOSE_METHOD && step != AppLockSetupStep.SUCCESS) {
                         IconButton(onClick = { goBack() }) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.rec_back))
                         }
                     }
                     Spacer(modifier = Modifier.weight(1f))
                     if (step != AppLockSetupStep.SUCCESS) {
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Cancel")
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.general_cancel))
                         }
                     }
                 }
@@ -274,8 +281,8 @@ fun AppLockSetupDialog(
                             onChooseBiometric = { resetAllInput(); step = AppLockSetupStep.BIOMETRIC }
                         )
                         AppLockSetupStep.PIN_ENTER -> PinEntryStep(
-                            title = "Create a PIN",
-                            subtitle = "Choose $APP_LOCK_PIN_MIN_LENGTH to $APP_LOCK_PIN_MAX_LENGTH digits.",
+                            title = stringResource(R.string.rec_app_lock_create_pin),
+                            subtitle = stringResource(R.string.rec_app_lock_create_pin_desc, APP_LOCK_PIN_MIN_LENGTH, APP_LOCK_PIN_MAX_LENGTH),
                             pinValue = pinInput,
                             isError = false,
                             shakeTrigger = 0,
@@ -285,8 +292,8 @@ fun AppLockSetupDialog(
                             onManualConfirm = ::handlePinManualConfirm
                         )
                         AppLockSetupStep.PIN_CONFIRM -> PinEntryStep(
-                            title = "Confirm your PIN",
-                            subtitle = if (pinError) "PINs didn't match - try again." else "Enter it once more to confirm.",
+                            title = stringResource(R.string.rec_app_lock_confirm_pin),
+                            subtitle = if (pinError) stringResource(R.string.rec_app_lock_pin_mismatch) else stringResource(R.string.rec_app_lock_pin_confirm_desc),
                             pinValue = pinInput,
                             pinSlotCount = firstPin.length,
                             isError = pinError,
@@ -338,36 +345,36 @@ private fun MethodChooserStep(
             Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(28.dp))
         }
         Spacer(modifier = Modifier.height(20.dp))
-        Text("Set Up App Lock", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.rec_app_lock_setup_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            "Choose how you'd like to confirm it's really you before Ever Call Recorder opens.",
+            stringResource(R.string.rec_app_lock_setup_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(28.dp))
         MethodOptionCard(
             method = AppPreferences.AppLockMethod.PIN,
-            title = "PIN",
-            description = "A numeric code, $APP_LOCK_PIN_MIN_LENGTH digits or more",
+            title = stringResource(R.string.rec_app_lock_pin),
+            description = stringResource(R.string.rec_app_lock_pin_desc, APP_LOCK_PIN_MIN_LENGTH),
             onClick = onChoosePin
         )
         Spacer(modifier = Modifier.height(12.dp))
         MethodOptionCard(
             method = AppPreferences.AppLockMethod.PASSWORD,
-            title = "Password",
-            description = "An alphanumeric password you choose",
+            title = stringResource(R.string.rec_app_lock_password),
+            description = stringResource(R.string.rec_app_lock_password_desc),
             onClick = onChoosePassword
         )
         Spacer(modifier = Modifier.height(12.dp))
         MethodOptionCard(
             method = AppPreferences.AppLockMethod.BIOMETRIC,
-            title = "Biometrics",
+            title = stringResource(R.string.rec_app_lock_biometrics),
             description = when (biometricAvailability) {
-                BiometricAvailability.READY         -> "Use your fingerprint or face unlock"
-                BiometricAvailability.NONE_ENROLLED -> "No fingerprint or face set up on this device yet"
-                BiometricAvailability.NO_HARDWARE   -> "This device has no biometric sensor"
-                BiometricAvailability.UNAVAILABLE   -> "Temporarily unavailable on this device"
+                BiometricAvailability.READY         -> stringResource(R.string.rec_app_lock_bio_ready)
+                BiometricAvailability.NONE_ENROLLED -> stringResource(R.string.rec_app_lock_bio_none_enrolled)
+                BiometricAvailability.NO_HARDWARE   -> stringResource(R.string.rec_app_lock_bio_no_hardware)
+                BiometricAvailability.UNAVAILABLE   -> stringResource(R.string.rec_app_lock_bio_unavailable)
             },
             enabled = biometricAvailability == BiometricAvailability.READY,
             onClick = onChooseBiometric
@@ -379,7 +386,7 @@ private fun MethodChooserStep(
                              else Settings.ACTION_FINGERPRINT_ENROLL
                 context.startActivity(Intent(action))
             }) {
-                Text("Set up a fingerprint or face in system settings")
+                Text(stringResource(R.string.rec_app_lock_bio_enroll_system))
             }
         }
     }
@@ -497,7 +504,7 @@ private fun FilledKeyButton(onClick: () -> Unit) {
         modifier = Modifier.size(56.dp)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Icon(Icons.Outlined.Check, contentDescription = "Confirm PIN", tint = MaterialTheme.colorScheme.onPrimary)
+            Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.rec_app_lock_confirm_pin_cd), tint = MaterialTheme.colorScheme.onPrimary)
         }
     }
 }
@@ -526,10 +533,10 @@ private fun PasswordStep(
                 .verticalScroll(scrollState)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Create a Password", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.rec_app_lock_create_password), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                "Use at least $APP_LOCK_PASSWORD_MIN_LENGTH characters.",
+                stringResource(R.string.rec_app_lock_min_chars, APP_LOCK_PASSWORD_MIN_LENGTH),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -538,11 +545,11 @@ private fun PasswordStep(
                 modifier = Modifier.fillMaxWidth().offset(x = shake.value.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                AppLockPasswordField(value = password, onValueChange = onPasswordChange, label = "Password", isError = errorText != null)
+                AppLockPasswordField(value = password, onValueChange = onPasswordChange, label = stringResource(R.string.rec_app_lock_password), isError = errorText != null)
                 AppLockPasswordField(
                     value = confirmPassword,
                     onValueChange = onConfirmChange,
-                    label = "Confirm password",
+                    label = stringResource(R.string.rec_app_lock_confirm_password_label),
                     isError = errorText != null,
                     imeAction = ImeAction.Done,
                     onImeAction = onSubmit
@@ -566,7 +573,7 @@ private fun PasswordStep(
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("Set Password", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.rec_app_lock_set_password), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.height(24.dp))
     }
@@ -601,10 +608,10 @@ private fun BiometricStep(
     }
 
     val textContent: @Composable () -> Unit = {
-        Text("Confirm It's You", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.rec_app_lock_confirm_you_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = errorText ?: "Follow the system prompt to enable biometric unlock.",
+            text = errorText ?: stringResource(R.string.rec_app_lock_bio_prompt_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = if (errorText != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -612,9 +619,9 @@ private fun BiometricStep(
         Spacer(modifier = Modifier.height(28.dp))
         AnimatedVisibility(visible = errorText != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Button(onClick = onRetry, shape = CircleShape) { Text("Try Again") }
+                Button(onClick = onRetry, shape = CircleShape) { Text(stringResource(R.string.rec_app_lock_try_again)) }
                 Spacer(modifier = Modifier.height(8.dp))
-                TextButton(onClick = onUseAnotherMethod) { Text("Use PIN or Password instead") }
+                TextButton(onClick = onUseAnotherMethod) { Text(stringResource(R.string.rec_app_lock_use_pin_or_password)) }
             }
         }
     }
@@ -667,10 +674,11 @@ private fun SuccessStep(method: AppPreferences.AppLockMethod) {
             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
         }
         Spacer(modifier = Modifier.height(20.dp))
-        Text("App Lock Enabled", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.rec_app_lock_enabled_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(6.dp))
+        val methodLabel = appLockMethodLabel(method)
         Text(
-            "Protected with ${appLockMethodLabel(method)}",
+            stringResource(R.string.rec_app_lock_protected_with, methodLabel),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

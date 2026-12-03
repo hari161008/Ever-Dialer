@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
@@ -125,7 +126,7 @@ fun NavigationSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Navigation Options",
+                        tr("Navigation Options"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -146,7 +147,10 @@ fun NavigationSettingsScreen(
                         )
                         RivoListItem(
                             headline = "Default Tab Section",
-                            supporting = "Choose which tab opens when the app starts (currently: ${allTabOptions.firstOrNull { it.key == defaultTab }?.label ?: "Calls"})",
+                            supporting = tr(
+                                "Choose which tab opens when the app starts (currently: %1\$s)",
+                                tr(allTabOptions.firstOrNull { it.key == defaultTab }?.label ?: "Calls")
+                            ),
                             leadingIcon = Icons.Default.Tab,
                             iconContainerColor = ColorIndigo,
                             trailingIcon = Icons.Default.ChevronRight,
@@ -227,11 +231,11 @@ fun NavigationSettingsScreen(
         AlertDialog(
             onDismissRequest = { showDefaultTabDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorIndigo) },
-            title = { Text("Default Tab Section") },
+            title = { Text(tr("Default Tab Section")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which tab opens when the app starts.",
+                        tr("Choose which tab opens when the app starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -263,7 +267,7 @@ fun NavigationSettingsScreen(
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    option.label,
+                                    tr(option.label),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.weight(1f),
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -286,7 +290,7 @@ fun NavigationSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultTabDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultTabDialog = false }) { Text(tr("Done")) }
             }
         )
     }

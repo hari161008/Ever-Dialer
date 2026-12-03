@@ -43,6 +43,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity
 import org.koin.core.context.GlobalContext
 
@@ -443,7 +444,7 @@ fun PlayPermissionsScreen(
                         contentColor = onPrimaryCont
                     ) {
                         Text(
-                            text = "Skip",
+                            text = tr("Skip"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -474,7 +475,7 @@ fun PlayPermissionsScreen(
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            text = "App Permissions",
+                            text = tr("App Permissions"),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = onPrimaryCont,
@@ -482,7 +483,7 @@ fun PlayPermissionsScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Ever Dialer requires the following permissions to handle phone calls, contacts, floating heads, and messages.",
+                            text = tr("Ever Dialer requires the following permissions to handle phone calls, contacts, floating heads, and messages."),
                             style = MaterialTheme.typography.bodySmall,
                             color = onPrimaryCont.copy(alpha = 0.78f),
                             lineHeight = 16.sp
@@ -504,7 +505,7 @@ fun PlayPermissionsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Setup Progress",
+                            text = tr("Setup Progress"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium
@@ -579,7 +580,7 @@ fun PlayPermissionsScreen(
                             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = if (isComplete) "Continue" else "Grant Access",
+                                text = tr(if (isComplete) "Continue" else "Grant Access"),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -647,13 +648,13 @@ private fun PermissionRow(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = label,
+                    text = tr(label),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = onSurface
                 )
                 Text(
-                    text = description,
+                    text = tr(description),
                     style = MaterialTheme.typography.bodySmall,
                     color = onSurfaceVar,
                     lineHeight = 15.sp
@@ -676,7 +677,7 @@ private fun PermissionRow(
                         modifier = Modifier.size(12.dp)
                     )
                     Text(
-                        text = statusOverride ?: if (granted) "Granted" else "Required",
+                        text = statusOverride?.let { tr(it) } ?: tr(if (granted) "Granted" else "Required"),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (granted) primary else error,
                         fontWeight = FontWeight.Bold

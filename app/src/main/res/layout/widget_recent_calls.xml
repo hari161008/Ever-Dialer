@@ -22,10 +22,11 @@
             android:tint="#FFFFFFFF" />
 
         <TextView
+            android:id="@+id/tv_widget_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Recent Calls"
+            android:text="@string/widget_recent_calls_title"
             android:textColor="#FFFFFFFF"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -40,7 +41,7 @@
             android:tint="#FFFFFFFF"
             android:background="@android:color/transparent"
             android:alpha="0.8"
-            android:contentDescription="Open dialer" />
+            android:contentDescription="@string/widget_open_dialer" />
 
     </LinearLayout>
 

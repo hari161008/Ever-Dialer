@@ -67,6 +67,8 @@ import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.util.BackgroundMediaManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.WallpaperExportHelper
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -699,7 +701,7 @@ fun CustomBackgroundOptionsPopup(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load image", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Failed to load image"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -723,7 +725,7 @@ fun CustomBackgroundOptionsPopup(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load video", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Failed to load video"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -751,12 +753,12 @@ fun CustomBackgroundOptionsPopup(
                         if (tempFile.exists() && tempFile.length() > 0) {
                             onOpenEditor(tempFile, isVideo, if (isVideo) "video" else "picture")
                         } else {
-                            Toast.makeText(context, "Could not open selected file", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Could not open selected file"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load file: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Failed to load file: %1\$s", e.message ?: ""), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -809,12 +811,12 @@ fun CustomBackgroundOptionsPopup(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                dialogTitle ?: "Choose Custom Background",
+                                dialogTitle?.let { tr(it) } ?: tr("Choose Custom Background"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                dialogSubtitle ?: "${target.title} Screen",
+                                dialogSubtitle?.let { tr(it) } ?: tr("%1\$s Screen", tr(target.title)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -828,8 +830,8 @@ fun CustomBackgroundOptionsPopup(
                         icon = Icons.Outlined.NotInterested,
                         iconTint = MaterialTheme.colorScheme.primary,
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        title = "None",
-                        subtitle = noneSubtitle ?: "Default caller background",
+                        title = tr("None"),
+                        subtitle = noneSubtitle?.let { tr(it) } ?: tr("Default caller background"),
                         isSelected = currentType == "none" || currentType.isEmpty(),
                         onClick = {
                             onSelectNone()
@@ -844,8 +846,8 @@ fun CustomBackgroundOptionsPopup(
                         icon = Icons.Outlined.PhoneAndroid,
                         iconTint = MaterialTheme.colorScheme.primary,
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        title = "Wallpaper",
-                        subtitle = if (onSelectWallpaper != null) "Current device live / system wallpaper" else (if (isLoadingWallpaper) "Extracting wallpaper..." else "Current device system wallpaper"),
+                        title = tr("Wallpaper"),
+                        subtitle = if (onSelectWallpaper != null) tr("Current device live / system wallpaper") else (if (isLoadingWallpaper) tr("Extracting wallpaper...") else tr("Current device system wallpaper")),
                         isSelected = currentType == "wallpaper",
                         onClick = {
                             if (onSelectWallpaper != null) {
@@ -860,7 +862,7 @@ fun CustomBackgroundOptionsPopup(
                                         if (wallpaperFile != null) {
                                             onOpenEditor(wallpaperFile, false, "wallpaper")
                                         } else {
-                                            Toast.makeText(context, "Could not extract system wallpaper", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.trStr("Could not extract system wallpaper"), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }
@@ -875,8 +877,8 @@ fun CustomBackgroundOptionsPopup(
                         icon = Icons.Outlined.Image,
                         iconTint = MaterialTheme.colorScheme.primary,
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        title = "Custom Picture",
-                        subtitle = "Pick a photo or image from gallery",
+                        title = tr("Custom Picture"),
+                        subtitle = tr("Pick a photo or image from gallery"),
                         isSelected = currentType == "picture",
                         onClick = {
                             imagePickerLauncher.launch("image/*")
@@ -890,8 +892,8 @@ fun CustomBackgroundOptionsPopup(
                         icon = Icons.Outlined.Videocam,
                         iconTint = MaterialTheme.colorScheme.primary,
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        title = "Custom Video",
-                        subtitle = "Pick a looping video background",
+                        title = tr("Custom Video"),
+                        subtitle = tr("Pick a looping video background"),
                         isSelected = currentType == "video",
                         onClick = {
                             videoPickerLauncher.launch("video/*")
@@ -905,8 +907,8 @@ fun CustomBackgroundOptionsPopup(
                         icon = Icons.Outlined.FolderOpen,
                         iconTint = MaterialTheme.colorScheme.primary,
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        title = "Choose from File Manager",
-                        subtitle = "Select any picture or video file",
+                        title = tr("Choose from File Manager"),
+                        subtitle = tr("Select any picture or video file"),
                         isSelected = false,
                         onClick = {
                             systemFilePickerLauncher.launch(arrayOf("image/*", "video/*", "*/*"))
@@ -923,7 +925,7 @@ fun CustomBackgroundOptionsPopup(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Cancel", fontWeight = FontWeight.Medium)
+                            Text(tr("Cancel"), fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -1110,13 +1112,13 @@ fun CustomBackgroundEditorDialog(
 
                 withContext(Dispatchers.Main) {
                     isSaving = false
-                    Toast.makeText(context, if (isPfpEditor) "Contact PFP saved successfully" else "Background saved successfully", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, if (isPfpEditor) context.trStr("Contact PFP saved successfully") else context.trStr("Background saved successfully"), Toast.LENGTH_SHORT).show()
                     onSaveSuccess()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     isSaving = false
-                    Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.trStr("Failed to save: %1\$s", e.message ?: ""), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -1287,13 +1289,13 @@ fun CustomBackgroundEditorDialog(
                     ) {
                         Column {
                             Text(
-                                if (isPfpEditor) (if (isSquare) "Square PFP Editor" else "Circle PFP Editor") else "Background Editor",
+                                if (isPfpEditor) (if (isSquare) tr("Square PFP Editor") else tr("Circle PFP Editor")) else tr("Background Editor"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                if (isPfpEditor) "Pinch or drag within ${if (isSquare) "square" else "circle"} frame" else "Pinch or drag to position & scale",
+                                if (isPfpEditor) tr(if (isSquare) "Pinch or drag within square frame" else "Pinch or drag within circle frame") else tr("Pinch or drag to position & scale"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1319,7 +1321,7 @@ fun CustomBackgroundEditorDialog(
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Reset", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                Text(tr("Reset"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -1348,7 +1350,7 @@ fun CustomBackgroundEditorDialog(
                             contentColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Zoom In", modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Add, contentDescription = tr("Zoom In"), modifier = Modifier.size(20.dp))
                     }
                     FilledTonalIconButton(
                         onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) },
@@ -1358,7 +1360,7 @@ fun CustomBackgroundEditorDialog(
                             contentColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
-                        Icon(Icons.Default.Remove, contentDescription = "Zoom Out", modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Remove, contentDescription = tr("Zoom Out"), modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -1414,7 +1416,7 @@ fun CustomBackgroundEditorDialog(
                                             }
                                         }
                                         Text(
-                                            "Dim Intensity: ${(dimValue * 100).toInt()}%",
+                                            tr("Dim Intensity: %1\$d%%", (dimValue * 100).toInt()),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -1426,14 +1428,14 @@ fun CustomBackgroundEditorDialog(
                                                 onClick = { dimValue = 0f },
                                                 modifier = Modifier.size(32.dp)
                                             ) {
-                                                Icon(Icons.Default.Refresh, contentDescription = "Reset Dim", modifier = Modifier.size(16.dp))
+                                                Icon(Icons.Default.Refresh, contentDescription = tr("Reset Dim"), modifier = Modifier.size(16.dp))
                                             }
                                         }
                                         FilledTonalIconButton(
                                             onClick = { activeSlider = null },
                                             modifier = Modifier.size(32.dp)
                                         ) {
-                                            Icon(Icons.Default.Close, contentDescription = "Close Slider", modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Default.Close, contentDescription = tr("Close Slider"), modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 }
@@ -1468,7 +1470,7 @@ fun CustomBackgroundEditorDialog(
                                             }
                                         }
                                         Text(
-                                            "Blur Intensity: ${blurValue.toInt()} dp",
+                                            tr("Blur Intensity: %1\$d dp", blurValue.toInt()),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -1480,14 +1482,14 @@ fun CustomBackgroundEditorDialog(
                                                 onClick = { blurValue = 0f },
                                                 modifier = Modifier.size(32.dp)
                                             ) {
-                                                Icon(Icons.Default.Refresh, contentDescription = "Reset Blur", modifier = Modifier.size(16.dp))
+                                                Icon(Icons.Default.Refresh, contentDescription = tr("Reset Blur"), modifier = Modifier.size(16.dp))
                                             }
                                         }
                                         FilledTonalIconButton(
                                             onClick = { activeSlider = null },
                                             modifier = Modifier.size(32.dp)
                                         ) {
-                                            Icon(Icons.Default.Close, contentDescription = "Close Slider", modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Default.Close, contentDescription = tr("Close Slider"), modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 }
@@ -1522,7 +1524,7 @@ fun CustomBackgroundEditorDialog(
                                             }
                                         }
                                         Text(
-                                            "Playback Speed: ${String.format(java.util.Locale.US, "%.2f", videoSpeed)}x",
+                                            tr("Playback Speed: %1\$sx", String.format(java.util.Locale.US, "%.2f", videoSpeed)),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -1534,14 +1536,14 @@ fun CustomBackgroundEditorDialog(
                                                 onClick = { videoSpeed = 1.0f },
                                                 modifier = Modifier.size(32.dp)
                                             ) {
-                                                Icon(Icons.Default.Refresh, contentDescription = "Reset Speed", modifier = Modifier.size(16.dp))
+                                                Icon(Icons.Default.Refresh, contentDescription = tr("Reset Speed"), modifier = Modifier.size(16.dp))
                                             }
                                         }
                                         FilledTonalIconButton(
                                             onClick = { activeSlider = null },
                                             modifier = Modifier.size(32.dp)
                                         ) {
-                                            Icon(Icons.Default.Close, contentDescription = "Close Slider", modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Default.Close, contentDescription = tr("Close Slider"), modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 }
@@ -1593,7 +1595,7 @@ fun CustomBackgroundEditorDialog(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = tr("Back"),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -1639,13 +1641,13 @@ fun CustomBackgroundEditorDialog(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Brightness4,
-                                        contentDescription = "Dim",
+                                        contentDescription = tr("Dim"),
                                         tint = if (dimValue > 0f || isDimActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(2.dp))
                                     Text(
-                                        text = if (dimValue > 0f) "${(dimValue * 100).toInt()}%" else "Dim",
+                                        text = if (dimValue > 0f) "${(dimValue * 100).toInt()}%" else tr("Dim"),
                                         color = if (dimValue > 0f || isDimActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
                                         fontWeight = FontWeight.SemiBold,
@@ -1678,13 +1680,13 @@ fun CustomBackgroundEditorDialog(
                                 ) {
                                     Icon(
                                         Icons.Outlined.BlurOn,
-                                        contentDescription = "Blur",
+                                        contentDescription = tr("Blur"),
                                         tint = if (blurValue > 0f || isBlurActive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(2.dp))
                                     Text(
-                                        text = if (blurValue > 0f) "${blurValue.toInt()}dp" else "Blur",
+                                        text = if (blurValue > 0f) tr("%1\$ddp", blurValue.toInt()) else tr("Blur"),
                                         color = if (blurValue > 0f || isBlurActive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
                                         fontWeight = FontWeight.SemiBold,
@@ -1718,13 +1720,13 @@ fun CustomBackgroundEditorDialog(
                                     ) {
                                         Icon(
                                             Icons.Outlined.Speed,
-                                            contentDescription = "Speed",
+                                            contentDescription = tr("Speed"),
                                             tint = if (videoSpeed != 1.0f || isSpeedActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.width(2.dp))
                                         Text(
-                                            text = if (videoSpeed != 1.0f) "${String.format(java.util.Locale.US, "%.1f", videoSpeed)}x" else "Speed",
+                                            text = if (videoSpeed != 1.0f) "${String.format(java.util.Locale.US, "%.1f", videoSpeed)}x" else tr("Speed"),
                                             color = if (videoSpeed != 1.0f || isSpeedActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
                                             fontWeight = FontWeight.SemiBold,
@@ -1757,13 +1759,13 @@ fun CustomBackgroundEditorDialog(
                         } else {
                             Icon(
                                 Icons.Default.Check,
-                                contentDescription = "Save",
+                                contentDescription = tr("Save"),
                                 modifier = Modifier.size(17.dp)
                             )
                         }
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            "Save",
+                            tr("Save"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,

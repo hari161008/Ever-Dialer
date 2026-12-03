@@ -1,5 +1,6 @@
 package com.supernova.networkswitch.presentation.ui.activity
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -21,17 +22,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.supernova.networkswitch.R
 import com.supernova.networkswitch.di.NetworkSwitchGraph
 import com.supernova.networkswitch.domain.model.CompatibilityState
 import com.supernova.networkswitch.domain.model.ControlMethod
 import com.supernova.networkswitch.presentation.theme.NetworkSwitchTheme
 import com.supernova.networkswitch.presentation.viewmodel.SettingsViewModel
+import com.supernova.networkswitch.util.Utils
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 
 class SettingsActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Utils.wrapContext(newBase))
+    }
     
     private val viewModel: SettingsViewModel by viewModels {
         object : ViewModelProvider.Factory {
@@ -89,12 +97,12 @@ private fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.ns_settings), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.ns_back)
                         )
                     }
                 },
@@ -154,7 +162,7 @@ private fun ControlMethodCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Control Method",
+                    text = stringResource(R.string.ns_control_method),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -162,7 +170,7 @@ private fun ControlMethodCard(
                 FilledTonalIconButton(onClick = onRetryClick) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Refresh compatibility"
+                        contentDescription = stringResource(R.string.ns_refresh_compatibility)
                     )
                 }
             }
@@ -170,7 +178,7 @@ private fun ControlMethodCard(
             Spacer(modifier = Modifier.height(8.dp))
             
             Text(
-                text = "Choose how the app should control network settings. Root method requires a rooted device, while Shizuku method works with non-rooted devices that have Shizuku installed.",
+                text = stringResource(R.string.ns_control_method_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -204,12 +212,12 @@ private fun ControlMethodCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Root Method",
+                        text = stringResource(R.string.ns_root_method),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Requires rooted device with root access granted",
+                        text = stringResource(R.string.ns_root_method_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -226,7 +234,7 @@ private fun ControlMethodCard(
                     is CompatibilityState.Compatible -> {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
-                            contentDescription = "Compatible",
+                            contentDescription = stringResource(R.string.ns_compatible),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -234,7 +242,7 @@ private fun ControlMethodCard(
                     is CompatibilityState.PermissionDenied -> {
                         Icon(
                             imageVector = Icons.Default.Error,
-                            contentDescription = "Permission denied",
+                            contentDescription = stringResource(R.string.ns_permission_denied),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -242,7 +250,7 @@ private fun ControlMethodCard(
                     is CompatibilityState.Incompatible -> {
                         Icon(
                             imageVector = Icons.Default.Error,
-                            contentDescription = "Error",
+                            contentDescription = stringResource(R.string.ns_error),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -280,12 +288,12 @@ private fun ControlMethodCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Shizuku Method",
+                        text = stringResource(R.string.ns_shizuku_method),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Works with non-rooted devices using Shizuku service",
+                        text = stringResource(R.string.ns_shizuku_method_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -302,7 +310,7 @@ private fun ControlMethodCard(
                     is CompatibilityState.Compatible -> {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
-                            contentDescription = "Compatible",
+                            contentDescription = stringResource(R.string.ns_compatible),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -310,7 +318,7 @@ private fun ControlMethodCard(
                     is CompatibilityState.PermissionDenied -> {
                         Icon(
                             imageVector = Icons.Default.Error,
-                            contentDescription = "Permission denied",
+                            contentDescription = stringResource(R.string.ns_permission_denied),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -318,7 +326,7 @@ private fun ControlMethodCard(
                     is CompatibilityState.Incompatible -> {
                         Icon(
                             imageVector = Icons.Default.Error,
-                            contentDescription = "Not available",
+                            contentDescription = stringResource(R.string.ns_not_available),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -344,7 +352,7 @@ private fun AboutCard() {
                 .padding(20.dp)
         ) {
             Text(
-                text = "About",
+                text = stringResource(R.string.ns_about),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -352,7 +360,7 @@ private fun AboutCard() {
             Spacer(modifier = Modifier.height(16.dp))
             
             Text(
-                text = "Source Code",
+                text = stringResource(R.string.ns_source_code),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -369,7 +377,7 @@ private fun AboutCard() {
             Spacer(modifier = Modifier.height(20.dp))
             
             Text(
-                text = "Open Source Licenses",
+                text = stringResource(R.string.ns_open_source_licenses),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

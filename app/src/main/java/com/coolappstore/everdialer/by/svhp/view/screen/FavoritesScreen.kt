@@ -122,6 +122,8 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 import kotlin.math.abs
 import com.coolappstore.everdialer.by.svhp.view.components.enterNotesTab
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 
 @Destination<RootGraph>(style = TabTransitionStyle::class)
 @OptIn(ExperimentalFoundationApi::class)
@@ -222,7 +224,7 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
     if (showFavDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showFavDeleteConfirm = false },
-            title = { Text("Remove ${selectedFavorites.size} from Favourites?") },
+            title = { Text(tr("Remove %1\$d from Favourites?", selectedFavorites.size)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -231,9 +233,9 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                         selectedFavorites = emptySet(); selectionMode = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Remove") }
+                ) { Text(tr("Remove")) }
             },
-            dismissButton = { TextButton(onClick = { showFavDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showFavDeleteConfirm = false }) { Text(tr("Cancel")) } }
         )
     }
 
@@ -510,7 +512,7 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                                 Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                             Text(
-                                "${selectedFavorites.size} selected",
+                                tr("%1\$d selected", selectedFavorites.size),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.weight(1f)
@@ -521,12 +523,12 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                                 }
                                 DropdownMenu(expanded = showFavSelectionMenu, onDismissRequest = { showFavSelectionMenu = false }) {
                                     DropdownMenuItem(
-                                        text = { Text("Remove from Favourites") },
+                                        text = { Text(tr("Remove from Favourites")) },
                                         leadingIcon = { Icon(Icons.Default.Favorite, null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = { showFavSelectionMenu = false; if (selectedFavorites.isNotEmpty()) showFavDeleteConfirm = true }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Select All") },
+                                        text = { Text(tr("Select All")) },
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                         onClick = { showFavSelectionMenu = false; selectedFavorites = favorites.map { it.id }.toSet() }
                                     )
@@ -636,7 +638,7 @@ private fun FavoriteContactCard(
                 if (numToCall.isNotBlank()) {
                     val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("phone_number", numToCall))
-                    Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.trStr("Number copied"), Toast.LENGTH_SHORT).show()
                 }
             }
             "share", "share_contact" -> {
@@ -645,7 +647,7 @@ private fun FavoriteContactCard(
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, shareText)
                 }
-                context.startActivity(Intent.createChooser(intent, "Share contact"))
+                context.startActivity(Intent.createChooser(intent, context.trStr("Share contact")))
             }
             "toggle_favorite" -> contactsVM.toggleFavorite(contact)
             "block_contact" -> {
@@ -655,7 +657,7 @@ private fun FavoriteContactCard(
                     BlockedNumbersManager.toggle(context, prefs, num)
                     Toast.makeText(
                         context,
-                        if (isBlocked) "Contact unblocked" else "Contact blocked",
+                        if (isBlocked) context.trStr("Contact unblocked") else context.trStr("Contact blocked"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -665,7 +667,7 @@ private fun FavoriteContactCard(
                 if (numToCall.isNotBlank()) {
                     val isLaunched = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, numToCall)
                     if (!isLaunched) {
-                        Toast.makeText(context, "Truecaller is not installed", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -881,7 +883,7 @@ private fun FavoriteContactCard(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Call,
-                                contentDescription = "Call",
+                                contentDescription = tr("Call"),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(18.dp)
                             )

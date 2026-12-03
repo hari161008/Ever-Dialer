@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
@@ -127,9 +128,9 @@ fun DialpadButtonShapesScreen(
                     ) {
                         Text(
                             text = if (selectedKeys.size == 1) {
-                                IconShapeRegistry.getShapeItem(selectedKeys.first()).label
+                                tr(IconShapeRegistry.getShapeItem(selectedKeys.first()).label)
                             } else {
-                                "${selectedKeys.size} shapes selected (randomizes across buttons)"
+                                tr("%1\$d shapes selected (randomizes across buttons)", selectedKeys.size)
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -138,12 +139,12 @@ fun DialpadButtonShapesScreen(
                         Text(
                             text = if (selectedKeys.size == 1) {
                                 if (selectedKeys.first() == IconShapeRegistry.KEY_DEFAULT) {
-                                    "Default rounded button shapes used on the dialpad"
+                                    tr("Default rounded button shapes used on the dialpad")
                                 } else {
-                                    "All dialpad buttons will use this shape"
+                                    tr("All dialpad buttons will use this shape")
                                 }
                             } else {
-                                "Dialpad buttons will pick randomly among these selected shapes"
+                                tr("Dialpad buttons will pick randomly among these selected shapes")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -157,7 +158,7 @@ fun DialpadButtonShapesScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Preview",
+                            tr("Preview"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -222,7 +223,7 @@ fun DialpadButtonShapesScreen(
                                             if (isCall) {
                                                 Icon(
                                                     imageVector = Icons.Filled.Call,
-                                                    contentDescription = "Call",
+                                                    contentDescription = tr("Call"),
                                                     tint = Color.White,
                                                     modifier = Modifier.size(22.dp * letterScaleMultiplier)
                                                 )
@@ -267,7 +268,7 @@ fun DialpadButtonShapesScreen(
                 RivoAnimatedSection(delayMs = 20L) {
                     Column {
                         Text(
-                            "Letter Size",
+                            tr("Letter Size"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -300,7 +301,7 @@ fun DialpadButtonShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Letter Size",
+                                            tr("Letter Size"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -359,7 +360,7 @@ fun DialpadButtonShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Button Background Shape",
+                                            tr("Button Background Shape"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -399,7 +400,7 @@ fun DialpadButtonShapesScreen(
                 RivoAnimatedSection(delayMs = 25L) {
                     Column {
                         Text(
-                            "Shape Options",
+                            tr("Shape Options"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -440,7 +441,7 @@ fun DialpadButtonShapesScreen(
             item(span = { GridItemSpan(3) }) {
                 RivoAnimatedSection(delayMs = 30L) {
                     Text(
-                        "Available Shapes (${IconShapeRegistry.allShapes.size})",
+                        tr("Available Shapes (%1\$d)", IconShapeRegistry.allShapes.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
@@ -557,7 +558,7 @@ fun DialpadButtonShapesScreen(
                                 }
                             }
                             Text(
-                                text = item.label,
+                                text = tr(item.label),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 maxLines = 1,

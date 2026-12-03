@@ -42,6 +42,8 @@ import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsConversation
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.formatDate
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
@@ -98,7 +100,7 @@ fun SmsTrashListScreen(
                                 onClick = { showEmptyTrashDialog = true },
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                             ) {
-                                Text("Empty")
+                                Text(tr("Empty"))
                             }
                         }
                     }
@@ -132,12 +134,12 @@ fun SmsTrashListScreen(
                             }
                         }
                         Text(
-                            text = "Trash is empty",
+                            text = tr("Trash is empty"),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Deleted conversations moved here can be restored or permanently removed",
+                            text = tr("Deleted conversations moved here can be restored or permanently removed"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -216,7 +218,7 @@ fun SmsTrashListScreen(
                                                 onClick = {
                                                     selectedConvForMenu = null
                                                     prefs.setSmsThreadInTrash(conv.threadId, false)
-                                                    Toast.makeText(context, "Restored chat", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, context.trStr("Restored chat"), Toast.LENGTH_SHORT).show()
                                                 }
                                             )
                                             RivoDropdownMenuItem(
@@ -247,8 +249,8 @@ fun SmsTrashListScreen(
         AlertDialog(
             onDismissRequest = { threadToDeletePermanently = null },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete permanently?") },
-            text = { Text("This will permanently delete the conversation with ${conv.contactName ?: conv.address}. This action cannot be undone.") },
+            title = { Text(tr("Delete permanently?")) },
+            text = { Text(tr("This will permanently delete the conversation with %1\$s. This action cannot be undone.", conv.contactName ?: conv.address)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -256,16 +258,16 @@ fun SmsTrashListScreen(
                         threadToDeletePermanently = null
                         prefs.setSmsThreadInTrash(tid, false)
                         smsVM.deleteThread(tid)
-                        Toast.makeText(context, "Permanently deleted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Permanently deleted"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete permanently")
+                    Text(tr("Delete permanently"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { threadToDeletePermanently = null }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -275,8 +277,8 @@ fun SmsTrashListScreen(
         AlertDialog(
             onDismissRequest = { showEmptyTrashDialog = false },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Empty trash?") },
-            text = { Text("All conversations in trash will be permanently deleted. This cannot be undone.") },
+            title = { Text(tr("Empty trash?")) },
+            text = { Text(tr("All conversations in trash will be permanently deleted. This cannot be undone.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -286,16 +288,16 @@ fun SmsTrashListScreen(
                             smsVM.deleteThread(tid)
                         }
                         prefs.clearSmsTrash()
-                        Toast.makeText(context, "Trash emptied", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Trash emptied"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Empty trash")
+                    Text(tr("Empty trash"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEmptyTrashDialog = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )

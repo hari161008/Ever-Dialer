@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.screen.CallActivity
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
 import kotlinx.coroutines.*
@@ -519,7 +520,7 @@ class FloatingCallService : Service() {
                                 )
                             ) {
                                 Icon(
-                                    Icons.Default.KeyboardArrowDown, "Dismiss",
+                                    Icons.Default.KeyboardArrowDown, tr("Dismiss"),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(if (isLandscape) 18.dp else 24.dp)
                                 )
@@ -642,6 +643,7 @@ class FloatingCallService : Service() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (isLandscape) 3.dp else 6.dp)
         ) {
+            val translatedLabel = tr(label)
             Surface(
                 shape           = CircleShape,
                 color           = bgColor,
@@ -652,11 +654,11 @@ class FloatingCallService : Service() {
                     .clickable(interactionSource = pSrc, indication = null, onClick = onClick)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, label, tint = tint, modifier = Modifier.size(if (isLandscape) 20.dp else 24.dp))
+                    Icon(icon, translatedLabel, tint = tint, modifier = Modifier.size(if (isLandscape) 20.dp else 24.dp))
                 }
             }
             Text(
-                text      = label,
+                text      = translatedLabel,
                 style     = MaterialTheme.typography.labelSmall.copy(fontSize = if (isLandscape) 10.sp else 11.sp),
                 color     = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -706,11 +708,11 @@ class FloatingCallService : Service() {
                     .clickable(interactionSource = pSrc, indication = null, onClick = onClick)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.CallEnd, "Hangup", tint = Color.White, modifier = Modifier.size(if (isLandscape) 22.dp else 26.dp))
+                    Icon(Icons.Default.CallEnd, tr("Hangup"), tint = Color.White, modifier = Modifier.size(if (isLandscape) 22.dp else 26.dp))
                 }
             }
             Text(
-                text      = "Hangup",
+                text      = tr("Hangup"),
                 style     = MaterialTheme.typography.labelSmall.copy(fontSize = if (isLandscape) 10.sp else 11.sp),
                 color     = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,

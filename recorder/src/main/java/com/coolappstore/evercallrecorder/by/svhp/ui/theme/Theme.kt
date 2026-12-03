@@ -19,14 +19,21 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.view.WindowCompat
+import com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper
+import java.util.Locale
 
 // ── Static fallback schemes (original green) ──────────────────────────────────
 
@@ -496,10 +503,26 @@ fun ShizucallrecorderTheme(
     }
 
     val typography = remember(fontFamily) { buildTypography(fontFamily) }
+    val appLanguage = rivoPrefs?.getString("app_language", RecorderLocaleHelper.LANGUAGE_SYSTEM)
+        ?: RecorderLocaleHelper.LANGUAGE_SYSTEM
+    val localizedResources = remember(context, appLanguage) {
+        val locale = RecorderLocaleHelper.resolveLocale(appLanguage)
+        try {
+            Locale.setDefault(locale)
+        } catch (_: Throwable) {}
+        RecorderLocaleHelper.localizedResources(context, appLanguage)
+    }
+    val layoutDirection = if (RecorderLocaleHelper.isRtl(appLanguage)) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = typography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalLayoutDirection provides layoutDirection,
+        LocalConfiguration provides localizedResources.configuration,
+        LocalResources provides localizedResources
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = typography,
+            content = content
+        )
+    }
 }

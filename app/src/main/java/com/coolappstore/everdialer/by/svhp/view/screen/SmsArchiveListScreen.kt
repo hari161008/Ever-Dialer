@@ -42,6 +42,8 @@ import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsConversation
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.formatDate
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
@@ -122,12 +124,12 @@ fun SmsArchiveListScreen(
                             }
                         }
                         Text(
-                            text = "No archived chats",
+                            text = tr("No archived chats"),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Conversations you archive will appear here",
+                            text = tr("Conversations you archive will appear here"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -216,7 +218,7 @@ fun SmsArchiveListScreen(
                                                 onClick = {
                                                     selectedConvForMenu = null
                                                     prefs.setSmsThreadArchived(conv.threadId, false)
-                                                    Toast.makeText(context, "Unarchived chat", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, context.trStr("Unarchived chat"), Toast.LENGTH_SHORT).show()
                                                 }
                                             )
                                             RivoDropdownMenuItem(
@@ -248,8 +250,8 @@ fun SmsArchiveListScreen(
         AlertDialog(
             onDismissRequest = { threadToDelete = null },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text(if (moveToTrash) "Move to trash?" else "Delete conversation?") },
-            text = { Text("Delete conversation with ${conv.contactName ?: conv.address}?") },
+            title = { Text(tr(if (moveToTrash) "Move to trash?" else "Delete conversation?")) },
+            text = { Text(tr("Delete conversation with %1\$s?", conv.contactName ?: conv.address)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -258,20 +260,20 @@ fun SmsArchiveListScreen(
                         prefs.setSmsThreadArchived(tid, false)
                         if (moveToTrash) {
                             prefs.setSmsThreadInTrash(tid, true)
-                            Toast.makeText(context, "Moved to trash", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Moved to trash"), Toast.LENGTH_SHORT).show()
                         } else {
                             smsVM.deleteThread(tid)
-                            Toast.makeText(context, "Deleted", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Deleted"), Toast.LENGTH_SHORT).show()
                         }
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (moveToTrash) "Move to trash" else "Delete")
+                    Text(tr(if (moveToTrash) "Move to trash" else "Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { threadToDelete = null }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )

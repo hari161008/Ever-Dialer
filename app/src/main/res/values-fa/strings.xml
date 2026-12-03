@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">تماس‌های اخیر با شماره‌گیری سریع</string>
+    <string name="widget_recent_calls_title">تماس‌های اخیر</string>
+    <string name="widget_open_dialer">باز کردن شماره‌گیر</string>
+    <string name="widget_call_desc">تماس</string>
+    <string name="widget_direct_call_title">شماره‌گیری مستقیم</string>
+    <string name="widget_direct_call_description">تماس با یک مخاطب با یک لمس</string>
+    <string name="widget_contact_info_title">اطلاعات مخاطب</string>
+    <string name="widget_contact_info_description">دسترسی سریع به جزئیات مخاطب</string>
+    <string name="volume_dnd_accessibility_description">به Ever Dialer اجازه می‌دهد ترکیب دکمه‌های صدا را برای روشن یا خاموش کردن حالت مزاحم نشوید (DND) تشخیص دهد.</string>
+
+    <string name="pattern_click">کلیک</string>
+    <string name="pattern_click_desc">ضربه واضح و قطعی</string>
+    <string name="pattern_tick">تیک</string>
+    <string name="pattern_tick_desc">پالس ظریف و کم‌انرژی</string>
+    <string name="pattern_heavy_click">سنگین</string>
+    <string name="pattern_heavy_click_desc">بازخورد قوی و کوبنده</string>
+    <string name="pattern_double_click">دوتایی</string>
+    <string name="pattern_double_click_desc">دو ضربه سریع پشت سر هم</string>
+    <string name="pattern_soft_bump">ضربه نرم</string>
+    <string name="pattern_soft_bump_desc">ضربه ملایم شبیه برخورد به مانع نرم</string>
+    <string name="pattern_double_tick">تیک دوتایی</string>
+    <string name="pattern_double_tick_desc">حس مرز ضربه-ضربه محکم</string>
+    <string name="pattern_selected">انتخاب‌شده</string>
+    <string name="pattern_not_selected">انتخاب‌نشده</string>
+</resources>

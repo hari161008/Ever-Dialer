@@ -26,6 +26,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import org.koin.compose.koinInject
 
 val DEFAULT_SEARCH_FILTER_ORDER = listOf(
@@ -139,7 +140,7 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
             ) {
                 Icon(
                     imageVector = Icons.Default.FilterList,
-                    contentDescription = "Filter search results",
+                    contentDescription = tr("Filter search results"),
                     tint = buttonFg,
                     modifier = Modifier.size(24.dp * iconSizeScale)
                 )
@@ -152,7 +153,7 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
             modifier = Modifier.widthIn(min = 280.dp, max = 330.dp)
         ) {
             Text(
-                "Filter results",
+                tr("Filter results"),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -177,14 +178,14 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
                     key(key) {
                         val isDragging = draggedKey == key
                         val label = when (key) {
-                            "contacts" -> "Contacts"
-                            "non_contacts" -> "Non contacts"
-                            "sms" -> "SMS"
-                            "recordings" -> "Recordings"
-                            "groups" -> "Groups"
-                            "contact_notes" -> "Contact notes"
-                            "recording_notes" -> "Recording notes"
-                            "settings" -> "Settings"
+                            "contacts" -> tr("Contacts")
+                            "non_contacts" -> tr("Non contacts")
+                            "sms" -> tr("SMS")
+                            "recordings" -> tr("Recordings")
+                            "groups" -> tr("Groups")
+                            "contact_notes" -> tr("Contact notes")
+                            "recording_notes" -> tr("Recording notes")
+                            "settings" -> tr("Settings")
                             else -> key
                         }
                         val checked = when (key) {
@@ -295,7 +296,7 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DragHandle,
-                                        contentDescription = "Drag to reorder $label",
+                                        contentDescription = tr("Drag to reorder %1\$s", label),
                                         tint = if (isDragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                         modifier = Modifier.size(20.dp)
                                     )

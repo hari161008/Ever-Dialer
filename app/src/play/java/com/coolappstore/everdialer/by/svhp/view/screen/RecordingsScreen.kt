@@ -29,7 +29,7 @@ fun RecordingsScreen(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Call recording is not available in this version of Ever Dialer.",
+            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Call recording is not available in this version of Ever Dialer."),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground
         )

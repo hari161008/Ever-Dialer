@@ -120,8 +120,8 @@ fun enqueueApkDownload(context: Context, apkUrl: String): Long? {
         if (file.exists()) file.delete()
 
         val request = DownloadManager.Request(Uri.parse(apkUrl)).apply {
-            setTitle("Ever Dialer Update")
-            setDescription("Downloading latest version…")
+            setTitle(context.trStr("Ever Dialer Update"))
+            setDescription(context.trStr("Downloading latest version…"))
             // Show during download only — no "completed" notification (we launch installer directly)
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, APK_FILE_NAME)
@@ -185,7 +185,7 @@ fun installApkAndScheduleDelete(context: Context, file: File) {
         }
     } catch (e: Exception) {
         try { installApkLegacy(context, file) } catch (_: Exception) {
-            Toast.makeText(context, "Install failed: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.trStr("Install failed: %1\$s", e.message ?: ""), Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -500,13 +500,18 @@ fun buildGlobalSettingsSearchEntries(): List<GlobalSettingsSearchEntry> = global
 @Composable
 fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifier = Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
+    val appLanguage = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
     val entries = globalSettingsSearchEntries
-    val filtered = remember(query) {
+    val filtered = remember(query, appLanguage) {
         val q = query.trim()
         if (q.isBlank()) emptyList()
-        else entries.filter {
-            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.title, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.subtitle, q)
+        else entries.filter { entry ->
+            val localizedTitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(entry.title, appLanguage)
+            val localizedSubtitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(entry.subtitle, appLanguage)
+            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.title, q) ||
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.subtitle, q) ||
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(localizedTitle, q) ||
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(localizedSubtitle, q)
         }.take(8)
     }
     val focusManager = LocalFocusManager.current
@@ -545,13 +550,13 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { isFocused = it.isFocused },
-                placeholder = { Text("Search settings") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search settings")) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = com.coolappstore.everdialer.by.svhp.controller.util.tr("Search")) },
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                                Icon(Icons.Default.Close, contentDescription = com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear"))
                             }
                         }
                         IconButton(onClick = {
@@ -559,7 +564,7 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
                         }) {
                             Icon(
                                 imageVector = Icons.Default.Mic,
-                                contentDescription = "Voice Search",
+                                contentDescription = com.coolappstore.everdialer.by.svhp.controller.util.tr("Voice Search"),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -621,7 +626,7 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
             if (filtered.isEmpty()) {
                 Box(modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
                     Text(
-                        "No settings found for \"$query\"",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("No settings found for \"%1\$s\"", query),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

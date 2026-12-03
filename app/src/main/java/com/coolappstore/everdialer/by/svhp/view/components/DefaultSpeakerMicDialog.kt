@@ -25,6 +25,7 @@ import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegist
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 @Composable
 private fun AudioChoiceRow(
@@ -134,13 +135,13 @@ fun DefaultSpeakerMicDialog(
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Default speaker",
+                            tr("Default speaker"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Configure default call audio behavior",
+                            tr("Configure default call audio behavior"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -156,7 +157,7 @@ fun DefaultSpeakerMicDialog(
                     ) {
                         // Section: Speaker
                         Text(
-                            text = "Default Speaker",
+                            text = tr("Default Speaker"),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
@@ -165,8 +166,8 @@ fun DefaultSpeakerMicDialog(
 
                         AudioChoiceRow(
                             icon = Icons.Default.Bluetooth,
-                            label = "External speaker",
-                            subLabel = "Uses connected Bluetooth or headset; falls back to ear speaker",
+                            label = tr("External speaker"),
+                            subLabel = tr("Uses connected Bluetooth or headset; falls back to ear speaker"),
                             selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_EXTERNAL,
                             onClick = {
                                 selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_EXTERNAL
@@ -176,8 +177,8 @@ fun DefaultSpeakerMicDialog(
 
                         AudioChoiceRow(
                             icon = Icons.Default.PhoneInTalk,
-                            label = "Ear speaker",
-                            subLabel = "Uses phone earpiece",
+                            label = tr("Ear speaker"),
+                            subLabel = tr("Uses phone earpiece"),
                             selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_EAR,
                             onClick = {
                                 selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_EAR
@@ -187,8 +188,8 @@ fun DefaultSpeakerMicDialog(
 
                         AudioChoiceRow(
                             icon = Icons.AutoMirrored.Filled.VolumeUp,
-                            label = "Speaker",
-                            subLabel = "Uses phone loudspeaker",
+                            label = tr("Speaker"),
+                            subLabel = tr("Uses phone loudspeaker"),
                             selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_SPEAKER,
                             onClick = {
                                 selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_SPEAKER
@@ -232,12 +233,12 @@ fun DefaultSpeakerMicDialog(
                                 Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Use previously used configuration",
+                                        tr("Use previously used configuration"),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = if (usePreviousConfig) FontWeight.Bold else FontWeight.Medium
                                     )
                                     Text(
-                                        "Automatically restore the speaker route used in your previous call",
+                                        tr("Automatically restore the speaker route used in your previous call"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -260,7 +261,7 @@ fun DefaultSpeakerMicDialog(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Done")
+                        Text(tr("Done"))
                     }
                     Spacer(Modifier.height(4.dp))
                 }

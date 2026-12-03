@@ -78,7 +78,7 @@
         android:layout_height="36dp"
         android:src="@drawable/ic_widget_call"
         android:background="@drawable/widget_dial_btn_bg"
-        android:contentDescription="Call"
+        android:contentDescription="@string/widget_call_desc"
         android:padding="8dp" />
 
 </LinearLayout>

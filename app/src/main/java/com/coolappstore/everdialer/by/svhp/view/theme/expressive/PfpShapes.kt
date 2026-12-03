@@ -38,6 +38,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.star
@@ -522,12 +525,17 @@ object PfpShapeRegistry {
         return if (list.isEmpty()) listOf("circle") else list
     }
 
-    fun getDisplayLabel(keysString: String): String {
+    fun getDisplayLabel(keysString: String, langCode: String = "en"): String {
         val keys = parseShapeKeys(keysString)
         return when {
-            keys.size == 1 -> getShapeItem(keys[0]).label
-            else -> "Random (${keys.size} shapes)"
+            keys.size == 1 -> AppStrings.get(getShapeItem(keys[0]).label, langCode)
+            else -> AppStrings.format("Random (%1\$d shapes)", langCode, keys.size)
         }
+    }
+
+    @Composable
+    fun localizedDisplayLabel(keysString: String): String {
+        return getDisplayLabel(keysString, LocalAppLanguage.current)
     }
 }
 
@@ -604,10 +612,10 @@ fun PfpShapeChooserDialog(
         onDismissRequest = onDismiss,
         title = {
             Column {
-                Text(title, fontWeight = FontWeight.Bold)
+                Text(tr(title), fontWeight = FontWeight.Bold)
                 Text(
-                    if (selectedKeys.size == 1) PfpShapeRegistry.getShapeItem(selectedKeys.first()).label
-                    else "${selectedKeys.size} shapes selected (randomizes per contact)",
+                    if (selectedKeys.size == 1) tr(PfpShapeRegistry.getShapeItem(selectedKeys.first()).label)
+                    else tr("%1\$d shapes selected (randomizes per contact)", selectedKeys.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -636,12 +644,12 @@ fun PfpShapeChooserDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
-                                "Animate Shape Rotation",
+                                tr("Animate Shape Rotation"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "Smooth 360° rotating mask while contact photo stays upright",
+                                tr("Smooth 360° rotating mask while contact photo stays upright"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -675,12 +683,12 @@ fun PfpShapeChooserDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
-                                "Choose Multiple Shapes",
+                                tr("Choose Multiple Shapes"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "Select multiple designs (randomizes per contact)",
+                                tr("Select multiple designs (randomizes per contact)"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -776,7 +784,7 @@ fun PfpShapeChooserDialog(
                                         }
 
                                         Text(
-                                            text = item.label,
+                                            text = tr(item.label),
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -798,11 +806,11 @@ fun PfpShapeChooserDialog(
                     onDismiss()
                 }
             ) {
-                Text("Done", fontWeight = FontWeight.Bold)
+                Text(tr("Done"), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(tr("Cancel")) }
         }
     )
 }

@@ -28,6 +28,9 @@ import androidx.compose.material.icons.automirrored.filled.CallReceived
 import androidx.compose.material.icons.filled.*
 import android.content.Intent
 import androidx.compose.material3.*
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -484,7 +487,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                         },
                         highlight = { Highlight.Default }
                     )
-                ) { Icon(Icons.Default.Dialpad, "Dialpad") }
+                ) { Icon(Icons.Default.Dialpad, tr("Dialpad")) }
             } else if (useBlur) {
                 Box(
                     modifier = baseModifier.drawBackdrop(
@@ -514,7 +517,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                             focusedElevation = 0.dp,
                             hoveredElevation = 0.dp
                         ),
-                    ) { Icon(Icons.Default.Dialpad, "Dialpad") }
+                    ) { Icon(Icons.Default.Dialpad, tr("Dialpad")) }
                 }
             } else {
                 FloatingActionButton(
@@ -529,7 +532,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                         hoveredElevation = dialpadFabElevation
                     ),
                     modifier = baseModifier
-                ) { Icon(Icons.Default.Dialpad, "Dialpad") }
+                ) { Icon(Icons.Default.Dialpad, tr("Dialpad")) }
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
@@ -598,7 +601,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                 Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                             Text(
-                                "${selectedLogs.size} selected",
+                                tr("%1\$d selected", selectedLogs.size),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.weight(1f)
@@ -609,7 +612,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                 }
                                 DropdownMenu(expanded = showSelectionMenuOuter, onDismissRequest = { showSelectionMenuOuter = false }) {
                                     DropdownMenuItem(
-                                        text = { Text("Select All") },
+                                        text = { Text("Select All".tr()) },
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                         onClick = {
                                             showSelectionMenuOuter = false
@@ -617,22 +620,22 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Delete") },
+                                        text = { Text("Delete".tr()) },
                                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = { showSelectionMenuOuter = false; if (selectedLogs.isNotEmpty()) showSelectionDeleteConfirm = true }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Share") },
+                                        text = { Text("Share".tr()) },
                                         leadingIcon = { Icon(Icons.Default.Share, null) },
                                         onClick = {
                                             showSelectionMenuOuter = false
                                             val text = selectedLogs.joinToString("\n") { it.split("|").firstOrNull() ?: it }
                                             val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                                            context.startActivity(Intent.createChooser(intent, "Share call logs"))
+                                            context.startActivity(Intent.createChooser(intent, context.trStr("Share call logs")))
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Deselect All") },
+                                        text = { Text("Deselect All".tr()) },
                                         leadingIcon = { Icon(Icons.Default.Close, null) },
                                         onClick = { showSelectionMenuOuter = false; selectedLogs = emptySet() }
                                     )
@@ -791,14 +794,14 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
         }
     }
 
-private fun formatDuration(totalSeconds: Long): String {
+private fun formatDuration(context: Context, totalSeconds: Long): String {
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
     return when {
-        hours > 0 -> "${hours}h ${minutes}m"
-        minutes > 0 -> "${minutes}m ${seconds}s"
-        else -> "${seconds}s"
+        hours > 0 -> context.trStr("%1\$dh %2\$dm", hours, minutes)
+        minutes > 0 -> context.trStr("%1\$dm %2\$ds", minutes, seconds)
+        else -> context.trStr("%1\$ds", seconds)
     }
 }
 
@@ -912,7 +915,8 @@ fun CallLogFullContent(
         val groupCallsByLatest = remember(settingsVersion) {
             prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_GROUP_CALLS_BY_LATEST, false)
         }
-        val groupedLogs: Map<String, List<CallLogEntry>> = remember(filteredLogs, groupCallsByLatest) {
+        val appLang = LocalAppLanguage.current
+        val groupedLogs: Map<String, List<CallLogEntry>> = remember(filteredLogs, groupCallsByLatest, appLang) {
             if (groupCallsByLatest) {
                 val groupedByNumber = LinkedHashMap<String, MutableList<CallLogEntry>>()
                 for (entry in filteredLogs) {
@@ -1177,15 +1181,15 @@ fun CallLogFullContent(
                             }
                         )
                         "outgoing" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Outgoing"), outgoingToday.toString(), Icons.AutoMirrored.Filled.CallMade, ColorGreen, Modifier.size(110.dp)) { viewModel.setFilter(CallLogFilter.Outgoing) }
-                        "call_time" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Time"), if (totalDurationToday > 0) formatDuration(totalDurationToday) else "0s", Icons.Default.Timer, ColorOrange, Modifier.size(110.dp)) { viewModel.setFilter(CallLogFilter.Incoming) }
-                        "contacts" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts"), if (contactsCount > 0) contactsCount.toString() else "Open", Icons.Default.People, ColorPurple, Modifier.size(110.dp)) {
+                        "call_time" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Time"), if (totalDurationToday > 0) formatDuration(context, totalDurationToday) else tr("%1\$ds", 0), Icons.Default.Timer, ColorOrange, Modifier.size(110.dp)) { viewModel.setFilter(CallLogFilter.Incoming) }
+                        "contacts" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts"), if (contactsCount > 0) contactsCount.toString() else tr("Open"), Icons.Default.People, ColorPurple, Modifier.size(110.dp)) {
                             navController.navigate(ContactScreenDestination.route) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }
                         }
-                        "groups" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Groups"), if (groupsCount > 0) groupsCount.toString() else "Open", Icons.Default.Group, Color(0xFF00897B), Modifier.size(110.dp)) {
+                        "groups" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Groups"), if (groupsCount > 0) groupsCount.toString() else tr("Open"), Icons.Default.Group, Color(0xFF00897B), Modifier.size(110.dp)) {
                             navController.navigate(GroupsScreenDestination.route) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true
@@ -1288,7 +1292,7 @@ fun CallLogFullContent(
                                         shape = RoundedCornerShape(16.dp)
                                     ) {
                                         DropdownMenuItem(
-                                            text = { Text("Grouped based on date") },
+                                            text = { Text("Grouped based on date".tr()) },
                                             onClick = {
                                                 if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                     performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
@@ -1306,7 +1310,7 @@ fun CallLogFullContent(
                                             }
                                         )
                                         DropdownMenuItem(
-                                            text = { Text("Grouped based on number") },
+                                            text = { Text("Grouped based on number".tr()) },
                                             onClick = {
                                                 if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                     performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
@@ -1483,7 +1487,7 @@ fun CallLogFullContent(
                                                     shape = RoundedCornerShape(16.dp)
                                                 ) {
                                                     DropdownMenuItem(
-                                                        text = { Text("Grouped based on date") },
+                                                        text = { Text("Grouped based on date".tr()) },
                                                         onClick = {
                                                             if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                                 performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
@@ -1501,7 +1505,7 @@ fun CallLogFullContent(
                                                         }
                                                     )
                                                     DropdownMenuItem(
-                                                        text = { Text("Grouped based on number") },
+                                                        text = { Text("Grouped based on number".tr()) },
                                                         onClick = {
                                                             if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                                 performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))

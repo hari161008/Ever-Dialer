@@ -38,6 +38,8 @@ import kotlinx.coroutines.CancellationException
 import org.koin.compose.koinInject
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.deduplicatePhoneNumbers
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.controller.util.WHATSAPP_PACKAGES
 import com.coolappstore.everdialer.by.svhp.controller.util.getGoogleMeetIcon
 import com.coolappstore.everdialer.by.svhp.controller.util.getTelegramIcon
@@ -115,15 +117,15 @@ fun AppQuickActionsDialog(
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
                     )
                     if (onChat != null) {
-                        AppQuickActionRow(icon = Icons.AutoMirrored.Filled.Chat, label = "Chat", onClick = onChat)
+                        AppQuickActionRow(icon = Icons.AutoMirrored.Filled.Chat, label = tr("Chat"), onClick = onChat)
                     }
-                    AppQuickActionRow(icon = Icons.Default.Call, label = "Voice Call", onClick = onVoiceCall)
-                    AppQuickActionRow(icon = Icons.Default.Videocam, label = "Video Call", onClick = onVideoCall)
+                    AppQuickActionRow(icon = Icons.Default.Call, label = tr("Voice Call"), onClick = onVoiceCall)
+                    AppQuickActionRow(icon = Icons.Default.Videocam, label = tr("Video Call"), onClick = onVideoCall)
                     Spacer(Modifier.height(8.dp))
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(tr("Cancel")) }
                 }
             }
         }
@@ -279,7 +281,7 @@ fun CallChatViaOverlay(
         } else {
             LaunchedEffect(showPicker) {
                 onPickerDismiss()
-                Toast.makeText(context, "No messaging or social apps installed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("No messaging or social apps installed"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -323,7 +325,7 @@ fun CallChatViaOverlay(
                         "whatsapp_business" -> openWhatsAppBusinessChat(context, number)
                         else -> openTelegramChat(context, number)
                     }
-                    if (!opened) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                    if (!opened) android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onVoiceCall = {
@@ -334,7 +336,7 @@ fun CallChatViaOverlay(
                     "telegram" -> startTelegramVoiceCall(context, number)
                     else -> startGoogleMeetVoiceCall(context, number)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
             },
             onVideoCall = {
                 showAppQuickActions = null
@@ -344,7 +346,7 @@ fun CallChatViaOverlay(
                     "telegram" -> startTelegramVideoCall(context, number)
                     else -> startGoogleMeetVideoCall(context, number)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
             },
             onDismiss = { showAppQuickActions = null }
         )

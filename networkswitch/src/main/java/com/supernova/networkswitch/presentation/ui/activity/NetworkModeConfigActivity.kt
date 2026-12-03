@@ -1,5 +1,6 @@
 package com.supernova.networkswitch.presentation.ui.activity
 
+import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -24,10 +25,15 @@ import com.supernova.networkswitch.domain.model.NetworkMode
 import com.supernova.networkswitch.presentation.theme.NetworkSwitchTheme
 import com.supernova.networkswitch.presentation.viewmodel.NetworkModeConfigViewModel
 import com.supernova.networkswitch.presentation.ui.composable.NetworkModeSelector
+import com.supernova.networkswitch.util.Utils
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 
 class NetworkModeConfigActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Utils.wrapContext(newBase))
+    }
     
     private val viewModel: NetworkModeConfigViewModel by viewModels {
         object : ViewModelProvider.Factory {
@@ -85,7 +91,7 @@ private fun NetworkModeConfigScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.ns_back)
                         )
                     }
                 },
@@ -161,7 +167,7 @@ private fun NetworkModeConfigScreen(
                         .padding(16.dp)
                 ) {
                     Text(
-                        text = "Configuration Preview",
+                        text = stringResource(R.string.ns_configuration_preview),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -169,7 +175,7 @@ private fun NetworkModeConfigScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     
                     Text(
-                        text = "Toggle will switch between:",
+                        text = stringResource(R.string.ns_toggle_will_switch_between_colon),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -226,7 +232,7 @@ private fun NetworkModeConfigScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Mode A and Mode B must be different",
+                            text = stringResource(R.string.ns_modes_must_be_different),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )

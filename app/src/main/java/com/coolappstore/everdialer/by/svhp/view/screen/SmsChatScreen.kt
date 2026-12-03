@@ -87,7 +87,11 @@ import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSim
 import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
 import android.telecom.TelecomManager
 import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLauncher
+import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
 import com.coolappstore.everdialer.by.svhp.controller.util.ScheduledSmsManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.modal.data.ScheduledSmsEntry
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
@@ -173,14 +177,15 @@ fun SmsChatScreen(
     }
     val listState = remember(effectiveThreadId) { LazyListState() }
 
-    val chatListItems = remember(messages) {
+    val appLang = LocalAppLanguage.current
+    val chatListItems = remember(messages, appLang) {
         val items = mutableListOf<ChatListItem>()
         var currentDayKey = -1L
         for (message in messages) {
             val dayKey = getDayKey(message.date)
             if (dayKey != currentDayKey) {
                 currentDayKey = dayKey
-                items.add(ChatListItem.DateHeader(dayKey, formatChatDateHeader(message.date)))
+                items.add(ChatListItem.DateHeader(dayKey, formatChatDateHeader(message.date, appLang)))
             }
             items.add(ChatListItem.Message(message))
         }
@@ -398,7 +403,7 @@ fun SmsChatScreen(
         }
     }
 
-    val timeFormat = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
+    val timeFormat = remember(appLang) { SimpleDateFormat("h:mm a", AppLanguageManager.resolveLocale(appLang)) }
 
     // Scheduled SMS state
     var showScheduleMenu by remember { mutableStateOf(false) }
@@ -422,7 +427,7 @@ fun SmsChatScreen(
         )
         ScheduledSmsManager.addEntry(context, prefs, entry)
         scheduledVersion++
-        Toast.makeText(context, "Message scheduled", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.trStr("Message scheduled"), Toast.LENGTH_SHORT).show()
     }
 
     var showModernTimePicker by remember { mutableStateOf(false) }
@@ -474,7 +479,7 @@ fun SmsChatScreen(
         userJustSentMessage = true
         smsVM.sendMessage(address, finalBody, selectedSubId) { success ->
             if (!success) {
-                Toast.makeText(context, "Failed to send message", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Failed to send message"), Toast.LENGTH_SHORT).show()
             }
         }
         coroutineScope.launch {
@@ -573,7 +578,7 @@ fun SmsChatScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "${selectedMessageIds.size} selected",
+                            text = tr("%1\$d selected", selectedMessageIds.size),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -590,7 +595,7 @@ fun SmsChatScreen(
                                 .padding(start = 6.dp)
                                 .size(46.dp)
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Cancel", modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.Close, contentDescription = tr("Cancel"), modifier = Modifier.size(24.dp))
                         }
                     },
                     actions = {
@@ -610,7 +615,7 @@ fun SmsChatScreen(
                             shape = CircleShape,
                             modifier = Modifier.size(46.dp)
                         ) {
-                            Icon(Icons.Default.SelectAll, contentDescription = "Select All", modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.SelectAll, contentDescription = tr("Select All"), modifier = Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                         FilledIconButton(
@@ -620,7 +625,7 @@ fun SmsChatScreen(
                                     .joinToString("\n") { it.body }
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                 clipboard.setPrimaryClip(ClipData.newPlainText("SMS Messages", selectedBodies))
-                                Toast.makeText(context, "${selectedMessageIds.size} message(s) copied", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("%1\$d message(s) copied", selectedMessageIds.size), Toast.LENGTH_SHORT).show()
                                 selectedMessageIds.clear()
                             },
                             colors = IconButtonDefaults.filledIconButtonColors(
@@ -630,7 +635,7 @@ fun SmsChatScreen(
                             shape = CircleShape,
                             modifier = Modifier.size(46.dp)
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.ContentCopy, contentDescription = tr("Copy"), modifier = Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                         FilledIconButton(
@@ -644,7 +649,7 @@ fun SmsChatScreen(
                             shape = CircleShape,
                             modifier = Modifier.size(46.dp)
                         ) {
-                            Icon(Icons.Outlined.Delete, contentDescription = "Delete", modifier = Modifier.size(24.dp))
+                            Icon(Icons.Outlined.Delete, contentDescription = tr("Delete"), modifier = Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                     },
@@ -743,7 +748,7 @@ fun SmsChatScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = tr("Back"),
                                 modifier = Modifier
                                     .size(26.dp * iconSizeScale)
                                     .then(if (shouldAnimateBack) Modifier.graphicsLayer {
@@ -768,7 +773,7 @@ fun SmsChatScreen(
                         ) {
                             Icon(
                                 Icons.Default.Call,
-                                contentDescription = "Call",
+                                contentDescription = tr("Call"),
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -785,7 +790,7 @@ fun SmsChatScreen(
                             ) {
                                 Icon(
                                     Icons.Default.MoreVert,
-                                    contentDescription = "More",
+                                    contentDescription = tr("More"),
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -894,7 +899,7 @@ fun SmsChatScreen(
                                         val next = !isPinned
                                         isPinned = next
                                         prefs.setSmsThreadPinned(effectiveThreadId, next)
-                                        Toast.makeText(context, if (next) "Chat pinned" else "Chat unpinned", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.trStr(if (next) "Chat pinned" else "Chat unpinned"), Toast.LENGTH_SHORT).show()
                                     }
                                 )
                                 RivoDropdownMenuItem(
@@ -906,7 +911,7 @@ fun SmsChatScreen(
                                         val next = !isMuted
                                         isMuted = next
                                         prefs.setSmsMuted(address, next)
-                                        Toast.makeText(context, if (next) "Muted notifications from ${contactName ?: address}" else "Unmuted ${contactName ?: address}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, if (next) context.trStr("Muted notifications from %1\$s", contactName ?: address) else context.trStr("Unmuted %1\$s", contactName ?: address), Toast.LENGTH_SHORT).show()
                                     }
                                 )
                                 RivoDropdownMenuItem(
@@ -916,7 +921,7 @@ fun SmsChatScreen(
                                     onClick = {
                                         showMenu = false
                                         smsVM.markThreadAsUnread(effectiveThreadId)
-                                        Toast.makeText(context, "Marked as unread", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.trStr("Marked as unread"), Toast.LENGTH_SHORT).show()
                                         navigator.navigateUp()
                                     }
                                 )
@@ -933,7 +938,7 @@ fun SmsChatScreen(
                                         val next = !isBlocked
                                         isBlocked = next
                                         BlockedNumbersManager.toggle(context, prefs, address)
-                                        Toast.makeText(context, if (next) "Blocked ${contactName ?: address}" else "Unblocked ${contactName ?: address}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, if (next) context.trStr("Blocked %1\$s", contactName ?: address) else context.trStr("Unblocked %1\$s", contactName ?: address), Toast.LENGTH_SHORT).show()
                                     }
                                 )
                                 RivoDropdownMenuItem(
@@ -1038,13 +1043,13 @@ fun SmsChatScreen(
                             Spacer(Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (pinnedMessages.size > 1) "Pinned message (${pinnedMessages.size})" else "Pinned message",
+                                    text = if (pinnedMessages.size > 1) tr("Pinned message (%1\$d)", pinnedMessages.size) else tr("Pinned message"),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = pinnedMsg.body.ifBlank { "MMS Message" },
+                                    text = pinnedMsg.body.ifBlank { tr("MMS Message") },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -1060,7 +1065,7 @@ fun SmsChatScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Unpin message",
+                                    contentDescription = tr("Unpin message"),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -1089,7 +1094,7 @@ fun SmsChatScreen(
                             )
                         } else {
                             Text(
-                                text = "No messages in this conversation",
+                                text = tr("No messages in this conversation"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1204,14 +1209,14 @@ fun SmsChatScreen(
                                         strokeWidth = 2.5.dp
                                     )
                                     Text(
-                                        "Sending in ${pendingCountdown}s...",
+                                        tr("Sending in %1\$ds...", pendingCountdown),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 }
                                 TextButton(onClick = { cancelPendingSend() }) {
-                                    Text("UNDO", fontWeight = FontWeight.Bold)
+                                    Text(tr("UNDO"), fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1260,7 +1265,7 @@ fun SmsChatScreen(
                                 ) {
                                     Icon(
                                         Icons.Default.Mic,
-                                        contentDescription = "Speech to Text",
+                                        contentDescription = tr("Speech to Text"),
                                         tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier
                                             .size(voiceIconSize)
@@ -1317,7 +1322,7 @@ fun SmsChatScreen(
                                     ) {
                                         if (messageText.isEmpty()) {
                                             Text(
-                                                text = "Text message",
+                                                text = tr("Text message"),
                                                 style = MaterialTheme.typography.bodyLarge.copy(
                                                     fontSize = 17.sp,
                                                     lineHeight = 23.sp
@@ -1401,7 +1406,7 @@ fun SmsChatScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.CalendarMonth,
-                                            contentDescription = "Scheduled messages (${scheduledMessages.size})",
+                                            contentDescription = tr("Scheduled messages (%1\$d)", scheduledMessages.size),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(24.dp)
                                         )
@@ -1431,7 +1436,7 @@ fun SmsChatScreen(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             Icons.AutoMirrored.Filled.Send,
-                                            contentDescription = "Send",
+                                            contentDescription = tr("Send"),
                                             tint = if (canSend) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                             modifier = Modifier
                                                 .size(26.dp)
@@ -1481,8 +1486,8 @@ fun SmsChatScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirmDialog = false },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete conversation?") },
-            text = { Text("All messages in this conversation will be permanently deleted.") },
+            title = { Text(tr("Delete conversation?")) },
+            text = { Text(tr("All messages in this conversation will be permanently deleted.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1497,12 +1502,12 @@ fun SmsChatScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmDialog = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -1512,7 +1517,7 @@ fun SmsChatScreen(
     messageToSelect?.let { msg ->
         AlertDialog(
             onDismissRequest = { messageToSelect = null },
-            title = { Text("Select text") },
+            title = { Text(tr("Select text")) },
             text = {
                 SelectionContainer {
                     Text(
@@ -1527,16 +1532,16 @@ fun SmsChatScreen(
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", msg.body))
-                        Toast.makeText(context, "Copied all", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Copied all"), Toast.LENGTH_SHORT).show()
                         messageToSelect = null
                     }
                 ) {
-                    Text("Copy all")
+                    Text(tr("Copy all"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { messageToSelect = null }) {
-                    Text("Done")
+                    Text(tr("Done"))
                 }
             }
         )
@@ -1547,8 +1552,8 @@ fun SmsChatScreen(
         AlertDialog(
             onDismissRequest = { showDeleteMultipleMessagesDialog = false },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete ${selectedMessageIds.size} messages?") },
-            text = { Text("The selected messages will be permanently deleted.") },
+            title = { Text(tr("Delete %1\$d messages?", selectedMessageIds.size)) },
+            text = { Text(tr("The selected messages will be permanently deleted.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1566,12 +1571,12 @@ fun SmsChatScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteMultipleMessagesDialog = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -1581,8 +1586,8 @@ fun SmsChatScreen(
     messageToDelete?.let { msg ->
         AlertDialog(
             onDismissRequest = { messageToDelete = null },
-            title = { Text("Delete message?") },
-            text = { Text("This message will be deleted permanently.") },
+            title = { Text(tr("Delete message?")) },
+            text = { Text(tr("This message will be deleted permanently.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1597,12 +1602,12 @@ fun SmsChatScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { messageToDelete = null }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -1613,8 +1618,8 @@ fun SmsChatScreen(
         AlertDialog(
             onDismissRequest = { showDefaultSmsRequiredDialog = false },
             icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Default SMS app required") },
-            text = { Text("Android requires Ever Dialer to be set as the default SMS app to delete messages or conversations from your device.") },
+            title = { Text(tr("Default SMS app required")) },
+            text = { Text(tr("Android requires Ever Dialer to be set as the default SMS app to delete messages or conversations from your device.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1622,12 +1627,12 @@ fun SmsChatScreen(
                         DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context)
                     }
                 ) {
-                    Text("Set as default")
+                    Text(tr("Set as default"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDefaultSmsRequiredDialog = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -1654,16 +1659,16 @@ fun SmsChatScreen(
                             showModernDatePicker = false
                             showModernTimePicker = true
                         } else {
-                            Toast.makeText(context, "Please select a date", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Please select a date"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {
-                    Text("Next", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(tr("Next"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showModernDatePicker = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             },
             shape = RoundedCornerShape(28.dp),
@@ -1705,11 +1710,11 @@ fun SmsChatScreen(
                             showModernTimePicker = false
                             scheduledDateMillis = null
                         } else {
-                            Toast.makeText(context, "Cannot schedule in the past", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Cannot schedule in the past"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {
-                    Text("Schedule", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(tr("Schedule"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
@@ -1719,12 +1724,12 @@ fun SmsChatScreen(
                         scheduledDateMillis = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             },
             title = {
                 Text(
-                    text = if (scheduledDateMillis != null) "Select Time" else "Schedule Message",
+                    text = if (scheduledDateMillis != null) tr("Select Time") else tr("Schedule Message"),
                     style = MaterialTheme.typography.titleLarge
                 )
             },
@@ -1765,7 +1770,7 @@ private fun getDayKey(timestamp: Long): Long {
     return cal.timeInMillis
 }
 
-private fun formatChatDateHeader(timestamp: Long): String {
+private fun formatChatDateHeader(timestamp: Long, appLang: String): String {
     var time = timestamp
     if (time in 1..999999999999L) {
         time *= 1000L
@@ -1779,10 +1784,10 @@ private fun formatChatDateHeader(timestamp: Long): String {
     val msgDay = cal.get(Calendar.DAY_OF_YEAR)
 
     return when {
-        todayYear == msgYear && todayDay == msgDay -> "Today"
-        todayYear == msgYear && todayDay - msgDay == 1 -> "Yesterday"
-        todayYear - msgYear == 1 && todayDay == 1 && msgDay >= 365 -> "Yesterday"
-        else -> SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date(time))
+        todayYear == msgYear && todayDay == msgDay -> com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Today", appLang)
+        todayYear == msgYear && todayDay - msgDay == 1 -> com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Yesterday", appLang)
+        todayYear - msgYear == 1 && todayDay == 1 && msgDay >= 365 -> com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Yesterday", appLang)
+        else -> SimpleDateFormat("d MMMM yyyy", AppLanguageManager.resolveLocale(appLang)).format(Date(time))
     }
 }
 
@@ -2091,7 +2096,7 @@ private fun ChatBubble(
                     message.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
                         AsyncImage(
                             model = Uri.parse(part.uri),
-                            contentDescription = "MMS Image",
+                            contentDescription = tr("MMS Image"),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2123,7 +2128,7 @@ private fun ChatBubble(
                     if (isPinned) {
                         Icon(
                             imageVector = Icons.Default.PushPin,
-                            contentDescription = "Pinned",
+                            contentDescription = tr("Pinned"),
                             tint = timeColor,
                             modifier = Modifier.size(11.dp)
                         )
@@ -2131,7 +2136,7 @@ private fun ChatBubble(
                     if (isStarred) {
                         Icon(
                             imageVector = Icons.Default.Star,
-                            contentDescription = "Starred",
+                            contentDescription = tr("Starred"),
                             tint = Color(0xFFFFB300),
                             modifier = Modifier.size(12.dp)
                         )
@@ -2159,7 +2164,7 @@ private fun ChatBubble(
                         }
                         Icon(
                             imageVector = iconVector,
-                            contentDescription = "Status",
+                            contentDescription = tr("Status"),
                             tint = timeColor,
                             modifier = Modifier.size(12.dp)
                         )

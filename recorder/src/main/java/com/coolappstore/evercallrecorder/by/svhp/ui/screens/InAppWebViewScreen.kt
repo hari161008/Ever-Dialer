@@ -30,10 +30,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
+import com.coolappstore.evercallrecorder.by.svhp.R
+import com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper
 
 /**
  * Full-screen in-app WebView rendered directly in the activity window (no Dialog wrapper),
@@ -111,7 +114,7 @@ fun InAppWebViewScreen(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.rec_back),
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -124,6 +127,7 @@ private fun enqueueDownload(
     contentDisposition: String?,
     mimeType: String?
 ) {
+    val localizedRes = RecorderLocaleHelper.localizedResources(context)
     try {
         val fileName = contentDisposition
             ?.substringAfter("filename=", "")
@@ -134,7 +138,7 @@ private fun enqueueDownload(
 
         val request = DownloadManager.Request(url.toUri()).apply {
             setTitle(fileName)
-            setDescription("Downloading…")
+            setDescription(localizedRes.getString(R.string.rec_downloading_generic))
             setMimeType(mimeType ?: "application/vnd.android.package-archive")
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
@@ -144,8 +148,8 @@ private fun enqueueDownload(
 
         val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         dm.enqueue(request)
-        Toast.makeText(context, "Downloading $fileName…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, localizedRes.getString(R.string.rec_downloading_file, fileName), Toast.LENGTH_SHORT).show()
     } catch (e: Exception) {
-        Toast.makeText(context, "Download failed: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, localizedRes.getString(R.string.rec_download_failed, e.message ?: ""), Toast.LENGTH_LONG).show()
     }
 }

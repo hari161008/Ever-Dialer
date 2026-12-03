@@ -15,6 +15,7 @@ import android.telecom.DisconnectCause
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 
 /**
  * Powers the "Fake Call" feature by registering a self-managed [PhoneAccount] and placing a
@@ -35,7 +36,7 @@ class FakeCallConnectionService : ConnectionService() {
         val address = request?.address
         val name = request?.extras?.getString(EXTRA_FAKE_NAME)
             ?: address?.schemeSpecificPart
-            ?: "Unknown"
+            ?: applicationContext.trStr("Unknown")
 
         val connection = FakeConnection(applicationContext)
         connection.setConnectionCapabilities(Connection.CAPABILITY_MUTE or Connection.CAPABILITY_HOLD or Connection.CAPABILITY_SUPPORT_HOLD)
@@ -71,9 +72,9 @@ class FakeCallConnectionService : ConnectionService() {
             try {
                 val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager ?: return
                 val handle = phoneAccountHandle(context)
-                val account = PhoneAccount.builder(handle, "Ever Dialer Fake Call")
+                val account = PhoneAccount.builder(handle, context.trStr("Ever Dialer Fake Call"))
                     .setCapabilities(PhoneAccount.CAPABILITY_SELF_MANAGED)
-                    .setShortDescription("Used to simulate incoming calls")
+                    .setShortDescription(context.trStr("Used to simulate incoming calls"))
                     .build()
                 tm.registerPhoneAccount(account)
             } catch (_: Throwable) {}

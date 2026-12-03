@@ -1343,6 +1343,7 @@ class PreferenceManager(context: Context) {
         const val LANGUAGE_SYSTEM = "system"
         const val LANGUAGE_ENGLISH = "en"
         const val LANGUAGE_ARABIC = "ar"
+        const val LANGUAGE_FARSI = "fa"
         const val LANGUAGE_HINDI = "hi"
         const val LANGUAGE_TAMIL = "ta"
 

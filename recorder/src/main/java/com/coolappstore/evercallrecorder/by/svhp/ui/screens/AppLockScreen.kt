@@ -65,10 +65,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.APP_LOCK_PIN_MAX_LENGTH
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.APP_LOCK_PIN_MIN_LENGTH
@@ -133,7 +136,7 @@ fun AppLockScreen(
                     ) {
                         Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
                     }
-                    Text("Ever Call Recorder", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.rec_ever_call_recorder), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
 
                 when (method) {
@@ -183,10 +186,10 @@ internal fun ColumnScope.PinUnlockContent(onVerifySecret: (String) -> Boolean, o
     }
 
     val pinInfo: @Composable () -> Unit = {
-        Text("Enter your PIN", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.rec_app_lock_enter_pin), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = if (isError) "Incorrect PIN, try again." else "Enter your PIN to continue.",
+            text = if (isError) stringResource(R.string.rec_app_lock_incorrect_pin) else stringResource(R.string.rec_app_lock_enter_pin_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -255,10 +258,10 @@ internal fun ColumnScope.PasswordUnlockContent(onVerifySecret: (String) -> Boole
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(32.dp))
-            Text("Enter your Password", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.rec_app_lock_enter_password), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = if (isError) "Incorrect password, try again." else "Enter your password to continue.",
+                text = if (isError) stringResource(R.string.rec_app_lock_incorrect_password) else stringResource(R.string.rec_app_lock_enter_password_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -267,7 +270,7 @@ internal fun ColumnScope.PasswordUnlockContent(onVerifySecret: (String) -> Boole
             AppLockPasswordField(
                 value = password,
                 onValueChange = { password = it; isError = false },
-                label = "Password",
+                label = stringResource(R.string.rec_app_lock_password),
                 isError = isError,
                 imeAction = ImeAction.Done,
                 onImeAction = { attemptVerify() },
@@ -283,7 +286,7 @@ internal fun ColumnScope.PasswordUnlockContent(onVerifySecret: (String) -> Boole
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("Unlock", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.rec_app_lock_unlock), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.height(24.dp))
     }
@@ -302,11 +305,12 @@ internal fun ColumnScope.BiometricUnlockContent(onUnlocked: () -> Unit) {
         onError = { message -> errorText = message }
     )
 
+    val resources = LocalResources.current
     LaunchedEffect(attempt) {
         if (attempt == 0 && hasShownInitialPrompt) return@LaunchedEffect
         errorText = null
         hasShownInitialPrompt = true
-        showPrompt("Unlock Ever Call Recorder", null)
+        showPrompt(resources.getString(R.string.rec_app_lock_unlock_ever_call_recorder), null)
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "lockScreenBiometricPulse")
@@ -333,10 +337,10 @@ internal fun ColumnScope.BiometricUnlockContent(onUnlocked: () -> Unit) {
     }
 
     val biometricText: @Composable () -> Unit = {
-        Text("Unlock with Biometrics", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.rec_app_lock_unlock_biometrics), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = errorText ?: "Use your fingerprint or face to continue.",
+            text = errorText ?: stringResource(R.string.rec_app_lock_biometrics_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = if (errorText != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -344,7 +348,7 @@ internal fun ColumnScope.BiometricUnlockContent(onUnlocked: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(onClick = { attempt++ }, shape = CircleShape) {
-            Text("Unlock with Biometrics")
+            Text(stringResource(R.string.rec_app_lock_unlock_biometrics))
         }
     }
 

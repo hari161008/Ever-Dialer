@@ -72,6 +72,8 @@ import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.controller.util.SearchHistoryManager
 import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLauncher
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
@@ -250,14 +252,14 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     } ?: false
                     withContext(Dispatchers.Main) {
                         backupState = if (ok) {
-                            BackupDialogState.BackupSuccess("Backup saved successfully")
+                            BackupDialogState.BackupSuccess(context.trStr("Backup saved successfully"))
                         } else {
-                            BackupDialogState.Error("Failed to save backup")
+                            BackupDialogState.Error(context.trStr("Failed to save backup"))
                         }
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        backupState = BackupDialogState.Error(e.message ?: "Failed to save backup")
+                        backupState = BackupDialogState.Error(e.message ?: context.trStr("Failed to save backup"))
                     }
                 }
             }
@@ -281,7 +283,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        backupState = BackupDialogState.Error(e.message ?: "Failed to read backup file")
+                        backupState = BackupDialogState.Error(e.message ?: context.trStr("Failed to read backup file"))
                     }
                 }
             }
@@ -346,7 +348,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         AlertDialog(
             onDismissRequest = { showHapticsDialog = false },
             icon = { Icon(Icons.Outlined.Vibration, null, tint = ColorPurple) },
-            title = { Text("Tap Haptics") },
+            title = { Text(tr("Tap Haptics")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(
@@ -354,7 +356,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Enable Tap Haptics", style = MaterialTheme.typography.bodyLarge)
+                        Text(tr("Enable Tap Haptics"), style = MaterialTheme.typography.bodyLarge)
                         Switch(
                             checked = tapHapticsEnabled,
                             onCheckedChange = {
@@ -373,8 +375,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text("Trigger only by just touching screen", style = MaterialTheme.typography.bodyLarge)
-                                Text("Haptics trigger directly on touching anywhere on screen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(tr("Trigger only by just touching screen"), style = MaterialTheme.typography.bodyLarge)
+                                Text(tr("Haptics trigger directly on touching anywhere on screen"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Switch(
                                 checked = triggerOnlyByTouching,
@@ -387,7 +389,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
 
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(0.4f))
 
-                        Text("Strength", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(tr("Strength"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
                         // Three-way segmented control: Light / Strong / Custom
                         Row(
@@ -426,7 +428,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            label,
+                                            tr(label),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                             color = if (selected) MaterialTheme.colorScheme.onPrimary
@@ -446,7 +448,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             var lastVibratedSegment by remember { mutableIntStateOf(-1) }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "Custom Intensity",
+                                    tr("Custom Intensity"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -502,8 +504,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Softer", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("Stronger", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Softer"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Stronger"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -532,13 +534,13 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         ) {
                             Icon(Icons.Default.Vibration, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Preview Haptic")
+                            Text(tr("Preview Haptic"))
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showHapticsDialog = false }) { Text("Done") }
+                TextButton(onClick = { showHapticsDialog = false }) { Text(tr("Done")) }
             }
         )
     }
@@ -574,10 +576,10 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 putExtra(Intent.EXTRA_STREAM, uri)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share Backup"))
+                            context.startActivity(Intent.createChooser(shareIntent, context.trStr("Share Backup")))
                             backupState = BackupDialogState.BackupSuccess(file.absolutePath)
                         } else {
-                            backupState = BackupDialogState.Error("Failed to create backup")
+                            backupState = BackupDialogState.Error(context.trStr("Failed to create backup"))
                         }
                     }
                 }
@@ -630,14 +632,14 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         withContext(Dispatchers.Main) {
                             pendingRestoreFile = null
                             pendingRestoreContents = null
-                            backupState = if (ok) BackupDialogState.RestoreSuccess else BackupDialogState.Error("Restore failed")
+                            backupState = if (ok) BackupDialogState.RestoreSuccess else BackupDialogState.Error(context.trStr("Restore failed"))
                         }
                     } catch (e: Exception) {
                         restoreFile.delete()
                         withContext(Dispatchers.Main) {
                             pendingRestoreFile = null
                             pendingRestoreContents = null
-                            backupState = BackupDialogState.Error(e.message ?: "Unknown error")
+                            backupState = BackupDialogState.Error(e.message ?: context.trStr("Unknown error"))
                         }
                     }
                 }
@@ -650,7 +652,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator()
-                    Text("Creating backup…", style = MaterialTheme.typography.bodyLarge)
+                    Text(tr("Creating backup…"), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
@@ -658,13 +660,13 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator()
-                    Text("Restoring backup…", style = MaterialTheme.typography.bodyLarge)
+                    Text(tr("Restoring backup…"), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
-        is BackupDialogState.BackupSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text("Backup created") }, text = { Text("Backup saved to:\n${state.path}") }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text("OK") } })
-        is BackupDialogState.RestoreSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text("Restore complete") }, text = { Text("Your data has been restored successfully. Please restart the app.") }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text("OK") } })
-        is BackupDialogState.Error -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.Error, null, tint = ColorRed) }, title = { Text("Operation failed") }, text = { Text(state.message) }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text("OK") } })
+        is BackupDialogState.BackupSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text(tr("Backup created")) }, text = { Text(tr("Backup saved to:\n%1\$s", state.path)) }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text(tr("OK")) } })
+        is BackupDialogState.RestoreSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text(tr("Restore complete")) }, text = { Text(tr("Your data has been restored successfully. Please restart the app.")) }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text(tr("OK")) } })
+        is BackupDialogState.Error -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.Error, null, tint = ColorRed) }, title = { Text(tr("Operation failed")) }, text = { Text(state.message) }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text(tr("OK")) } })
         else -> {}
     }
 
@@ -783,7 +785,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "Total features: ${settingsSearchEntries.size}",
+                                    text = tr("Total features: %1\$d", settingsSearchEntries.size),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -834,19 +836,19 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .onFocusChanged { isSearchFocused = it.isFocused },
-                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search settings"), color = searchPlaceholderColor) },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = searchIconColor) },
+                            placeholder = { Text(tr("Search settings"), color = searchPlaceholderColor) },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = tr("Search"), tint = searchIconColor) },
                             trailingIcon = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     AnimatedVisibility(visible = settingsSearchQuery.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
                                         IconButton(onClick = { settingsSearchQuery = "" }) {
-                                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = searchIconColor)
+                                            Icon(Icons.Default.Close, contentDescription = tr("Clear"), tint = searchIconColor)
                                         }
                                     }
                                     IconButton(onClick = {
                                         VoiceSearchHelper.launchVoiceSearch(context, voiceSearchLauncher)
                                     }) {
-                                        Icon(Icons.Default.Mic, contentDescription = "Voice Search", tint = searchIconColor)
+                                        Icon(Icons.Default.Mic, contentDescription = tr("Voice Search"), tint = searchIconColor)
                                     }
                                 }
                             },
@@ -884,7 +886,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     item {
                         Box(modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
                             Text(
-                                "No settings found for \"$settingsSearchQuery\"",
+                                tr("No settings found for \"%1\$s\"", settingsSearchQuery),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -988,8 +990,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             ) {
                                 Icon(Icons.Default.Error, null, tint = Color.White, modifier = Modifier.size(24.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Set as Default Dialer", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-                                    Text("Required for calls and call log access", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
+                                    Text(tr("Set as Default Dialer"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(tr("Required for calls and call log access"), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
                                 }
                                 Icon(Icons.Default.ChevronRight, null, tint = Color.White)
                             }
@@ -1006,7 +1008,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         RivoExpressiveCard {
                             RivoListItem(
                                 headline  = "Check For Updates",
-                                supporting = "Current version: v$APP_VERSION",
+                                supporting = tr("Current version: v%1\$s", APP_VERSION),
                                 leadingIcon = Icons.Default.SystemUpdate,
                                 iconContainerColor = ColorAmber,
                                 trailingIcon = Icons.Default.ChevronRight,
@@ -1125,9 +1127,14 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     Column {
                         SectionLabel("Haptics Across App")
                         RivoExpressiveCard {
+                            val strengthLabel = when (hapticsStrength) {
+                                "strong" -> tr("Strong")
+                                "custom" -> tr("Custom")
+                                else -> tr("Light")
+                            }
                             RivoListItem(
                                 headline   = "Tap Haptics",
-                                supporting = if (tapHapticsEnabled) "On · ${hapticsStrength.replaceFirstChar { it.uppercase() }}" else "Off",
+                                supporting = if (tapHapticsEnabled) tr("On · %1\$s", strengthLabel) else tr("Off"),
                                 leadingIcon = Icons.Outlined.Vibration,
                                 iconContainerColor = ColorPurple,
                                 trailingIcon = Icons.Default.ChevronRight,
@@ -1135,11 +1142,12 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 onClick = { showHapticsDialog = true }
                             )
                             CardDivider()
+                            val ringPatternName = ringPattern.lowercase().replaceFirstChar { it.uppercase() }.replace("_", " ")
                             val ringSupporting = when {
-                                !ringHapticEnabled -> "Off"
-                                isRingAuto -> "On · Auto"
-                                hasCustomSeq -> "On · Custom"
-                                else -> "On · ${ringPattern.lowercase().replaceFirstChar { it.uppercase() }.replace("_", " ")}"
+                                !ringHapticEnabled -> tr("Off")
+                                isRingAuto -> tr("On · Auto")
+                                hasCustomSeq -> tr("On · Custom")
+                                else -> tr("On · %1\$s", tr(ringPatternName))
                             }
                             RivoListItem(
                                 headline = "Ring Haptic",
@@ -1172,14 +1180,14 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 ) {
                                     // ── Slider: Haptic Interval ──
                                     // 1 haptic per X cm. Range 0.5–5.0 cm.
-                                    val cmLabel = "1 per %.1f cm".format(scrollCmPerHaptic)
+                                    val cmLabel = tr("1 per %1\$.1f cm", scrollCmPerHaptic)
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "Haptic Interval",
+                                            text = tr("Haptic Interval"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1215,7 +1223,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "Haptic Strength",
+                                            text = tr("Haptic Strength"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1422,8 +1430,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             CardDivider()
                             RivoListItem(
                                 headline = "Blocked Numbers",
-                                supporting = if (blockedContactsList.isEmpty()) "No numbers blocked"
-                                             else "${blockedContactsList.size} number(s) blocked",
+                                supporting = if (blockedContactsList.isEmpty()) tr("No numbers blocked")
+                                             else tr("%1\$d number(s) blocked", blockedContactsList.size),
                                 leadingIcon = Icons.Outlined.PersonOff,
                                 iconContainerColor = ColorBluGrey,
                                 trailingIcon = Icons.Default.ChevronRight,
@@ -1475,9 +1483,9 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                 val currentLangCode = prefs.getAppLanguage()
                 val currentLang = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.getLanguageByCode(currentLangCode)
                 val langSupporting = if (currentLang.code == PreferenceManager.LANGUAGE_SYSTEM || currentLang.code == PreferenceManager.LANGUAGE_ENGLISH) {
-                    currentLang.nativeTitle
+                    tr(currentLang.nativeTitle)
                 } else {
-                    "${currentLang.nativeTitle} (${currentLang.title})"
+                    "${currentLang.nativeTitle} (${tr(currentLang.title)})"
                 }
                 RivoAnimatedSection(delayMs = 280L) {
                     Column {
@@ -1503,7 +1511,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     Column {
                         SectionLabel("About")
                         RivoExpressiveCard {
-                            RivoListItem(headline = "About Ever Dialer", supporting = "Version $APP_VERSION · Developer info", leadingIcon = Icons.Outlined.Info, iconContainerColor = ColorBluGrey, trailingIcon = Icons.Default.ChevronRight, modifier = Modifier.settingsSearchHighlight("about_app", highlightedSettingKey) { highlightedSettingKey = null }, onClick = { navigator.navigate(AboutAppScreenDestination()) })
+                            RivoListItem(headline = "About Ever Dialer", supporting = tr("Version %1\$s · Developer info", APP_VERSION), leadingIcon = Icons.Outlined.Info, iconContainerColor = ColorBluGrey, trailingIcon = Icons.Default.ChevronRight, modifier = Modifier.settingsSearchHighlight("about_app", highlightedSettingKey) { highlightedSettingKey = null }, onClick = { navigator.navigate(AboutAppScreenDestination()) })
                         }
                     }
                 }
@@ -1611,13 +1619,13 @@ private fun CreateBackupDialog(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Create Backup",
+                        tr("Create Backup"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Select items to include in your backup",
+                        tr("Select items to include in your backup"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1727,7 +1735,7 @@ private fun CreateBackupDialog(
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Share", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(tr("Share"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
 
                         Button(
@@ -1745,7 +1753,7 @@ private fun CreateBackupDialog(
                         ) {
                             Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Save", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(tr("Save"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
 
@@ -1754,7 +1762,7 @@ private fun CreateBackupDialog(
                     TextButton(
                         onClick = onDismiss
                     ) {
-                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Cancel"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -1824,13 +1832,13 @@ private fun RestoreBackupDialog(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Restore Backup",
+                        tr("Restore Backup"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Select items to restore from this backup",
+                        tr("Select items to restore from this backup"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1959,7 +1967,7 @@ private fun RestoreBackupDialog(
                         ) {
                             Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Restore", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(tr("Restore"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
 
@@ -1968,7 +1976,7 @@ private fun RestoreBackupDialog(
                     TextButton(
                         onClick = onDismiss
                     ) {
-                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Cancel"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -36,11 +36,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.evercallrecorder.by.svhp.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
@@ -70,6 +73,7 @@ fun FileSavePickerDialog(
     onSave: (File) -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope   = rememberCoroutineScope()
 
     // ── Sheet enter/exit animation state ─────────────────────────────────────
@@ -93,18 +97,20 @@ fun FileSavePickerDialog(
     val isAtRoot   = currentDir == null
 
     // ── Storage roots ─────────────────────────────────────────────────────────
-    val storageRoots: List<StorageRoot> = remember {
+    val internalStorageLabel = stringResource(R.string.rec_internal_storage)
+    val memoryCardLabel = stringResource(R.string.rec_memory_card)
+    val storageRoots: List<StorageRoot> = remember(internalStorageLabel, memoryCardLabel, resources) {
         buildList {
             val primary = Environment.getExternalStorageDirectory()
             if (primary != null && primary.exists()) {
-                add(StorageRoot("Internal Storage", primary, Icons.Rounded.PhoneAndroid, formatStorageSpace(primary)))
+                add(StorageRoot(internalStorageLabel, primary, Icons.Rounded.PhoneAndroid, formatStorageSpace(primary, resources)))
             }
             try {
                 context.getExternalFilesDirs(null).drop(1).filterNotNull().forEach { appDir ->
                     var sdRoot = appDir
                     repeat(4) { sdRoot = sdRoot.parentFile ?: sdRoot }
                     if (sdRoot != primary && sdRoot.exists() && sdRoot.canRead()) {
-                        add(StorageRoot("Memory Card", sdRoot, Icons.Rounded.SdCard, formatStorageSpace(sdRoot)))
+                        add(StorageRoot(memoryCardLabel, sdRoot, Icons.Rounded.SdCard, formatStorageSpace(sdRoot, resources)))
                     }
                 }
             } catch (_: Exception) { }
@@ -123,10 +129,10 @@ fun FileSavePickerDialog(
     val saveTarget: File? = currentDir ?: storageRoots.firstOrNull()?.path
 
     // Friendly label for saveTarget (avoids showing raw "0" for /storage/emulated/0)
-    val saveTargetLabel: String = remember(saveTarget) {
+    val saveTargetLabel: String = remember(saveTarget, internalStorageLabel) {
         storageRoots.firstOrNull { it.path == saveTarget }?.label
             ?: saveTarget?.name?.let { name ->
-                if (name == "0") "Internal Storage" else name
+                if (name == "0") internalStorageLabel else name
             } ?: ""
     }
 
@@ -239,12 +245,12 @@ fun FileSavePickerDialog(
                                     Spacer(Modifier.width(14.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Save Recordings",
+                                            stringResource(R.string.rec_save_recordings),
                                             style      = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Choose a storage location",
+                                            stringResource(R.string.rec_choose_storage_location),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -258,7 +264,7 @@ fun FileSavePickerDialog(
                                     ) {
                                         Icon(
                                             Icons.Rounded.ArrowBackIosNew,
-                                            contentDescription = "Back",
+                                            contentDescription = stringResource(R.string.rec_back),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -417,11 +423,11 @@ private fun BottomFabBar(
                     contentColor   = MaterialTheme.colorScheme.onSurface,
                     elevation      = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp)
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.general_close), modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Close",
+                    stringResource(R.string.general_close),
                     style  = MaterialTheme.typography.labelSmall,
                     color  = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -479,12 +485,12 @@ private fun BottomFabBar(
                         defaultElevation = if (canSave) 8.dp else 2.dp
                     )
                 ) {
-                    Icon(Icons.Rounded.SaveAlt, contentDescription = "Save here", modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.SaveAlt, contentDescription = stringResource(R.string.rec_save_here), modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.height(6.dp))
                 // Only show "(N)" badge when N > 1
                 Text(
-                    text  = if (count > 1) "Save ($count)" else "Save",
+                    text  = if (count > 1) stringResource(R.string.rec_save_count, count) else stringResource(R.string.rec_save),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (canSave) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -564,7 +570,11 @@ private fun FolderRow(folder: File, onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(folder.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subCount > 0) {
-                Text("$subCount folder${if (subCount != 1) "s" else ""}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = if (subCount == 1) stringResource(R.string.rec_folder_count_one) else stringResource(R.string.rec_folder_count_many, subCount),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f), modifier = Modifier.size(18.dp))
@@ -586,17 +596,17 @@ private fun EmptyFolderHint() {
             ) {
                 Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
             }
-            Text("No sub-folders here", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            Text("You can still save to this location.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.rec_no_subfolders_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.rec_no_subfolders_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-private fun formatStorageSpace(root: File): String = try {
+private fun formatStorageSpace(root: File, resources: android.content.res.Resources): String = try {
     val stat = StatFs(root.path)
-    "${formatBytes(stat.availableBytes)} free of ${formatBytes(stat.totalBytes)}"
+    resources.getString(R.string.rec_free_space, formatBytes(stat.availableBytes), formatBytes(stat.totalBytes))
 } catch (_: Exception) { "" }
 
 private fun formatBytes(bytes: Long): String = when {

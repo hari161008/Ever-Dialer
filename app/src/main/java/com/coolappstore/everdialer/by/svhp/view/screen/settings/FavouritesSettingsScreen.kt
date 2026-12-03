@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -71,7 +72,7 @@ fun FavouritesSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Layout Style",
+                        tr("Layout Style"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -96,7 +97,7 @@ fun FavouritesSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Profile Picture",
+                        tr("Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -104,7 +105,7 @@ fun FavouritesSettingsScreen(
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(favoritesPfpShape),
+                            supporting = PfpShapeRegistry.localizedDisplayLabel(favoritesPfpShape),
                             leadingIcon = if (favoritesPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                             iconContainerColor = Color(0xFF9C27B0),
                             trailingIcon = Icons.Default.ChevronRight,

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -85,14 +86,15 @@ fun PermissionsScreen(
             val requiredPermissions = listOf(Manifest.permission.CAPTURE_AUDIO_OUTPUT)
             val missingPermissions = requiredPermissions.filter { !ShizukuConnectionManager.checkServerPermission(it) }
             if (missingPermissions.isNotEmpty()) {
+                val localizedRes = LocalResources.current
                 val cleanPermissionsString = missingPermissions.joinToString("\n") { it.substringAfterLast(".") }
-                val dialogMessage = activityContext.getString(R.string.general_system_limitation_message, cleanPermissionsString)
+                val dialogMessage = localizedRes.getString(R.string.general_system_limitation_message, cleanPermissionsString)
                 AlertDialog.Builder(activityContext)
-                    .setTitle(R.string.general_system_limitation)
+                    .setTitle(localizedRes.getString(R.string.general_system_limitation))
                     .setMessage(dialogMessage)
                     .setIcon(android.R.drawable.ic_dialog_alert)
                     .setCancelable(false)
-                    .setPositiveButton("Exit") { _, _ -> exitProcess(0) }
+                    .setPositiveButton(localizedRes.getString(R.string.rec_exit)) { _, _ -> exitProcess(0) }
                     .show()
             }
         }
@@ -313,7 +315,7 @@ fun PermissionsContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Setup Progress", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.rec_setup_progress), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
                     Text("$grantedCount / $totalCount", style = MaterialTheme.typography.labelMedium, color = primary, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(
@@ -441,7 +443,7 @@ private fun PermissionRow(
                         null, tint = if (granted) primary else error, modifier = Modifier.size(12.dp)
                     )
                     Text(
-                        text = statusOverride ?: if (granted) "Granted" else "Required",
+                        text = statusOverride ?: if (granted) stringResource(R.string.permissions_status_granted) else stringResource(R.string.permissions_status_required),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (granted) primary else error,
                         fontWeight = FontWeight.Bold

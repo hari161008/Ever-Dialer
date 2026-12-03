@@ -253,12 +253,12 @@ fun openTelegramChat(context: Context, phoneNumber: String, message: String? = n
     if (handlers.isEmpty()) {
         val fallbackIntent = Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve?phone=$clean"))
         return try {
-            context.startActivity(Intent.createChooser(fallbackIntent, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent.createChooser(fallbackIntent, context.trStr("Open with")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (_: Exception) { false }
     }
     return try {
-        context.startActivity(Intent.createChooser(intent, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(intent, context.trStr("Open with")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (_: Exception) { false }
 }

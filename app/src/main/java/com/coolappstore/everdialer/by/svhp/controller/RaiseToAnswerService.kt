@@ -23,6 +23,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Log
 import com.coolappstore.everdialer.by.svhp.MainActivity
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import java.util.Timer
 import java.util.TimerTask
 import kotlin.math.atan2
@@ -112,7 +113,7 @@ class RaiseToAnswerService : Service(), SensorEventListener {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(
-                NotificationChannel(channelId, "Raise to Answer", NotificationManager.IMPORTANCE_MIN).apply {
+                NotificationChannel(channelId, trStr("Raise to Answer"), NotificationManager.IMPORTANCE_MIN).apply {
                     setShowBadge(false)
                 }
             )
@@ -126,8 +127,8 @@ class RaiseToAnswerService : Service(), SensorEventListener {
 
         val notification: Notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Raise to Answer")
-            .setContentText("Listening for gesture…")
+            .setContentTitle(trStr("Raise to Answer"))
+            .setContentText(trStr("Listening for gesture…"))
             .setContentIntent(contentIntent)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MIN)
             .setOngoing(true)

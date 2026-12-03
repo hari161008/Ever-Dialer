@@ -49,6 +49,9 @@ import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegist
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 
 private data class EditableField(val id: Long, val value: String)
 private data class EditablePhoneField(
@@ -282,7 +285,7 @@ fun ContactEditScreen(
                 contactsVM.saveContactToSim(contactToSave, finalTarget.simSlotIndex) { success ->
                     Toast.makeText(
                         context,
-                        if (success) "Saved to ${finalTarget.label}" else "Couldn't save to ${finalTarget.label}",
+                        if (success) context.trStr("Saved to %1\$s", finalTarget.label) else context.trStr("Couldn't save to %1\$s", finalTarget.label),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -310,7 +313,7 @@ fun ContactEditScreen(
             TopAppBar(
                 title = { 
                     Text(
-                        if (isNewContact) "Create Contact" else "Edit Contact",
+                        if (isNewContact) tr("Create Contact") else tr("Edit Contact"),
                         fontWeight = FontWeight.Bold
                     ) 
                 },
@@ -342,7 +345,7 @@ fun ContactEditScreen(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = tr("Back"),
                             modifier = Modifier
                                 .size(22.dp * iconSizeScale)
                                 .then(if (shouldAnimateBack) Modifier.graphicsLayer {
@@ -379,7 +382,7 @@ fun ContactEditScreen(
                     ) {
                         Icon(Icons.Default.Check, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Save")
+                        Text(tr("Save"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -404,7 +407,7 @@ fun ContactEditScreen(
                 ) {
                     Box(contentAlignment = Alignment.BottomEnd) {
                         RivoAvatar(
-                            name = fullName.ifBlank { "Unknown" },
+                            name = fullName.ifBlank { tr("Unknown") },
                             photoUri = photoUri,
                             modifier = Modifier.size(120.dp),
                             shape = CircleShape
@@ -444,15 +447,17 @@ fun ContactEditScreen(
 
             
             item {
+                val appLang = LocalAppLanguage.current
                 val allPresentAccounts = currentAccounts
                 val (storageTitle, storageSubtitle, storageIcon) = remember(
                     isNewContact,
                     allPresentAccounts,
                     selectedTarget,
-                    updateAllLinkedAccounts
+                    updateAllLinkedAccounts,
+                    appLang
                 ) {
                     if (isNewContact) {
-                        val label = selectedTarget?.label ?: "Device Storage"
+                        val label = selectedTarget?.label ?: context.trStr("Device Storage")
                         val sub = selectedTarget?.subLabel
                         val icon = when {
                             selectedTarget?.isSim == true -> Icons.Default.SimCard
@@ -460,14 +465,14 @@ fun ContactEditScreen(
                             selectedTarget?.accountType != null -> Icons.Default.Sync
                             else -> Icons.Default.PhoneAndroid
                         }
-                        Triple("Saving to", if (sub != null) "$label ($sub)" else label, icon)
+                        Triple(context.trStr("Saving to"), if (sub != null) "$label ($sub)" else label, icon)
                     } else {
                         val locationNames = allPresentAccounts.map { it.displayName }.distinct()
-                        val allLocationsText = if (locationNames.isNotEmpty()) locationNames.joinToString(", ") else "Device Storage"
+                        val allLocationsText = if (locationNames.isNotEmpty()) locationNames.joinToString(", ") else context.trStr("Device Storage")
                         if (updateAllLinkedAccounts || selectedTarget == null) {
-                            Triple("Edit Location", "Present in: $allLocationsText", Icons.Default.Storage)
+                            Triple(context.trStr("Edit Location"), context.trStr("Present in: %1\$s", allLocationsText), Icons.Default.Storage)
                         } else {
-                            Triple("Edit Location", "Editing only in: ${selectedTarget?.label ?: ""}", Icons.Default.Edit)
+                            Triple(context.trStr("Edit Location"), context.trStr("Editing only in: %1\$s", selectedTarget?.label ?: ""), Icons.Default.Edit)
                         }
                     }
                 }
@@ -515,7 +520,7 @@ fun ContactEditScreen(
                                 shape = RoundedCornerShape(20.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                             ) {
-                                Text("Change", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("Change"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
 
@@ -525,7 +530,8 @@ fun ContactEditScreen(
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                "Present across ${allPresentAccounts.size} location${if (allPresentAccounts.size != 1) "s" else ""} (edits all by default):",
+                                if (allPresentAccounts.size == 1) tr("Present across 1 location (edits all by default):")
+                                else tr("Present across %1\$d locations (edits all by default):", allPresentAccounts.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 6.dp)
@@ -584,7 +590,7 @@ fun ContactEditScreen(
                         OutlinedTextField(
                             value = prefix,
                             onValueChange = { prefix = it },
-                            label = { Text("Prefix (optional)") },
+                            label = { Text(tr("Prefix (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -597,7 +603,7 @@ fun ContactEditScreen(
                         OutlinedTextField(
                             value = firstName,
                             onValueChange = { firstName = it },
-                            label = { Text("First Name") },
+                            label = { Text(tr("First Name")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -610,7 +616,7 @@ fun ContactEditScreen(
                         OutlinedTextField(
                             value = middleName,
                             onValueChange = { middleName = it },
-                            label = { Text("Middle Name (optional)") },
+                            label = { Text(tr("Middle Name (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -623,7 +629,7 @@ fun ContactEditScreen(
                         OutlinedTextField(
                             value = lastName,
                             onValueChange = { lastName = it },
-                            label = { Text("Last Name (optional)") },
+                            label = { Text(tr("Last Name (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -636,7 +642,7 @@ fun ContactEditScreen(
                         OutlinedTextField(
                             value = suffix,
                             onValueChange = { suffix = it },
-                            label = { Text("Suffix (optional)") },
+                            label = { Text(tr("Suffix (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -666,7 +672,7 @@ fun ContactEditScreen(
                                             .padding(vertical = 2.dp, horizontal = 4.dp)
                                     ) {
                                         Text(
-                                            text = currentTypeLabel,
+                                            text = tr(currentTypeLabel),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.SemiBold
@@ -674,7 +680,7 @@ fun ContactEditScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Icon(
                                             Icons.Default.ArrowDropDown,
-                                            contentDescription = "Select phone type",
+                                            contentDescription = tr("Select phone type"),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -684,7 +690,7 @@ fun ContactEditScreen(
                                         onValueChange = { newValue ->
                                             phoneFields[index] = field.copy(value = newValue)
                                         },
-                                        label = "Phone",
+                                        label = tr("Phone"),
                                         icon = Icons.Default.Phone,
                                         onDelete = if (phoneFields.size > 1) { { phoneFields.removeAt(index) } } else null
                                     )
@@ -697,7 +703,7 @@ fun ContactEditScreen(
                         ) {
                             Icon(Icons.Default.Add, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Add Phone")
+                            Text(tr("Add Phone"))
                         }
                     }
                 }
@@ -715,7 +721,7 @@ fun ContactEditScreen(
                                     onValueChange = { newValue ->
                                         emailFields[index] = field.copy(value = newValue)
                                     },
-                                    label = "Email",
+                                    label = tr("Email"),
                                     icon = Icons.Default.Email,
                                     onDelete = if (emailFields.size > 1) { { emailFields.removeAt(index) } } else null
                                 )
@@ -727,7 +733,7 @@ fun ContactEditScreen(
                         ) {
                             Icon(Icons.Default.Add, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Add Email")
+                            Text(tr("Add Email"))
                         }
                     }
                 }
@@ -745,7 +751,7 @@ fun ContactEditScreen(
                                     onValueChange = { newValue ->
                                         addressFields[index] = field.copy(value = newValue)
                                     },
-                                    label = "Address",
+                                    label = tr("Address"),
                                     icon = Icons.Default.LocationOn,
                                     onDelete = if (addressFields.size > 1) { { addressFields.removeAt(index) } } else null
                                 )
@@ -757,7 +763,7 @@ fun ContactEditScreen(
                         ) {
                             Icon(Icons.Default.Add, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Add Address")
+                            Text(tr("Add Address"))
                         }
                     }
                 }
@@ -769,8 +775,8 @@ fun ContactEditScreen(
                     OutlinedTextField(
                         value = birthday,
                         onValueChange = { birthday = it },
-                        label = { Text("Birthday") },
-                        placeholder = { Text("YYYY-MM-DD or tap calendar") },
+                        label = { Text(tr("Birthday")) },
+                        placeholder = { Text(tr("YYYY-MM-DD or tap calendar")) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         leadingIcon = {
@@ -780,7 +786,7 @@ fun ContactEditScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (birthday.isNotBlank()) {
                                     IconButton(onClick = { birthday = "" }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Clear Birthday")
+                                        Icon(Icons.Default.Clear, contentDescription = tr("Clear Birthday"))
                                     }
                                 }
                                 IconButton(onClick = {
@@ -799,7 +805,7 @@ fun ContactEditScreen(
                                         y, m, d
                                     ).show()
                                 }) {
-                                    Icon(Icons.Default.CalendarToday, contentDescription = "Pick Date", tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Default.CalendarToday, contentDescription = tr("Pick Date"), tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         },
@@ -818,8 +824,8 @@ fun ContactEditScreen(
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text("Description") },
-                        placeholder = { Text("Notes synced with Google / Exchange") },
+                        label = { Text(tr("Description")) },
+                        placeholder = { Text(tr("Notes synced with Google / Exchange")) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
                         shape = RoundedCornerShape(16.dp),
                         leadingIcon = { Icon(Icons.Default.Description, null) },
@@ -848,7 +854,7 @@ fun ContactEditScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        if (isNewContact) "Save contact to" else "Edit location",
+                        if (isNewContact) tr("Save contact to") else tr("Edit location"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
@@ -870,12 +876,12 @@ fun ContactEditScreen(
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "All locations (${currentAccounts.size})",
+                                    tr("All locations (%1\$d)", currentAccounts.size),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Edit across all accounts by default (Recommended)",
+                                    tr("Edit across all accounts by default (Recommended)"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -952,7 +958,7 @@ fun ContactEditScreen(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                         )
                         Text(
-                            "Synced app accounts (auto-updated):",
+                            tr("Synced app accounts (auto-updated):"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
@@ -979,7 +985,7 @@ fun ContactEditScreen(
                                 Spacer(Modifier.width(16.dp))
                                 Column {
                                     Text(acc.displayName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                                    Text("Synced via ${acc.accountType ?: "app"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                                    Text(tr("Synced via %1\$s", acc.accountType ?: tr("app")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                                 }
                             }
                         }
@@ -989,7 +995,7 @@ fun ContactEditScreen(
                     TextButton(
                         onClick = { showAccountPickerDialog = false },
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(tr("Cancel")) }
                 }
             }
         }
@@ -1006,13 +1012,13 @@ fun ContactEditScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Save contact changes",
+                        tr("Save contact changes"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
                     )
                     Text(
-                        "This contact is linked across multiple accounts. Choose how to save your changes:",
+                        tr("This contact is linked across multiple accounts. Choose how to save your changes:"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
@@ -1033,12 +1039,12 @@ fun ContactEditScreen(
                         Spacer(Modifier.width(16.dp))
                         Column {
                             Text(
-                                "All linked accounts (${writableAccounts.size})",
+                                tr("All linked accounts (%1\$d)", writableAccounts.size),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Keep unified across all accounts (Recommended)",
+                                tr("Keep unified across all accounts (Recommended)"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1085,7 +1091,7 @@ fun ContactEditScreen(
                     TextButton(
                         onClick = { showMultiAccountConfirmDialog = false },
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(tr("Cancel")) }
                 }
             }
         }
@@ -1107,7 +1113,7 @@ fun ContactEditScreen(
                 onDismissRequest = { phoneTypePickerIndex = null },
                 title = {
                     Text(
-                        text = "Phone",
+                        text = tr("Phone"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -1143,7 +1149,7 @@ fun ContactEditScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = typeName,
+                                    text = tr(typeName),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -1164,7 +1170,7 @@ fun ContactEditScreen(
                 confirmButton = {},
                 dismissButton = {
                     TextButton(onClick = { phoneTypePickerIndex = null }) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                 }
             )
@@ -1177,7 +1183,7 @@ fun ContactEditScreen(
             onDismissRequest = { showCustomPhoneLabelDialog = false },
             title = {
                 Text(
-                    text = "Custom label",
+                    text = tr("Custom label"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -1186,7 +1192,7 @@ fun ContactEditScreen(
                 OutlinedTextField(
                     value = customPhoneLabelInput,
                     onValueChange = { customPhoneLabelInput = it },
-                    label = { Text("Label name") },
+                    label = { Text(tr("Label name")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1207,12 +1213,12 @@ fun ContactEditScreen(
                         showCustomPhoneLabelDialog = false
                     }
                 ) {
-                    Text("OK")
+                    Text(tr("OK"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCustomPhoneLabelDialog = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )

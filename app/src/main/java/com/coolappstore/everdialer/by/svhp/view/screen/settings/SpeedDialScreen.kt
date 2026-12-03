@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
@@ -94,7 +96,7 @@ fun SpeedDialScreenContent(
                         IconButton(onClick = { showOverflowMenu = true }) {
                             Icon(
                                 imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = "More options",
+                                contentDescription = tr("More options"),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -103,7 +105,7 @@ fun SpeedDialScreenContent(
                             onDismissRequest = { showOverflowMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Clear all") },
+                                text = { Text(tr("Clear all")) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Rounded.Delete,
@@ -135,7 +137,7 @@ fun SpeedDialScreenContent(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        text = "Speed Dial (Keys 1–9)",
+                        text = tr("Speed Dial (Keys 1–9)"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -164,14 +166,14 @@ fun SpeedDialScreenContent(
                             Spacer(modifier = Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "3x3 Speed Dial Grid",
+                                    text = tr("3x3 Speed Dial Grid"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Long press any key on the dialpad to quickly call. Key 1 is dedicated to Voicemail.",
+                                    text = tr("Long press any key on the dialpad to quickly call. Key 1 is dedicated to Voicemail."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -222,7 +224,7 @@ fun SpeedDialScreenContent(
                                             SpeedDialGridItem(
                                                 digit = "1",
                                                 isVoicemail = true,
-                                                assignedName = customVmName ?: "Voicemail",
+                                                assignedName = customVmName ?: tr("Voicemail"),
                                                 assignedNumber = activeVmNumber,
                                                 contactPhotoUri = null,
                                                 onClick = { showVoicemailDialog = true },
@@ -302,7 +304,7 @@ fun SpeedDialScreenContent(
                     val phone = primaryNum ?: contact.phoneNumbers.firstOrNull { it.isNotBlank() }
                     if (!phone.isNullOrBlank()) {
                         prefs.setSpeedDial(digit, phone, contact.name)
-                        Toast.makeText(context, "Key $digit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Key %1\$s set to %2\$s", digit, contact.name), Toast.LENGTH_SHORT).show()
                     }
                     selectedKeyToAssign = null
                 }
@@ -323,7 +325,7 @@ fun SpeedDialScreenContent(
                 pendingContactForNumberChoice = null
                 selectedKeyToAssign = null
             },
-            title = { Text("Choose Number for ${contact.name}") },
+            title = { Text(tr("Choose Number for %1\$s", contact.name)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     contact.phoneNumbers.forEach { numOption ->
@@ -331,7 +333,7 @@ fun SpeedDialScreenContent(
                             onClick = {
                                 pendingContactForNumberChoice = null
                                 prefs.setSpeedDial(digit, numOption, contact.name)
-                                Toast.makeText(context, "Key $digit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Key %1\$s set to %2\$s", digit, contact.name), Toast.LENGTH_SHORT).show()
                                 selectedKeyToAssign = null
                             },
                             modifier = Modifier
@@ -358,7 +360,7 @@ fun SpeedDialScreenContent(
                         selectedKeyToAssign = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -389,7 +391,7 @@ fun SpeedDialScreenContent(
             },
             title = {
                 Text(
-                    text = name ?: "Key $key",
+                    text = name ?: tr("Key %1\$s", key),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
@@ -421,7 +423,7 @@ fun SpeedDialScreenContent(
                         ) {
                             Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Call $number")
+                            Text(tr("Call %1\$s", number))
                         }
                     }
 
@@ -437,28 +439,28 @@ fun SpeedDialScreenContent(
                     ) {
                         Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Reassign / Replace")
+                        Text(tr("Reassign / Replace"))
                     }
 
                     TextButton(
                         onClick = {
                             prefs.removeSpeedDial(key)
                             assignedActionKey = null
-                            Toast.makeText(context, "Key $key cleared", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Key %1\$s cleared", key), Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
                         Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Remove Speed Dial")
+                        Text(tr("Remove Speed Dial"))
                     }
                 }
             },
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { assignedActionKey = null }) {
-                    Text("Close")
+                    Text(tr("Close"))
                 }
             }
         )
@@ -491,7 +493,7 @@ fun SpeedDialScreenContent(
             },
             title = {
                 Text(
-                    text = if (isEditing) "Configure Voicemail" else "Voicemail (Key 1)",
+                    text = if (isEditing) tr("Configure Voicemail") else tr("Voicemail (Key 1)"),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
@@ -501,15 +503,15 @@ fun SpeedDialScreenContent(
                 if (isEditing) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = "Set the voicemail phone number to dial when holding Key 1 on the dialpad.",
+                            text = tr("Set the voicemail phone number to dial when holding Key 1 on the dialpad."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedTextField(
                             value = inputNumber,
                             onValueChange = { inputNumber = it },
-                            label = { Text("Voicemail Number") },
-                            placeholder = { Text("e.g. *86 or phone number") },
+                            label = { Text(tr("Voicemail Number")) },
+                            placeholder = { Text(tr("e.g. *86 or phone number")) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             modifier = Modifier.fillMaxWidth(),
@@ -528,13 +530,13 @@ fun SpeedDialScreenContent(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = if (isCustomSet) "Custom Voicemail Number" else "Carrier Voicemail Number",
+                                    text = if (isCustomSet) tr("Custom Voicemail Number") else tr("Carrier Voicemail Number"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = currentVm ?: "None",
+                                    text = currentVm ?: tr("None"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -553,7 +555,7 @@ fun SpeedDialScreenContent(
                             ) {
                                 Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Call Voicemail")
+                                Text(tr("Call Voicemail"))
                             }
                         }
 
@@ -564,7 +566,7 @@ fun SpeedDialScreenContent(
                         ) {
                             Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Change Voicemail Number")
+                            Text(tr("Change Voicemail Number"))
                         }
 
                         if (isCustomSet) {
@@ -572,14 +574,14 @@ fun SpeedDialScreenContent(
                                 onClick = {
                                     prefs.removeSpeedDial("1")
                                     showVoicemailDialog = false
-                                    Toast.makeText(context, "Voicemail reset to carrier default", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.trStr("Voicemail reset to carrier default"), Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                             ) {
                                 Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Reset to Carrier Default")
+                                Text(tr("Reset to Carrier Default"))
                             }
                         }
                     }
@@ -591,7 +593,7 @@ fun SpeedDialScreenContent(
                         onClick = {
                             if (inputNumber.isNotBlank()) {
                                 prefs.setSpeedDial("1", inputNumber.trim(), "Voicemail")
-                                Toast.makeText(context, "Voicemail number saved", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Voicemail number saved"), Toast.LENGTH_SHORT).show()
                             } else {
                                 prefs.removeSpeedDial("1")
                             }
@@ -599,7 +601,7 @@ fun SpeedDialScreenContent(
                             isEditing = false
                         }
                     ) {
-                        Text("Save")
+                        Text(tr("Save"))
                     }
                 }
             },
@@ -613,7 +615,7 @@ fun SpeedDialScreenContent(
                         }
                     }
                 ) {
-                    Text(if (isEditing && !currentVm.isNullOrBlank()) "Back" else "Cancel")
+                    Text(if (isEditing && !currentVm.isNullOrBlank()) tr("Back") else tr("Cancel"))
                 }
             }
         )
@@ -633,14 +635,14 @@ fun SpeedDialScreenContent(
             },
             title = {
                 Text(
-                    text = "Clear All Speed Dials?",
+                    text = tr("Clear All Speed Dials?"),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "This will remove all assigned contacts and custom voicemail configurations (Keys 1–9).",
+                    text = tr("This will remove all assigned contacts and custom voicemail configurations (Keys 1–9)."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -650,16 +652,16 @@ fun SpeedDialScreenContent(
                     onClick = {
                         prefs.clearAllSpeedDials()
                         showClearAllConfirm = false
-                        Toast.makeText(context, "All speed dials cleared", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("All speed dials cleared"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Clear All")
+                    Text(tr("Clear All"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearAllConfirm = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -724,7 +726,7 @@ fun SpeedDialGridItem(
                         isVoicemail -> {
                             Icon(
                                 imageVector = Icons.Rounded.Voicemail,
-                                contentDescription = "Voicemail",
+                                contentDescription = tr("Voicemail"),
                                 modifier = Modifier.size(34.dp),
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer
                             )
@@ -739,7 +741,7 @@ fun SpeedDialGridItem(
                         else -> {
                             Icon(
                                 imageVector = Icons.Rounded.Add,
-                                contentDescription = "Assign Contact",
+                                contentDescription = tr("Assign Contact"),
                                 modifier = Modifier.size(28.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -785,9 +787,9 @@ fun SpeedDialGridItem(
 
         // Primary Label: First Name / Voicemail / Empty
         val primaryLabel = when {
-            isVoicemail -> assignedName ?: "Voicemail"
-            isAssigned -> assignedName ?: assignedNumber ?: "Contact"
-            else -> "Empty"
+            isVoicemail -> assignedName ?: tr("Voicemail")
+            isAssigned -> assignedName ?: assignedNumber ?: tr("Contact")
+            else -> tr("Empty")
         }
 
         Text(
@@ -806,9 +808,9 @@ fun SpeedDialGridItem(
 
         // Secondary Label: Number or Key Indicator
         val secondaryLabel = when {
-            isVoicemail -> if (!assignedNumber.isNullOrBlank()) assignedNumber else "Voicemail"
+            isVoicemail -> if (!assignedNumber.isNullOrBlank()) assignedNumber else tr("Voicemail")
             isAssigned -> assignedNumber ?: ""
-            else -> "Key $digit"
+            else -> tr("Key %1\$s", digit)
         }
 
         Text(

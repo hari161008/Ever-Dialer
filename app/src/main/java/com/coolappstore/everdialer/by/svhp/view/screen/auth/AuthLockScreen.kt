@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.PasswordCredentialView
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.PatternCredentialView
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.PinCredentialView
@@ -121,10 +123,16 @@ fun AuthLockScreen(
                 }
             )
 
+            val negButtonLabel = when (activeCredential) {
+                "pin" -> context.trStr("Use PIN")
+                "pattern" -> context.trStr("Use Pattern")
+                "password" -> context.trStr("Use Password")
+                else -> context.trStr("Use Backup")
+            }
             val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                .setTitle(title)
-                .setSubtitle(subtitle)
-                .setNegativeButtonText("Use ${activeCredential?.replaceFirstChar { it.uppercase() } ?: "Backup"}")
+                .setTitle(context.trStr(title))
+                .setSubtitle(context.trStr(subtitle))
+                .setNegativeButtonText(negButtonLabel)
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
                 .build()
 
@@ -192,7 +200,7 @@ fun AuthLockScreen(
                         PinCredentialView(
                             isVerify = true,
                             expectedPin = expectedPin,
-                            title = "Enter PIN",
+                            title = tr("Enter PIN"),
                             showCloseButton = canDismiss,
                             scrambledDigits = scrambledDigits,
                             autoVerify = autoVerify,
@@ -209,7 +217,7 @@ fun AuthLockScreen(
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Use Biometrics", fontWeight = FontWeight.SemiBold)
+                                Text(tr("Use Biometrics"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -226,7 +234,7 @@ fun AuthLockScreen(
                             isVerify = true,
                             expectedPattern = expectedPattern,
                             isPatternVisible = isPatternVisible,
-                            title = "Draw Pattern",
+                            title = tr("Draw Pattern"),
                             showCloseButton = canDismiss,
                             onConfirm = { onSuccess() },
                             onDismiss = { onDismiss() }
@@ -241,7 +249,7 @@ fun AuthLockScreen(
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Use Biometrics", fontWeight = FontWeight.SemiBold)
+                                Text(tr("Use Biometrics"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -257,7 +265,7 @@ fun AuthLockScreen(
                         PasswordCredentialView(
                             isVerify = true,
                             expectedPassword = expectedPassword,
-                            title = "Enter Password",
+                            title = tr("Enter Password"),
                             showCloseButton = canDismiss,
                             autoVerify = autoVerify,
                             onConfirm = { onSuccess() },
@@ -273,7 +281,7 @@ fun AuthLockScreen(
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Use Biometrics", fontWeight = FontWeight.SemiBold)
+                                Text(tr("Use Biometrics"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -316,7 +324,7 @@ fun AuthLockScreen(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Fingerprint,
-                                        contentDescription = "Fingerprint Sensor",
+                                        contentDescription = tr("Fingerprint Sensor"),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(54.dp)
                                     )
@@ -324,7 +332,7 @@ fun AuthLockScreen(
                             }
 
                             Text(
-                                text = title,
+                                text = tr(title),
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = if (!isDark) Color(0xFF111318) else MaterialTheme.colorScheme.onSurface,
@@ -333,9 +341,9 @@ fun AuthLockScreen(
 
                             Text(
                                 text = if (biometricFailedOrCancelled) {
-                                    "Authentication cancelled or not recognized.\nTap the sensor above to retry, or use backup below."
+                                    tr("Authentication cancelled or not recognized.\nTap the sensor above to retry, or use backup below.")
                                 } else {
-                                    subtitle
+                                    tr(subtitle)
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (!isDark) Color(0xFF44474E) else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -350,7 +358,7 @@ fun AuthLockScreen(
                                 ) {
                                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Retry Biometrics")
+                                    Text(tr("Retry Biometrics"))
                                 }
                             }
                         }
@@ -366,11 +374,11 @@ fun AuthLockScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Smart Fallback Button at Bottom-Left
-                            val fallbackLabel = when (backupType) {
+                            val fallbackLabel = tr(when (backupType) {
                                 "pattern" -> "Use Pattern"
                                 "password" -> "Use Password"
                                 else -> "Use PIN"
-                            }
+                            })
                             val fallbackIcon = when (backupType) {
                                 "pattern" -> Icons.Default.Pattern
                                 "password" -> Icons.Default.Key
@@ -401,7 +409,7 @@ fun AuthLockScreen(
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text(
-                                        text = "Cancel",
+                                        text = tr("Cancel"),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.labelLarge
                                     )

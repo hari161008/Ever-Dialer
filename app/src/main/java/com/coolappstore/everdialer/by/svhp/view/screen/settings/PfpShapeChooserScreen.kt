@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
@@ -154,9 +155,9 @@ fun PfpShapeChooserScreen(
                     ) {
                         Text(
                             text = if (selectedKeys.size == 1) {
-                                PfpShapeRegistry.getShapeItem(selectedKeys.first()).label
+                                tr(PfpShapeRegistry.getShapeItem(selectedKeys.first()).label)
                             } else {
-                                "${selectedKeys.size} shapes selected (randomizes per contact)"
+                                tr("%1\$d shapes selected (randomizes per contact)", selectedKeys.size)
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -164,9 +165,9 @@ fun PfpShapeChooserScreen(
                         )
                         Text(
                             text = if (selectedKeys.size == 1) {
-                                "Tap any shape below to apply it"
+                                tr("Tap any shape below to apply it")
                             } else {
-                                "Contacts will pick randomly among these selected shapes"
+                                tr("Contacts will pick randomly among these selected shapes")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -180,7 +181,7 @@ fun PfpShapeChooserScreen(
                 RivoAnimatedSection(delayMs = 10L) {
                     Column {
                         Text(
-                            "Preview",
+                            tr("Preview"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -255,7 +256,7 @@ fun PfpShapeChooserScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Avatar & Container Size",
+                            tr("Avatar & Container Size"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -288,7 +289,7 @@ fun PfpShapeChooserScreen(
                                             }
                                         }
                                         Text(
-                                            "PFP Size",
+                                            tr("PFP Size"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -348,7 +349,7 @@ fun PfpShapeChooserScreen(
                                             }
                                         }
                                         Text(
-                                            "PFP Background Shape",
+                                            tr("PFP Background Shape"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -389,7 +390,7 @@ fun PfpShapeChooserScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Shape Options",
+                            tr("Shape Options"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -434,7 +435,7 @@ fun PfpShapeChooserScreen(
             item(span = { GridItemSpan(3) }) {
                 RivoAnimatedSection(delayMs = 25L) {
                     Text(
-                        "Available Shapes (${PfpShapeRegistry.allShapes.size})",
+                        tr("Available Shapes (%1\$d)", PfpShapeRegistry.allShapes.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
@@ -528,7 +529,7 @@ fun PfpShapeChooserScreen(
                                 }
                             }
                             Text(
-                                text = item.label,
+                                text = tr(item.label),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 maxLines = 1,

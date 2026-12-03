@@ -6,7 +6,7 @@
   ~  This software is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
   -->
 
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- ========================================== -->
     <!-- GENERAL MESSAGES & APP LEVEL               -->
     <!-- ========================================== -->
@@ -326,4 +326,207 @@
     <string name="recording_shizuku_not_started">Shizuku-Server process is stopped. Please start Shizuku and ensure it is always able to run when the app wants to record audio.</string>
     <string name="recording_shizuku_permission_denied">Please allow the application to use Shizuku. Permission was denied.</string>
     <string name="recording_shizuku_auth_key_missing">Shizuku Intents authentication key is missing. Please enter it in the app settings.</string>
+
+    <!-- Home Screen Additional Strings -->
+    <string name="home_recording_disabled_title" tools:ignore="MissingTranslation">Call recording is turned off</string>
+    <string name="home_recording_disabled_desc" tools:ignore="MissingTranslation">Calls aren\'t being monitored or recorded. Tap to turn it on in Settings.</string>
+    <string name="delete_recording_title" tools:ignore="MissingTranslation">Delete Recording?</string>
+    <string name="delete_recording_confirm" tools:ignore="MissingTranslation">This will permanently delete the recording of %1$s. This action cannot be undone.</string>
+    <string name="recording_info_title" tools:ignore="MissingTranslation">Recording Info</string>
+    <string name="home_select" tools:ignore="MissingTranslation">Select</string>
+    <string name="home_select_all" tools:ignore="MissingTranslation">Select All</string>
+    <string name="home_view_info" tools:ignore="MissingTranslation">View Info</string>
+    <string name="home_view_contact" tools:ignore="MissingTranslation">View Contact</string>
+    <string name="home_view_contacts" tools:ignore="MissingTranslation">View Contacts</string>
+    <string name="home_add_favourite" tools:ignore="MissingTranslation">Add to Favourites</string>
+    <string name="home_remove_favourite" tools:ignore="MissingTranslation">Remove Favourite</string>
+    <string name="home_note" tools:ignore="MissingTranslation">Note</string>
+
+    <!-- Additional Recorder UI Strings -->
+    <string name="rec_ever_call_recorder" tools:ignore="MissingTranslation">Ever Call Recorder</string>
+    <string name="rec_back" tools:ignore="MissingTranslation">Back</string>
+    <string name="rec_ever_dialer_settings" tools:ignore="MissingTranslation">Ever Dialer Settings</string>
+    <string name="rec_update_available" tools:ignore="MissingTranslation">Update Available</string>
+    <string name="rec_update_version_available" tools:ignore="MissingTranslation">Version v%1$s is available.</string>
+    <string name="rec_update_install_prompt" tools:ignore="MissingTranslation">Would you like to download and install it now?</string>
+    <string name="rec_download" tools:ignore="MissingTranslation">Download</string>
+    <string name="rec_not_now" tools:ignore="MissingTranslation">Not Now</string>
+    <string name="rec_downloading_update" tools:ignore="MissingTranslation">Downloading Update</string>
+    <string name="rec_version_v" tools:ignore="MissingTranslation">v%1$s</string>
+    <string name="rec_please_wait" tools:ignore="MissingTranslation">Please wait…</string>
+    <string name="rec_share_recordings" tools:ignore="MissingTranslation">Share Recordings</string>
+    <string name="rec_share_recording" tools:ignore="MissingTranslation">Share Recording</string>
+    <string name="rec_delete_recording_one" tools:ignore="MissingTranslation">Delete 1 Recording?</string>
+    <string name="rec_delete_recording_many" tools:ignore="MissingTranslation">Delete %1$d Recordings?</string>
+    <string name="rec_delete_recording_one_desc" tools:ignore="MissingTranslation">This will permanently delete the selected recording. This action cannot be undone.</string>
+    <string name="rec_delete_recording_many_desc" tools:ignore="MissingTranslation">This will permanently delete the selected recordings. This action cannot be undone.</string>
+    <string name="rec_cancel_selection" tools:ignore="MissingTranslation">Cancel selection</string>
+    <string name="rec_selected_count" tools:ignore="MissingTranslation">%1$d selected</string>
+    <string name="rec_share_selected" tools:ignore="MissingTranslation">Share selected</string>
+    <string name="rec_delete_selected" tools:ignore="MissingTranslation">Delete selected</string>
+    <string name="rec_search" tools:ignore="MissingTranslation">Search</string>
+    <string name="rec_search_in_ever_dialer" tools:ignore="MissingTranslation">Search in Ever Dialer</string>
+    <string name="rec_filter_all" tools:ignore="MissingTranslation">All</string>
+    <string name="rec_filter_favourites" tools:ignore="MissingTranslation">Favourites</string>
+    <string name="rec_sort_date" tools:ignore="MissingTranslation">Date</string>
+    <string name="rec_sort_name" tools:ignore="MissingTranslation">Name</string>
+    <string name="rec_sort_newest_first" tools:ignore="MissingTranslation">Newest first</string>
+    <string name="rec_sort_oldest_first" tools:ignore="MissingTranslation">Oldest first</string>
+    <string name="rec_sort_name_asc" tools:ignore="MissingTranslation">Name A → Z</string>
+    <string name="rec_sort_name_desc" tools:ignore="MissingTranslation">Name Z → A</string>
+    <string name="rec_swipe_favourite" tools:ignore="MissingTranslation">Favourite</string>
+    <string name="rec_swipe_info" tools:ignore="MissingTranslation">Info</string>
+    <string name="rec_swipe_call" tools:ignore="MissingTranslation">Call</string>
+    <string name="rec_incoming" tools:ignore="MissingTranslation">Incoming</string>
+    <string name="rec_outgoing" tools:ignore="MissingTranslation">Outgoing</string>
+    <string name="rec_multi_call_sub" tools:ignore="MissingTranslation">1 active, 1 on hold • %1$s &amp; %2$s</string>
+    <string name="rec_two_calls_connected" tools:ignore="MissingTranslation">2 calls connected</string>
+    <string name="rec_selected" tools:ignore="MissingTranslation">Selected</string>
+    <string name="rec_unknown" tools:ignore="MissingTranslation">Unknown</string>
+    <string name="rec_unknown_date" tools:ignore="MissingTranslation">Unknown date</string>
+    <string name="rec_today" tools:ignore="MissingTranslation">Today</string>
+    <string name="rec_yesterday" tools:ignore="MissingTranslation">Yesterday</string>
+    <string name="rec_info_type" tools:ignore="MissingTranslation">Type</string>
+    <string name="rec_info_merged_call" tools:ignore="MissingTranslation">Merged Call (2 people)</string>
+    <string name="rec_info_multi_party_call" tools:ignore="MissingTranslation">Multi-party Call</string>
+    <string name="rec_info_contact_1" tools:ignore="MissingTranslation">Contact 1</string>
+    <string name="rec_info_number_1" tools:ignore="MissingTranslation">Number 1</string>
+    <string name="rec_info_contact_2" tools:ignore="MissingTranslation">Contact 2</string>
+    <string name="rec_info_number_2" tools:ignore="MissingTranslation">Number 2</string>
+    <string name="rec_info_contact" tools:ignore="MissingTranslation">Contact</string>
+    <string name="rec_info_number" tools:ignore="MissingTranslation">Number</string>
+    <string name="rec_info_direction" tools:ignore="MissingTranslation">Direction</string>
+    <string name="rec_info_date" tools:ignore="MissingTranslation">Date</string>
+    <string name="rec_info_time" tools:ignore="MissingTranslation">Time</string>
+    <string name="rec_info_duration" tools:ignore="MissingTranslation">Duration</string>
+    <string name="rec_info_size" tools:ignore="MissingTranslation">Size</string>
+    <string name="rec_info_format" tools:ignore="MissingTranslation">Format</string>
+    <string name="rec_info_favourite" tools:ignore="MissingTranslation">Favourite</string>
+    <string name="rec_yes" tools:ignore="MissingTranslation">Yes</string>
+    <string name="rec_no" tools:ignore="MissingTranslation">No</string>
+    <string name="rec_empty_search_title" tools:ignore="MissingTranslation">No results found</string>
+    <string name="rec_empty_search_body" tools:ignore="MissingTranslation">Try a different search term.</string>
+    <string name="rec_empty_fav_title" tools:ignore="MissingTranslation">No favourites yet</string>
+    <string name="rec_empty_fav_body" tools:ignore="MissingTranslation">Tap the heart icon on any recording to save it here.</string>
+    <string name="rec_empty_all_title" tools:ignore="MissingTranslation">No recordings yet</string>
+    <string name="rec_empty_all_body" tools:ignore="MissingTranslation">Recordings will appear here once calls are captured.</string>
+    <string name="rec_call_recording_section" tools:ignore="MissingTranslation">Call Recording</string>
+    <string name="rec_enable_call_recording" tools:ignore="MissingTranslation">Enable Call Recording</string>
+    <string name="rec_call_recording_on_desc" tools:ignore="MissingTranslation">Call recording is active. Turn off to fully stop all call monitoring.</string>
+    <string name="rec_call_recording_off_desc" tools:ignore="MissingTranslation">Off — nothing about your calls is monitored or recorded.</string>
+    <string name="rec_appearance_section" tools:ignore="MissingTranslation">Appearance</string>
+    <string name="rec_show_menu_below_updates" tools:ignore="MissingTranslation">Show Recording Menu Below Updates</string>
+    <string name="rec_show_menu_below_updates_desc" tools:ignore="MissingTranslation">Normally the Call Recording menu sits below Fake Calls in Ever Dialer\'s Settings. Turn this on to move it up near the top, right below Updates, under its own \"Call Recording\" heading.</string>
+    <string name="rec_left_swipe_action" tools:ignore="MissingTranslation">Left Swipe Action</string>
+    <string name="rec_right_swipe_action" tools:ignore="MissingTranslation">Right Swipe Action</string>
+    <string name="rec_swipe_none" tools:ignore="MissingTranslation">None</string>
+    <string name="rec_swipe_toggle_favourite" tools:ignore="MissingTranslation">Add/Remove Favourite</string>
+    <string name="rec_app_lock" tools:ignore="MissingTranslation">App Lock</string>
+    <string name="rec_app_lock_protected_with" tools:ignore="MissingTranslation">Protected with %1$s</string>
+    <string name="rec_app_lock_off_desc" tools:ignore="MissingTranslation">Off · tap to set up</string>
+    <string name="rec_app_lock_pin" tools:ignore="MissingTranslation">PIN</string>
+    <string name="rec_app_lock_password" tools:ignore="MissingTranslation">Password</string>
+    <string name="rec_app_lock_biometrics" tools:ignore="MissingTranslation">Biometrics</string>
+    <string name="rec_app_lock_off" tools:ignore="MissingTranslation">Off</string>
+    <string name="rec_app_lock_enter_pin" tools:ignore="MissingTranslation">Enter your PIN</string>
+    <string name="rec_app_lock_incorrect_pin" tools:ignore="MissingTranslation">Incorrect PIN, try again.</string>
+    <string name="rec_app_lock_enter_pin_desc" tools:ignore="MissingTranslation">Enter your PIN to continue.</string>
+    <string name="rec_app_lock_enter_password" tools:ignore="MissingTranslation">Enter your Password</string>
+    <string name="rec_app_lock_incorrect_password" tools:ignore="MissingTranslation">Incorrect password, try again.</string>
+    <string name="rec_app_lock_enter_password_desc" tools:ignore="MissingTranslation">Enter your password to continue.</string>
+    <string name="rec_app_lock_unlock" tools:ignore="MissingTranslation">Unlock</string>
+    <string name="rec_app_lock_unlock_ever_call_recorder" tools:ignore="MissingTranslation">Unlock Ever Call Recorder</string>
+    <string name="rec_app_lock_unlock_biometrics" tools:ignore="MissingTranslation">Unlock with Biometrics</string>
+    <string name="rec_app_lock_biometrics_hint" tools:ignore="MissingTranslation">Use your fingerprint or face to continue.</string>
+    <string name="rec_app_lock_setup_title" tools:ignore="MissingTranslation">Set Up App Lock</string>
+    <string name="rec_app_lock_setup_desc" tools:ignore="MissingTranslation">Choose how you\'d like to confirm it\'s really you before Ever Call Recorder opens.</string>
+    <string name="rec_app_lock_pin_desc" tools:ignore="MissingTranslation">A numeric code, %1$d digits or more</string>
+    <string name="rec_app_lock_password_desc" tools:ignore="MissingTranslation">An alphanumeric password you choose</string>
+    <string name="rec_app_lock_bio_ready" tools:ignore="MissingTranslation">Use your fingerprint or face unlock</string>
+    <string name="rec_app_lock_bio_none_enrolled" tools:ignore="MissingTranslation">No fingerprint or face set up on this device yet</string>
+    <string name="rec_app_lock_bio_no_hardware" tools:ignore="MissingTranslation">This device has no biometric sensor</string>
+    <string name="rec_app_lock_bio_unavailable" tools:ignore="MissingTranslation">Temporarily unavailable on this device</string>
+    <string name="rec_app_lock_bio_enroll_system" tools:ignore="MissingTranslation">Set up a fingerprint or face in system settings</string>
+    <string name="rec_app_lock_create_pin" tools:ignore="MissingTranslation">Create a PIN</string>
+    <string name="rec_app_lock_create_pin_desc" tools:ignore="MissingTranslation">Choose %1$d to %2$d digits.</string>
+    <string name="rec_app_lock_confirm_pin" tools:ignore="MissingTranslation">Confirm your PIN</string>
+    <string name="rec_app_lock_pin_mismatch" tools:ignore="MissingTranslation">PINs didn\'t match - try again.</string>
+    <string name="rec_app_lock_pin_confirm_desc" tools:ignore="MissingTranslation">Enter it once more to confirm.</string>
+    <string name="rec_app_lock_confirm_pin_cd" tools:ignore="MissingTranslation">Confirm PIN</string>
+    <string name="rec_app_lock_create_password" tools:ignore="MissingTranslation">Create a Password</string>
+    <string name="rec_app_lock_min_chars" tools:ignore="MissingTranslation">Use at least %1$d characters.</string>
+    <string name="rec_app_lock_min_chars_error" tools:ignore="MissingTranslation">Use at least %1$d characters</string>
+    <string name="rec_app_lock_confirm_password_label" tools:ignore="MissingTranslation">Confirm password</string>
+    <string name="rec_app_lock_passwords_mismatch" tools:ignore="MissingTranslation">Passwords don\'t match</string>
+    <string name="rec_app_lock_set_password" tools:ignore="MissingTranslation">Set Password</string>
+    <string name="rec_app_lock_confirm_you_lower" tools:ignore="MissingTranslation">Confirm it\'s you</string>
+    <string name="rec_app_lock_enable_bio_subtitle" tools:ignore="MissingTranslation">Use your fingerprint or face to enable App Lock</string>
+    <string name="rec_app_lock_confirm_you_title" tools:ignore="MissingTranslation">Confirm It\'s You</string>
+    <string name="rec_app_lock_bio_prompt_desc" tools:ignore="MissingTranslation">Follow the system prompt to enable biometric unlock.</string>
+    <string name="rec_app_lock_try_again" tools:ignore="MissingTranslation">Try Again</string>
+    <string name="rec_app_lock_use_pin_or_password" tools:ignore="MissingTranslation">Use PIN or Password instead</string>
+    <string name="rec_app_lock_enabled_title" tools:ignore="MissingTranslation">App Lock Enabled</string>
+    <string name="rec_app_lock_backspace" tools:ignore="MissingTranslation">Backspace</string>
+    <string name="rec_app_lock_confirm" tools:ignore="MissingTranslation">Confirm</string>
+    <string name="rec_app_lock_hide_password" tools:ignore="MissingTranslation">Hide password</string>
+    <string name="rec_app_lock_show_password" tools:ignore="MissingTranslation">Show password</string>
+    <string name="rec_biometric_unavailable" tools:ignore="MissingTranslation">Biometric authentication is not available right now.</string>
+    <string name="rec_auto_delete" tools:ignore="MissingTranslation">Auto Delete</string>
+    <string name="rec_auto_delete_time" tools:ignore="MissingTranslation">Auto Delete With Respect To Time</string>
+    <string name="rec_auto_delete_time_label" tools:ignore="MissingTranslation">Delete recordings older than:</string>
+    <string name="rec_amount" tools:ignore="MissingTranslation">Amount</string>
+    <string name="rec_unit_hours" tools:ignore="MissingTranslation">Hours</string>
+    <string name="rec_unit_days" tools:ignore="MissingTranslation">Days</string>
+    <string name="rec_auto_delete_time_summary" tools:ignore="MissingTranslation">Recordings older than %1$s %2$s will be deleted on next app open</string>
+    <string name="rec_auto_delete_space" tools:ignore="MissingTranslation">Auto Delete With Respect To Space</string>
+    <string name="rec_auto_delete_space_label" tools:ignore="MissingTranslation">Delete oldest recordings when folder exceeds:</string>
+    <string name="rec_size" tools:ignore="MissingTranslation">Size</string>
+    <string name="rec_unit_mb" tools:ignore="MissingTranslation">MB</string>
+    <string name="rec_unit_gb" tools:ignore="MissingTranslation">GB</string>
+    <string name="rec_auto_delete_space_summary" tools:ignore="MissingTranslation">Oldest recordings deleted when folder exceeds %1$s %2$s</string>
+    <string name="rec_recording_title" tools:ignore="MissingTranslation">Recording</string>
+    <string name="rec_seek_back_5s" tools:ignore="MissingTranslation">Back 5s</string>
+    <string name="rec_play" tools:ignore="MissingTranslation">Play</string>
+    <string name="rec_seek_forward_5s" tools:ignore="MissingTranslation">Forward 5s</string>
+    <string name="rec_notes" tools:ignore="MissingTranslation">Notes</string>
+    <string name="rec_match" tools:ignore="MissingTranslation">match</string>
+    <string name="rec_notes_placeholder" tools:ignore="MissingTranslation">Add notes about this call…</string>
+    <string name="rec_preview_with_highlights" tools:ignore="MissingTranslation">Preview with highlights:</string>
+    <string name="rec_exit" tools:ignore="MissingTranslation">Exit</string>
+    <string name="rec_setup_progress" tools:ignore="MissingTranslation">Setup Progress</string>
+    <string name="rec_welcome_title" tools:ignore="MissingTranslation">Welcome!</string>
+    <string name="rec_welcome_support_body" tools:ignore="MissingTranslation">You can support me only by joining my Telegram Channel and the App Support Group by navigating to Settings &gt; About</string>
+    <string name="rec_welcome_tags" tools:ignore="MissingTranslation">Announcements · Updates · Feature Requests · Bug Fixes · Support</string>
+    <string name="rec_welcome_join" tools:ignore="MissingTranslation">Join</string>
+    <string name="rec_downloading_generic" tools:ignore="MissingTranslation">Downloading…</string>
+    <string name="rec_downloading_file" tools:ignore="MissingTranslation">Downloading %1$s…</string>
+    <string name="rec_download_failed" tools:ignore="MissingTranslation">Download failed: %1$s</string>
+    <string name="rec_internal_storage" tools:ignore="MissingTranslation">Internal Storage</string>
+    <string name="rec_memory_card" tools:ignore="MissingTranslation">Memory Card</string>
+    <string name="rec_save_recordings" tools:ignore="MissingTranslation">Save Recordings</string>
+    <string name="rec_choose_storage_location" tools:ignore="MissingTranslation">Choose a storage location</string>
+    <string name="rec_save_here" tools:ignore="MissingTranslation">Save here</string>
+    <string name="rec_save_count" tools:ignore="MissingTranslation">Save (%1$d)</string>
+    <string name="rec_save" tools:ignore="MissingTranslation">Save</string>
+    <string name="rec_folder_count_one" tools:ignore="MissingTranslation">1 folder</string>
+    <string name="rec_folder_count_many" tools:ignore="MissingTranslation">%1$d folders</string>
+    <string name="rec_no_subfolders_title" tools:ignore="MissingTranslation">No sub-folders here</string>
+    <string name="rec_no_subfolders_desc" tools:ignore="MissingTranslation">You can still save to this location.</string>
+    <string name="rec_free_space" tools:ignore="MissingTranslation">%1$s free of %2$s</string>
+    <string name="rec_update_notif_title" tools:ignore="MissingTranslation">Ever Call Recorder Update</string>
+    <string name="rec_update_notif_desc" tools:ignore="MissingTranslation">Downloading latest version…</string>
+    <string name="rec_install_failed" tools:ignore="MissingTranslation">Install failed: %1$s</string>
+    <string name="rec_failed_delete_one" tools:ignore="MissingTranslation">Failed to delete 1 recording</string>
+    <string name="rec_failed_delete_many" tools:ignore="MissingTranslation">Failed to delete %1$d recordings</string>
+    <string name="rec_failed_delete_single" tools:ignore="MissingTranslation">Failed to delete recording</string>
+    <string name="rec_failed_save_recordings" tools:ignore="MissingTranslation">Failed to save recordings</string>
+    <string name="rec_saved_one" tools:ignore="MissingTranslation">Saved 1 recording</string>
+    <string name="rec_saved_many" tools:ignore="MissingTranslation">Saved %1$d recordings</string>
+    <string name="rec_saved_partial" tools:ignore="MissingTranslation">Saved %1$d, failed to save %2$d</string>
+    <string name="rec_notif_channel_group" tools:ignore="MissingTranslation">Recording Channel</string>
+    <string name="rec_notif_channel_service" tools:ignore="MissingTranslation">Foreground Recording Service</string>
+    <string name="rec_notif_channel_error" tools:ignore="MissingTranslation">Recording Errors</string>
+    <string name="rec_notif_channel_post_call" tools:ignore="MissingTranslation">Recording Saved</string>
+    <string name="rec_notif_channel_silent" tools:ignore="MissingTranslation">Preparing Recording (hidden)</string>
+    <string name="rec_english_fallback" tools:ignore="MissingTranslation">English (Provided as fallback)</string>
 </resources>

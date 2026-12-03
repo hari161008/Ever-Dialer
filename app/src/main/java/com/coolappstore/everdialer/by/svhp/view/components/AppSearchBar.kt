@@ -127,7 +127,7 @@ fun AppSearchBar(
             ) {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
+                    contentDescription = tr("Search"),
                     tint = searchBarFg
                 )
                 Text(
@@ -142,7 +142,7 @@ fun AppSearchBar(
                     IconButton(onClick = onVoiceClick) {
                         Icon(
                             imageVector = Icons.Default.Mic,
-                            contentDescription = "Voice Search",
+                            contentDescription = tr("Voice Search"),
                             tint = searchBarFg
                         )
                     }
@@ -178,7 +178,7 @@ fun AppSearchBar(
                             val iconRotation = lerp(-90f, 0f, animProgress)
                             Icon(
                                 imageVector = if (animProgress < 0.35f) Icons.Default.Search else Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = tr("Back"),
                                 tint = searchBarFg,
                                 modifier = Modifier.graphicsLayer { rotationZ = iconRotation }
                             )
@@ -204,12 +204,12 @@ fun AppSearchBar(
                         }
                         if (query.text.isNotEmpty() && onClearClick != null) {
                             IconButton(onClick = onClearClick) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear", tint = searchBarFg)
+                                Icon(Icons.Default.Close, contentDescription = tr("Clear"), tint = searchBarFg)
                             }
                         }
                         if (onVoiceClick != null) {
                             IconButton(onClick = onVoiceClick) {
-                                Icon(Icons.Default.Mic, contentDescription = "Voice Search", tint = searchBarFg)
+                                Icon(Icons.Default.Mic, contentDescription = tr("Voice Search"), tint = searchBarFg)
                             }
                         }
                     }

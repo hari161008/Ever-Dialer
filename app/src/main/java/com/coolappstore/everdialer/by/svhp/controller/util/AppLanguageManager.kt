@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
@@ -41,6 +42,12 @@ object AppLanguageManager {
             subtitle = "Middle East / North Africa"
         ),
         AppLanguage(
+            code = PreferenceManager.LANGUAGE_FARSI,
+            title = "Farsi",
+            nativeTitle = "فارسی",
+            subtitle = "Iran"
+        ),
+        AppLanguage(
             code = PreferenceManager.LANGUAGE_HINDI,
             title = "Hindi",
             nativeTitle = "हिन्दी",
@@ -59,6 +66,34 @@ object AppLanguageManager {
             ?: SUPPORTED_LANGUAGES.first()
     }
 
+    fun resolveLocale(langCode: String): Locale {
+        if (langCode == PreferenceManager.LANGUAGE_SYSTEM || langCode.isBlank()) {
+            return try {
+                val sysLocales = Resources.getSystem().configuration.locales
+                if (!sysLocales.isEmpty) sysLocales[0] else Locale.getDefault()
+            } catch (_: Throwable) {
+                Locale.getDefault()
+            }
+        }
+        return try {
+            Locale.forLanguageTag(langCode)
+        } catch (_: Throwable) {
+            Locale.getDefault()
+        }
+    }
+
+    fun localizedResources(context: Context, langCode: String): Resources {
+        val locale = resolveLocale(langCode)
+        return try {
+            val config = Configuration(context.resources.configuration)
+            config.setLocale(locale)
+            config.setLayoutDirection(locale)
+            context.createConfigurationContext(config).resources
+        } catch (_: Throwable) {
+            context.resources
+        }
+    }
+
     /**
      * Determines whether the given [langCode] requires Right-to-Left (RTL) layout.
      * When set to system default, checks the active system default locale.
@@ -66,8 +101,9 @@ object AppLanguageManager {
     fun isRtl(context: Context? = null, langCode: String): Boolean {
         return when (langCode.lowercase(Locale.ROOT)) {
             PreferenceManager.LANGUAGE_ARABIC -> true
+            PreferenceManager.LANGUAGE_FARSI -> true
             PreferenceManager.LANGUAGE_SYSTEM -> {
-                val locale = Locale.getDefault()
+                val locale = resolveLocale(langCode)
                 TextUtilsCompat.getLayoutDirectionFromLocale(locale) == ViewCompat.LAYOUT_DIRECTION_RTL
             }
             else -> false
@@ -79,12 +115,15 @@ object AppLanguageManager {
      * Useful in [Activity.attachBaseContext].
      */
     fun wrapContext(baseContext: Context, langCode: String): Context {
+        AppStrings.currentLanguage = langCode
+        val locale = resolveLocale(langCode)
+        try {
+            Locale.setDefault(locale)
+        } catch (_: Throwable) {}
         if (langCode == PreferenceManager.LANGUAGE_SYSTEM || langCode.isBlank()) {
             return baseContext
         }
         return try {
-            val locale = Locale.forLanguageTag(langCode)
-            Locale.setDefault(locale)
             val config = Configuration(baseContext.resources.configuration)
             config.setLocale(locale)
             config.setLayoutDirection(locale)
@@ -99,6 +138,12 @@ object AppLanguageManager {
      * and AppCompatDelegate) and the current Activity/Context.
      */
     fun applyLocale(context: Context, langCode: String, recreateActivity: Boolean = true) {
+        AppStrings.currentLanguage = langCode
+        val locale = resolveLocale(langCode)
+        try {
+            Locale.setDefault(locale)
+        } catch (_: Throwable) {}
+
         try {
             if (langCode == PreferenceManager.LANGUAGE_SYSTEM) {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
@@ -109,8 +154,6 @@ object AppLanguageManager {
                     } catch (_: Throwable) {}
                 }
             } else {
-                val locale = Locale.forLanguageTag(langCode)
-                Locale.setDefault(locale)
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(langCode))
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     try {

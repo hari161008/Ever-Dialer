@@ -28,10 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.supernova.networkswitch.R
 import com.supernova.networkswitch.domain.model.AppAutomationMode
 import com.supernova.networkswitch.domain.model.AutomationMode
 import com.supernova.networkswitch.presentation.ui.components.NetworkSwitchCardShape
@@ -72,7 +74,7 @@ fun ModeABSelector(
                     selected = selected == AutomationMode.MODE_A,
                     onClick = { onSelected(AutomationMode.MODE_A) }
                 )
-                Text(text = "Mode A", style = MaterialTheme.typography.bodyMedium)
+                Text(text = stringResource(R.string.mode_a_label), style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(modifier = Modifier.width(16.dp))
             val modeBInteractionSource = remember { MutableInteractionSource() }
@@ -90,7 +92,7 @@ fun ModeABSelector(
                     selected = selected == AutomationMode.MODE_B,
                     onClick = { onSelected(AutomationMode.MODE_B) }
                 )
-                Text(text = "Mode B", style = MaterialTheme.typography.bodyMedium)
+                Text(text = stringResource(R.string.mode_b_label), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -156,8 +158,8 @@ fun ScreenStateAutomationCard(
         Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
             AutomationCardHeader(
                 icon = Icons.Filled.PhoneAndroid,
-                title = "Switch Based On Screen State",
-                subtitle = "Automatically switch modes when the screen turns on or off",
+                title = stringResource(R.string.ns_switch_screen_title),
+                subtitle = stringResource(R.string.ns_switch_screen_subtitle),
                 enabled = enabled,
                 onEnabledChange = onEnabledChange
             )
@@ -174,12 +176,12 @@ fun ScreenStateAutomationCard(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         ModeABSelector(
-                            label = "When screen is off",
+                            label = stringResource(R.string.ns_when_screen_off),
                             selected = screenOffMode,
                             onSelected = onScreenOffModeChange
                         )
                         ModeABSelector(
-                            label = "When screen is on",
+                            label = stringResource(R.string.ns_when_screen_on),
                             selected = screenOnMode,
                             onSelected = onScreenOnModeChange
                         )
@@ -211,8 +213,8 @@ fun BatterySaverAutomationCard(
         Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
             AutomationCardHeader(
                 icon = Icons.Filled.BatterySaver,
-                title = "Switch based on Battery Saver state",
-                subtitle = "Automatically switch mode whenever Battery Saver turns on",
+                title = stringResource(R.string.ns_switch_battery_title),
+                subtitle = stringResource(R.string.ns_switch_battery_subtitle),
                 enabled = enabled,
                 onEnabledChange = onEnabledChange
             )
@@ -226,7 +228,7 @@ fun BatterySaverAutomationCard(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         ModeABSelector(
-                            label = "When Battery Saver is on",
+                            label = stringResource(R.string.ns_when_battery_saver_on),
                             selected = mode,
                             onSelected = onModeChange
                         )
@@ -267,8 +269,8 @@ fun AppLaunchAutomationCard(
         Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
             AutomationCardHeader(
                 icon = Icons.Filled.Apps,
-                title = "Switch Based On App Launched",
-                subtitle = "Automatically switch mode when a chosen app is opened",
+                title = stringResource(R.string.ns_switch_app_title),
+                subtitle = stringResource(R.string.ns_switch_app_subtitle),
                 enabled = enabled,
                 onEnabledChange = onEnabledChange
             )
@@ -292,7 +294,7 @@ fun AppLaunchAutomationCard(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Usage Access required",
+                                    text = stringResource(R.string.ns_usage_access_required),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -300,13 +302,13 @@ fun AppLaunchAutomationCard(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "This app needs Usage Access permission to detect which app is currently open.",
+                                text = stringResource(R.string.ns_usage_access_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             FilledTonalButton(onClick = onGrantUsageAccessClick, shape = RoundedCornerShape(14.dp)) {
-                                Text("Grant Usage Access")
+                                Text(stringResource(R.string.ns_grant_usage_access))
                             }
                         }
                     }
@@ -327,14 +329,17 @@ fun AppLaunchAutomationCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Select Apps",
+                                text = stringResource(R.string.ns_select_apps),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = if (isLoadingApps) "Loading apps…"
-                                       else if (configuredCount == 0) "No apps configured yet"
-                                       else "$configuredCount app${if (configuredCount == 1) "" else "s"} configured",
+                                text = when {
+                                    isLoadingApps -> stringResource(R.string.ns_loading_apps)
+                                    configuredCount == 0 -> stringResource(R.string.ns_no_apps_configured)
+                                    configuredCount == 1 -> stringResource(R.string.ns_one_app_configured)
+                                    else -> stringResource(R.string.ns_apps_configured, configuredCount)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -342,7 +347,7 @@ fun AppLaunchAutomationCard(
                         if (isLoadingApps) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp))
                         } else {
-                            Icon(imageVector = Icons.Filled.Search, contentDescription = "Select apps")
+                            Icon(imageVector = Icons.Filled.Search, contentDescription = stringResource(R.string.ns_select_apps))
                         }
                     }
                 }
@@ -397,13 +402,13 @@ private fun AppPickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Select Apps",
+                        text = stringResource(R.string.ns_select_apps),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close")
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ns_close))
                     }
                 }
 
@@ -411,12 +416,12 @@ private fun AppPickerDialog(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    placeholder = { Text("Search apps") },
+                    placeholder = { Text(stringResource(R.string.ns_search_apps)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ns_clear_search))
                             }
                         }
                     },
@@ -435,7 +440,7 @@ private fun AppPickerDialog(
                     apps.isEmpty() -> {
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                             Text(
-                                text = "No apps found on this device",
+                                text = stringResource(R.string.ns_no_apps_found),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -447,7 +452,7 @@ private fun AppPickerDialog(
                         // loaded yet" case, so this never fires just from opening the picker.
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                             Text(
-                                text = "No apps match \"$query\"",
+                                text = stringResource(R.string.ns_no_apps_match, query),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -508,9 +513,9 @@ private fun AppModeRow(
         Spacer(modifier = Modifier.height(8.dp))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             val options = listOf(
-                AppAutomationMode.NONE to "None",
-                AppAutomationMode.MODE_A to "Mode A",
-                AppAutomationMode.MODE_B to "Mode B"
+                AppAutomationMode.NONE to stringResource(R.string.ns_none),
+                AppAutomationMode.MODE_A to stringResource(R.string.mode_a_label),
+                AppAutomationMode.MODE_B to stringResource(R.string.mode_b_label)
             )
             options.forEachIndexed { index, (optionMode, optionLabel) ->
                 SegmentedButton(
@@ -541,8 +546,8 @@ fun AutomationNotificationsCard(
         Column(modifier = Modifier.padding(16.dp)) {
             AutomationCardHeader(
                 icon = Icons.Outlined.Notifications,
-                title = "Automation Service Notification",
-                subtitle = "Show notification in status bar while automation service is running",
+                title = stringResource(R.string.ns_automation_notif_title),
+                subtitle = stringResource(R.string.ns_automation_notif_subtitle),
                 enabled = enabled,
                 onEnabledChange = onEnabledChange
             )

@@ -49,6 +49,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.BackgroundMediaManage
 import com.coolappstore.everdialer.by.svhp.controller.util.CallButtonPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.WallpaperExportHelper
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -317,10 +319,10 @@ fun CustomBackgroundPickerScreen(
     val hasCustomPfp = (pfpType == "wallpaper" || pfpType == "picture" || pfpType == "video") && pfpFile != null && pfpFile.exists()
     val hasPreviewCustomPfp = hasCustomPfp && (showForNoPfp || overrideExisting)
     val pfpLabel = when (pfpType) {
-        "wallpaper" -> "Device Wallpaper"
-        "picture"   -> "Custom Picture"
-        "video"     -> "Custom Video"
-        else        -> "None (Default Face Icon)"
+        "wallpaper" -> tr("Device Wallpaper")
+        "picture"   -> tr("Custom Picture")
+        "video"     -> tr("Custom Video")
+        else        -> tr("None (Default Face Icon)")
     }
 
     var showPfpOptionsPopup by remember { mutableStateOf(false) }
@@ -390,7 +392,7 @@ fun CustomBackgroundPickerScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load image", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Failed to load image"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -414,7 +416,7 @@ fun CustomBackgroundPickerScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load video", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Failed to load video"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -442,12 +444,12 @@ fun CustomBackgroundPickerScreen(
                         if (tempFile.exists() && tempFile.length() > 0) {
                             editorMediaState = Triple(tempFile, isVideo, if (isVideo) "video" else "picture")
                         } else {
-                            Toast.makeText(context, "Could not open selected file", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Could not open selected file"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load file: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Failed to load file: %1\$s", e.message ?: ""), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -573,13 +575,13 @@ fun CustomBackgroundPickerScreen(
                 title = {
                     Column {
                         Text(
-                            if (!contactKey.isNullOrEmpty()) "${contactDisplayName ?: "Contact"} — ${if (isIncoming) "Incoming" else "Ongoing"}"
-                            else "Background And Contact PFP Customisation",
+                            if (!contactKey.isNullOrEmpty()) tr("%1\$s — %2\$s", contactDisplayName ?: tr("Contact"), if (isIncoming) tr("Incoming") else tr("Ongoing"))
+                            else tr("Background And Contact PFP Customisation"),
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            if (!contactKey.isNullOrEmpty()) "Custom background and avatar for this contact"
-                            else if (isIncoming) "Incoming Call UI" else "Ongoing Call UI",
+                            if (!contactKey.isNullOrEmpty()) tr("Custom background and avatar for this contact")
+                            else if (isIncoming) tr("Incoming Call UI") else tr("Ongoing Call UI"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -652,12 +654,12 @@ fun CustomBackgroundPickerScreen(
                                 fontSizeScale = defaultFontSizeScale
 
                                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                Toast.makeText(context, "Reset to global settings configuration", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Reset to global settings configuration"), Toast.LENGTH_SHORT).show()
                             }
                         ) {
                             Icon(
                                 Icons.Default.Refresh,
-                                contentDescription = "Reset to Settings Default",
+                                contentDescription = tr("Reset to Settings Default"),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -669,11 +671,11 @@ fun CustomBackgroundPickerScreen(
                                 bgType = "none"
                                 bgPath = ""
                                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                Toast.makeText(context, "Background reset to default", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Background reset to default"), Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     Icons.Default.DeleteOutline,
-                                    contentDescription = "Reset Background",
+                                    contentDescription = tr("Reset Background"),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -684,11 +686,11 @@ fun CustomBackgroundPickerScreen(
                                 prefs.setString("${prefix}_custom_pfp_type", "none")
                                 prefs.setString("${prefix}_custom_pfp_path", "")
                                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                Toast.makeText(context, "Contact PFP reset to default", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Contact PFP reset to default"), Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     Icons.Default.DeleteOutline,
-                                    contentDescription = "Reset Contact PFP",
+                                    contentDescription = tr("Reset Contact PFP"),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -787,14 +789,14 @@ fun CustomBackgroundPickerScreen(
                                                     )
                                                     Spacer(modifier = Modifier.height(8.dp))
                                                     Text(
-                                                        text = "Current Device Wallpaper",
+                                                        text = tr("Current Device Wallpaper"),
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
                                                         textAlign = TextAlign.Center
                                                     )
                                                     Text(
-                                                        text = "(Rendered live by Android behind dialpad)",
+                                                        text = tr("(Rendered live by Android behind dialpad)"),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                                         textAlign = TextAlign.Center
@@ -996,7 +998,7 @@ fun CustomBackgroundPickerScreen(
                                                                     if (isPfpCircle) Spacer(Modifier.width(4.dp))
                                                                 }
                                                                 Text(
-                                                                    "Incoming",
+                                                                    tr("Incoming"),
                                                                     color = effectiveSubtleColor,
                                                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = (10 * fontSizeScale).sp, shadow = textShadow)
                                                                 )
@@ -1051,7 +1053,7 @@ fun CustomBackgroundPickerScreen(
                                                         }
                                                     }
                                                     Text(
-                                                        "Incoming",
+                                                        tr("Incoming"),
                                                         color = effectiveSubtleColor,
                                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = (10 * fontSizeScale).sp, shadow = textShadow)
                                                     )
@@ -1078,7 +1080,7 @@ fun CustomBackgroundPickerScreen(
                                                     ) {
                                                         Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
                                                         Spacer(Modifier.width(4.dp))
-                                                        Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                                        Text(tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
                                                     }
                                                 }
 
@@ -1090,7 +1092,7 @@ fun CustomBackgroundPickerScreen(
                                                     // Swipe up hint
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                         Icon(Icons.Default.KeyboardArrowUp, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
-                                                        Text("Swipe up to answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                        Text(tr("Swipe up to answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                                     }
 
                                                     // Center Puck
@@ -1107,7 +1109,7 @@ fun CustomBackgroundPickerScreen(
 
                                                     // Swipe down hint
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                        Text("Swipe down to decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                        Text(tr("Swipe down to decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                                         Icon(Icons.Default.KeyboardArrowDown, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
                                                     }
                                                 }
@@ -1130,7 +1132,7 @@ fun CustomBackgroundPickerScreen(
                                                     ) {
                                                         Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(11.dp))
                                                         Spacer(Modifier.width(4.dp))
-                                                        Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
+                                                        Text(tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
                                                     }
                                                 }
 
@@ -1148,8 +1150,8 @@ fun CustomBackgroundPickerScreen(
                                                         horizontalArrangement = Arrangement.SpaceBetween,
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        Text("Decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
-                                                        Text("Answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                        Text(tr("Decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                        Text(tr("Answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
                                                     }
 
                                                     // Draggable Phone Handle in Center
@@ -1481,7 +1483,7 @@ fun CustomBackgroundPickerScreen(
                                 Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    if (selectedTab == 0) "Adjust Background Zoom, Blur & Dim" else "Adjust Contact PFP Zoom, Blur & Dim",
+                                    if (selectedTab == 0) tr("Adjust Background Zoom, Blur & Dim") else tr("Adjust Contact PFP Zoom, Blur & Dim"),
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             }
@@ -1506,7 +1508,7 @@ fun CustomBackgroundPickerScreen(
                                 .padding(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            val bgTabLabel = if (isIncoming) "Incoming Call Background" else "Ongoing Call Background"
+                            val bgTabLabel = if (isIncoming) tr("Incoming Call Background") else tr("Ongoing Call Background")
                             val isBgSelected = selectedTab == 0
                             val isPfpSelected = selectedTab == 1
 
@@ -1562,7 +1564,7 @@ fun CustomBackgroundPickerScreen(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = "Contact PFP Customisation",
+                                        text = tr("Contact PFP Customisation"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isPfpSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isPfpSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1584,7 +1586,7 @@ fun CustomBackgroundPickerScreen(
                         RivoAnimatedSection(delayMs = 10L) {
                             Column {
                                 Text(
-                                    "Incoming UI Elements Theme",
+                                    tr("Incoming UI Elements Theme"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -1593,14 +1595,14 @@ fun CustomBackgroundPickerScreen(
                                 RivoExpressiveCard {
                                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                         val currentThemeTitle = when (elementsThemeMode) {
-                                            "light" -> "Light mode"
-                                            "dark" -> "Dark mode"
-                                            else -> "App preference (Default)"
+                                            "light" -> tr("Light mode")
+                                            "dark" -> tr("Dark mode")
+                                            else -> tr("App preference (Default)")
                                         }
                                         val currentThemeSubtitle = when (elementsThemeMode) {
-                                            "light" -> "Force light styling for slider & message button"
-                                            "dark" -> "Force dark styling for slider & message button"
-                                            else -> "Follows appearance settings"
+                                            "light" -> tr("Force light styling for slider & message button")
+                                            "dark" -> tr("Force dark styling for slider & message button")
+                                            else -> tr("Follows appearance settings")
                                         }
                                         val currentThemeIcon = when (elementsThemeMode) {
                                             "light" -> Icons.Outlined.LightMode
@@ -1652,7 +1654,7 @@ fun CustomBackgroundPickerScreen(
                                         ) {
                                             Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
-                                            Text("Change Elements Theme", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text(tr("Change Elements Theme"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -1666,7 +1668,7 @@ fun CustomBackgroundPickerScreen(
                     RivoAnimatedSection(delayMs = 15L) {
                         Column {
                             Text(
-                                "Background Source",
+                                tr("Background Source"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -1681,16 +1683,16 @@ fun CustomBackgroundPickerScreen(
                                         else -> Icons.Outlined.NotInterested
                                     }
                                     val currentSourceTitle = when (bgType) {
-                                        "wallpaper" -> "Device Wallpaper"
-                                        "picture" -> "Custom Picture"
-                                        "video" -> "Custom Video"
-                                        else -> "None (Default)"
+                                        "wallpaper" -> tr("Device Wallpaper")
+                                        "picture" -> tr("Custom Picture")
+                                        "video" -> tr("Custom Video")
+                                        else -> tr("None (Default)")
                                     }
                                     val currentSourceSubtitle = when (bgType) {
-                                        "wallpaper" -> "Active device system wallpaper"
-                                        "picture" -> "Custom photo selected"
-                                        "video" -> "Custom looping video selected"
-                                        else -> "Using default solid background"
+                                        "wallpaper" -> tr("Active device system wallpaper")
+                                        "picture" -> tr("Custom photo selected")
+                                        "video" -> tr("Custom looping video selected")
+                                        else -> tr("Using default solid background")
                                     }
                                     val currentContainerColor = MaterialTheme.colorScheme.primaryContainer
                                     val currentIconColor = MaterialTheme.colorScheme.primary
@@ -1739,7 +1741,7 @@ fun CustomBackgroundPickerScreen(
                                     ) {
                                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text("Choose Background", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                        Text(tr("Choose Background"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                     }
 
                                     if (bgType == "wallpaper") {
@@ -1774,12 +1776,12 @@ fun CustomBackgroundPickerScreen(
                                                 }
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(
-                                                        "Live System Wallpaper Active",
+                                                        tr("Live System Wallpaper Active"),
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
                                                     Text(
-                                                        "Ever Dialer uses native Android window wallpaper rendering so your active device wallpaper (including live/dynamic wallpapers) is displayed in real-time.",
+                                                        tr("Ever Dialer uses native Android window wallpaper rendering so your active device wallpaper (including live/dynamic wallpapers) is displayed in real-time."),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
@@ -1812,7 +1814,7 @@ fun CustomBackgroundPickerScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    "Caller Info Font Color",
+                                    tr("Caller Info Font Color"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -1850,7 +1852,7 @@ fun CustomBackgroundPickerScreen(
                                                 )
                                                 Spacer(Modifier.width(8.dp))
                                                 Text(
-                                                    "Default (Adaptive)",
+                                                    tr("Default (Adaptive)"),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = if (fontColorMode == "default") FontWeight.Bold else FontWeight.Medium,
                                                     color = if (fontColorMode == "default") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -1884,7 +1886,7 @@ fun CustomBackgroundPickerScreen(
                                                 ) {}
                                                 Spacer(Modifier.width(8.dp))
                                                 Text(
-                                                    "Custom Color",
+                                                    tr("Custom Color"),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = if (fontColorMode == "custom") FontWeight.Bold else FontWeight.Medium,
                                                     color = if (fontColorMode == "custom") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -1945,13 +1947,13 @@ fun CustomBackgroundPickerScreen(
                                             )
                                             Column {
                                                 Text(
-                                                    "Text Shadow",
+                                                    tr("Text Shadow"),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "Add shadow behind caller text for better readability",
+                                                    tr("Add shadow behind caller text for better readability"),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -1987,7 +1989,7 @@ fun CustomBackgroundPickerScreen(
                                                     modifier = Modifier.size(20.dp)
                                                 )
                                                 Text(
-                                                    "Text Size",
+                                                    tr("Text Size"),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.onSurface
@@ -2029,7 +2031,7 @@ fun CustomBackgroundPickerScreen(
                     RivoAnimatedSection(delayMs = 15L) {
                         Column {
                             Text(
-                                "Contact PFP Customisation",
+                                tr("Contact PFP Customisation"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -2039,7 +2041,7 @@ fun CustomBackgroundPickerScreen(
                                 // Clickable container for Contact PFP
                                 RivoListItem(
                                     headline = "Contact PFP",
-                                    supporting = "Currently: $pfpLabel",
+                                    supporting = tr("Currently: %1\$s", pfpLabel),
                                     leadingIcon = Icons.Outlined.AccountCircle,
                                     iconContainerColor = Color(0xFF00BCD4),
                                     trailingIcon = Icons.Default.ChevronRight,
@@ -2126,12 +2128,12 @@ fun CustomBackgroundPickerScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                "PFP Size",
+                                                tr("PFP Size"),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Text(
-                                                "Adjust display size (50% is standard, 100% touches screen edges)",
+                                                tr("Adjust display size (50% is standard, 100% touches screen edges)"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -2170,7 +2172,7 @@ fun CustomBackgroundPickerScreen(
                                 // Feature 4: PFP Shape Chooser
                                 RivoListItem(
                                     headline = "PFP Shape",
-                                    supporting = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.getDisplayLabel(pfpShape),
+                                    supporting = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.localizedDisplayLabel(pfpShape),
                                     leadingIcon = if (pfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                                     iconContainerColor = Color(0xFF673AB7),
                                     trailingIcon = Icons.Default.ChevronRight,
@@ -2209,7 +2211,7 @@ fun CustomBackgroundPickerScreen(
                                     modifier = Modifier.size(22.dp)
                                 )
                                 Text(
-                                    "When Contact PFP is set to None, contacts and numbers without a profile picture will show the default face vector icon.",
+                                    tr("When Contact PFP is set to None, contacts and numbers without a profile picture will show the default face vector icon."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -2231,14 +2233,14 @@ fun CustomBackgroundPickerScreen(
                 prefs.setString("${prefix}_bg_type", "none")
                 prefs.setString("${prefix}_bg_path", "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default background applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Default background applied"), Toast.LENGTH_SHORT).show()
             },
             onSelectWallpaper = {
                 bgType = "wallpaper"
                 prefs.setString("${prefix}_bg_type", "wallpaper")
                 prefs.setString("${prefix}_bg_path", "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
             },
             onOpenEditor = { file, isVideo, type ->
                 isEditingPfp = false
@@ -2252,9 +2254,9 @@ fun CustomBackgroundPickerScreen(
         CustomBackgroundOptionsPopup(
             target = target,
             currentType = pfpType,
-            dialogTitle = "Choose Contact PFP",
-            dialogSubtitle = if (isIncoming) "Incoming Call Screen" else "Ongoing Call Screen",
-            noneSubtitle = "Default face vector icon",
+            dialogTitle = tr("Choose Contact PFP"),
+            dialogSubtitle = if (isIncoming) tr("Incoming Call Screen") else tr("Ongoing Call Screen"),
+            noneSubtitle = tr("Default face vector icon"),
             onDismiss = { showPfpOptionsPopup = false },
             onSelectNone = {
                 pfpType = "none"
@@ -2262,7 +2264,7 @@ fun CustomBackgroundPickerScreen(
                 prefs.setString("${prefix}_custom_pfp_type", "none")
                 prefs.setString("${prefix}_custom_pfp_path", "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default face icon applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Default face icon applied"), Toast.LENGTH_SHORT).show()
             },
             onOpenEditor = { file, isVideo, type ->
                 isEditingPfp = true
@@ -2319,12 +2321,12 @@ fun CustomBackgroundPickerScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Incoming UI Elements",
+                                    tr("Incoming UI Elements"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Slider & quick reply theme",
+                                    tr("Slider & quick reply theme"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -2338,8 +2340,8 @@ fun CustomBackgroundPickerScreen(
                             icon = Icons.Outlined.BrightnessAuto,
                             iconTint = MaterialTheme.colorScheme.primary,
                             iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            title = "App preference (Default)",
-                            subtitle = "Follows appearance settings ($appThemePref)",
+                            title = tr("App preference (Default)"),
+                            subtitle = tr("Follows appearance settings (%1\$s)", tr(appThemePref)),
                             isSelected = elementsThemeMode == "auto" || elementsThemeMode == "app" || elementsThemeMode.isEmpty(),
                             onClick = {
                                 elementsThemeMode = "auto"
@@ -2354,8 +2356,8 @@ fun CustomBackgroundPickerScreen(
                             icon = Icons.Outlined.LightMode,
                             iconTint = MaterialTheme.colorScheme.primary,
                             iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            title = "Light mode",
-                            subtitle = "Always show light elements",
+                            title = tr("Light mode"),
+                            subtitle = tr("Always show light elements"),
                             isSelected = elementsThemeMode == "light",
                             onClick = {
                                 elementsThemeMode = "light"
@@ -2370,8 +2372,8 @@ fun CustomBackgroundPickerScreen(
                             icon = Icons.Outlined.DarkMode,
                             iconTint = MaterialTheme.colorScheme.primary,
                             iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            title = "Dark mode",
-                            subtitle = "Always show dark elements",
+                            title = tr("Dark mode"),
+                            subtitle = tr("Always show dark elements"),
                             isSelected = elementsThemeMode == "dark",
                             onClick = {
                                 elementsThemeMode = "dark"
@@ -2385,7 +2387,7 @@ fun CustomBackgroundPickerScreen(
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { showElementsThemePopup = false }) {
-                                Text("Cancel", fontWeight = FontWeight.Medium)
+                                Text(tr("Cancel"), fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -2421,7 +2423,7 @@ private fun MiniOngoingButton(
         }
         Spacer(Modifier.height(2.dp))
         Text(
-            label,
+            tr(label),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
             color = labelColor
         )
@@ -2526,7 +2528,7 @@ internal fun InteractiveColorPicker(
 
         // Rainbow Hue Slider
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Hue Spectrum", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Hue Spectrum"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2575,11 +2577,11 @@ internal fun InteractiveColorPicker(
                 )
             }
 
-            Text("Selected Color", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Selected Color"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         // Preset Color Swatches
-        Text("Quick Swatches", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Quick Swatches"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val swatches = listOf(
             Color(0xFFFFFFFF), // Pure White
             Color(0xFFFFD54F), // Amber

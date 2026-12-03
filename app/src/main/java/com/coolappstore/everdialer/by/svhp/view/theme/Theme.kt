@@ -17,18 +17,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+import com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import org.koin.compose.koinInject
 import java.io.File
+import java.util.Locale
 import kotlin.math.roundToInt
 
 val LocalMaterialThemeStyle = androidx.compose.runtime.compositionLocalOf { PreferenceManager.MATERIAL_THEME_YOU }
@@ -393,10 +397,22 @@ fun Rivo4Theme(
     val context = LocalContext.current
 
     val appLanguage = prefs.getAppLanguage()
+    remember(appLanguage, settingsState) {
+        AppStrings.currentLanguage = appLanguage
+        val locale = AppLanguageManager.resolveLocale(appLanguage)
+        if (Locale.getDefault() != locale) {
+            try { Locale.setDefault(locale) } catch (_: Throwable) {}
+        }
+        appLanguage
+    }
     val isRtl = remember(appLanguage, settingsState) {
         AppLanguageManager.isRtl(context, appLanguage)
     }
     val layoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val baseConfig = LocalConfiguration.current
+    val localizedResources = remember(context, appLanguage, settingsState, baseConfig) {
+        AppLanguageManager.localizedResources(context, appLanguage)
+    }
 
     val defaultPrimary = Color(0xFF6750A4)
 
@@ -495,6 +511,8 @@ fun Rivo4Theme(
 
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
+        LocalConfiguration provides localizedResources.configuration,
+        LocalResources provides localizedResources,
         LocalCardCornerRadius provides cornerRadius.dp,
         LocalMaterialThemeStyle provides materialThemeStyle,
         com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage provides appLanguage

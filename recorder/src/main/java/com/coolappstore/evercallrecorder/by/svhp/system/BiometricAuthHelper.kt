@@ -19,6 +19,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.coolappstore.evercallrecorder.by.svhp.R
+import com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper
 
 /**
  * BiometricAuthHelper.kt wraps [androidx.biometric.BiometricPrompt] so the App Lock feature can
@@ -106,9 +108,10 @@ fun rememberBiometricPrompt(
     }
 
     return { title, subtitle ->
+        val res = RecorderLocaleHelper.localizedResources(context)
         val builder = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
-            .setNegativeButtonText("Cancel")
+            .setNegativeButtonText(res.getString(R.string.general_cancel))
             .setAllowedAuthenticators(APP_LOCK_BIOMETRIC_AUTHENTICATORS)
             .setConfirmationRequired(false)
         if (subtitle != null) builder.setSubtitle(subtitle)
@@ -117,7 +120,7 @@ fun rememberBiometricPrompt(
         if (activePrompt != null) {
             activePrompt.authenticate(info)
         } else {
-            currentOnError("Biometric authentication is not available right now.")
+            currentOnError(res.getString(R.string.rec_biometric_unavailable))
         }
     }
 }

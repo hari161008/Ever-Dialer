@@ -57,9 +57,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowInsetsControllerCompat
+import com.coolappstore.evercallrecorder.by.svhp.R
 import kotlinx.coroutines.delay
 
 private enum class AppScreen { Disclaimer, Permissions, Home }
@@ -196,11 +198,11 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
         AlertDialog(
             onDismissRequest = { showAutoUpdateDialog = false },
             icon  = { Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Update Available") },
+            title = { Text(stringResource(R.string.rec_update_available)) },
             text  = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Version v$autoUpdateVersion is available.")
-                    Text("Would you like to download and install it now?",
+                    Text(stringResource(R.string.rec_update_version_available, autoUpdateVersion))
+                    Text(stringResource(R.string.rec_update_install_prompt),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -217,10 +219,10 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                             showAutoDownloadProgress = true
                         }
                     }
-                }) { Text("Download") }
+                }) { Text(stringResource(R.string.rec_download)) }
             },
             dismissButton = {
-                TextButton(onClick = { showAutoUpdateDialog = false }) { Text("Not Now") }
+                TextButton(onClick = { showAutoUpdateDialog = false }) { Text(stringResource(R.string.rec_not_now)) }
             }
         )
     }
@@ -235,8 +237,8 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                 ) {
                     Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(36.dp))
-                    Text("Downloading Update", style = MaterialTheme.typography.titleMedium)
-                    Text("v$autoUpdateVersion", style = MaterialTheme.typography.bodySmall,
+                    Text(stringResource(R.string.rec_downloading_update), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.rec_version_v, autoUpdateVersion), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxWidth()) {
@@ -249,7 +251,7 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                             Text("${(autoDownloadProgress * 100).toInt()}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Please wait…",
+                            Text(stringResource(R.string.rec_please_wait),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }

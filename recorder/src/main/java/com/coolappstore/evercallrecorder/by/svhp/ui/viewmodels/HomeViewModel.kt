@@ -194,9 +194,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 applyFilters()
                 if (preferences.isShowToastsEnabled() && actuallyDeleted.size < toDelete.size) {
                     val failed = toDelete.size - actuallyDeleted.size
+                    val res = com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper.localizedResources(context)
+                    val msg = if (failed == 1) {
+                        res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_failed_delete_one)
+                    } else {
+                        res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_failed_delete_many, failed)
+                    }
                     android.widget.Toast.makeText(
                         context,
-                        "Failed to delete $failed recording${if (failed != 1) "s" else ""}",
+                        msg,
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -233,7 +239,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     cachedRecordings = _allRecordings.value
                     applyFilters()
                 } else if (preferences.isShowToastsEnabled()) {
-                    android.widget.Toast.makeText(context, "Failed to delete recording", android.widget.Toast.LENGTH_SHORT).show()
+                    val res = com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper.localizedResources(context)
+                    android.widget.Toast.makeText(
+                        context,
+                        res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_failed_delete_single),
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -293,10 +304,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
             withContext(Dispatchers.Main) {
                 if (preferences.isShowToastsEnabled()) {
+                    val res = com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper.localizedResources(context)
                     val message = when {
-                        successCount == 0 -> "Failed to save recordings"
-                        failureCount == 0 -> "Saved $successCount recording${if (successCount != 1) "s" else ""}"
-                        else              -> "Saved $successCount, failed to save $failureCount"
+                        successCount == 0 -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_failed_save_recordings)
+                        failureCount == 0 && successCount == 1 -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_saved_one)
+                        failureCount == 0 -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_saved_many, successCount)
+                        else              -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_saved_partial, successCount, failureCount)
                     }
                     android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
                 }
@@ -395,10 +408,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
             withContext(Dispatchers.Main) {
                 if (preferences.isShowToastsEnabled()) {
+                    val res = com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper.localizedResources(context)
                     val message = when {
-                        successCount == 0 -> "Failed to save recordings"
-                        failureCount == 0 -> "Saved $successCount recording${if (successCount != 1) "s" else ""}"
-                        else              -> "Saved $successCount, failed to save $failureCount"
+                        successCount == 0 -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_failed_save_recordings)
+                        failureCount == 0 && successCount == 1 -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_saved_one)
+                        failureCount == 0 -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_saved_many, successCount)
+                        else              -> res.getString(com.coolappstore.evercallrecorder.by.svhp.R.string.rec_saved_partial, successCount, failureCount)
                     }
                     android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
                 }

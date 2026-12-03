@@ -29,6 +29,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.controller.util.SimAccountInfo
 import com.coolappstore.everdialer.by.svhp.controller.util.getOrderedSimAccounts
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 /**
  * Modern Material 3 Expressive SIM Picker Dialog.
@@ -104,7 +105,7 @@ fun SimPickerDialog(
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            text = "Choose SIM",
+                                            text = tr("Choose SIM"),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -116,7 +117,7 @@ fun SimPickerDialog(
                             Spacer(modifier = Modifier.height(14.dp))
 
                             Text(
-                                text = title,
+                                text = tr(title),
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -154,17 +155,18 @@ fun SimPickerDialog(
                                     val rawName = acc.displayName.trim()
 
                                     // Display name guarantee: prominently display the SIM / carrier name
+                                    val simSlotLabel = tr("SIM %1\$d", slotNum)
                                     val titleText = if (isKnownSim) {
                                         if (rawName.equals("SIM $slotNum", ignoreCase = true) || rawName.equals("Slot $slotNum", ignoreCase = true)) {
                                             if (!acc.carrierName.isNullOrBlank() && !acc.carrierName.equals(rawName, ignoreCase = true)) {
-                                                "SIM $slotNum • ${acc.carrierName}"
+                                                "$simSlotLabel • ${acc.carrierName}"
                                             } else {
-                                                "SIM $slotNum"
+                                                simSlotLabel
                                             }
                                         } else if (rawName.startsWith("SIM $slotNum", ignoreCase = true)) {
                                             rawName
                                         } else {
-                                            "SIM $slotNum • $rawName"
+                                            "$simSlotLabel • $rawName"
                                         }
                                     } else {
                                         rawName
@@ -179,9 +181,9 @@ fun SimPickerDialog(
                                         !acc.carrierName.isNullOrBlank() && !titleText.contains(acc.carrierName, ignoreCase = true) ->
                                             acc.carrierName
                                         isKnownSim ->
-                                            "Slot $slotNum"
+                                            tr("Slot %1\$d", slotNum)
                                         else ->
-                                            "Calling account"
+                                            tr("Calling account")
                                     }
 
                                     val containerColor = if (acc.slotIndex == 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
@@ -260,7 +262,7 @@ fun SimPickerDialog(
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Icon(
                                                         imageVector = Icons.Default.Call,
-                                                        contentDescription = "Call via ${acc.displayName}",
+                                                        contentDescription = tr("Call via %1\$s", acc.displayName),
                                                         tint = onContainerColor,
                                                         modifier = Modifier.size(18.dp)
                                                     )
@@ -283,7 +285,7 @@ fun SimPickerDialog(
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text(
-                                        text = "Cancel",
+                                        text = tr("Cancel"),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold
                                     )

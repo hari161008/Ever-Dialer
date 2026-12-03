@@ -16,6 +16,7 @@ import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PcSyncStatus
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -93,8 +94,8 @@ class PcSyncService : Service() {
 
         val showNotification = prefs?.getBoolean(PreferenceManager.KEY_PC_SYNC_SHOW_NOTIFICATION, true) ?: true
         val notification = buildNotification(
-            title = "Ever Dialer PC Connect",
-            content = "Waiting for Ever Dialer PC..."
+            title = trStr("Ever Dialer PC Connect"),
+            content = trStr("Waiting for Ever Dialer PC...")
         )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -125,20 +126,20 @@ class PcSyncService : Service() {
 
                 when (status) {
                     PcSyncStatus.CONNECTED -> {
-                        title = "Connected to PC"
-                        text = if (!device.isNullOrBlank()) "Linked with $device • Real-time sync" else "Real-time sync active"
+                        title = trStr("Connected to PC")
+                        text = if (!device.isNullOrBlank()) trStr("Linked with %1\$s • Real-time sync", device) else trStr("Real-time sync active")
                     }
                     PcSyncStatus.SYNCING -> {
-                        title = "Syncing with PC"
-                        text = "Transferring latest updates..."
+                        title = trStr("Syncing with PC")
+                        text = trStr("Transferring latest updates...")
                     }
                     PcSyncStatus.CONNECTING -> {
-                        title = "Connecting to PC"
-                        text = "Searching for Ever Dialer PC..."
+                        title = trStr("Connecting to PC")
+                        text = trStr("Searching for Ever Dialer PC...")
                     }
                     else -> {
-                        title = "Ever Dialer PC Connect"
-                        text = "Waiting for Ever Dialer PC..."
+                        title = trStr("Ever Dialer PC Connect")
+                        text = trStr("Waiting for Ever Dialer PC...")
                     }
                 }
                 updateNotification(title, text)
@@ -172,8 +173,8 @@ class PcSyncService : Service() {
                     Log.w(TAG, "Error stopping foreground notification: ${e.message}")
                 }
             } else {
-                val title = lastNotificationTitle ?: "Ever Dialer PC Connect"
-                val text = lastNotificationText ?: "Waiting for Ever Dialer PC..."
+                val title = lastNotificationTitle ?: trStr("Ever Dialer PC Connect")
+                val text = lastNotificationText ?: trStr("Waiting for Ever Dialer PC...")
                 val notif = buildNotification(title, text)
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -197,10 +198,10 @@ class PcSyncService : Service() {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "PC Connect Sync",
+                trStr("PC Connect Sync"),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps Ever Dialer connected with Ever Dialer PC in the background"
+                description = trStr("Keeps Ever Dialer connected with Ever Dialer PC in the background")
                 setShowBadge(false)
             }
             nm.createNotificationChannel(channel)

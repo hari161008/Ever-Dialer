@@ -81,6 +81,9 @@ import com.coolappstore.everdialer.by.svhp.controller.util.CallButtonPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForAccountHandle
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForCall
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository
@@ -476,12 +479,14 @@ class CallActivity : FragmentActivity() {
                         }
                     }
 
-                    var contactName by remember(number, isConference) {
+                    val unknownLabel = tr("Unknown")
+                    val conferenceCallLabel = tr("Conference call")
+                    var contactName by remember(number, isConference, conferenceCallLabel) {
                         mutableStateOf(
                             if (isConference) {
                                 if (confName1.isNotBlank() && confName2.isNotBlank()) "$confName1 & $confName2"
                                 else if (conferenceParticipantNames.isNotEmpty()) conferenceParticipantNames.joinToString(" & ")
-                                else "Conference call"
+                                else conferenceCallLabel
                             } else if (initialContact != null) {
                                 if (hideNames && initialContact.id in hiddenIds) number else initialContact.name
                             } else number.ifEmpty { "" }
@@ -505,11 +510,11 @@ class CallActivity : FragmentActivity() {
                             try { contactsRepo.getContactByNumber(heldNumber) } catch (_: Exception) { null }
                         } else null
                     }
-                    var heldContactName by remember(heldNumber) {
+                    var heldContactName by remember(heldNumber, unknownLabel) {
                         mutableStateOf(
                             if (initialHeldContact != null) {
                                 if (hideNames && initialHeldContact.id in hiddenIds) heldNumber else initialHeldContact.name
-                            } else heldNumber.ifEmpty { "Unknown" }
+                            } else heldNumber.ifEmpty { unknownLabel }
                         )
                     }
                     var heldPhotoUri by remember(heldNumber) {
@@ -528,11 +533,11 @@ class CallActivity : FragmentActivity() {
                             try { contactsRepo.getContactByNumber(incomingNumber) } catch (_: Exception) { null }
                         } else null
                     }
-                    var incomingContactName by remember(incomingNumber) {
+                    var incomingContactName by remember(incomingNumber, unknownLabel) {
                         mutableStateOf(
                             if (initialIncomingContact != null) {
                                 if (hideNames && initialIncomingContact.id in hiddenIds) incomingNumber else initialIncomingContact.name
-                            } else incomingNumber.ifEmpty { "Unknown" }
+                            } else incomingNumber.ifEmpty { unknownLabel }
                         )
                     }
                     var incomingPhotoUri by remember(incomingNumber) {
@@ -543,14 +548,14 @@ class CallActivity : FragmentActivity() {
                         )
                     }
 
-                    LaunchedEffect(number, isConference, conferenceParticipantNames, confName1, confName2, confPhoto1) {
+                    LaunchedEffect(number, isConference, conferenceParticipantNames, confName1, confName2, confPhoto1, unknownLabel, conferenceCallLabel) {
                         if (isConference) {
                             contactName = if (confName1.isNotBlank() && confName2.isNotBlank()) {
                                 "$confName1 & $confName2"
                             } else if (conferenceParticipantNames.isNotEmpty()) {
                                 conferenceParticipantNames.joinToString(" & ")
                             } else {
-                                "Conference call"
+                                conferenceCallLabel
                             }
                             photoUri = confPhoto1
                             contactId = null
@@ -565,7 +570,7 @@ class CallActivity : FragmentActivity() {
                                 contactId = null
                             }
                         } else {
-                            contactName = "Unknown"
+                            contactName = unknownLabel
                             contactId = null
                         }
                     }
@@ -1040,7 +1045,7 @@ private fun CallAvatar(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
-                    } else if (firstDisplayName.isNotBlank() && firstDisplayName != phoneNumber && !firstDisplayName.equals("Unknown", ignoreCase = true)) {
+                    } else if (firstDisplayName.isNotBlank() && firstDisplayName != phoneNumber && !firstDisplayName.equals("Unknown", ignoreCase = true) && firstDisplayName != context.trStr("Unknown")) {
                         Text(
                             text = firstDisplayName.trim().take(1).uppercase(),
                             fontSize = (avatarSize.value * 0.35f).coerceIn(16f, 72f).sp,
@@ -1088,7 +1093,7 @@ private fun CallAvatar(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
-                    } else if (!secondContactName.isNullOrBlank() && secondContactName != secondPhoneNumber && !secondContactName.equals("Unknown", ignoreCase = true)) {
+                    } else if (!secondContactName.isNullOrBlank() && secondContactName != secondPhoneNumber && !secondContactName.equals("Unknown", ignoreCase = true) && secondContactName != context.trStr("Unknown")) {
                         Text(
                             text = secondContactName.trim().take(1).uppercase(),
                             fontSize = (avatarSize.value * 0.35f).coerceIn(16f, 72f).sp,
@@ -1473,7 +1478,8 @@ fun ExpressiveCallScreen(
 
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
 
-    val externalAudioDevices = remember(audioState, isBluetoothConnected, isWiredHeadsetConnected) {
+    val appLang = LocalAppLanguage.current
+    val externalAudioDevices = remember(audioState, isBluetoothConnected, isWiredHeadsetConnected, appLang) {
         val list = mutableListOf<ConnectedAudioDevice>()
         val seenIds = mutableSetOf<String>()
 
@@ -1489,14 +1495,14 @@ fun ExpressiveCallScreen(
                     }
                 } catch (_: SecurityException) {
                     null
-                } ?: "Bluetooth Device"
+                } ?: context.trStr("Bluetooth Device")
                 val devAddress = try { dev.address } catch (_: Throwable) { "bt_${dev.hashCode()}" }
                 if (seenIds.add(devAddress)) {
                     list.add(
                         ConnectedAudioDevice(
                             id = devAddress,
                             name = devName,
-                            subtitle = "Bluetooth audio",
+                            subtitle = context.trStr("Bluetooth audio"),
                             isBluetooth = true,
                             isWired = false,
                             bluetoothDevice = dev
@@ -1520,7 +1526,7 @@ fun ExpressiveCallScreen(
                             type == AudioDeviceInfo.TYPE_USB_DEVICE
 
                     if (isBt) {
-                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Bluetooth Device"
+                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.trStr("Bluetooth Device")
                         val devId = "comm_bt_${devInfo.id}"
                         val existingIndex = list.indexOfFirst {
                             it.isBluetooth && (it.name.equals(devName, ignoreCase = true) ||
@@ -1537,7 +1543,7 @@ fun ExpressiveCallScreen(
                                 ConnectedAudioDevice(
                                     id = devId,
                                     name = devName,
-                                    subtitle = "Bluetooth audio",
+                                    subtitle = context.trStr("Bluetooth audio"),
                                     isBluetooth = true,
                                     isWired = false,
                                     audioDeviceInfo = devInfo
@@ -1545,7 +1551,7 @@ fun ExpressiveCallScreen(
                             )
                         }
                     } else if (isWired) {
-                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Wired Headset"
+                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.trStr("Wired Headset")
                         val devId = "comm_wired_${devInfo.id}"
                         val existingIndex = list.indexOfFirst { it.isWired }
                         if (existingIndex >= 0) {
@@ -1558,7 +1564,7 @@ fun ExpressiveCallScreen(
                                 ConnectedAudioDevice(
                                     id = devId,
                                     name = devName,
-                                    subtitle = "Connected Headset",
+                                    subtitle = context.trStr("Connected Headset"),
                                     isBluetooth = false,
                                     isWired = true,
                                     audioDeviceInfo = devInfo
@@ -1582,14 +1588,14 @@ fun ExpressiveCallScreen(
                             type == AudioDeviceInfo.TYPE_BLE_HEADSET
 
                     if (isWired) {
-                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Wired Headset"
+                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.trStr("Wired Headset")
                         val devId = "dev_wired_${devInfo.id}"
                         if (seenIds.add(devId)) {
                             list.add(
                                 ConnectedAudioDevice(
                                     id = devId,
                                     name = devName,
-                                    subtitle = "Connected Headset",
+                                    subtitle = context.trStr("Connected Headset"),
                                     isBluetooth = false,
                                     isWired = true,
                                     audioDeviceInfo = devInfo
@@ -1597,14 +1603,14 @@ fun ExpressiveCallScreen(
                             )
                         }
                     } else if (isBt && list.none { it.isBluetooth }) {
-                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Bluetooth Device"
+                        val devName = devInfo.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.trStr("Bluetooth Device")
                         val devId = "dev_bt_${devInfo.id}"
                         if (seenIds.add(devId)) {
                             list.add(
                                 ConnectedAudioDevice(
                                     id = devId,
                                     name = devName,
-                                    subtitle = "Bluetooth audio",
+                                    subtitle = context.trStr("Bluetooth audio"),
                                     isBluetooth = true,
                                     isWired = false,
                                     audioDeviceInfo = devInfo
@@ -1622,8 +1628,8 @@ fun ExpressiveCallScreen(
             list.add(
                 ConnectedAudioDevice(
                     id = "wired_fallback",
-                    name = "Wired Headset",
-                    subtitle = "Connected Headset",
+                    name = context.trStr("Wired Headset"),
+                    subtitle = context.trStr("Connected Headset"),
                     isBluetooth = false,
                     isWired = true
                 )
@@ -1635,8 +1641,8 @@ fun ExpressiveCallScreen(
             list.add(
                 ConnectedAudioDevice(
                     id = "bt_fallback",
-                    name = "Bluetooth Device",
-                    subtitle = "Bluetooth audio",
+                    name = context.trStr("Bluetooth Device"),
+                    subtitle = context.trStr("Bluetooth audio"),
                     isBluetooth = true,
                     isWired = false
                 )
@@ -1709,12 +1715,12 @@ fun ExpressiveCallScreen(
                               dc == DisconnectCause.ERROR    || dc == DisconnectCause.UNKNOWN
             if (shouldOffer) {
                 redialReason = when (dc) {
-                    DisconnectCause.REJECTED -> "Call was rejected"
-                    DisconnectCause.BUSY     -> "Line was busy"
+                    DisconnectCause.REJECTED -> context.trStr("Call was rejected")
+                    DisconnectCause.BUSY     -> context.trStr("Line was busy")
                     DisconnectCause.REMOTE,
-                    DisconnectCause.MISSED   -> "Call was not answered"
-                    DisconnectCause.ERROR    -> "Call failed"
-                    else                     -> "Call ended"
+                    DisconnectCause.MISSED   -> context.trStr("Call was not answered")
+                    DisconnectCause.ERROR    -> context.trStr("Call failed")
+                    else                     -> context.trStr("Call ended")
                 }
                 // Signal the activity to stay alive until the dialog is resolved
                 CallActivity.keepAliveForRedial.value = true
@@ -2289,13 +2295,13 @@ fun ExpressiveCallScreen(
                 ) { showMoreMenu = true }
                 DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
                     DropdownMenuItem(
-                        text = { Text(if (showNoteWindow) "Hide Note" else "Note") },
+                        text = { Text(if (showNoteWindow) tr("Hide Note") else tr("Note")) },
                         leadingIcon = { Icon(Icons.Default.EditNote, null) },
                         onClick = { showMoreMenu = false; showNoteWindow = !showNoteWindow }
                     )
                     if (isBluetoothConnected) {
                         DropdownMenuItem(
-                            text = { Text(if (isBluetoothActive) "Switch to Earpiece" else "Switch to Bluetooth") },
+                            text = { Text(if (isBluetoothActive) tr("Switch to Earpiece") else tr("Switch to Bluetooth")) },
                             leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
                             onClick = {
                                 showMoreMenu = false
@@ -2317,10 +2323,10 @@ fun ExpressiveCallScreen(
         AlertDialog(
             onDismissRequest = { showMergeConfirm = false },
             icon = { Icon(Icons.Default.CallMerge, null, tint = Color(0xFF4CAF50)) },
-            title = { Text("Merge Calls") },
+            title = { Text(tr("Merge Calls")) },
             text = {
                 Text(
-                    "This will merge your current call with ${heldCallName.ifBlank { "the held call" }} into a conference call.",
+                    tr("This will merge your current call with %1\$s into a conference call.", heldCallName.ifBlank { tr("the held call") }),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -2328,10 +2334,10 @@ fun ExpressiveCallScreen(
                 Button(onClick = {
                     showMergeConfirm = false
                     CallService.mergeCalls()
-                }) { Text("Merge") }
+                }) { Text(tr("Merge")) }
             },
             dismissButton = {
-                TextButton(onClick = { showMergeConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showMergeConfirm = false }) { Text(tr("Cancel")) }
             }
         )
     }
@@ -2366,7 +2372,7 @@ fun ExpressiveCallScreen(
                     } catch (e: Exception) {
                         android.util.Log.e("EverDialerCall", "Add call: makeCall() for second party threw", e)
                         try { call.unhold() } catch (_: Exception) {}
-                        android.widget.Toast.makeText(context, "Couldn't place the second call", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, context.trStr("Couldn't place the second call"), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -2542,16 +2548,16 @@ fun ExpressiveCallScreen(
                                 val lsBaseStatusStyle = MaterialTheme.typography.titleSmall.copy(shadow = textShadow)
                                 Text(
                                     text = when {
-                                        isOnHold -> "On Hold"
-                                        callState == Call.STATE_SELECT_PHONE_ACCOUNT -> "Choose account"
+                                        isOnHold -> tr("On Hold")
+                                        callState == Call.STATE_SELECT_PHONE_ACCOUNT -> tr("Choose account")
                                         callState == Call.STATE_ACTIVE -> formatDuration(callDuration)
-                                        callState == Call.STATE_DIALING -> "Calling"
-                                        callState == Call.STATE_RINGING -> "Incoming"
-                                        callState == Call.STATE_CONNECTING -> "Calling"
+                                        callState == Call.STATE_DIALING -> tr("Calling")
+                                        callState == Call.STATE_RINGING -> tr("Incoming")
+                                        callState == Call.STATE_CONNECTING -> tr("Calling")
                                         callState == Call.STATE_DISCONNECTING || isDisconnecting || callState == Call.STATE_DISCONNECTED -> {
-                                            if (isIncomingMode) com.coolappstore.everdialer.by.svhp.controller.util.tr("Declined") else com.coolappstore.everdialer.by.svhp.controller.util.tr("Hanging up...")
+                                            if (isIncomingMode) tr("Declined") else tr("Hanging up...")
                                         }
-                                        else -> if (isIncomingMode) com.coolappstore.everdialer.by.svhp.controller.util.tr("Connecting...") else com.coolappstore.everdialer.by.svhp.controller.util.tr("Calling")
+                                        else -> if (isIncomingMode) tr("Connecting...") else tr("Calling")
                                     },
                                     color = if (isOnHold) Color(0xFFFFB74D) else subtleColor,
                                     style = lsBaseStatusStyle.copy(fontSize = lsBaseStatusStyle.fontSize * currentBgConfig.fontSizeScale)
@@ -3221,10 +3227,10 @@ fun ExpressiveCallScreen(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                         Column(Modifier.weight(1f)) {
-                            Text("Redialing in ${redialCountdown}s", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("${redialRemaining} attempt${if (redialRemaining != 1) "s" else ""} remaining", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("Redialing in %1\$ds", redialCountdown), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(if (redialRemaining == 1) tr("%1\$d attempt remaining", redialRemaining) else tr("%1\$d attempts remaining", redialRemaining), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextButton(onClick = { redialJobActive = false; CallActivity.keepAliveForRedial.value = false }) { Text("Cancel") }
+                        TextButton(onClick = { redialJobActive = false; CallActivity.keepAliveForRedial.value = false }) { Text(tr("Cancel")) }
                     }
                 }
             }
@@ -3254,7 +3260,7 @@ fun ExpressiveCallScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Dialpad", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(tr("Dialpad"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                             IconButton(onClick = { showDialpad = false }) { Icon(Icons.Default.Close, null) }
                         }
                         if (dtmfInput.isNotEmpty()) {
@@ -3303,15 +3309,15 @@ fun ExpressiveCallScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 12.dp)) {
                     Text(
-                        "Reply with",
+                        tr("Reply with"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                     )
                     val quickReplyOptions = listOf(
-                        Triple("sms", "Messages / SMS", Color(0xFF2196F3)),
-                        Triple("whatsapp", "WhatsApp", Color(0xFF25D366)),
-                        Triple("telegram", "Telegram", Color(0xFF29B6F6))
+                        Triple("sms", tr("Messages / SMS"), Color(0xFF2196F3)),
+                        Triple("whatsapp", tr("WhatsApp"), Color(0xFF25D366)),
+                        Triple("telegram", tr("Telegram"), Color(0xFF29B6F6))
                     )
                     quickReplyOptions.forEach { (key, label, color) ->
                         Row(
@@ -3367,7 +3373,7 @@ fun ExpressiveCallScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            "Audio Output",
+                            tr("Audio Output"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -3382,8 +3388,8 @@ fun ExpressiveCallScreen(
                     // Ear speaker
                     PopupSwitcherOptionRow(
                         icon = Icons.Default.PhoneInTalk,
-                        title = "Ear speaker",
-                        subtitle = "Phone earpiece",
+                        title = tr("Ear speaker"),
+                        subtitle = tr("Phone earpiece"),
                         isSelected = isEarSelected,
                         onClick = {
                             selectedSpeakerRoute = PreferenceManager.SPEAKER_ROUTE_EAR
@@ -3414,8 +3420,8 @@ fun ExpressiveCallScreen(
                     // Speaker
                     PopupSwitcherOptionRow(
                         icon = Icons.AutoMirrored.Filled.VolumeUp,
-                        title = "Speaker",
-                        subtitle = "Loudspeaker",
+                        title = tr("Speaker"),
+                        subtitle = tr("Loudspeaker"),
                         isSelected = isSpeakerSelected,
                         onClick = {
                             selectedSpeakerRoute = PreferenceManager.SPEAKER_ROUTE_SPEAKER
@@ -3504,8 +3510,8 @@ fun ExpressiveCallScreen(
                         val isSelected = !isEarSelected && !isSpeakerSelected && (audioState?.route == CallAudioState.ROUTE_BLUETOOTH || audioState?.route == CallAudioState.ROUTE_WIRED_HEADSET)
                         PopupSwitcherOptionRow(
                             icon = if (isBluetoothConnected) Icons.Default.Bluetooth else Icons.Default.Headset,
-                            title = "External speaker",
-                            subtitle = if (isBluetoothConnected) "Connected Bluetooth" else "Connected Headset",
+                            title = tr("External speaker"),
+                            subtitle = if (isBluetoothConnected) tr("Connected Bluetooth") else tr("Connected Headset"),
                             isSelected = isSelected,
                             onClick = {
                                 selectedSpeakerRoute = PreferenceManager.SPEAKER_ROUTE_EXTERNAL
@@ -3733,7 +3739,7 @@ private fun AddPersonSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Add Person", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(tr("Add Person"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, null) }
             }
 
@@ -3742,7 +3748,7 @@ private fun AddPersonSheet(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    placeholder = { Text(if (selectedTab == 0) "Search call logs..." else "Search contacts...") },
+                    placeholder = { Text(if (selectedTab == 0) tr("Search call logs...") else tr("Search contacts...")) },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
                     shape = RoundedCornerShape(16.dp),
                     singleLine = true,
@@ -3778,7 +3784,7 @@ private fun AddPersonSheet(
                             Icon(icon, null, modifier = Modifier.size(16.dp),
                                 tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.width(4.dp))
-                            Text(label, style = MaterialTheme.typography.labelMedium, fontSize = 11.sp,
+                            Text(tr(label), style = MaterialTheme.typography.labelMedium, fontSize = 11.sp,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
@@ -3889,7 +3895,7 @@ private fun CompactDialPad(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = number.ifEmpty { "Enter number" },
+            text = number.ifEmpty { tr("Enter number") },
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Light,
             color = if (number.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f) else MaterialTheme.colorScheme.onSurface,
@@ -4026,7 +4032,7 @@ fun AnimatedCallButton(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Switch",
+                            contentDescription = tr("Switch"),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size((16.dp * sizeScale).coerceAtLeast(14.dp))
                         )
@@ -4441,26 +4447,26 @@ private fun AutoRedialDialog(
                         }
                     }
                     Column {
-                        Text("Auto Redial?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(tr("Auto Redial?"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
 
                 Text(
-                    "Automatically redial $phoneNumber until someone answers.",
+                    tr("Automatically redial %1\$s until someone answers.", phoneNumber),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 // Count picker
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Redial attempts", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Redial attempts"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     ExposedDropdownMenuBox(
                         expanded = expanded,
                         onExpandedChange = { expanded = !expanded }
                     ) {
                         OutlinedTextField(
-                            value = "$selectedCount times",
+                            value = tr("%1\$d times", selectedCount),
                             onValueChange = {},
                             readOnly = true,
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
@@ -4474,7 +4480,7 @@ private fun AutoRedialDialog(
                         ) {
                             options.forEach { count ->
                                 DropdownMenuItem(
-                                    text = { Text("$count times") },
+                                    text = { Text(tr("%1\$d times", count)) },
                                     onClick = { selectedCount = count; expanded = false },
                                     trailingIcon = if (selectedCount == count) {
                                         { Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) }
@@ -4488,7 +4494,7 @@ private fun AutoRedialDialog(
                 // Buttons
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                     Button(
                         onClick = { onConfirm(selectedCount) },
@@ -4498,7 +4504,7 @@ private fun AutoRedialDialog(
                     ) {
                         Icon(Icons.Default.Replay, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Redial")
+                        Text(tr("Redial"))
                     }
                 }
             }
@@ -4555,7 +4561,7 @@ private fun FloatingCallNoteBox(
                     }
                     Column {
                         Text(
-                            text = "Call Note",
+                            text = tr("Call Note"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -4577,7 +4583,7 @@ private fun FloatingCallNoteBox(
                 ) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Close Note",
+                        contentDescription = tr("Close Note"),
                         modifier = Modifier.size(22.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -4592,7 +4598,7 @@ private fun FloatingCallNoteBox(
                     .heightIn(min = 140.dp, max = 260.dp),
                 placeholder = {
                     Text(
-                        "Add a note for this call...",
+                        tr("Add a note for this call..."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
@@ -4655,7 +4661,7 @@ private fun MaterialYouCallActionButton(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = icon,
-                    contentDescription = label,
+                    contentDescription = tr(label),
                     tint = contentColor,
                     modifier = Modifier.size(28.dp)
                 )
@@ -4663,7 +4669,7 @@ private fun MaterialYouCallActionButton(
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = label,
+            text = tr(label),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -4746,7 +4752,7 @@ fun CallWaitingCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Incoming Call Waiting",
+                            text = tr("Incoming Call Waiting"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -4775,7 +4781,7 @@ fun CallWaitingCard(
 
                 // Contact Name
                 Text(
-                    text = incomingContactName.ifEmpty { "Unknown Caller" },
+                    text = incomingContactName.ifEmpty { tr("Unknown Caller") },
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -4900,14 +4906,14 @@ fun MaterialYouHeldCallBadge(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.SwapCalls,
-                        contentDescription = "Swap Calls",
+                        contentDescription = tr("Swap Calls"),
                         tint = MaterialTheme.colorScheme.onSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
             }
             Text(
-                text = if (heldCallName.isBlank()) "1 call on hold • Tap to swap" else "$heldCallName on hold • Tap to swap",
+                text = if (heldCallName.isBlank()) tr("1 call on hold • Tap to swap") else tr("%1\$s on hold • Tap to swap", heldCallName),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,

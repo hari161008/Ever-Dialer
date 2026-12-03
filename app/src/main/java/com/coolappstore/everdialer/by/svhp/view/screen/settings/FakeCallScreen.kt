@@ -44,7 +44,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.controller.util.FakeCallManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.FakeCallEntry
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -57,7 +59,8 @@ import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.*
 
-private val DAY_LABELS = listOf("S", "M", "T", "W", "T", "F", "S")
+private val DAY_LABELS_EN = listOf("S", "M", "T", "W", "T", "F", "S")
+private val DAY_LABELS_FA = listOf("ی", "د", "س", "چ", "پ", "ج", "ش")
 // Calendar.DAY_OF_WEEK: 1=Sun … 7=Sat
 private val DAY_VALUES = listOf(1, 2, 3, 4, 5, 6, 7)
 
@@ -114,11 +117,11 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                 actions = {
                     Box {
                         IconButton(onClick = { showOverflowMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                            Icon(Icons.Default.MoreVert, contentDescription = tr("More options"))
                         }
                         RivoDropdownMenu(expanded = showOverflowMenu, onDismissRequest = { showOverflowMenu = false }) {
                             FakeCallMenuCheckboxItem(
-                                text = "Fake call in Context menu",
+                                text = tr("Fake call in Context menu"),
                                 checked = fakeCallInContextMenu,
                                 onCheckedChange = { checked ->
                                     prefs.setBoolean(PreferenceManager.KEY_FAKE_CALL_IN_CONTEXT_MENU, checked)
@@ -138,12 +141,12 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                     exit = fadeOut() + scaleOut(targetScale = 0.7f, transformOrigin = TransformOrigin(1f, 1f))
                 ) {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FabMiniItem(label = "Choose Contact", icon = Icons.Outlined.Person) {
+                        FabMiniItem(label = tr("Choose Contact"), icon = Icons.Outlined.Person) {
                             fabExpanded = false
                             addMode = AddMode.Contact
                             showAddSheet = true
                         }
-                        FabMiniItem(label = "Enter Number", icon = Icons.Outlined.Dialpad) {
+                        FabMiniItem(label = tr("Enter Number"), icon = Icons.Outlined.Dialpad) {
                             fabExpanded = false
                             addMode = AddMode.Number
                             showAddSheet = true
@@ -165,7 +168,7 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                     modifier = Modifier.size(56.dp)
                 ) {
                     Icon(
-                        Icons.Default.Add, "Add",
+                        Icons.Default.Add, tr("Add"),
                         modifier = Modifier.graphicsLayer { rotationZ = fabRotation }
                     )
                 }
@@ -207,10 +210,10 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                         )
                     }
                     Spacer(Modifier.height(20.dp))
-                    Text("No Fake Calls", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(tr("No Fake Calls"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Tap + to schedule a fake incoming call",
+                        tr("Tap + to schedule a fake incoming call"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -416,19 +419,16 @@ private fun FakeCallCard(
     onDelete: () -> Unit
 ) {
     val timeFmt = remember { SimpleDateFormat("hh:mm a", Locale.getDefault()) }
-    val nextLabel = remember(entry.triggerAt) {
-        if (entry.triggerAt <= 0L || !entry.enabled) ""
-        else "Rings ${timeFmt.format(Date(entry.triggerAt))}"
+    val nextLabel = if (entry.triggerAt <= 0L || !entry.enabled) ""
+        else tr("Rings %1\$s", timeFmt.format(Date(entry.triggerAt)))
+    val totalSeconds = entry.timerDelayMillis / 1000
+    val timerDurationLabel = if (totalSeconds > 0 && totalSeconds % 60 == 0L) {
+        val minutes = totalSeconds / 60
+        "$minutes ${tr(if (minutes == 1L) "minute" else "minutes")}"
+    } else {
+        "$totalSeconds ${tr(if (totalSeconds == 1L) "second" else "seconds")}"
     }
-    val timerDurationLabel = remember(entry.timerDelayMillis) {
-        val totalSeconds = entry.timerDelayMillis / 1000
-        if (totalSeconds > 0 && totalSeconds % 60 == 0L) {
-            val minutes = totalSeconds / 60
-            "$minutes ${if (minutes == 1L) "minute" else "minutes"}"
-        } else {
-            "$totalSeconds ${if (totalSeconds == 1L) "second" else "seconds"}"
-        }
-    }
+    val dayLabels = if (LocalAppLanguage.current == PreferenceManager.LANGUAGE_FARSI) DAY_LABELS_FA else DAY_LABELS_EN
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
@@ -499,14 +499,14 @@ private fun FakeCallCard(
                     if (entry.isTimerBased) {
                         Icon(Icons.Outlined.Timer, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
                         Text(
-                            "Timer · $timerDurationLabel",
+                            tr("Timer · %1\$s", timerDurationLabel),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                     } else {
                         Icon(Icons.Outlined.AccessTime, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
                         Text(
-                            timeStr + if (entry.days.isNotEmpty()) " · ${entry.days.map { DAY_LABELS[it - 1] }.joinToString("")}" else "",
+                            timeStr + if (entry.days.isNotEmpty()) " · ${entry.days.map { dayLabels[it - 1] }.joinToString("")}" else "",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -529,7 +529,7 @@ private fun FakeCallCard(
                 ) {
                     Icon(
                         Icons.Outlined.DeleteOutline,
-                        contentDescription = "Delete",
+                        contentDescription = tr("Delete"),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)
                     )
@@ -670,15 +670,14 @@ fun FakeCallAddSheet(
     }
 
     val timerAmount = timerAmountText.toIntOrNull() ?: 0
-    val timerDescription = remember(timerAmount, timerUnit) {
-        val unitLabel = when {
-            timerUnit == TimerUnit.Seconds && timerAmount == 1 -> "second"
-            timerUnit == TimerUnit.Seconds -> "seconds"
-            timerAmount == 1 -> "minute"
-            else -> "minutes"
-        }
-        "$timerAmount $unitLabel"
-    }
+    val unitLabel = tr(when {
+        timerUnit == TimerUnit.Seconds && timerAmount == 1 -> "second"
+        timerUnit == TimerUnit.Seconds -> "seconds"
+        timerAmount == 1 -> "minute"
+        else -> "minutes"
+    })
+    val timerDescription = "$timerAmount $unitLabel"
+    val dayLabels = if (LocalAppLanguage.current == PreferenceManager.LANGUAGE_FARSI) DAY_LABELS_FA else DAY_LABELS_EN
 
     val canSave = displayName.isNotBlank() &&
         (phoneNumber.isNotBlank() || numberInput.text.isNotBlank()) &&
@@ -738,12 +737,12 @@ fun FakeCallAddSheet(
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            if (mode == AddMode.Contact) "Choose Contact" else "Enter Number",
+                            tr(if (mode == AddMode.Contact) "Choose Contact" else "Enter Number"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Schedule a realistic fake call",
+                            tr("Schedule a realistic fake call"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -751,7 +750,7 @@ fun FakeCallAddSheet(
                     IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = tr("Close"),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
@@ -814,7 +813,7 @@ fun FakeCallAddSheet(
                         ) {
                             Icon(Icons.Outlined.Person, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Pick a Contact")
+                            Text(tr("Pick a Contact"))
                         }
                     }
                 } else {
@@ -825,7 +824,7 @@ fun FakeCallAddSheet(
                             phoneNumber = it.text
                             if (displayName.isBlank()) displayName = it.text
                         },
-                        label = { Text("Phone Number") },
+                        label = { Text(tr("Phone Number")) },
                         leadingIcon = { Icon(Icons.Outlined.Dialpad, null) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -836,7 +835,7 @@ fun FakeCallAddSheet(
                         OutlinedTextField(
                             value = displayName,
                             onValueChange = { displayName = it },
-                            label = { Text("Display Name (optional)") },
+                            label = { Text(tr("Display Name (optional)")) },
                             leadingIcon = { Icon(Icons.Outlined.Person, null) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -849,7 +848,7 @@ fun FakeCallAddSheet(
 
                 // ── Pick Time ──
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Pick Time", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(tr("Pick Time"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
 
                     // Set Clock / Set Timer toggle
                     Surface(
@@ -859,14 +858,14 @@ fun FakeCallAddSheet(
                     ) {
                         Row(modifier = Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TimeModeTab(
-                                label = "Set Clock",
+                                label = tr("Set Clock"),
                                 icon = Icons.Outlined.AccessTime,
                                 selected = timePickMode == TimePickMode.Clock,
                                 onClick = { timePickMode = TimePickMode.Clock },
                                 modifier = Modifier.weight(1f)
                             )
                             TimeModeTab(
-                                label = "Set Timer",
+                                label = tr("Set Timer"),
                                 icon = Icons.Outlined.Timer,
                                 selected = timePickMode == TimePickMode.Timer,
                                 onClick = { timePickMode = TimePickMode.Timer },
@@ -927,13 +926,13 @@ fun FakeCallAddSheet(
                                             )
                                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
                                                 TimerUnitButton(
-                                                    label = "Sec",
+                                                    label = tr("Sec"),
                                                     selected = timerUnit == TimerUnit.Seconds,
                                                     onClick = { timerUnit = TimerUnit.Seconds },
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 TimerUnitButton(
-                                                    label = "Min",
+                                                    label = tr("Min"),
                                                     selected = timerUnit == TimerUnit.Minutes,
                                                     onClick = { timerUnit = TimerUnit.Minutes },
                                                     modifier = Modifier.weight(1f)
@@ -948,7 +947,7 @@ fun FakeCallAddSheet(
                                     ) {
                                         Icon(Icons.Outlined.NotificationsActive, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
                                         Text(
-                                            "Rings once, in $timerDescription",
+                                            tr("Rings once, in %1\$s", timerDescription),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -963,13 +962,13 @@ fun FakeCallAddSheet(
                 if (timePickMode == TimePickMode.Clock) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Repeat Days", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                            Text(tr("Repeat Days"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                             Surface(
                                 shape = RoundedCornerShape(50),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
-                                    "Optional",
+                                    tr("Optional"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -981,7 +980,7 @@ fun FakeCallAddSheet(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             DAY_VALUES.forEachIndexed { i, dayVal ->
-                                val label = DAY_LABELS[i]
+                                val label = dayLabels[i]
                                 val selected = dayVal in selectedDays
                                 val scale by animateFloatAsState(
                                     targetValue = if (selected) 1.08f else 1f,
@@ -1034,7 +1033,7 @@ fun FakeCallAddSheet(
                                     selectedDays = if (weekdays.all { it in selectedDays })
                                         selectedDays - weekdays else selectedDays + weekdays
                                 },
-                                label = { Text("Weekdays", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(tr("Weekdays"), style = MaterialTheme.typography.labelSmall) },
                                 modifier = Modifier.height(30.dp)
                             )
                             FilterChip(
@@ -1044,14 +1043,14 @@ fun FakeCallAddSheet(
                                     selectedDays = if (weekend.all { it in selectedDays })
                                         selectedDays - weekend else selectedDays + weekend
                                 },
-                                label = { Text("Weekend", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(tr("Weekend"), style = MaterialTheme.typography.labelSmall) },
                                 modifier = Modifier.height(30.dp)
                             )
                             if (selectedDays.isNotEmpty()) {
                                 FilterChip(
                                     selected = false,
                                     onClick = { selectedDays = emptySet() },
-                                    label = { Text("Clear", style = MaterialTheme.typography.labelSmall) },
+                                    label = { Text(tr("Clear"), style = MaterialTheme.typography.labelSmall) },
                                     modifier = Modifier.height(30.dp)
                                 )
                             }
@@ -1107,11 +1106,11 @@ fun FakeCallAddSheet(
                 ) {
                     Icon(Icons.Default.Save, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Save Fake Call", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                    Text(tr("Save Fake Call"), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
                 }
 
                 TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Cancel"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -53,7 +55,7 @@ private fun downloadFile(context: Context, url: String, userAgent: String?, cont
             setMimeType(mimeType)
             if (userAgent != null) addRequestHeader("User-Agent", userAgent)
             setTitle(fileName)
-            setDescription("Downloading $fileName")
+            setDescription(context.trStr("Downloading %1\$s", fileName))
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
             setAllowedOverMetered(true)
@@ -61,9 +63,9 @@ private fun downloadFile(context: Context, url: String, userAgent: String?, cont
         }
         val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         downloadManager.enqueue(request)
-        Toast.makeText(context, "Downloading $fileName…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.trStr("Downloading %1\$s…", fileName), Toast.LENGTH_SHORT).show()
     } catch (_: Exception) {
-        Toast.makeText(context, "Couldn't start the download", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.trStr("Couldn't start the download"), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -169,7 +171,7 @@ fun MoreAppsWebViewScreen(navigator: DestinationsNavigator) {
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = tr("Back"),
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -180,7 +182,7 @@ fun MoreAppsWebViewScreen(navigator: DestinationsNavigator) {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, MORE_APPS_URL)
                     }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share"))
+                    context.startActivity(Intent.createChooser(shareIntent, context.trStr("Share")))
                 },
                 shape          = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -190,7 +192,7 @@ fun MoreAppsWebViewScreen(navigator: DestinationsNavigator) {
             ) {
                 Icon(
                     Icons.Default.Share,
-                    contentDescription = "Share",
+                    contentDescription = tr("Share"),
                     modifier = Modifier.size(24.dp)
                 )
             }

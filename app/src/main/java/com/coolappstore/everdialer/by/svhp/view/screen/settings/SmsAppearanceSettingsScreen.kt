@@ -98,6 +98,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
@@ -262,7 +263,7 @@ fun SmsAppearanceSettingsScreen(
                                     }
                                     RivoListItem(
                                         headline = "Default Category",
-                                        supporting = "Choose which category opens when SMS screen starts (currently: $currentSmsCategoryLabel)",
+                                        supporting = tr("Choose which category opens when SMS screen starts (currently: %1\$s)", tr(currentSmsCategoryLabel)),
                                         leadingIcon = Icons.Default.Tab,
                                         iconContainerColor = ColorPurple,
                                         trailingIcon = Icons.Default.ChevronRight,
@@ -286,11 +287,11 @@ fun SmsAppearanceSettingsScreen(
                                     RivoListItem(
                                         headline = "Message text size",
                                         supporting = when (textSize) {
-                                            14f -> "Small (14sp)"
-                                            16f -> "Normal (16sp)"
-                                            18f -> "Large (18sp)"
-                                            22f -> "Extra Large (22sp)"
-                                            else -> "${textSize.toInt()}sp"
+                                            14f -> tr("Small (14sp)")
+                                            16f -> tr("Normal (16sp)")
+                                            18f -> tr("Large (18sp)")
+                                            22f -> tr("Extra Large (22sp)")
+                                            else -> tr("%1\$dsp", textSize.toInt())
                                         },
                                         leadingIcon = Icons.Outlined.FormatSize,
                                         iconContainerColor = ColorPurple,
@@ -347,7 +348,7 @@ fun SmsAppearanceSettingsScreen(
                                     // PFP Shape
                                     RivoListItem(
                                         headline = "PFP Shape",
-                                        supporting = PfpShapeRegistry.getDisplayLabel(smsPfpShape),
+                                        supporting = PfpShapeRegistry.localizedDisplayLabel(smsPfpShape),
                                         leadingIcon = if (smsPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                                         iconContainerColor = ColorPurple,
                                         trailingIcon = Icons.Default.ChevronRight,
@@ -432,7 +433,7 @@ fun SmsAppearanceSettingsScreen(
                                             .padding(horizontal = 16.dp, vertical = 12.dp)
                                     ) {
                                         Text(
-                                            text = "Show popup from",
+                                            text = tr("Show popup from"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(bottom = 8.dp)
@@ -459,7 +460,7 @@ fun SmsAppearanceSettingsScreen(
                                                 onClick = {
                                                     prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_UNKNOWN, !floatingShowUnknown)
                                                 },
-                                                label = { Text("Unknown") },
+                                                label = { Text(tr("Unknown")) },
                                                 leadingIcon = if (unknownSelected) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -475,7 +476,7 @@ fun SmsAppearanceSettingsScreen(
                                                 onClick = {
                                                     prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_CONTACTS, !floatingShowContacts)
                                                 },
-                                                label = { Text("Contacts") },
+                                                label = { Text(tr("Contacts")) },
                                                 leadingIcon = if (contactsSelected) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -491,7 +492,7 @@ fun SmsAppearanceSettingsScreen(
                                                 onClick = {
                                                     prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_FAVOURITES, !floatingShowFavourites)
                                                 },
-                                                label = { Text("Favourites") },
+                                                label = { Text(tr("Favourites")) },
                                                 leadingIcon = if (favouritesSelected) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -510,7 +511,7 @@ fun SmsAppearanceSettingsScreen(
                                                         showSpecificContactPicker = true
                                                     }
                                                 },
-                                                label = { Text("Choose specific contacts") },
+                                                label = { Text(tr("Choose specific contacts")) },
                                                 leadingIcon = if (floatingUseSpecific) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -547,9 +548,9 @@ fun SmsAppearanceSettingsScreen(
                                                     )
                                                     Text(
                                                         text = if (selectedSpecificContactCount > 0) {
-                                                            "$selectedSpecificContactCount contact${if (selectedSpecificContactCount == 1) "" else "s"} selected · Tap to edit"
+                                                            tr("%1\$d contact(s) selected · Tap to edit", selectedSpecificContactCount)
                                                         } else {
-                                                            "No contacts selected · Tap to choose"
+                                                            tr("No contacts selected · Tap to choose")
                                                         },
                                                         style = MaterialTheme.typography.labelLarge,
                                                         color = MaterialTheme.colorScheme.onSurface
@@ -650,7 +651,7 @@ fun SmsAppearanceSettingsScreen(
         val options = listOf(14f to "Small (14sp)", 16f to "Normal (16sp)", 18f to "Large (18sp)", 22f to "Extra Large (22sp)")
         AlertDialog(
             onDismissRequest = { showTextSizeDialog = false },
-            title = { Text("Message Text Size") },
+            title = { Text(tr("Message Text Size")) },
             text = {
                 Column {
                     options.forEach { (size, label) ->
@@ -672,13 +673,13 @@ fun SmsAppearanceSettingsScreen(
                                 }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = size.sp))
+                            Text(tr(label), style = MaterialTheme.typography.bodyLarge.copy(fontSize = size.sp))
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showTextSizeDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showTextSizeDialog = false }) { Text(tr("Cancel")) }
             }
         )
     }
@@ -686,7 +687,7 @@ fun SmsAppearanceSettingsScreen(
     if (showAppNameDialog) {
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name in App Drawer") },
+            title = { Text(tr("App Name in App Drawer")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNameOptions.forEach { nameOption ->
@@ -717,14 +718,14 @@ fun SmsAppearanceSettingsScreen(
                                     }
                                 )
                                 Spacer(Modifier.width(12.dp))
-                                Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                                Text(tr(nameOption), style = MaterialTheme.typography.bodyLarge)
                             }
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showAppNameDialog = false }) { Text(tr("Cancel")) }
             }
         )
     }
@@ -764,11 +765,11 @@ fun SmsAppearanceSettingsScreen(
         AlertDialog(
             onDismissRequest = { showDefaultCategoryDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorPurple) },
-            title = { Text("Default Category") },
+            title = { Text(tr("Default Category")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which category opens when SMS starts.",
+                        tr("Choose which category opens when SMS starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -800,7 +801,7 @@ fun SmsAppearanceSettingsScreen(
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    option.name,
+                                    tr(option.name),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.weight(1f),
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -819,7 +820,7 @@ fun SmsAppearanceSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text(tr("Done")) }
             }
         )
     }
@@ -879,7 +880,7 @@ private fun FloatingSmsContactPickerDialog(
                             onBackClick = onDismiss,
                             actions = {
                                 TextButton(onClick = ::selectAll) {
-                                    Text("Select All", fontWeight = FontWeight.SemiBold)
+                                    Text(tr("Select All"), fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         )
@@ -887,7 +888,7 @@ private fun FloatingSmsContactPickerDialog(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search contacts…") },
+                            placeholder = { Text(tr("Search contacts…")) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Default.Search,
@@ -900,7 +901,7 @@ private fun FloatingSmsContactPickerDialog(
                                     IconButton(onClick = { searchQuery = "" }) {
                                         Icon(
                                             Icons.Default.Close,
-                                            contentDescription = "Clear",
+                                            contentDescription = tr("Clear"),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -938,7 +939,7 @@ private fun FloatingSmsContactPickerDialog(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                 )
                                 Text(
-                                    "No contacts found",
+                                    tr("No contacts found"),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyLarge
                                 )
@@ -973,7 +974,7 @@ private fun FloatingSmsContactPickerDialog(
                                     )
                                     Column(Modifier.weight(1f)) {
                                         Text(
-                                            text = contact.name.ifBlank { "Unknown" },
+                                            text = contact.name.ifBlank { tr("Unknown") },
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal,
                                             maxLines = 1,
@@ -1030,7 +1031,7 @@ private fun FloatingSmsContactPickerDialog(
                             Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = "Done  ·  $selectedContactCount selected",
+                                text = tr("Done  ·  %1\$d selected", selectedContactCount),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
                             )

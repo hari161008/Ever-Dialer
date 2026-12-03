@@ -8,6 +8,9 @@ import android.text.format.DateUtils
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.coolappstore.everdialer.by.svhp.R
+import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -185,13 +188,14 @@ class RecentCallsFactory(
     private fun formatRelativeTime(timestamp: Long): String {
         val now = System.currentTimeMillis()
         val diff = now - timestamp
+        val locale = AppLanguageManager.resolveLocale(PreferenceManager(context).getAppLanguage())
         return when {
-            diff < DateUtils.MINUTE_IN_MILLIS -> "Just now"
-            diff < DateUtils.HOUR_IN_MILLIS   -> "${diff / DateUtils.MINUTE_IN_MILLIS}m ago"
-            diff < DateUtils.DAY_IN_MILLIS    -> "${diff / DateUtils.HOUR_IN_MILLIS}h ago"
-            DateUtils.isToday(timestamp)      -> "Today"
-            DateUtils.isToday(timestamp + DateUtils.DAY_IN_MILLIS) -> "Yesterday"
-            else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(timestamp))
+            diff < DateUtils.MINUTE_IN_MILLIS -> context.trStr("Just now")
+            diff < DateUtils.HOUR_IN_MILLIS   -> context.trStr("%1\$dm ago", diff / DateUtils.MINUTE_IN_MILLIS)
+            diff < DateUtils.DAY_IN_MILLIS    -> context.trStr("%1\$dh ago", diff / DateUtils.HOUR_IN_MILLIS)
+            DateUtils.isToday(timestamp)      -> context.trStr("Today")
+            DateUtils.isToday(timestamp + DateUtils.DAY_IN_MILLIS) -> context.trStr("Yesterday")
+            else -> SimpleDateFormat("MMM d", locale).format(Date(timestamp))
         }
     }
 }

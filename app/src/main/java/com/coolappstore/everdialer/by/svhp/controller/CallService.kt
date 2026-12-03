@@ -40,6 +40,7 @@ import com.coolappstore.everdialer.by.svhp.R
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForAccountHandle
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForCall
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.controller.UssdRepository
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.screen.BiometricCallActivity
@@ -1362,7 +1363,7 @@ class CallService : InCallService() {
                 setAudioRoute(if (isBluetooth) android.telecom.CallAudioState.ROUTE_SPEAKER else android.telecom.CallAudioState.ROUTE_BLUETOOTH)
             }
             "NOTES_CALL"   -> {
-                val name   = intent.getStringExtra("contact_name") ?: "Unknown"
+                val name   = intent.getStringExtra("contact_name") ?: trStr("Unknown")
                 val number = intent.getStringExtra("phone_number") ?: ""
                 if (android.provider.Settings.canDrawOverlays(this)) {
                     FloatingNotesService.start(this, name, number)
@@ -1380,14 +1381,14 @@ class CallService : InCallService() {
             try { nm.deleteNotificationChannel("call_incoming_channel") } catch (_: Exception) {}
             try { nm.deleteNotificationChannel("call_incoming_channel_v2") } catch (_: Exception) {}
 
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_INCOMING_ID, "Incoming Calls", NotificationManager.IMPORTANCE_HIGH).apply {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_INCOMING_ID, trStr("Incoming Calls"), NotificationManager.IMPORTANCE_HIGH).apply {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 setSound(null, null)
                 enableVibration(false)
                 vibrationPattern = longArrayOf(0L)
                 setBypassDnd(true)
             })
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Ongoing Calls", NotificationManager.IMPORTANCE_LOW).apply {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, trStr("Ongoing Calls"), NotificationManager.IMPORTANCE_LOW).apply {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 setSound(null, null)
                 enableVibration(false)
@@ -1403,9 +1404,9 @@ class CallService : InCallService() {
         val isHiddenContact = contact != null && contact.id in hiddenIds
         val isConf = (call.details?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true) || call.children.isNotEmpty()
         val contactName = when {
-            isConf -> "Conference call"
-            isHiddenContact && hideNames -> number.ifEmpty { "Unknown Number" }
-            else -> contact?.name ?: number.ifEmpty { "Unknown Number" }
+            isConf -> trStr("Conference call")
+            isHiddenContact && hideNames -> number.ifEmpty { trStr("Unknown Number") }
+            else -> contact?.name ?: number.ifEmpty { trStr("Unknown Number") }
         }
 
         val fsi = PendingIntent.getActivity(this, 0,
@@ -1505,7 +1506,7 @@ class CallService : InCallService() {
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_volume_off,
-                    "Mute",
+                    trStr("Mute"),
                     silencePi
                 ).build()
             )
@@ -1516,28 +1517,28 @@ class CallService : InCallService() {
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_note,
-                    "Notes",
+                    trStr("Notes"),
                     notesPi
                 ).build()
             )
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     if (isMuted) R.drawable.ic_notif_mic_on else R.drawable.ic_notif_mic_off,
-                    if (isMuted) "Unmute" else "Mute",
+                    if (isMuted) trStr("Unmute") else trStr("Mute"),
                     mutePi
                 ).build()
             )
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_speaker,
-                    if (isSpeaker) "Earpiece" else "Speaker",
+                    if (isSpeaker) trStr("Earpiece") else trStr("Speaker"),
                     speakerPi
                 ).build()
             )
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_hold,
-                    if (isOnHold) "Resume" else "Hold",
+                    if (isOnHold) trStr("Resume") else trStr("Hold"),
                     holdPi
                 ).build()
             )
@@ -1545,7 +1546,7 @@ class CallService : InCallService() {
                 builder.addAction(
                     NotificationCompat.Action.Builder(
                         R.drawable.ic_notif_bluetooth,
-                        if (isBluetooth) "Speaker" else "Bluetooth",
+                        if (isBluetooth) trStr("Speaker") else trStr("Bluetooth"),
                         bluetoothPi
                     ).build()
                 )
@@ -1606,7 +1607,7 @@ class CallService : InCallService() {
 
     private fun buildSimBadgeSpan(context: Context, simSlot: Int): CharSequence {
         if (simSlot !in 0..1) return ""
-        val simTag = "SIM ${simSlot + 1}"
+        val simTag = context.trStr("SIM %1\$d", simSlot + 1)
         val ssb = SpannableStringBuilder(simTag)
         try {
             val bitmap = createSimBadgeBitmap(context, simSlot)
@@ -1623,10 +1624,10 @@ class CallService : InCallService() {
         isDualSim: Boolean,
         simSlot: Int
     ): CharSequence {
-        val baseText = if (isRinging) "Incoming call" else "Active call"
+        val baseText = if (isRinging) context.trStr("Incoming call") else context.trStr("Active call")
         if (!isDualSim || simSlot !in 0..1) return baseText
 
-        val simTag = "SIM ${simSlot + 1}"
+        val simTag = context.trStr("SIM %1\$d", simSlot + 1)
         val fullText = "$simTag  $baseText"
         val ssb = SpannableStringBuilder(fullText)
         try {

@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeChooserDialog
@@ -164,7 +165,7 @@ fun PfpShapesSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Global Action",
+                        tr("Global Action"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -196,7 +197,7 @@ fun PfpShapesSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "App Sections",
+                        tr("App Sections"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -215,8 +216,8 @@ fun PfpShapesSettingsScreen(
                             val isAnimate = remember(settingsVer) {
                                 prefs.getBoolean(target.animatePrefKey, false)
                             }
-                            val label = PfpShapeRegistry.getDisplayLabel(shapePref)
-                            val supportingText = if (isAnimate) "$label · 360° Rotating" else label
+                            val label = PfpShapeRegistry.localizedDisplayLabel(shapePref)
+                            val supportingText = if (isAnimate) tr("%1\$s · 360° Rotating", label) else label
 
                             RivoListItem(
                                 headline = target.title,
@@ -262,7 +263,7 @@ fun PfpShapesSettingsScreen(
             RivoAnimatedSection(delayMs = 80L) {
                 Column {
                     Text(
-                        "Call UI Screens",
+                        tr("Call UI Screens"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -281,8 +282,8 @@ fun PfpShapesSettingsScreen(
                             val isAnimate = remember(settingsVer) {
                                 prefs.getBoolean(target.animatePrefKey, false)
                             }
-                            val label = PfpShapeRegistry.getDisplayLabel(shapePref)
-                            val supportingText = if (isAnimate) "$label · 360° Rotating" else label
+                            val label = PfpShapeRegistry.localizedDisplayLabel(shapePref)
+                            val supportingText = if (isAnimate) tr("%1\$s · 360° Rotating", label) else label
 
                             RivoListItem(
                                 headline = target.title,

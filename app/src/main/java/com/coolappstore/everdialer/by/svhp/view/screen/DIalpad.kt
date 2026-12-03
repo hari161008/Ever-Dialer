@@ -12,6 +12,8 @@ import android.provider.ContactsContract
 import android.telecom.TelecomManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -216,7 +218,7 @@ private fun DialpadExtraResultTile(
             onClick = { if (result.item.phoneNumber.isNotBlank()) onCallNumber(result.item.phoneNumber) }
         )
         is DialpadExtraResult.ContactNote -> SingleTile(
-            title = result.note.contactName.ifBlank { result.note.phoneNumber.ifBlank { "Unknown" } },
+            title = result.note.contactName.ifBlank { result.note.phoneNumber.ifBlank { tr("Unknown") } },
             subtitle = result.note.content,
             icon = Icons.Default.StickyNote2,
             phoneNumber = result.note.phoneNumber,
@@ -793,7 +795,7 @@ fun DialPadContent(
             text = { Text(response, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { UssdRepository.clear() }) {
-                    Text("OK")
+                    Text(tr("OK"))
                 }
             },
             shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
@@ -1159,7 +1161,7 @@ fun DialPadContent(
             if (!vmNum.isNullOrBlank()) {
                 initiateCall(vmNum)
             } else {
-                Toast.makeText(context, "No voicemail set", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("No voicemail set"), Toast.LENGTH_SHORT).show()
                 speedDialKeyForDialog = "1"
                 showNoSpeedDialDialog = true
             }
@@ -1169,7 +1171,7 @@ fun DialPadContent(
         if (!speedDialNum.isNullOrBlank()) {
             initiateCall(speedDialNum)
         } else {
-            Toast.makeText(context, "No speed dial set", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.trStr("No speed dial set"), Toast.LENGTH_SHORT).show()
             speedDialKeyForDialog = digit
             showNoSpeedDialDialog = true
         }
@@ -1281,8 +1283,8 @@ fun DialPadContent(
                 showNoSpeedDialDialog = false
                 speedDialKeyForDialog = null
             },
-            title = { Text(if (isVoicemail) "Voicemail" else "Speed Dial") },
-            text = { Text(if (isVoicemail) "No voicemail number configured for key 1." else "No speed dial set for key $digit.") },
+            title = { Text(if (isVoicemail) tr("Voicemail") else tr("Speed Dial")) },
+            text = { Text(if (isVoicemail) tr("No voicemail number configured for key 1.") else tr("No speed dial set for key %1\$s.", digit)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1290,7 +1292,7 @@ fun DialPadContent(
                         showSpeedDialAssignDialog = true
                     }
                 ) {
-                    Text(if (isVoicemail) "Assign Number" else "Assign Contact")
+                    Text(if (isVoicemail) tr("Assign Number") else tr("Assign Contact"))
                 }
             },
             dismissButton = {
@@ -1300,7 +1302,7 @@ fun DialPadContent(
                         speedDialKeyForDialog = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -1320,9 +1322,9 @@ fun DialPadContent(
                     val phoneToAssign = primaryNum ?: contact.phoneNumbers.firstOrNull { it.isNotBlank() }
                     if (!phoneToAssign.isNullOrBlank()) {
                         prefs.setSpeedDial(assignDigit, phoneToAssign, contact.name)
-                        Toast.makeText(context, "Speed dial for key $assignDigit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Speed dial for key %1\$s set to %2\$s", assignDigit, contact.name), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Selected contact has no phone number", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Selected contact has no phone number"), Toast.LENGTH_SHORT).show()
                     }
                     speedDialKeyForDialog = null
                 }
@@ -1342,7 +1344,7 @@ fun DialPadContent(
                 pendingSpeedDialContactForNumberChoice = null
                 speedDialKeyForDialog = null
             },
-            title = { Text("Choose Number for ${contact.name}") },
+            title = { Text(tr("Choose Number for %1\$s", contact.name)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     contact.phoneNumbers.forEach { numOption ->
@@ -1350,7 +1352,7 @@ fun DialPadContent(
                             onClick = {
                                 pendingSpeedDialContactForNumberChoice = null
                                 prefs.setSpeedDial(assignDigit, numOption, contact.name)
-                                Toast.makeText(context, "Speed dial for key $assignDigit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Speed dial for key %1\$s set to %2\$s", assignDigit, contact.name), Toast.LENGTH_SHORT).show()
                                 speedDialKeyForDialog = null
                             },
                             modifier = Modifier
@@ -1376,7 +1378,7 @@ fun DialPadContent(
                         speedDialKeyForDialog = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -1457,7 +1459,7 @@ fun DialPadContent(
                             .focusProperties { canFocus = !closing },
                         placeholder = {
                             Text(
-                                text = "Search contacts...",
+                                text = tr("Search contacts..."),
                                 color = dialpadSearchBarPlaceholder,
                                 maxLines = 1,
                                 softWrap = false,
@@ -1513,7 +1515,7 @@ fun DialPadContent(
                         ) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Close dialpad",
+                                contentDescription = tr("Close dialpad"),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1723,7 +1725,7 @@ fun DialPadContent(
                                 ) {
                                     Icon(Icons.Default.PersonAdd, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Create contact", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Text("Create contact".tr(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
                             }
                             Surface(
@@ -1742,7 +1744,7 @@ fun DialPadContent(
                                 ) {
                                     Icon(Icons.Default.Person, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Add to contact", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    Text("Add to contact".tr(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
                                 }
                             }
                         }
@@ -1909,7 +1911,7 @@ fun DialPadContent(
                                         showAddContactChoiceDialog = true
                                     },
                                     icon = Icons.Default.PersonAdd,
-                                    contentDescription = "Add Contact",
+                                    contentDescription = tr("Add Contact"),
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     modifier = Modifier.size(width = keyWidth, height = keyHeight),
                                     isLarge = true,
@@ -1940,7 +1942,7 @@ fun DialPadContent(
                                             onLongClick = if (number.isNotEmpty()) ({ showAppPicker = true }) else null,
                                             icon = Icons.Default.SimCard,
                                             simSlotNumber = "1",
-                                            contentDescription = "Call with SIM 1",
+                                            contentDescription = tr("Call with SIM 1"),
                                             containerColor = sim1Color,
                                             customColor = sim1Color,
                                             contentColor = Color.White,
@@ -1961,7 +1963,7 @@ fun DialPadContent(
                                             onLongClick = if (number.isNotEmpty()) ({ showAppPicker = true }) else null,
                                             icon = Icons.Default.SimCard,
                                             simSlotNumber = "2",
-                                            contentDescription = "Call with SIM 2",
+                                            contentDescription = tr("Call with SIM 2"),
                                             containerColor = sim2Color,
                                             customColor = sim2Color,
                                             contentColor = Color.White,
@@ -1985,7 +1987,7 @@ fun DialPadContent(
                                         },
                                         onLongClick = if (number.isNotEmpty()) ({ showAppPicker = true }) else null,
                                         icon = Icons.Default.Call,
-                                        contentDescription = "Call",
+                                        contentDescription = tr("Call"),
                                         containerColor = Color(0xFF34A853),
                                         contentColor = Color.White,
                                         modifier = Modifier.size(width = keyWidth, height = keyHeight),
@@ -2055,7 +2057,7 @@ fun DialPadContent(
                         .onFocusChanged { focusState -> searchFieldFocused = focusState.isFocused },
                     placeholder = {
                         Text(
-                            text = "Search contacts...",
+                            text = tr("Search contacts..."),
                             color = if (hasCustomBg) (if (isBrightBg) Color.Black.copy(alpha = 0.60f) else Color.White.copy(alpha = 0.70f)) else dialpadSearchBarPlaceholder,
                             maxLines = 1,
                             softWrap = false,
@@ -2115,7 +2117,7 @@ fun DialPadContent(
                     ) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Close dialpad",
+                            contentDescription = tr("Close dialpad"),
                             tint = if (hasCustomBg) (if (isDark) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -2362,7 +2364,7 @@ fun DialPadContent(
                     ) {
                         Icon(Icons.Default.PersonAdd, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Create contact", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Create contact".tr(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
                 Surface(
@@ -2381,7 +2383,7 @@ fun DialPadContent(
                     ) {
                         Icon(Icons.Default.Person, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Add to contact", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text("Add to contact".tr(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
             }
@@ -2406,7 +2408,7 @@ fun DialPadContent(
                     Icon(Icons.Default.ContentPaste, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
                     Text(text = clipText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.weight(1f))
                     TextButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); replaceNumber(clipText); showClipboardBanner = false }) {
-                        Text("Use", color = MaterialTheme.colorScheme.primary)
+                        Text("Use".tr(), color = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = { showClipboardBanner = false }, modifier = Modifier.size(28.dp)) {
                         Icon(Icons.Default.Close, null, modifier = Modifier.size(16.dp))
@@ -2863,7 +2865,7 @@ fun DialPadContent(
                                 showAddContactChoiceDialog = true
                             },
                             icon = Icons.Default.PersonAdd,
-                            contentDescription = "Add Contact",
+                            contentDescription = tr("Add Contact"),
                             containerColor = if (isGridButtons) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = if (isGridButtons) (if (hasCustomBg) (if (isDark) Color.White else Color(0xFF1A1A1C)) else MaterialTheme.colorScheme.onSurface) else MaterialTheme.colorScheme.onSurface,
                             modifier = if (isGridButtons) Modifier.size(effectiveSimCallH) else Modifier.width(simBtnW).height(effectiveSimCallH),
@@ -2884,7 +2886,7 @@ fun DialPadContent(
                             onLongClick = if (number.isNotEmpty()) ({ showAppPicker = true }) else null,
                             icon = Icons.Default.SimCard,
                             simSlotNumber = "1",
-                            contentDescription = "Call with SIM 1",
+                            contentDescription = tr("Call with SIM 1"),
                             containerColor = sim1Color,
                             customColor = sim1Color,
                             contentColor = Color.White,
@@ -2910,7 +2912,7 @@ fun DialPadContent(
                             onLongClick = if (number.isNotEmpty()) ({ showAppPicker = true }) else null,
                             icon = Icons.Default.SimCard,
                             simSlotNumber = "2",
-                            contentDescription = "Call with SIM 2",
+                            contentDescription = tr("Call with SIM 2"),
                             containerColor = sim2Color,
                             customColor = sim2Color,
                             contentColor = Color.White,
@@ -2945,7 +2947,7 @@ fun DialPadContent(
                                 showAddContactChoiceDialog = true
                             },
                             icon = Icons.Default.PersonAdd,
-                            contentDescription = "Add Contact",
+                            contentDescription = tr("Add Contact"),
                             containerColor = if (isGridButtons) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = if (isGridButtons) (if (hasCustomBg) (if (isDark) Color.White else Color(0xFF1A1A1C)) else MaterialTheme.colorScheme.onSurface) else MaterialTheme.colorScheme.onSurface,
                             modifier = if (isGridButtons) Modifier.size(callH) else Modifier.width(keyWidth).height(callH),
@@ -2965,7 +2967,7 @@ fun DialPadContent(
                             },
                             onLongClick = if (number.isNotEmpty()) ({ showAppPicker = true }) else null,
                             icon = Icons.Default.Call,
-                            contentDescription = "Call",
+                            contentDescription = tr("Call"),
                             containerColor = if (isGridButtons && hasCustomBg) (if (isDark) Color.White.copy(alpha = 0.35f) else Color.Black.copy(alpha = 0.35f)) else Color(0xFF34A853),
                             contentColor = Color.White,
                             modifier = if (isGridButtons) Modifier.size(callH) else Modifier.width(keyWidth).height(callH),

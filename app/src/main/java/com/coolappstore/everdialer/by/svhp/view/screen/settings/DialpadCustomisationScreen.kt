@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.util.BackgroundMediaManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
@@ -261,7 +263,7 @@ fun DialpadCustomisationScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Preview",
+                        tr("Preview"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor()
                     )
@@ -280,7 +282,7 @@ fun DialpadCustomisationScreen(
                         ) {
                             Icon(
                                 imageVector = if (isPreviewLocked) Icons.Filled.Lock else Icons.Outlined.LockOpen,
-                                contentDescription = if (isPreviewLocked) "Unlock preview scrolling" else "Lock preview from scrolling",
+                                contentDescription = if (isPreviewLocked) tr("Unlock preview scrolling") else tr("Lock preview from scrolling"),
                                 tint = if (isPreviewLocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -376,7 +378,7 @@ fun DialpadCustomisationScreen(
                                                         )
                                                         Spacer(modifier = Modifier.height(12.dp))
                                                         Text(
-                                                            text = "Device Wallpaper",
+                                                            text = tr("Device Wallpaper"),
                                                             style = MaterialTheme.typography.titleMedium,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -482,7 +484,7 @@ fun DialpadCustomisationScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(10.dp))
                                                 Text(
-                                                    "Search contacts...",
+                                                    tr("Search contacts..."),
                                                     fontSize = 15.sp,
                                                     color = previewTextSecondary,
                                                     maxLines = 1,
@@ -543,7 +545,7 @@ fun DialpadCustomisationScreen(
                                                 Spacer(modifier = Modifier.width(12.dp))
                                                 Column {
                                                     Text(
-                                                        "Account Info",
+                                                        tr("Account Info"),
                                                         fontSize = 15.sp,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = previewTextPrimary,
@@ -575,7 +577,7 @@ fun DialpadCustomisationScreen(
                                                 Spacer(modifier = Modifier.width(12.dp))
                                                 Column {
                                                     Text(
-                                                        "Sim Rupees",
+                                                        tr("Sim Rupees"),
                                                         fontSize = 15.sp,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = previewTextPrimary,
@@ -1070,7 +1072,7 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "Number Pad Height",
+                        tr("Number Pad Height"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -1103,12 +1105,12 @@ fun DialpadCustomisationScreen(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
                                         Text(
-                                            "Dialpad Container Height",
+                                            tr("Dialpad Container Height"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Medium
                                         )
                                         Text(
-                                            "Scale dialpad buttons and container",
+                                            tr("Scale dialpad buttons and container"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1128,7 +1130,7 @@ fun DialpadCustomisationScreen(
                                 ) {
                                     Icon(
                                         Icons.Outlined.RestartAlt,
-                                        contentDescription = "Reset height to 100%",
+                                        contentDescription = tr("Reset height to 100%"),
                                         tint = if (heightScale != 1.0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                                         modifier = Modifier.size(22.dp)
                                     )
@@ -1150,7 +1152,7 @@ fun DialpadCustomisationScreen(
                                     enabled = heightScale > 0.80f,
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Default.Remove, contentDescription = "Decrease height by 1%", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Remove, contentDescription = tr("Decrease height by 1%"), modifier = Modifier.size(16.dp))
                                 }
 
                                 Slider(
@@ -1173,7 +1175,7 @@ fun DialpadCustomisationScreen(
                                     enabled = heightScale < 1.30f,
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Default.Add, contentDescription = "Increase height by 1%", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Add, contentDescription = tr("Increase height by 1%"), modifier = Modifier.size(16.dp))
                                 }
 
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -1207,7 +1209,7 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 50L) {
                 Column {
                     Text(
-                        "Button Spacing & Size",
+                        tr("Button Spacing & Size"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -1256,13 +1258,13 @@ fun DialpadCustomisationScreen(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
                                         Text(
-                                            "Spacing & Button Dimensions",
+                                            tr("Spacing & Button Dimensions"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Medium
                                         )
                                         Text(
-                                            if (isCustomButtons) "Adjust spacing, letter size & shape size"
-                                            else "Adjust letter size, gaps and button size",
+                                            if (isCustomButtons) tr("Adjust spacing, letter size & shape size")
+                                            else tr("Adjust letter size, gaps and button size"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1297,7 +1299,7 @@ fun DialpadCustomisationScreen(
                                     ) {
                                         Icon(
                                             Icons.Outlined.RestartAlt,
-                                            contentDescription = "Reset spacing and button size to 50%",
+                                            contentDescription = tr("Reset spacing and button size to 50%"),
                                             tint = if (isAnySpacingOrSizeModified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                                             modifier = Modifier.size(22.dp)
                                         )
@@ -1310,7 +1312,7 @@ fun DialpadCustomisationScreen(
                                 ) {
                                     Icon(
                                         imageVector = if (isSpacingExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                        contentDescription = if (isSpacingExpanded) "Collapse" else "Expand",
+                                        contentDescription = if (isSpacingExpanded) tr("Collapse") else tr("Expand"),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(22.dp)
                                     )
@@ -1428,19 +1430,20 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 60L) {
                 Column {
                     Text(
-                        "Buttons Style",
+                        tr("Buttons Style"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                     )
                     RivoExpressiveCard {
+                        val customShapeDisplay = IconShapeRegistry.localizedDisplayLabel(customShapePref, customShapeAnimate)
                         RivoListItem(
                             headline = "Button Style",
                             supporting = when (buttonStyle) {
-                                PreferenceManager.DIALPAD_BUTTON_STYLE_CIRCLE -> "Circular buttons"
-                                PreferenceManager.DIALPAD_BUTTON_STYLE_GRID -> "Grid"
-                                PreferenceManager.DIALPAD_BUTTON_STYLE_CUSTOM -> "Custom (${IconShapeRegistry.getDisplayLabel(customShapePref, customShapeAnimate)})"
-                                else -> "Default"
+                                PreferenceManager.DIALPAD_BUTTON_STYLE_CIRCLE -> tr("Circular buttons")
+                                PreferenceManager.DIALPAD_BUTTON_STYLE_GRID -> tr("Grid")
+                                PreferenceManager.DIALPAD_BUTTON_STYLE_CUSTOM -> tr("Custom (%1\$s)", customShapeDisplay)
+                                else -> tr("Default")
                             },
                             leadingIcon = Icons.Outlined.GridView,
                             iconContainerColor = Color(0xFF9C27B0),
@@ -1478,22 +1481,22 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 80L) {
                 Column {
                     Text(
-                        "Custom Background",
+                        tr("Custom Background"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                     )
                     RivoExpressiveCard {
                         val bgLabel = when (bgType) {
-                            "wallpaper" -> "Device Wallpaper"
-                            "picture" -> "Custom Picture"
-                            "video" -> "Custom Video"
-                            else -> "None (Default)"
+                            "wallpaper" -> tr("Device Wallpaper")
+                            "picture" -> tr("Custom Picture")
+                            "video" -> tr("Custom Video")
+                            else -> tr("None (Default)")
                         }
 
                         RivoListItem(
                             headline = "Dialpad Background",
-                            supporting = "Currently: $bgLabel",
+                            supporting = tr("Currently: %1\$s", bgLabel),
                             leadingIcon = Icons.Outlined.Wallpaper,
                             iconContainerColor = Color(0xFF9C27B0),
                             trailingIcon = Icons.Default.ChevronRight,
@@ -1527,7 +1530,7 @@ fun DialpadCustomisationScreen(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Edit / Adjust")
+                                        Text(tr("Edit / Adjust"))
                                     }
                                 }
 
@@ -1537,7 +1540,7 @@ fun DialpadCustomisationScreen(
                                         prefs.setString(PreferenceManager.KEY_DIALPAD_BG_TYPE, "none")
                                         prefs.setString(PreferenceManager.KEY_DIALPAD_BG_PATH, "")
                                         BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                        Toast.makeText(context, "Default background restored", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.trStr("Default background restored"), Toast.LENGTH_SHORT).show()
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -1551,7 +1554,7 @@ fun DialpadCustomisationScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Remove")
+                                    Text(tr("Remove"))
                                 }
                             }
                         }
@@ -1607,9 +1610,9 @@ fun DialpadCustomisationScreen(
         CustomBackgroundOptionsPopup(
             target = CustomBackgroundTarget.DIALPAD,
             currentType = bgType,
-            dialogTitle = "Choose Dialpad Background",
-            dialogSubtitle = "Personalise the dialpad with wallpaper, photo, or video",
-            noneSubtitle = "Default solid dialpad theme",
+            dialogTitle = tr("Choose Dialpad Background"),
+            dialogSubtitle = tr("Personalise the dialpad with wallpaper, photo, or video"),
+            noneSubtitle = tr("Default solid dialpad theme"),
             onDismiss = { showOptionsPopup = false },
             onSelectNone = {
                 bgType = "none"
@@ -1617,7 +1620,7 @@ fun DialpadCustomisationScreen(
                 prefs.setString(PreferenceManager.KEY_DIALPAD_BG_PATH, "")
                 prefs.setFloat(PreferenceManager.KEY_DIALPAD_BG_LUMINANCE, -1f)
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default background applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Default background applied"), Toast.LENGTH_SHORT).show()
                 showOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -1627,7 +1630,7 @@ fun DialpadCustomisationScreen(
                 prefs.setString(PreferenceManager.KEY_DIALPAD_BG_PATH, "")
                 prefs.setFloat(PreferenceManager.KEY_DIALPAD_BG_LUMINANCE, -1f)
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -1676,7 +1679,7 @@ fun DialpadCustomisationScreen(
         AlertDialog(
             onDismissRequest = { showButtonStyleDialog = false },
             icon = { Icon(Icons.Outlined.GridView, null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Button Style") },
+            title = { Text(tr("Button Style")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(
@@ -1706,14 +1709,14 @@ fun DialpadCustomisationScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        label,
+                                        tr(label),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                                 else MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        desc,
+                                        tr(desc),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                                 else MaterialTheme.colorScheme.onSurfaceVariant
@@ -1729,7 +1732,7 @@ fun DialpadCustomisationScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showButtonStyleDialog = false }) { Text("Done") }
+                TextButton(onClick = { showButtonStyleDialog = false }) { Text(tr("Done")) }
             }
         )
     }
@@ -1743,6 +1746,7 @@ private fun DialpadPercentSliderRow(
     maxValue: Float,
     onValueChange: (Float) -> Unit
 ) {
+    val localizedLabel = tr(label)
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1750,7 +1754,7 @@ private fun DialpadPercentSliderRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = label,
+                text = localizedLabel,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -1787,7 +1791,7 @@ private fun DialpadPercentSliderRow(
                 enabled = value > minValue,
                 modifier = Modifier.size(32.dp)
             ) {
-                Icon(Icons.Default.Remove, contentDescription = "Decrease $label by 1%", modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Remove, contentDescription = tr("Decrease %1\$s by 1%", localizedLabel), modifier = Modifier.size(16.dp))
             }
 
             Slider(
@@ -1808,7 +1812,7 @@ private fun DialpadPercentSliderRow(
                 enabled = value < maxValue,
                 modifier = Modifier.size(32.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Increase $label by 1%", modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Add, contentDescription = tr("Increase %1\$s by 1%", localizedLabel), modifier = Modifier.size(16.dp))
             }
         }
     }

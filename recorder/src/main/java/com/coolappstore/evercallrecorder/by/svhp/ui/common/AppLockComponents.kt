@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,6 +71,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.coolappstore.evercallrecorder.by.svhp.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
@@ -166,11 +168,12 @@ private fun DrawScope.drawFingerprintGlyph(color: Color) {
 }
 
 /** Maps an [AppPreferences.AppLockMethod] to its short, human-readable display name. */
+@Composable
 fun appLockMethodLabel(method: AppPreferences.AppLockMethod): String = when (method) {
-    AppPreferences.AppLockMethod.PIN       -> "PIN"
-    AppPreferences.AppLockMethod.PASSWORD  -> "Password"
-    AppPreferences.AppLockMethod.BIOMETRIC -> "Biometrics"
-    AppPreferences.AppLockMethod.NONE      -> "Off"
+    AppPreferences.AppLockMethod.PIN       -> stringResource(R.string.rec_app_lock_pin)
+    AppPreferences.AppLockMethod.PASSWORD  -> stringResource(R.string.rec_app_lock_password)
+    AppPreferences.AppLockMethod.BIOMETRIC -> stringResource(R.string.rec_app_lock_biometrics)
+    AppPreferences.AppLockMethod.NONE      -> stringResource(R.string.rec_app_lock_off)
 }
 
 /**
@@ -288,7 +291,7 @@ private fun KeypadKey(
             when {
                 isBackspace -> Icon(
                     imageVector = Icons.Outlined.Backspace,
-                    contentDescription = "Backspace",
+                    contentDescription = stringResource(R.string.rec_app_lock_backspace),
                     tint = glyphColor,
                     modifier = Modifier.size(26.dp)
                 )
@@ -361,7 +364,7 @@ fun NumericKeypad(
                         modifier = Modifier.size(64.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            Icon(Icons.Outlined.Check, contentDescription = "Confirm", tint = MaterialTheme.colorScheme.onPrimary)
+                            Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.rec_app_lock_confirm), tint = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                 } else {
@@ -403,7 +406,7 @@ fun AppLockPasswordField(
             IconButton(onClick = { isVisible = !isVisible }) {
                 Icon(
                     imageVector = if (isVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (isVisible) "Hide password" else "Show password"
+                    contentDescription = if (isVisible) stringResource(R.string.rec_app_lock_hide_password) else stringResource(R.string.rec_app_lock_show_password)
                 )
             }
         }

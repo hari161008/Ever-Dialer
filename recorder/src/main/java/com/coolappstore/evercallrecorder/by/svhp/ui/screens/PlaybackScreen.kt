@@ -24,14 +24,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.DualRecordingAvatar
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.HomeViewModel
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.PlaybackViewModel
@@ -61,23 +64,26 @@ fun PlaybackScreen(
     DisposableEffect(Unit) { onDispose { vm.resetOnLeave() } }
     BackHandler { onBack() }
 
+    val currentLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val unknownLabel = stringResource(R.string.rec_unknown)
+    val displayNumber = if (recording.phoneNumber == "Unknown") unknownLabel else recording.phoneNumber
     val title = when {
         recording.isMergedCall || recording.isMultiCall -> {
-            val p1 = recording.contactName?.ifBlank { null } ?: recording.phoneNumber
+            val p1 = recording.contactName?.ifBlank { null } ?: displayNumber
             val p2 = recording.secondContactName?.ifBlank { null } ?: recording.secondPhoneNumber ?: ""
             if (p2.isNotBlank()) "$p1 & $p2" else p1
         }
-        else -> recording.contactName?.ifBlank { null } ?: recording.phoneNumber
+        else -> recording.contactName?.ifBlank { null } ?: displayNumber
     }
     val subtitle = when {
         recording.isMergedCall || recording.isMultiCall -> {
-            val n1 = recording.phoneNumber
+            val n1 = displayNumber
             val n2 = recording.secondPhoneNumber ?: ""
             if (n2.isNotBlank()) "$n1 • $n2" else n1
         }
-        else -> recording.contactName?.let { recording.phoneNumber } ?: ""
+        else -> recording.contactName?.let { displayNumber } ?: ""
     }
-    val dateStr = recording.date?.let { SimpleDateFormat("MMMM d, yyyy • hh:mm a", Locale.getDefault()).format(it) } ?: ""
+    val dateStr = recording.date?.let { SimpleDateFormat("MMMM d, yyyy • hh:mm a", currentLocale).format(it) } ?: ""
     val isIncoming  = recording.direction == "in"
     // accentColor is theme-driven and the same for both directions — direction is shown via badge
     val accentColor = MaterialTheme.colorScheme.primary
@@ -99,10 +105,10 @@ fun PlaybackScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Recording", fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.rec_recording_title), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.rec_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -192,7 +198,7 @@ fun PlaybackScreen(
                     Surface(shape = RoundedCornerShape(8.dp), color = accentColor.copy(alpha = 0.12f)) {
                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Icon(imageVector = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade, contentDescription = null, tint = accentColor, modifier = Modifier.size(14.dp))
-                            Text(text = if (isIncoming) "Incoming" else "Outgoing", style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium)
+                            Text(text = if (isIncoming) stringResource(R.string.rec_incoming) else stringResource(R.string.rec_outgoing), style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -242,13 +248,13 @@ fun PlaybackScreen(
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         FilledTonalIconButton(onClick = { vm.seekBack() }, modifier = Modifier.size(52.dp), colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                            Icon(Icons.Rounded.Replay5, contentDescription = "Back 5s", modifier = Modifier.size(26.dp))
+                            Icon(Icons.Rounded.Replay5, contentDescription = stringResource(R.string.rec_seek_back_5s), modifier = Modifier.size(26.dp))
                         }
                         FilledIconButton(onClick = { vm.togglePlayPause() }, modifier = Modifier.size(68.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = accentColor)) {
-                            Icon(imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = if (isPlaying) "Pause" else "Play", modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                            Icon(imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = if (isPlaying) stringResource(R.string.general_pause) else stringResource(R.string.rec_play), modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimary)
                         }
                         FilledTonalIconButton(onClick = { vm.seekForward() }, modifier = Modifier.size(52.dp), colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                            Icon(Icons.Rounded.Forward5, contentDescription = "Forward 5s", modifier = Modifier.size(26.dp))
+                            Icon(Icons.Rounded.Forward5, contentDescription = stringResource(R.string.rec_seek_forward_5s), modifier = Modifier.size(26.dp))
                         }
                     }
                 }
@@ -264,12 +270,12 @@ fun PlaybackScreen(
                 Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(imageVector = Icons.Rounded.Notes, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                        Text(text = "Notes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(text = stringResource(R.string.rec_notes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         if (highlightQuery.isNotBlank() && note.lowercase().contains(highlightQuery.lowercase())) {
                             Spacer(Modifier.width(4.dp))
                             Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)) {
                                 Text(
-                                    text = "match",
+                                    text = stringResource(R.string.rec_match),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold,
@@ -285,7 +291,7 @@ fun PlaybackScreen(
                             homeVm.updateNote(recording.uri, it)
                         },
                         placeholder = {
-                            Text("Add notes about this call…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                            Text(stringResource(R.string.rec_notes_placeholder), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
                         shape = RoundedCornerShape(16.dp),
@@ -303,7 +309,7 @@ fun PlaybackScreen(
                         val highlighted = remember(note, highlightQuery) { buildHighlightedText(note, highlightQuery, primary, onSurface) }
                         if (highlighted != null) {
                             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                            Text(text = "Preview with highlights:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text = stringResource(R.string.rec_preview_with_highlights), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(text = highlighted, style = MaterialTheme.typography.bodySmall)
                         }
                     }

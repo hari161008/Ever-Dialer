@@ -277,7 +277,7 @@ class MissedCallPopupService : Service() {
         }
 
         val number = intent?.getStringExtra(EXTRA_PHONE_NUMBER) ?: ""
-        val name = intent?.getStringExtra(EXTRA_CONTACT_NAME) ?: number.ifBlank { "Unknown" }
+        val name = intent?.getStringExtra(EXTRA_CONTACT_NAME) ?: number.ifBlank { trStr("Unknown") }
         val photo = intent?.getStringExtra(EXTRA_PHOTO_URI)
         val contactId = intent?.getStringExtra(EXTRA_CONTACT_ID)
         val callDate = intent?.getLongExtra(EXTRA_CALL_DATE, System.currentTimeMillis()) ?: System.currentTimeMillis()
@@ -396,6 +396,7 @@ fun MissedCallPopupContent(
     onPreAction: (() -> Unit)? = null
 ) {
         val context = LocalContext.current
+        val appLang = LocalAppLanguage.current
         val coroutineScope = rememberCoroutineScope()
         var visible by remember { mutableStateOf(false) }
         var isCustomTyping by remember { mutableStateOf(false) }
@@ -444,21 +445,21 @@ fun MissedCallPopupContent(
         }
 
         // Relative time string and formatted call received time
-        val formattedTime = remember(callDate) {
+        val formattedTime = remember(callDate, appLang) {
             val is24Hour = DateFormat.is24HourFormat(context)
-            val sdf = SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
+            val sdf = SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm a", AppLanguageManager.resolveLocale(appLang))
             sdf.format(Date(callDate))
         }
 
-        var relativeTime by remember { mutableStateOf(formatRelativeTime(callDate)) }
-        LaunchedEffect(callDate) {
+        var relativeTime by remember(callDate, appLang) { mutableStateOf(formatRelativeTime(callDate, appLang)) }
+        LaunchedEffect(callDate, appLang) {
             while (isActive) {
-                relativeTime = formatRelativeTime(callDate)
+                relativeTime = formatRelativeTime(callDate, appLang)
                 delay(15000L)
             }
         }
 
-        val ringText = if (ringDurationSec > 0) "rang ${ringDurationSec}s" else "rang 0s"
+        val ringText = tr("rang %1\$ds", if (ringDurationSec > 0) ringDurationSec else 0L)
 
         // Load customizable quick replies from PreferenceManager
         val prefs = remember(context) { PreferenceManager(context) }
@@ -731,7 +732,7 @@ fun MissedCallPopupContent(
                                 Spacer(modifier = Modifier.height(10.dp))
 
                                 Text(
-                                    text = if (isMissedCall) "Missed call $relativeTime, $ringText" else relativeTime,
+                                    text = if (isMissedCall) tr("Missed call %1\$s, %2\$s", relativeTime, ringText) else relativeTime,
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 12.sp
@@ -810,7 +811,7 @@ fun MissedCallPopupContent(
                                     )
                                     Spacer(modifier = Modifier.width(7.dp))
                                     Text(
-                                        text = "View call logs",
+                                        text = tr("View call logs"),
                                         style = MaterialTheme.typography.labelLarge.copy(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.5.sp,
@@ -882,7 +883,7 @@ fun MissedCallPopupContent(
                                     verticalArrangement = Arrangement.Center
                                 ) {
                                     Text(
-                                        text = if (isMissedCall) "Missed call $relativeTime, $ringText" else relativeTime,
+                                        text = if (isMissedCall) tr("Missed call %1\$s, %2\$s", relativeTime, ringText) else relativeTime,
                                         style = MaterialTheme.typography.labelMedium.copy(
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 12.sp
@@ -931,7 +932,7 @@ fun MissedCallPopupContent(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
-                                        contentDescription = "Dismiss popup",
+                                        contentDescription = tr("Dismiss popup"),
                                         tint = if (hasPfp) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -975,7 +976,7 @@ fun MissedCallPopupContent(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "View call logs",
+                                            text = tr("View call logs"),
                                             style = MaterialTheme.typography.labelLarge.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 0.3.sp
@@ -1029,7 +1030,7 @@ fun MissedCallPopupContent(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "RESPOND WITH MESSAGE",
+                                            text = tr("RESPOND WITH MESSAGE"),
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 0.8.sp,
@@ -1055,7 +1056,7 @@ fun MissedCallPopupContent(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.Close,
-                                                    contentDescription = "Dismiss popup",
+                                                    contentDescription = tr("Dismiss popup"),
                                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -1093,7 +1094,7 @@ fun MissedCallPopupContent(
                                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                                                 ) {
                                                     Text(
-                                                        text = formatQuickReplyDisplay(text),
+                                                        text = formatQuickReplyDisplay(text, appLang),
                                                         style = MaterialTheme.typography.bodyMedium.copy(
                                                             fontWeight = FontWeight.SemiBold,
                                                             fontSize = if (isLand) 13.sp else 13.sp
@@ -1150,7 +1151,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconVector = Icons.Default.Call,
                                             containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            label = "CALL",
+                                            label = tr("CALL"),
                                             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             onClick = {
                                                 initiateCall()
@@ -1162,7 +1163,7 @@ fun MissedCallPopupContent(
                                     ActionButtonItem(
                                         iconVector = Icons.Outlined.Chat,
                                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        label = "MESSAGE",
+                                        label = tr("MESSAGE"),
                                         iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                                         onClick = {
                                             sendViaSms(null)
@@ -1174,7 +1175,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = whatsAppIcon,
                                             iconVector = Icons.Default.Chat,
-                                            label = "WhatsApp",
+                                            label = tr("WhatsApp"),
                                             onClick = {
                                                 performAppHaptic(context, "light")
                                                 selectedSocialApp = "whatsapp"
@@ -1187,7 +1188,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = whatsAppBusinessIcon,
                                             iconVector = Icons.Default.Chat,
-                                            label = "WA Business",
+                                            label = tr("WA Business"),
                                             onClick = {
                                                 performAppHaptic(context, "light")
                                                 selectedSocialApp = "whatsapp_business"
@@ -1200,7 +1201,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = telegramIcon,
                                             iconVector = Icons.Default.Send,
-                                            label = "Telegram",
+                                            label = tr("Telegram"),
                                             onClick = {
                                                 performAppHaptic(context, "light")
                                                 selectedSocialApp = "telegram"
@@ -1213,7 +1214,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = meetIcon,
                                             iconVector = Icons.Default.VideoCall,
-                                            label = "Meet",
+                                            label = tr("Meet"),
                                             onClick = {
                                                 performAppHaptic(context, "light")
                                                 selectedSocialApp = "googlemeet"
@@ -1226,7 +1227,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = truecallerIcon,
                                             iconVector = Icons.Default.Search,
-                                            label = "Truecaller",
+                                            label = tr("Truecaller"),
                                             onClick = {
                                                 onPreAction?.invoke()
                                                 performAppHaptic(context, "light")
@@ -1268,14 +1269,14 @@ fun MissedCallPopupContent(
                                     ) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Back",
+                                            contentDescription = tr("Back"),
                                             tint = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Custom Response",
+                                            text = tr("Custom Response"),
                                             style = MaterialTheme.typography.titleMedium.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 15.sp
@@ -1283,7 +1284,7 @@ fun MissedCallPopupContent(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Reply to ${contactName.ifBlank { phoneNumber }}",
+                                            text = tr("Reply to %1\$s", contactName.ifBlank { phoneNumber }),
                                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -1300,7 +1301,7 @@ fun MissedCallPopupContent(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Dismiss popup",
+                                                contentDescription = tr("Dismiss popup"),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -1313,7 +1314,7 @@ fun MissedCallPopupContent(
                                 OutlinedTextField(
                                     value = customMessageText,
                                     onValueChange = { customMessageText = it },
-                                    placeholder = { Text("Type a message...", fontSize = 14.sp) },
+                                    placeholder = { Text(tr("Type a message..."), fontSize = 14.sp) },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .focusRequester(customFocusRequester),
@@ -1332,7 +1333,7 @@ fun MissedCallPopupContent(
                                             ) {
                                                 Icon(
                                                     Icons.Default.Clear,
-                                                    contentDescription = "Clear",
+                                                    contentDescription = tr("Clear"),
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             }
@@ -1362,7 +1363,7 @@ fun MissedCallPopupContent(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Send", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(tr("Send"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
 
@@ -1393,14 +1394,14 @@ fun MissedCallPopupContent(
                                     ) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Back",
+                                            contentDescription = tr("Back"),
                                             tint = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Send response via",
+                                            text = tr("Send response via"),
                                             style = MaterialTheme.typography.titleMedium.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 15.sp
@@ -1408,7 +1409,7 @@ fun MissedCallPopupContent(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = if (!chosenMsg.isNullOrBlank() && chosenMsg != "Type custom...") "\"${formatQuickReplyDisplay(chosenMsg)}\"" else "Custom message",
+                                            text = if (!chosenMsg.isNullOrBlank() && chosenMsg != "Type custom...") "\"${formatQuickReplyDisplay(chosenMsg, appLang)}\"" else tr("Custom message"),
                                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                             color = MaterialTheme.colorScheme.primary,
                                             maxLines = 1,
@@ -1425,7 +1426,7 @@ fun MissedCallPopupContent(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Dismiss popup",
+                                                contentDescription = tr("Dismiss popup"),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -1447,7 +1448,7 @@ fun MissedCallPopupContent(
                                     ActionButtonItem(
                                         iconVector = Icons.Outlined.Chat,
                                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        label = "Messages",
+                                        label = tr("Messages"),
                                         iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                                         onClick = {
                                             sendViaSms(chosenMsg)
@@ -1459,7 +1460,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = whatsAppIcon,
                                             iconVector = Icons.Default.Chat,
-                                            label = "WhatsApp",
+                                            label = tr("WhatsApp"),
                                             onClick = {
                                                 sendViaWhatsApp(chosenMsg)
                                             }
@@ -1471,7 +1472,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = whatsAppBusinessIcon,
                                             iconVector = Icons.Default.Chat,
-                                            label = "WA Business",
+                                            label = tr("WA Business"),
                                             onClick = {
                                                 sendViaWhatsAppBusiness(chosenMsg)
                                             }
@@ -1483,7 +1484,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = telegramIcon,
                                             iconVector = Icons.Default.Send,
-                                            label = "Telegram",
+                                            label = tr("Telegram"),
                                             onClick = {
                                                 sendViaTelegram(chosenMsg)
                                             }
@@ -1495,7 +1496,7 @@ fun MissedCallPopupContent(
                                         ActionButtonItem(
                                             iconBitmap = truecallerIcon,
                                             iconVector = Icons.Default.Search,
-                                            label = "Truecaller",
+                                            label = tr("Truecaller"),
                                             onClick = {
                                                 performAppHaptic(context, "light")
                                                 openTruecaller(context, phoneNumber)
@@ -1511,10 +1512,10 @@ fun MissedCallPopupContent(
                         "social" -> {
                             val app = selectedSocialApp
                             val appLabel = when (app) {
-                                "whatsapp" -> "WhatsApp"
-                                "whatsapp_business" -> "WhatsApp Business"
-                                "telegram" -> "Telegram"
-                                else -> "Google Meet"
+                                "whatsapp" -> tr("WhatsApp")
+                                "whatsapp_business" -> tr("WhatsApp Business")
+                                "telegram" -> tr("Telegram")
+                                else -> tr("Google Meet")
                             }
                             val appIcon = when (app) {
                                 "whatsapp" -> whatsAppIcon
@@ -1544,7 +1545,7 @@ fun MissedCallPopupContent(
                                     ) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Back",
+                                            contentDescription = tr("Back"),
                                             tint = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
@@ -1586,7 +1587,7 @@ fun MissedCallPopupContent(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Dismiss popup",
+                                                contentDescription = tr("Dismiss popup"),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -1603,7 +1604,7 @@ fun MissedCallPopupContent(
                                     if (app != "googlemeet") {
                                         SocialActionOptionRow(
                                             icon = Icons.AutoMirrored.Filled.Chat,
-                                            title = "Chat",
+                                            title = tr("Chat"),
                                             onClick = {
                                                 onPreAction?.invoke()
                                                 performAppHaptic(context, "light")
@@ -1621,7 +1622,7 @@ fun MissedCallPopupContent(
 
                                     SocialActionOptionRow(
                                         icon = Icons.Default.Call,
-                                        title = "Voice Call",
+                                        title = tr("Voice Call"),
                                         onClick = {
                                             onPreAction?.invoke()
                                             performAppHaptic(context, "light")
@@ -1632,7 +1633,7 @@ fun MissedCallPopupContent(
                                                 else -> startGoogleMeetVoiceCall(context, phoneNumber)
                                             }
                                             if (!started) {
-                                                android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                             triggerDismiss()
                                         }
@@ -1640,7 +1641,7 @@ fun MissedCallPopupContent(
 
                                     SocialActionOptionRow(
                                         icon = Icons.Default.Videocam,
-                                        title = "Video Call",
+                                        title = tr("Video Call"),
                                         onClick = {
                                             onPreAction?.invoke()
                                             performAppHaptic(context, "light")
@@ -1651,7 +1652,7 @@ fun MissedCallPopupContent(
                                                 else -> startGoogleMeetVideoCall(context, phoneNumber)
                                             }
                                             if (!started) {
-                                                android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                             triggerDismiss()
                                         }
@@ -1686,13 +1687,13 @@ fun MissedCallPopupContent(
                                     ) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Back",
+                                            contentDescription = tr("Back"),
                                             tint = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Select SIM Card",
+                                        text = tr("Select SIM Card"),
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 15.sp
@@ -1710,7 +1711,7 @@ fun MissedCallPopupContent(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Dismiss popup",
+                                                contentDescription = tr("Dismiss popup"),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -1726,7 +1727,7 @@ fun MissedCallPopupContent(
                                 ) {
                                     accounts.forEachIndexed { index, accountHandle ->
                                         val info = try { telecomManager?.getPhoneAccount(accountHandle) } catch (_: Exception) { null }
-                                        val simLabel = info?.label?.toString() ?: "SIM ${index + 1}"
+                                        val simLabel = info?.label?.toString() ?: tr("SIM %1\$d", index + 1)
                                         val simDesc = info?.shortDescription?.toString()
 
                                         Surface(
@@ -1982,19 +1983,19 @@ fun MissedCallPopupContent(
         }
     }
 
-    private fun formatRelativeTime(dateMillis: Long): String {
+    private fun formatRelativeTime(dateMillis: Long, langCode: String): String {
         val diff = System.currentTimeMillis() - dateMillis
-        if (diff < 45_000L) return "Just now"
+        if (diff < 45_000L) return AppStrings.get("Just now", langCode)
         val minutes = (diff / 60_000L).coerceAtLeast(1L)
-        if (minutes < 60L) return "${minutes}m ago"
+        if (minutes < 60L) return AppStrings.format("%1\$dm ago", langCode, minutes)
         val hours = minutes / 60L
-        if (hours < 24L) return "${hours}h ago"
+        if (hours < 24L) return AppStrings.format("%1\$dh ago", langCode, hours)
         val days = hours / 24L
-        return "${days}d ago"
+        return AppStrings.format("%1\$dd ago", langCode, days)
     }
 
-    private fun formatQuickReplyDisplay(text: String): String {
-        if (text == "Type custom...") return text
+    private fun formatQuickReplyDisplay(text: String, langCode: String): String {
+        if (text == "Type custom...") return AppStrings.get("Type custom...", langCode)
         val words = text.trim().split("\\s+".toRegex()).filter { it.isNotBlank() }
         return if (words.size > 3) {
             "${words.take(3).joinToString(" ")}..."

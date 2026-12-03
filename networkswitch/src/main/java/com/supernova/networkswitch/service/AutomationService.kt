@@ -127,15 +127,16 @@ class AutomationService : Service() {
     }
 
     private fun showForegroundNotification() {
+        val localizedRes = com.supernova.networkswitch.util.Utils.localizedResources(this)
         val channelId = "network_switch_automation_visible"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
                 channelId,
-                "Network Mode Automation",
+                localizedRes.getString(R.string.ns_notif_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps automatic network mode switching rules running in the background"
+                description = localizedRes.getString(R.string.ns_notif_channel_desc)
                 setShowBadge(false)
                 enableLights(false)
                 enableVibration(false)
@@ -152,8 +153,8 @@ class AutomationService : Service() {
         )
 
         val notification: Notification = NotificationCompat.Builder(this, channelId)
-            .setContentTitle("4G/5G Switcher automation active")
-            .setContentText("Watching for screen, battery saver, or app changes")
+            .setContentTitle(localizedRes.getString(R.string.ns_notif_title))
+            .setContentText(localizedRes.getString(R.string.ns_notif_text))
             .setSmallIcon(R.drawable.ic_5g_big)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

@@ -3,6 +3,7 @@ package com.supernova.networkswitch.service
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.telephony.SubscriptionManager
+import com.supernova.networkswitch.R
 import com.supernova.networkswitch.di.NetworkSwitchGraph
 import com.supernova.networkswitch.domain.model.ControlMethod
 import com.supernova.networkswitch.domain.model.NetworkMode
@@ -12,6 +13,7 @@ import com.supernova.networkswitch.domain.usecase.ToggleNetworkModeUseCase
 import com.supernova.networkswitch.domain.usecase.GetToggleModeConfigUseCase
 import com.supernova.networkswitch.domain.repository.PreferencesRepository
 import com.supernova.networkswitch.util.MasterSwitchStore
+import com.supernova.networkswitch.util.Utils
 import kotlinx.coroutines.*
 
 class NetworkTileService : TileService() {
@@ -38,10 +40,11 @@ class NetworkTileService : TileService() {
         NetworkSwitchGraph.init(applicationContext)
 
         if (!MasterSwitchStore.isEnabled()) {
+            val localizedRes = Utils.localizedResources(this)
             qsTile?.apply {
                 state = Tile.STATE_UNAVAILABLE
-                label = "4G/5G Switcher"
-                subtitle = "Turned off in app settings"
+                label = localizedRes.getString(R.string.ns_tile_label)
+                subtitle = localizedRes.getString(R.string.ns_tile_turned_off)
                 updateTile()
             }
             return
@@ -121,9 +124,10 @@ class NetworkTileService : TileService() {
                     label = currentMode.displayName
                     subtitle = "${nextMode.displayName}"
                 } else {
+                    val localizedRes = Utils.localizedResources(this@NetworkTileService)
                     state = Tile.STATE_INACTIVE
-                    label = "Network Mode"
-                    subtitle = "Config not loaded"
+                    label = localizedRes.getString(R.string.ns_network_mode)
+                    subtitle = localizedRes.getString(R.string.ns_tile_config_not_loaded)
                 }
                 updateTile()
             }

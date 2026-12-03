@@ -124,10 +124,10 @@ object UpdateNotificationManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_UPDATES_ID,
-                "App Updates",
+                context.trStr("App Updates"),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notifications for new Ever Dialer versions and updates"
+                description = context.trStr("Notifications for new Ever Dialer versions and updates")
                 setShowBadge(true)
             }
             nm.createNotificationChannel(channel)
@@ -145,13 +145,13 @@ object UpdateNotificationManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val title = "Update Available • v${latest.tagName}"
-        val summary = "New version v${latest.tagName} is available (Current: v$APP_VERSION). Tap to view and install."
+        val title = context.trStr("Update Available • v%1\$s", latest.tagName)
+        val summary = context.trStr("New version v%1\$s is available (Current: v%2\$s). Tap to view and install.", latest.tagName, APP_VERSION)
         val expandedDetails = buildString {
-            append("New version v").append(latest.tagName).append(" is ready to install.")
-            append("\nCurrently installed: v").append(APP_VERSION)
+            append(context.trStr("New version v%1\$s is ready to install.", latest.tagName))
+            append("\n").append(context.trStr("Currently installed: v%1\$s", APP_VERSION))
             if (!latest.releaseNotes.isNullOrBlank()) {
-                append("\n\nWhat's New:\n").append(latest.releaseNotes.take(300))
+                append("\n\n").append(context.trStr("What's New:")).append("\n").append(latest.releaseNotes.take(300))
                 if (latest.releaseNotes.length > 300) append("…")
             }
         }

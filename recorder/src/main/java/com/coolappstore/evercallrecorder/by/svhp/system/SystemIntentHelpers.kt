@@ -136,8 +136,9 @@ fun Context.openUrlInBrowser(url: String) {
 fun Context.copyToClipboard(label: String, text: String) {
     val clipboard = getSystemService(ClipboardManager::class.java)
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    val res = com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper.localizedResources(this)
     Handler(Looper.getMainLooper()).post {
-        Toast.makeText(this, getString(R.string.general_copied_to_clipboard), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, res.getString(R.string.general_copied_to_clipboard), Toast.LENGTH_SHORT).show()
     }
 }
 

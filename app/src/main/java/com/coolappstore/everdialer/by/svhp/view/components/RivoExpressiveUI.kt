@@ -404,7 +404,7 @@ fun RivoExpressiveCard(
                     }
                     if (title != null) {
                         Text(
-                            text = title,
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
@@ -440,7 +440,7 @@ fun rivoHeadingColor(): Color {
 @Composable
 fun RivoSectionHeader(title: String, modifier: Modifier = Modifier) {
     Text(
-        text = title,
+        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
         style = MaterialTheme.typography.labelLarge,
         color = rivoHeadingColor(),
         fontWeight = FontWeight.Bold,
@@ -488,6 +488,8 @@ fun RivoExpressiveButton(
         label = "ButtonScale"
     )
 
+    val displayLabel = label?.let { com.coolappstore.everdialer.by.svhp.controller.util.tr(it) }
+
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Surface(
             onClick = onClick,
@@ -505,21 +507,21 @@ fun RivoExpressiveButton(
                     // icon fill almost the whole tap target instead.
                     Image(
                         bitmap = iconBitmap,
-                        contentDescription = label,
+                        contentDescription = displayLabel,
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                         modifier = Modifier
                             .size(size)
                             .clip(CircleShape)
                     )
                 } else {
-                    Icon(icon, contentDescription = label, modifier = Modifier.size(iconSize))
+                    Icon(icon, contentDescription = displayLabel, modifier = Modifier.size(iconSize))
                 }
             }
         }
-        if (label != null) {
+        if (displayLabel != null) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = label,
+                text = displayLabel,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
@@ -672,7 +674,7 @@ fun RivoStatCard(
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
-                    text = label,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
                     color = labelTextColor,
@@ -779,14 +781,14 @@ fun PetalFeatureHero(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = subtitle,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1306,16 +1308,19 @@ fun RivoSwitchListItem(
                 Spacer(modifier = Modifier.width(16.dp))
             }
 
+            val displayHeadline = com.coolappstore.everdialer.by.svhp.controller.util.tr(headline)
+            val displaySupporting = supporting?.let { com.coolappstore.everdialer.by.svhp.controller.util.tr(it) }
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = headline,
+                    text = displayHeadline,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                if (supporting != null) {
+                if (displaySupporting != null) {
                     Text(
-                        text = supporting,
+                        text = displaySupporting,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1377,7 +1382,7 @@ fun RivoSwitchListItem(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ChevronRight,
-                            contentDescription = "Configure",
+                            contentDescription = com.coolappstore.everdialer.by.svhp.controller.util.tr("Configure"),
                             tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                             modifier = Modifier.size(18.dp)
                         )
@@ -1455,16 +1460,19 @@ fun RivoCheckboxListItem(
                 Spacer(modifier = Modifier.width(16.dp))
             }
 
+            val displayHeadline = com.coolappstore.everdialer.by.svhp.controller.util.tr(headline)
+            val displaySupporting = supporting?.let { com.coolappstore.everdialer.by.svhp.controller.util.tr(it) }
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = headline,
+                    text = displayHeadline,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                if (supporting != null) {
+                if (displaySupporting != null) {
                     Text(
-                        text = supporting,
+                        text = displaySupporting,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1879,7 +1887,7 @@ fun RivoDropdownMenuItem(
                 }
             }
             Text(
-                text       = text,
+                text       = com.coolappstore.everdialer.by.svhp.controller.util.tr(text),
                 style      = MaterialTheme.typography.bodyLarge,
                 color      = textColor,
                 fontWeight = FontWeight.Medium,

@@ -36,6 +36,7 @@ import androidx.fragment.app.FragmentActivity
 import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,6 +50,12 @@ class ConfirmCallActivity : FragmentActivity() {
     }
 
     private val prefs: PreferenceManager by inject()
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = PreferenceManager(newBase).getAppLanguage()
+        val wrapped = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.wrapContext(newBase, lang)
+        super.attachBaseContext(wrapped)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -250,7 +257,7 @@ private fun ConfirmCallDialogUi(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Confirm placing call",
+                            text = tr("Confirm placing call"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -350,7 +357,7 @@ private fun ConfirmCallDialogUi(
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = "SIM 1",
+                                    text = tr("SIM %1\$d", 1),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -378,7 +385,7 @@ private fun ConfirmCallDialogUi(
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = "SIM 2",
+                                    text = tr("SIM %1\$d", 2),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -405,7 +412,7 @@ private fun ConfirmCallDialogUi(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "SIM $slotNumber",
+                                text = tr("SIM %1\$d", if (selectedSimSlot == 2) 2 else 1),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = activeColor,
                                 fontWeight = FontWeight.Bold
@@ -433,7 +440,7 @@ private fun ConfirmCallDialogUi(
                         )
                     ) {
                         Text(
-                            text = "Cancel",
+                            text = tr("Cancel"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -465,7 +472,7 @@ private fun ConfirmCallDialogUi(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Call",
+                            text = tr("Call"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )

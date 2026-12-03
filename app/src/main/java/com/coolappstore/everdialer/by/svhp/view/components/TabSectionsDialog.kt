@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -141,11 +142,11 @@ fun TabSectionsDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         icon = { Icon(Icons.Default.ViewWeek, null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text("Tab Sections") },
+        title = { Text(tr("Tab Sections")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Choose which tabs are visible, and drag the handle to reorder them in the navigation bar.",
+                    tr("Choose which tabs are visible, and drag the handle to reorder them in the navigation bar."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -198,7 +199,7 @@ fun TabSectionsDialog(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(Modifier.width(10.dp))
-                                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                        Text(tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(
                                             checked = tabChecked(tabKey),
                                             onCheckedChange = { setTabChecked(tabKey, it) },
@@ -210,7 +211,7 @@ fun TabSectionsDialog(
                                         Spacer(Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Filled.DragHandle,
-                                            contentDescription = "Reorder ${option.label}",
+                                            contentDescription = tr("Reorder %1\$s", tr(option.label)),
                                             tint = if (isDragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier
                                                 .padding(start = 4.dp)
@@ -290,12 +291,12 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Scroll Indication",
+                                            text = tr("Scroll Indication"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Show line indicator when tabs are scrollable",
+                                            text = tr("Show line indicator when tabs are scrollable"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -335,12 +336,12 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Pill Style Navigation",
+                                            text = tr("Pill Style Navigation"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Show a floating pill-style nav bar instead of the standard bottom bar",
+                                            text = tr("Show a floating pill-style nav bar instead of the standard bottom bar"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -380,12 +381,12 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Slide to Open",
+                                            text = tr("Slide to Open"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Drag the highlighted pill to slide across tabs and switch on release",
+                                            text = tr("Drag the highlighted pill to slide across tabs and switch on release"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -424,12 +425,12 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Default Tab Section",
+                                            text = tr("Default Tab Section"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Choose which tab opens when the app starts (currently: $defaultTabLabel)",
+                                            text = tr("Choose which tab opens when the app starts (currently: %1\$s)", tr(defaultTabLabel)),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -457,10 +458,10 @@ fun TabSectionsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) { Text("Done") }
+            TextButton(onClick = onDismissRequest) { Text(tr("Done")) }
         },
         dismissButton = {
-            TextButton(onClick = { resetTabSectionsToDefault() }) { Text("Default") }
+            TextButton(onClick = { resetTabSectionsToDefault() }) { Text(tr("Default")) }
         }
     )
 
@@ -580,11 +581,11 @@ fun DefaultTabSectionDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         icon = { Icon(Icons.Default.Tab, null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text("Default Tab Section") },
+        title = { Text(tr("Default Tab Section")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Choose which tab opens when the app starts.",
+                    tr("Choose which tab opens when the app starts."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -616,7 +617,7 @@ fun DefaultTabSectionDialog(
                             )
                             Spacer(Modifier.width(12.dp))
                             Text(
-                                option.label,
+                                tr(option.label),
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.weight(1f),
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -639,7 +640,7 @@ fun DefaultTabSectionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) { Text("Done") }
+            TextButton(onClick = onDismissRequest) { Text(tr("Done")) }
         }
     )
 }

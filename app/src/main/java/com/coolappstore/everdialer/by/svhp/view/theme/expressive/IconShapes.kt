@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
 
 /**
  * Metadata and Shape holder for Icon Shapes.
@@ -95,13 +97,18 @@ object IconShapeRegistry {
         return keys[hash % keys.size]
     }
 
-    fun getDisplayLabel(keyOrKeys: String, isAnimate: Boolean = false): String {
+    fun getDisplayLabel(keyOrKeys: String, isAnimate: Boolean = false, langCode: String = "en"): String {
         val keys = parseShapeKeys(keyOrKeys)
         val baseLabel = when {
-            keys.size == 1 -> getShapeItem(keys[0]).label
-            else -> "Random (${keys.size} shapes)"
+            keys.size == 1 -> AppStrings.get(getShapeItem(keys[0]).label, langCode)
+            else -> AppStrings.format("Random (%1\$d shapes)", langCode, keys.size)
         }
-        return if (isAnimate) "$baseLabel · 360° Rotating" else baseLabel
+        return if (isAnimate) AppStrings.format("%1\$s · 360° Rotating", langCode, baseLabel) else baseLabel
+    }
+
+    @Composable
+    fun localizedDisplayLabel(keyOrKeys: String, isAnimate: Boolean = false): String {
+        return getDisplayLabel(keyOrKeys, isAnimate, LocalAppLanguage.current)
     }
 
     fun isExpressive(key: String): Boolean {

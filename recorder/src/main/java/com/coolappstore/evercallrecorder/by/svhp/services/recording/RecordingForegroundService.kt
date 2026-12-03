@@ -25,6 +25,7 @@ import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingDirect
 import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingMetadata
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
 import com.coolappstore.evercallrecorder.by.svhp.utils.PhoneNumberManager
+import com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper
 import com.coolappstore.evercallrecorder.by.svhp.utils.RecordingFileNameFormatter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -137,6 +138,10 @@ class RecordingForegroundService : Service() {
 
     // ── Service lifecycle ──────────────────────────────────────────────────────────────
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(RecorderLocaleHelper.wrapContext(newBase))
+    }
+
     override fun onCreate() {
         super.onCreate()
         notificationHelper = RecordingNotificationHelper(this)
@@ -149,7 +154,8 @@ class RecordingForegroundService : Service() {
             AppLogger.w(TAG, "Received callback from ShizukuConnectionManager: Shizuku disconnected unexpectedly. Stopping recording service...")
             // Handle cleanup if the service dies
             if (hasSession) {
-                notificationHelper.showErrorNotification(getString(R.string.recording_error_shizuku_disconnected_unexpectedly))
+                val res = RecorderLocaleHelper.localizedResources(this)
+                notificationHelper.showErrorNotification(res.getString(R.string.recording_error_shizuku_disconnected_unexpectedly))
                 stopRecordingSessionAndService()
             }
         }
@@ -215,7 +221,8 @@ class RecordingForegroundService : Service() {
                 // At this point, we should already have the metadata from the intents, if it's missing, there's a logic error to be fixed.
                 if (currentMeta == null) {
                     AppLogger.e(TAG, "Start request received without metadata. Cannot start recording session.")
-                    notificationHelper.showErrorNotification(getString(R.string.recording_unexpected_error))
+                    val res = RecorderLocaleHelper.localizedResources(this)
+                    notificationHelper.showErrorNotification(res.getString(R.string.recording_unexpected_error))
                     stopRecordingSessionAndService()
                     return START_NOT_STICKY // We won't reach this anyway.
                 }
@@ -234,14 +241,16 @@ class RecordingForegroundService : Service() {
                         startNewRecordingSession(service, currentMeta)
                     } catch (e: SecurityException) { // Shizuku permission not granted
                         AppLogger.e(TAG, "Shizuku permission was denied / not granted", e)
-                        notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_permission_denied))
+                        val res = RecorderLocaleHelper.localizedResources(this@RecordingForegroundService)
+                        notificationHelper.showErrorNotification(res.getString(R.string.recording_shizuku_permission_denied))
                         stopRecordingSessionAndService()
                     } catch (e: Exception) { // Shizuku not running or other binding connection errors
                         // Don't catch coroutine cancellations, they are used for cleanup. This creates a false error notification when everything's fine.
                         if (e is CancellationException) throw e
 
                         AppLogger.e(TAG, "Failed to perform ShellService binding with Shizuku. Ensure it is running, else look at error related to failed binding.", e)
-                        notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_not_started) + "\nLocalized: " + e.localizedMessage)
+                        val res = RecorderLocaleHelper.localizedResources(this@RecordingForegroundService)
+                        notificationHelper.showErrorNotification(res.getString(R.string.recording_shizuku_not_started) + "\nLocalized: " + e.localizedMessage)
                         stopRecordingSessionAndService()
                     } finally {
                         if (currentState is RecordingServiceState.Starting) {
@@ -299,8 +308,9 @@ class RecordingForegroundService : Service() {
             if (authKey.isNotBlank()) {
                 ShizukuConnectionManager.startServer(this, authKey)
             } else {
-                notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_auth_key_missing))
-                notificationHelper.showToast(getString(R.string.recording_shizuku_auth_key_missing))
+                val res = RecorderLocaleHelper.localizedResources(this)
+                notificationHelper.showErrorNotification(res.getString(R.string.recording_shizuku_auth_key_missing))
+                notificationHelper.showToast(res.getString(R.string.recording_shizuku_auth_key_missing))
                 stopRecordingSessionAndService()
             }
         }

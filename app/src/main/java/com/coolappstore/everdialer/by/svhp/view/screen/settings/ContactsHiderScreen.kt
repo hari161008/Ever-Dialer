@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
@@ -109,14 +110,14 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                "Secret Code",
+                                tr("Secret Code"),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Type this code in the Dialpad to open your hidden contacts",
+                            tr("Type this code in the Dialpad to open your hidden contacts"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -134,8 +135,8 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                     
                                 }
                             },
-                            label = { Text("Enter a secret code") },
-                            placeholder = { Text("Numbers only") },
+                            label = { Text(tr("Enter a secret code")) },
+                            placeholder = { Text(tr("Numbers only")) },
                             leadingIcon = { Icon(Icons.Default.Pin, null) },
                             trailingIcon = {
                                 if (secretCode.isNotEmpty()) {
@@ -167,7 +168,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             ) {
                                 Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF4CAF50), modifier = Modifier.size(16.dp))
                                 Text(
-                                    "Contacts Hider is active",
+                                    tr("Contacts Hider is active"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color(0xFF4CAF50)
                                 )
@@ -196,14 +197,14 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        "Hidden Contacts",
+                                        tr("Hidden Contacts"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Add contacts to hide them from call logs, contacts, and favourites",
+                                    tr("Add contacts to hide them from call logs, contacts, and favourites"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -214,7 +215,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             ) {
                                 Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Add", style = MaterialTheme.typography.labelLarge)
+                                Text(tr("Add"), style = MaterialTheme.typography.labelLarge)
                             }
                         }
 
@@ -226,7 +227,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    "No hidden contacts yet",
+                                    tr("No hidden contacts yet"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                 )
@@ -256,7 +257,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                 ) {
                                     Icon(Icons.Default.PersonOff, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.4f), modifier = Modifier.size(20.dp))
                                     Spacer(Modifier.width(12.dp))
-                                    Text("Contact deleted ($id)", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.4f), modifier = Modifier.weight(1f))
+                                    Text(tr("Contact deleted (%1\$s)", id), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.4f), modifier = Modifier.weight(1f))
                                     IconButton(onClick = { saveHiddenIds(hiddenIdsState - id) }, modifier = Modifier.size(36.dp)) {
                                         Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                                     }
@@ -286,12 +287,12 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Hide contact name in incoming calls and call logs",
+                                    tr("Hide contact name in incoming calls and call logs"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    "Hidden contacts will show only their number",
+                                    tr("Hidden contacts will show only their number"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -326,12 +327,12 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Hide contacts everywhere",
+                                    tr("Hide contacts everywhere"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    "Hides contacts from the phone book section. They will be unhidden only from this feature",
+                                    tr("Hides contacts from the phone book section. They will be unhidden only from this feature"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -372,14 +373,14 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Hide \"Contact Hider\" menu",
+                                    tr("Hide \"Contact Hider\" menu"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                                 )
                                 Text(
-                                    if (isEnabled) "The Contacts Hider entry in Settings will be hidden"
-                                    else "Set a secret code first to enable this",
+                                    if (isEnabled) tr("The Contacts Hider entry in Settings will be hidden")
+                                    else tr("Set a secret code first to enable this"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (isEnabled) 1f else 0.5f)
                                 )
@@ -406,7 +407,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
             Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 6.dp) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     Text(
-                        "Select contacts to hide",
+                        tr("Select contacts to hide"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 12.dp)
@@ -414,7 +415,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                     OutlinedTextField(
                         value = contactSearch,
                         onValueChange = { contactSearch = it },
-                        placeholder = { Text("Search contacts…") },
+                        placeholder = { Text(tr("Search contacts…")) },
                         leadingIcon = { Icon(Icons.Default.Search, null) },
                         trailingIcon = {
                             if (contactSearch.isNotEmpty()) {
@@ -461,14 +462,14 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                         if (filtered.isEmpty()) {
                             item {
                                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                                    Text("No contacts found", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("No contacts found"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     TextButton(onClick = { showContactPicker = false }, modifier = Modifier.align(Alignment.End)) {
-                        Text("Close")
+                        Text(tr("Close"))
                     }
                 }
             }
@@ -493,7 +494,7 @@ private fun HiddenContactRow(contact: Contact, onRemove: () -> Unit) {
             }
         }
         IconButton(onClick = onRemove, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Default.Close, "Remove", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Close, tr("Remove"), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
         }
     }
 }

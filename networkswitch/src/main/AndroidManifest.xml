@@ -30,7 +30,7 @@
         <activity
             android:name="com.supernova.networkswitch.presentation.ui.activity.SettingsActivity"
             android:exported="false"
-            android:label="Settings"
+            android:label="@string/ns_settings"
             android:parentActivityName="com.supernova.networkswitch.presentation.ui.activity.MainActivity"
             android:theme="@style/Theme.NetworkSwitch" />
 

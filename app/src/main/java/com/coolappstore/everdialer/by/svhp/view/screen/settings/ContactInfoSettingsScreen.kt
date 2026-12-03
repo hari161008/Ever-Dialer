@@ -45,6 +45,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.CardDivider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
@@ -211,14 +213,14 @@ fun ContactInfoSettingsScreen(
         AlertDialog(
             onDismissRequest = { showContactInfoElementsDialog = false },
             icon = { Icon(Icons.Default.Contacts, null, tint = ColorIndigo) },
-            title = { Text("Contact Info Elements") },
+            title = { Text(tr("Contact Info Elements")) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        "Choose which elements are visible, and drag the handle to reorder them in contact details.",
+                        tr("Choose which elements are visible, and drag the handle to reorder them in contact details."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -254,7 +256,7 @@ fun ContactInfoSettingsScreen(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(Modifier.width(10.dp))
-                                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                        Text(tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(
                                             checked = contactInfoChecked(itemKey),
                                             onCheckedChange = { setContactInfoChecked(itemKey, it) },
@@ -266,7 +268,7 @@ fun ContactInfoSettingsScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Filled.DragHandle,
-                                            contentDescription = "Reorder ${option.label}",
+                                            contentDescription = tr("Reorder %1\$s", tr(option.label)),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier
                                                 .padding(start = 4.dp)
@@ -315,10 +317,10 @@ fun ContactInfoSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showContactInfoElementsDialog = false }) { Text("Done") }
+                TextButton(onClick = { showContactInfoElementsDialog = false }) { Text(tr("Done")) }
             },
             dismissButton = {
-                TextButton(onClick = { resetContactInfoElementsToDefault() }) { Text("Default") }
+                TextButton(onClick = { resetContactInfoElementsToDefault() }) { Text(tr("Default")) }
             }
         )
     }
@@ -345,7 +347,7 @@ fun ContactInfoSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Contact Display",
+                        tr("Contact Display"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -380,7 +382,7 @@ fun ContactInfoSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Contact Profile Picture",
+                        tr("Contact Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -416,7 +418,7 @@ fun ContactInfoSettingsScreen(
                                         }
                                     }
                                     Text(
-                                        "PFP Size",
+                                        tr("PFP Size"),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -452,7 +454,7 @@ fun ContactInfoSettingsScreen(
                         // PFP Shape Chooser
                         RivoListItem(
                             headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(contactInfoPfpShape),
+                            supporting = PfpShapeRegistry.localizedDisplayLabel(contactInfoPfpShape),
                             leadingIcon = if (contactInfoPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                             iconContainerColor = Color(0xFF673AB7),
                             trailingIcon = Icons.Default.ChevronRight,
@@ -473,15 +475,15 @@ fun ContactInfoSettingsScreen(
                         // Custom Header
                         val isCustomBgOn = infoBgType != "none"
                         val headerBgLabel = when {
-                            isCustomBgOn -> "Disabled while Custom Background is active"
-                            headerBgType == "wallpaper" -> "Device Wallpaper"
-                            headerBgType == "picture" -> "Custom Photo"
-                            headerBgType == "video" -> "Custom Video"
-                            else -> "None (Blurred Photo)"
+                            isCustomBgOn -> tr("Disabled while Custom Background is active")
+                            headerBgType == "wallpaper" -> tr("Device Wallpaper")
+                            headerBgType == "picture" -> tr("Custom Photo")
+                            headerBgType == "video" -> tr("Custom Video")
+                            else -> tr("None (Blurred Photo)")
                         }
                         RivoListItem(
                             headline = "Custom Header",
-                            supporting = if (isCustomBgOn) "Disabled (entire page uses Custom Background)" else "Header banner behind PFP: $headerBgLabel",
+                            supporting = if (isCustomBgOn) tr("Disabled (entire page uses Custom Background)") else tr("Header banner behind PFP: %1\$s", headerBgLabel),
                             leadingIcon = Icons.Outlined.Panorama,
                             iconContainerColor = if (isCustomBgOn) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f) else Color(0xFF009688),
                             trailingIcon = if (isCustomBgOn) null else Icons.Default.ChevronRight,
@@ -497,14 +499,14 @@ fun ContactInfoSettingsScreen(
 
                         // Custom Background
                         val fullBgLabel = when (infoBgType) {
-                            "wallpaper" -> "Device Wallpaper"
-                            "picture" -> "Custom Photo"
-                            "video" -> "Custom Video"
-                            else -> "None (Default Theme)"
+                            "wallpaper" -> tr("Device Wallpaper")
+                            "picture" -> tr("Custom Photo")
+                            "video" -> tr("Custom Video")
+                            else -> tr("None (Default Theme)")
                         }
                         RivoListItem(
                             headline = "Custom Background",
-                            supporting = "Entire Contact Info page: $fullBgLabel",
+                            supporting = tr("Entire Contact Info page: %1\$s", fullBgLabel),
                             leadingIcon = Icons.Outlined.Wallpaper,
                             iconContainerColor = Color(0xFFE91E63),
                             trailingIcon = Icons.Default.ChevronRight,
@@ -534,7 +536,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_TYPE, "none")
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default header restored", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Default header restored"), Toast.LENGTH_SHORT).show()
                 showHeaderOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -542,7 +544,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_TYPE, "wallpaper")
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showHeaderOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -583,7 +585,7 @@ fun ContactInfoSettingsScreen(
                 headerBgType = type
                 headerEditorMediaState = null
                 BackgroundMediaManager.autoCleanInBackground(context, prefs)
-                Toast.makeText(context, "Custom header saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Custom header saved"), Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -602,7 +604,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_TYPE, "none")
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default background restored", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Default background restored"), Toast.LENGTH_SHORT).show()
                 showInfoBgOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -610,7 +612,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_TYPE, "wallpaper")
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showInfoBgOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -651,7 +653,7 @@ fun ContactInfoSettingsScreen(
                 infoBgType = type
                 infoEditorMediaState = null
                 BackgroundMediaManager.autoCleanInBackground(context, prefs)
-                Toast.makeText(context, "Contact Info background saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.trStr("Contact Info background saved"), Toast.LENGTH_SHORT).show()
             }
         )
     }

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -78,7 +80,7 @@ fun AddContactChoiceDialog(
                     try {
                         context.startActivity(intent)
                     } catch (e: Exception) {
-                        Toast.makeText(context, "Could not open contacts", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Could not open contacts"), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -119,7 +121,7 @@ fun AddContactChoiceDialog(
                         try {
                             context.startActivity(intent)
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Could not open contact editor", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Could not open contact editor"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -144,7 +146,7 @@ fun AddContactChoiceDialog(
                         try {
                             context.startActivity(intent)
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Could not open contacts", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Could not open contacts"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -191,7 +193,7 @@ fun SelectExistingContactDialog(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search contacts…") },
+                            placeholder = { Text(tr("Search contacts…")) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Default.Search,
@@ -204,7 +206,7 @@ fun SelectExistingContactDialog(
                                     IconButton(onClick = { searchQuery = "" }) {
                                         Icon(
                                             Icons.Default.Close,
-                                            contentDescription = "Clear",
+                                            contentDescription = tr("Clear"),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -237,7 +239,7 @@ fun SelectExistingContactDialog(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                 )
                                 Text(
-                                    "No contacts found",
+                                    tr("No contacts found"),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyLarge
                                 )
@@ -264,7 +266,7 @@ fun SelectExistingContactDialog(
                                     )
                                     Column(Modifier.weight(1f)) {
                                         Text(
-                                            text = contact.name.ifBlank { "Unknown" },
+                                            text = contact.name.ifBlank { tr("Unknown") },
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium,
                                             maxLines = 1,

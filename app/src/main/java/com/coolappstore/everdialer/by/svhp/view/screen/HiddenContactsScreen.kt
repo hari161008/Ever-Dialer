@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.SimPickerDialog
@@ -73,7 +74,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Hidden Contacts", fontWeight = FontWeight.Bold) },
+                title = { Text(tr("Hidden Contacts"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     val iconShape = remember(settingsVersion) { prefs.getIconShape() }
                     val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
@@ -102,7 +103,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = tr("Back"),
                             modifier = Modifier
                                 .size(22.dp * iconSizeScale)
                                 .then(if (shouldAnimateBack) Modifier.graphicsLayer {
@@ -117,14 +118,14 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                     var showMenu by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                            Icon(Icons.Default.MoreVert, contentDescription = tr("More options"))
                         }
                         DropdownMenu(
                             expanded = showMenu,
                             onDismissRequest = { showMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Contacts Hider Settings") },
+                                text = { Text(tr("Contacts Hider Settings")) },
                                 leadingIcon = { Icon(Icons.Default.Settings, null) },
                                 onClick = {
                                     showMenu = false
@@ -157,12 +158,12 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                         modifier = Modifier.size(56.dp)
                     )
                     Text(
-                        "No hidden contacts",
+                        tr("No hidden contacts"),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Add contacts in Settings → Contacts Hider",
+                        tr("Add contacts in Settings → Contacts Hider"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
@@ -231,7 +232,7 @@ private fun HiddenContactCard(
                 IconButton(onClick = { onCallClick(contact.phoneNumbers.first()) }) {
                     Icon(
                         Icons.Default.Call,
-                        contentDescription = "Call",
+                        contentDescription = tr("Call"),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -239,7 +240,7 @@ private fun HiddenContactCard(
             IconButton(onClick = onUnhideClick) {
                 Icon(
                     Icons.Default.Visibility,
-                    contentDescription = "Unhide",
+                    contentDescription = tr("Unhide"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

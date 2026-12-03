@@ -1,5 +1,6 @@
 package com.supernova.networkswitch.presentation.ui.activity
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -40,8 +41,13 @@ import com.supernova.networkswitch.presentation.ui.composable.NetworkSwitchFloat
 import com.supernova.networkswitch.presentation.ui.composable.NetworkToggleCard
 import com.supernova.networkswitch.presentation.ui.composable.QuickSettingsHintCard
 import com.supernova.networkswitch.presentation.ui.composable.ScreenStateAutomationCard
+import com.supernova.networkswitch.util.Utils
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Utils.wrapContext(newBase))
+    }
 
     private val viewModel: MainViewModel by viewModels {
         object : ViewModelProvider.Factory {
@@ -141,7 +147,7 @@ private fun MainScreen(
                     IconButton(onClick = onSettingsClick) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings"
+                            contentDescription = stringResource(R.string.ns_settings)
                         )
                     }
                 },
@@ -184,7 +190,10 @@ private fun MainScreen(
                 if (compatibilityState is CompatibilityState.Compatible) {
                     NetworkToggleCard(
                         currentMode = viewModel.currentNetworkMode,
-                        toggleButtonText = viewModel.getToggleButtonText(),
+                        toggleButtonText = stringResource(
+                            R.string.ns_switch_to,
+                            viewModel.toggleModeConfig.getNextMode().displayName
+                        ),
                         isLoading = viewModel.isLoading,
                         onToggleClick = { viewModel.toggleNetworkMode() }
                     )

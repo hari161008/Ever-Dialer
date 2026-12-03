@@ -8,6 +8,7 @@ import android.os.Looper
 import android.widget.Toast
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.ScheduledSmsManager
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ISmsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,9 +44,9 @@ class ScheduledSmsReceiver : BroadcastReceiver() {
                 ScheduledSmsManager.removeEntry(context, prefs, id)
                 Handler(Looper.getMainLooper()).post {
                     if (success) {
-                        Toast.makeText(context, "Scheduled SMS sent to ${entry.address}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Scheduled SMS sent to %1\$s", entry.address), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Failed to send scheduled SMS", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Failed to send scheduled SMS"), Toast.LENGTH_SHORT).show()
                     }
                 }
             } finally {

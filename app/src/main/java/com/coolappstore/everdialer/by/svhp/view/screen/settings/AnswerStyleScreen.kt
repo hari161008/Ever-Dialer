@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.util.BackgroundMediaManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
@@ -257,7 +258,7 @@ fun AnswerStyleScreen(
                                     }
 
                                     Text(
-                                        "Jane Doe",
+                                        tr("Jane Doe"),
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             fontWeight = FontWeight.Bold,
                                             shadow = textShadow,
@@ -281,7 +282,7 @@ fun AnswerStyleScreen(
                                     }
 
                                     Text(
-                                        "Incoming call",
+                                        tr("Incoming call"),
                                         color = effectiveTextColor.copy(alpha = 0.65f),
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, shadow = textShadow)
                                     )
@@ -307,7 +308,7 @@ fun AnswerStyleScreen(
                                             ) {
                                                 Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
                                                 Spacer(Modifier.width(4.dp))
-                                                Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                                Text(tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
                                             }
                                         }
 
@@ -322,7 +323,7 @@ fun AnswerStyleScreen(
                                                 modifier = Modifier.graphicsLayer { translationY = previewBounceY }
                                             ) {
                                                 Icon(Icons.Default.KeyboardArrowUp, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
-                                                Text("Swipe up to answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                Text(tr("Swipe up to answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                             }
 
                                             // Center Puck
@@ -339,7 +340,7 @@ fun AnswerStyleScreen(
 
                                             // Swipe down hint
                                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                Text("Swipe down to decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                Text(tr("Swipe down to decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                                 Icon(Icons.Default.KeyboardArrowDown, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
                                             }
                                         }
@@ -363,7 +364,7 @@ fun AnswerStyleScreen(
                                             ) {
                                                 Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(11.dp))
                                                 Spacer(Modifier.width(4.dp))
-                                                Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
+                                                Text(tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
                                             }
                                         }
 
@@ -381,8 +382,8 @@ fun AnswerStyleScreen(
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                Text("Decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
-                                                Text("Answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                Text(tr("Decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                Text(tr("Answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
                                             }
 
                                             // Draggable Phone Handle in Center
@@ -409,7 +410,7 @@ fun AnswerStyleScreen(
             RivoAnimatedSection(delayMs = 25L) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "Answer Styles",
+                        tr("Answer Styles"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -445,13 +446,13 @@ fun AnswerStyleScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    if (AppFeatures.isFdroidOrPlay) "Modern style" else "Google modern style",
+                                    tr(if (AppFeatures.isFdroidOrPlay) "Modern style" else "Google modern style"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Default • Swipe horizontally to answer or decline",
+                                    tr("Default • Swipe horizontally to answer or decline"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -499,13 +500,13 @@ fun AnswerStyleScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    if (AppFeatures.isFdroidOrPlay) "Classic" else "Google classic",
+                                    tr(if (AppFeatures.isFdroidOrPlay) "Classic" else "Google classic"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    if (AppFeatures.isFdroidOrPlay) "Swipe style • Swipe up or down to answer or decline" else "LineageOS style • Swipe up or down to answer or decline",
+                                    tr(if (AppFeatures.isFdroidOrPlay) "Swipe style • Swipe up or down to answer or decline" else "LineageOS style • Swipe up or down to answer or decline"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

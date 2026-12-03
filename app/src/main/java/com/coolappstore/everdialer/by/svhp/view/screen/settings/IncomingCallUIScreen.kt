@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -64,18 +65,18 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
     }
 
     val bgLabel = when (incomingBgType) {
-        "wallpaper" -> "Device Wallpaper"
-        "picture"   -> "Custom Picture"
-        "video"     -> "Custom Video"
-        else        -> "None (Default)"
+        "wallpaper" -> tr("Device Wallpaper")
+        "picture"   -> tr("Custom Picture")
+        "video"     -> tr("Custom Video")
+        else        -> tr("None (Default)")
     }
 
     val messageAppLabel = when (prefs.getString(PreferenceManager.KEY_DEFAULT_MESSAGE_APP, "calling_card")) {
-        "calling_card" -> "Calling Card"
-        "whatsapp"     -> "WhatsApp"
-        "telegram"     -> "Telegram"
-        "ask"          -> "Always ask"
-        else           -> "Messages / SMS"
+        "calling_card" -> tr("Calling Card")
+        "whatsapp"     -> tr("WhatsApp")
+        "telegram"     -> tr("Telegram")
+        "ask"          -> tr("Always ask")
+        else           -> tr("Messages / SMS")
     }
 
     Scaffold(
@@ -105,7 +106,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Full Screen Display",
+                        tr("Full Screen Display"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -147,7 +148,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
             RivoAnimatedSection(delayMs = 25L) {
                 Column {
                     Text(
-                        "Appearance & Background",
+                        tr("Appearance & Background"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -157,11 +158,11 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                             prefs.getString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_MODERN)
                                 ?: PreferenceManager.ANSWER_STYLE_MODERN
                         }
-                        val answerStyleLabel = if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_CLASSIC) "Google classic" else "Google modern style"
+                        val answerStyleLabel = tr(if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_CLASSIC) "Google classic" else "Google modern style")
 
                         RivoListItem(
                             headline = "Answer style",
-                            supporting = "Currently: $answerStyleLabel",
+                            supporting = tr("Currently: %1\$s", answerStyleLabel),
                             leadingIcon = Icons.Outlined.SwipeVertical,
                             iconContainerColor = Color(0xFF4CAF50),
                             trailingIcon = Icons.Default.ChevronRight,
@@ -174,7 +175,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                         )
                         RivoListItem(
                             headline = "Background And Contact PFP Customisation",
-                            supporting = "Currently: $bgLabel",
+                            supporting = tr("Currently: %1\$s", bgLabel),
                             leadingIcon = Icons.Outlined.Wallpaper,
                             iconContainerColor = Color(0xFF9C27B0),
                             trailingIcon = Icons.Default.ChevronRight,
@@ -203,7 +204,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                         )
                         RivoListItem(
                             headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(incomingPfpShape),
+                            supporting = PfpShapeRegistry.localizedDisplayLabel(incomingPfpShape),
                             leadingIcon = if (incomingPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                             iconContainerColor = Color(0xFF9C27B0),
                             trailingIcon = Icons.Default.ChevronRight,
@@ -257,7 +258,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
             RivoAnimatedSection(delayMs = 40L) {
                     Column {
                         Text(
-                            "Quick Actions",
+                            tr("Quick Actions"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -266,7 +267,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                             // ── Default Message → separate page ───────────────────
                             RivoListItem(
                                 headline = "Default Message",
-                                supporting = "Currently: $messageAppLabel",
+                                supporting = tr("Currently: %1\$s", messageAppLabel),
                                 leadingIcon = Icons.Default.Send,
                                 iconContainerColor = Color(0xFF29B6F6),
                                 trailingIcon = Icons.Default.ChevronRight,
@@ -294,8 +295,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                "Choose which app the Message quick action opens on the " +
-                                    "incoming call screen.",
+                                tr("Choose which app the Message quick action opens on the incoming call screen."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

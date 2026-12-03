@@ -1,0 +1,504 @@
+<resources>
+    <!-- ========================================== -->
+    <!-- GENERAL MESSAGES & APP LEVEL               -->
+    <!-- ========================================== -->
+    <string name="app_name">ضبط کننده Ever Call</string>
+    <string name="general_close">بستن</string>
+    <string name="general_continue">ادامه</string>
+    <string name="general_ok">تایید</string>
+    <string name="general_cancel">لغو</string>
+    <string name="general_settings">تنظیمات</string>
+    <string name="general_licenses">مجوزها</string>
+    <string name="general_copied_to_clipboard">در کلیپ‌بورد کپی شد</string>
+    <string name="general_record">ضبط</string>
+    <string name="general_pause">مکث</string>
+    <string name="general_resume">ادامه ضبط</string>
+    <string name="general_incoming">ورودی</string>
+    <string name="general_outgoing">خروجی</string>
+    <string name="general_reset">بازنشانی</string>
+    <string name="general_system_limitation">محدودیت سیستم</string>
+    <string name="general_system_limitation_message">Ever Call Recorder روی این دستگاه کار نخواهد کرد زیرا برنامه shell شما مجوزهای لازم را ندارد:\n\n%1$s\n\nکاری از دست شما ساخته نیست؛ برنامه نمی‌تواند عمل کند و اکنون بسته می‌شود.</string>
+
+    <!-- ========================================== -->
+    <!-- UI SECTIONS                                -->
+    <!-- ========================================== -->
+
+    <!-- Disclaimer Screen -->
+    <string name="disclaimer_title">به Ever Call Recorder خوش آمدید</string>
+    <string name="disclaimer_wiki_link_KEYWORD">ویکی</string>
+    <string name="disclaimer_introduction">لطفاً پیش از ادامه، دستورالعمل‌های راه‌اندازی را در ویکی ما باز کرده و بخوانید. سپس سلب مسئولیت زیر را مطالعه کنید.</string>
+    <string name="disclaimer_checkbox_label">سلب مسئولیت را خوانده‌ام و الزامات قانونی، مسئولیت‌ها و محدودیت‌های فنی این نرم‌افزار را درک می‌کنم.</string>
+    <string name="disclaimer_wait">%1$d ثانیه صبر کنید</string>
+    <string name="disclaimer_must_read">باید سلب مسئولیت را بخوانید.</string>
+
+    <!-- Permissions Screen -->
+    <string name="permissions_title">تنظیم مجوزها</string>
+    <string name="permissions_intro">برای شروع ضبط به چند مجوز نیاز داریم. روی «اعطای دسترسی» ضربه بزنید و هر مورد را تایید کنید.</string>
+    <string name="permissions_grant_access">اعطای دسترسی</string>
+    <string name="permissions_skip">رد شدن</string>
+    <string name="permissions_status_granted">اعطاشده</string>
+    <string name="permissions_status_required">الزامی</string>
+
+    <string name="permission_notifications_label">اعلان‌ها</string>
+    <string name="permission_notifications_description">برای وضعیت ضبط و هشدارهای خطا استفاده می‌شود.</string>
+
+    <string name="permission_contacts_label">مخاطبین</string>
+    <string name="permission_contacts_description">برای فیلتر کردن مخاطبین شناخته‌شده در قوانین نادیده گرفتن استفاده می‌شود.</string>
+
+    <string name="permission_phone_state_label">وضعیت تلفن</string>
+    <string name="permission_phone_state_description">برای تشخیص زمان شروع یا پایان تماس الزامی است.</string>
+
+    <string name="permission_call_log_label">گزارش تماس</string>
+    <string name="permission_call_log_description">الزامی است تا در رویدادهای وضعیت تلفن، شماره تماس بدون سانسور را دریافت کنیم.</string>
+
+    <string name="permission_battery_label">بهینه‌سازی باتری</string>
+    <string name="permission_battery_description">برنامه را در زمان نیاز فعال نگه می‌دارد و امکان عبور از محدودیت‌های احتمالی شروع در پس‌زمینه را می‌دهد.</string>
+
+    <!-- Same label as settings_recording_folder_label -->
+    <string name="permission_storage_description">محل ذخیره ضبط‌ها را انتخاب کنید.</string>
+
+    <string name="permission_shizuku_description">برای شروع ضبط صدا (ShellService) با scrcpy الزامی است.</string>
+    <string name="permission_shizuku_not_running">در حال اجرا نیست</string>
+    <string name="permission_shizuku_open">باز کردن Shizuku</string>
+
+    <!-- Settings Screen: Section Titles -->
+    <string name="settings_section_about">درباره</string>
+    <string name="settings_section_recording">ضبط</string>
+    <string name="settings_section_visual">تنظیمات ظاهری</string>
+    <string name="settings_section_appearance">اعلان‌ها</string>
+    <string name="settings_section_language">زبان‌ها</string>
+    <string name="settings_section_audio">پیکربندی صدا</string>
+    <string name="settings_section_debug">گزینه‌های اشکال‌زدایی</string>
+    <string name="settings_section_security">امنیت</string>
+    <string name="settings_section_updates">به‌روزرسانی‌ها</string>
+    <string name="settings_updates_check">بررسی برای به‌روزرسانی</string>
+    <string name="settings_updates_up_to_date">برنامه به‌روز است</string>
+    <string name="settings_updates_description">آخرین نسخه را در GitHub بررسی کنید</string>
+    <!-- Record on Answer -->
+    <string name="settings_record_on_answer">ضبط فقط هنگام پاسخ داده شدن تماس</string>
+    <string name="settings_record_on_answer_desc">ضبط را فقط پس از پاسخ داده شدن تماس آغاز کنید</string>
+    <!-- Accent Color -->
+    <string name="settings_accent_color">رنگ تاکیدی</string>
+    <string name="settings_accent_color_hex">کد هگز</string>
+
+    <!-- Settings Screen: Security Section -->
+    <string name="settings_shizuku_auto_manage">مدیریت Shizuku</string>
+    <string name="settings_shizuku_auto_manage_desc">شروع و توقف خودکار Shizuku</string>
+    <string name="settings_shizuku_auth_key">کلید احراز هویت Intentهای Shizuku</string>
+    <string name="settings_shizuku_start_on_record">شروع فقط هنگام ضبط</string>
+    <string name="settings_shizuku_start_on_record_desc">Shizuku فقط زمانی شروع می‌شود که دکمه ضبط را بزنید یا یک قانون ضبط خودکار منطبق باشد</string>
+    <string name="settings_shizuku_keep_alive">فعال نگه‌داشتن Shizuku</string>
+    <string name="settings_shizuku_keep_alive_desc">Intent توقف را ارسال نکن</string>
+
+    <!-- Settings Screen: Recording Section -->
+    <string name="settings_tap_to_select_folder">برای انتخاب حافظه ضربه بزنید…</string>
+    <string name="settings_recording_folder_label">حافظه ضبط</string>
+    <string name="storage_mode_private_label">حافظه اختصاصی برنامه</string>
+
+    <!-- Storage location choice popup (shown on first-time setup and from Settings) -->
+    <string name="storage_choice_title">انتخاب حافظه ضبط</string>
+    <string name="storage_choice_description">محل ذخیره ضبط تماس‌های خود را انتخاب کنید. هر زمان می‌توانید این مورد را در تنظیمات تغییر دهید.</string>
+    <string name="storage_choice_folder_title">انتخاب یک پوشه</string>
+    <string name="storage_choice_folder_description">یک پوشه روی دستگاه خود انتخاب کنید. ضبط‌ها با هر مدیر فایلی قابل مرور و اشتراک‌گذاری هستند.</string>
+    <string name="storage_choice_private_title">ذخیره خصوصی درون‌برنامه‌ای</string>
+    <string name="storage_choice_private_description">ضبط‌ها برای حفظ حریم خصوصی بیشتر در حافظه اختصاصی Ever Call Recorder باقی می‌مانند. فقط این برنامه به آن‌ها دسترسی دارد.</string>
+
+    <string name="settings_file_name_template">الگوی نام فایل</string>
+    <string name="settings_file_name_template_placeholders">متغیرهای جایگزین:</string>
+    <string name="settings_file_name_template_placeholders_preview">پیش‌نمایش: %1$s</string>
+    <string name="placeholder_date_desc">تاریخ و زمان فعلی</string>
+    <string name="placeholder_direction_desc">جهت تماس (ورودی/خروجی)</string>
+    <string name="placeholder_phone_number_desc">شماره تلفن</string>
+    <string name="placeholder_contact_name_desc">نام مخاطب، در صورت وجود</string>
+    <string name="placeholder_cross_country_desc">نشان می‌دهد که آیا تماس بین‌شهری/بین‌المللی (خارج از کشور) است یا خیر (true/false)</string>
+    <string name="placeholder_app_source_desc">برنامه مبدأ (مثلاً WhatsApp)، برای تماس‌های عادی خالی است</string>
+
+    <!-- Settings Screen: Record calls from apps -->
+    <string name="settings_app_call_recording_label">ضبط تماس‌های برنامه‌ها</string>
+    <string name="settings_app_call_recording_off">خاموش</string>
+    <string name="settings_app_call_recording_dialog_title">ضبط تماس‌های برنامه‌ها</string>
+    <string name="settings_app_call_recording_dialog_description">تماس‌های صوتی و تصویری برقرارشده از طریق برنامه‌های زیر را با همان سازوکار ضبط صدای سطح‌بالایی که این برنامه برای تماس‌های عادی به کار می‌برد، به‌طور خودکار ضبط کنید.</string>
+    <string name="settings_app_call_recording_permission_title">دسترسی به اعلان‌ها الزامی است</string>
+    <string name="settings_app_call_recording_permission_description">برای تشخیص زمان شروع تماس در این برنامه‌ها، Ever Call Recorder به مجوز خواندن اعلان‌ها نیاز دارد.</string>
+    <string name="settings_app_call_recording_grant_access">اعطای دسترسی</string>
+    <string name="settings_app_call_recording_access_granted">دسترسی به اعلان‌ها اعطا شد</string>
+    <string name="recording_notification_via_app">در حال ضبط تماس از طریق %1$s</string>
+    <string name="settings_app_call_recording_unavailable_message">این قابلیت در حال حاضر کار نمی‌کند</string>
+
+    <string name="settings_auto_record_incoming">ضبط خودکار تماس‌های ورودی</string>
+    <string name="settings_auto_record_outgoing">ضبط خودکار تماس‌های خروجی</string>
+    <string name="settings_ignore_anonymous_incoming">نادیده گرفتن تماس‌های ورودی ناشناس</string>
+    <string name="settings_ignore_cross_country_incoming">نادیده گرفتن تماس‌های ورودی خارج از کشور</string>
+    <string name="settings_ignore_cross_country_outgoing">نادیده گرفتن تماس‌های خروجی خارج از کشور</string>
+    <string name="settings_ignore_contacts_incoming">نادیده گرفتن مخاطبین (ورودی)</string>
+    <string name="settings_ignore_contacts_outgoing">نادیده گرفتن مخاطبین (خروجی)</string>
+    <string name="settings_ignore_contacts_none">ضبط همه مخاطبین</string>
+    <string name="settings_ignore_contacts_all">نادیده گرفتن همه مخاطبین</string>
+    <string name="settings_ignore_contacts_selected">نادیده گرفتن مخاطبین انتخاب‌شده</string>
+    <string name="settings_select_contacts">انتخاب مخاطبین (%1$d)</string>
+    <string name="settings_select_contacts_incoming">انتخاب مخاطبین ورودی</string>
+    <string name="settings_select_contacts_outgoing">انتخاب مخاطبین خروجی</string>
+
+    <!-- Settings Screen: Visual Section -->
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_system">پیش‌فرض سیستم</string>
+    <string name="settings_theme_mode">حالت پوسته</string>
+    <string name="settings_dynamic_color">رنگ پویای پوسته</string>
+    <string name="settings_recording_notifications">فعال کردن اعلان‌های ضبط</string>
+    <string name="settings_show_toasts">نمایش اعلان‌های Toast</string>
+    <string name="settings_vibration_enabled">لرزش هنگام شروع/توقف</string>
+
+    <string name="settings_theme_mode_system">پیش‌فرض سیستم</string>
+    <string name="settings_theme_mode_light">روشن</string>
+    <string name="settings_theme_mode_dark">تیره</string>
+    <string name="settings_theme_mode_white">سفید</string>
+    <string name="settings_theme_mode_black">مشکی</string>
+    <string name="settings_theme_mode_auto_wb">سفید/مشکی خودکار</string>
+
+    <!-- Settings Screen: Audio Section -->
+    <string name="settings_audio_codec">کدک صدا</string>
+    <string name="settings_audio_bitrate_recommendation">اگر با مشکلی مواجه شدید، AAC را امتحان کنید؛ از سوی سازندگان دستگاه‌ها به شکل گسترده‌ای پشتیبانی می‌شود.</string>
+
+    <string name="settings_audio_bitrate">نرخ بیتی صدا</string>
+
+    <string name="settings_audio_source">منبع صدا</string>
+    <string name="audio_source_voice_comm_description">منبع صدای میکروفون تنظیم‌شده برای ارتباطات صوتی. دارای حذف اکو داخلی.</string>
+
+    <string name="audio_source_mic_description">صدا را مستقیماً از میکروفون اصلی دستگاه ضبط می‌کند. کاهش نویز جزئی.</string>
+
+    <string name="audio_source_voice_call_description">هر دو طرف تماس تلفنی را ضبط می‌کند. صدای خام همراه با بوق‌ها و صداهای شبکه.</string>
+
+    <string name="audio_source_playback_description">ضبط صدا از سایر برنامه‌ها، به جز برنامه‌هایی که ضبط را محدود می‌کنند (به پرچم‌های انصراف برنامه احترام می‌گذارد).</string>
+
+    <string name="audio_source_output_description">صدای نهایی و ترکیبی را دقیقاً همان‌طور که به بلندگوهای شما ارسال می‌شود ضبط می‌کند.</string>
+
+    <string name="audio_source_mic_unprocessed_description">صدای خام و طبیعی میکروفون را بدون هیچ‌گونه فیلتر یا بهینه‌سازی خودکار ضبط می‌کند.</string>
+
+    <string name="audio_source_mic_camcorder_description">تنظیم‌شده برای ضبط ویدیو با تمرکز بر صدای جهت دوربین.</string>
+
+    <string name="audio_source_mic_voice_recognition_description">میکروفون با پردازش تنظیم‌شده برای تشخیص گفتار (کاهش نویز).</string>
+
+    <string name="audio_source_voice_call_uplink_description">فقط صدای طرف شما در تماس تلفنی را ضبط می‌کند (uplink).</string>
+
+    <string name="audio_source_voice_call_downlink_description">فقط صدای طرف مقابل در تماس تلفنی را ضبط می‌کند (downlink).</string>
+
+    <string name="audio_source_voice_performance_description">حالت میکروفون پرسرعت طراحی‌شده برای موسیقی زنده و برنامه‌های صوتی بلادرنگ.</string>
+
+    <!-- Settings Screen: Debug Section -->
+    <string name="settings_debug_logging_enabled">فعال کردن ثبت گزارش</string>
+    <string name="settings_debug_logging_enabled_description">برای گزارش یک باگ، این گزینه را فعال کنید، برنامه را دوباره راه‌اندازی کنید و مشکل را بازتولید کنید.</string>
+    <string name="settings_debug_logging_title">مراحل گزارش باگ</string>
+    <string name="settings_debug_logging_steps">
+۱. بررسی کنید آیا مشکل شما پیش‌تر در GitHub گزارش شده است یا خیر؛ در غیر این صورت ادامه دهید.\n
+۲. در حالی که ثبت گزارش فعال است، باگ را بازتولید کنید.\n
+۳. برای ذخیره گزارش‌ها روی گوشی خود، دکمه «تولید گزارش» در پایین را بزنید.\n
+۴. برای باز کردن یک Issue جدید، دکمه «گزارش در GitHub» را بزنید، فیلدها را پر کنید و فایل گزارش را پیوست کنید.
+    </string>
+    <string name="settings_debug_logging_step_warning">لطفاً پیش از اشتراک‌گذاری، فایل تولیدشده را از نظر اطلاعات حساس بررسی کنید. پس از پایان کار، ثبت گزارش را غیرفعال کنید.</string>
+    <string name="settings_debug_logging_step_warning_no_redaction">⚠️ حالت اشکال‌زدایی روشن است. سانسور گزارش‌ها غیرفعال است.</string>
+    <string name="settings_debug_logging_generate_report">تولید گزارش</string>
+    <string name="settings_debug_logging_report_on_github">گزارش در GitHub</string>
+    <string name="settings_debug_mode">فعال کردن حالت اشکال‌زدایی</string>
+    <string name="settings_debug_mode_description">نمایش گزینه‌های توسعه‌دهندگان، غیرفعال کردن سانسور گزارش‌ها.</string>
+    <string name="settings_debug_caller_number">شماره تلفن اشکال‌زدایی</string>
+
+    <!-- Settings Screen: About/Server Section -->
+    <string name="settings_copy_version">کپی نسخه</string>
+    <string name="settings_view_licenses">مشاهده مجوزها</string>
+    <string name="settings_open_github">کد منبع</string>
+    <string name="settings_open_github_description">متن‌باز | کد منبع</string>
+    <string name="settings_telegram_support">گروه پشتیبانی برنامه در تلگرام</string>
+    <string name="settings_telegram_support_description">گزارش باگ | درخواست قابلیت | اطلاعیه‌ها</string>
+    <string name="settings_telegram_channel">کانال معرفی برنامه در تلگرام</string>
+    <string name="settings_telegram_channel_description">کشف | بررسی | برنامه‌های کاربردی</string>
+
+    <!-- ContactSelection Dialog -->
+    <string name="contact_search_hint">جستجو بر اساس نام یا شماره...</string>
+    <string name="contact_select_all">انتخاب همه</string>
+    <string name="contact_unselect_all">لغو انتخاب همه</string>
+
+    <!-- ========================================== -->
+    <!-- SERVICES & BACKGROUND                      -->
+    <!-- ========================================== -->
+
+    <!-- Recording Service: Notifications -->
+    <string name="recording_standby_notification_title">تماس در حال انجام است</string>
+    <string name="recording_notification_cross_country_tip">🌐خارج از کشور</string>
+    <string name="recording_notification_current_country_tip">🏠داخل کشور</string>
+    <string name="recording_notification_title">در حال ضبط</string>
+    <string name="recording_notification_press_to_start">برای شروع ضبط ضربه بزنید</string>
+    <string name="recording_notification_waiting_shizuku">در انتظار شروع سرور Shizuku...</string>
+    <string name="recording_notification_press_to_pause">برای مکث در ضبط ضربه بزنید</string>
+    <string name="recording_notification_press_to_resume">برای ادامه ضبط ضربه بزنید</string>
+    <string name="recording_toast_standby">ورود به حالت آماده‌باش برای تماس %1$s.</string>
+    <string name="recording_toast_ended">تماس پایان یافت. ضبط متوقف شد.</string>
+    <string name="recording_toast_paused">ضبط متوقف شد (مکث).</string>
+    <string name="recording_toast_resumed">ضبط از سر گرفته شد.</string>
+    <string name="recording_started">ضبط آغاز شد.</string>
+
+    <!-- Post-recording file-actions notification -->
+    <string name="post_recording_notification_title">ضبط ذخیره شد</string>
+    <string name="post_recording_notification_text">تماس %1$s — برای باز کردن، اشتراک‌گذاری یا حذف ضربه بزنید.</string>
+    <string name="general_open">باز کردن</string>
+    <string name="general_share">اشتراک‌گذاری</string>
+    <string name="general_delete">حذف</string>
+
+    <!-- Call detection method -->
+    <string name="settings_call_detection_method">روش تشخیص تماس</string>
+    <string name="settings_call_detection_phone_state">وضعیت تلفن (پیش‌فرض)</string>
+    <string name="settings_call_detection_phone_state_desc">از پخش وضعیت تلفن سیستم استفاده می‌کند. در همه‌جا کار می‌کند.</string>
+    <string name="settings_call_detection_in_call_service">سرویس درون‌تماس</string>
+    <string name="settings_call_detection_in_call_service_desc">تماس‌ها را مستقیماً از طریق Telecom API اندروید تشخیص می‌دهد. ممکن است در برخی دستگاه‌ها قابل‌اعتمادتر باشد و همچنین می‌تواند تماس‌های WhatsApp/Telegram را بدون دسترسی به اعلان‌ها تشخیص دهد. نیاز به اعطای مجوز از طریق Shizuku دارد.</string>
+    <string name="settings_call_detection_grant_permission">اعطای مجوز از طریق Shizuku</string>
+    <string name="settings_call_detection_permission_granted">مجوز اعطا شد</string>
+    <string name="settings_call_detection_permission_missing">مجوز هنوز اعطا نشده است — برای اعطا از طریق Shizuku ضربه بزنید</string>
+    <string name="settings_post_recording_notification">اعلان پس از تماس</string>
+    <string name="settings_post_recording_notification_desc">پس از پایان هر ضبط، دکمه‌های باز کردن/اشتراک‌گذاری/حذف را نمایش می‌دهد.</string>
+
+    <!-- Recording Service: Errors -->
+    <string name="recording_error_title">خطای ضبط</string>
+    <string name="recording_error_folder_missing">پوشه خروجی انتخاب‌شده وجود ندارد، نامعتبر است یا مجوز نوشتن در آن را نداریم. یک پوشه در تنظیمات برنامه انتخاب کنید.</string>
+    <string name="recording_error_server_missing">فایل باینری Scrcpy-server وجود ندارد یا بررسی امنیتی SHA256 ناموفق بود. این اتفاق نباید رخ دهد؛ لطفاً آن را گزارش دهید.</string>
+    <string name="recording_error_file_creation">ایجاد فایل ضبط ناموفق بود. لطفاً مجوزهای حافظه را بررسی کنید و/یا یک پوشه ضبط جدید در تنظیمات برنامه انتخاب کنید.</string>
+    <string name="recording_error_start_failed">شروع ضبط ناموفق بود. هنگام فراخوانی متد binder در ShellService خطایی رخ داد.</string>
+    <string name="recording_unexpected_error">هنگام ضبط خطای غیرمنتظره‌ای رخ داد. لطفاً این مورد را همراه با مراحل بازتولید و گزارش‌های برنامه گزارش دهید.</string>
+    <string name="permission_shizuku_label">شیزوکو</string>
+
+    <!-- App call targets -->
+    <string name="app_call_target_whatsapp">واتساپ</string>
+    <string name="app_call_target_telegram">تلگرام</string>
+
+    <!-- Audio Codecs & Bitrate -->
+    <string name="audio_codec_opus">Opus</string>
+    <string name="audio_codec_aac">AAC</string>
+    <string name="audio_bitrate_kbps">%1$d kbps</string>
+
+    <!-- Audio Sources -->
+    <string name="audio_source_voice_comm">میکروفون ارتباط صوتی</string>
+    <string name="audio_source_mic">میکروفون استاندارد</string>
+    <string name="audio_source_voice_call">تماس صوتی</string>
+    <string name="audio_source_playback">پخش صدا</string>
+    <string name="audio_source_output">خروجی صدا (میکس از راه دور)</string>
+    <string name="audio_source_mic_unprocessed">میکروفون پردازش‌نشده</string>
+    <string name="audio_source_mic_camcorder">میکروفون دوربین</string>
+    <string name="audio_source_mic_voice_recognition">میکروفون تشخیص گفتار</string>
+    <string name="audio_source_voice_call_uplink">ارسال تماس صوتی (Uplink)</string>
+    <string name="audio_source_voice_call_downlink">دریافت تماس صوتی (Downlink)</string>
+    <string name="audio_source_voice_performance">عملکرد صوتی</string>
+
+    <!-- Debug & Server -->
+    <string name="settings_debug_action_ringing">در حال زنگ خوردن</string>
+    <string name="settings_debug_action_offhook">برداشتن گوشی (در حال تماس)</string>
+    <string name="settings_debug_action_idle">بیکار / پایان</string>
+    <string name="settings_scrcpy_server">سرور Scrcpy: %1$s</string>
+    <string name="disclaimer_body">با استفاده از این برنامه، تایید می‌کنید که این سلب مسئولیت را خوانده‌اید و می‌پذیرید که این نرم‌افزار تحت پروانه عمومی همگانی گنو نسخه ۳.۰ (GNU GPL v3.0) همراه با بندهای اضافی تحت بخش ۷ منتشر شده است.\n\nحق نشر © ۲۰۲۶ Kitsumed (Med)\n\nاین برنامه یک نرم‌افزار آزاد است؛ می‌توانید آن را طبق شرایط پروانه عمومی همگانی گنو منتشر کرده و/یا تغییر دهید.\n\nاین برنامه با این امید منتشر شده است که مفید باشد، اما بدون هرگونه ضمانت؛ حتی بدون ضمانت ضمنی قابل فروش بودن یا مناسب بودن برای یک منظور خاص.\n\nضبط تماس‌های تلفنی ممکن است تابع قوانین پیچیده و متفاوتی در کشورها و حوزه‌های قضایی مختلف باشد. به عنوان مثال، ممکن است لازم باشد قبل از ضبط مکالمات، رضایت تمام طرفین را جلب کنید. توسعه‌دهندگان و مشارکت‌کنندگان مسئولیتی در قبال هرگونه سوءاستفاده یا عواقب قانونی ناشی از استفاده از این برنامه ندارند.</string>
+
+    <!-- Recording Service: Errors Shizuku -->
+    <string name="recording_error_shizuku_disconnected_unexpectedly">اتصال Shizuku به‌طور غیرمنتظره قطع شد و باعث توقف فرآیند ضبط شد. (فرآیند Shizuku-Server متوقف شد)</string>
+    <string name="recording_shizuku_not_started">فرآیند Shizuku-Server متوقف است. لطفاً Shizuku را اجرا کنید و مطمئن شوید همیشه زمانی که برنامه می‌خواهد صدا ضبط کند، امکان اجرا دارد.</string>
+    <string name="recording_shizuku_permission_denied">لطفاً به برنامه اجازه استفاده از Shizuku را بدهید. مجوز رد شد.</string>
+    <string name="recording_shizuku_auth_key_missing">کلید احراز هویت Intentهای Shizuku وارد نشده است. لطفاً آن را در تنظیمات برنامه وارد کنید.</string>
+
+    <!-- Home Screen Additional Strings -->
+    <string name="home_recording_disabled_title">ضبط تماس خاموش است</string>
+    <string name="home_recording_disabled_desc">تماس‌ها نظارت یا ضبط نمی‌شوند. برای روشن کردن به تنظیمات بروید.</string>
+    <string name="delete_recording_title">حذف ضبط؟</string>
+    <string name="delete_recording_confirm">این کار ضبط %1$s را برای همیشه حذف می‌کند. این عمل قابل بازگشت نیست.</string>
+    <string name="recording_info_title">اطلاعات ضبط</string>
+    <string name="home_select">انتخاب</string>
+    <string name="home_select_all">انتخاب همه</string>
+    <string name="home_view_info">مشاهده اطلاعات</string>
+    <string name="home_view_contact">مشاهده مخاطب</string>
+    <string name="home_view_contacts">مشاهده مخاطبین</string>
+    <string name="home_add_favourite">افزودن به علاقه‌مندی‌ها</string>
+    <string name="home_remove_favourite">حذف از علاقه‌مندی‌ها</string>
+    <string name="home_note">یادداشت</string>
+
+    <!-- Additional Recorder UI Strings -->
+    <string name="rec_ever_call_recorder">ضبط تماس Ever</string>
+    <string name="rec_back">بازگشت</string>
+    <string name="rec_ever_dialer_settings">تنظیمات Ever Dialer</string>
+    <string name="rec_update_available">به‌روزرسانی موجود است</string>
+    <string name="rec_update_version_available">نسخه v%1$s در دسترس است.</string>
+    <string name="rec_update_install_prompt">آیا مایل هستید اکنون آن را دانلود و نصب کنید؟</string>
+    <string name="rec_download">دانلود</string>
+    <string name="rec_not_now">اکنون نه</string>
+    <string name="rec_downloading_update">در حال دانلود به‌روزرسانی</string>
+    <string name="rec_version_v">v%1$s</string>
+    <string name="rec_please_wait">لطفاً صبر کنید…</string>
+    <string name="rec_share_recordings">اشتراک‌گذاری ضبط‌ها</string>
+    <string name="rec_share_recording">اشتراک‌گذاری ضبط</string>
+    <string name="rec_delete_recording_one">حذف ۱ ضبط؟</string>
+    <string name="rec_delete_recording_many">حذف %1$d ضبط؟</string>
+    <string name="rec_delete_recording_one_desc">این کار ضبط انتخاب‌شده را برای همیشه حذف می‌کند. این عمل قابل بازگشت نیست.</string>
+    <string name="rec_delete_recording_many_desc">این کار ضبط‌های انتخاب‌شده را برای همیشه حذف می‌کند. این عمل قابل بازگشت نیست.</string>
+    <string name="rec_cancel_selection">لغو انتخاب</string>
+    <string name="rec_selected_count">%1$d مورد انتخاب شده</string>
+    <string name="rec_share_selected">اشتراک‌گذاری انتخاب‌شده‌ها</string>
+    <string name="rec_delete_selected">حذف انتخاب‌شده‌ها</string>
+    <string name="rec_search">جستجو</string>
+    <string name="rec_search_in_ever_dialer">جستجو در Ever Dialer</string>
+    <string name="rec_filter_all">همه</string>
+    <string name="rec_filter_favourites">علاقه‌مندی‌ها</string>
+    <string name="rec_sort_date">تاریخ</string>
+    <string name="rec_sort_name">نام</string>
+    <string name="rec_sort_newest_first">جدیدترین اول</string>
+    <string name="rec_sort_oldest_first">قدیمی‌ترین اول</string>
+    <string name="rec_sort_name_asc">نام الف ← ی</string>
+    <string name="rec_sort_name_desc">نام ی ← الف</string>
+    <string name="rec_swipe_favourite">علاقه‌مندی</string>
+    <string name="rec_swipe_info">اطلاعات</string>
+    <string name="rec_swipe_call">تماس</string>
+    <string name="rec_incoming">ورودی</string>
+    <string name="rec_outgoing">خروجی</string>
+    <string name="rec_multi_call_sub">۱ فعال، ۱ در انتظار • %1$s و %2$s</string>
+    <string name="rec_two_calls_connected">۲ تماس متصل است</string>
+    <string name="rec_selected">انتخاب‌شده</string>
+    <string name="rec_unknown">ناشناس</string>
+    <string name="rec_unknown_date">تاریخ نامشخص</string>
+    <string name="rec_today">امروز</string>
+    <string name="rec_yesterday">دیروز</string>
+    <string name="rec_info_type">نوع</string>
+    <string name="rec_info_merged_call">تماس ادغام‌شده (۲ نفر)</string>
+    <string name="rec_info_multi_party_call">تماس چندجانبه</string>
+    <string name="rec_info_contact_1">مخاطب ۱</string>
+    <string name="rec_info_number_1">شماره ۱</string>
+    <string name="rec_info_contact_2">مخاطب ۲</string>
+    <string name="rec_info_number_2">شماره ۲</string>
+    <string name="rec_info_contact">مخاطب</string>
+    <string name="rec_info_number">شماره</string>
+    <string name="rec_info_direction">جهت</string>
+    <string name="rec_info_date">تاریخ</string>
+    <string name="rec_info_time">زمان</string>
+    <string name="rec_info_duration">مدت‌زمان</string>
+    <string name="rec_info_size">حجم</string>
+    <string name="rec_info_format">قالب</string>
+    <string name="rec_info_favourite">علاقه‌مندی</string>
+    <string name="rec_yes">بله</string>
+    <string name="rec_no">خیر</string>
+    <string name="rec_empty_search_title">نتیجه‌ای یافت نشد</string>
+    <string name="rec_empty_search_body">عبارت جستجوی دیگری را امتحان کنید.</string>
+    <string name="rec_empty_fav_title">هنوز مورد علاقه‌مندی نیست</string>
+    <string name="rec_empty_fav_body">برای ذخیره در اینجا، روی آیکون قلب در هر ضبط ضربه بزنید.</string>
+    <string name="rec_empty_all_title">هنوز ضبطی وجود ندارد</string>
+    <string name="rec_empty_all_body">پس از ضبط تماس‌ها، فایل‌ها اینجا نمایش داده می‌شوند.</string>
+    <string name="rec_call_recording_section">ضبط تماس</string>
+    <string name="rec_enable_call_recording">فعال‌سازی ضبط تماس</string>
+    <string name="rec_call_recording_on_desc">ضبط تماس فعال است. برای توقف کامل نظارت بر تماس‌ها خاموش کنید.</string>
+    <string name="rec_call_recording_off_desc">خاموش — هیچ تماسی نظارت یا ضبط نمی‌شود.</string>
+    <string name="rec_appearance_section">ظاهر</string>
+    <string name="rec_show_menu_below_updates">نمایش منوی ضبط زیر به‌روزرسانی‌ها</string>
+    <string name="rec_show_menu_below_updates_desc">به‌طور معمول منوی ضبط تماس در تنظیمات Ever Dialer زیر تماس‌های جعلی قرار دارد. برای انتقال آن به بالا، دقیقاً زیر به‌روزرسانی‌ها با عنوان «ضبط تماس»، این گزینه را روشن کنید.</string>
+    <string name="rec_left_swipe_action">عمل کشیدن به چپ</string>
+    <string name="rec_right_swipe_action">عمل کشیدن به راست</string>
+    <string name="rec_swipe_none">هیچ‌کدام</string>
+    <string name="rec_swipe_toggle_favourite">افزودن/حذف از علاقه‌مندی‌ها</string>
+    <string name="rec_app_lock">قفل برنامه</string>
+    <string name="rec_app_lock_protected_with">محافظت‌شده با %1$s</string>
+    <string name="rec_app_lock_off_desc">خاموش · برای تنظیم ضربه بزنید</string>
+    <string name="rec_app_lock_pin">پین</string>
+    <string name="rec_app_lock_password">رمز عبور</string>
+    <string name="rec_app_lock_biometrics">بیومتریک</string>
+    <string name="rec_app_lock_off">خاموش</string>
+    <string name="rec_app_lock_enter_pin">پین خود را وارد کنید</string>
+    <string name="rec_app_lock_incorrect_pin">پین نادرست است، دوباره تلاش کنید.</string>
+    <string name="rec_app_lock_enter_pin_desc">برای ادامه پین خود را وارد کنید.</string>
+    <string name="rec_app_lock_enter_password">رمز عبور خود را وارد کنید</string>
+    <string name="rec_app_lock_incorrect_password">رمز عبور نادرست است، دوباره تلاش کنید.</string>
+    <string name="rec_app_lock_enter_password_desc">برای ادامه رمز عبور خود را وارد کنید.</string>
+    <string name="rec_app_lock_unlock">باز کردن قفل</string>
+    <string name="rec_app_lock_unlock_ever_call_recorder">باز کردن قفل ضبط تماس</string>
+    <string name="rec_app_lock_unlock_biometrics">باز کردن با بیومتریک</string>
+    <string name="rec_app_lock_biometrics_hint">برای ادامه از اثر انگشت یا چهره خود استفاده کنید.</string>
+    <string name="rec_app_lock_setup_title">تنظیم قفل برنامه</string>
+    <string name="rec_app_lock_setup_desc">انتخاب کنید پیش از باز شدن ضبط تماس Ever چگونه هویت خود را تایید کنید.</string>
+    <string name="rec_app_lock_pin_desc">یک کد عددی، %1$d رقم یا بیشتر</string>
+    <string name="rec_app_lock_password_desc">یک رمز عبور حروفی-عددی به انتخاب شما</string>
+    <string name="rec_app_lock_bio_ready">استفاده از اثر انگشت یا تشخیص چهره</string>
+    <string name="rec_app_lock_bio_none_enrolled">هنوز اثر انگشت یا چهره‌ای در این دستگاه تنظیم نشده است</string>
+    <string name="rec_app_lock_bio_no_hardware">این دستگاه حسگر بیومتریک ندارد</string>
+    <string name="rec_app_lock_bio_unavailable">به‌طور موقت در این دستگاه در دسترس نیست</string>
+    <string name="rec_app_lock_bio_enroll_system">تنظیم اثر انگشت یا چهره در تنظیمات سیستم</string>
+    <string name="rec_app_lock_create_pin">ایجاد پین</string>
+    <string name="rec_app_lock_create_pin_desc">%1$d تا %2$d رقم انتخاب کنید.</string>
+    <string name="rec_app_lock_confirm_pin">پین خود را تایید کنید</string>
+    <string name="rec_app_lock_pin_mismatch">پین‌ها مطابقت نداشتند - دوباره تلاش کنید.</string>
+    <string name="rec_app_lock_pin_confirm_desc">برای تایید یک بار دیگر وارد کنید.</string>
+    <string name="rec_app_lock_confirm_pin_cd">تایید پین</string>
+    <string name="rec_app_lock_create_password">ایجاد رمز عبور</string>
+    <string name="rec_app_lock_min_chars">حداقل از %1$d نویسه استفاده کنید.</string>
+    <string name="rec_app_lock_min_chars_error">حداقل از %1$d نویسه استفاده کنید</string>
+    <string name="rec_app_lock_confirm_password_label">تایید رمز عبور</string>
+    <string name="rec_app_lock_passwords_mismatch">رمزهای عبور مطابقت ندارند</string>
+    <string name="rec_app_lock_set_password">تنظیم رمز عبور</string>
+    <string name="rec_app_lock_confirm_you_lower">هویت خود را تایید کنید</string>
+    <string name="rec_app_lock_enable_bio_subtitle">برای فعال‌سازی قفل برنامه از اثر انگشت یا چهره استفاده کنید</string>
+    <string name="rec_app_lock_confirm_you_title">هویت خود را تایید کنید</string>
+    <string name="rec_app_lock_bio_prompt_desc">برای فعال‌سازی بازگشایی بیومتریک، اعلان سیستم را دنبال کنید.</string>
+    <string name="rec_app_lock_try_again">تلاش مجدد</string>
+    <string name="rec_app_lock_use_pin_or_password">استفاده از پین یا رمز عبور</string>
+    <string name="rec_app_lock_enabled_title">قفل برنامه فعال شد</string>
+    <string name="rec_app_lock_backspace">پاک کردن</string>
+    <string name="rec_app_lock_confirm">تایید</string>
+    <string name="rec_app_lock_hide_password">پنهان کردن رمز عبور</string>
+    <string name="rec_app_lock_show_password">نمایش رمز عبور</string>
+    <string name="rec_biometric_unavailable">احراز هویت بیومتریک در حال حاضر در دسترس نیست.</string>
+    <string name="rec_auto_delete">حذف خودکار</string>
+    <string name="rec_auto_delete_time">حذف خودکار بر اساس زمان</string>
+    <string name="rec_auto_delete_time_label">حذف ضبط‌های قدیمی‌تر از:</string>
+    <string name="rec_amount">مقدار</string>
+    <string name="rec_unit_hours">ساعت</string>
+    <string name="rec_unit_days">روز</string>
+    <string name="rec_auto_delete_time_summary">ضبط‌های قدیمی‌تر از %1$s %2$s در باز کردن بعدی برنامه حذف خواهند شد</string>
+    <string name="rec_auto_delete_space">حذف خودکار بر اساس فضا</string>
+    <string name="rec_auto_delete_space_label">حذف قدیمی‌ترین ضبط‌ها وقتی پوشه بیشتر شود از:</string>
+    <string name="rec_size">اندازه</string>
+    <string name="rec_unit_mb">مگابایت</string>
+    <string name="rec_unit_gb">گیگابایت</string>
+    <string name="rec_auto_delete_space_summary">قدیمی‌ترین ضبط‌ها وقتی حجم پوشه از %1$s %2$s بیشتر شود حذف می‌شوند</string>
+    <string name="rec_recording_title">ضبط</string>
+    <string name="rec_seek_back_5s">۵ ثانیه عقب</string>
+    <string name="rec_play">پخش</string>
+    <string name="rec_seek_forward_5s">۵ ثانیه جلو</string>
+    <string name="rec_notes">یادداشت‌ها</string>
+    <string name="rec_match">تطابق</string>
+    <string name="rec_notes_placeholder">یادداشت‌هایی درباره این تماس بنویسید…</string>
+    <string name="rec_preview_with_highlights">پیش‌نمایش با برجسته‌سازی:</string>
+    <string name="rec_exit">خروج</string>
+    <string name="rec_setup_progress">پیشرفت راه‌اندازی</string>
+    <string name="rec_welcome_title">خوش آمدید!</string>
+    <string name="rec_welcome_support_body">تنها با عضویت در کانال تلگرام من و گروه پشتیبانی برنامه از مسیر تنظیمات &gt; درباره می‌توانید از من حمایت کنید</string>
+    <string name="rec_welcome_tags">اطلاعیه‌ها · به‌روزرسانی‌ها · درخواست قابلیت · رفع باگ · پشتیبانی</string>
+    <string name="rec_welcome_join">عضویت</string>
+    <string name="rec_downloading_generic">در حال دانلود…</string>
+    <string name="rec_downloading_file">در حال دانلود %1$s…</string>
+    <string name="rec_download_failed">دانلود ناموفق بود: %1$s</string>
+    <string name="rec_internal_storage">حافظه داخلی</string>
+    <string name="rec_memory_card">کارت حافظه</string>
+    <string name="rec_save_recordings">ذخیره ضبط‌ها</string>
+    <string name="rec_choose_storage_location">یک محل ذخیره‌سازی انتخاب کنید</string>
+    <string name="rec_save_here">ذخیره در اینجا</string>
+    <string name="rec_save_count">ذخیره (%1$d)</string>
+    <string name="rec_save">ذخیره</string>
+    <string name="rec_folder_count_one">۱ پوشه</string>
+    <string name="rec_folder_count_many">%1$d پوشه</string>
+    <string name="rec_no_subfolders_title">زیرپوشه‌ای اینجا نیست</string>
+    <string name="rec_no_subfolders_desc">همچنان می‌توانید در این مکان ذخیره کنید.</string>
+    <string name="rec_free_space">%1$s آزاد از %2$s</string>
+    <string name="rec_update_notif_title">به‌روزرسانی ضبط تماس Ever</string>
+    <string name="rec_update_notif_desc">در حال دانلود آخرین نسخه…</string>
+    <string name="rec_install_failed">نصب ناموفق بود: %1$s</string>
+    <string name="rec_failed_delete_one">حذف ۱ ضبط ناموفق بود</string>
+    <string name="rec_failed_delete_many">حذف %1$d ضبط ناموفق بود</string>
+    <string name="rec_failed_delete_single">حذف ضبط ناموفق بود</string>
+    <string name="rec_failed_save_recordings">ذخیره ضبط‌ها ناموفق بود</string>
+    <string name="rec_saved_one">۱ ضبط ذخیره شد</string>
+    <string name="rec_saved_many">%1$d ضبط ذخیره شد</string>
+    <string name="rec_saved_partial">%1$d مورد ذخیره شد، %2$d مورد ناموفق بود</string>
+    <string name="rec_notif_channel_group">کانال ضبط</string>
+    <string name="rec_notif_channel_service">سرویس پیش‌زمینه ضبط</string>
+    <string name="rec_notif_channel_error">خطاهای ضبط</string>
+    <string name="rec_notif_channel_post_call">ضبط ذخیره شد</string>
+    <string name="rec_notif_channel_silent">آماده‌سازی ضبط (پنهان)</string>
+    <string name="rec_english_fallback">انگلیسی (به‌عنوان جایگزین)</string>
+</resources>

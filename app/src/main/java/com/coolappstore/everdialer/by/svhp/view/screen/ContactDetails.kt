@@ -9,6 +9,9 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.telecom.TelecomManager
 import android.media.RingtoneManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -178,8 +181,9 @@ fun ContactDetailsScreen(
         else null
     }
 
-    val displayPhone = phoneNumber ?: contact?.phoneNumbers?.firstOrNull() ?: "Unknown"
-    val displayName = contact?.name ?: phoneNumber ?: "Unknown"
+    val unknownLabel = tr("Unknown")
+    val displayPhone = (phoneNumber ?: contact?.phoneNumbers?.firstOrNull())?.takeIf { it != "Unknown" } ?: unknownLabel
+    val displayName = contact?.name ?: phoneNumber?.takeIf { it != "Unknown" } ?: unknownLabel
     val context = LocalContext.current
     val telecomManager = remember { context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager }
     val prefs = koinInject<PreferenceManager>()
@@ -453,7 +457,8 @@ fun ContactDetailsScreen(
             contact?.id?.let { ContactRingtoneUtils.getCustomRingtoneUri(context, it) }
         }
     }
-    val contactRingtoneLabel by produceState(initialValue = "Default (System Ringtone)", contactRingtoneUri) {
+    val appLang = LocalAppLanguage.current
+    val contactRingtoneLabel by produceState(initialValue = tr("Default (System Ringtone)"), contactRingtoneUri, appLang) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             ContactRingtoneUtils.ringtoneLabel(context, contactRingtoneUri)
         }
@@ -498,7 +503,7 @@ fun ContactDetailsScreen(
     fun launchSocialApp(app: String, number: String) {
         if (app == "truecaller") {
             val opened = openTruecaller(context, number)
-            if (!opened) android.widget.Toast.makeText(context, "Truecaller isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+            if (!opened) android.widget.Toast.makeText(context, context.trStr("Truecaller isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
         } else {
             socialSelectedNumber = number
             showAppQuickActions = app
@@ -520,7 +525,7 @@ fun ContactDetailsScreen(
     fun launchTextApp(action: String, number: String) {
         when (action) {
             "sms" -> {
-                if (number.isNotBlank() && number != "Unknown") {
+                if (number.isNotBlank() && number != "Unknown" && number != unknownLabel) {
                     if (com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager.isDefaultSms(context)) {
                         navigator.navigate(
                             SmsChatScreenDestination(
@@ -539,11 +544,11 @@ fun ContactDetailsScreen(
             }
             "whatsapp" -> {
                 val opened = openWhatsAppChat(context, number)
-                if (!opened) android.widget.Toast.makeText(context, "WhatsApp isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!opened) android.widget.Toast.makeText(context, context.trStr("WhatsApp isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             }
             "whatsapp_business" -> {
                 val opened = openWhatsAppBusinessChat(context, number)
-                if (!opened) android.widget.Toast.makeText(context, "WhatsApp Business isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!opened) android.widget.Toast.makeText(context, context.trStr("WhatsApp Business isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -584,7 +589,7 @@ fun ContactDetailsScreen(
             contactDefaultNumber != null -> contactDefaultNumber
             contact != null && contactPhoneNumbers.size == 1 -> contactPhoneNumbers.first()
             contact != null && contactPhoneNumbers.size > 1 -> null
-            displayPhone != "Unknown" -> displayPhone
+            displayPhone != "Unknown" && displayPhone != unknownLabel -> displayPhone
             else -> null
         }
         if (targetNumber != null) {
@@ -685,7 +690,7 @@ fun ContactDetailsScreen(
                         "whatsapp_business" -> openWhatsAppBusinessChat(context, socialPhone)
                         else -> openTelegramChat(context, socialPhone)
                     }
-                    if (!opened) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                    if (!opened) android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onVoiceCall = {
@@ -696,7 +701,7 @@ fun ContactDetailsScreen(
                     "telegram" -> startTelegramVoiceCall(context, socialPhone)
                     else -> startGoogleMeetVoiceCall(context, socialPhone)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
             },
             onVideoCall = {
                 showAppQuickActions = null
@@ -706,7 +711,7 @@ fun ContactDetailsScreen(
                     "telegram" -> startTelegramVideoCall(context, socialPhone)
                     else -> startGoogleMeetVideoCall(context, socialPhone)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, context.trStr("%1\$s isn't installed", appLabel), android.widget.Toast.LENGTH_SHORT).show()
             },
             onDismiss = { showAppQuickActions = null }
         )
@@ -740,7 +745,7 @@ fun ContactDetailsScreen(
                         context, contact.id, displayName, contact.photoUri
                     )
                 } else {
-                    android.widget.Toast.makeText(context, "Save this number as a contact first", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, context.trStr("Save this number as a contact first"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onCallDirectly = {
@@ -793,7 +798,7 @@ fun ContactDetailsScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Visibility",
+                        tr("Visibility"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
@@ -818,12 +823,12 @@ fun ContactDetailsScreen(
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "All locations (${distinctVisibilityAccounts.size})",
+                                    tr("All locations (%1\$d)", distinctVisibilityAccounts.size),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Show across all accounts by default (Recommended)",
+                                    tr("Show across all accounts by default (Recommended)"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -894,7 +899,7 @@ fun ContactDetailsScreen(
                 contactsViewModel.moveContact(contact, target) { success ->
                     android.widget.Toast.makeText(
                         context,
-                        if (success) "Moved to ${target.label}" else "Couldn't move contact",
+                        if (success) context.trStr("Moved to %1\$s", target.label) else context.trStr("Couldn't move contact"),
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -938,7 +943,7 @@ fun ContactDetailsScreen(
                 },
                 title = {
                     Text(
-                        text = if (isContactBlocked) "Unblock $displayName?" else "Block $displayName?",
+                        text = if (isContactBlocked) tr("Unblock %1\$s?", displayName) else tr("Block %1\$s?", displayName),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -946,8 +951,8 @@ fun ContactDetailsScreen(
                 },
                 text = {
                     Text(
-                        text = if (isContactBlocked) "You will start receiving incoming calls and messages from this contact again."
-                        else "You will no longer receive incoming calls or messages from this contact. Calls from blocked numbers will be declined automatically.",
+                        text = if (isContactBlocked) tr("You will start receiving incoming calls and messages from this contact again.")
+                        else tr("You will no longer receive incoming calls or messages from this contact. Calls from blocked numbers will be declined automatically."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -972,7 +977,7 @@ fun ContactDetailsScreen(
                             contentColor = if (isContactBlocked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
                         )
                     ) {
-                        Text(if (isContactBlocked) "Unblock" else "Block", fontWeight = FontWeight.SemiBold)
+                        Text(if (isContactBlocked) tr("Unblock") else tr("Block"), fontWeight = FontWeight.SemiBold)
                     }
                 },
                 dismissButton = {
@@ -984,7 +989,7 @@ fun ContactDetailsScreen(
                             contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
-                        Text("Cancel")
+                        Text("Cancel".tr())
                     }
                 }
             )
@@ -1015,7 +1020,7 @@ fun ContactDetailsScreen(
                 },
                 title = {
                     Text(
-                        "Background & PFP",
+                        tr("Background & PFP"),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -1027,7 +1032,7 @@ fun ContactDetailsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            "Choose which call screen to customize for this contact:",
+                            tr("Choose which call screen to customize for this contact:"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -1066,8 +1071,8 @@ fun ContactDetailsScreen(
                                 }
                                 Spacer(Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Incoming Call", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                    Text("Background & Contact PFP", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Incoming Call"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text(tr("Background & Contact PFP"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -1105,8 +1110,8 @@ fun ContactDetailsScreen(
                                 }
                                 Spacer(Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Ongoing Call", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                    Text("Background & Contact PFP", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Ongoing Call"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text(tr("Background & Contact PFP"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -1119,7 +1124,7 @@ fun ContactDetailsScreen(
                         onClick = { showBackgroundPfpChoiceDialog = false },
                         shape = RoundedCornerShape(100)
                     ) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                 }
             )
@@ -1268,7 +1273,7 @@ fun ContactDetailsScreen(
                                 IconButton(onClick = { closeWithAnimation() }) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Back",
+                                        contentDescription = tr("Back"),
                                         tint = topFloatingContentColor,
                                         modifier = Modifier
                                             .size(24.dp * iconSizeScale)
@@ -1290,40 +1295,40 @@ fun ContactDetailsScreen(
                                 CompositionLocalProvider(LocalContentColor provides topFloatingContentColor) {
                                     IconButton(onClick = {
                                         if (shortcutNumbers.isEmpty()) {
-                                            android.widget.Toast.makeText(context, "No phone number to add", android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(context, context.trStr("No phone number to add"), android.widget.Toast.LENGTH_SHORT).show()
                                         } else if (shortcutNumbers.size > 1) {
                                             showShortcutNumberPicker = true
                                         } else {
                                             pendingShortcutNumber = shortcutNumbers.first()
                                             showShortcutActionPicker = true
                                         }
-                                    }) { Icon(Icons.Default.AddToHomeScreen, "Add to Home Screen", tint = topFloatingContentColor) }
-                                    IconButton(onClick = { showQrDialog = true }) { Icon(Icons.Outlined.QrCode2, "QR Code", tint = topFloatingContentColor) }
+                                    }) { Icon(Icons.Default.AddToHomeScreen, tr("Add to Home Screen"), tint = topFloatingContentColor) }
+                                    IconButton(onClick = { showQrDialog = true }) { Icon(Icons.Outlined.QrCode2, tr("QR Code"), tint = topFloatingContentColor) }
                                     if (contact != null) {
                                         IconButton(onClick = { contactsViewModel.toggleFavorite(contact) }) {
-                                            Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, "Favorite", tint = if (isFavorite) Color.Red else topFloatingContentColor)
+                                            Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, tr("Favorite"), tint = if (isFavorite) Color.Red else topFloatingContentColor)
                                         }
                                         IconButton(onClick = { showBlockConfirm = true }) {
                                             Icon(
                                                 if (isContactBlocked) Icons.Default.Block else Icons.Outlined.Block,
-                                                contentDescription = if (isContactBlocked) "Unblock" else "Block",
+                                                contentDescription = if (isContactBlocked) tr("Unblock") else tr("Block"),
                                                 tint = if (isContactBlocked) MaterialTheme.colorScheme.error else topFloatingContentColor
                                             )
                                         }
                                         IconButton(onClick = {
                                             navigator.navigate(ContactEditScreenDestination(contactId = contact.id))
-                                        }) { Icon(Icons.Default.Edit, "Edit", tint = topFloatingContentColor) }
+                                        }) { Icon(Icons.Default.Edit, tr("Edit"), tint = topFloatingContentColor) }
                                     } else if (phoneNumber != null && phoneNumber != "Unknown") {
                                         IconButton(onClick = { showBlockConfirm = true }) {
                                             Icon(
                                                 if (isContactBlocked) Icons.Default.Block else Icons.Outlined.Block,
-                                                contentDescription = if (isContactBlocked) "Unblock" else "Block",
+                                                contentDescription = if (isContactBlocked) tr("Unblock") else tr("Block"),
                                                 tint = if (isContactBlocked) MaterialTheme.colorScheme.error else topFloatingContentColor
                                             )
                                         }
                                         IconButton(onClick = {
                                             showAddContactChoiceDialog = true
-                                        }) { Icon(Icons.Default.PersonAdd, "Add Contact", tint = topFloatingContentColor) }
+                                        }) { Icon(Icons.Default.PersonAdd, tr("Add Contact"), tint = topFloatingContentColor) }
                                     }
                                 }
                             }
@@ -1436,7 +1441,7 @@ fun ContactDetailsScreen(
                                                             else showNumberPicker = true
                                                         }
                                                         else if (contact != null && contactPhoneNumbers.isNotEmpty()) initiateCall(contactPhoneNumbers.first())
-                                                        else if (displayPhone != "Unknown") initiateCall(displayPhone)
+                                                        else if (displayPhone != "Unknown" && displayPhone != unknownLabel) initiateCall(displayPhone)
                                                     },
                                                     onLongClick = {
                                                         showCallLongPressMenu = true
@@ -1451,9 +1456,9 @@ fun ContactDetailsScreen(
                                                 horizontalArrangement = Arrangement.Center,
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                Icon(painter = painterResource(callIconRes), contentDescription = "Call", modifier = Modifier.size(26.dp))
+                                                Icon(painter = painterResource(callIconRes), contentDescription = tr("Call"), modifier = Modifier.size(26.dp))
                                                 Spacer(modifier = Modifier.width(10.dp))
-                                                Text("Call", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+                                                Text(tr("Call"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                                             }
                                         }
 
@@ -1482,9 +1487,9 @@ fun ContactDetailsScreen(
                                                         horizontalArrangement = Arrangement.Center,
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        Icon(Icons.Default.SimCard, contentDescription = "SIM 1", modifier = Modifier.size(20.dp))
+                                                        Icon(Icons.Default.SimCard, contentDescription = tr("SIM 1"), modifier = Modifier.size(20.dp))
                                                         Spacer(modifier = Modifier.width(6.dp))
-                                                        Text("SIM 1", fontWeight = FontWeight.SemiBold)
+                                                        Text(tr("SIM 1"), fontWeight = FontWeight.SemiBold)
                                                     }
                                                 }
                                                 if (hasTwoSims) {
@@ -1503,9 +1508,9 @@ fun ContactDetailsScreen(
                                                             horizontalArrangement = Arrangement.Center,
                                                             verticalAlignment = Alignment.CenterVertically
                                                         ) {
-                                                            Icon(Icons.Default.SimCard, contentDescription = "SIM 2", modifier = Modifier.size(20.dp))
+                                                            Icon(Icons.Default.SimCard, contentDescription = tr("SIM 2"), modifier = Modifier.size(20.dp))
                                                             Spacer(modifier = Modifier.width(6.dp))
-                                                            Text("SIM 2", fontWeight = FontWeight.SemiBold)
+                                                            Text(tr("SIM 2"), fontWeight = FontWeight.SemiBold)
                                                         }
                                                     }
                                                 }
@@ -1577,9 +1582,9 @@ fun ContactDetailsScreen(
                                                 horizontalArrangement = Arrangement.Center,
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                Icon(Icons.AutoMirrored.Filled.Message, contentDescription = "Text", modifier = Modifier.size(26.dp))
+                                                Icon(Icons.AutoMirrored.Filled.Message, contentDescription = tr("Text"), modifier = Modifier.size(26.dp))
                                                 Spacer(modifier = Modifier.width(10.dp))
-                                                Text("Text", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+                                                Text(tr("Text"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                                             }
                                         }
 
@@ -1639,10 +1644,10 @@ fun ContactDetailsScreen(
                                         contactPhoneNumbers.forEachIndexed { index, number ->
                                             val isPrimary = contactDefaultNumber == number
                                             val phoneEntry = contact.phones.firstOrNull { it.number == number || numbersLikelyMatch(it.number, number) }
-                                            val typeLabel = if (phoneEntry != null) getPhoneTypeLabel(phoneEntry.type, phoneEntry.label) else "Mobile"
+                                            val typeLabel = tr(if (phoneEntry != null) getPhoneTypeLabel(phoneEntry.type, phoneEntry.label) else "Mobile")
                                             RivoListItem(
                                                 headline = number,
-                                                supporting = if (isPrimary) "$typeLabel • Primary" else typeLabel,
+                                                supporting = if (isPrimary) tr("%1\$s • Primary", typeLabel) else typeLabel,
                                                 leadingIcon = Icons.Default.Phone,
                                                 compact = contactPhoneNumbers.size > 1,
                                                 onClick = { initiateCall(number) },
@@ -1755,7 +1760,7 @@ fun ContactDetailsScreen(
                                                 selectedNumberForMenu = null
                                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone number", menuNum))
-                                                android.widget.Toast.makeText(context, "Number copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.trStr("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         if (contact != null) {
@@ -1796,7 +1801,7 @@ fun ContactDetailsScreen(
                                             iconTint = Color(0xFFFF9800),
                                             onClick = {
                                                 selectedNumberForMenu = null
-                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown") {
+                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown" && displayName != unknownLabel) {
                                                     "$displayName\n$menuNum"
                                                 } else {
                                                     menuNum
@@ -1805,7 +1810,7 @@ fun ContactDetailsScreen(
                                                     type = "text/plain"
                                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                                 }
-                                                context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                context.startActivity(Intent.createChooser(shareIntent, context.trStr("Share contact")))
                                             }
                                         )
                                         if (contact != null) {
@@ -1821,7 +1826,7 @@ fun ContactDetailsScreen(
                                                     onClick = {
                                                         selectedNumberForMenu = null
                                                         prefs.setContactDefaultNumber(contactSimKey, null)
-                                                        android.widget.Toast.makeText(context, "Unset as primary number", android.widget.Toast.LENGTH_SHORT).show()
+                                                        android.widget.Toast.makeText(context, context.trStr("Unset as primary number"), android.widget.Toast.LENGTH_SHORT).show()
                                                     }
                                                 )
                                             } else {
@@ -1832,7 +1837,7 @@ fun ContactDetailsScreen(
                                                     onClick = {
                                                         selectedNumberForMenu = null
                                                         prefs.setContactDefaultNumber(contactSimKey, menuNum)
-                                                        android.widget.Toast.makeText(context, "Set as primary number", android.widget.Toast.LENGTH_SHORT).show()
+                                                        android.widget.Toast.makeText(context, context.trStr("Set as primary number"), android.widget.Toast.LENGTH_SHORT).show()
                                                     }
                                                 )
                                             }
@@ -1851,9 +1856,9 @@ fun ContactDetailsScreen(
                                                     }
                                                     contactsViewModel.deletePhoneNumber(contact.id, menuNum) { success ->
                                                         if (success) {
-                                                            android.widget.Toast.makeText(context, "Number deleted", android.widget.Toast.LENGTH_SHORT).show()
+                                                            android.widget.Toast.makeText(context, context.trStr("Number deleted"), android.widget.Toast.LENGTH_SHORT).show()
                                                         } else {
-                                                            android.widget.Toast.makeText(context, "Failed to delete number", android.widget.Toast.LENGTH_SHORT).show()
+                                                            android.widget.Toast.makeText(context, context.trStr("Failed to delete number"), android.widget.Toast.LENGTH_SHORT).show()
                                                         }
                                                     }
                                                 }
@@ -1888,7 +1893,7 @@ fun ContactDetailsScreen(
                                                 selectedEmailForMenu = null
                                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Email", menuEmail))
-                                                android.widget.Toast.makeText(context, "Email copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.trStr("Email copied"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         RivoDropdownMenuItem(
@@ -1919,7 +1924,7 @@ fun ContactDetailsScreen(
                                             iconTint = Color(0xFFFF9800),
                                             onClick = {
                                                 selectedEmailForMenu = null
-                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown") {
+                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown" && displayName != unknownLabel) {
                                                     "$displayName\n$menuEmail"
                                                 } else {
                                                     menuEmail
@@ -1928,7 +1933,7 @@ fun ContactDetailsScreen(
                                                     type = "text/plain"
                                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                                 }
-                                                context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                context.startActivity(Intent.createChooser(shareIntent, context.trStr("Share contact")))
                                             }
                                         )
                                     }
@@ -1960,7 +1965,7 @@ fun ContactDetailsScreen(
                                                 selectedAddressForMenu = null
                                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Address", menuAddress))
-                                                android.widget.Toast.makeText(context, "Address copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.trStr("Address copied"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         RivoDropdownMenuItem(
@@ -1991,7 +1996,7 @@ fun ContactDetailsScreen(
                                             iconTint = Color(0xFFFF9800),
                                             onClick = {
                                                 selectedAddressForMenu = null
-                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown") {
+                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown" && displayName != unknownLabel) {
                                                     "$displayName\n$menuAddress"
                                                 } else {
                                                     menuAddress
@@ -2000,7 +2005,7 @@ fun ContactDetailsScreen(
                                                     type = "text/plain"
                                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                                 }
-                                                context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                context.startActivity(Intent.createChooser(shareIntent, context.trStr("Share contact")))
                                             }
                                         )
                                     }
@@ -2013,12 +2018,12 @@ fun ContactDetailsScreen(
                                                 originalNumberValue = null
                                             },
                                             shape = RoundedCornerShape(28.dp),
-                                            title = { Text("Edit number") },
+                                            title = { Text(tr("Edit number")) },
                                             text = {
                                                 OutlinedTextField(
                                                     value = editedNumber,
                                                     onValueChange = { editedNumber = it },
-                                                    label = { Text("Phone number") },
+                                                    label = { Text(tr("Phone number")) },
                                                     singleLine = true,
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                                     modifier = Modifier.fillMaxWidth()
@@ -2057,14 +2062,14 @@ fun ContactDetailsScreen(
                                                                 if (contactDefaultNumber == oldNum) {
                                                                     prefs.setContactDefaultNumber(contactSimKey, newNum)
                                                                 }
-                                                                android.widget.Toast.makeText(context, "Number updated", android.widget.Toast.LENGTH_SHORT).show()
+                                                                android.widget.Toast.makeText(context, context.trStr("Number updated"), android.widget.Toast.LENGTH_SHORT).show()
                                                             } else {
                                                                 navigator.navigate(ContactEditScreenDestination(initialPhone = newNum))
                                                             }
                                                         }
                                                     }
                                                 ) {
-                                                    Text("Save")
+                                                    Text(tr("Save"))
                                                 }
                                             },
                                             dismissButton = {
@@ -2074,7 +2079,7 @@ fun ContactDetailsScreen(
                                                         originalNumberValue = null
                                                     }
                                                 ) {
-                                                    Text("Cancel")
+                                                    Text(tr("Cancel"))
                                                 }
                                             }
                                         )
@@ -2088,12 +2093,12 @@ fun ContactDetailsScreen(
                                                 originalEmailValue = null
                                             },
                                             shape = RoundedCornerShape(28.dp),
-                                            title = { Text("Edit email") },
+                                            title = { Text(tr("Edit email")) },
                                             text = {
                                                 OutlinedTextField(
                                                     value = editedEmail,
                                                     onValueChange = { editedEmail = it },
-                                                    label = { Text("Email") },
+                                                    label = { Text(tr("Email")) },
                                                     singleLine = true,
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                                                     modifier = Modifier.fillMaxWidth()
@@ -2117,12 +2122,12 @@ fun ContactDetailsScreen(
                                                                     originalContact = contact,
                                                                     updateAllAccounts = true
                                                                 )
-                                                                android.widget.Toast.makeText(context, "Email updated", android.widget.Toast.LENGTH_SHORT).show()
+                                                                android.widget.Toast.makeText(context, context.trStr("Email updated"), android.widget.Toast.LENGTH_SHORT).show()
                                                             }
                                                         }
                                                     }
                                                 ) {
-                                                    Text("Save")
+                                                    Text(tr("Save"))
                                                 }
                                             },
                                             dismissButton = {
@@ -2132,7 +2137,7 @@ fun ContactDetailsScreen(
                                                         originalEmailValue = null
                                                     }
                                                 ) {
-                                                    Text("Cancel")
+                                                    Text(tr("Cancel"))
                                                 }
                                             }
                                         )
@@ -2146,12 +2151,12 @@ fun ContactDetailsScreen(
                                                 originalAddressValue = null
                                             },
                                             shape = RoundedCornerShape(28.dp),
-                                            title = { Text("Edit location") },
+                                            title = { Text(tr("Edit location")) },
                                             text = {
                                                 OutlinedTextField(
                                                     value = editedAddress,
                                                     onValueChange = { editedAddress = it },
-                                                    label = { Text("Location") },
+                                                    label = { Text(tr("Location")) },
                                                     singleLine = false,
                                                     maxLines = 3,
                                                     modifier = Modifier.fillMaxWidth()
@@ -2175,12 +2180,12 @@ fun ContactDetailsScreen(
                                                                     originalContact = contact,
                                                                     updateAllAccounts = true
                                                                 )
-                                                                android.widget.Toast.makeText(context, "Location updated", android.widget.Toast.LENGTH_SHORT).show()
+                                                                android.widget.Toast.makeText(context, context.trStr("Location updated"), android.widget.Toast.LENGTH_SHORT).show()
                                                             }
                                                         }
                                                     }
                                                 ) {
-                                                    Text("Save")
+                                                    Text(tr("Save"))
                                                 }
                                             },
                                             dismissButton = {
@@ -2190,7 +2195,7 @@ fun ContactDetailsScreen(
                                                         originalAddressValue = null
                                                     }
                                                 ) {
-                                                    Text("Cancel")
+                                                    Text(tr("Cancel"))
                                                 }
                                             }
                                         )
@@ -2219,7 +2224,7 @@ fun ContactDetailsScreen(
                                                             val number = contact.phoneNumbers.firstOrNull() ?: displayPhone
                                                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                             clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone number", number))
-                                                            android.widget.Toast.makeText(context, "Number copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                            android.widget.Toast.makeText(context, context.trStr("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                                                         }
                                                     )
                                                     "share_contact" -> RivoExpressiveButton(
@@ -2235,7 +2240,7 @@ fun ContactDetailsScreen(
                                                                 type = "text/plain"
                                                                 putExtra(Intent.EXTRA_TEXT, "$displayName\n${numbersToShare.joinToString(", ")}")
                                                             }
-                                                            context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                            context.startActivity(Intent.createChooser(shareIntent, context.trStr("Share contact")))
                                                         }
                                                     )
                                                     "move_contact" -> RivoExpressiveButton(
@@ -2286,7 +2291,7 @@ fun ContactDetailsScreen(
                                                 RivoExpressiveButton(
                                                     modifier = Modifier.widthIn(min = 76.dp),
                                                     icon = Icons.Default.Chat, iconBitmap = whatsAppIcon, label = "WhatsApp", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
-                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        if (displayPhone == "Unknown" || displayPhone == unknownLabel) return@RivoExpressiveButton
                                                         chooseSocialApp("whatsapp")
                                                     }
                                                 )
@@ -2295,7 +2300,7 @@ fun ContactDetailsScreen(
                                                 RivoExpressiveButton(
                                                     modifier = Modifier.widthIn(min = 76.dp),
                                                     icon = Icons.Default.Chat, iconBitmap = whatsAppBusinessIcon, label = "WA Business", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
-                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        if (displayPhone == "Unknown" || displayPhone == unknownLabel) return@RivoExpressiveButton
                                                         chooseSocialApp("whatsapp_business")
                                                     }
                                                 )
@@ -2304,7 +2309,7 @@ fun ContactDetailsScreen(
                                                 RivoExpressiveButton(
                                                     modifier = Modifier.widthIn(min = 76.dp),
                                                     icon = Icons.Default.Send, iconBitmap = telegramIcon, label = "Telegram", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
-                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        if (displayPhone == "Unknown" || displayPhone == unknownLabel) return@RivoExpressiveButton
                                                         chooseSocialApp("telegram")
                                                     }
                                                 )
@@ -2313,7 +2318,7 @@ fun ContactDetailsScreen(
                                                 RivoExpressiveButton(
                                                     modifier = Modifier.widthIn(min = 76.dp),
                                                     icon = Icons.Default.VideoCall, iconBitmap = meetIcon, label = "Meet", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
-                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        if (displayPhone == "Unknown" || displayPhone == unknownLabel) return@RivoExpressiveButton
                                                         chooseSocialApp("googlemeet")
                                                     }
                                                 )
@@ -2322,7 +2327,7 @@ fun ContactDetailsScreen(
                                                 RivoExpressiveButton(
                                                     modifier = Modifier.widthIn(min = 76.dp),
                                                     icon = Icons.Default.Search, iconBitmap = truecallerIcon, label = "Truecaller", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
-                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        if (displayPhone == "Unknown" || displayPhone == unknownLabel) return@RivoExpressiveButton
                                                         chooseSocialApp("truecaller")
                                                     }
                                                 )
@@ -2412,7 +2417,7 @@ fun ContactDetailsScreen(
                                                 ) {
                                                     Icon(
                                                         Icons.Default.MoreVert,
-                                                        contentDescription = "Description options",
+                                                        contentDescription = tr("Description options"),
                                                         tint = MaterialTheme.colorScheme.primary,
                                                         modifier = Modifier.size(20.dp)
                                                     )
@@ -2422,7 +2427,7 @@ fun ContactDetailsScreen(
                                                     onDismissRequest = { showDescriptionOverflowMenu = false }
                                                 ) {
                                                     DropdownMenuItem(
-                                                        text = { Text("Visibility") },
+                                                        text = { Text(tr("Visibility")) },
                                                         leadingIcon = {
                                                             Icon(
                                                                 Icons.Default.Visibility,
@@ -2459,7 +2464,7 @@ fun ContactDetailsScreen(
                                             )
                                             Spacer(Modifier.width(6.dp))
                                             Text(
-                                                text = "Visibility: ${selectedVisibilityAccount!!.displayName}",
+                                                text = tr("Visibility: %1\$s", tr(selectedVisibilityAccount!!.displayName)),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.weight(1f)
@@ -2470,7 +2475,7 @@ fun ContactDetailsScreen(
                                             ) {
                                                 Icon(
                                                     Icons.Default.Close,
-                                                    contentDescription = "Clear visibility filter",
+                                                    contentDescription = tr("Clear visibility filter"),
                                                     tint = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.size(14.dp)
                                                 )
@@ -2540,7 +2545,7 @@ fun ContactDetailsScreen(
                                                         modifier = Modifier.size(16.dp)
                                                     )
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text(if (isExpanded) "Show less" else "Show more")
+                                                    Text(if (isExpanded) tr("Show less") else tr("Show more"))
                                                 }
                                             }
 
@@ -2556,10 +2561,10 @@ fun ContactDetailsScreen(
                                                     Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp))
                                                     Spacer(Modifier.width(6.dp))
                                                     val editLabel = if (uniqueDescriptions.size > 1) {
-                                                        val names = item.accounts.map { it.displayName }.distinct().joinToString(", ")
-                                                        "Edit description ($names)"
+                                                        val names = item.accounts.map { tr(it.displayName) }.distinct().joinToString(", ")
+                                                        tr("Edit description (%1\$s)", names)
                                                     } else {
-                                                        "Edit description"
+                                                        tr("Edit description")
                                                     }
                                                     Text(editLabel)
                                                 }
@@ -2590,7 +2595,7 @@ fun ContactDetailsScreen(
                                                 ) {
                                                     Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text("Add description for another location...")
+                                                    Text(tr("Add description for another location..."))
                                                 }
                                             }
                                         }
@@ -2598,7 +2603,7 @@ fun ContactDetailsScreen(
                                         if (contact != null) {
                                             if (selectedVisibilityAccount != null) {
                                                 Text(
-                                                    text = "No description in ${selectedVisibilityAccount!!.displayName}",
+                                                    text = tr("No description in %1\$s", tr(selectedVisibilityAccount!!.displayName)),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -2615,13 +2620,13 @@ fun ContactDetailsScreen(
                                                 Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                                                 Spacer(Modifier.width(6.dp))
                                                 Text(
-                                                    if (selectedVisibilityAccount != null) "Add description for ${selectedVisibilityAccount!!.displayName}..."
-                                                    else "Add description..."
+                                                    if (selectedVisibilityAccount != null) tr("Add description for %1\$s...", tr(selectedVisibilityAccount!!.displayName))
+                                                    else tr("Add description...")
                                                 )
                                             }
                                         } else {
                                             Text(
-                                                text = "Save contact to sync description with Google & Exchange",
+                                                text = tr("Save contact to sync description with Google & Exchange"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -2677,7 +2682,7 @@ fun ContactDetailsScreen(
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                                 Spacer(Modifier.width(6.dp))
-                                                Text(if (isNoteExpanded) "Show less" else "Show more")
+                                                Text(if (isNoteExpanded) tr("Show less") else tr("Show more"))
                                             }
                                         }
                                         HorizontalDivider(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -2688,7 +2693,7 @@ fun ContactDetailsScreen(
                                     ) {
                                         Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text(if (currentNote.isBlank()) "Add note..." else "Edit note")
+                                        Text(if (currentNote.isBlank()) tr("Add note...") else tr("Edit note"))
                                     }
 
                                     // When "Integrate Notes Section" is turned OFF in Settings → Calls & System,
@@ -2706,14 +2711,14 @@ fun ContactDetailsScreen(
                                                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                                                     AppFeatures.openRecorderMainActivity(context)
                                                 } else {
-                                                    android.widget.Toast.makeText(context, "Call Recording requires Android 11 or newer", android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, context.trStr("Call Recording requires Android 11 or newer"), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
                                             },
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Icon(Icons.Default.FiberManualRecord, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
                                             Spacer(Modifier.width(6.dp))
-                                            Text("View call recording notes for this contact")
+                                            Text(tr("View call recording notes for this contact"))
                                         }
                                     }
                                 }
@@ -2756,14 +2761,14 @@ fun ContactDetailsScreen(
                                     containerColor = cardBg,
                                     trailingContent = {
                                         val targetNum = contactLogs.firstOrNull()?.number ?: displayPhone
-                                        if (targetNum.isNotBlank() && targetNum != "Unknown") {
+                                        if (targetNum.isNotBlank() && targetNum != "Unknown" && targetNum != unknownLabel) {
                                             IconButton(
                                                 onClick = { initiateCall(targetNum) },
                                                 modifier = Modifier.size(28.dp)
                                             ) {
                                                 Icon(
                                                     painter = painterResource(callIconRes),
-                                                    contentDescription = "Call",
+                                                    contentDescription = tr("Call"),
                                                     tint = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -2804,7 +2809,7 @@ fun ContactDetailsScreen(
                                         }
                                         if (contactLogs.size > 3) {
                                             TextButton(onClick = { navController.navigate("call_log_detail_screen?contactId=${contactId ?: "null"}&phoneNumber=${phoneNumber ?: "null"}") }, modifier = Modifier.fillMaxWidth()) {
-                                                Text("Show full history")
+                                                Text(tr("Show full history"))
                                             }
                                         }
                                     }
@@ -2969,7 +2974,7 @@ fun ContactDetailsScreen(
     }
 
     if (showAddContactChoiceDialog) {
-        val phoneToAdd = phoneNumber ?: selectedNumberForMenu ?: displayPhone.takeIf { it != "Unknown" } ?: ""
+        val phoneToAdd = phoneNumber ?: selectedNumberForMenu ?: displayPhone.takeIf { it != "Unknown" && it != unknownLabel } ?: ""
         AddContactChoiceDialog(
             visible = showAddContactChoiceDialog,
             phoneNumber = phoneToAdd,
@@ -2987,16 +2992,16 @@ fun QrCodeDialog(name: String, phone: String?, email: String?, onDismiss: () -> 
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
             Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Contact QR", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(tr("Contact QR"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(16.dp))
                     qrBitmap?.let {
-                        Image(bitmap = it.asImageBitmap(), contentDescription = "QR Code", modifier = Modifier.size(240.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(12.dp))
+                        Image(bitmap = it.asImageBitmap(), contentDescription = tr("QR Code"), modifier = Modifier.size(240.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(12.dp))
                     }
                     Spacer(Modifier.height(16.dp))
                     Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
                     Text(phone ?: "", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(24.dp))
-                    Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("Close") }
+                    Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text(tr("Close")) }
                 }
             }
         }
@@ -3075,12 +3080,12 @@ fun DescriptionEditorDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Description (Synced Notes)",
+                            tr("Description (Synced Notes)"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Syncs with Gmail & Microsoft Exchange",
+                            tr("Syncs with Gmail & Microsoft Exchange"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -3090,7 +3095,7 @@ fun DescriptionEditorDialog(
                             IconButton(onClick = { onDelete(selectedTarget, updateAllLinkedAccounts) }) {
                                 Icon(
                                     Icons.Default.Delete,
-                                    contentDescription = "Delete Description",
+                                    contentDescription = tr("Delete Description"),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -3099,23 +3104,33 @@ fun DescriptionEditorDialog(
                         Button(
                             onClick = { onSave(text.trim(), selectedTarget, updateAllLinkedAccounts) },
                             shape = RoundedCornerShape(12.dp)
-                        ) { Text("Save") }
+                        ) { Text(tr("Save")) }
                     }
                 }
 
                 if (writableAccounts.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
+                    val appLang = LocalAppLanguage.current
                     val (storageTitle, storageSubtitle, storageIcon) = remember(
                         writableAccounts,
                         selectedTarget,
-                        updateAllLinkedAccounts
+                        updateAllLinkedAccounts,
+                        appLang
                     ) {
-                        val locationNames = writableAccounts.map { it.displayName }.distinct()
-                        val allLocationsText = if (locationNames.isNotEmpty()) locationNames.joinToString(", ") else "Device Storage"
+                        val locationNames = writableAccounts.map { com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.displayName, appLang) }.distinct()
+                        val allLocationsText = if (locationNames.isNotEmpty()) locationNames.joinToString(", ") else com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Device Storage", appLang)
                         if (updateAllLinkedAccounts || selectedTarget == null) {
-                            Triple("Edit Location", "Present in: $allLocationsText", Icons.Default.Storage)
+                            Triple(
+                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Edit Location", appLang),
+                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.format("Present in: %1\$s", appLang, allLocationsText),
+                                Icons.Default.Storage
+                            )
                         } else {
-                            Triple("Edit Location", "Editing only in: ${selectedTarget?.displayName ?: ""}", Icons.Default.Edit)
+                            Triple(
+                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Edit Location", appLang),
+                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.format("Editing only in: %1\$s", appLang, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(selectedTarget?.displayName ?: "", appLang)),
+                                Icons.Default.Edit
+                            )
                         }
                     }
 
@@ -3160,7 +3175,7 @@ fun DescriptionEditorDialog(
                                 shape = RoundedCornerShape(20.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                             ) {
-                                Text("Change")
+                                Text(tr("Change"))
                             }
                         }
                     }
@@ -3173,7 +3188,7 @@ fun DescriptionEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 180.dp),
-                    placeholder = { Text("Enter contact description / notes...") },
+                    placeholder = { Text(tr("Enter contact description / notes...")) },
                     shape = RoundedCornerShape(16.dp),
                     minLines = 6
                 )
@@ -3191,7 +3206,7 @@ fun DescriptionEditorDialog(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Edit location",
+                        tr("Edit location"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
@@ -3217,12 +3232,12 @@ fun DescriptionEditorDialog(
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "All locations (${distinctWritableAccounts.size})",
+                                    tr("All locations (%1\$d)", distinctWritableAccounts.size),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Edit across all accounts by default (Recommended)",
+                                    tr("Edit across all accounts by default (Recommended)"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

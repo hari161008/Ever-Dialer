@@ -46,19 +46,34 @@ private fun isTimestampInCurrentYear(timestamp: Long): Boolean {
 
 private fun getRelativeDay(timestamp: Long): String? {
     return when {
-        DateUtils.isToday(timestamp) -> "Today"
-        isYesterday(timestamp) -> "Yesterday"
+        DateUtils.isToday(timestamp) -> AppStrings.get("Today", AppStrings.currentLanguage)
+        isYesterday(timestamp) -> AppStrings.get("Yesterday", AppStrings.currentLanguage)
         else -> null
     }
 }
 
-// Thread-local formatters so we never allocate SimpleDateFormat on every call during scroll
-private val tlTimeFormat12 = ThreadLocal.withInitial { SimpleDateFormat("h:mm a", Locale.getDefault()) }
-private val tlTimeFormat24 = ThreadLocal.withInitial { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-private val tlHeaderSameYear = ThreadLocal.withInitial { SimpleDateFormat("MMMM d", Locale.getDefault()) }
-private val tlHeaderDiffYear = ThreadLocal.withInitial { SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()) }
-private val tlCallLogDateSameYear = ThreadLocal.withInitial { SimpleDateFormat("MMM d", Locale.getDefault()) }
-private val tlCallLogDateDiffYear = ThreadLocal.withInitial { SimpleDateFormat("MMM d, yyyy", Locale.getDefault()) }
+class LocaleAwareDateFormat(private val pattern: String) {
+    private val tl = ThreadLocal<Pair<Locale, SimpleDateFormat>>()
+    fun get(): SimpleDateFormat {
+        val locale = AppLanguageManager.resolveLocale(AppStrings.currentLanguage)
+        val cached = tl.get()
+        if (cached != null && cached.first == locale) {
+            return cached.second
+        }
+        val sdf = SimpleDateFormat(pattern, locale)
+        tl.set(locale to sdf)
+        return sdf
+    }
+    fun format(date: Date): String = get().format(date)
+}
+
+// Thread-local locale-aware formatters so we never allocate SimpleDateFormat on every call during scroll
+private val tlTimeFormat12 = LocaleAwareDateFormat("h:mm a")
+private val tlTimeFormat24 = LocaleAwareDateFormat("HH:mm")
+private val tlHeaderSameYear = LocaleAwareDateFormat("MMMM d")
+private val tlHeaderDiffYear = LocaleAwareDateFormat("MMMM d, yyyy")
+private val tlCallLogDateSameYear = LocaleAwareDateFormat("MMM d")
+private val tlCallLogDateDiffYear = LocaleAwareDateFormat("MMM d, yyyy")
 private val reusableDate = ThreadLocal.withInitial { Date() }
 
 fun formatDateHeader(timestamp: Long): String {
@@ -512,9 +527,9 @@ fun getOrderedSimAccounts(
             ?: phoneAccount?.shortDescription?.toString()?.takeIf { it.isNotBlank() }
 
         val displayName = when {
-            slot == 0 -> simDisplayName ?: "SIM 1"
-            slot == 1 -> simDisplayName ?: "SIM 2"
-            else -> phoneAccount?.label?.toString() ?: "Calling Account"
+            slot == 0 -> simDisplayName ?: context.trStr("SIM %1\$d", 1)
+            slot == 1 -> simDisplayName ?: context.trStr("SIM %1\$d", 2)
+            else -> phoneAccount?.label?.toString() ?: context.trStr("Calling Account")
         }
 
         val colorInt = when (slot) {

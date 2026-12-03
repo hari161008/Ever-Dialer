@@ -129,9 +129,11 @@ class AudioRecordingEngine {
         initializationMetadata = metadata
         val preferences = AppPreferences(context)
 
+        val res = com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper.localizedResources(context)
+
         if (!SafHelper.isStorageConfigured(context, preferences)) {
             throw PipelineInitializationException(
-                userFriendlyMessage = context.getString(R.string.recording_error_folder_missing),
+                userFriendlyMessage = res.getString(R.string.recording_error_folder_missing),
                 technicalLogMessage = "Cannot start recording: No valid recording storage is configured (folder missing/invalid, or no storage mode chosen)"
             )
         }
@@ -163,7 +165,7 @@ class AudioRecordingEngine {
 
         val safResult = SafHelper.createAudioFile(context, preferences, fileName, codecEnum.mimeType)
             ?: throw PipelineInitializationException(
-                userFriendlyMessage = context.getString(R.string.recording_error_file_creation),
+                userFriendlyMessage = res.getString(R.string.recording_error_file_creation),
                 technicalLogMessage = "Failed to create audio file in configured storage"
             )
 
@@ -175,7 +177,7 @@ class AudioRecordingEngine {
         val serverPath = ScrcpyConfig.getServerPath(context)
         if (!ServerExtractor.ensureServerFile(context, serverPath)) {
             throw PipelineInitializationException(
-                userFriendlyMessage = context.getString(R.string.recording_error_server_missing),
+                userFriendlyMessage = res.getString(R.string.recording_error_server_missing),
                 technicalLogMessage = "scrcpy-server missing or SHA256 check was invalid at $serverPath"
             )
         }
@@ -193,14 +195,14 @@ class AudioRecordingEngine {
             )
         } catch (e: Exception) {
             throw PipelineInitializationException(
-                userFriendlyMessage = e.localizedMessage ?: context.getString(R.string.recording_error_start_failed),
+                userFriendlyMessage = e.localizedMessage ?: res.getString(R.string.recording_error_start_failed),
                 technicalLogMessage = "Remote exception calling startRecording",
                 cause = e
             )
         }
 
         val inputPfd = audioReadPipePfd ?: throw PipelineInitializationException(
-            userFriendlyMessage = context.getString(R.string.recording_error_start_failed),
+            userFriendlyMessage = res.getString(R.string.recording_error_start_failed),
             technicalLogMessage = "Shell service returned null pipe – cannot start recording"
         )
 

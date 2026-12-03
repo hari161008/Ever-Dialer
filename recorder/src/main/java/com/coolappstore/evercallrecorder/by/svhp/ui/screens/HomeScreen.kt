@@ -24,6 +24,8 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
+import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.SwipeActionItem
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.SwipeableItemContainer
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.DualRecordingAvatar
@@ -39,9 +41,11 @@ import androidx.compose.ui.layout.ContentScale
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -122,13 +126,13 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Ever Call Recorder", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.rec_ever_call_recorder), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     if (onBackClick != null && !isSelectionMode) {
                         IconButton(onClick = onBackClick) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = "Back"
+                                contentDescription = stringResource(R.string.rec_back)
                             )
                         }
                     }
@@ -151,7 +155,7 @@ fun HomeScreen(
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
                                                 Icons.Default.Tune,
-                                                contentDescription = "Ever Dialer Settings",
+                                                contentDescription = stringResource(R.string.rec_ever_dialer_settings),
                                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.size(22.dp)
                                             )
@@ -160,7 +164,7 @@ fun HomeScreen(
                                 }
                             }
                             IconButton(onClick = onSettingsClick, modifier = Modifier.size(52.dp)) {
-                                Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.general_settings))
                             }
                         }
                     }
@@ -171,8 +175,13 @@ fun HomeScreen(
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
 
-        val grouped: Map<String, List<com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.RecordingItem>> = remember(recordings) {
-            recordings.groupBy { groupLabel(it.date) }
+        val resources = LocalResources.current
+        val currentLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+        val unknownDateStr = stringResource(R.string.rec_unknown_date)
+        val todayStr = stringResource(R.string.rec_today)
+        val yesterdayStr = stringResource(R.string.rec_yesterday)
+        val grouped: Map<String, List<com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.RecordingItem>> = remember(recordings, currentLocale, unknownDateStr, todayStr, yesterdayStr) {
+            recordings.groupBy { groupLabel(it.date, currentLocale, unknownDateStr, todayStr, yesterdayStr) }
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -280,7 +289,7 @@ fun HomeScreen(
                                 putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share Recordings"))
+                            context.startActivity(Intent.createChooser(intent, resources.getString(R.string.rec_share_recordings)))
                         },
                         onDelete    = { showBulkDeleteConfirm = true }
                     )
@@ -294,15 +303,25 @@ fun HomeScreen(
         AlertDialog(
             onDismissRequest = { showBulkDeleteConfirm = false },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete $count Recording${if (count != 1) "s" else ""}?") },
-            text  = { Text("This will permanently delete the selected recording${if (count != 1) "s" else ""}. This action cannot be undone.") },
+            title = {
+                Text(
+                    if (count == 1) stringResource(R.string.rec_delete_recording_one)
+                    else stringResource(R.string.rec_delete_recording_many, count)
+                )
+            },
+            text = {
+                Text(
+                    if (count == 1) stringResource(R.string.rec_delete_recording_one_desc)
+                    else stringResource(R.string.rec_delete_recording_many_desc)
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = { showBulkDeleteConfirm = false; vm.deleteSelected(context) },
                     colors  = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.general_delete)) }
             },
-            dismissButton = { TextButton(onClick = { showBulkDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showBulkDeleteConfirm = false }) { Text(stringResource(R.string.general_cancel)) } }
         )
     }
 
@@ -335,10 +354,10 @@ private fun SelectionBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onCancel) {
-                Icon(Icons.Rounded.Close, contentDescription = "Cancel selection", tint = MaterialTheme.colorScheme.onSurface)
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.rec_cancel_selection), tint = MaterialTheme.colorScheme.onSurface)
             }
             Text(
-                text  = "$count selected",
+                text  = stringResource(R.string.rec_selected_count, count),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -357,15 +376,15 @@ private fun SelectionBar(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.SelectAll, contentDescription = null, modifier = Modifier.size(14.dp))
-                        Text("Select All", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.home_select_all), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
             IconButton(onClick = onShare, enabled = count > 0) {
-                Icon(Icons.Outlined.Share, contentDescription = "Share selected", tint = MaterialTheme.colorScheme.onSurface)
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.rec_share_selected), tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = onDelete, enabled = count > 0) {
-                Icon(Icons.Outlined.Delete, contentDescription = "Delete selected", tint = MaterialTheme.colorScheme.error)
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.rec_delete_selected), tint = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -417,11 +436,11 @@ fun GlobalSearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
         ) {
             Icon(
                 imageVector = Icons.Outlined.Search,
-                contentDescription = "Search",
+                contentDescription = stringResource(R.string.rec_search),
                 tint = searchBarFg
             )
             Text(
-                text = "Search in Ever Dialer",
+                text = stringResource(R.string.rec_search_in_ever_dialer),
                 style = MaterialTheme.typography.bodyLarge,
                 color = searchBarFg,
                 maxLines = 1,
@@ -444,13 +463,13 @@ private fun FilterPillRow(
 ) {
     var showSortMenu by remember { mutableStateOf(false) }
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterPill(label = "All",        selected = filterTab == FilterTab.ALL,        icon = Icons.Outlined.List,          onClick = { onFilterChange(FilterTab.ALL) })
-        FilterPill(label = "Favourites", selected = filterTab == FilterTab.FAVOURITES, icon = Icons.Outlined.FavoriteBorder, onClick = { onFilterChange(FilterTab.FAVOURITES) })
+        FilterPill(label = stringResource(R.string.rec_filter_all),        selected = filterTab == FilterTab.ALL,        icon = Icons.Outlined.List,          onClick = { onFilterChange(FilterTab.ALL) })
+        FilterPill(label = stringResource(R.string.rec_filter_favourites), selected = filterTab == FilterTab.FAVOURITES, icon = Icons.Outlined.FavoriteBorder, onClick = { onFilterChange(FilterTab.FAVOURITES) })
         Spacer(Modifier.weight(1f))
         Box {
             val sortLabel = when (sortConfig.field) {
-                SortField.TIME, SortField.DATE -> "Date"
-                SortField.NAME -> "Name"
+                SortField.TIME, SortField.DATE -> stringResource(R.string.rec_sort_date)
+                SortField.NAME -> stringResource(R.string.rec_sort_name)
             }
             FilterPill(
                 label = sortLabel,
@@ -463,7 +482,7 @@ private fun FilterPillRow(
                 SortOption.entries.forEach { opt ->
                     val selected = sortConfig.field == opt.field && sortConfig.order == opt.order
                     DropdownMenuItem(
-                        text = { Text(opt.label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
+                        text = { Text(stringResource(opt.labelRes), fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
                         leadingIcon = { Icon(opt.icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
                         trailingIcon = if (selected) {{ Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp)) }} else null,
                         onClick = { onSortChange(SortConfig(opt.field, opt.order)); showSortMenu = false }
@@ -489,11 +508,11 @@ private fun FilterPill(label: String, selected: Boolean, icon: ImageVector, trai
 
 // ── Sort options ──────────────────────────────────────────────────────────────
 
-private enum class SortOption(val label: String, val field: SortField, val order: SortOrder, val icon: ImageVector) {
-    DATE_DESC("Newest first",  SortField.TIME, SortOrder.DESC, Icons.Rounded.ArrowDownward),
-    DATE_ASC ("Oldest first",  SortField.TIME, SortOrder.ASC,  Icons.Rounded.ArrowUpward),
-    NAME_ASC ("Name A → Z",    SortField.NAME, SortOrder.ASC,  Icons.Rounded.ArrowDownward),
-    NAME_DESC("Name Z → A",    SortField.NAME, SortOrder.DESC, Icons.Rounded.ArrowUpward)
+private enum class SortOption(val labelRes: Int, val field: SortField, val order: SortOrder, val icon: ImageVector) {
+    DATE_DESC(R.string.rec_sort_newest_first, SortField.TIME, SortOrder.DESC, Icons.Rounded.ArrowDownward),
+    DATE_ASC (R.string.rec_sort_oldest_first, SortField.TIME, SortOrder.ASC,  Icons.Rounded.ArrowUpward),
+    NAME_ASC (R.string.rec_sort_name_asc,     SortField.NAME, SortOrder.ASC,  Icons.Rounded.ArrowDownward),
+    NAME_DESC(R.string.rec_sort_name_desc,    SortField.NAME, SortOrder.DESC, Icons.Rounded.ArrowUpward)
 }
 
 // ── Date group header ─────────────────────────────────────────────────────────
@@ -555,12 +574,13 @@ private fun RecordingGroupCard(
 
 private fun resolveRecordingSwipeAction(
     actionKey: String,
-    colorScheme: androidx.compose.material3.ColorScheme
+    colorScheme: androidx.compose.material3.ColorScheme,
+    resources: android.content.res.Resources
 ): SwipeActionItem? {
     return when (actionKey) {
         "share" -> SwipeActionItem(
             key = actionKey,
-            label = "Share",
+            label = resources.getString(R.string.general_share),
             icon = Icons.Outlined.Share,
             backgroundColor = colorScheme.tertiary,
             contentColor = colorScheme.onTertiary,
@@ -568,7 +588,7 @@ private fun resolveRecordingSwipeAction(
         )
         "delete" -> SwipeActionItem(
             key = actionKey,
-            label = "Delete",
+            label = resources.getString(R.string.general_delete),
             icon = Icons.Outlined.Delete,
             backgroundColor = colorScheme.error,
             contentColor = colorScheme.onError,
@@ -576,7 +596,7 @@ private fun resolveRecordingSwipeAction(
         )
         "toggle_favourite", "toggle_favorite" -> SwipeActionItem(
             key = actionKey,
-            label = "Favourite",
+            label = resources.getString(R.string.rec_swipe_favourite),
             icon = Icons.Rounded.Favorite,
             backgroundColor = colorScheme.primary,
             contentColor = colorScheme.onPrimary,
@@ -584,7 +604,7 @@ private fun resolveRecordingSwipeAction(
         )
         "view_info" -> SwipeActionItem(
             key = actionKey,
-            label = "Info",
+            label = resources.getString(R.string.rec_swipe_info),
             icon = Icons.Outlined.Info,
             backgroundColor = colorScheme.secondary,
             contentColor = colorScheme.onSecondary,
@@ -592,7 +612,7 @@ private fun resolveRecordingSwipeAction(
         )
         "select" -> SwipeActionItem(
             key = actionKey,
-            label = "Select",
+            label = resources.getString(R.string.home_select),
             icon = Icons.Outlined.CheckCircle,
             backgroundColor = colorScheme.secondary,
             contentColor = colorScheme.onSecondary,
@@ -600,7 +620,7 @@ private fun resolveRecordingSwipeAction(
         )
         "call", "call_back" -> SwipeActionItem(
             key = actionKey,
-            label = "Call",
+            label = resources.getString(R.string.rec_swipe_call),
             icon = Icons.Outlined.Call,
             backgroundColor = colorScheme.primary,
             contentColor = colorScheme.onPrimary,
@@ -650,21 +670,25 @@ private fun RecordingRow(
         }
     }
 
-    val leftSwipeAction = remember(leftSwipeKey, colorScheme) { resolveRecordingSwipeAction(leftSwipeKey, colorScheme) }
-    val rightSwipeAction = remember(rightSwipeKey, colorScheme) { resolveRecordingSwipeAction(rightSwipeKey, colorScheme) }
+    val resources = LocalResources.current
+    val currentLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val leftSwipeAction = remember(leftSwipeKey, colorScheme, resources) { resolveRecordingSwipeAction(leftSwipeKey, colorScheme, resources) }
+    val rightSwipeAction = remember(rightSwipeKey, colorScheme, resources) { resolveRecordingSwipeAction(rightSwipeKey, colorScheme, resources) }
 
     val isIncoming = item.direction == "in"
     val accentColor = if (isIncoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
     val directionIcon  = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade
-    val directionLabel = if (isIncoming) "Incoming" else "Outgoing"
-    val timeStr    = item.date?.let { java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(it) } ?: ""
+    val directionLabel = if (isIncoming) stringResource(R.string.rec_incoming) else stringResource(R.string.rec_outgoing)
+    val timeStr    = item.date?.let { java.text.SimpleDateFormat("hh:mm a", currentLocale).format(it) } ?: ""
+    val unknownLabel = stringResource(R.string.rec_unknown)
+    val displayNumber = if (item.phoneNumber == "Unknown") unknownLabel else item.phoneNumber
     val displayName = when {
         item.isMergedCall || item.isMultiCall -> {
-            val p1 = item.contactName?.ifBlank { null } ?: item.phoneNumber
+            val p1 = item.contactName?.ifBlank { null } ?: displayNumber
             val p2 = item.secondContactName?.ifBlank { null } ?: item.secondPhoneNumber ?: ""
             if (p2.isNotBlank()) "$p1 & $p2" else p1
         }
-        else -> item.contactName?.ifBlank { null } ?: item.phoneNumber
+        else -> item.contactName?.ifBlank { null } ?: displayNumber
     }
 
     var showMenu        by remember { mutableStateOf(false) }
@@ -679,7 +703,7 @@ private fun RecordingRow(
                     putExtra(Intent.EXTRA_STREAM, item.uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                context.startActivity(Intent.createChooser(intent, "Share Recording"))
+                context.startActivity(Intent.createChooser(intent, resources.getString(R.string.rec_share_recording)))
             }
             "delete" -> {
                 showDeleteConfirm = true
@@ -838,7 +862,7 @@ private fun RecordingRow(
                     ) {
                         Icon(
                             Icons.Rounded.Check,
-                            contentDescription = "Selected",
+                            contentDescription = stringResource(R.string.rec_selected),
                             tint = accentColor,
                             modifier = Modifier.size(22.dp).graphicsLayer { alpha = tickAlpha; scaleX = tickScale; scaleY = tickScale }
                         )
@@ -851,12 +875,13 @@ private fun RecordingRow(
             supportingContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (item.isMergedCall || item.isMultiCall) {
-                        val num1 = item.phoneNumber
+                        val num1 = displayNumber
                         val num2 = item.secondPhoneNumber ?: ""
                         val subText = if (item.isMergedCall) {
                             if (num2.isNotBlank()) "$num1 • $num2" else num1
                         } else {
-                            if (num2.isNotBlank()) "1 active, 1 on hold • $num1 & $num2" else "2 calls connected"
+                            if (num2.isNotBlank()) stringResource(R.string.rec_multi_call_sub, num1, num2)
+                            else stringResource(R.string.rec_two_calls_connected)
                         }
                         Text(
                             text = subText,
@@ -928,13 +953,13 @@ private fun RecordingRow(
             shape = RoundedCornerShape(16.dp)
         ) {
             DropdownMenuItem(
-                text = { Text("Select") },
+                text = { Text(stringResource(R.string.home_select)) },
                 leadingIcon = { Icon(Icons.Outlined.CheckCircle, contentDescription = null) },
                 onClick = { showMenu = false; onEnterSelectionMode() }
             )
             if (onOpenContactInfo != null) {
                 DropdownMenuItem(
-                    text = { Text(if (item.isMultiCall) "View Contacts" else "View Contact") },
+                    text = { Text(if (item.isMultiCall) stringResource(R.string.home_view_contacts) else stringResource(R.string.home_view_contact)) },
                     leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
                     onClick = {
                         showMenu = false
@@ -942,8 +967,9 @@ private fun RecordingRow(
                     }
                 )
             }
+            val shareTitle = stringResource(R.string.general_share)
             DropdownMenuItem(
-                text = { Text("Share") },
+                text = { Text(shareTitle) },
                 leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
                 onClick = {
                     showMenu = false
@@ -952,22 +978,22 @@ private fun RecordingRow(
                         putExtra(Intent.EXTRA_STREAM, item.uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    context.startActivity(Intent.createChooser(intent, "Share Recording"))
+                    context.startActivity(Intent.createChooser(intent, shareTitle))
                 }
             )
             DropdownMenuItem(
-                text = { Text("View Info") },
+                text = { Text(stringResource(R.string.home_view_info)) },
                 leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
                 onClick = { showMenu = false; showInfoDialog = true }
             )
             DropdownMenuItem(
-                text = { Text(if (item.isFavourite) "Remove Favourite" else "Add to Favourites") },
+                text = { Text(if (item.isFavourite) stringResource(R.string.home_remove_favourite) else stringResource(R.string.home_add_favourite)) },
                 leadingIcon = { Icon(if (item.isFavourite) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = null) },
                 onClick = { showMenu = false; onFavouriteToggle() }
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             DropdownMenuItem(
-                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(R.string.general_delete), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                 onClick = { showMenu = false; showDeleteConfirm = true }
             )
@@ -979,12 +1005,12 @@ private fun RecordingRow(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             icon  = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete Recording?") },
-            text  = { Text("This will permanently delete the recording of ${item.contactName ?: item.phoneNumber}. This action cannot be undone.") },
+            title = { Text(stringResource(R.string.delete_recording_title)) },
+            text  = { Text(stringResource(R.string.delete_recording_confirm, item.contactName ?: item.phoneNumber)) },
             confirmButton = {
-                Button(onClick = { showDeleteConfirm = false; vm.deleteRecording(context, item) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Delete") }
+                Button(onClick = { showDeleteConfirm = false; vm.deleteRecording(context, item) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.general_delete)) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.general_cancel)) } }
         )
     }
 
@@ -997,6 +1023,9 @@ private fun RecordingRow(
 private fun RecordingInfoDialog(item: com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.RecordingItem, onDismiss: () -> Unit) {
     val isIncoming  = item.direction == "in"
     val accentColor = if (isIncoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+    val currentLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val unknownLabel = stringResource(R.string.rec_unknown)
+    val displayNumber = if (item.phoneNumber == "Unknown") unknownLabel else item.phoneNumber
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),
@@ -1005,35 +1034,39 @@ private fun RecordingInfoDialog(item: com.coolappstore.evercallrecorder.by.svhp.
                 Icon(imageVector = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade, contentDescription = null, tint = accentColor, modifier = Modifier.size(24.dp))
             }
         },
-        title = { Text("Recording Info", fontWeight = FontWeight.SemiBold) },
+        title = { Text(stringResource(R.string.recording_info_title), fontWeight = FontWeight.SemiBold) },
         text  = {
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 if (item.isMultiCall) {
-                    InfoRow("Type", if (item.isMergedCall) "Merged Call (2 people)" else "Multi-party Call")
-                    InfoRow("Contact 1", item.contactName ?: "\u2014")
-                    InfoRow("Number 1", item.phoneNumber)
-                    InfoRow("Contact 2", item.secondContactName ?: "\u2014")
-                    InfoRow("Number 2", item.secondPhoneNumber ?: "\u2014")
+                    InfoRow(
+                        stringResource(R.string.rec_info_type),
+                        if (item.isMergedCall) stringResource(R.string.rec_info_merged_call)
+                        else stringResource(R.string.rec_info_multi_party_call)
+                    )
+                    InfoRow(stringResource(R.string.rec_info_contact_1), item.contactName ?: "\u2014")
+                    InfoRow(stringResource(R.string.rec_info_number_1), displayNumber)
+                    InfoRow(stringResource(R.string.rec_info_contact_2), item.secondContactName ?: "\u2014")
+                    InfoRow(stringResource(R.string.rec_info_number_2), item.secondPhoneNumber ?: "\u2014")
                 } else {
-                    InfoRow("Contact",   item.contactName ?: "\u2014")
-                    InfoRow("Number",    item.phoneNumber)
+                    InfoRow(stringResource(R.string.rec_info_contact), item.contactName ?: "\u2014")
+                    InfoRow(stringResource(R.string.rec_info_number),  displayNumber)
                 }
-                InfoRow("Direction", if (isIncoming) "Incoming" else "Outgoing")
-                InfoRow("Date",      item.date?.let { java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(it) } ?: "\u2014")
-                InfoRow("Time",      item.date?.let { java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(it) } ?: "\u2014")
-                InfoRow("Duration",  if (item.durationMs > 0L) formatDurationMs(item.durationMs) else "\u2014")
-                InfoRow("Size",      formatSize(item.sizeBytes))
-                InfoRow("Format",    item.extension.uppercase().ifBlank { "\u2014" })
-                InfoRow("Favourite", if (item.isFavourite) "Yes" else "No")
+                InfoRow(stringResource(R.string.rec_info_direction), if (isIncoming) stringResource(R.string.rec_incoming) else stringResource(R.string.rec_outgoing))
+                InfoRow(stringResource(R.string.rec_info_date),      item.date?.let { java.text.SimpleDateFormat("MMM d, yyyy", currentLocale).format(it) } ?: "\u2014")
+                InfoRow(stringResource(R.string.rec_info_time),      item.date?.let { java.text.SimpleDateFormat("hh:mm a", currentLocale).format(it) } ?: "\u2014")
+                InfoRow(stringResource(R.string.rec_info_duration),  if (item.durationMs > 0L) formatDurationMs(item.durationMs) else "\u2014")
+                InfoRow(stringResource(R.string.rec_info_size),      formatSize(item.sizeBytes))
+                InfoRow(stringResource(R.string.rec_info_format),    item.extension.uppercase().ifBlank { "\u2014" })
+                InfoRow(stringResource(R.string.rec_info_favourite), if (item.isFavourite) stringResource(R.string.rec_yes) else stringResource(R.string.rec_no))
                 if (item.noteText.isNotBlank()) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("Note", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.home_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Text(item.noteText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.general_close)) } }
     )
 }
 
@@ -1069,13 +1102,13 @@ private fun CallRecordingDisabledBanner(onClick: () -> Unit, modifier: Modifier 
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Call recording is turned off",
+                    text = stringResource(R.string.home_recording_disabled_title),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White
                 )
                 Text(
-                    text = "Calls aren't being monitored or recorded. Tap to turn it on in Settings.",
+                    text = stringResource(R.string.home_recording_disabled_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.9f)
                 )
@@ -1094,11 +1127,15 @@ private fun CallRecordingDisabledBanner(onClick: () -> Unit, modifier: Modifier 
 @Composable
 private fun EmptyState(isFavourites: Boolean, hasQuery: Boolean) {
     val icon  = when { hasQuery -> Icons.Outlined.SearchOff; isFavourites -> Icons.Outlined.FavoriteBorder; else -> Icons.Outlined.MicNone }
-    val title = when { hasQuery -> "No results found"; isFavourites -> "No favourites yet"; else -> "No recordings yet" }
+    val title = when {
+        hasQuery -> stringResource(R.string.rec_empty_search_title)
+        isFavourites -> stringResource(R.string.rec_empty_fav_title)
+        else -> stringResource(R.string.rec_empty_all_title)
+    }
     val body  = when {
-        hasQuery     -> "Try a different search term."
-        isFavourites -> "Tap the heart icon on any recording to save it here."
-        else         -> "Recordings will appear here once calls are captured."
+        hasQuery     -> stringResource(R.string.rec_empty_search_body)
+        isFavourites -> stringResource(R.string.rec_empty_fav_body)
+        else         -> stringResource(R.string.rec_empty_all_body)
     }
     Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 48.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1123,16 +1160,22 @@ private fun buildNoteSnippet(noteText: String, query: String): String {
     return "$prefix${noteText.substring(start, end)}$suffix"
 }
 
-private fun groupLabel(date: Date?): String {
-    if (date == null) return "Unknown date"
+private fun groupLabel(
+    date: Date?,
+    locale: Locale,
+    unknownDate: String,
+    today: String,
+    yesterday: String
+): String {
+    if (date == null) return unknownDate
     val now = Calendar.getInstance()
     val cal = Calendar.getInstance().apply { time = date }
     return when {
-        isSameDay(now, cal)  -> "Today"
-        isYesterday(now, cal)-> "Yesterday"
-        isSameWeek(now, cal) -> SimpleDateFormat("EEEE", Locale.getDefault()).format(date)
-        isSameYear(now, cal) -> SimpleDateFormat("MMMM d", Locale.getDefault()).format(date)
-        else                 -> SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).format(date)
+        isSameDay(now, cal)  -> today
+        isYesterday(now, cal)-> yesterday
+        isSameWeek(now, cal) -> SimpleDateFormat("EEEE", locale).format(date)
+        isSameYear(now, cal) -> SimpleDateFormat("MMMM d", locale).format(date)
+        else                 -> SimpleDateFormat("MMMM d, yyyy", locale).format(date)
     }
 }
 

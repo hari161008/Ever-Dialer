@@ -10,6 +10,7 @@ import android.net.Uri
 import android.widget.RemoteViews
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.R
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 
 class RecentCallsWidgetProvider : AppWidgetProvider() {
 
@@ -68,6 +69,8 @@ class RecentCallsWidgetProvider : AppWidgetProvider() {
         widgetId: Int
     ) {
         val views = RemoteViews(context.packageName, R.layout.widget_recent_calls)
+        views.setTextViewText(R.id.tv_widget_header, context.trStr("Recent Calls"))
+        views.setContentDescription(R.id.btn_open_app, context.trStr("Open dialer"))
 
         // Tapping header opens the app
         val openAppPi = PendingIntent.getActivity(

@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.view.screen
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +29,12 @@ import org.koin.android.ext.android.inject
 class BiometricCallActivity : FragmentActivity() {
 
     private val prefs: PreferenceManager by inject()
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = PreferenceManager(newBase).getAppLanguage()
+        val wrapped = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.wrapContext(newBase, lang)
+        super.attachBaseContext(wrapped)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

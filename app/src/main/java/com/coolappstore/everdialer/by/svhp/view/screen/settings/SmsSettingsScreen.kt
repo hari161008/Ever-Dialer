@@ -44,6 +44,7 @@ import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
@@ -309,7 +310,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                     RivoExpressiveCard {
                         RivoSwitchListItem(
                             headline = "Enable SMS",
-                            supporting = if (smsEnabled) "SMS and messaging features are active" else "Turn on to send and receive text messages",
+                            supporting = if (smsEnabled) tr("SMS and messaging features are active") else tr("Turn on to send and receive text messages"),
                             leadingIcon = Icons.Outlined.Sms,
                             checked = smsEnabled,
                             onCheckedChange = { isChecked ->
@@ -353,12 +354,12 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Not Default SMS App",
+                                        tr("Not Default SMS App"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        "Tap to set as default to send and receive messages",
+                                        tr("Tap to set as default to send and receive messages"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -367,7 +368,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     onClick = { DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context) },
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Set Default")
+                                    Text(tr("Set Default"))
                                 }
                             }
                         }
@@ -427,10 +428,10 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 RivoListItem(
                                     headline = "Swipe right action",
                                     supporting = when (swipeRightAction) {
-                                        "call" -> "Direct Call"
-                                        "read" -> "Mark as Read / Unread"
-                                        "delete" -> "Delete Conversation"
-                                        else -> "None"
+                                        "call" -> tr("Direct Call")
+                                        "read" -> tr("Mark as Read / Unread")
+                                        "delete" -> tr("Delete Conversation")
+                                        else -> tr("None")
                                     },
                                     leadingIcon = Icons.Outlined.SwipeRight,
                                     iconContainerColor = ColorGreen,
@@ -441,10 +442,10 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 RivoListItem(
                                     headline = "Swipe left action",
                                     supporting = when (swipeLeftAction) {
-                                        "call" -> "Direct Call"
-                                        "delete" -> "Delete Conversation"
-                                        "read" -> "Mark as Read / Unread"
-                                        else -> "None"
+                                        "call" -> tr("Direct Call")
+                                        "delete" -> tr("Delete Conversation")
+                                        "read" -> tr("Mark as Read / Unread")
+                                        else -> tr("None")
                                     },
                                     leadingIcon = Icons.Outlined.SwipeLeft,
                                     iconContainerColor = ColorRed,
@@ -465,8 +466,8 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                         RivoExpressiveCard {
                             RivoListItem(
                                 headline = "Blocked senders & numbers",
-                                supporting = if (blockedCount == 0) "No blocked SMS senders"
-                                             else "$blockedCount blocked sender${if (blockedCount > 1) "s" else ""}",
+                                supporting = if (blockedCount == 0) tr("No blocked SMS senders")
+                                             else tr(if (blockedCount > 1) "%1\$d blocked senders" else "%1\$d blocked sender", blockedCount),
                                 leadingIcon = Icons.Outlined.Block,
                                 iconContainerColor = ColorRed,
                                 trailingIcon = Icons.Default.ChevronRight,
@@ -537,7 +538,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         val options = listOf("call" to "Direct Call", "read" to "Mark as Read / Unread", "delete" to "Delete Conversation", "none" to "None")
         AlertDialog(
             onDismissRequest = { showSwipeRightDialog = false },
-            title = { Text("Swipe Right Action") },
+            title = { Text(tr("Swipe Right Action")) },
             text = {
                 Column {
                     options.forEach { (action, label) ->
@@ -559,13 +560,13 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(tr(label), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSwipeRightDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showSwipeRightDialog = false }) { Text(tr("Cancel")) }
             }
         )
     }
@@ -574,7 +575,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         val options = listOf("call" to "Direct Call", "read" to "Mark as Read / Unread", "delete" to "Delete Conversation", "none" to "None")
         AlertDialog(
             onDismissRequest = { showSwipeLeftDialog = false },
-            title = { Text("Swipe Left Action") },
+            title = { Text(tr("Swipe Left Action")) },
             text = {
                 Column {
                     options.forEach { (action, label) ->
@@ -596,13 +597,13 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(tr(label), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSwipeLeftDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showSwipeLeftDialog = false }) { Text(tr("Cancel")) }
             }
         )
     }

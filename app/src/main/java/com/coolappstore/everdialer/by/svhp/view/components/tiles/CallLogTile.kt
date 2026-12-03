@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.formatDate
 import com.coolappstore.everdialer.by.svhp.controller.util.formatDuration
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
 import org.koin.compose.koinInject
 
@@ -50,9 +51,9 @@ fun CallLogTile(
         if (!log.name.isNullOrBlank() && log.name != log.number) {
             log.name
         } else if (nameNonContactsAsUnknown) {
-            "Unknown"
+            tr("Unknown")
         } else {
-            log.number.ifBlank { "Unknown" }
+            log.number.ifBlank { tr("Unknown") }
         }
     )
 
@@ -75,7 +76,7 @@ fun CallLogTile(
                         .padding(horizontal = 5.dp, vertical = 1.dp)
                 ) {
                     Text(
-                        text = "Caller ID",
+                        text = tr("Caller ID"),
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 9.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -111,9 +112,9 @@ fun CallLogTile(
                 Spacer(modifier = Modifier.width(4.dp))
                 val dateStr = formatDate(log.date, use24HourTime)
                 val durationStr = if (isBlocked && log.duration > 0) {
-                    " • ${log.duration}s"
+                    " • ${tr("%1\$ds", log.duration)}"
                 } else if (isMissed && showMissedCallDuration && log.duration > 0) {
-                    " • ${log.duration}s"
+                    " • ${tr("%1\$ds", log.duration)}"
                 } else if (showTalkTime && !isMissed) {
                     " • ${formatDuration(log.duration)}"
                 } else ""
@@ -122,7 +123,7 @@ fun CallLogTile(
         },
         trailingContent = {
             IconButton(onClick = onCallClick, modifier = Modifier.size(48.dp)) {
-                Icon(imageVector = Icons.Rounded.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
+                Icon(imageVector = Icons.Rounded.Call, contentDescription = tr("Call"), tint = MaterialTheme.colorScheme.primary)
             }
         },
         onClick = onClick

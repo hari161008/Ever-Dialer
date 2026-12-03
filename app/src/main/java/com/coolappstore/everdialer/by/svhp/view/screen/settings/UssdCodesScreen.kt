@@ -41,6 +41,8 @@ import com.coolappstore.everdialer.by.svhp.controller.UssdCodeItem
 import com.coolappstore.everdialer.by.svhp.controller.UssdCountry
 import com.coolappstore.everdialer.by.svhp.controller.UssdRepository
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
@@ -99,7 +101,7 @@ fun UssdCodesScreen(
     fun onCopyCode(code: String) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         clipboardManager.setText(AnnotatedString(code))
-        Toast.makeText(context, "Copied $code", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.trStr("Copied %1\$s", code), Toast.LENGTH_SHORT).show()
     }
 
     fun onExecuteCode(code: String) {
@@ -123,7 +125,7 @@ fun UssdCodesScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
-                            contentDescription = "Add Custom Code",
+                            contentDescription = tr("Add Custom Code"),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -157,12 +159,12 @@ fun UssdCodesScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Carrier Country",
+                                    text = tr("Carrier Country"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "${currentCountry.flag} ${currentCountry.name}",
+                                    text = "${currentCountry.flag} ${tr(currentCountry.name)}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -179,7 +181,7 @@ fun UssdCodesScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Change")
+                                Text(tr("Change"))
                             }
                         }
 
@@ -187,18 +189,18 @@ fun UssdCodesScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search by name, code, or brand...") },
+                            placeholder = { Text(tr("Search by name, code, or brand...")) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Outlined.Search,
-                                    contentDescription = "Search",
+                                    contentDescription = tr("Search"),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                        Icon(Icons.Default.Clear, contentDescription = tr("Clear"))
                                     }
                                 }
                             },
@@ -227,7 +229,7 @@ fun UssdCodesScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "My Custom Codes (${customCodes.size})",
+                                text = tr("My Custom Codes (%1\$d)", customCodes.size),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor()
                             )
@@ -240,7 +242,7 @@ fun UssdCodesScreen(
                             ) {
                                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Add Code")
+                                Text(tr("Add Code"))
                             }
                         }
 
@@ -253,14 +255,14 @@ fun UssdCodesScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        text = "No custom codes saved yet",
+                                        text = tr("No custom codes saved yet"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Tap '+ Add Code' to save your own helplines, bank services, or USSD shortcuts.",
+                                        text = tr("Tap '+ Add Code' to save your own helplines, bank services, or USSD shortcuts."),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.outline
                                     )
@@ -298,13 +300,13 @@ fun UssdCodesScreen(
                 RivoAnimatedSection(delayMs = 30L) {
                     Column {
                         Text(
-                            text = "${currentCountry.flag} ${currentCountry.name} Carrier Codes",
+                            text = "${currentCountry.flag} ${tr("%1\$s Carrier Codes", tr(currentCountry.name))}",
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 4.dp)
                         )
                         Text(
-                            text = "Carrier codes change from time to time. Tap to dial, long-press to copy.",
+                            text = tr("Carrier codes change from time to time. Tap to dial, long-press to copy."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -314,7 +316,7 @@ fun UssdCodesScreen(
                         val byCarrier = filteredCarriers.groupBy { it.brand ?: "Other" }
                         byCarrier.forEach { (carrierName, codes) ->
                             Text(
-                                text = carrierName,
+                                text = tr(carrierName),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -348,7 +350,7 @@ fun UssdCodesScreen(
                 RivoAnimatedSection(delayMs = 45L) {
                     Column {
                         Text(
-                            text = "Standard Network Codes (All Carriers)",
+                            text = tr("Standard Network Codes (All Carriers)"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -380,7 +382,7 @@ fun UssdCodesScreen(
                 RivoAnimatedSection(delayMs = 60L) {
                     Column {
                         Text(
-                            text = "Android System & Diagnostics",
+                            text = tr("Android System & Diagnostics"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -412,7 +414,7 @@ fun UssdCodesScreen(
                 RivoAnimatedSection(delayMs = 75L) {
                     Column {
                         Text(
-                            text = "Brand Hardware Test Menus",
+                            text = tr("Brand Hardware Test Menus"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -421,7 +423,7 @@ fun UssdCodesScreen(
                         val byBrand = filteredHardware.groupBy { it.brand ?: "Other" }
                         byBrand.forEach { (brandName, codes) ->
                             Text(
-                                text = brandName,
+                                text = tr(brandName),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.secondary,
@@ -457,7 +459,7 @@ fun UssdCodesScreen(
             onDismissRequest = { showCountryDialog = false },
             title = {
                 Text(
-                    text = "Select Country for Carrier Codes",
+                    text = tr("Select Country for Carrier Codes"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -475,7 +477,7 @@ fun UssdCodesScreen(
                                 selectedCountryCode = country.code
                                 prefs.setSelectedUssdCountry(country.code)
                                 showCountryDialog = false
-                                Toast.makeText(context, "Carrier country set to ${country.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Carrier country set to %1\$s", context.trStr(country.name)), Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -496,7 +498,7 @@ fun UssdCodesScreen(
                                 )
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Text(
-                                    text = country.name,
+                                    text = tr(country.name),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -517,7 +519,7 @@ fun UssdCodesScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showCountryDialog = false }) {
-                    Text("Close")
+                    Text(tr("Close"))
                 }
             }
         )
@@ -534,7 +536,7 @@ fun UssdCodesScreen(
             onDismissRequest = { showAddEditDialog = false },
             title = {
                 Text(
-                    text = if (isEditing) "Edit Custom Code" else "Add Custom Code",
+                    text = if (isEditing) tr("Edit Custom Code") else tr("Add Custom Code"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -547,8 +549,8 @@ fun UssdCodesScreen(
                     OutlinedTextField(
                         value = inputTitle,
                         onValueChange = { inputTitle = it },
-                        label = { Text("Title / Name *") },
-                        placeholder = { Text("e.g. Main Balance, Bank Care") },
+                        label = { Text(tr("Title / Name *")) },
+                        placeholder = { Text(tr("e.g. Main Balance, Bank Care")) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -557,8 +559,8 @@ fun UssdCodesScreen(
                     OutlinedTextField(
                         value = inputCode,
                         onValueChange = { inputCode = it },
-                        label = { Text("Code or Number *") },
-                        placeholder = { Text("e.g. *123#, 1800123456") },
+                        label = { Text(tr("Code or Number *")) },
+                        placeholder = { Text(tr("e.g. *123#, 1800123456")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         shape = RoundedCornerShape(12.dp),
@@ -568,8 +570,8 @@ fun UssdCodesScreen(
                     OutlinedTextField(
                         value = inputDesc,
                         onValueChange = { inputDesc = it },
-                        label = { Text("Description / Note (Optional)") },
-                        placeholder = { Text("e.g. Primary SIM pack check") },
+                        label = { Text(tr("Description / Note (Optional)")) },
+                        placeholder = { Text(tr("e.g. Primary SIM pack check")) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -585,19 +587,19 @@ fun UssdCodesScreen(
                         if (t.isNotBlank() && c.isNotBlank()) {
                             if (isEditing && itemToEdit != null) {
                                 prefs.updateCustomUssdCode(itemToEdit!!.id, t, c, d)
-                                Toast.makeText(context, "Code updated", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Code updated"), Toast.LENGTH_SHORT).show()
                             } else {
                                 prefs.addCustomUssdCode(t, c, d)
-                                Toast.makeText(context, "Code saved", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.trStr("Code saved"), Toast.LENGTH_SHORT).show()
                             }
                             showAddEditDialog = false
                             itemToEdit = null
                         } else {
-                            Toast.makeText(context, "Title and Code cannot be empty", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Title and Code cannot be empty"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {
-                    Text(if (isEditing) "Update" else "Save")
+                    Text(if (isEditing) tr("Update") else tr("Save"))
                 }
             },
             dismissButton = {
@@ -607,7 +609,7 @@ fun UssdCodesScreen(
                         itemToEdit = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -626,23 +628,23 @@ fun UssdCodesScreen(
                     modifier = Modifier.size(32.dp)
                 )
             },
-            title = { Text("Delete Custom Code?") },
-            text = { Text("Are you sure you want to remove '${item.title}' (${item.code})?") },
+            title = { Text(tr("Delete Custom Code?")) },
+            text = { Text(tr("Are you sure you want to remove '%1\$s' (%2\$s)?", item.title, item.code)) },
             confirmButton = {
                 Button(
                     onClick = {
                         prefs.deleteCustomUssdCode(item.id)
                         itemToDelete = null
-                        Toast.makeText(context, "Code deleted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Code deleted"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { itemToDelete = null }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -672,7 +674,7 @@ fun UssdCodeRowItem(
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = item.title,
+                    text = if (item.isCustom) item.title else tr(item.title),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -686,7 +688,7 @@ fun UssdCodeRowItem(
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
                     ) {
                         Text(
-                            text = item.brand,
+                            text = tr(item.brand),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -708,7 +710,7 @@ fun UssdCodeRowItem(
             if (!item.description.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = item.description,
+                    text = if (item.isCustom) item.description else tr(item.description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     maxLines = 1,
@@ -726,7 +728,7 @@ fun UssdCodeRowItem(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
-                        contentDescription = "Edit",
+                        contentDescription = tr("Edit"),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -740,7 +742,7 @@ fun UssdCodeRowItem(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = tr("Delete"),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)
                     )
@@ -753,7 +755,7 @@ fun UssdCodeRowItem(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.ContentCopy,
-                    contentDescription = "Copy code",
+                    contentDescription = tr("Copy code"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
@@ -771,7 +773,7 @@ fun UssdCodeRowItem(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Call,
-                            contentDescription = "Dial / Run",
+                            contentDescription = tr("Dial / Run"),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(16.dp)
                         )

@@ -160,10 +160,10 @@ fun SettingsContent(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.general_settings), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.rec_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -230,13 +230,13 @@ fun SettingsContent(
 @Composable
 private fun CallRecordingMasterSwitchSection(preferences: AppPreferences, updateTrigger: Int, actions: SettingsActions) {
     val enabled = remember(updateTrigger) { preferences.isCallRecordingEnabled() }
-    SettingsSection(title = "Call Recording", icon = Icons.Outlined.FiberManualRecord) {
+    SettingsSection(title = stringResource(R.string.rec_call_recording_section), icon = Icons.Outlined.FiberManualRecord) {
         ToggleListItem(
-            label = "Enable Call Recording",
+            label = stringResource(R.string.rec_enable_call_recording),
             description = if (enabled)
-                "Call recording is active. Turn off to fully stop all call monitoring."
+                stringResource(R.string.rec_call_recording_on_desc)
             else
-                "Off — nothing about your calls is monitored or recorded.",
+                stringResource(R.string.rec_call_recording_off_desc),
             checked = enabled,
             onCheckedChange = { actions.setCallRecordingEnabled(it) }
         )
@@ -276,17 +276,17 @@ private fun AppearanceSection(preferences: AppPreferences, updateTrigger: Int, a
 
 private data class RecordingSwipeOption(
     val key: String,
-    val label: String,
+    val labelRes: Int,
     val icon: ImageVector
 )
 
 private val RECORDING_SWIPE_OPTIONS = listOf(
-    RecordingSwipeOption("none", "None", Icons.Outlined.Block),
-    RecordingSwipeOption("select", "Select", Icons.Default.CheckBox),
-    RecordingSwipeOption("share", "Share", Icons.Default.Share),
-    RecordingSwipeOption("view_info", "View Info", Icons.Default.Info),
-    RecordingSwipeOption("toggle_favourite", "Add/Remove Favourite", Icons.Default.Favorite),
-    RecordingSwipeOption("delete", "Delete", Icons.Default.Delete)
+    RecordingSwipeOption("none", R.string.rec_swipe_none, Icons.Outlined.Block),
+    RecordingSwipeOption("select", R.string.home_select, Icons.Default.CheckBox),
+    RecordingSwipeOption("share", R.string.general_share, Icons.Default.Share),
+    RecordingSwipeOption("view_info", R.string.home_view_info, Icons.Default.Info),
+    RecordingSwipeOption("toggle_favourite", R.string.rec_swipe_toggle_favourite, Icons.Default.Favorite),
+    RecordingSwipeOption("delete", R.string.general_delete, Icons.Default.Delete)
 )
 
 @Composable
@@ -316,28 +316,26 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
     }
 
     val showBelowUpdates = remember(updateTrigger) { preferences.isShowRecordingMenuBelowUpdatesEnabled() }
-    SettingsSection(title = "Appearance", icon = Icons.Outlined.Palette) {
+    SettingsSection(title = stringResource(R.string.rec_appearance_section), icon = Icons.Outlined.Palette) {
         ToggleListItem(
-            label = "Show Recording Menu Below Updates",
-            description = "Normally the Call Recording menu sits below Fake Calls in Ever " +
-                "Dialer's Settings. Turn this on to move it up near the top, right below " +
-                "Updates, under its own \"Call Recording\" heading.",
+            label = stringResource(R.string.rec_show_menu_below_updates),
+            description = stringResource(R.string.rec_show_menu_below_updates_desc),
             checked = showBelowUpdates,
             onCheckedChange = { actions.setShowRecordingMenuBelowUpdatesEnabled(it) }
         )
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         SectionListItem(
             icon = Icons.Outlined.SwipeLeft,
-            headline = "Left Swipe Action",
-            supporting = RECORDING_SWIPE_OPTIONS.firstOrNull { it.key == leftActionKey }?.label ?: "None",
+            headline = stringResource(R.string.rec_left_swipe_action),
+            supporting = stringResource(RECORDING_SWIPE_OPTIONS.firstOrNull { it.key == leftActionKey }?.labelRes ?: R.string.rec_swipe_none),
             supportingColor = MaterialTheme.colorScheme.primary,
             onClick = { pickerDirection = "left" }
         )
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         SectionListItem(
             icon = Icons.Outlined.SwipeRight,
-            headline = "Right Swipe Action",
-            supporting = RECORDING_SWIPE_OPTIONS.firstOrNull { it.key == rightActionKey }?.label ?: "None",
+            headline = stringResource(R.string.rec_right_swipe_action),
+            supporting = stringResource(RECORDING_SWIPE_OPTIONS.firstOrNull { it.key == rightActionKey }?.labelRes ?: R.string.rec_swipe_none),
             supportingColor = MaterialTheme.colorScheme.primary,
             onClick = { pickerDirection = "right" }
         )
@@ -351,7 +349,7 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
             onDismissRequest = { pickerDirection = null },
             title = {
                 Text(
-                    text = if (isLeft) "Left Swipe Action" else "Right Swipe Action",
+                    text = if (isLeft) stringResource(R.string.rec_left_swipe_action) else stringResource(R.string.rec_right_swipe_action),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -394,7 +392,7 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    text = opt.label,
+                                    text = stringResource(opt.labelRes),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -415,7 +413,7 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
             },
             confirmButton = {
                 TextButton(onClick = { pickerDirection = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.general_cancel))
                 }
             }
         )
@@ -451,7 +449,7 @@ private fun LanguagesSection(preferences: AppPreferences, updateTrigger: Int, ac
                 }
                 eventType = parser.next()
             }
-        } catch (_: Exception) { options.add(OptionItem("en", "English (Provided as fallback)")) }
+        } catch (_: Exception) { options.add(OptionItem("en", resources.getString(R.string.rec_english_fallback))) }
         options.distinctBy { it.key }
     }
 
@@ -578,10 +576,11 @@ private fun RecordingSection(
                     )
                 }
             },
-            headlineContent = { Text("App Lock", style = MaterialTheme.typography.bodyMedium) },
+            headlineContent = { Text(stringResource(R.string.rec_app_lock), style = MaterialTheme.typography.bodyMedium) },
             supportingContent = {
+                val methodLabel = appLockMethodLabel(appLockMethod)
                 Text(
-                    text = if (appLockEnabled) "Protected with ${appLockMethodLabel(appLockMethod)}" else "Off · tap to set up",
+                    text = if (appLockEnabled) stringResource(R.string.rec_app_lock_protected_with, methodLabel) else stringResource(R.string.rec_app_lock_off_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (appLockEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -752,7 +751,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
     var spaceValue   by remember(updateTrigger) { mutableStateOf(preferences.getAutoDeleteBySpaceValue().toString()) }
     var spaceUnit    by remember(updateTrigger) { mutableStateOf(preferences.getAutoDeleteBySpaceUnit()) }
 
-    SettingsSection(title = "Auto Delete", icon = Icons.Outlined.DeleteSweep) {
+    SettingsSection(title = stringResource(R.string.rec_auto_delete), icon = Icons.Outlined.DeleteSweep) {
 
         // ── Time-based sub-section ─────────────────────────────────────────
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -765,7 +764,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                     modifier = Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Outlined.Timer, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(13.dp)) }
-                Text("Auto Delete With Respect To Time", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.rec_auto_delete_time), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                 Switch(
                     checked = timeEnabled,
                     onCheckedChange = { timeEnabled = it; actions.setAutoDeleteByTimeEnabled(it) },
@@ -778,7 +777,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                 exit  = shrinkVertically(tween(180)) + fadeOut(tween(140))
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp, bottom = 4.dp)) {
-                    Text("Delete recordings older than:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.rec_auto_delete_time_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = timeValue,
@@ -791,10 +790,10 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             shape = RoundedCornerShape(14.dp),
-                            label = { Text("Amount", style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(stringResource(R.string.rec_amount), style = MaterialTheme.typography.labelSmall) }
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("hours", "days").forEach { opt ->
+                            listOf("hours" to R.string.rec_unit_hours, "days" to R.string.rec_unit_days).forEach { (opt, resId) ->
                                 val sel = timeUnit == opt
                                 Surface(
                                     onClick = { timeUnit = opt; actions.setAutoDeleteByTimeUnit(opt) },
@@ -804,14 +803,15 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                                     modifier = Modifier.height(40.dp)
                                 ) {
                                     Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), Alignment.Center) {
-                                        Text(opt.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(stringResource(resId), style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
                         }
                     }
                     if (timeValue.toIntOrNull() != null && timeValue.isNotBlank()) {
-                        Text("Recordings older than $timeValue ${timeUnit} will be deleted on next app open", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        val unitLabel = stringResource(if (timeUnit == "hours") R.string.rec_unit_hours else R.string.rec_unit_days).lowercase()
+                        Text(stringResource(R.string.rec_auto_delete_time_summary, timeValue, unitLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -830,7 +830,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                     modifier = Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Outlined.Storage, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(13.dp)) }
-                Text("Auto Delete With Respect To Space", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.rec_auto_delete_space), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                 Switch(
                     checked = spaceEnabled,
                     onCheckedChange = { spaceEnabled = it; actions.setAutoDeleteBySpaceEnabled(it) },
@@ -843,7 +843,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                 exit  = shrinkVertically(tween(180)) + fadeOut(tween(140))
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp, bottom = 4.dp)) {
-                    Text("Delete oldest recordings when folder exceeds:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.rec_auto_delete_space_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = spaceValue,
@@ -856,10 +856,10 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             shape = RoundedCornerShape(14.dp),
-                            label = { Text("Size", style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(stringResource(R.string.rec_size), style = MaterialTheme.typography.labelSmall) }
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("mb", "gb").forEach { opt ->
+                            listOf("mb" to R.string.rec_unit_mb, "gb" to R.string.rec_unit_gb).forEach { (opt, resId) ->
                                 val sel = spaceUnit == opt
                                 Surface(
                                     onClick = { spaceUnit = opt; actions.setAutoDeleteBySpaceUnit(opt) },
@@ -869,14 +869,15 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                                     modifier = Modifier.height(40.dp)
                                 ) {
                                     Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), Alignment.Center) {
-                                        Text(opt.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(stringResource(resId), style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
                         }
                     }
                     if (spaceValue.toIntOrNull() != null && spaceValue.isNotBlank()) {
-                        Text("Oldest recordings deleted when folder exceeds $spaceValue ${spaceUnit.uppercase()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        val unitLabel = stringResource(if (spaceUnit == "mb") R.string.rec_unit_mb else R.string.rec_unit_gb)
+                        Text(stringResource(R.string.rec_auto_delete_space_summary, spaceValue, unitLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

@@ -71,6 +71,10 @@ import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.ScheduledSmsManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.LocaleAwareDateFormat
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.controller.util.trStr
 import com.coolappstore.everdialer.by.svhp.modal.data.ScheduledSmsEntry
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
@@ -144,9 +148,10 @@ fun ScheduledMessagesScreen(
         }
     }
 
-    val pageTitle = remember(contactName, isFilterByThread) {
-        if (!contactName.isNullOrBlank()) "Scheduled for $contactName"
-        else "Scheduled Messages"
+    val appLang = LocalAppLanguage.current
+    val pageTitle = remember(contactName, isFilterByThread, appLang) {
+        if (!contactName.isNullOrBlank()) context.trStr("Scheduled for %1\$s", contactName)
+        else context.trStr("Scheduled Messages")
     }
 
     Scaffold(
@@ -186,14 +191,14 @@ fun ScheduledMessagesScreen(
                         }
                     }
                     Text(
-                        text = "No scheduled messages",
+                        text = tr("No scheduled messages"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (isFilterByThread) "No scheduled messages for this conversation."
-                               else "You don't have any scheduled messages across your chats.",
+                        text = if (isFilterByThread) tr("No scheduled messages for this conversation.")
+                               else tr("You don't have any scheduled messages across your chats."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -218,7 +223,7 @@ fun ScheduledMessagesScreen(
                     val targetName = resolvedContact?.name?.ifBlank { null } ?: contactName ?: entry.address
                     val targetPhoto = resolvedContact?.photoUri
 
-                    val schedTimeStr = remember(entry.scheduledTime) {
+                    val schedTimeStr = remember(entry.scheduledTime, appLang) {
                         val cal = Calendar.getInstance().apply { timeInMillis = entry.scheduledTime }
                         val today = Calendar.getInstance()
                         val isToday = cal.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
@@ -227,11 +232,11 @@ fun ScheduledMessagesScreen(
                         val isTomorrow = cal.get(Calendar.YEAR) == tomorrow.get(Calendar.YEAR) &&
                                          cal.get(Calendar.DAY_OF_YEAR) == tomorrow.get(Calendar.DAY_OF_YEAR)
 
-                        val timeStr = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(entry.scheduledTime))
+                        val timeStr = LocaleAwareDateFormat("h:mm a").format(Date(entry.scheduledTime))
                         when {
-                            isToday -> "Today at $timeStr"
-                            isTomorrow -> "Tomorrow at $timeStr"
-                            else -> SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault()).format(Date(entry.scheduledTime))
+                            isToday -> context.trStr("Today at %1\$s", timeStr)
+                            isTomorrow -> context.trStr("Tomorrow at %1\$s", timeStr)
+                            else -> LocaleAwareDateFormat("MMM d, yyyy 'at' h:mm a").format(Date(entry.scheduledTime))
                         }
                     }
 
@@ -315,13 +320,13 @@ fun ScheduledMessagesScreen(
                                     onClick = {
                                         ScheduledSmsManager.removeEntry(context, prefs, entry.id)
                                         refreshKey++
-                                        Toast.makeText(context, "Scheduled message cancelled", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.trStr("Scheduled message cancelled"), Toast.LENGTH_SHORT).show()
                                     },
                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                 ) {
                                     Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Cancel")
+                                    Text(tr("Cancel"))
                                 }
 
                                 Spacer(Modifier.width(4.dp))
@@ -331,7 +336,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Edit")
+                                    Text(tr("Edit"))
                                 }
 
                                 Spacer(Modifier.width(8.dp))
@@ -341,9 +346,9 @@ fun ScheduledMessagesScreen(
                                         ScheduledSmsManager.removeEntry(context, prefs, entry.id)
                                         smsVM.sendMessage(entry.address, entry.body, entry.subId) { success ->
                                             if (success) {
-                                                Toast.makeText(context, "Message sent", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, context.trStr("Message sent"), Toast.LENGTH_SHORT).show()
                                             } else {
-                                                Toast.makeText(context, "Failed to send message", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, context.trStr("Failed to send message"), Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                         refreshKey++
@@ -352,7 +357,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Send now")
+                                    Text(tr("Send now"))
                                 }
                             }
                         }
@@ -369,7 +374,7 @@ fun ScheduledMessagesScreen(
             shape = RoundedCornerShape(28.dp),
             title = {
                 Text(
-                    text = "Edit Scheduled Message",
+                    text = tr("Edit Scheduled Message"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -382,7 +387,7 @@ fun ScheduledMessagesScreen(
                     OutlinedTextField(
                         value = editedBody,
                         onValueChange = { editedBody = it },
-                        label = { Text("Message") },
+                        label = { Text(tr("Message")) },
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 6,
                         shape = RoundedCornerShape(16.dp)
@@ -398,12 +403,12 @@ fun ScheduledMessagesScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Scheduled for",
+                                text = tr("Scheduled for"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            val formattedDateTime = remember(editedTime) {
-                                SimpleDateFormat("EEE, MMM d, yyyy 'at' h:mm a", Locale.getDefault()).format(Date(editedTime))
+                            val formattedDateTime = remember(editedTime, appLang) {
+                                LocaleAwareDateFormat("EEE, MMM d, yyyy 'at' h:mm a").format(Date(editedTime))
                             }
                             Text(
                                 text = formattedDateTime,
@@ -423,7 +428,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Change date", style = MaterialTheme.typography.labelMedium)
+                                    Text(tr("Change date"), style = MaterialTheme.typography.labelMedium)
                                 }
                                 OutlinedButton(
                                     onClick = { showEditTimePicker = true },
@@ -433,7 +438,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.Default.AccessTime, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Change time", style = MaterialTheme.typography.labelMedium)
+                                    Text(tr("Change time"), style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
@@ -444,11 +449,11 @@ fun ScheduledMessagesScreen(
                 Button(
                     onClick = {
                         if (editedBody.isBlank()) {
-                            Toast.makeText(context, "Message cannot be empty", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Message cannot be empty"), Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         if (editedTime <= System.currentTimeMillis()) {
-                            Toast.makeText(context, "Scheduled time must be in the future", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.trStr("Scheduled time must be in the future"), Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         val updated = currentEditing.copy(
@@ -456,18 +461,18 @@ fun ScheduledMessagesScreen(
                             scheduledTime = editedTime
                         )
                         ScheduledSmsManager.updateEntry(context, prefs, updated)
-                        Toast.makeText(context, "Scheduled message updated", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.trStr("Scheduled message updated"), Toast.LENGTH_SHORT).show()
                         editingEntry = null
                         refreshKey++
                     },
                     shape = RoundedCornerShape(50)
                 ) {
-                    Text("Save")
+                    Text(tr("Save"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingEntry = null }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             }
         )
@@ -501,12 +506,12 @@ fun ScheduledMessagesScreen(
                         showEditDatePicker = false
                     }
                 ) {
-                    Text("OK", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(tr("OK"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEditDatePicker = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             },
             shape = RoundedCornerShape(28.dp),
@@ -543,12 +548,12 @@ fun ScheduledMessagesScreen(
                         showEditTimePicker = false
                     }
                 ) {
-                    Text("OK", fontWeight = FontWeight.Bold)
+                    Text(tr("OK"), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEditTimePicker = false }) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
             },
             text = {

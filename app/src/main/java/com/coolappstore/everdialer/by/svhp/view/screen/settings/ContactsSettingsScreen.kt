@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -74,7 +75,7 @@ fun ContactsSettingsScreen(
         val appNameOptions = listOf("Ever Contacts", "Contacts", "Phonebook", "People", "Address Book")
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name in App Drawer") },
+            title = { Text(tr("App Name in App Drawer")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNameOptions.forEach { nameOption ->
@@ -104,14 +105,14 @@ fun ContactsSettingsScreen(
                                     }
                                 )
                                 Spacer(Modifier.width(12.dp))
-                                Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                                Text(tr(nameOption), style = MaterialTheme.typography.bodyLarge)
                             }
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showAppNameDialog = false }) { Text(tr("Cancel")) }
             }
         )
     }
@@ -170,7 +171,7 @@ fun ContactsSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Display",
+                        tr("Display"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -192,7 +193,7 @@ fun ContactsSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Profile Picture",
+                        tr("Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -200,7 +201,7 @@ fun ContactsSettingsScreen(
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(contactsPfpShape),
+                            supporting = PfpShapeRegistry.localizedDisplayLabel(contactsPfpShape),
                             leadingIcon = if (contactsPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                             iconContainerColor = ColorPurple,
                             trailingIcon = Icons.Default.ChevronRight,
@@ -223,7 +224,7 @@ fun ContactsSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "App Drawer",
+                        tr("App Drawer"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -245,7 +246,7 @@ fun ContactsSettingsScreen(
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "App name",
-                            supporting = contactsAppName,
+                            supporting = tr(contactsAppName),
                             leadingIcon = Icons.Outlined.Badge,
                             iconContainerColor = if (contactsLauncherIconEnabled) ColorTeal else MaterialTheme.colorScheme.surfaceVariant,
                             trailingIcon = Icons.Default.ChevronRight,
@@ -257,7 +258,7 @@ fun ContactsSettingsScreen(
                             }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                        val contactsAppIconLabel = when (contactsAppIcon) {
+                        val contactsAppIconLabel = tr(when (contactsAppIcon) {
                             "google" -> if (AppFeatures.isFdroidOrPlay) "Ggl" else "Google"
                             "nothing" -> "NOTHING"
                             "blue_contacts" -> "Blue Contacts"
@@ -269,7 +270,7 @@ fun ContactsSettingsScreen(
                             "neon_green" -> "Neon Mint"
                             "yellow" -> "Yellow"
                             else -> "Default"
-                        }
+                        })
                         RivoListItem(
                             headline = "App icon",
                             supporting = contactsAppIconLabel,

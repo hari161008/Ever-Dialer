@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -137,9 +138,9 @@ fun IconShapesScreen(
                     ) {
                         Text(
                             text = if (selectedKeys.size == 1) {
-                                IconShapeRegistry.getShapeItem(selectedKeys.first()).label
+                                tr(IconShapeRegistry.getShapeItem(selectedKeys.first()).label)
                             } else {
-                                "${selectedKeys.size} shapes selected (randomizes across icons)"
+                                tr("%1\$d shapes selected (randomizes across icons)", selectedKeys.size)
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -148,12 +149,12 @@ fun IconShapesScreen(
                         Text(
                             text = if (selectedKeys.size == 1) {
                                 if (selectedKeys.first() == IconShapeRegistry.KEY_DEFAULT) {
-                                    "Default expressive icon shapes used across the app"
+                                    tr("Default expressive icon shapes used across the app")
                                 } else {
-                                    "Icons across the entire app will use this shape"
+                                    tr("Icons across the entire app will use this shape")
                                 }
                             } else {
-                                "Icons across the app will pick randomly among these selected shapes"
+                                tr("Icons across the app will pick randomly among these selected shapes")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -167,7 +168,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Preview",
+                            tr("Preview"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -221,7 +222,7 @@ fun IconShapesScreen(
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Icon(
                                                         imageVector = icon,
-                                                        contentDescription = label,
+                                                        contentDescription = tr(label),
                                                         tint = color,
                                                         modifier = Modifier.size(24.dp * iconScaleMultiplier)
                                                     )
@@ -229,7 +230,7 @@ fun IconShapesScreen(
                                             }
                                         }
                                         Text(
-                                            text = label,
+                                            text = tr(label),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -246,7 +247,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 20L) {
                     Column {
                         Text(
-                            "Icon Size",
+                            tr("Icon Size"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -279,7 +280,7 @@ fun IconShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Icon Size",
+                                            tr("Icon Size"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -339,7 +340,7 @@ fun IconShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Icon Background Shape",
+                                            tr("Icon Background Shape"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -379,7 +380,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 25L) {
                     Column {
                         Text(
-                            "Shape Options",
+                            tr("Shape Options"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -421,7 +422,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 28L) {
                     Column {
                         Text(
-                            "Dialpad",
+                            tr("Dialpad"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -444,7 +445,7 @@ fun IconShapesScreen(
             item(span = { GridItemSpan(3) }) {
                 RivoAnimatedSection(delayMs = 30L) {
                     Text(
-                        "Available Shapes (${IconShapeRegistry.allShapes.size})",
+                        tr("Available Shapes (%1\$d)", IconShapeRegistry.allShapes.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
@@ -547,7 +548,7 @@ fun IconShapesScreen(
                                         }
                                         Icon(
                                             imageVector = icon,
-                                            contentDescription = item.label,
+                                            contentDescription = tr(item.label),
                                             tint = MaterialTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(24.dp)
                                         )
@@ -555,7 +556,7 @@ fun IconShapesScreen(
                                 }
                             }
                             Text(
-                                text = item.label,
+                                text = tr(item.label),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 maxLines = 1,

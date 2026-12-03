@@ -28,6 +28,7 @@ import androidx.core.app.NotificationCompat
 import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingMetadata
+import com.coolappstore.evercallrecorder.by.svhp.utils.RecorderLocaleHelper
 import kotlin.random.Random
 
 class RecordingNotificationHelper(private val context: Context) {
@@ -51,11 +52,12 @@ class RecordingNotificationHelper(private val context: Context) {
      */
 
     fun createNotificationChannels() {
+        val res = RecorderLocaleHelper.localizedResources(context)
         val manager = context.getSystemService(NotificationManager::class.java)
         val notificationsEnabled = AppPreferences(context).isRecordingNotificationsEnabled()
 
         val groupId = "recording_channel_group"
-        val group = NotificationChannelGroup(groupId, "Recording Channel")
+        val group = NotificationChannelGroup(groupId, res.getString(R.string.rec_notif_channel_group))
         manager.createNotificationChannelGroup(group)
 
         // Recreate the channels so importance changes take effect immediately when the
@@ -66,7 +68,7 @@ class RecordingNotificationHelper(private val context: Context) {
 
         val serviceImportance = if (notificationsEnabled) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_MIN
         val serviceChannel = NotificationChannel(
-            CHANNEL_ID_SERVICE, "Foreground Recording Service", serviceImportance
+            CHANNEL_ID_SERVICE, res.getString(R.string.rec_notif_channel_service), serviceImportance
         ).apply {
             this.group = groupId
             // Alert channel should be visible but we handle vibration manually
@@ -80,7 +82,7 @@ class RecordingNotificationHelper(private val context: Context) {
 
         val errorImportance = if (notificationsEnabled) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_MIN
         val errorChannel = NotificationChannel(
-            CHANNEL_ID_ERROR, "Recording Errors", errorImportance
+            CHANNEL_ID_ERROR, res.getString(R.string.rec_notif_channel_error), errorImportance
         ).apply {
             this.group = groupId
             enableVibration(false) // We handle vibration manually
@@ -92,7 +94,7 @@ class RecordingNotificationHelper(private val context: Context) {
         manager.deleteNotificationChannel(CHANNEL_ID_POST_CALL)
         val postCallImportance = if (notificationsEnabled) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_MIN
         val postCallChannel = NotificationChannel(
-            CHANNEL_ID_POST_CALL, "Recording Saved", postCallImportance
+            CHANNEL_ID_POST_CALL, res.getString(R.string.rec_notif_channel_post_call), postCallImportance
         ).apply {
             this.group = groupId
             enableVibration(false)
@@ -108,7 +110,7 @@ class RecordingNotificationHelper(private val context: Context) {
         // still ringing/unanswered, so it never pops up on top of / races with the answer/decline UI.
         manager.deleteNotificationChannel(CHANNEL_ID_SILENT_PLACEHOLDER)
         val silentPlaceholderChannel = NotificationChannel(
-            CHANNEL_ID_SILENT_PLACEHOLDER, "Preparing Recording (hidden)", NotificationManager.IMPORTANCE_MIN
+            CHANNEL_ID_SILENT_PLACEHOLDER, res.getString(R.string.rec_notif_channel_silent), NotificationManager.IMPORTANCE_MIN
         ).apply {
             this.group = groupId
             setSound(null, null)
@@ -136,6 +138,7 @@ class RecordingNotificationHelper(private val context: Context) {
     }
 
     fun getNotification(state: RecordingServiceState): Notification {
+        val res = RecorderLocaleHelper.localizedResources(context)
         val titleRes: Int
         val contentRes: Int
         val actionIcon: Int?
@@ -145,7 +148,7 @@ class RecordingNotificationHelper(private val context: Context) {
         val subRes: Int = if (state.metadata == null || state.metadata?.isCrossCountry == true) R.string.recording_notification_cross_country_tip else R.string.recording_notification_current_country_tip
         // "Record calls from apps" sessions show which app the call came from instead of the cross-country tip.
         val sourceApp = state.metadata?.sourceApp
-        val subText = if (sourceApp != null) context.getString(R.string.recording_notification_via_app, sourceApp) else context.getString(subRes)
+        val subText = if (sourceApp != null) res.getString(R.string.recording_notification_via_app, sourceApp) else res.getString(subRes)
 
         when (state) {
             is RecordingServiceState.Starting -> {
@@ -160,13 +163,13 @@ class RecordingNotificationHelper(private val context: Context) {
                     titleRes = R.string.recording_standby_notification_title
                     contentRes = R.string.recording_notification_press_to_resume
                     actionIcon = R.drawable.ic_stop
-                    actionText = context.getString(R.string.general_resume)
+                    actionText = res.getString(R.string.general_resume)
                     actionIntentAction = RecordingForegroundService.ACTION_RESUME_RECORDING
                 } else {
                     titleRes = R.string.recording_notification_title
                     contentRes = R.string.recording_notification_press_to_pause
                     actionIcon = R.drawable.ic_mic
-                    actionText = context.getString(R.string.general_pause)
+                    actionText = res.getString(R.string.general_pause)
                     actionIntentAction = RecordingForegroundService.ACTION_PAUSE_RECORDING
                 }
             }
@@ -174,7 +177,7 @@ class RecordingNotificationHelper(private val context: Context) {
                 titleRes = R.string.recording_standby_notification_title
                 contentRes = R.string.recording_notification_press_to_start
                 actionIcon = R.drawable.ic_mic
-                actionText = context.getString(R.string.general_record)
+                actionText = res.getString(R.string.general_record)
                 actionIntentAction = RecordingForegroundService.ACTION_MANUAL_START
             }
         }
@@ -192,9 +195,9 @@ class RecordingNotificationHelper(private val context: Context) {
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID_SERVICE)
             .setSmallIcon(R.drawable.ic_mic)
-            .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
-            .setContentTitle(context.getString(titleRes))
-            .setContentText(context.getString(contentRes))
+            .setLargeIcon(BitmapFactory.decodeResource(res, R.mipmap.ic_launcher))
+            .setContentTitle(res.getString(titleRes))
+            .setContentText(res.getString(contentRes))
             .setSubText(subText)
             .setOngoing(true) // Almost useless starting Android 14+ :)
             .setDeleteIntent(deletePendingIntent) // Android 14+ workaround :)
@@ -227,15 +230,16 @@ class RecordingNotificationHelper(private val context: Context) {
      */
     fun handleStateChangeToasts(oldState: RecordingServiceState, newState: RecordingServiceState) {
         if (oldState == newState) return // Ignore duplicates
+        val res = RecorderLocaleHelper.localizedResources(context)
 
         when (newState) {
             is RecordingServiceState.Standby -> {
                 if (newState.metadata == null) {
-                    showToast(context.getString(R.string.recording_toast_ended))
+                    showToast(res.getString(R.string.recording_toast_ended))
                     vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), intArrayOf(0, 64, 0, 128), -1))
                 } else if (oldState !is RecordingServiceState.Standby) {
-                    val dirLabel = newState.metadata.direction.labelResId.let { context.getString(it) }
-                    showToast(context.getString(R.string.recording_toast_standby, dirLabel))
+                    val dirLabel = newState.metadata.direction.labelResId.let { res.getString(it) }
+                    showToast(res.getString(R.string.recording_toast_standby, dirLabel))
                 }
             }
             is RecordingServiceState.Active -> {
@@ -244,15 +248,15 @@ class RecordingNotificationHelper(private val context: Context) {
 
                 if (newState.isPaused && (!wasActive || !wasPaused)) {
                     // Recording was paused
-                    showToast(context.getString(R.string.recording_toast_paused))
+                    showToast(res.getString(R.string.recording_toast_paused))
                     vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), intArrayOf(0, 64, 0, 128), -1))
                 } else if (!newState.isPaused && wasPaused) {
                     // Recording was resumed
-                    showToast(context.getString(R.string.recording_toast_resumed))
+                    showToast(res.getString(R.string.recording_toast_resumed))
                     vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), intArrayOf(0, 64, 0, 128), -1))
                 } else if (!newState.isPaused && !wasActive) {
                     // Recording was started
-                    showToast(context.getString(R.string.recording_started))
+                    showToast(res.getString(R.string.recording_started))
                     vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), intArrayOf(0, 64, 0, 128), -1))
                 }
             }
@@ -278,9 +282,10 @@ class RecordingNotificationHelper(private val context: Context) {
      */
     fun showErrorNotification(message: String) {
         if (!AppPreferences(context).isRecordingNotificationsEnabled()) return
+        val res = RecorderLocaleHelper.localizedResources(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_ERROR)
             .setSmallIcon(R.drawable.ic_mic)
-            .setContentTitle(context.getString(R.string.recording_error_title))
+            .setContentTitle(res.getString(R.string.recording_error_title))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setAutoCancel(false)
@@ -299,11 +304,12 @@ class RecordingNotificationHelper(private val context: Context) {
      */
     fun showPostCallNotification(recordingUri: Uri, metadata: RecordingMetadata?) {
         if (!AppPreferences(context).isPostRecordingFileActionsNotificationEnabled()) return
+        val res = RecorderLocaleHelper.localizedResources(context)
 
         val mimeType = context.contentResolver.getType(recordingUri) ?: "audio/*"
         val notificationId = Random.nextInt(1000, Int.MAX_VALUE)
 
-        val directionLabel = metadata?.direction?.labelResId?.let { context.getString(it) } ?: ""
+        val directionLabel = metadata?.direction?.labelResId?.let { res.getString(it) } ?: ""
         val bestNumber = metadata?.getBestNumber()?.takeIf { it.isNotBlank() }
         // Upstream improvement (v1.3.2): show the caller's contact name in the post-call
         // notification instead of just the bare number, when it can be resolved.
@@ -316,7 +322,7 @@ class RecordingNotificationHelper(private val context: Context) {
             bestNumber != null -> bestNumber
             else -> metadata?.sourceApp
         }
-        val contentText = context.getString(
+        val contentText = res.getString(
             R.string.post_recording_notification_text,
             listOfNotNull(numberLabel, directionLabel.ifBlank { null }).joinToString(" · ")
         )
@@ -335,7 +341,7 @@ class RecordingNotificationHelper(private val context: Context) {
             putExtra(Intent.EXTRA_STREAM, recordingUri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        val chooserIntent = Intent.createChooser(shareIntent, context.getString(R.string.general_share)).apply {
+        val chooserIntent = Intent.createChooser(shareIntent, res.getString(R.string.general_share)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val sharePendingIntent = PendingIntent.getActivity(
@@ -355,14 +361,14 @@ class RecordingNotificationHelper(private val context: Context) {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_POST_CALL)
             .setSmallIcon(R.drawable.ic_mic)
-            .setContentTitle(context.getString(R.string.post_recording_notification_title))
+            .setContentTitle(res.getString(R.string.post_recording_notification_title))
             .setContentText(contentText)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(openPendingIntent)
-            .addAction(0, context.getString(R.string.general_open), openPendingIntent)
-            .addAction(0, context.getString(R.string.general_share), sharePendingIntent)
-            .addAction(0, context.getString(R.string.general_delete), deletePendingIntent)
+            .addAction(0, res.getString(R.string.general_open), openPendingIntent)
+            .addAction(0, res.getString(R.string.general_share), sharePendingIntent)
+            .addAction(0, res.getString(R.string.general_delete), deletePendingIntent)
             .build()
 
         context.getSystemService(NotificationManager::class.java).notify(notificationId, notification)

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.CallLogsCache
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 
@@ -190,12 +191,12 @@ fun ContactSortButton(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Sort,
-                    contentDescription = "Sort contacts",
+                    contentDescription = tr("Sort contacts"),
                     modifier = Modifier.size(14.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = currentOption.label,
+                    text = tr(currentOption.label),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -214,7 +215,7 @@ fun ContactSortButton(
                 ) {
                     Icon(
                         imageVector = if (ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                        contentDescription = if (ascending) "Ascending" else "Descending",
+                        contentDescription = if (ascending) tr("Ascending") else tr("Descending"),
                         modifier = Modifier.size(13.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -234,7 +235,7 @@ fun ContactSortButton(
             modifier = Modifier.widthIn(min = 230.dp)
         ) {
             Text(
-                text = "Sort contacts by",
+                text = tr("Sort contacts by"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -250,7 +251,7 @@ fun ContactSortButton(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = option.label,
+                                text = tr(option.label),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -274,7 +275,7 @@ fun ContactSortButton(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Default.ArrowUpward,
-                                            contentDescription = "Ascending",
+                                            contentDescription = tr("Ascending"),
                                             modifier = Modifier.size(16.dp),
                                             tint = if (isUpActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                                         )
@@ -295,7 +296,7 @@ fun ContactSortButton(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Default.ArrowDownward,
-                                            contentDescription = "Descending",
+                                            contentDescription = tr("Descending"),
                                             modifier = Modifier.size(16.dp),
                                             tint = if (isDownActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                                         )

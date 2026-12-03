@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 @Composable
 fun FloatingColorPickerDialog(
@@ -66,7 +67,7 @@ fun FloatingColorPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = title,
+                        text = tr(title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -86,7 +87,7 @@ fun FloatingColorPickerDialog(
 
                 // 2D Saturation-Value Panel with Pointer Reticle
                 Text(
-                    text = "Shade & Brightness",
+                    text = tr("Shade & Brightness"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -162,7 +163,7 @@ fun FloatingColorPickerDialog(
 
                 // Hue Slider with pointer
                 Text(
-                    text = "Hue Spectrum",
+                    text = tr("Hue Spectrum"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -238,7 +239,7 @@ fun FloatingColorPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Hex Code",
+                        text = tr("Hex Code"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -259,14 +260,14 @@ fun FloatingColorPickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                     Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = { onColorSelected(currentColor) },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Select Color")
+                        Text(tr("Select Color"))
                     }
                 }
             }

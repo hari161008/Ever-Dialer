@@ -34,6 +34,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.formatDateHeader
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.placeCallWithSimPreference
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogFilter
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.ramcosta.composedestinations.annotation.Destination
@@ -125,7 +127,7 @@ fun CallLogFullScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            if (contactName != null) "History with $contactName" else "Call History",
+                            if (contactName != null) tr("History with %1\$s", contactName) else tr("Call History"),
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium
                         )
@@ -158,7 +160,7 @@ fun CallLogFullScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = tr("Back"),
                                 modifier = Modifier
                                     .size(22.dp * iconSizeScale)
                                     .then(if (shouldAnimateBack) Modifier.graphicsLayer {
@@ -248,7 +250,8 @@ fun CallLogFullScreen(
                         }
                     }
 
-                    val groupedLogs = remember(finalLogs) { finalLogs.groupBy { formatDateHeader(it.date) } }
+                    val appLang = LocalAppLanguage.current
+                    val groupedLogs = remember(finalLogs, appLang) { finalLogs.groupBy { formatDateHeader(it.date) } }
                     val use24HourTime = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_CALL_TIME_FORMAT_24H, false) }
                     val avatarConfig = com.coolappstore.everdialer.by.svhp.view.components.rememberAvatarDisplayConfig(
                         prefs,

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 /** One selectable "Choose Sim" option shown in [ChooseSimDialog]. */
 data class SimChoiceOption(
@@ -166,7 +167,7 @@ fun ChooseSimDialog(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    RivoChoiceDialogHeader(title = "Choose Sim", icon = Icons.Default.SimCard)
+                    RivoChoiceDialogHeader(title = tr("Choose Sim"), icon = Icons.Default.SimCard)
                     Spacer(Modifier.height(8.dp))
                     Column(
                         modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -175,8 +176,8 @@ fun ChooseSimDialog(
                         SIM_CHOICE_OPTIONS.forEach { option ->
                             RivoChoiceRow(
                                 icon = option.icon,
-                                label = option.label,
-                                subLabel = option.subLabel,
+                                label = tr(option.label),
+                                subLabel = option.subLabel?.let { tr(it) },
                                 selected = option.value == currentChoice,
                                 onClick = { onSelect(option.value) }
                             )
@@ -186,7 +187,7 @@ fun ChooseSimDialog(
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End)
-                    ) { Text("Cancel") }
+                    ) { Text(tr("Cancel")) }
                 }
             }
         }
@@ -217,13 +218,13 @@ fun ChooseDefaultNumberDialog(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    RivoChoiceDialogHeader(title = "Choose Default Number", icon = Icons.Default.Numbers)
+                    RivoChoiceDialogHeader(title = tr("Choose Default Number"), icon = Icons.Default.Numbers)
                     Spacer(Modifier.height(8.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RivoChoiceRow(
                             icon = Icons.Default.HelpOutline,
-                            label = "Ask Every Time",
-                            subLabel = "Show the number picker on every call",
+                            label = tr("Ask Every Time"),
+                            subLabel = tr("Show the number picker on every call"),
                             selected = currentChoice == null,
                             onClick = { onSelect(null) }
                         )
@@ -240,7 +241,7 @@ fun ChooseDefaultNumberDialog(
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End)
-                    ) { Text("Cancel") }
+                    ) { Text(tr("Cancel")) }
                 }
             }
         }

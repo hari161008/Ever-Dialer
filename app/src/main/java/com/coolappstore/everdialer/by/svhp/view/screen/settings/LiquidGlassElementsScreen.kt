@@ -45,6 +45,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.font.FontWeight
 import com.coolappstore.everdialer.by.svhp.controller.util.LiquidGlassElementConfig
 import com.coolappstore.everdialer.by.svhp.controller.util.BlurElementConfig
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 private data class EffectElement(
     val key: String,
@@ -237,7 +238,7 @@ fun LiquidGlassElementsScreen(
                                     Icon(icon, contentDescription = null, tint = fgAnim, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = label,
+                                        text = tr(label),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = fgAnim,
                                         maxLines = 1,
@@ -273,7 +274,7 @@ fun LiquidGlassElementsScreen(
                 item(key = "lg_header") {
                     RivoAnimatedSection(delayMs = 30L) {
                         Text(
-                            text = "Elements",
+                            text = tr("Elements"),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp)
@@ -334,7 +335,7 @@ fun LiquidGlassElementsScreen(
                 item(key = "blur_header") {
                     RivoAnimatedSection(delayMs = 30L) {
                         Text(
-                            text = "Elements",
+                            text = tr("Elements"),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp)
@@ -487,7 +488,7 @@ private fun EffectElementPreview(
                     color = Color.White
                 )
                 Text(
-                    text = "Sample background text behind ${element.headline.lowercase()}",
+                    text = tr("Sample background text behind %1\$s", tr(element.headline)),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     color = Color.White.copy(alpha = 0.95f)
@@ -498,7 +499,7 @@ private fun EffectElementPreview(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Real-time Live Preview",
+                        text = tr("Real-time Live Preview"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = Color.White.copy(alpha = 0.85f)
@@ -561,7 +562,7 @@ private fun EffectElementPreview(
                         if (!element.key.contains("fab") && !element.key.contains("dialpad_button")) {
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = element.headline,
+                                text = tr(element.headline),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -620,7 +621,7 @@ private fun LiquidGlassConfigDialog(
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = "${element.headline} Glass",
+                    text = tr("%1\$s Glass", tr(element.headline)),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -652,7 +653,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Blur Radius", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Blur Radius"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", blurRadius)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -679,7 +680,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Refraction Height", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Refraction Height"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", refractionHeight)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -706,7 +707,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Refraction Amount", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Refraction Amount"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", refractionAmount)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -733,7 +734,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Color Saturation", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Color Saturation"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.2f", saturation)}x",
                             style = MaterialTheme.typography.labelMedium,
@@ -760,7 +761,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Brightness", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Brightness"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             String.format("%.2f", brightness),
                             style = MaterialTheme.typography.labelMedium,
@@ -789,8 +790,8 @@ private fun LiquidGlassConfigDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Chromatic Aberration", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("Color dispersion on refraction edges", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Chromatic Aberration"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Color dispersion on refraction edges"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = chromaticAberration,
@@ -808,8 +809,8 @@ private fun LiquidGlassConfigDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Depth Effect", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("Simulates 3D curved lens refraction", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Depth Effect"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Simulates 3D curved lens refraction"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = depthEffect,
@@ -823,7 +824,7 @@ private fun LiquidGlassConfigDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done")
+                Text(tr("Done"))
             }
         },
         dismissButton = {
@@ -840,7 +841,7 @@ private fun LiquidGlassConfigDialog(
                     depthEffect = def.depthEffect
                 }
             ) {
-                Text("Reset")
+                Text(tr("Reset"))
             }
         }
     )
@@ -880,7 +881,7 @@ private fun BlurConfigDialog(
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = "${element.headline} Blur",
+                    text = tr("%1\$s Blur", tr(element.headline)),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -907,7 +908,7 @@ private fun BlurConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Blur Radius", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Blur Radius"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", blurRadius)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -934,7 +935,7 @@ private fun BlurConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Color Saturation", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(tr("Color Saturation"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.2f", saturation)}x",
                             style = MaterialTheme.typography.labelMedium,
@@ -957,7 +958,7 @@ private fun BlurConfigDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done")
+                Text(tr("Done"))
             }
         },
         dismissButton = {
@@ -969,7 +970,7 @@ private fun BlurConfigDialog(
                     saturation = def.saturation
                 }
             ) {
-                Text("Reset")
+                Text(tr("Reset"))
             }
         }
     )

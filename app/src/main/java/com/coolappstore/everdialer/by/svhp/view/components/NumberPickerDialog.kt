@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+
 @Composable
 fun NumberPickerDialog(
     numbers: List<String>,
@@ -39,7 +41,7 @@ fun NumberPickerDialog(
                         .padding(20.dp)
                 ) {
                     Text(
-                        text = "Select Number",
+                        text = tr("Select Number"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 16.dp, start = 4.dp)
@@ -93,7 +95,7 @@ fun NumberPickerDialog(
                         onClick = onDismissRequest,
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        Text("Cancel")
+                        Text(tr("Cancel"))
                     }
                 }
             }

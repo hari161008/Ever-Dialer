@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
@@ -140,14 +141,14 @@ fun NewMessageScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Type a name or phone number", fontSize = 14.sp) },
+                    placeholder = { Text(tr("Type a name or phone number"), fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                     trailingIcon = {
                         if (searchQuery.isNotBlank()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                Icon(Icons.Default.Clear, contentDescription = tr("Clear"))
                             }
                         }
                     },
@@ -195,13 +196,13 @@ fun NewMessageScreen(
                         }
                         Column {
                             Text(
-                                "Send to $trimmedNumber",
+                                tr("Send to %1\$s", trimmedNumber),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                "Start new SMS conversation",
+                                tr("Start new SMS conversation"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                             )
@@ -225,7 +226,7 @@ fun NewMessageScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                if (searchQuery.isNotBlank()) "No contacts match '$searchQuery'" else "No contacts available",
+                                if (searchQuery.isNotBlank()) tr("No contacts match '%1\$s'", searchQuery) else tr("No contacts available"),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodyMedium
                             )
