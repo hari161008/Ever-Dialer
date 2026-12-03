@@ -1,6 +1,7 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -28,7 +29,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.*
-import com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -195,34 +195,33 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
 
     val isEnabled = config.enabled
 
-    ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
-        RivoSettingsScaffold(
-            modifier = Modifier.settingsMotionBlur(),
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                SettingsPillTopAppBar(
-                    title = "Text Animation",
-                    onBackClick = { closeWithAnimation() },
-                    endActions = {
-                        IconButton(
-                            enabled = isEnabled,
-                            onClick = {
-                                prefs.resetTextAnimationDefaults()
-                                if (prefs.textAnimationConfig.value.hapticFeedback) {
-                                    runCatching { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-                                }
+    RivoSettingsScaffold(
+        modifier = Modifier.settingsMotionBlur(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            SettingsPillTopAppBar(
+                title = "Text Animation",
+                onBackClick = { navigator.navigateUp() },
+                endActions = {
+                    IconButton(
+                        enabled = isEnabled,
+                        onClick = {
+                            prefs.resetTextAnimationDefaults()
+                            if (prefs.textAnimationConfig.value.hapticFeedback) {
+                                runCatching { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
                             }
-                        ) {
-                            Icon(
-                                Icons.Rounded.Refresh,
-                                contentDescription = "Reset Text Animation defaults",
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isEnabled) 1f else 0.38f)
-                            )
                         }
+                    ) {
+                        Icon(
+                            Icons.Rounded.Refresh,
+                            contentDescription = "Reset Text Animation defaults",
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isEnabled) 1f else 0.38f)
+                        )
                     }
-                )
-            }
-        ) { padding ->
+                }
+            )
+        }
+    ) { padding ->
             val navBarBottom = maxOf(
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                 padding.calculateBottomPadding()
@@ -582,7 +581,6 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
-    }
 
     if (showSpeedDialog) {
         TextAnimChoiceDialog(
@@ -698,7 +696,7 @@ private fun TextAnimSectionLabel(text: String) {
 @Composable
 private fun TextAnimChoiceDialog(
     title: String,
-    icon: ImageVector,
+    @Suppress("UNUSED_PARAMETER") icon: ImageVector,
     options: List<TextAnimChoice>,
     selectedKey: String,
     onSelect: (String) -> Unit,
@@ -706,44 +704,37 @@ private fun TextAnimChoiceDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text(title, fontWeight = FontWeight.Bold) },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 options.forEach { option ->
-                    val selected = option.key == selectedKey
+                    val isSelected = option.key == selectedKey
                     Surface(
-                        onClick = { onSelect(option.key) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                        } else {
-                            Color.Transparent
-                        },
-                        modifier = Modifier.fillMaxWidth()
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(option.key) }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
-                                selected = selected,
+                                selected = isSelected,
                                 onClick = { onSelect(option.key) }
                             )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = option.label,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Spacer(Modifier.width(12.dp))
+                            Text(option.label, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

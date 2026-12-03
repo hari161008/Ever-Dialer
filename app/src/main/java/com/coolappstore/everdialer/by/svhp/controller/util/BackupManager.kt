@@ -92,9 +92,13 @@ object BackupManager {
                 key.startsWith("show_ongoing_") ||
                 key.startsWith("show_fullscreen_") ||
                 key.startsWith("dialpad_bg_") ||
+                key.startsWith("dialpad_button_") ||
+                key.startsWith("sms_custom_") ||
                 key.startsWith("pfp_") ||
                 key.endsWith("_pfp_shape") ||
                 key.endsWith("_pfp_shape_animate") ||
+                key.endsWith("_pfp_shape_size") ||
+                key.endsWith("_pfp_shape_bg_size") ||
                 key == PreferenceManager.KEY_SHOW_INCOMING_CALL_UI ||
                 key == PreferenceManager.KEY_SHOW_CALLER_UI ||
                 key == PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS ||
@@ -648,7 +652,7 @@ object BackupManager {
                                 if (isLiquidGlassKey(k)) hasLiquidGlass = true
                             }
                         }
-                        name.startsWith("datastore/") || name == "custom_font.ttf" -> {
+                        name.startsWith("datastore/") || name == "custom_font.ttf" || name.startsWith("sms_wallpapers/") -> {
                             hasSettings = true
                         }
                         name.startsWith("backgrounds/") -> {
@@ -714,6 +718,7 @@ object BackupManager {
             var restoredRivoFromPrefsDir = false
             var recordingsRestoredCount = 0
             var restoredMetaJson: String? = null
+            var restoredSmsWallpaperManifestJson: String? = null
 
             val privateRecDir = AppFeatures.getPrivateStorageDir(context)
 
@@ -799,26 +804,15 @@ object BackupManager {
                             }
                         }
                         name == "sms_wallpapers/manifest.json" -> {
-                            if (restoreSettings) {
+                            if (restoreSettings || restoreCallingCards) {
                                 try {
-                                    val manifestJson = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
-                                    val wallDir = File(context.filesDir, "sms_wallpapers").apply { if (!exists()) mkdirs() }
-                                    val rivoPrefs = context.getSharedPreferences(PREFS_RIVO, Context.MODE_PRIVATE)
-                                    val editor = rivoPrefs.edit()
-                                    manifestJson.keys().forEach { prefKey ->
-                                        val entryFile = manifestJson.optString(prefKey, "")
-                                        if (entryFile.isNotBlank()) {
-                                            val targetUri = android.net.Uri.fromFile(File(wallDir, entryFile)).toString()
-                                            editor.putString(prefKey, targetUri)
-                                        }
-                                    }
-                                    editor.apply()
+                                    restoredSmsWallpaperManifestJson = zip.readBytes().toString(Charsets.UTF_8)
                                     restoredAny = true
                                 } catch (_: Exception) {}
                             }
                         }
                         name.startsWith("sms_wallpapers/") -> {
-                            if (restoreSettings) {
+                            if (restoreSettings || restoreCallingCards) {
                                 val fileName = name.removePrefix("sms_wallpapers/")
                                 if (fileName.isNotEmpty() && !fileName.contains("..")) {
                                     val wallDir = File(context.filesDir, "sms_wallpapers").apply { if (!exists()) mkdirs() }
@@ -1242,6 +1236,24 @@ object BackupManager {
             // Fix and validate all background paths after restore so they point to current device directories
             if (restoreCallingCards || restoreSettings) {
                 fixBackgroundPathsAfterRestore(context)
+            }
+
+            // Re-apply SMS chat custom wallpaper URIs after all prefs JSON entries have been restored
+            if (!restoredSmsWallpaperManifestJson.isNullOrBlank() && (restoreSettings || restoreCallingCards)) {
+                try {
+                    val manifestJson = JSONObject(restoredSmsWallpaperManifestJson!!)
+                    val wallDir = File(context.filesDir, "sms_wallpapers").apply { if (!exists()) mkdirs() }
+                    val rivoPrefs = context.getSharedPreferences(PREFS_RIVO, Context.MODE_PRIVATE)
+                    val editor = rivoPrefs.edit()
+                    manifestJson.keys().forEach { prefKey ->
+                        val entryFile = manifestJson.optString(prefKey, "")
+                        if (entryFile.isNotBlank()) {
+                            val targetUri = android.net.Uri.fromFile(File(wallDir, entryFile)).toString()
+                            editor.putString(prefKey, targetUri)
+                        }
+                    }
+                    editor.commit()
+                } catch (_: Exception) {}
             }
 
             // Sync services and stores after restore

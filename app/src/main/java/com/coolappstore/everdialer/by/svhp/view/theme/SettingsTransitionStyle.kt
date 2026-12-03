@@ -327,7 +327,10 @@ val settingsRoutes = setOf(
     "notifications_settings_screen",
     "ussd_codes_screen",
     "contacts_settings_screen",
-    "scheduled_messages_screen"
+    "scheduled_messages_screen",
+    "text_animation_screen",
+    "sms_chat_customization_screen",
+    "backgrounds_settings_screen"
 )
 
 fun isRecordingsFromSettings(entry: NavBackStackEntry?): Boolean {

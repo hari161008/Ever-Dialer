@@ -460,6 +460,8 @@ fun IconShapesScreen(
                             RivoSwitchListItem(
                                 headline = "Solid Icons",
                                 supporting = "Use solid colorful backgrounds behind icons",
+                                leadingIcon = Icons.Outlined.Layers,
+                                iconContainerColor = Color(0xFF9C27B0),
                                 checked = solidIcons,
                                 onCheckedChange = { isChecked ->
                                     solidIcons = isChecked
@@ -476,6 +478,8 @@ fun IconShapesScreen(
                                     RivoCheckboxListItem(
                                         headline = "Dynamic Colored Icons",
                                         supporting = "Use theme accent colors instead of per-icon colors",
+                                        leadingIcon = Icons.Outlined.Palette,
+                                        iconContainerColor = Color(0xFF2196F3),
                                         checked = solidIconsDynamic,
                                         onCheckedChange = { isChecked ->
                                             solidIconsDynamic = isChecked
@@ -537,6 +541,8 @@ fun IconShapesScreen(
                             RivoSwitchListItem(
                                 headline = "Animate Shape Rotation",
                                 supporting = "Smooth 360° rotating mask while icon stays upright",
+                                leadingIcon = Icons.Outlined.Loop,
+                                iconContainerColor = Color(0xFF009688),
                                 checked = animateRotation,
                                 onCheckedChange = { isChecked ->
                                     animateRotation = isChecked
@@ -551,6 +557,8 @@ fun IconShapesScreen(
                             RivoSwitchListItem(
                                 headline = "Choose Multiple Shapes",
                                 supporting = "Select multiple designs (randomizes across icons)",
+                                leadingIcon = Icons.Outlined.GridView,
+                                iconContainerColor = Color(0xFFFF9800),
                                 checked = chooseMultipleShapes,
                                 onCheckedChange = { isChecked ->
                                     chooseMultipleShapes = isChecked
@@ -565,12 +573,12 @@ fun IconShapesScreen(
                 }
             }
 
-            // Dialpad customisation shortcut card
+            // Dialpad & PFP Shapes shortcut card
             item(span = { GridItemSpan(3) }) {
                 RivoAnimatedSection(delayMs = 28L) {
                     Column {
                         Text(
-                            "Dialpad",
+                            "Dialpad & PFP Shapes",
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -583,6 +591,22 @@ fun IconShapesScreen(
                                 iconContainerColor = Color(0xFF9C27B0),
                                 trailingIcon = Icons.Default.ChevronRight,
                                 onClick = { navigator.navigate(DialpadCustomisationScreenDestination) }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                            )
+                            RivoListItem(
+                                headline = "PFP Shapes",
+                                supporting = "Customize profile picture shapes and rotation across the app",
+                                leadingIcon = Icons.Outlined.AccountCircle,
+                                iconContainerColor = Color(0xFF009688),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = {
+                                    navigator.navigate(
+                                        com.ramcosta.composedestinations.generated.destinations.PfpShapesSettingsScreenDestination()
+                                    )
+                                }
                             )
                         }
                     }

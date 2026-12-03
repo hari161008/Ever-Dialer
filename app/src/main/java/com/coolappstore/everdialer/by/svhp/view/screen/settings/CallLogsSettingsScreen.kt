@@ -477,7 +477,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "Call Log Options",
+                        "Grouping & History",
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -532,22 +532,6 @@ fun CallLogsSettingsScreen(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                         )
                         RivoSwitchListItem(
-                            headline = "Show Sims In Call Logs",
-                            supporting = "Show a SIM icon with its number on calls in Call Logs",
-                            leadingIcon = Icons.Outlined.SimCard,
-                            iconContainerColor = ColorGreen,
-                            checked = showSimsInCallLogs,
-                            modifier = Modifier.settingsSearchHighlight("show_sims_call_logs", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = {
-                                showSimsInCallLogs = it
-                                prefs.setBoolean(PreferenceManager.KEY_SHOW_SIMS_IN_CALL_LOGS, it)
-                            }
-                        )
-                        HorizontalDivider(
-                            Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                        RivoSwitchListItem(
                             headline = "Show total number of calls made",
                             supporting = "Show the total call count for each contact or number in Call Logs",
                             leadingIcon = Icons.Outlined.Call,
@@ -557,6 +541,31 @@ fun CallLogsSettingsScreen(
                             onCheckedChange = {
                                 showTotalCallsMade = it
                                 prefs.setBoolean(PreferenceManager.KEY_SHOW_TOTAL_CALLS_MADE, it)
+                            }
+                        )
+                    }
+                }
+            }
+
+            RivoAnimatedSection(delayMs = 55L) {
+                Column {
+                    Text(
+                        "Caller & Entry Display",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
+                        RivoSwitchListItem(
+                            headline = "Show Sims In Call Logs",
+                            supporting = "Show a SIM icon with its number on calls in Call Logs",
+                            leadingIcon = Icons.Outlined.SimCard,
+                            iconContainerColor = ColorGreen,
+                            checked = showSimsInCallLogs,
+                            modifier = Modifier.settingsSearchHighlight("show_sims_call_logs", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                showSimsInCallLogs = it
+                                prefs.setBoolean(PreferenceManager.KEY_SHOW_SIMS_IN_CALL_LOGS, it)
                             }
                         )
                         HorizontalDivider(
@@ -591,10 +600,19 @@ fun CallLogsSettingsScreen(
                                 prefs.setBoolean(PreferenceManager.KEY_SHOW_NUMBERS_IN_CALL_LOGS, it)
                             }
                         )
-                        HorizontalDivider(
-                            Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
+                    }
+                }
+            }
+
+            RivoAnimatedSection(delayMs = 70L) {
+                Column {
+                    Text(
+                        "Time & Duration",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
                         RivoSwitchListItem(
                             headline = "Call Time Format in call logs",
                             supporting = if (callTimeFormat24h) "Showing call times in 24-hour format" else "Showing call times in 12-hour format",
@@ -745,10 +763,19 @@ fun CallLogsSettingsScreen(
                                 Text("Reset right now")
                             }
                         }
-                        HorizontalDivider(
-                            Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
+                    }
+                }
+            }
+
+            RivoAnimatedSection(delayMs = 85L) {
+                Column {
+                    Text(
+                        "Auto Cleanup",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
                         RivoSwitchListItem(
                             headline = "Auto Delete Unknown No in call log",
                             supporting = if (autoDeleteUnknownEnabled)

@@ -78,7 +78,6 @@ import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.sms.SmsEventBus
-import com.coolappstore.everdialer.by.svhp.controller.util.BlurElementConfig
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsCache
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
@@ -86,13 +85,6 @@ import com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSimSlot
-import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.LayerBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.layerBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.rememberLayerBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.drawBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.effects.blur
-import com.coolappstore.everdialer.by.svhp.liquidglass.effects.colorControls
-import com.coolappstore.everdialer.by.svhp.liquidglass.highlight.Highlight
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingBasicTextField
 import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
 import com.coolappstore.everdialer.by.svhp.view.components.drawSendBurstOverlay
@@ -237,35 +229,6 @@ fun SmsChatScreen(
     val customIncomingColorInt = remember(settingsVer, address) {
         SmsChatCustomizationManager.getIncomingBubbleColor(prefs, address)
     }
-    val chatBlurMaster = remember(settingsVer, address) {
-        SmsChatCustomizationManager.isBlurEffectsMasterEnabled(prefs, address)
-    }
-    val topBarBlur = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getElementBlurConfig(prefs, address, SmsChatCustomizationManager.ELEMENT_CHAT_TOP_BAR)
-    }
-    val useBlurTopBar = remember(settingsVer, address, chatBlurMaster) {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            chatBlurMaster &&
-            SmsChatCustomizationManager.isElementBlurEnabled(prefs, address, SmsChatCustomizationManager.ELEMENT_CHAT_TOP_BAR)
-    }
-    val bottomBarBlur = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getElementBlurConfig(prefs, address, SmsChatCustomizationManager.ELEMENT_CHAT_BOTTOM_BAR)
-    }
-    val useBlurBottomBar = remember(settingsVer, address, chatBlurMaster) {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            chatBlurMaster &&
-            SmsChatCustomizationManager.isElementBlurEnabled(prefs, address, SmsChatCustomizationManager.ELEMENT_CHAT_BOTTOM_BAR)
-    }
-    val bubblesBlur = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getElementBlurConfig(prefs, address, SmsChatCustomizationManager.ELEMENT_CHAT_BUBBLES)
-    }
-    val useBlurBubbles = remember(settingsVer, address, chatBlurMaster) {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            chatBlurMaster &&
-            SmsChatCustomizationManager.isElementBlurEnabled(prefs, address, SmsChatCustomizationManager.ELEMENT_CHAT_BUBBLES)
-    }
-    val wallpaperBackdrop = rememberLayerBackdrop()
-    val chatBackdrop = rememberLayerBackdrop()
     val sendDelaySeconds = remember(settingsVer) {
         prefs.getInt(PreferenceManager.KEY_SMS_SEND_DELAY_SECONDS, 0)
     }
@@ -617,16 +580,8 @@ fun SmsChatScreen(
     val pinnedMessages = remember(messages, settingsVer) {
         messages.filter { prefs.isSmsMessagePinned(it.id) }
     }
-    val topBarPillColor = if (useBlurTopBar) {
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.40f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val bottomBarPillColor = if (useBlurBottomBar) {
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.40f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
+    val topBarPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val bottomBarPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
 
     Scaffold(
         modifier = Modifier.settingsMotionBlur(),
@@ -638,16 +593,13 @@ fun SmsChatScreen(
                 .fillMaxSize()
                 .imePadding()
         ) {
-            // 1. Backdrop-captured chat background + wallpaper + scrolling messages
+            // 1. Chat background + wallpaper + scrolling messages
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .layerBackdrop(chatBackdrop)
+                modifier = Modifier.fillMaxSize()
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .layerBackdrop(wallpaperBackdrop)
                         .then(
                             if (customBgColorInt != null && customWallpaperUri.isNullOrBlank()) {
                                 Modifier.background(Color(customBgColorInt))
@@ -732,9 +684,6 @@ fun SmsChatScreen(
                                         fontSize = chatFontSize.sp,
                                         outgoingCustomColor = customOutgoingColorInt?.let { Color(it) },
                                         incomingCustomColor = customIncomingColorInt?.let { Color(it) },
-                                        useBlurBubbles = useBlurBubbles,
-                                        bubblesBlur = bubblesBlur,
-                                        wallpaperBackdrop = wallpaperBackdrop,
                                         isSelected = selectedMessageIds.contains(message.id),
                                         isSelectionMode = isSelectionMode,
                                         hasTwoSims = sortedSims.size == 2,
@@ -801,7 +750,6 @@ fun SmsChatScreen(
                                     modifier = Modifier
                                         .padding(start = 6.dp)
                                         .size(46.dp)
-                                        .chatGlassBlurBackdrop(chatBackdrop, CircleShape, useBlurTopBar, topBarBlur)
                                 ) {
                                     Icon(Icons.Default.Close, contentDescription = "Cancel", modifier = Modifier.size(24.dp))
                                 }
@@ -821,9 +769,7 @@ fun SmsChatScreen(
                                         contentColor = MaterialTheme.colorScheme.onSurface
                                     ),
                                     shape = CircleShape,
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .chatGlassBlurBackdrop(chatBackdrop, CircleShape, useBlurTopBar, topBarBlur)
+                                    modifier = Modifier.size(46.dp)
                                 ) {
                                     Icon(Icons.Default.SelectAll, contentDescription = "Select All", modifier = Modifier.size(24.dp))
                                 }
@@ -843,9 +789,7 @@ fun SmsChatScreen(
                                         contentColor = MaterialTheme.colorScheme.onSurface
                                     ),
                                     shape = CircleShape,
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .chatGlassBlurBackdrop(chatBackdrop, CircleShape, useBlurTopBar, topBarBlur)
+                                    modifier = Modifier.size(46.dp)
                                 ) {
                                     Icon(Icons.Default.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(24.dp))
                                 }
@@ -859,9 +803,7 @@ fun SmsChatScreen(
                                         contentColor = MaterialTheme.colorScheme.error
                                     ),
                                     shape = CircleShape,
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .chatGlassBlurBackdrop(chatBackdrop, CircleShape, useBlurTopBar, topBarBlur)
+                                    modifier = Modifier.size(46.dp)
                                 ) {
                                     Icon(Icons.Outlined.Delete, contentDescription = "Delete", modifier = Modifier.size(24.dp))
                                 }
@@ -878,10 +820,9 @@ fun SmsChatScreen(
                                 Surface(
                                     shape = CircleShape,
                                     color = topBarPillColor,
-                                    border = if (useBlurTopBar) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                     modifier = Modifier
                                         .onGloballyPositioned { pillCoords = it }
-                                        .chatGlassBlurBackdrop(chatBackdrop, CircleShape, useBlurTopBar, topBarBlur)
                                         .clip(CircleShape)
                                         .clickable {
                                             pillCoords?.let { coords ->
@@ -952,14 +893,13 @@ fun SmsChatScreen(
                                 FilledIconButton(
                                     onClick = { navigator.navigateUp() },
                                     colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = if (useBlurTopBar) topBarPillColor else MaterialTheme.colorScheme.primary,
-                                        contentColor = if (useBlurTopBar) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
                                     shape = backButtonShape,
                                     modifier = Modifier
                                         .padding(start = 6.dp)
                                         .size(48.dp * iconBgShapeScale)
-                                        .chatGlassBlurBackdrop(chatBackdrop, backButtonShape, useBlurTopBar, topBarBlur)
                                         .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                 ) {
                                     Icon(
@@ -985,9 +925,7 @@ fun SmsChatScreen(
                                         contentColor = MaterialTheme.colorScheme.primary
                                     ),
                                     shape = CircleShape,
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .chatGlassBlurBackdrop(chatBackdrop, CircleShape, useBlurTopBar, topBarBlur)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         Icons.Default.Call,
@@ -1004,9 +942,7 @@ fun SmsChatScreen(
                                             contentColor = MaterialTheme.colorScheme.primary
                                         ),
                                         shape = CircleShape,
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .chatGlassBlurBackdrop(chatBackdrop, CircleShape, useBlurTopBar, topBarBlur)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             Icons.Default.MoreVert,
@@ -1236,11 +1172,10 @@ fun SmsChatScreen(
                         Surface(
                             shape = pinnedShape,
                             color = topBarPillColor,
-                            tonalElevation = if (useBlurTopBar) 0.dp else 2.dp,
+                            tonalElevation = 2.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 6.dp)
-                                .chatGlassBlurBackdrop(chatBackdrop, pinnedShape, useBlurTopBar, topBarBlur)
                                 .clickable {
                                     val reversedItems = chatListItems.asReversed()
                                     val targetIndex = reversedItems.indexOfFirst {
@@ -1319,19 +1254,14 @@ fun SmsChatScreen(
                 ) {
                     val countdownShape = RoundedCornerShape(16.dp)
                     Surface(
-                        color = if (useBlurBottomBar) {
-                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
-                        } else {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        },
+                        color = MaterialTheme.colorScheme.secondaryContainer,
                         shape = countdownShape,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 6.dp)
-                            .chatGlassBlurBackdrop(chatBackdrop, countdownShape, useBlurBottomBar, bottomBarBlur),
-                        tonalElevation = if (useBlurBottomBar) 0.dp else 2.dp,
+                            .padding(bottom = 6.dp),
+                        tonalElevation = 2.dp,
                         shadowElevation = 0.dp,
-                        border = if (useBlurBottomBar) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                     ) {
                         Row(
                             modifier = Modifier
@@ -1386,15 +1316,14 @@ fun SmsChatScreen(
 
                         Surface(
                             shape = voiceButtonShape,
-                            color = if (useBlurBottomBar) bottomBarPillColor else MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(voiceBtnSize)
                                 .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
-                                .chatGlassBlurBackdrop(chatBackdrop, voiceButtonShape, useBlurBottomBar, bottomBarBlur)
-                                .then(if (useBlurBottomBar) Modifier else Modifier.softDropShadow(shape = voiceButtonShape, elevation = 4.dp, isDark = isDarkSurface)),
-                            tonalElevation = if (useBlurBottomBar) 0.dp else 2.dp,
+                                .softDropShadow(shape = voiceButtonShape, elevation = 4.dp, isDark = isDarkSurface),
+                            tonalElevation = 2.dp,
                             shadowElevation = 0.dp,
-                            border = if (useBlurBottomBar) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
                         ) {
                             IconButton(
                                 onClick = {
@@ -1405,7 +1334,7 @@ fun SmsChatScreen(
                                 Icon(
                                     Icons.Default.Mic,
                                     contentDescription = "Speech to Text",
-                                    tint = if (useBlurBottomBar) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier
                                         .size(voiceIconSize)
                                         .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
@@ -1424,13 +1353,12 @@ fun SmsChatScreen(
                             .weight(1f)
                             .defaultMinSize(minHeight = 56.dp)
                             .heightIn(max = 140.dp)
-                            .chatGlassBlurBackdrop(chatBackdrop, textPillShape, useBlurBottomBar, bottomBarBlur)
-                            .then(if (useBlurBottomBar) Modifier else Modifier.softDropShadow(shape = textPillShape, elevation = 4.dp, isDark = isDarkSurface)),
+                            .softDropShadow(shape = textPillShape, elevation = 4.dp, isDark = isDarkSurface),
                         shape = textPillShape,
                         color = bottomBarPillColor,
-                        tonalElevation = if (useBlurBottomBar) 0.dp else 2.dp,
+                        tonalElevation = 2.dp,
                         shadowElevation = 0.dp,
-                        border = if (useBlurBottomBar) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                     ) {
                         Row(
                             modifier = Modifier
@@ -2126,9 +2054,6 @@ private fun ChatBubble(
     fontSize: TextUnit,
     outgoingCustomColor: Color? = null,
     incomingCustomColor: Color? = null,
-    useBlurBubbles: Boolean = false,
-    bubblesBlur: BlurElementConfig = BlurElementConfig(18f, 1.2f),
-    wallpaperBackdrop: LayerBackdrop? = null,
     isSelected: Boolean,
     isSelectionMode: Boolean,
     hasTwoSims: Boolean = false,
@@ -2144,12 +2069,7 @@ private fun ChatBubble(
     } else {
         incomingCustomColor ?: MaterialTheme.colorScheme.surfaceVariant
     }
-    val effectiveBlurBubble = useBlurBubbles && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && wallpaperBackdrop != null
-    val targetBubbleColor = when {
-        isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-        effectiveBlurBubble -> baseBubbleColor.copy(alpha = 0.58f)
-        else -> baseBubbleColor
-    }
+    val targetBubbleColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else baseBubbleColor
     val bubbleColor by animateColorAsState(
         targetValue = targetBubbleColor,
         animationSpec = tween(250),
@@ -2225,19 +2145,10 @@ private fun ChatBubble(
         }
         Surface(
             shape = bubbleShape,
-            border = when {
-                isSelected -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                effectiveBlurBubble -> BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
-                else -> null
-            },
+            border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
             color = bubbleColor,
             modifier = Modifier
                 .widthIn(max = 300.dp)
-                .then(
-                    if (effectiveBlurBubble && wallpaperBackdrop != null) {
-                        Modifier.chatGlassBlurBackdrop(wallpaperBackdrop, bubbleShape, true, bubblesBlur)
-                    } else Modifier
-                )
                 .combinedClickable(
                     onClick = {
                         if (isSelectionMode) {
@@ -2434,28 +2345,5 @@ private fun ChatBubble(
                 modifier = Modifier.padding(start = 4.dp)
             )
         }
-    }
-}
-
-private fun Modifier.chatGlassBlurBackdrop(
-    backdrop: LayerBackdrop,
-    shape: Shape,
-    useBlur: Boolean,
-    blurConfig: BlurElementConfig
-): Modifier {
-    return if (useBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        this.drawBackdrop(
-            backdrop = backdrop,
-            shape = { shape },
-            effects = {
-                val d = density
-                colorControls(saturation = blurConfig.saturation)
-                if (blurConfig.blurRadiusDp > 0f) blur(blurConfig.blurRadiusDp * d)
-            },
-            highlight = { Highlight.Default },
-            shadow = null
-        )
-    } else {
-        this
     }
 }

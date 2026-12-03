@@ -11,8 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
-import androidx.compose.material.icons.outlined.PhotoSizeSelectLarge
-import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.*
 import kotlin.math.roundToInt
 
 import androidx.compose.runtime.*
@@ -398,6 +397,8 @@ fun PfpShapeChooserScreen(
                             RivoSwitchListItem(
                                 headline = "Animate Shape Rotation",
                                 supporting = "Smooth 360° rotating mask while contact photo stays upright",
+                                leadingIcon = Icons.Outlined.Loop,
+                                iconContainerColor = Color(0xFF009688),
                                 checked = animateRotation,
                                 onCheckedChange = { isChecked ->
                                     animateRotation = isChecked
@@ -417,6 +418,8 @@ fun PfpShapeChooserScreen(
                             RivoSwitchListItem(
                                 headline = "Choose Multiple Shapes",
                                 supporting = "Select multiple designs (randomizes per contact)",
+                                leadingIcon = Icons.Outlined.GridView,
+                                iconContainerColor = Color(0xFFFF9800),
                                 checked = chooseMultipleShapes,
                                 onCheckedChange = { isChecked ->
                                     chooseMultipleShapes = isChecked

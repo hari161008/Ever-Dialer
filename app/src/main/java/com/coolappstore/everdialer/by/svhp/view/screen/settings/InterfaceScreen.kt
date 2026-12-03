@@ -1471,17 +1471,10 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     trailingIcon = Icons.Default.ChevronRight,
                                     onClick = { navigator.navigate(CustomFontScreenDestination()) }
                                 )
-                            }
-                        }
-                    }
-
-                // ── Text Animation ──────────────────────────────────────
-                    RivoAnimatedSection(delayMs = 72L) {
-                        Column {
-                            Text("Text Animation", style = MaterialTheme.typography.labelLarge,
-                                color = rivoHeadingColor(),
-                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
-                            RivoExpressiveCard {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
                                 val textAnimEnabled = remember(settingsVer) {
                                     prefs.getBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, false)
                                 }
@@ -1566,9 +1559,10 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                 }
-                            }
-                            Spacer(Modifier.height(12.dp))
-                            RivoExpressiveCard {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
                                 RivoSwitchListItem(
                                     headline = "Show Back button and settings heading at bottom",
                                     supporting = "Move header pill to bottom center",
@@ -1796,6 +1790,17 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
+                                RivoListItem(
+                                    headline = "Backgrounds",
+                                    supporting = "Custom wallpapers, headers & backgrounds for calls, contact info, dialpad, and SMS",
+                                    leadingIcon = Icons.Outlined.Wallpaper,
+                                    iconContainerColor = Color(0xFF9C27B0),
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("backgrounds_settings_link", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.BackgroundsSettingsScreenDestination()) }
+                                )
+                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 RivoListItem(
                                     headline = "Call Logs",
                                     supporting = "Customize call log grouping, SIM icons, call counts, formatting and auto-deletion",

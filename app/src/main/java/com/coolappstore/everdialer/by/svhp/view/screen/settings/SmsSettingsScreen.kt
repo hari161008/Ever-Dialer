@@ -404,7 +404,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                         RivoExpressiveCard {
                             RivoListItem(
                                 headline = "Chat customisation",
-                                supporting = "Wallpaper, bubble colors, text size & blur effects",
+                                supporting = "Wallpaper, bubble colors, text size & text animation",
                                 leadingIcon = Icons.Outlined.Wallpaper,
                                 iconContainerColor = ColorTeal,
                                 trailingIcon = Icons.Default.ChevronRight,

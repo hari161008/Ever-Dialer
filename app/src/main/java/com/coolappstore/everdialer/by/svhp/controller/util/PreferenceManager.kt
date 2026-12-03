@@ -66,7 +66,7 @@ class PreferenceManager(context: Context) {
         smoothCursor = prefs.getBoolean(KEY_TEXT_ANIM_SMOOTH_CURSOR, true),
         cursorSpeed = prefs.getString(KEY_TEXT_ANIM_CURSOR_SPEED, TEXT_ANIM_CURSOR_SPEED_SMOOTH) ?: TEXT_ANIM_CURSOR_SPEED_SMOOTH,
         cursorShape = prefs.getString(KEY_TEXT_ANIM_CURSOR_SHAPE, TEXT_ANIM_CURSOR_SHAPE_UNDERLINE) ?: TEXT_ANIM_CURSOR_SHAPE_UNDERLINE,
-        cursorColor = prefs.getString(KEY_TEXT_ANIM_CURSOR_COLOR, TEXT_ANIM_CURSOR_COLOR_RAINBOW) ?: TEXT_ANIM_CURSOR_COLOR_RAINBOW,
+        cursorColor = prefs.getString(KEY_TEXT_ANIM_CURSOR_COLOR, TEXT_ANIM_CURSOR_COLOR_THEME) ?: TEXT_ANIM_CURSOR_COLOR_THEME,
         softBlinking = prefs.getBoolean(KEY_TEXT_ANIM_SOFT_BLINKING, true),
         liquidCursor = prefs.getBoolean(KEY_TEXT_ANIM_LIQUID_CURSOR, true),
         liquidSelection = prefs.getBoolean(KEY_TEXT_ANIM_LIQUID_SELECTION, true),
@@ -97,7 +97,7 @@ class PreferenceManager(context: Context) {
             .putBoolean(KEY_TEXT_ANIM_SMOOTH_CURSOR, true)
             .putString(KEY_TEXT_ANIM_CURSOR_SPEED, TEXT_ANIM_CURSOR_SPEED_SMOOTH)
             .putString(KEY_TEXT_ANIM_CURSOR_SHAPE, TEXT_ANIM_CURSOR_SHAPE_UNDERLINE)
-            .putString(KEY_TEXT_ANIM_CURSOR_COLOR, TEXT_ANIM_CURSOR_COLOR_RAINBOW)
+            .putString(KEY_TEXT_ANIM_CURSOR_COLOR, TEXT_ANIM_CURSOR_COLOR_THEME)
             .putBoolean(KEY_TEXT_ANIM_SOFT_BLINKING, true)
             .putBoolean(KEY_TEXT_ANIM_LIQUID_CURSOR, true)
             .putBoolean(KEY_TEXT_ANIM_LIQUID_SELECTION, true)
@@ -2236,7 +2236,7 @@ data class TextAnimationConfig(
     val smoothCursor: Boolean = true,
     val cursorSpeed: String = PreferenceManager.TEXT_ANIM_CURSOR_SPEED_SMOOTH,
     val cursorShape: String = PreferenceManager.TEXT_ANIM_CURSOR_SHAPE_UNDERLINE,
-    val cursorColor: String = PreferenceManager.TEXT_ANIM_CURSOR_COLOR_RAINBOW,
+    val cursorColor: String = PreferenceManager.TEXT_ANIM_CURSOR_COLOR_THEME,
     val softBlinking: Boolean = true,
     val liquidCursor: Boolean = true,
     val liquidSelection: Boolean = true,

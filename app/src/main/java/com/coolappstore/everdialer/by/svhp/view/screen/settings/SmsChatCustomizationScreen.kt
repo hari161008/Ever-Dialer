@@ -2,7 +2,6 @@ package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,10 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,34 +28,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.coolappstore.everdialer.by.svhp.controller.util.BlurElementConfig
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
-import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.LayerBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.layerBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.rememberLayerBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.drawBackdrop
-import com.coolappstore.everdialer.by.svhp.liquidglass.effects.blur
-import com.coolappstore.everdialer.by.svhp.liquidglass.effects.colorControls
-import com.coolappstore.everdialer.by.svhp.liquidglass.highlight.Highlight
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.screen.WindowsPhoneBubbleShape
-import com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.TextAnimationScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
@@ -105,30 +94,9 @@ fun SmsChatCustomizationScreen(
     var showBubbleColorPicker by remember { mutableStateOf(false) }
     var bubbleTab by remember { mutableIntStateOf(0) } // 0 = Outgoing, 1 = Incoming
 
-    var isBlurMaster by remember(settingsVer, effectiveAddress) {
-        mutableStateOf(SmsChatCustomizationManager.isBlurEffectsMasterEnabled(prefs, effectiveAddress))
+    val textAnimEnabled = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, false)
     }
-    var isBlurTopBar by remember(settingsVer, effectiveAddress) {
-        mutableStateOf(SmsChatCustomizationManager.isElementBlurEnabled(prefs, effectiveAddress, SmsChatCustomizationManager.ELEMENT_CHAT_TOP_BAR))
-    }
-    var isBlurBottomBar by remember(settingsVer, effectiveAddress) {
-        mutableStateOf(SmsChatCustomizationManager.isElementBlurEnabled(prefs, effectiveAddress, SmsChatCustomizationManager.ELEMENT_CHAT_BOTTOM_BAR))
-    }
-    var isBlurBubbles by remember(settingsVer, effectiveAddress) {
-        mutableStateOf(SmsChatCustomizationManager.isElementBlurEnabled(prefs, effectiveAddress, SmsChatCustomizationManager.ELEMENT_CHAT_BUBBLES))
-    }
-
-    val topBarBlurCfg = remember(settingsVer, effectiveAddress) {
-        SmsChatCustomizationManager.getElementBlurConfig(prefs, effectiveAddress, SmsChatCustomizationManager.ELEMENT_CHAT_TOP_BAR)
-    }
-    val bottomBarBlurCfg = remember(settingsVer, effectiveAddress) {
-        SmsChatCustomizationManager.getElementBlurConfig(prefs, effectiveAddress, SmsChatCustomizationManager.ELEMENT_CHAT_BOTTOM_BAR)
-    }
-    val bubblesBlurCfg = remember(settingsVer, effectiveAddress) {
-        SmsChatCustomizationManager.getElementBlurConfig(prefs, effectiveAddress, SmsChatCustomizationManager.ELEMENT_CHAT_BUBBLES)
-    }
-
-    var configuringBlurElementKey by remember { mutableStateOf<String?>(null) }
 
     val smsAvatarConfig = rememberAvatarDisplayConfig(
         prefs,
@@ -160,61 +128,56 @@ fun SmsChatCustomizationScreen(
         }
     }
 
-    ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
-        RivoSettingsScaffold(
-            modifier = Modifier.settingsMotionBlur(),
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                SettingsPillTopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = "Chat customisation",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 18.sp
-                                ),
-                                color = rivoHeadingColor(),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = if (isChatSpecific && !applyGlobally) (contactName ?: address) else "All chats (Global)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    },
-                    onBackClick = { closeWithAnimation() },
-                    endActions = {
-                        IconButton(
-                            onClick = {
-                                SmsChatCustomizationManager.resetChatCustomization(prefs, effectiveAddress)
-                                wallpaperUri = null
-                                bgColorInt = null
-                                outgoingColorInt = null
-                                incomingColorInt = null
-                                textSizeSp = PreferenceManager.DEFAULT_SMS_CHAT_TEXT_SIZE
-                                isBlurMaster = SmsChatCustomizationManager.isBlurEffectsMasterEnabled(prefs, effectiveAddress)
-                                isBlurTopBar = false
-                                isBlurBottomBar = false
-                                isBlurBubbles = false
-                                Toast.makeText(context, "Customisation reset to default", Toast.LENGTH_SHORT).show()
-                            }
-                        ) {
-                            Icon(
-                                Icons.Outlined.RestartAlt,
-                                contentDescription = "Reset all",
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+    RivoSettingsScaffold(
+        modifier = Modifier.settingsMotionBlur(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            SettingsPillTopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = "Chat customisation",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 18.sp
+                            ),
+                            color = rivoHeadingColor(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = if (isChatSpecific && !applyGlobally) (contactName ?: address) else "All chats (Global)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-                )
-            },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) { paddingValues ->
+                },
+                onBackClick = { navigator.navigateUp() },
+                endActions = {
+                    IconButton(
+                        onClick = {
+                            SmsChatCustomizationManager.resetChatCustomization(prefs, effectiveAddress)
+                            wallpaperUri = null
+                            bgColorInt = null
+                            outgoingColorInt = null
+                            incomingColorInt = null
+                            textSizeSp = PreferenceManager.DEFAULT_SMS_CHAT_TEXT_SIZE
+                            Toast.makeText(context, "Customisation reset to default", Toast.LENGTH_SHORT).show()
+                        }
+                    ) {
+                        Icon(
+                            Icons.Outlined.RestartAlt,
+                            contentDescription = "Reset all",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.surface
+    ) { paddingValues ->
             val navBarBottom = maxOf(
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                 paddingValues.calculateBottomPadding()
@@ -266,13 +229,7 @@ fun SmsChatCustomizationScreen(
                                 contactName = if (isChatSpecific) (contactName ?: address) else "Alex Rivera",
                                 appCornerRadius = appCornerRadius,
                                 smsAvatarConfig = smsAvatarConfig,
-                                autoColorAvatars = autoColor,
-                                useBlurTopBar = isBlurMaster && isBlurTopBar,
-                                useBlurBottomBar = isBlurMaster && isBlurBottomBar,
-                                useBlurBubbles = isBlurMaster && isBlurBubbles,
-                                topBarBlurCfg = topBarBlurCfg,
-                                bottomBarBlurCfg = bottomBarBlurCfg,
-                                bubblesBlurCfg = bubblesBlurCfg
+                                autoColorAvatars = autoColor
                             )
                         }
                     }
@@ -541,130 +498,30 @@ fun SmsChatCustomizationScreen(
                     }
                 }
 
-                // ── Section 4: Blur Effects (no Liquid Glass) ───────────────────
+                // ── Section 4: Text Animation ─────────────────────────────────
                 item {
                     RivoAnimatedSection(delayMs = 100L) {
                         Column {
-                            RivoSectionHeader("Blur Effects")
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-                                RivoExpressiveCard {
-                                    Row(
-                                        modifier = Modifier.padding(16.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.BlurOn,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Column {
-                                            Text(
-                                                "Not supported on this device",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Text(
-                                                "Blur effects require Android 12 or higher",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                            )
-                                        }
-                                    }
-                                }
-                            } else {
-                                RivoExpressiveCard {
-                                    RivoSwitchListItem(
-                                        headline = "Material Blur Effects",
-                                        supporting = "Apply frosted glass blur across selected chat elements",
-                                        leadingIcon = Icons.Outlined.BlurOn,
-                                        iconContainerColor = ColorIndigo,
-                                        checked = isBlurMaster,
-                                        onCheckedChange = { checked ->
-                                            isBlurMaster = checked
-                                            SmsChatCustomizationManager.setBlurEffectsMasterEnabled(prefs, effectiveAddress, checked)
-                                        }
-                                    )
-                                }
-                                Spacer(Modifier.height(12.dp))
-                                RivoExpressiveCard {
-                                    RivoSwitchListItem(
-                                        headline = "Chat Top Bar",
-                                        supporting = "Frosted blur on conversation header pills",
-                                        leadingIcon = Icons.Outlined.VerticalAlignTop,
-                                        iconContainerColor = ColorCyan,
-                                        checked = isBlurTopBar,
-                                        enabled = isBlurMaster,
-                                        onCheckedChange = { checked ->
-                                            isBlurTopBar = checked
-                                            SmsChatCustomizationManager.setElementBlurEnabled(
-                                                prefs,
-                                                effectiveAddress,
-                                                SmsChatCustomizationManager.ELEMENT_CHAT_TOP_BAR,
-                                                checked
-                                            )
-                                        },
-                                        onArrowClick = {
-                                            configuringBlurElementKey = SmsChatCustomizationManager.ELEMENT_CHAT_TOP_BAR
-                                        }
-                                    )
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isBlurMaster) 0.5f else 0.2f)
-                                    )
-                                    RivoSwitchListItem(
-                                        headline = "Chat Bottom Bar",
-                                        supporting = "Frosted blur on message composer bar",
-                                        leadingIcon = Icons.Outlined.VerticalAlignBottom,
-                                        iconContainerColor = ColorBlue,
-                                        checked = isBlurBottomBar,
-                                        enabled = isBlurMaster,
-                                        onCheckedChange = { checked ->
-                                            isBlurBottomBar = checked
-                                            SmsChatCustomizationManager.setElementBlurEnabled(
-                                                prefs,
-                                                effectiveAddress,
-                                                SmsChatCustomizationManager.ELEMENT_CHAT_BOTTOM_BAR,
-                                                checked
-                                            )
-                                        },
-                                        onArrowClick = {
-                                            configuringBlurElementKey = SmsChatCustomizationManager.ELEMENT_CHAT_BOTTOM_BAR
-                                        }
-                                    )
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isBlurMaster) 0.5f else 0.2f)
-                                    )
-                                    RivoSwitchListItem(
-                                        headline = "Message Bubbles",
-                                        supporting = "Frosted translucent blur behind message bubbles",
-                                        leadingIcon = Icons.Outlined.ChatBubbleOutline,
-                                        iconContainerColor = ColorPurple,
-                                        checked = isBlurBubbles,
-                                        enabled = isBlurMaster,
-                                        onCheckedChange = { checked ->
-                                            isBlurBubbles = checked
-                                            SmsChatCustomizationManager.setElementBlurEnabled(
-                                                prefs,
-                                                effectiveAddress,
-                                                SmsChatCustomizationManager.ELEMENT_CHAT_BUBBLES,
-                                                checked
-                                            )
-                                        },
-                                        onArrowClick = {
-                                            configuringBlurElementKey = SmsChatCustomizationManager.ELEMENT_CHAT_BUBBLES
-                                        }
-                                    )
-                                }
+                            RivoSectionHeader("Text Animation")
+                            RivoExpressiveCard {
+                                RivoListItem(
+                                    headline = "Text animation",
+                                    supporting = if (textAnimEnabled) {
+                                        "Active · Typing, deletion particles & cursor effects"
+                                    } else {
+                                        "Off · Tap to enable typing & cursor effects"
+                                    },
+                                    leadingIcon = Icons.Outlined.TextFields,
+                                    iconContainerColor = Color(0xFFE91E63),
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    onClick = { navigator.navigate(TextAnimationScreenDestination()) }
+                                )
                             }
                         }
                     }
                 }
             }
         }
-    }
 
     if (showBgColorPicker) {
         FloatingColorPickerDialog(
@@ -703,22 +560,6 @@ fun SmsChatCustomizationScreen(
                 }
                 showBubbleColorPicker = false
             }
-        )
-    }
-
-    if (configuringBlurElementKey != null) {
-        val key = configuringBlurElementKey!!
-        val title = when (key) {
-            SmsChatCustomizationManager.ELEMENT_CHAT_TOP_BAR -> "Chat Top Bar"
-            SmsChatCustomizationManager.ELEMENT_CHAT_BOTTOM_BAR -> "Chat Bottom Bar"
-            else -> "Message Bubbles"
-        }
-        ChatBlurConfigDialog(
-            elementKey = key,
-            elementTitle = title,
-            prefs = prefs,
-            effectiveAddress = effectiveAddress,
-            onDismiss = { configuringBlurElementKey = null }
         )
     }
 }
@@ -780,29 +621,6 @@ private fun RivoPillSegmentedTabs(
     }
 }
 
-private fun Modifier.previewBlurBackdrop(
-    backdrop: LayerBackdrop,
-    shape: Shape,
-    enabled: Boolean,
-    blurConfig: BlurElementConfig
-): Modifier {
-    return if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        this.drawBackdrop(
-            backdrop = backdrop,
-            shape = { shape },
-            effects = {
-                val d = density
-                colorControls(saturation = blurConfig.saturation)
-                if (blurConfig.blurRadiusDp > 0f) blur(blurConfig.blurRadiusDp * d)
-            },
-            highlight = { Highlight.Default },
-            shadow = null
-        )
-    } else {
-        this
-    }
-}
-
 @Composable
 private fun LiveChatPreviewCard(
     wallpaperUri: String?,
@@ -813,18 +631,10 @@ private fun LiveChatPreviewCard(
     contactName: String,
     appCornerRadius: Float,
     smsAvatarConfig: AvatarDisplayConfig,
-    autoColorAvatars: Boolean,
-    useBlurTopBar: Boolean,
-    useBlurBottomBar: Boolean,
-    useBlurBubbles: Boolean,
-    topBarBlurCfg: BlurElementConfig,
-    bottomBarBlurCfg: BlurElementConfig,
-    bubblesBlurCfg: BlurElementConfig
+    autoColorAvatars: Boolean
 ) {
     val cardRadius = LocalCardCornerRadius.current
     val previewShape = RoundedCornerShape(cardRadius)
-    val wallpaperBackdrop = rememberLayerBackdrop()
-    val chatBackdrop = rememberLayerBackdrop()
 
     val bubbleCornerRadius = remember(appCornerRadius) {
         if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
@@ -853,20 +663,7 @@ private fun LiveChatPreviewCard(
         } else null
     } ?: MaterialTheme.colorScheme.onPrimaryContainer
 
-    val effectiveUseBlurTop = useBlurTopBar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val effectiveUseBlurBottom = useBlurBottomBar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val effectiveUseBlurBubbles = useBlurBubbles && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
-    val topPillColor = if (effectiveUseBlurTop) {
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.40f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val bottomPillColor = if (effectiveUseBlurBottom) {
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.40f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
+    val pillColor = MaterialTheme.colorScheme.surfaceContainerHigh
 
     Surface(
         shape = previewShape,
@@ -878,123 +675,108 @@ private fun LiveChatPreviewCard(
         color = bgColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Backdrop layer 1: Background color + wallpaper (captured for bubble blur)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(chatBackdrop)
+                    .then(
+                        if (bgColorInt != null && wallpaperUri.isNullOrBlank()) {
+                            Modifier.background(Color(bgColorInt))
+                        } else if (wallpaperUri.isNullOrBlank()) {
+                            Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        } else {
+                            Modifier
+                        }
+                    )
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .layerBackdrop(wallpaperBackdrop)
-                        .then(
-                            if (bgColorInt != null && wallpaperUri.isNullOrBlank()) {
-                                Modifier.background(Color(bgColorInt))
-                            } else if (wallpaperUri.isNullOrBlank()) {
-                                Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)
-                            } else {
-                                Modifier
-                            }
-                        )
-                ) {
-                    if (!wallpaperUri.isNullOrBlank()) {
-                        AsyncImage(
-                            model = Uri.parse(wallpaperUri),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
+                if (!wallpaperUri.isNullOrBlank()) {
+                    AsyncImage(
+                        model = Uri.parse(wallpaperUri),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
+            }
 
-                // Bubbles inside chatBackdrop so top/bottom bars can blur them too
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp)
+                    .padding(top = 64.dp, bottom = 62.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 12.dp)
-                        .padding(top = 64.dp, bottom = 62.dp),
-                    verticalArrangement = Arrangement.Center
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
+                    // Incoming Bubble
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.Start
                     ) {
-                        // Incoming Bubble
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Start
+                        Surface(
+                            shape = inBubbleShape,
+                            color = rawInColor,
+                            modifier = Modifier.widthIn(max = 240.dp)
                         ) {
-                            Surface(
-                                shape = inBubbleShape,
-                                color = if (effectiveUseBlurBubbles) rawInColor.copy(alpha = 0.58f) else rawInColor,
-                                border = if (effectiveUseBlurBubbles) BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)) else null,
-                                modifier = Modifier
-                                    .widthIn(max = 240.dp)
-                                    .previewBlurBackdrop(wallpaperBackdrop, inBubbleShape, effectiveUseBlurBubbles, bubblesBlurCfg)
+                            Column(
+                                modifier = Modifier.padding(
+                                    start = 12.dp,
+                                    end = 12.dp,
+                                    top = 20.dp,
+                                    bottom = 8.dp
+                                )
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(
-                                        start = 12.dp,
-                                        end = 12.dp,
-                                        top = 20.dp,
-                                        bottom = 8.dp
-                                    )
-                                ) {
-                                    Text(
-                                        text = "Hey! How does this look?",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontSize = textSizeSp.coerceAtMost(21f).sp
-                                        ),
-                                        color = inTextColor
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = "10:30 AM",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                        color = inTextColor.copy(alpha = 0.68f),
-                                        modifier = Modifier.align(Alignment.End)
-                                    )
-                                }
+                                Text(
+                                    text = "Hey! How does this look?",
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontSize = textSizeSp.coerceAtMost(21f).sp
+                                    ),
+                                    color = inTextColor
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = "10:30 AM",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                    color = inTextColor.copy(alpha = 0.68f),
+                                    modifier = Modifier.align(Alignment.End)
+                                )
                             }
                         }
+                    }
 
-                        // Outgoing Bubble
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
+                    // Outgoing Bubble
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Surface(
+                            shape = outBubbleShape,
+                            color = rawOutColor,
+                            modifier = Modifier.widthIn(max = 240.dp)
                         ) {
-                            Surface(
-                                shape = outBubbleShape,
-                                color = if (effectiveUseBlurBubbles) rawOutColor.copy(alpha = 0.58f) else rawOutColor,
-                                border = if (effectiveUseBlurBubbles) BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)) else null,
-                                modifier = Modifier
-                                    .widthIn(max = 240.dp)
-                                    .previewBlurBackdrop(wallpaperBackdrop, outBubbleShape, effectiveUseBlurBubbles, bubblesBlurCfg)
+                            Column(
+                                modifier = Modifier.padding(
+                                    start = 12.dp,
+                                    end = 12.dp,
+                                    top = 8.dp,
+                                    bottom = 20.dp
+                                )
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(
-                                        start = 12.dp,
-                                        end = 12.dp,
-                                        top = 8.dp,
-                                        bottom = 20.dp
-                                    )
-                                ) {
-                                    Text(
-                                        text = "Clean, crisp & matches Ever Dialer!",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontSize = textSizeSp.coerceAtMost(21f).sp
-                                        ),
-                                        color = outTextColor
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = "10:31 AM",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                        color = outTextColor.copy(alpha = 0.68f),
-                                        modifier = Modifier.align(Alignment.End)
-                                    )
-                                }
+                                Text(
+                                    text = "Clean, crisp & matches Ever Dialer!",
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontSize = textSizeSp.coerceAtMost(21f).sp
+                                    ),
+                                    color = outTextColor
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = "10:31 AM",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                    color = outTextColor.copy(alpha = 0.68f),
+                                    modifier = Modifier.align(Alignment.End)
+                                )
                             }
                         }
                     }
@@ -1012,25 +794,22 @@ private fun LiveChatPreviewCard(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = if (effectiveUseBlurTop) topPillColor else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .previewBlurBackdrop(chatBackdrop, CircleShape, effectiveUseBlurTop, topBarBlurCfg)
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(36.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = null,
-                            tint = if (effectiveUseBlurTop) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                 }
                 Surface(
                     shape = CircleShape,
-                    color = topPillColor,
-                    border = if (effectiveUseBlurTop) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                    modifier = Modifier.previewBlurBackdrop(chatBackdrop, CircleShape, effectiveUseBlurTop, topBarBlurCfg)
+                    color = pillColor,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1069,12 +848,11 @@ private fun LiveChatPreviewCard(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = bottomPillColor,
-                    border = if (effectiveUseBlurBottom) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                    color = pillColor,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                     modifier = Modifier
                         .weight(1f)
                         .height(42.dp)
-                        .previewBlurBackdrop(chatBackdrop, CircleShape, effectiveUseBlurBottom, bottomBarBlurCfg)
                 ) {
                     Row(
                         modifier = Modifier
@@ -1107,247 +885,4 @@ private fun LiveChatPreviewCard(
             }
         }
     }
-}
-
-@Composable
-private fun ChatBlurElementPreview(
-    elementTitle: String,
-    blurRadius: Float,
-    saturation: Float
-) {
-    val previewBackdrop = rememberLayerBackdrop()
-    val density = LocalDensity.current.density
-    val isAndroidS = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val previewShape = RoundedCornerShape(16.dp)
-
-    val effectModifier = if (isAndroidS) {
-        Modifier.drawBackdrop(
-            backdrop = previewBackdrop,
-            shape = { previewShape },
-            effects = {
-                colorControls(saturation = saturation)
-                if (blurRadius > 0f) blur(blurRadius * density)
-            },
-            highlight = { Highlight.Default }
-        )
-    } else {
-        Modifier
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(130.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .layerBackdrop(previewBackdrop)
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFF3F51B5),
-                            Color(0xFF009688),
-                            Color(0xFFFF9800),
-                            Color(0xFFE91E63)
-                        )
-                    )
-                )
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "EVER DIALER • SMS CHAT",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White
-                )
-                Text(
-                    text = "Sample background text behind $elementTitle",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.95f)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Real-time Live Preview",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(Color(0xFFFFEB3B)))
-                        Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(Color(0xFFE91E63)))
-                        Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF00E676)))
-                    }
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Surface(
-                shape = previewShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
-                tonalElevation = 2.dp,
-                shadowElevation = 0.dp,
-                modifier = Modifier
-                    .height(48.dp)
-                    .fillMaxWidth(0.82f)
-                    .then(effectModifier)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.BlurOn,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = elementTitle,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChatBlurConfigDialog(
-    elementKey: String,
-    elementTitle: String,
-    prefs: PreferenceManager,
-    effectiveAddress: String?,
-    onDismiss: () -> Unit
-) {
-    val initialConfig = remember(elementKey) {
-        SmsChatCustomizationManager.getElementBlurConfig(prefs, effectiveAddress ?: "", elementKey)
-    }
-    var blurRadius by remember(elementKey) { mutableFloatStateOf(initialConfig.blurRadiusDp) }
-    var saturation by remember(elementKey) { mutableFloatStateOf(initialConfig.saturation) }
-
-    fun syncPrefs() {
-        SmsChatCustomizationManager.setElementBlurConfig(
-            prefs,
-            effectiveAddress ?: "",
-            elementKey,
-            BlurElementConfig(
-                blurRadiusDp = blurRadius,
-                saturation = saturation
-            )
-        )
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = "$elementTitle Blur",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                ChatBlurElementPreview(
-                    elementTitle = elementTitle,
-                    blurRadius = blurRadius,
-                    saturation = saturation
-                )
-
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Blur Radius", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text(
-                            "${String.format("%.1f", blurRadius)} dp",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Slider(
-                        value = blurRadius,
-                        onValueChange = {
-                            blurRadius = it
-                            syncPrefs()
-                        },
-                        valueRange = 0f..60f,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Color Saturation", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text(
-                            "${String.format("%.2f", saturation)}x",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Slider(
-                        value = saturation,
-                        onValueChange = {
-                            saturation = it
-                            syncPrefs()
-                        },
-                        valueRange = 0.5f..2.5f,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Done")
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    val def = prefs.getBlurDefaultConfig(elementKey)
-                    blurRadius = def.blurRadiusDp
-                    saturation = def.saturation
-                    syncPrefs()
-                }
-            ) {
-                Text("Reset")
-            }
-        }
-    )
 }

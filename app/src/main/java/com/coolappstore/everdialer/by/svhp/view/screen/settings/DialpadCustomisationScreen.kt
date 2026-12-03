@@ -1681,11 +1681,12 @@ fun DialpadCustomisationScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(
-                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_SQUIRCLE, "Default", "Standard rounded buttons"),
-                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_CIRCLE, "Circular buttons", "Circle buttons on dialpad"),
-                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_GRID, "Grid", "Divider grid dialpad layout"),
-                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_CUSTOM, "Custom", "Customize button shapes, rotation & letter size")
-                    ).forEach { (key, label, desc) ->
+                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_SQUIRCLE, "Default" to Icons.Outlined.RoundedCorner, "Standard rounded buttons"),
+                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_CIRCLE, "Circular buttons" to Icons.Outlined.RadioButtonUnchecked, "Circle buttons on dialpad"),
+                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_GRID, "Grid" to Icons.Outlined.GridOn, "Divider grid dialpad layout"),
+                        Triple(PreferenceManager.DIALPAD_BUTTON_STYLE_CUSTOM, "Custom" to Icons.Outlined.Category, "Customize button shapes, rotation & letter size")
+                    ).forEach { (key, labelAndIcon, desc) ->
+                        val (label, optionIcon) = labelAndIcon
                         val isSelected = buttonStyle == key
                         val selectStyle: () -> Unit = {
                             buttonStyle = key
@@ -1705,6 +1706,14 @@ fun DialpadCustomisationScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Icon(
+                                    imageVector = optionIcon,
+                                    contentDescription = null,
+                                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                           else MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         label,

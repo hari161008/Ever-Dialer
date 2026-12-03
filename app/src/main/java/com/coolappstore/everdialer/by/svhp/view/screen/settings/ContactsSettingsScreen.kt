@@ -218,6 +218,14 @@ fun ContactsSettingsScreen(
                 }
             }
 
+            // Swipe Actions Section
+            RivoAnimatedSection(delayMs = 30L) {
+                SwipeActionConfigSection(
+                    sectionKey = "contacts",
+                    modifier = Modifier.settingsSearchHighlight("contacts_swipe_actions", highlightedKey) { highlightedKey = null }
+                )
+            }
+
             // Launcher / App Drawer Section
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
