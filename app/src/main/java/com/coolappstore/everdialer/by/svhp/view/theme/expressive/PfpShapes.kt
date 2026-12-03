@@ -156,18 +156,37 @@ object PfpShapeRegistry {
             .toPfpShape(rotationDegrees = 22.5f)
     }
 
-    // 6. Bubbly Cloud (fluffy multi-dome cumulus cloud with wide PFP center)
+    // 6. Bubbly Cloud (smooth unioned cumulus cloud with wide PFP center)
     val Cloud10 = PfpShapeItem("cloud_10", "Cloud") {
         GenericShape { size, _ ->
             val path = AndroidPath()
             val s = minOf(size.width, size.height)
-            path.moveTo(s * 0.24f, s * 0.86f)
-            path.cubicTo(s * 0.05f, s * 0.86f, s * 0.02f, s * 0.62f, s * 0.13f, s * 0.49f)
-            path.cubicTo(s * 0.08f, s * 0.30f, s * 0.24f, s * 0.16f, s * 0.40f, s * 0.22f)
-            path.cubicTo(s * 0.46f, s * 0.08f, s * 0.68f, s * 0.08f, s * 0.74f, s * 0.24f)
-            path.cubicTo(s * 0.90f, s * 0.22f, s * 0.98f, s * 0.38f, s * 0.92f, s * 0.53f)
-            path.cubicTo(s * 0.99f, s * 0.68f, s * 0.90f, s * 0.86f, s * 0.74f, s * 0.86f)
-            path.close()
+            // Rounded base connecting left and right puffs
+            path.addRoundRect(
+                RectF(s * 0.04f, s * 0.48f, s * 0.96f, s * 0.82f),
+                s * 0.17f, s * 0.17f,
+                AndroidPath.Direction.CW
+            )
+            // Left puff
+            val leftPuff = AndroidPath().apply {
+                addCircle(s * 0.24f, s * 0.56f, s * 0.22f, AndroidPath.Direction.CW)
+            }
+            path.op(leftPuff, AndroidPath.Op.UNION)
+            // Main top puff
+            val topPuff = AndroidPath().apply {
+                addCircle(s * 0.46f, s * 0.36f, s * 0.27f, AndroidPath.Direction.CW)
+            }
+            path.op(topPuff, AndroidPath.Op.UNION)
+            // Secondary right-top puff
+            val midRightPuff = AndroidPath().apply {
+                addCircle(s * 0.69f, s * 0.45f, s * 0.21f, AndroidPath.Direction.CW)
+            }
+            path.op(midRightPuff, AndroidPath.Op.UNION)
+            // Right puff
+            val rightPuff = AndroidPath().apply {
+                addCircle(s * 0.80f, s * 0.60f, s * 0.18f, AndroidPath.Direction.CW)
+            }
+            path.op(rightPuff, AndroidPath.Op.UNION)
             normalizePath(path, size.width, size.height, 0.96f)
             this.addPath(path.asComposePath())
         }
@@ -361,17 +380,20 @@ object PfpShapeRegistry {
         }
     }
 
-    // 23. Teardrop (plump water droplet with generous face room)
+    // 23. Teardrop (Material/Adaptive circular head with crisp bottom-right corner)
     val Dome = PfpShapeItem("dome", "Teardrop") {
         GenericShape { size, _ ->
             val path = AndroidPath()
             val s = minOf(size.width, size.height)
-            path.moveTo(s * 0.50f, s * 0.04f)
-            path.cubicTo(s * 0.64f, s * 0.16f, s * 0.94f, s * 0.44f, s * 0.92f, s * 0.64f)
-            path.cubicTo(s * 0.90f, s * 0.86f, s * 0.72f, s * 0.96f, s * 0.50f, s * 0.96f)
-            path.cubicTo(s * 0.28f, s * 0.96f, s * 0.10f, s * 0.86f, s * 0.08f, s * 0.64f)
-            path.cubicTo(s * 0.06f, s * 0.44f, s * 0.36f, s * 0.16f, s * 0.50f, s * 0.04f)
-            path.close()
+            val half = s / 2f
+            val cornerR = s * 0.16f
+            val radii = floatArrayOf(
+                half, half,       // Top-left
+                half, half,       // Top-right
+                cornerR, cornerR, // Bottom-right teardrop point
+                half, half        // Bottom-left
+            )
+            path.addRoundRect(RectF(0f, 0f, s, s), radii, AndroidPath.Direction.CW)
             normalizePath(path, size.width, size.height, 0.96f)
             this.addPath(path.asComposePath())
         }
@@ -457,6 +479,254 @@ object PfpShapeRegistry {
         ).toPfpShape()
     }
 
+    // 31. Fan (quarter-circle sector on top-right with rounded remaining corners)
+    val Fan = PfpShapeItem("fan", "Fan") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            val radii = floatArrayOf(
+                s * 0.10f, s * 0.10f, // Top-left
+                s * 0.88f, s * 0.88f, // Top-right huge quarter-circle arc
+                s * 0.12f, s * 0.12f, // Bottom-right
+                s * 0.18f, s * 0.18f  // Bottom-left
+            )
+            path.addRoundRect(RectF(0f, 0f, s, s), radii, AndroidPath.Direction.CW)
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 32. Gem (vertical point-top rounded hexagon)
+    val Gem = PfpShapeItem("gem", "Gem") {
+        RoundedPolygon(numVertices = 6, rounding = CornerRounding(0.24f, 0.60f))
+            .toPfpShape(rotationDegrees = 90f)
+    }
+
+    // 33. Ghost (arch top with concave wave bottom between twin rounded feet)
+    val Ghost = PfpShapeItem("ghostish", "Ghost") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            val r = s / 2f
+            path.moveTo(0f, r)
+            path.arcTo(RectF(0f, 0f, s, s), 180f, 180f, false)
+            path.lineTo(s, s * 0.78f)
+            path.cubicTo(s, s * 0.94f, s * 0.86f, s * 0.98f, s * 0.72f, s * 0.92f)
+            path.cubicTo(s * 0.58f, s * 0.85f, s * 0.42f, s * 0.85f, s * 0.28f, s * 0.92f)
+            path.cubicTo(s * 0.14f, s * 0.98f, 0f, s * 0.94f, 0f, s * 0.78f)
+            path.close()
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 34. Pixel Triangle (right-pointing 11-band stepped pyramid)
+    val PixelTriangle = PfpShapeItem("pixel_triangle", "Pixel Triangle") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            val w = s * 0.78f
+            val widths = floatArrayOf(0.24f, 0.40f, 0.56f, 0.72f, 0.86f, 1.00f, 0.86f, 0.72f, 0.56f, 0.40f, 0.24f)
+            val bands = widths.size
+            val bandH = s / bands
+            for (i in 0 until bands) {
+                val top = i * bandH
+                val bot = (i + 1) * bandH
+                path.addRect(0f, top, w * widths[i], bot, AndroidPath.Direction.CW)
+            }
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 35. Blossom (4-Leaf) (+ oriented overlapping circular leaves)
+    val FourLeafBlossom = PfpShapeItem("clover_ortho", "Blossom (4-Leaf)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 4,
+            innerRadius = 0.68f,
+            rounding = CornerRounding(0.65f, 0.96f)
+        ).toPfpShape(rotationDegrees = 0f)
+    }
+
+    // 36. Semi Circle (smooth dome arch with flat bottom & rounded corners)
+    val SemiCircle = PfpShapeItem("semi_circle", "Semi Circle") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            val h = s * 0.62f
+            val botR = s * 0.14f
+            path.moveTo(0f, s * 0.50f)
+            path.arcTo(RectF(0f, 0f, s, s), 180f, 180f, false)
+            path.lineTo(s, h - botR)
+            path.arcTo(RectF(s - botR * 2f, h - botR * 2f, s, h), 0f, 90f, false)
+            path.lineTo(botR, h)
+            path.arcTo(RectF(0f, h - botR * 2f, botR * 2f, h), 90f, 90f, false)
+            path.close()
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 37. Slanted (rounded slanted parallelogram)
+    val Slanted = PfpShapeItem("slanted", "Slanted") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            val p0x = s * 0.16f; val p0y = s * 0.04f
+            val p1x = s * 0.98f; val p1y = s * 0.04f
+            val p2x = s * 0.84f; val p2y = s * 0.96f
+            val p3x = s * 0.02f; val p3y = s * 0.96f
+            val t = 0.22f
+            path.moveTo(p0x + (p3x - p0x) * t, p0y + (p3y - p0y) * t)
+            path.quadTo(p0x, p0y, p0x + (p1x - p0x) * t, p0y + (p1y - p0y) * t)
+            path.lineTo(p1x + (p0x - p1x) * t, p1y + (p0y - p1y) * t)
+            path.quadTo(p1x, p1y, p1x + (p2x - p1x) * t, p1y + (p2y - p1y) * t)
+            path.lineTo(p2x + (p1x - p2x) * t, p2y + (p1y - p2y) * t)
+            path.quadTo(p2x, p2y, p2x + (p3x - p2x) * t, p2y + (p3y - p2y) * t)
+            path.lineTo(p3x + (p2x - p3x) * t, p3y + (p2y - p3y) * t)
+            path.quadTo(p3x, p3y, p3x + (p0x - p3x) * t, p3y + (p0y - p3y) * t)
+            path.close()
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 38. Daisy (16-Petal)
+    val Daisy16 = PfpShapeItem("daisy_16", "Daisy (16-Petal)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 16,
+            innerRadius = 0.58f,
+            rounding = CornerRounding(0.45f, 0.85f)
+        ).toPfpShape(rotationDegrees = 11.25f)
+    }
+
+    // 39. Burst (10-Point)
+    val Burst10 = PfpShapeItem("soft_burst_10", "Burst (10-Point)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 10,
+            innerRadius = 0.74f,
+            rounding = CornerRounding(0.28f, 0.65f)
+        ).toPfpShape(rotationDegrees = 18f)
+    }
+
+    // 40. Tilted Oval (smooth diagonal ellipse)
+    val PlumpOval = PfpShapeItem("plump_oval", "Tilted Oval") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            val rx = s * 0.49f
+            val ry = s * 0.35f
+            path.addOval(RectF(-rx, -ry, rx, ry), AndroidPath.Direction.CW)
+            val matrix = Matrix()
+            matrix.postRotate(-45f)
+            path.transform(matrix)
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 41. Pixel Circle (symmetric 4-step-per-quadrant pixel circle)
+    val PixelCircle = PfpShapeItem("pixel_circle", "Pixel Circle") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            path.addRect(s * 0.30f, 0f, s * 0.70f, s, AndroidPath.Direction.CW)
+            path.addRect(s * 0.16f, s * 0.08f, s * 0.84f, s * 0.92f, AndroidPath.Direction.CW)
+            path.addRect(s * 0.08f, s * 0.16f, s * 0.92f, s * 0.84f, AndroidPath.Direction.CW)
+            path.addRect(0f, s * 0.30f, s, s * 0.70f, AndroidPath.Direction.CW)
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 42. Twin Bun (vertically stacked horizontal pills with pinched waist)
+    val TwinBun = PfpShapeItem("vertical_bun", "Twin Bun") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            val pillH = s * 0.515f
+            val r = pillH / 2f
+            path.addRoundRect(RectF(s * 0.02f, 0f, s * 0.98f, pillH), r, r, AndroidPath.Direction.CW)
+            val bottomPill = AndroidPath().apply {
+                addRoundRect(RectF(s * 0.02f, s - pillH, s * 0.98f, s), r, r, AndroidPath.Direction.CW)
+            }
+            path.op(bottomPill, AndroidPath.Op.UNION)
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 43. Spark (16-Ray)
+    val Spark16 = PfpShapeItem("spark_16", "Spark (16-Ray)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 16,
+            innerRadius = 0.46f,
+            rounding = CornerRounding(0.05f, 0.14f)
+        ).toPfpShape()
+    }
+
+    // 44. Arch Triangle (rounded triangle with concave bottom arch)
+    val ConcaveTriangle = PfpShapeItem("clam_triangle", "Arch Triangle") {
+        GenericShape { size, _ ->
+            val path = AndroidPath()
+            val s = minOf(size.width, size.height)
+            path.moveTo(s * 0.37f, s * 0.18f)
+            path.quadTo(s * 0.50f, s * 0.01f, s * 0.63f, s * 0.18f)
+            path.lineTo(s * 0.94f, s * 0.68f)
+            path.cubicTo(s * 1.02f, s * 0.84f, s * 0.92f, s * 0.94f, s * 0.76f, s * 0.89f)
+            path.cubicTo(s * 0.59f, s * 0.83f, s * 0.41f, s * 0.83f, s * 0.24f, s * 0.89f)
+            path.cubicTo(s * 0.08f, s * 0.94f, -s * 0.02f, s * 0.84f, s * 0.06f, s * 0.68f)
+            path.close()
+            normalizePath(path, size.width, size.height, 0.96f)
+            this.addPath(path.asComposePath())
+        }
+    }
+
+    // 45. Cookie (9-Sided)
+    val Cookie9 = PfpShapeItem("cookie_9", "Cookie (9-Sided)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 9,
+            innerRadius = 0.87f,
+            rounding = CornerRounding(0.42f, 0.88f)
+        ).toPfpShape()
+    }
+
+    // 46. Cookie (7-Sided)
+    val Cookie7 = PfpShapeItem("cookie_7", "Cookie (7-Sided)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 7,
+            innerRadius = 0.85f,
+            rounding = CornerRounding(0.44f, 0.88f)
+        ).toPfpShape(rotationDegrees = -90f)
+    }
+
+    // 47. Cookie (6-Sided)
+    val Cookie6 = PfpShapeItem("cookie_6", "Cookie (6-Sided)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 6,
+            innerRadius = 0.86f,
+            rounding = CornerRounding(0.44f, 0.88f)
+        ).toPfpShape(rotationDegrees = 90f)
+    }
+
+    // 48. Cookie (4-Sided)
+    val Cookie4 = PfpShapeItem("cookie_4", "Cookie (4-Sided)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 4,
+            innerRadius = 0.68f,
+            rounding = CornerRounding(0.48f, 0.90f)
+        ).toPfpShape(rotationDegrees = 45f)
+    }
+
+    // 49. Cookie (12-Sided)
+    val Cookie12 = PfpShapeItem("cookie_12", "Cookie (12-Sided)") {
+        RoundedPolygon.star(
+            numVerticesPerRadius = 12,
+            innerRadius = 0.89f,
+            rounding = CornerRounding(0.35f, 0.85f)
+        ).toPfpShape()
+    }
+
     // Standard Shapes
     val Circle = PfpShapeItem("circle", "Circle (Default)", isExpressive = false) { CircleShape }
     val Square = PfpShapeItem("square", "Square", isExpressive = false) { RoundedCornerShape(18.dp) }
@@ -497,7 +767,26 @@ object PfpShapeRegistry {
             SoftHexagon,
             Cushion4,
             SoftClover4,
-            Cookie16
+            Cookie16,
+            Fan,
+            Gem,
+            Ghost,
+            PixelTriangle,
+            FourLeafBlossom,
+            SemiCircle,
+            Slanted,
+            Daisy16,
+            Burst10,
+            PlumpOval,
+            PixelCircle,
+            TwinBun,
+            Spark16,
+            ConcaveTriangle,
+            Cookie9,
+            Cookie7,
+            Cookie6,
+            Cookie4,
+            Cookie12
         )
     }
 

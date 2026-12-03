@@ -226,7 +226,7 @@ fun DialpadCustomisationScreen(
         BackgroundMediaManager.autoCleanInBackground(context, prefs)
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -854,9 +854,10 @@ fun DialpadCustomisationScreen(
                                                             val resolvedKey = if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, digit) else IconShapeRegistry.KEY_DEFAULT
                                                             val btnShape = if (isCustomButtons) IconShapeRegistry.resolveShape(resolvedKey, RoundedCornerShape(defaultKeyCorner), 0.dp) else defaultKeyShape
                                                             val shouldRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(resolvedKey)
-                                                            val rawCustomW = (keyWidth * bgScale).coerceIn(18.dp, keyWidth + 4.dp)
-                                                            val rawCustomH = (keyHeight * bgScale).coerceIn(18.dp, 92.dp)
-                                                            val customSq = (minOf(keyWidth, keyHeight) * bgScale).coerceIn(18.dp, minOf(keyWidth + 4.dp, 92.dp))
+                                                            val maxCustomW = keyWidth + maxOf(4.dp, effectiveKeySpacingH * 0.85f)
+                                                            val rawCustomW = (keyWidth * bgScale).coerceIn(18.dp, maxCustomW)
+                                                            val rawCustomH = (keyHeight * bgScale).coerceIn(18.dp, 98.dp)
+                                                            val customSq = (minOf(keyWidth, keyHeight) * bgScale).coerceIn(18.dp, minOf(maxCustomW, 98.dp))
                                                             val effW = when {
                                                                 isCustomButtons -> if (shouldRotate) customSq else rawCustomW
                                                                 isCircleButtons -> minOf(keyWidth, keyHeight)
@@ -946,8 +947,9 @@ fun DialpadCustomisationScreen(
                                             }
 
                                             // Action Row (Add Contact, Call Button, Spacer) matching DIalpad.kt
+                                            val actionMaxCustomW = keyWidth + maxOf(4.dp, effectiveKeySpacingH * 0.85f)
                                             val actionRowMinH = if (isCustomButtons && bgScale > 1.0f) {
-                                                (callH * bgScale).coerceAtMost(92.dp)
+                                                (callH * bgScale).coerceAtMost(98.dp)
                                             } else callH
 
                                             Row(
@@ -974,8 +976,8 @@ fun DialpadCustomisationScreen(
                                                     val addKey = if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, "Add Contact") else IconShapeRegistry.KEY_DEFAULT
                                                     val addShape = if (isCustomButtons) IconShapeRegistry.resolveShape(addKey, RoundedCornerShape(28.dp), 0.dp) else (if (isCircleButtons) CircleShape else RoundedCornerShape(28.dp))
                                                     val addRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(addKey)
-                                                    val effAddW = if (isCustomButtons) (keyWidth * bgScale).coerceIn(18.dp, keyWidth + 4.dp) else (if (isCircleButtons) minOf(keyWidth, callH) else keyWidth)
-                                                    val effAddH = if (isCustomButtons) (callH * bgScale).coerceIn(18.dp, 92.dp) else (if (isCircleButtons) minOf(keyWidth, callH) else callH)
+                                                    val effAddW = if (isCustomButtons) (keyWidth * bgScale).coerceIn(18.dp, actionMaxCustomW) else (if (isCircleButtons) minOf(keyWidth, callH) else keyWidth)
+                                                    val effAddH = if (isCustomButtons) (callH * bgScale).coerceIn(18.dp, 98.dp) else (if (isCircleButtons) minOf(keyWidth, callH) else callH)
                                                     val addSq = minOf(effAddW, effAddH)
 
                                                     Box(
@@ -1013,8 +1015,8 @@ fun DialpadCustomisationScreen(
                                                 val callShape = if (isCustomButtons) IconShapeRegistry.resolveShape(callKey, defaultCallShape, 0.dp) else defaultCallShape
                                                 val callRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(callKey)
                                                 val baseCallW = if (isCircleButtons || isGridButtons) callH else keyWidth
-                                                val effCallW = if (isCustomButtons) (baseCallW * bgScale).coerceIn(18.dp, baseCallW + 4.dp) else baseCallW
-                                                val effCallH = if (isCustomButtons) (callH * bgScale).coerceIn(18.dp, 92.dp) else callH
+                                                val effCallW = if (isCustomButtons) (baseCallW * bgScale).coerceIn(18.dp, baseCallW + maxOf(4.dp, effectiveKeySpacingH * 0.85f)) else baseCallW
+                                                val effCallH = if (isCustomButtons) (callH * bgScale).coerceIn(18.dp, 98.dp) else callH
                                                 val callSq = minOf(effCallW, effCallH)
 
                                                 Box(
@@ -1591,9 +1593,8 @@ fun DialpadCustomisationScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = padding.calculateTopPadding())
                     .verticalScroll(scrollState)
-                    .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
+                    .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 previewSection()

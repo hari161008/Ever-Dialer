@@ -1174,6 +1174,7 @@ class PreferenceManager(context: Context) {
         val defaultBlur = when (elementKey) {
             KEY_LG_DROPDOWN_MENU -> 6f
             KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB -> 2f
+            KEY_LG_SETTINGS_TOP_BAR -> 4f
             else -> 2f
         }
         val defaultRefractionHeight = when (elementKey) {
@@ -1185,11 +1186,12 @@ class PreferenceManager(context: Context) {
             KEY_LG_BOTTOM_NAV, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB -> 64f
             KEY_LG_DROPDOWN_MENU -> 248f
             KEY_LG_DIALPAD_CALL_BUTTON -> 52f
+            KEY_LG_SETTINGS_TOP_BAR -> 44f
             else -> 48f
         }
         val defaultSaturation = when (elementKey) {
             KEY_LG_BOTTOM_NAV, KEY_LG_DROPDOWN_MENU, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB -> 1.4f
-            KEY_LG_DIALPAD_CALL_BUTTON -> 1.3f
+            KEY_LG_DIALPAD_CALL_BUTTON, KEY_LG_SETTINGS_TOP_BAR -> 1.3f
             else -> 1.0f
         }
         val defaultBrightness = when (elementKey) {
@@ -1655,6 +1657,7 @@ class PreferenceManager(context: Context) {
         const val KEY_LG_DIALPAD_CALL_BUTTON   = "lg_dialpad_call_button"
         const val KEY_LG_CONTACTS_FAB          = "lg_contacts_fab"
         const val KEY_LG_RECENTS_FAB           = "lg_recents_fab"
+        const val KEY_LG_SETTINGS_TOP_BAR      = "lg_settings_top_bar"
         const val KEY_BLUR_EFFECTS            = "blur_effects_ui"
         // Material Blur effect elements
         const val KEY_BLUR_BOTTOM_NAV          = "blur_bottom_nav"
@@ -1662,6 +1665,7 @@ class PreferenceManager(context: Context) {
         const val KEY_BLUR_DIALPAD_CALL_BUTTON = "blur_dialpad_call_button"
         const val KEY_BLUR_CONTACTS_FAB        = "blur_contacts_fab"
         const val KEY_BLUR_RECENTS_FAB         = "blur_recents_fab"
+        const val KEY_BLUR_SETTINGS_TOP_BAR    = "blur_settings_top_bar"
 
         // ── Auto Backup Configuration ───────────────────────────────────────
         const val KEY_AUTO_BACKUP_ENABLED              = "auto_backup_enabled"
@@ -1907,7 +1911,7 @@ class PreferenceManager(context: Context) {
             scaleAroundHalf(f.coerceIn(0.10f, 1.0f), 0.40f, 1.90f)
 
         fun calcDialpadCustomBgShapeScale(f: Float): Float =
-            scaleAroundHalf(f.coerceIn(0.10f, 1.0f), 0.40f, 1.60f)
+            scaleAroundHalf(f.coerceIn(0.10f, 1.0f), 0.30f, 1.95f)
         const val KEY_DIALPAD_BG_TYPE             = "dialpad_bg_type"            // "none" | "wallpaper" | "picture" | "video"
         const val KEY_DIALPAD_BG_PATH             = "dialpad_bg_path"
         const val KEY_DIALPAD_BG_ZOOM             = "dialpad_bg_zoom"

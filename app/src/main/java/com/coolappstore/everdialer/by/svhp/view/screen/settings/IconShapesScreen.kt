@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,21 +13,28 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.rounded.Check as RoundedCheck
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
+import com.coolappstore.everdialer.by.svhp.view.components.RivoCheckboxListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
+import com.coolappstore.everdialer.by.svhp.view.components.adjustIconColorForTheme
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -71,6 +79,20 @@ fun IconShapesScreen(
     var iconBgShapeSize by remember(settingsVer) {
         mutableStateOf(prefs.getIconBgShapeSize())
     }
+    var solidIcons by remember(settingsVer) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false))
+    }
+    var solidIconsDynamic by remember(settingsVer) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false))
+    }
+    var solidIconsLightStyle by remember(settingsVer) {
+        mutableStateOf(prefs.getSolidIconsStyle(isDark = false))
+    }
+    var solidIconsDarkStyle by remember(settingsVer) {
+        mutableStateOf(prefs.getSolidIconsStyle(isDark = true))
+    }
+    var showSolidIconsLightDialog by remember { mutableStateOf(false) }
+    var showSolidIconsDarkDialog by remember { mutableStateOf(false) }
 
     fun triggerHaptic() {
         if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
@@ -105,7 +127,7 @@ fun IconShapesScreen(
         }
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -189,6 +211,16 @@ fun IconShapesScreen(
                                     )
                                 }
 
+                                val previewSurfaceArgb = MaterialTheme.colorScheme.surface.toArgb()
+                                val isDarkPreview = ColorUtils.calculateLuminance(previewSurfaceArgb) < 0.5
+                                val isSaturatedActive = remember(settingsVer, isDarkPreview) {
+                                    prefs.isSaturatedForTheme(isDarkPreview)
+                                }
+                                val previewSolidStyle = if (isDarkPreview) solidIconsDarkStyle else solidIconsLightStyle
+                                val primaryColor = MaterialTheme.colorScheme.primary
+                                val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
+                                val onPrimaryContainerColor = MaterialTheme.colorScheme.onPrimaryContainer
+
                                 previewIcons.forEachIndexed { idx, (icon, color, label) ->
                                     val resolvedKey = remember(selectedKeys, idx) {
                                         val list = selectedKeys.toList()
@@ -204,6 +236,46 @@ fun IconShapesScreen(
                                         IconShapeRegistry.resolveShape(resolvedKey, defaultShape)
                                     }
 
+                                    val (bgColor, fgColor) = if (solidIcons) {
+                                        if (solidIconsDynamic) {
+                                            if (previewSolidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
+                                                val brightFg = if (isSaturatedActive && isDarkPreview) {
+                                                    Color.Black
+                                                } else if (ColorUtils.calculateLuminance(primaryColor.toArgb()) > 0.45) {
+                                                    Color(0xFF1C1B1F)
+                                                } else {
+                                                    Color.White
+                                                }
+                                                primaryColor to brightFg
+                                            } else {
+                                                val container = if (!isDarkPreview && isSaturatedActive) {
+                                                    lerp(primaryContainerColor, primaryColor, 0.30f)
+                                                } else {
+                                                    primaryContainerColor
+                                                }
+                                                val dimFg = if (ColorUtils.calculateLuminance(container.toArgb()) > 0.45) {
+                                                    Color(0xFF1C1B1F)
+                                                } else if (isDarkPreview) {
+                                                    Color.White
+                                                } else {
+                                                    onPrimaryContainerColor
+                                                }
+                                                container to dimFg
+                                            }
+                                        } else {
+                                            val adjusted = adjustIconColorForTheme(color, isDarkPreview)
+                                            val fg = if (ColorUtils.calculateLuminance(adjusted.toArgb()) > 0.45) {
+                                                Color(0xFF1C1B1F)
+                                            } else {
+                                                Color.White
+                                            }
+                                            adjusted to fg
+                                        }
+                                    } else {
+                                        val adjusted = adjustIconColorForTheme(color, isDarkPreview)
+                                        adjusted.copy(alpha = if (isDarkPreview) 0.22f else 0.16f) to adjusted
+                                    }
+
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -215,14 +287,14 @@ fun IconShapesScreen(
                                             modifier = Modifier.size(46.dp * iconBgScaleMultiplier)
                                         ) {
                                             Surface(
-                                                color = color.copy(alpha = 0.18f),
+                                                color = bgColor,
                                                 modifier = Modifier.fillMaxSize()
                                             ) {
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Icon(
                                                         imageVector = icon,
                                                         contentDescription = label,
-                                                        tint = color,
+                                                        tint = fgColor,
                                                         modifier = Modifier.size(24.dp * iconScaleMultiplier)
                                                     )
                                                 }
@@ -385,6 +457,83 @@ fun IconShapesScreen(
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                         )
                         RivoExpressiveCard {
+                            RivoSwitchListItem(
+                                headline = "Solid Icons",
+                                supporting = "Use solid colorful backgrounds behind icons",
+                                checked = solidIcons,
+                                onCheckedChange = { isChecked ->
+                                    solidIcons = isChecked
+                                    prefs.setBoolean(PreferenceManager.KEY_SOLID_ICONS, isChecked)
+                                    triggerHaptic()
+                                }
+                            )
+                            AnimatedVisibility(
+                                visible = solidIcons,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut()
+                            ) {
+                                Column {
+                                    RivoCheckboxListItem(
+                                        headline = "Dynamic Colored Icons",
+                                        supporting = "Use theme accent colors instead of per-icon colors",
+                                        checked = solidIconsDynamic,
+                                        onCheckedChange = { isChecked ->
+                                            solidIconsDynamic = isChecked
+                                            prefs.setBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, isChecked)
+                                            triggerHaptic()
+                                        }
+                                    )
+                                    AnimatedVisibility(
+                                        visible = solidIconsDynamic,
+                                        enter = expandVertically() + fadeIn(),
+                                        exit = shrinkVertically() + fadeOut()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            FilterChip(
+                                                selected = true,
+                                                onClick = { showSolidIconsLightDialog = true },
+                                                label = {
+                                                    val labelStr = if (solidIconsLightStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) "Bright" else "Dim"
+                                                    Text("Light: $labelStr")
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.LightMode,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                },
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            FilterChip(
+                                                selected = true,
+                                                onClick = { showSolidIconsDarkDialog = true },
+                                                label = {
+                                                    val labelStr = if (solidIconsDarkStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) "Bright" else "Dim"
+                                                    Text("Dark: $labelStr")
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.DarkMode,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                },
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                            )
                             RivoSwitchListItem(
                                 headline = "Animate Shape Rotation",
                                 supporting = "Smooth 360° rotating mask while icon stays upright",
@@ -572,5 +721,106 @@ fun IconShapesScreen(
             }
         }
 
+        if (showSolidIconsLightDialog) {
+            AlertDialog(
+                onDismissRequest = { showSolidIconsLightDialog = false },
+                title = { Text("Solid Icons (Light Mode)") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "Choose how Dynamic Colored Solid Icons appear in light theme:",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
+                        listOf(
+                            Triple(PreferenceManager.SOLID_ICONS_STYLE_BRIGHT, "Bright", "Vibrant primary accent fill with crisp foreground"),
+                            Triple(PreferenceManager.SOLID_ICONS_STYLE_DIM, "Dim", "Soft primary container tint with matching accent glyph")
+                        ).forEach { (styleValue, title, subtitle) ->
+                            val selected = solidIconsLightStyle == styleValue
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        solidIconsLightStyle = styleValue
+                                        prefs.setString(PreferenceManager.KEY_SOLID_ICONS_LIGHT, styleValue)
+                                        triggerHaptic()
+                                        showSolidIconsLightDialog = false
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = selected,
+                                    onClick = null
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSolidIconsLightDialog = false }) {
+                        Text("Close")
+                    }
+                }
+            )
+        }
+
+        if (showSolidIconsDarkDialog) {
+            AlertDialog(
+                onDismissRequest = { showSolidIconsDarkDialog = false },
+                title = { Text("Solid Icons (Dark Mode)") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "Choose how Dynamic Colored Solid Icons appear in dark theme:",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
+                        listOf(
+                            Triple(PreferenceManager.SOLID_ICONS_STYLE_BRIGHT, "Bright", "Vibrant primary accent fill with dark or high-contrast glyph"),
+                            Triple(PreferenceManager.SOLID_ICONS_STYLE_DIM, "Dim", "Deep primary container fill with light icon glyph")
+                        ).forEach { (styleValue, title, subtitle) ->
+                            val selected = solidIconsDarkStyle == styleValue
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        solidIconsDarkStyle = styleValue
+                                        prefs.setString(PreferenceManager.KEY_SOLID_ICONS_DARK, styleValue)
+                                        triggerHaptic()
+                                        showSolidIconsDarkDialog = false
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = selected,
+                                    onClick = null
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSolidIconsDarkDialog = false }) {
+                        Text("Close")
+                    }
+                }
+            )
+        }
     }
 }

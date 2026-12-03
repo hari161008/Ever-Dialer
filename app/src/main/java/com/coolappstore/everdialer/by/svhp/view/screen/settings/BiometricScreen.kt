@@ -114,7 +114,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 BiometricManager.BIOMETRIC_SUCCESS
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -128,10 +128,9 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Column(
             modifier = Modifier
-                .padding(top = innerPadding.calculateTopPadding())
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
+                .padding(start = 16.dp, top = innerPadding.calculateTopPadding() + 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)

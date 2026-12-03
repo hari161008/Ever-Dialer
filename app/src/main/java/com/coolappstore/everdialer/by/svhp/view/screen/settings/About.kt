@@ -119,7 +119,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
     )
     LaunchedEffect(Unit) { visible = true }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -133,9 +133,8 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
+                .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             SettingsSearchEntryPoint(navigator = navigator)

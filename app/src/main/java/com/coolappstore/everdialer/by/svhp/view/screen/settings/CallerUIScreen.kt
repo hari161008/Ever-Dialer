@@ -68,7 +68,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         else        -> "None (Default)"
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -82,12 +82,11 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Box(
             modifier = Modifier
-                .padding(top = padding.calculateTopPadding())
                 .fillMaxSize()
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
+                contentPadding = PaddingValues(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 item {

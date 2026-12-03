@@ -193,7 +193,7 @@ fun CustomFontScreen(
         if (file.exists()) file else null
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -208,10 +208,9 @@ fun CustomFontScreen(
 
         Column(
             modifier = Modifier
-                .padding(top = padding.calculateTopPadding())
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
+                .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // ── Live Preview Container ───────────────────────────────────────────
@@ -220,10 +219,6 @@ fun CustomFontScreen(
                     shape = RoundedCornerShape(LocalCardCornerRadius.current),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {

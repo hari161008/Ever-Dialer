@@ -130,6 +130,22 @@ private val BLUR_ELEMENTS = listOf(
     ),
 )
 
+private val LG_SETTINGS_ELEMENT = EffectElement(
+    key = PreferenceManager.KEY_LG_SETTINGS_TOP_BAR,
+    headline = "Top Heading Pill",
+    supporting = "Apply liquid glass to the top heading pill in Settings instead of solid",
+    icon = Icons.Outlined.Tune,
+    iconColor = Color(0xFF607D8B)
+)
+
+private val BLUR_SETTINGS_ELEMENT = EffectElement(
+    key = PreferenceManager.KEY_BLUR_SETTINGS_TOP_BAR,
+    headline = "Top Heading Pill",
+    supporting = "Apply blur to the top heading pill in Settings instead of solid",
+    icon = Icons.Outlined.Tune,
+    iconColor = Color(0xFF607D8B)
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
@@ -152,18 +168,18 @@ fun LiquidGlassElementsScreen(
     val lgStates = remember {
         LG_ELEMENTS.associate { el ->
             el.key to mutableStateOf(prefs.getBoolean(el.key, true))
-        }
+        } + (LG_SETTINGS_ELEMENT.key to mutableStateOf(prefs.getBoolean(LG_SETTINGS_ELEMENT.key, false)))
     }
     val blurStates = remember {
         BLUR_ELEMENTS.associate { el ->
             el.key to mutableStateOf(prefs.getBoolean(el.key, true))
-        }
+        } + (BLUR_SETTINGS_ELEMENT.key to mutableStateOf(prefs.getBoolean(BLUR_SETTINGS_ELEMENT.key, false)))
     }
 
     var configuringLgElement by remember { mutableStateOf<EffectElement?>(null) }
     var configuringBlurElement by remember { mutableStateOf<EffectElement?>(null) }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -177,10 +193,9 @@ fun LiquidGlassElementsScreen(
         androidx.compose.foundation.lazy.LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 12.dp + navBarBottom)
+            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 12.dp, bottom = 12.dp + navBarBottom)
         ) {
 
             // ── Pill tabs on top ──────────────────────────────────────────────
@@ -311,6 +326,40 @@ fun LiquidGlassElementsScreen(
                         }
                     }
                 }
+
+                item(key = "lg_settings_header") {
+                    RivoAnimatedSection(delayMs = 50L) {
+                        Text(
+                            text = "Settings",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp)
+                        )
+                    }
+                }
+
+                item(key = "lg_settings_card") {
+                    RivoAnimatedSection(delayMs = 60L) {
+                        RivoExpressiveCard {
+                            val checked by lgStates[LG_SETTINGS_ELEMENT.key]!!
+                            RivoSwitchListItem(
+                                headline = LG_SETTINGS_ELEMENT.headline,
+                                supporting = LG_SETTINGS_ELEMENT.supporting,
+                                leadingIcon = LG_SETTINGS_ELEMENT.icon,
+                                iconContainerColor = LG_SETTINGS_ELEMENT.iconColor,
+                                checked = checked,
+                                enabled = isLgMainEnabled,
+                                onCheckedChange = { newValue ->
+                                    lgStates[LG_SETTINGS_ELEMENT.key]!!.value = newValue
+                                    prefs.setBoolean(LG_SETTINGS_ELEMENT.key, newValue)
+                                },
+                                onArrowClick = {
+                                    configuringLgElement = LG_SETTINGS_ELEMENT
+                                }
+                            )
+                        }
+                    }
+                }
             } else {
                 // ── Blur Effects Tab ──────────────────────────────────────────
                 item(key = "blur_master") {
@@ -372,6 +421,40 @@ fun LiquidGlassElementsScreen(
                         }
                     }
                 }
+
+                item(key = "blur_settings_header") {
+                    RivoAnimatedSection(delayMs = 50L) {
+                        Text(
+                            text = "Settings",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp)
+                        )
+                    }
+                }
+
+                item(key = "blur_settings_card") {
+                    RivoAnimatedSection(delayMs = 60L) {
+                        RivoExpressiveCard {
+                            val checked by blurStates[BLUR_SETTINGS_ELEMENT.key]!!
+                            RivoSwitchListItem(
+                                headline = BLUR_SETTINGS_ELEMENT.headline,
+                                supporting = BLUR_SETTINGS_ELEMENT.supporting,
+                                leadingIcon = BLUR_SETTINGS_ELEMENT.icon,
+                                iconContainerColor = BLUR_SETTINGS_ELEMENT.iconColor,
+                                checked = checked,
+                                enabled = isBlurMainEnabled,
+                                onCheckedChange = { newValue ->
+                                    blurStates[BLUR_SETTINGS_ELEMENT.key]!!.value = newValue
+                                    prefs.setBoolean(BLUR_SETTINGS_ELEMENT.key, newValue)
+                                },
+                                onArrowClick = {
+                                    configuringBlurElement = BLUR_SETTINGS_ELEMENT
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -416,6 +499,7 @@ private fun EffectElementPreview(
         when {
             element.key.contains("call_button") -> if (isCircleButtons) CircleShape else RoundedCornerShape(20.dp)
             element.key.contains("fab") || element.key.contains("dialpad_button") -> CircleShape
+            element.key.contains("settings_top_bar") -> RoundedCornerShape(percent = 50)
             element.key.contains("nav") || element.key.contains("action") -> RoundedCornerShape(22.dp)
             else -> RoundedCornerShape(16.dp)
         }
@@ -425,6 +509,7 @@ private fun EffectElementPreview(
         when {
             element.key.contains("call_button") -> if (isCircleButtons) Modifier.size(60.dp) else Modifier.size(width = 72.dp, height = 56.dp)
             element.key.contains("fab") || element.key.contains("dialpad_button") -> Modifier.size(56.dp)
+            element.key.contains("settings_top_bar") -> Modifier.height(48.dp).fillMaxWidth(0.76f)
             element.key.contains("nav") || element.key.contains("action") -> Modifier.height(44.dp).fillMaxWidth(0.72f)
             else -> Modifier.height(48.dp).fillMaxWidth(0.82f)
         }

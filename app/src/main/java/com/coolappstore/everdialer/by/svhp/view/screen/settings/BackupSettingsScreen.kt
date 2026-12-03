@@ -244,7 +244,7 @@ fun BackupSettingsScreen(
         }
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -259,10 +259,9 @@ fun BackupSettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 16.dp + navBarBottom)
+            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 12.dp, bottom = 16.dp + navBarBottom)
         ) {
             // ── Pill Tab Selector ─────────────────────────────────────────────
             item {

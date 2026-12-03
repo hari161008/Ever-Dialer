@@ -285,7 +285,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
         )
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -301,10 +301,9 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
                 .imePadding()
                 .verticalScroll(scrollState)
-                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + navBarBottom),
+                .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 12.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 

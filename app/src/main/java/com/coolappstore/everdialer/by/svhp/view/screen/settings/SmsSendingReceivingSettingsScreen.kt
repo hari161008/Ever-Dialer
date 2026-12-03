@@ -105,7 +105,7 @@ fun SmsSendingReceivingSettingsScreen(
     var showMmsSizeDialog by remember { mutableStateOf(false) }
 
     com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
-        Scaffold(
+        com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
             modifier = Modifier.settingsMotionBlur(),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
@@ -118,9 +118,8 @@ fun SmsSendingReceivingSettingsScreen(
             val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = paddingValues.calculateTopPadding()),
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, top = paddingValues.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Section 1: Sending Options

@@ -1885,6 +1885,7 @@ fun DialPadContent(
                                         scaleFactor = scaleFactor,
                                         hasCustomBg = hasCustomBg,
                                         isBrightBg = isBrightBg,
+                                        maxCustomWidth = keyWidth + maxOf(4.dp, colSpacing * 0.85f),
                                         maxCustomHeight = maxSafeRowHDp
                                     )
                                 }
@@ -2829,7 +2830,9 @@ fun DialPadContent(
                                             liquidGlassEnabled = lgDialpadEnabled,
                                             blurEnabled = blurDialpadEnabled,
                                             lgConfig = lgDialpadConfig,
-                                            blurConfig = blurDialpadConfig
+                                            blurConfig = blurDialpadConfig,
+                                            maxCustomWidth = keyWidth + maxOf(4.dp, effectiveKeySpacingH * 0.85f),
+                                            maxCustomHeight = 98.dp
                                         )
                                     }
                                 }
@@ -2847,12 +2850,13 @@ fun DialPadContent(
                 }
 
                 if (showSimButtons) {
+                    val simMaxCustomW = simBtnW + maxOf(4.dp, simRowSpacingH * 0.85f)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
                                 if (isCustomButtons && actionBgScale > 1.0f) {
-                                    Modifier.heightIn(min = (effectiveSimCallH * actionBgScale).coerceAtMost(92.dp))
+                                    Modifier.heightIn(min = (effectiveSimCallH * actionBgScale).coerceAtMost(98.dp))
                                 } else Modifier
                             ),
                         verticalAlignment = Alignment.CenterVertically,
@@ -2867,7 +2871,9 @@ fun DialPadContent(
                             containerColor = if (isGridButtons) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = if (isGridButtons) (if (hasCustomBg) (if (isDark) Color.White else Color(0xFF1A1A1C)) else MaterialTheme.colorScheme.onSurface) else MaterialTheme.colorScheme.onSurface,
                             modifier = if (isGridButtons) Modifier.size(effectiveSimCallH) else Modifier.width(simBtnW).height(effectiveSimCallH),
-                            isLarge = true
+                            isLarge = true,
+                            maxCustomWidth = simMaxCustomW,
+                            maxCustomHeight = 98.dp
                         )
 
                         DialerActionExpressive(
@@ -2893,7 +2899,9 @@ fun DialPadContent(
                             liquidGlassBackdrop = dialpadBackdrop,
                             liquidGlassEnabled = lgDialpadEnabled,
                             blurEnabled = blurDialpadEnabled,
-                            isCallButton = true
+                            isCallButton = true,
+                            maxCustomWidth = simMaxCustomW,
+                            maxCustomHeight = 98.dp
                         )
 
                         DialerActionExpressive(
@@ -2919,7 +2927,9 @@ fun DialPadContent(
                             liquidGlassBackdrop = dialpadBackdrop,
                             liquidGlassEnabled = lgDialpadEnabled,
                             blurEnabled = blurDialpadEnabled,
-                            isCallButton = true
+                            isCallButton = true,
+                            maxCustomWidth = simMaxCustomW,
+                            maxCustomHeight = 98.dp
                         )
 
                         if (isGridButtons) {
@@ -2929,12 +2939,13 @@ fun DialPadContent(
                         }
                     }
                 } else {
+                    val actionMaxCustomW = keyWidth + maxOf(4.dp, effectiveKeySpacingH * 0.85f)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
                                 if (isCustomButtons && actionBgScale > 1.0f) {
-                                    Modifier.heightIn(min = (callH * actionBgScale).coerceAtMost(92.dp))
+                                    Modifier.heightIn(min = (callH * actionBgScale).coerceAtMost(98.dp))
                                 } else Modifier
                             ),
                         verticalAlignment = Alignment.CenterVertically,
@@ -2949,7 +2960,9 @@ fun DialPadContent(
                             containerColor = if (isGridButtons) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = if (isGridButtons) (if (hasCustomBg) (if (isDark) Color.White else Color(0xFF1A1A1C)) else MaterialTheme.colorScheme.onSurface) else MaterialTheme.colorScheme.onSurface,
                             modifier = if (isGridButtons) Modifier.size(callH) else Modifier.width(keyWidth).height(callH),
-                            isLarge = true
+                            isLarge = true,
+                            maxCustomWidth = actionMaxCustomW,
+                            maxCustomHeight = 98.dp
                         )
 
                         DialerActionExpressive(
@@ -2973,7 +2986,9 @@ fun DialPadContent(
                             liquidGlassBackdrop = dialpadBackdrop,
                             liquidGlassEnabled = lgDialpadEnabled,
                             blurEnabled = blurDialpadEnabled,
-                            isCallButton = true
+                            isCallButton = true,
+                            maxCustomWidth = actionMaxCustomW,
+                            maxCustomHeight = 98.dp
                         )
 
                         if (isGridButtons) {
@@ -3059,7 +3074,8 @@ fun DialerActionExpressive(
     isCallButton: Boolean = false,
     customColor: Color? = null,
     simSlotNumber: String? = null,
-    maxCustomHeight: Dp = 92.dp
+    maxCustomWidth: Dp? = null,
+    maxCustomHeight: Dp = 98.dp
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -3197,7 +3213,7 @@ fun DialerActionExpressive(
     ) {
         val targetSize = if (isCircleButtons) minOf(maxWidth, maxHeight) else null
         val baseBtnModifier = if (isCustomButtons) {
-            val maxW = if (isLarge) maxWidth + 4.dp else maxWidth
+            val maxW = if (isLarge) (maxCustomWidth ?: (maxWidth + 4.dp)) else maxWidth
             val maxH = if (isLarge) maxCustomHeight else minOf(54.dp, maxCustomHeight)
             val effW = (maxWidth * customBgShapeScale).coerceIn(18.dp, maxW)
             val effH = (maxHeight * customBgShapeScale).coerceIn(18.dp, maxH)
@@ -3317,7 +3333,8 @@ fun DialPadKey(
     blurEnabled: Boolean = false,
     lgConfig: com.coolappstore.everdialer.by.svhp.controller.util.LiquidGlassElementConfig? = null,
     blurConfig: com.coolappstore.everdialer.by.svhp.controller.util.BlurElementConfig? = null,
-    maxCustomHeight: Dp = 92.dp
+    maxCustomWidth: Dp? = null,
+    maxCustomHeight: Dp = 98.dp
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -3353,9 +3370,10 @@ fun DialPadKey(
     val shouldAnimateCustom = isCustomButtons && customAnimate && IconShapeRegistry.isExpressive(resolvedCustomKey)
     val rotationAngleProvider = LocalPfpRotationAngle.current
 
-    val rawCustomW = (keyWidth * customBgShapeScale).coerceIn(18.dp, keyWidth + 4.dp)
+    val resolvedMaxCustomW = maxCustomWidth ?: (keyWidth + 4.dp)
+    val rawCustomW = (keyWidth * customBgShapeScale).coerceIn(18.dp, resolvedMaxCustomW)
     val rawCustomH = (keyHeight * customBgShapeScale).coerceIn(18.dp, maxCustomHeight)
-    val customSq = (minOf(keyWidth, keyHeight) * customBgShapeScale).coerceIn(18.dp, minOf(keyWidth + 4.dp, maxCustomHeight))
+    val customSq = (minOf(keyWidth, keyHeight) * customBgShapeScale).coerceIn(18.dp, minOf(resolvedMaxCustomW, maxCustomHeight))
 
     val buttonWidth = when {
         isCustomButtons -> if (shouldAnimateCustom) customSq else rawCustomW

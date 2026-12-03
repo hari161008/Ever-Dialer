@@ -162,12 +162,6 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var saturationLevelLight by remember { mutableFloatStateOf(prefs.getSaturationLevel(false)) }
     var saturationLevelDark  by remember { mutableFloatStateOf(prefs.getSaturationLevel(true)) }
     var cornerRadius        by remember { mutableFloatStateOf(prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f)) }
-    var solidIcons          by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false)) }
-    var solidIconsDynamic   by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false)) }
-    var solidIconsLightStyle by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_SOLID_ICONS_LIGHT, PreferenceManager.SOLID_ICONS_STYLE_DIM) ?: PreferenceManager.SOLID_ICONS_STYLE_DIM) }
-    var solidIconsDarkStyle  by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_SOLID_ICONS_DARK, PreferenceManager.SOLID_ICONS_STYLE_DIM) ?: PreferenceManager.SOLID_ICONS_STYLE_DIM) }
-    var showSolidIconsLightDialog by remember { mutableStateOf(false) }
-    var showSolidIconsDarkDialog  by remember { mutableStateOf(false) }
     val iconShape           = remember(settingsVer) { prefs.getIconShape() }
     val iconAnimate         = remember(settingsVer) { prefs.getIconShapeAnimate() }
     var showFirstLetter     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_FIRST_LETTER, true)) }
@@ -896,7 +890,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         }
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -910,12 +904,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     ) { padding ->
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val scrollState = rememberScrollState()
-        Box(modifier = Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
+                    .padding(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
 
@@ -1210,8 +1204,6 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         prefs.setBoolean(PreferenceManager.KEY_SATURATED_COLORS, it)
                                         val newDarkStyle = if (it) PreferenceManager.SOLID_ICONS_STYLE_BRIGHT else PreferenceManager.SOLID_ICONS_STYLE_DIM
                                         val newLightStyle = PreferenceManager.SOLID_ICONS_STYLE_DIM
-                                        solidIconsDarkStyle = newDarkStyle
-                                        solidIconsLightStyle = newLightStyle
                                         prefs.setString(PreferenceManager.KEY_SOLID_ICONS_DARK, newDarkStyle)
                                         prefs.setString(PreferenceManager.KEY_SOLID_ICONS_LIGHT, newLightStyle)
                                         triggerRestartPrompt(scope, snackbarHostState, context)
@@ -1432,101 +1424,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
-                                RivoSwitchListItem(
-                                    headline = "Solid Icons",
-                                    supporting = "Use solid colorful backgrounds behind icons",
-                                    leadingIcon = Icons.Outlined.Category,
-                                    iconContainerColor = Color(0xFF009688),
-                                    checked = solidIcons,
-                                    modifier = Modifier.settingsSearchHighlight("solid_icons", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = { solidIcons = it; prefs.setBoolean(PreferenceManager.KEY_SOLID_ICONS, it) }
-                                )
-                                AnimatedVisibility(
-                                    visible = solidIcons,
-                                    enter = expandVertically() + fadeIn(),
-                                    exit = shrinkVertically() + fadeOut()
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp, vertical = 6.dp)
-                                    ) {
-                                        RivoCheckboxListItem(
-                                            headline = "Dynamic Colored Icons",
-                                            supporting = "Tint all solid icon backgrounds with dynamic primary/theme colors",
-                                            checked = solidIconsDynamic,
-                                            onCheckedChange = { isChecked ->
-                                                solidIconsDynamic = isChecked
-                                                prefs.setBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, isChecked)
-                                            }
-                                        )
-                                        AnimatedVisibility(
-                                            visible = solidIconsDynamic,
-                                            enter = expandVertically() + fadeIn(),
-                                            exit = shrinkVertically() + fadeOut()
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(top = 4.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                            ) {
-                                                val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-                                                val isSaturatedActive = remember(rateReviewToggleSettingsVersion, isDark) { prefs.isSaturatedForTheme(isDark) }
-                                                val solidChipColors = FilterChipDefaults.filterChipColors(
-                                                    selectedContainerColor = if (isSaturatedActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-                                                    selectedLabelColor = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-                                                    selectedLeadingIconColor = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
-                                                )
-                                                FilterChip(
-                                                    selected = true,
-                                                    onClick = { showSolidIconsLightDialog = true },
-                                                    colors = solidChipColors,
-                                                    label = {
-                                                        Text("Light: ${if (solidIconsLightStyle == "bright") "Bright" else "Dim"}")
-                                                    },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                             Icons.Outlined.LightMode,
-                                                             contentDescription = null,
-                                                             modifier = Modifier.size(18.dp)
-                                                        )
-                                                    },
-                                                    shape = RoundedCornerShape(50.dp),
-                                                    border = null
-                                                )
-                                                FilterChip(
-                                                    selected = true,
-                                                    onClick = { showSolidIconsDarkDialog = true },
-                                                    colors = solidChipColors,
-                                                    label = {
-                                                        Text("Dark: ${if (solidIconsDarkStyle == "bright") "Bright" else "Dim"}")
-                                                    },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                             Icons.Outlined.DarkMode,
-                                                             contentDescription = null,
-                                                             modifier = Modifier.size(18.dp)
-                                                        )
-                                                    },
-                                                    shape = RoundedCornerShape(50.dp),
-                                                    border = null
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                )
                                 RivoListItem(
                                     headline = "Icon Shapes and Size",
-                                    supporting = "Personalize icon shapes, styles and size across the app",
+                                    supporting = "${IconShapeRegistry.getDisplayLabel(iconShape, iconAnimate)} · Customize shapes, solid icons & size",
                                     leadingIcon = Icons.Outlined.Category,
                                     iconContainerColor = Color(0xFF00BCD4),
                                     trailingIcon = Icons.Default.ChevronRight,
-                                    trailingText = IconShapeRegistry.getDisplayLabel(iconShape, iconAnimate),
                                     modifier = Modifier
                                         .settingsSearchHighlight("icon_shapes", highlightedKey) { highlightedKey = null }
                                         .settingsSearchHighlight("icon_shapes_and_size", highlightedKey) { highlightedKey = null }
@@ -1712,11 +1615,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     modifier = Modifier.settingsSearchHighlight("animation_style", highlightedKey) { highlightedKey = null },
                                     onClick = { showAnimationStyleDialog = true }
                                 )
-                            }
-                            Spacer(Modifier.height(12.dp))
-
-                            // ── App Animations Scale Slider ───────────────────────
-                            RivoExpressiveCard {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                // ── App Animations Scale Slider ───────────────────────
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -2081,86 +1984,6 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     },
                     confirmButton = {
                         TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
-                    }
-                )
-            }
-
-            if (showSolidIconsLightDialog) {
-                AlertDialog(
-                    onDismissRequest = { showSolidIconsLightDialog = false },
-                    title = { Text("Solid Icons in Light Mode") },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                PreferenceManager.SOLID_ICONS_STYLE_DIM to ("Dim (Default)" to "Use dimmed container color for icon backgrounds"),
-                                PreferenceManager.SOLID_ICONS_STYLE_BRIGHT to ("Bright" to "Use vibrant primary color for icon backgrounds")
-                            ).forEach { (styleKey, pair) ->
-                                val (title, sub) = pair
-                                val isSelected = solidIconsLightStyle == styleKey
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .clickable {
-                                            solidIconsLightStyle = styleKey
-                                            prefs.setString(PreferenceManager.KEY_SOLID_ICONS_LIGHT, styleKey)
-                                            showSolidIconsLightDialog = false
-                                        }
-                                        .padding(vertical = 8.dp, horizontal = 4.dp)
-                                ) {
-                                    RadioButton(selected = isSelected, onClick = null)
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column {
-                                        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { showSolidIconsLightDialog = false }) { Text("Done") }
-                    }
-                )
-            }
-
-            if (showSolidIconsDarkDialog) {
-                AlertDialog(
-                    onDismissRequest = { showSolidIconsDarkDialog = false },
-                    title = { Text("Solid Icons in Dark Mode") },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                PreferenceManager.SOLID_ICONS_STYLE_DIM to ("Dim (Default)" to "Use dimmed container color for icon backgrounds"),
-                                PreferenceManager.SOLID_ICONS_STYLE_BRIGHT to ("Bright" to "Use vibrant dynamic primary color for icon backgrounds")
-                            ).forEach { (styleKey, pair) ->
-                                val (title, sub) = pair
-                                val isSelected = solidIconsDarkStyle == styleKey
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .clickable {
-                                            solidIconsDarkStyle = styleKey
-                                            prefs.setString(PreferenceManager.KEY_SOLID_ICONS_DARK, styleKey)
-                                            showSolidIconsDarkDialog = false
-                                        }
-                                        .padding(vertical = 8.dp, horizontal = 4.dp)
-                                ) {
-                                    RadioButton(selected = isSelected, onClick = null)
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column {
-                                        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { showSolidIconsDarkDialog = false }) { Text("Done") }
                     }
                 )
             }

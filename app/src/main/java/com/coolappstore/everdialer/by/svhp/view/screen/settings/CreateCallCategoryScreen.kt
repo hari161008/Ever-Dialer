@@ -95,7 +95,7 @@ fun CreateCallCategoryScreen(navigator: DestinationsNavigator, categoryId: Strin
         navigator.navigateUp()
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -120,10 +120,9 @@ fun CreateCallCategoryScreen(navigator: DestinationsNavigator, categoryId: Strin
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(top = 8.dp, bottom = 88.dp + navBarBottom)
+            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, bottom = 88.dp + navBarBottom)
         ) {
             // Category Name Card
             item(key = "name_card") {

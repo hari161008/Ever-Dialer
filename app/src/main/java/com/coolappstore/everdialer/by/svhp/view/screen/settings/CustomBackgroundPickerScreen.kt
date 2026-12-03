@@ -565,7 +565,7 @@ fun CustomBackgroundPickerScreen(
         offset = Offset(0f, 2f)
     ) else null
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -703,9 +703,8 @@ fun CustomBackgroundPickerScreen(
 
         LazyColumn(
             modifier = Modifier
-                .padding(top = padding.calculateTopPadding())
                 .fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
+            contentPadding = PaddingValues(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

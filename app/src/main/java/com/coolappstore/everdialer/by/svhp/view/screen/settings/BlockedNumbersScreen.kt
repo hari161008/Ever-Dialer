@@ -126,7 +126,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
         }
     }
 
-    Scaffold(
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -151,9 +151,8 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
 
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding()),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 80.dp + navBarBottom),
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = paddingValues.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 80.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Call Blocker Engine selection: Ever Dialer Blocker vs System Blocker
