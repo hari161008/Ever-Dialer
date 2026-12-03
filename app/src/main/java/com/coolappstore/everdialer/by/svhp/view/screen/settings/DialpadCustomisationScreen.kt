@@ -81,6 +81,16 @@ fun DialpadCustomisationScreen(
     var buttonWidth by remember(settingsVersion) {
         mutableFloatStateOf(prefs.getDialpadButtonWidth())
     }
+    var dialpadLetterSize by remember(settingsVersion) {
+        mutableFloatStateOf(prefs.getDialpadLetterSize())
+    }
+    var customLetterSize by remember(settingsVersion) {
+        mutableFloatStateOf(prefs.getDialpadCustomLetterSize())
+    }
+    var customBgShapeSize by remember(settingsVersion) {
+        mutableFloatStateOf(prefs.getDialpadCustomBgShapeSize())
+    }
+    var isSpacingExpanded by remember { mutableStateOf(false) }
     var bgType by remember(settingsVersion) {
         mutableStateOf(prefs.getString(PreferenceManager.KEY_DIALPAD_BG_TYPE, "none") ?: "none")
     }
@@ -116,11 +126,18 @@ fun DialpadCustomisationScreen(
 
     val customShapePref = remember(settingsVersion) { prefs.getDialpadCustomShape() }
     val customShapeAnimate = remember(settingsVersion) { prefs.getDialpadCustomShapeAnimate() }
-    val customLetterSizeScale = remember(settingsVersion) { prefs.getDialpadCustomLetterSizeScale() }
-    val customBgShapeScale = remember(settingsVersion) { prefs.getDialpadCustomBgShapeScale() }
+    val customLetterSizeScale = remember(customLetterSize) {
+        PreferenceManager.calcDialpadLetterSizeScale(customLetterSize)
+    }
+    val customBgShapeScale = remember(customBgShapeSize) {
+        PreferenceManager.calcDialpadCustomBgShapeScale(customBgShapeSize)
+    }
+    val dialpadLetterSizeScale = remember(dialpadLetterSize) {
+        PreferenceManager.calcDialpadLetterSizeScale(dialpadLetterSize)
+    }
     val rotationAngleProvider = LocalPfpRotationAngle.current
 
-    var isPreviewLocked by remember { mutableStateOf(false) }
+    var isPreviewLocked by remember { mutableStateOf(true) }
     val scrollState = rememberScrollState()
 
     var showAlphabetsBelowNumbers by remember(settingsVersion) {
@@ -217,16 +234,16 @@ fun DialpadCustomisationScreen(
     ) { padding ->
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val spacingHeightScale = remember(iconSpacingHeight) {
-            if (iconSpacingHeight <= 0.50f) iconSpacingHeight / 0.50f else 1.0f + (iconSpacingHeight - 0.50f) / 0.50f * 1.2f
+            PreferenceManager.calcDialpadIconSpacingHeightScale(iconSpacingHeight)
         }
         val spacingWidthScale = remember(iconSpacingWidth) {
-            if (iconSpacingWidth <= 0.50f) iconSpacingWidth / 0.50f else 1.0f + (iconSpacingWidth - 0.50f) / 0.50f * 1.5f
+            PreferenceManager.calcDialpadIconSpacingWidthScale(iconSpacingWidth)
         }
-        val buttonHeightScale = remember(buttonHeight) {
-            if (buttonHeight <= 0.50f) 0.65f + (buttonHeight - 0.10f) / 0.40f * 0.35f else 1.0f + (buttonHeight - 0.50f) / 0.50f * 0.45f
+        val buttonHeightScale = remember(buttonHeight, isCustomButtons) {
+            if (isCustomButtons) 1.0f else PreferenceManager.calcDialpadButtonHeightScale(buttonHeight)
         }
-        val buttonWidthScale = remember(buttonWidth) {
-            if (buttonWidth <= 0.50f) 0.60f + (buttonWidth - 0.10f) / 0.40f * 0.40f else 1.0f + (buttonWidth - 0.50f) / 0.50f * 0.35f
+        val buttonWidthScale = remember(buttonWidth, isCustomButtons) {
+            if (isCustomButtons) 1.0f else PreferenceManager.calcDialpadButtonWidthScale(buttonWidth)
         }
 
         val previewSection: @Composable () -> Unit = {
@@ -270,22 +287,23 @@ fun DialpadCustomisationScreen(
 
                     // Phone frame mockup container (scaled down for compact preview)
                     val currentDensity = LocalDensity.current
-                    val previewScale = 0.72f
-                    CompositionLocalProvider(
-                        LocalDensity provides Density(
-                            density = currentDensity.density * previewScale,
-                            fontScale = currentDensity.fontScale
-                        )
-                    ) {
-                        Card(
-                            modifier = Modifier
-                                .width(225.dp)
-                                .height(465.dp)
-                                .shadow(14.dp, RoundedCornerShape(28.dp)),
-                            shape = RoundedCornerShape(28.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    val previewScale = 0.80f
+                    Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                        CompositionLocalProvider(
+                            LocalDensity provides Density(
+                                density = currentDensity.density * previewScale,
+                                fontScale = currentDensity.fontScale
+                            )
                         ) {
+                            Card(
+                                modifier = Modifier
+                                    .width(225.dp)
+                                    .height(465.dp),
+                                shape = RoundedCornerShape(28.dp),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                            ) {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 // Custom Background Layer
                                 if (hasCustomBg) {
@@ -392,7 +410,7 @@ fun DialpadCustomisationScreen(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(horizontal = 8.dp, vertical = 6.dp),
-                                    verticalArrangement = Arrangement.SpaceBetween
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     // Top Sheet Handle
                                     Box(
@@ -548,18 +566,25 @@ fun DialpadCustomisationScreen(
                                         }
                                     }
 
-                                    Spacer(modifier = Modifier.weight(1f, fill = false))
+                                    Spacer(modifier = Modifier.weight(1f))
 
                                     // Real Dialpad Card Mockup (faithfully replicating actual Dialpad screen)
+                                    val customShapeIsCompact = isCustomButtons && IconShapeRegistry.parseShapeKeys(customShapePref).none {
+                                        it == IconShapeRegistry.KEY_DEFAULT || it == IconShapeRegistry.KEY_SQUARE
+                                    }
                                     val rowSpacingV = if (isGridButtons) 0.dp else (4f * heightScale * spacingHeightScale).coerceIn(0f, 12f).dp
-                                    val keyH = (26f * heightScale * buttonHeightScale).coerceIn(16f, 36f).dp
-                                    val baseGapH = if (isCircleButtons) 14f else 6f
-                                    val gapH = if (isGridButtons) 0.dp else (baseGapH * spacingWidthScale).coerceIn(0f, 22f).dp
-                                    val maxCellW = ((197f - gapH.value * 2f) / 3f).coerceAtLeast(18f)
-                                    val rawKeyW = if (isCircleButtons) keyH.value else 58f * buttonWidthScale
-                                    val keyW = rawKeyW.coerceIn(18f, maxCellW).dp
+                                    val baseGapH = if (isCircleButtons || customShapeIsCompact) 14f else 6f
+                                    val gapH = if (isGridButtons) 0.dp else (baseGapH * spacingWidthScale).coerceIn(0f, 44f).dp
+                                    val maxCellW = ((197f - gapH.value * 2f) / 3f).coerceAtLeast(14f)
+                                    val keyH = if (isCircleButtons) {
+                                        (26f * heightScale * minOf(buttonHeightScale, buttonWidthScale)).coerceIn(12f, minOf(38f, maxCellW)).dp
+                                    } else {
+                                        (26f * heightScale * buttonHeightScale).coerceIn(12f, 38f).dp
+                                    }
+                                    val rawKeyW = if (isCircleButtons || customShapeIsCompact) keyH.value else 58f * buttonWidthScale
+                                    val keyW = rawKeyW.coerceIn(14f, maxCellW).dp
                                     val defaultKeyShape = if (isCircleButtons) CircleShape else RoundedCornerShape(13.dp)
-                                    val letterScale = if (isCustomButtons) customLetterSizeScale else 1.0f
+                                    val letterScale = if (isCustomButtons) customLetterSizeScale else dialpadLetterSizeScale
                                     val bgScale = if (isCustomButtons) customBgShapeScale else 1.0f
 
                                     Surface(
@@ -617,8 +642,8 @@ fun DialpadCustomisationScreen(
                                                 val backspaceKey = if (isCustomButtons) IconShapeRegistry.resolveShapeKey(customShapePref, "Backspace") else IconShapeRegistry.KEY_DEFAULT
                                                 val backspaceShape = if (isCustomButtons) IconShapeRegistry.resolveShape(backspaceKey, RoundedCornerShape(12.dp), 0.dp) else RoundedCornerShape(12.dp)
                                                 val backspaceRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(backspaceKey)
-                                                val backspaceBaseSize = (28 * heightScale).coerceIn(22f, 36f)
-                                                val backspaceSize = (backspaceBaseSize * bgScale).coerceIn(20f, 38f).dp
+                                                val backspaceBaseSize = (28 * heightScale).coerceIn(22f, 34f)
+                                                val backspaceSize = (backspaceBaseSize * bgScale).coerceIn(14f, 34f).dp
                                                 Surface(
                                                     shape = backspaceShape,
                                                     color = if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.70f)) else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -689,19 +714,19 @@ fun DialpadCustomisationScreen(
                                                                     ) {
                                                                         Text(
                                                                             text = digit,
-                                                                            fontSize = if (showSub) 12.sp else 16.sp,
+                                                                            fontSize = ((if (showSub) 12f else 16f) * letterScale).sp,
                                                                             fontWeight = if (showSub) FontWeight.SemiBold else FontWeight.Normal,
                                                                             color = previewKeyText,
-                                                                            lineHeight = if (showSub) 12.sp else 16.sp
+                                                                            lineHeight = ((if (showSub) 12f else 16f) * letterScale).sp
                                                                         )
                                                                         if (showSub) {
                                                                             Text(
                                                                                 text = sub,
-                                                                                fontSize = 5.5.sp,
+                                                                                fontSize = (5.5f * letterScale).sp,
                                                                                 fontWeight = FontWeight.SemiBold,
                                                                                 letterSpacing = 0.4.sp,
                                                                                 color = previewKeySubText,
-                                                                                lineHeight = 6.sp
+                                                                                lineHeight = (6f * letterScale).sp
                                                                             )
                                                                         }
                                                                     }
@@ -724,9 +749,14 @@ fun DialpadCustomisationScreen(
                                                             val shouldRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(resolvedKey)
                                                             val visualW = (if (shouldRotate) minOf(keyW.value, keyH.value) else keyW.value) * bgScale
                                                             val visualH = (if (shouldRotate) minOf(keyW.value, keyH.value) else keyH.value) * bgScale
+                                                            val maxButtonW = maxCellW + (gapH.value * 0.4f).coerceAtMost(3f)
+                                                            val effW = visualW.coerceIn(10f, maxButtonW).dp
+                                                            val effH = visualH.coerceIn(10f, 38f).dp
 
                                                             Box(
-                                                                modifier = Modifier.size(width = keyW, height = keyH),
+                                                                modifier = Modifier
+                                                                    .width(keyW)
+                                                                    .height(maxOf(keyH, effH)),
                                                                 contentAlignment = Alignment.Center
                                                             ) {
                                                                 Surface(
@@ -734,10 +764,7 @@ fun DialpadCustomisationScreen(
                                                                     color = previewKeyBg,
                                                                     border = previewBorder,
                                                                     modifier = Modifier
-                                                                        .size(
-                                                                            width = visualW.coerceIn(14f, maxCellW + 8f).dp,
-                                                                            height = visualH.coerceIn(14f, 44f).dp
-                                                                        )
+                                                                        .requiredSize(width = effW, height = effH)
                                                                         .then(if (shouldRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                                                 ) {
                                                                     val showSub = sub.isNotBlank() && (showAlphabetsBelowNumbers || sub == "+")
@@ -801,8 +828,12 @@ fun DialpadCustomisationScreen(
                                                     val addRotate = isCustomButtons && customShapeAnimate && IconShapeRegistry.isExpressive(addKey)
                                                     val addW = (if (addRotate) minOf(keyW.value, keyH.value) else keyW.value) * bgScale
                                                     val addH = (if (addRotate) minOf(keyW.value, keyH.value) else keyH.value) * bgScale
+                                                    val effAddW = addW.coerceIn(10f, maxCellW + (gapH.value * 0.4f).coerceAtMost(3f)).dp
+                                                    val effAddH = addH.coerceIn(10f, 38f).dp
                                                     Box(
-                                                        modifier = Modifier.size(width = keyW, height = keyH),
+                                                        modifier = Modifier
+                                                            .width(keyW)
+                                                            .height(maxOf(keyH, effAddH)),
                                                         contentAlignment = Alignment.Center
                                                     ) {
                                                         Surface(
@@ -810,10 +841,7 @@ fun DialpadCustomisationScreen(
                                                             color = previewKeyBg,
                                                             border = previewBorder,
                                                             modifier = Modifier
-                                                                .size(
-                                                                    width = addW.coerceIn(14f, maxCellW + 8f).dp,
-                                                                    height = addH.coerceIn(14f, 44f).dp
-                                                                )
+                                                                .requiredSize(width = effAddW, height = effAddH)
                                                                 .then(if (addRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                                         ) {
                                                             Box(
@@ -839,12 +867,13 @@ fun DialpadCustomisationScreen(
                                                 val baseCallW = if (isCircleButtons || isGridButtons) keyH.value else keyW.value
                                                 val callW = (if (callRotate) minOf(baseCallW, keyH.value) else baseCallW) * bgScale
                                                 val callH = (if (callRotate) minOf(baseCallW, keyH.value) else keyH.value) * bgScale
+                                                val effCallW = callW.coerceIn(10f, maxCellW + (gapH.value * 0.4f).coerceAtMost(3f)).dp
+                                                val effCallH = callH.coerceIn(10f, 38f).dp
 
                                                 Box(
-                                                    modifier = Modifier.size(
-                                                        width = if (isCircleButtons || isGridButtons) keyH else keyW,
-                                                        height = keyH
-                                                    ),
+                                                    modifier = Modifier
+                                                        .width(if (isCircleButtons || isGridButtons) keyH else keyW)
+                                                        .height(maxOf(keyH, effCallH)),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Surface(
@@ -852,10 +881,7 @@ fun DialpadCustomisationScreen(
                                                         color = if (isGridButtons) Color.White.copy(alpha = 0.35f) else Color(0xFF2E7D32),
                                                         shadowElevation = if (isGridButtons) 0.dp else 2.dp,
                                                         modifier = Modifier
-                                                            .size(
-                                                                width = callW.coerceIn(14f, maxCellW + 8f).dp,
-                                                                height = callH.coerceIn(14f, 44f).dp
-                                                            )
+                                                            .requiredSize(width = effCallW, height = effCallH)
                                                             .then(if (callRotate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                                     ) {
                                                         Box(
@@ -887,6 +913,7 @@ fun DialpadCustomisationScreen(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }
@@ -1043,14 +1070,24 @@ fun DialpadCustomisationScreen(
                     )
                     RivoExpressiveCard {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            val isAnySpacingOrSizeModified =
+                            val isAnySpacingOrSizeModified = if (isCustomButtons) {
+                                iconSpacingHeight != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT ||
+                                iconSpacingWidth != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT ||
+                                customLetterSize != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT ||
+                                customBgShapeSize != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                            } else {
+                                dialpadLetterSize != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT ||
                                 iconSpacingHeight != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT ||
                                 iconSpacingWidth != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT ||
                                 buttonHeight != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT ||
                                 buttonWidth != PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                            }
 
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { isSpacingExpanded = !isSpacingExpanded },
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1080,92 +1117,164 @@ fun DialpadCustomisationScreen(
                                             fontWeight = FontWeight.Medium
                                         )
                                         Text(
-                                            "Adjust gaps and button size independently",
+                                            if (isCustomButtons) "Adjust spacing, letter size & shape size"
+                                            else "Adjust letter size, gaps and button size",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+
+                                if (isSpacingExpanded) {
+                                    IconButton(
+                                        onClick = {
+                                            iconSpacingHeight = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                                            iconSpacingWidth = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                                            prefs.setDialpadIconSpacingHeight(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
+                                            prefs.setDialpadIconSpacingWidth(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
+                                            if (isCustomButtons) {
+                                                customLetterSize = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                                                customBgShapeSize = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                                                prefs.setDialpadCustomLetterSize(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
+                                                prefs.setDialpadCustomBgShapeSize(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
+                                            } else {
+                                                dialpadLetterSize = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                                                buttonHeight = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                                                buttonWidth = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
+                                                prefs.setDialpadLetterSize(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
+                                                prefs.setDialpadButtonHeight(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
+                                                prefs.setDialpadButtonWidth(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
+                                            }
+                                        },
+                                        enabled = isAnySpacingOrSizeModified,
+                                        modifier = Modifier.size(36.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.RestartAlt,
+                                            contentDescription = "Reset spacing and button size to 50%",
+                                            tint = if (isAnySpacingOrSizeModified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                }
 
                                 IconButton(
-                                    onClick = {
-                                        iconSpacingHeight = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
-                                        iconSpacingWidth = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
-                                        buttonHeight = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
-                                        buttonWidth = PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT
-                                        prefs.setDialpadIconSpacingHeight(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
-                                        prefs.setDialpadIconSpacingWidth(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
-                                        prefs.setDialpadButtonHeight(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
-                                        prefs.setDialpadButtonWidth(PreferenceManager.DEFAULT_DIALPAD_SLIDER_PERCENT)
-                                    },
-                                    enabled = isAnySpacingOrSizeModified,
+                                    onClick = { isSpacingExpanded = !isSpacingExpanded },
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
-                                        Icons.Outlined.RestartAlt,
-                                        contentDescription = "Reset spacing and button size to 50%",
-                                        tint = if (isAnySpacingOrSizeModified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                                        imageVector = if (isSpacingExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        contentDescription = if (isSpacingExpanded) "Collapse" else "Expand",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(14.dp))
+                            AnimatedVisibility(visible = isSpacingExpanded) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    Spacer(modifier = Modifier.height(14.dp))
 
-                            DialpadPercentSliderRow(
-                                label = "Icon Spacing (Height)",
-                                value = iconSpacingHeight,
-                                minValue = 0.0f,
-                                maxValue = 1.0f,
-                                onValueChange = {
-                                    iconSpacingHeight = it
-                                    prefs.setDialpadIconSpacingHeight(it)
+                                    if (!isCustomButtons) {
+                                        DialpadPercentSliderRow(
+                                            label = "Letter Size",
+                                            value = dialpadLetterSize,
+                                            minValue = 0.10f,
+                                            maxValue = 1.0f,
+                                            onValueChange = {
+                                                dialpadLetterSize = it
+                                                prefs.setDialpadLetterSize(it)
+                                            }
+                                        )
+
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(vertical = 14.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                        )
+                                    }
+
+                                    DialpadPercentSliderRow(
+                                        label = "Icon Spacing (Height)",
+                                        value = iconSpacingHeight,
+                                        minValue = 0.0f,
+                                        maxValue = 1.0f,
+                                        onValueChange = {
+                                            iconSpacingHeight = it
+                                            prefs.setDialpadIconSpacingHeight(it)
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    DialpadPercentSliderRow(
+                                        label = "Icon Spacing (Width)",
+                                        value = iconSpacingWidth,
+                                        minValue = 0.0f,
+                                        maxValue = 1.0f,
+                                        onValueChange = {
+                                            iconSpacingWidth = it
+                                            prefs.setDialpadIconSpacingWidth(it)
+                                        }
+                                    )
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(vertical = 14.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                    )
+
+                                    if (isCustomButtons) {
+                                        DialpadPercentSliderRow(
+                                            label = "Letter Size",
+                                            value = customLetterSize,
+                                            minValue = 0.10f,
+                                            maxValue = 1.0f,
+                                            onValueChange = {
+                                                customLetterSize = it
+                                                prefs.setDialpadCustomLetterSize(it)
+                                            }
+                                        )
+
+                                        Spacer(modifier = Modifier.height(10.dp))
+
+                                        DialpadPercentSliderRow(
+                                            label = "Button Background Shape",
+                                            value = customBgShapeSize,
+                                            minValue = 0.10f,
+                                            maxValue = 1.0f,
+                                            onValueChange = {
+                                                customBgShapeSize = it
+                                                prefs.setDialpadCustomBgShapeSize(it)
+                                            }
+                                        )
+                                    } else {
+                                        DialpadPercentSliderRow(
+                                            label = "Button Height",
+                                            value = buttonHeight,
+                                            minValue = 0.10f,
+                                            maxValue = 1.0f,
+                                            onValueChange = {
+                                                buttonHeight = it
+                                                prefs.setDialpadButtonHeight(it)
+                                            }
+                                        )
+
+                                        Spacer(modifier = Modifier.height(10.dp))
+
+                                        DialpadPercentSliderRow(
+                                            label = "Button Width",
+                                            value = buttonWidth,
+                                            minValue = 0.10f,
+                                            maxValue = 1.0f,
+                                            onValueChange = {
+                                                buttonWidth = it
+                                                prefs.setDialpadButtonWidth(it)
+                                            }
+                                        )
+                                    }
                                 }
-                            )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            DialpadPercentSliderRow(
-                                label = "Icon Spacing (Width)",
-                                value = iconSpacingWidth,
-                                minValue = 0.0f,
-                                maxValue = 1.0f,
-                                onValueChange = {
-                                    iconSpacingWidth = it
-                                    prefs.setDialpadIconSpacingWidth(it)
-                                }
-                            )
-
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 14.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                            )
-
-                            DialpadPercentSliderRow(
-                                label = "Button Height",
-                                value = buttonHeight,
-                                minValue = 0.10f,
-                                maxValue = 1.0f,
-                                onValueChange = {
-                                    buttonHeight = it
-                                    prefs.setDialpadButtonHeight(it)
-                                }
-                            )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            DialpadPercentSliderRow(
-                                label = "Button Width",
-                                value = buttonWidth,
-                                minValue = 0.10f,
-                                maxValue = 1.0f,
-                                onValueChange = {
-                                    buttonWidth = it
-                                    prefs.setDialpadButtonWidth(it)
-                                }
-                            )
+                            }
                         }
                     }
                 }
@@ -1316,7 +1425,7 @@ fun DialpadCustomisationScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 10.dp)
+                        .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp)
                 ) {
                     previewSection()
                 }

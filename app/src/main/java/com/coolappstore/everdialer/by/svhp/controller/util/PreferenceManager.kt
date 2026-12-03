@@ -258,24 +258,14 @@ class PreferenceManager(context: Context) {
         setBoolean(KEY_DIALPAD_CIRCLE_BUTTONS, normalized == DIALPAD_BUTTON_STYLE_CIRCLE)
     }
 
-    private fun scaleAroundHalf(f: Float, minScale: Float, maxScale: Float): Float {
-        return if (f <= 0.50f) {
-            minScale + (f - 0.10f) / 0.40f * (1.0f - minScale)
-        } else {
-            1.0f + (f - 0.50f) / 0.50f * (maxScale - 1.0f)
-        }
-    }
-
     fun getDialpadIconSpacingHeight(): Float =
         getFloat(KEY_DIALPAD_ICON_SPACING_HEIGHT, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.0f, 1.0f)
 
     fun setDialpadIconSpacingHeight(value: Float) =
         setFloat(KEY_DIALPAD_ICON_SPACING_HEIGHT, value.coerceIn(0.0f, 1.0f))
 
-    fun getDialpadIconSpacingHeightScale(): Float {
-        val f = getDialpadIconSpacingHeight()
-        return if (f <= 0.50f) f / 0.50f else 1.0f + (f - 0.50f) / 0.50f * 1.2f
-    }
+    fun getDialpadIconSpacingHeightScale(): Float =
+        calcDialpadIconSpacingHeightScale(getDialpadIconSpacingHeight())
 
     fun getDialpadIconSpacingWidth(): Float =
         getFloat(KEY_DIALPAD_ICON_SPACING_WIDTH, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.0f, 1.0f)
@@ -283,10 +273,8 @@ class PreferenceManager(context: Context) {
     fun setDialpadIconSpacingWidth(value: Float) =
         setFloat(KEY_DIALPAD_ICON_SPACING_WIDTH, value.coerceIn(0.0f, 1.0f))
 
-    fun getDialpadIconSpacingWidthScale(): Float {
-        val f = getDialpadIconSpacingWidth()
-        return if (f <= 0.50f) f / 0.50f else 1.0f + (f - 0.50f) / 0.50f * 1.5f
-    }
+    fun getDialpadIconSpacingWidthScale(): Float =
+        calcDialpadIconSpacingWidthScale(getDialpadIconSpacingWidth())
 
     fun getDialpadButtonHeight(): Float =
         getFloat(KEY_DIALPAD_BUTTON_HEIGHT, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
@@ -295,7 +283,7 @@ class PreferenceManager(context: Context) {
         setFloat(KEY_DIALPAD_BUTTON_HEIGHT, value.coerceIn(0.10f, 1.0f))
 
     fun getDialpadButtonHeightScale(): Float =
-        scaleAroundHalf(getDialpadButtonHeight(), 0.65f, 1.45f)
+        calcDialpadButtonHeightScale(getDialpadButtonHeight())
 
     fun getDialpadButtonWidth(): Float =
         getFloat(KEY_DIALPAD_BUTTON_WIDTH, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
@@ -304,7 +292,16 @@ class PreferenceManager(context: Context) {
         setFloat(KEY_DIALPAD_BUTTON_WIDTH, value.coerceIn(0.10f, 1.0f))
 
     fun getDialpadButtonWidthScale(): Float =
-        scaleAroundHalf(getDialpadButtonWidth(), 0.60f, 1.35f)
+        calcDialpadButtonWidthScale(getDialpadButtonWidth())
+
+    fun getDialpadLetterSize(): Float =
+        getFloat(KEY_DIALPAD_LETTER_SIZE, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
+
+    fun setDialpadLetterSize(size: Float) =
+        setFloat(KEY_DIALPAD_LETTER_SIZE, size.coerceIn(0.10f, 1.0f))
+
+    fun getDialpadLetterSizeScale(): Float =
+        calcDialpadLetterSizeScale(getDialpadLetterSize())
 
     fun getDialpadCustomShape(): String =
         getString(KEY_DIALPAD_CUSTOM_SHAPE, "default") ?: "default"
@@ -325,7 +322,7 @@ class PreferenceManager(context: Context) {
         setFloat(KEY_DIALPAD_CUSTOM_LETTER_SIZE, size.coerceIn(0.10f, 1.0f))
 
     fun getDialpadCustomLetterSizeScale(): Float =
-        scaleAroundHalf(getDialpadCustomLetterSize(), 0.65f, 1.45f)
+        calcDialpadLetterSizeScale(getDialpadCustomLetterSize())
 
     fun getDialpadCustomBgShapeSize(): Float =
         getFloat(KEY_DIALPAD_CUSTOM_BG_SHAPE_SIZE, DEFAULT_DIALPAD_SLIDER_PERCENT).coerceIn(0.10f, 1.0f)
@@ -334,7 +331,7 @@ class PreferenceManager(context: Context) {
         setFloat(KEY_DIALPAD_CUSTOM_BG_SHAPE_SIZE, size.coerceIn(0.10f, 1.0f))
 
     fun getDialpadCustomBgShapeScale(): Float =
-        scaleAroundHalf(getDialpadCustomBgShapeSize(), 0.65f, 1.45f)
+        calcDialpadCustomBgShapeScale(getDialpadCustomBgShapeSize())
 
     fun getContactSimChoice(contactKey: String, fallbackNumber: String? = null): String {
         val choice = getString(KEY_CONTACT_SIM_CHOICE_PREFIX + contactKey, SIM_CHOICE_SETTINGS) ?: SIM_CHOICE_SETTINGS
@@ -1871,10 +1868,46 @@ class PreferenceManager(context: Context) {
         const val KEY_DIALPAD_ICON_SPACING_WIDTH     = "dialpad_icon_spacing_width"    // Float, default 0.50f (0.0f..1.0f)
         const val KEY_DIALPAD_BUTTON_HEIGHT          = "dialpad_button_height"         // Float, default 0.50f (0.10f..1.0f)
         const val KEY_DIALPAD_BUTTON_WIDTH           = "dialpad_button_width"          // Float, default 0.50f (0.10f..1.0f)
+        const val KEY_DIALPAD_LETTER_SIZE            = "dialpad_letter_size"           // Float, default 0.50f (0.10f..1.0f)
         const val KEY_DIALPAD_CUSTOM_SHAPE           = "dialpad_custom_shape"          // String, default "default"
         const val KEY_DIALPAD_CUSTOM_SHAPE_ANIMATE   = "dialpad_custom_shape_animate"  // Boolean, default false
         const val KEY_DIALPAD_CUSTOM_LETTER_SIZE     = "dialpad_custom_letter_size"    // Float, default 0.50f (0.10f..1.0f)
         const val KEY_DIALPAD_CUSTOM_BG_SHAPE_SIZE   = "dialpad_custom_bg_shape_size"  // Float, default 0.50f (0.10f..1.0f)
+
+        private fun scaleAroundHalf(f: Float, minScale: Float, maxScale: Float): Float {
+            return if (f <= 0.50f) {
+                minScale + (f - 0.10f) / 0.40f * (1.0f - minScale)
+            } else {
+                1.0f + (f - 0.50f) / 0.50f * (maxScale - 1.0f)
+            }
+        }
+
+        fun calcDialpadIconSpacingHeightScale(f: Float): Float {
+            val v = f.coerceIn(0.0f, 1.0f)
+            return if (v <= 0.50f) v / 0.50f else 1.0f + (v - 0.50f) / 0.50f * 3.0f
+        }
+
+        fun calcDialpadIconSpacingWidthScale(f: Float): Float {
+            val v = f.coerceIn(0.0f, 1.0f)
+            return if (v <= 0.50f) {
+                val t = v / 0.50f
+                t * t
+            } else {
+                1.0f + (v - 0.50f) / 0.50f * 6.0f
+            }
+        }
+
+        fun calcDialpadButtonHeightScale(f: Float): Float =
+            scaleAroundHalf(f.coerceIn(0.10f, 1.0f), 0.45f, 1.65f)
+
+        fun calcDialpadButtonWidthScale(f: Float): Float =
+            scaleAroundHalf(f.coerceIn(0.10f, 1.0f), 0.35f, 1.80f)
+
+        fun calcDialpadLetterSizeScale(f: Float): Float =
+            scaleAroundHalf(f.coerceIn(0.10f, 1.0f), 0.40f, 1.90f)
+
+        fun calcDialpadCustomBgShapeScale(f: Float): Float =
+            scaleAroundHalf(f.coerceIn(0.10f, 1.0f), 0.40f, 1.60f)
         const val KEY_DIALPAD_BG_TYPE             = "dialpad_bg_type"            // "none" | "wallpaper" | "picture" | "video"
         const val KEY_DIALPAD_BG_PATH             = "dialpad_bg_path"
         const val KEY_DIALPAD_BG_ZOOM             = "dialpad_bg_zoom"

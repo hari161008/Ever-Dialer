@@ -88,19 +88,11 @@ fun DialpadButtonShapesScreen(
     }
 
     val letterScaleMultiplier = remember(letterSize) {
-        if (letterSize <= 0.50f) {
-            0.65f + (letterSize - 0.10f) / 0.40f * 0.35f
-        } else {
-            1.0f + (letterSize - 0.50f) / 0.50f * 0.45f
-        }
+        PreferenceManager.calcDialpadLetterSizeScale(letterSize)
     }
 
     val bgShapeScaleMultiplier = remember(bgShapeSize) {
-        if (bgShapeSize <= 0.50f) {
-            0.65f + (bgShapeSize - 0.10f) / 0.40f * 0.35f
-        } else {
-            1.0f + (bgShapeSize - 0.50f) / 0.50f * 0.45f
-        }
+        PreferenceManager.calcDialpadCustomBgShapeScale(bgShapeSize)
     }
 
     Scaffold(
@@ -206,7 +198,7 @@ fun DialpadButtonShapesScreen(
                                         shape = shape,
                                         color = if (isCall) Color(0xFF34A853) else MaterialTheme.colorScheme.primaryContainer,
                                         modifier = Modifier
-                                            .size(52.dp * bgShapeScaleMultiplier)
+                                            .size(44.dp * bgShapeScaleMultiplier)
                                             .then(
                                                 if (shouldRotate) {
                                                     Modifier.graphicsLayer { rotationZ = rotationAngleProvider() }
