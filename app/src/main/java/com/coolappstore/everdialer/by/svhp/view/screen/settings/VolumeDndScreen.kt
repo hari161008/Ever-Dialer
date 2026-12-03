@@ -189,7 +189,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             )
         }
     ) { padding ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
         Column(
             modifier = Modifier
                 .fillMaxSize()

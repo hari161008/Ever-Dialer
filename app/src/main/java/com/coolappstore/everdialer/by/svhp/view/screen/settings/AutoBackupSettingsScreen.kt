@@ -155,7 +155,7 @@ fun AutoBackupSettingsScreen(
             )
         }
     ) { padding ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
 
         LazyColumn(
             modifier = Modifier
@@ -625,7 +625,7 @@ fun AutoBackupSettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val items = listOf(
-                        Triple("Backup settings", "Preferences, app lock, PFP shapes, PC sync, widgets & customizations", backupSettings) to { checked: Boolean ->
+                        Triple("Backup settings", "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, app lock, PC sync & widgets", backupSettings) to { checked: Boolean ->
                             backupSettings = checked
                             prefs.setAutoBackupItemSettings(checked)
                             prefs.setAutoBackupItemLiquidGlass(checked)

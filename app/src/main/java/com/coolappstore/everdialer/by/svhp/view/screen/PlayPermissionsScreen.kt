@@ -239,9 +239,32 @@ fun PlayPermissionsScreen(
         }
     }
 
+    var showCallLogFallback by remember {
+        mutableStateOf(defaultDialerGranted && !callLogGranted)
+    }
+    var showSmsFallback by remember {
+        mutableStateOf(defaultSmsGranted && !smsGranted)
+    }
+
+    LaunchedEffect(defaultDialerGranted, callLogGranted) {
+        if (!defaultDialerGranted) {
+            showCallLogFallback = false
+        } else if (!callLogGranted) {
+            showCallLogFallback = true
+        }
+    }
+
+    LaunchedEffect(defaultSmsGranted, smsGranted) {
+        if (!defaultSmsGranted) {
+            showSmsFallback = false
+        } else if (!smsGranted) {
+            showSmsFallback = true
+        }
+    }
+
     val permissionsList = remember(
-        defaultDialerGranted, phoneGranted, contactsGranted, callLogGranted,
-        overlayGranted, defaultSmsGranted, smsGranted, notificationsGranted
+        defaultDialerGranted, phoneGranted, contactsGranted, callLogGranted, showCallLogFallback,
+        overlayGranted, defaultSmsGranted, smsGranted, showSmsFallback, notificationsGranted
     ) {
         val list = mutableListOf(
             PermissionItemState(
@@ -266,18 +289,6 @@ fun PlayPermissionsScreen(
                 onClick = { requestContactsPermissions() }
             ),
             PermissionItemState(
-                icon = Icons.Outlined.History,
-                label = "Call History",
-                description = if (defaultDialerGranted) {
-                    "Required to display recent incoming, outgoing, and missed call logs with quick redial."
-                } else {
-                    "Set Ever Dialer as your Default Phone App first to view and manage recent call logs."
-                },
-                granted = callLogGranted,
-                statusOverride = if (!defaultDialerGranted) "Set Default" else null,
-                onClick = { requestCallLogPermissions() }
-            ),
-            PermissionItemState(
                 icon = Icons.Outlined.Layers,
                 label = "Display Over Other Apps",
                 description = "Enables floating ongoing call bubble, floating SMS quick replies, and missed call popups.",
@@ -290,20 +301,31 @@ fun PlayPermissionsScreen(
                 description = "Sets Ever Dialer as your default messaging handler to send and receive text messages.",
                 granted = defaultSmsGranted,
                 onClick = { DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context) }
-            ),
-            PermissionItemState(
-                icon = Icons.Outlined.MarkChatRead,
-                label = "SMS & Messaging",
-                description = if (defaultSmsGranted) {
-                    "Allows reading and sending text messages, viewing message threads, and sending quick replies."
-                } else {
-                    "Set Ever Dialer as your Default SMS App first to view threads and send messages."
-                },
-                granted = smsGranted,
-                statusOverride = if (!defaultSmsGranted) "Set Default" else null,
-                onClick = { requestSmsPermissions() }
             )
         )
+        if (showCallLogFallback) {
+            list.add(
+                3,
+                PermissionItemState(
+                    icon = Icons.Outlined.History,
+                    label = "Call History",
+                    description = "Required to display recent incoming, outgoing, and missed call logs with quick redial.",
+                    granted = callLogGranted,
+                    onClick = { requestCallLogPermissions() }
+                )
+            )
+        }
+        if (showSmsFallback) {
+            list.add(
+                PermissionItemState(
+                    icon = Icons.Outlined.MarkChatRead,
+                    label = "SMS & Messaging",
+                    description = "Allows reading and sending text messages, viewing message threads, and sending quick replies.",
+                    granted = smsGranted,
+                    onClick = { requestSmsPermissions() }
+                )
+            )
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             list.add(
                 PermissionItemState(
@@ -601,24 +623,23 @@ private fun PermissionRow(
     onClick: () -> Unit
 ) {
     val primary = MaterialTheme.colorScheme.primary
-    val error = MaterialTheme.colorScheme.error
     val onSurface = MaterialTheme.colorScheme.onSurface
     val onSurfaceVar = MaterialTheme.colorScheme.onSurfaceVariant
 
     val bgColor by animateColorAsState(
         targetValue = if (granted) MaterialTheme.colorScheme.surfaceContainerHigh
-        else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
+        else Color.Transparent,
         animationSpec = tween(400),
         label = "bg"
     )
     val iconBgColor by animateColorAsState(
         targetValue = if (granted) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.errorContainer,
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
         animationSpec = tween(400),
         label = "iconBg"
     )
     val iconTint by animateColorAsState(
-        targetValue = if (granted) primary else error,
+        targetValue = if (granted) primary else onSurfaceVar,
         animationSpec = tween(400),
         label = "iconTint"
     )
@@ -661,7 +682,7 @@ private fun PermissionRow(
             }
             Surface(
                 shape = CircleShape,
-                color = if (granted) primary.copy(alpha = 0.12f) else error.copy(alpha = 0.12f),
+                color = if (granted) primary.copy(alpha = 0.12f) else onSurface.copy(alpha = 0.08f),
                 modifier = Modifier.then(if (!granted) Modifier.clickable { onClick() } else Modifier)
             ) {
                 Row(
@@ -672,13 +693,13 @@ private fun PermissionRow(
                     Icon(
                         imageVector = if (granted) Icons.Filled.CheckCircle else Icons.Outlined.ErrorOutline,
                         contentDescription = null,
-                        tint = if (granted) primary else error,
+                        tint = if (granted) primary else onSurfaceVar,
                         modifier = Modifier.size(12.dp)
                     )
                     Text(
                         text = statusOverride ?: if (granted) "Granted" else "Required",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (granted) primary else error,
+                        color = if (granted) primary else onSurfaceVar,
                         fontWeight = FontWeight.Bold
                     )
                 }

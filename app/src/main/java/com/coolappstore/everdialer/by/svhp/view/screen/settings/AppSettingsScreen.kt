@@ -208,7 +208,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
             )
         }
     ) { padding ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
         Column(
             modifier = Modifier
                 .fillMaxSize()

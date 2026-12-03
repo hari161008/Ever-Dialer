@@ -544,11 +544,13 @@ fun SettingsBackIconButton(
 }
 
 val LocalSettingsTopBarBackdrop = compositionLocalOf<LayerBackdrop?> { null }
+val LocalSettingsPillAtBottom = compositionLocalOf { false }
 
 /**
  * Drop-in Scaffold wrapper for Settings screens that captures body content in a [LayerBackdrop]
  * so [SettingsPillTopAppBar] can render real Liquid Glass or Blur Effects behind scrolled cards
- * without recursive RenderNode capture.
+ * without recursive RenderNode capture. Also supports relocating the floating header pill to the
+ * bottom of the screen when [PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM] is enabled.
  */
 @Composable
 fun RivoSettingsScaffold(
@@ -565,6 +567,9 @@ fun RivoSettingsScaffold(
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
+    val settingsAtBottom = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, false)
+    }
     val needTopBarBackdrop = remember(settingsVer) {
         val lg = prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) &&
             prefs.getBoolean(PreferenceManager.KEY_LG_SETTINGS_TOP_BAR, false)
@@ -573,11 +578,26 @@ fun RivoSettingsScaffold(
         (lg || bl) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     }
     val topBarBackdrop = rememberLayerBackdrop()
-    CompositionLocalProvider(LocalSettingsTopBarBackdrop provides if (needTopBarBackdrop) topBarBackdrop else null) {
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val layoutDir = androidx.compose.ui.platform.LocalLayoutDirection.current
+
+    CompositionLocalProvider(
+        LocalSettingsTopBarBackdrop provides if (needTopBarBackdrop) topBarBackdrop else null,
+        LocalSettingsPillAtBottom provides settingsAtBottom
+    ) {
         Scaffold(
             modifier = modifier,
-            topBar = topBar,
-            bottomBar = bottomBar,
+            topBar = if (settingsAtBottom) { {} } else topBar,
+            bottomBar = if (settingsAtBottom) {
+                {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        bottomBar()
+                        topBar()
+                    }
+                }
+            } else {
+                bottomBar
+            },
             snackbarHost = snackbarHost,
             floatingActionButton = floatingActionButton,
             floatingActionButtonPosition = floatingActionButtonPosition,
@@ -585,6 +605,16 @@ fun RivoSettingsScaffold(
             contentColor = contentColor,
             contentWindowInsets = contentWindowInsets
         ) { padding ->
+            val effectivePadding = if (settingsAtBottom) {
+                PaddingValues(
+                    start = padding.calculateStartPadding(layoutDir),
+                    top = statusTop,
+                    end = padding.calculateEndPadding(layoutDir),
+                    bottom = padding.calculateBottomPadding()
+                )
+            } else {
+                padding
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -598,7 +628,7 @@ fun RivoSettingsScaffold(
                         }
                     )
             ) {
-                content(padding)
+                content(effectivePadding)
             }
         }
     }
@@ -634,6 +664,7 @@ fun SettingsPillTopAppBar(
     val lgConfig = remember(settingsVer) { prefs.getLiquidGlassConfig(PreferenceManager.KEY_LG_SETTINGS_TOP_BAR) }
     val blurConfig = remember(settingsVer) { prefs.getBlurConfig(PreferenceManager.KEY_BLUR_SETTINGS_TOP_BAR) }
     val settingsBackdrop = LocalSettingsTopBarBackdrop.current
+    val isAtBottom = LocalSettingsPillAtBottom.current
     val useLgPill = liquidGlass && lgSettingsTopBar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settingsBackdrop != null
     val useBlurPill = blurEffects && blurSettingsTopBar && !useLgPill && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settingsBackdrop != null
 
@@ -648,8 +679,8 @@ fun SettingsPillTopAppBar(
     val pillShape = RoundedCornerShape(pillCornerRadius)
 
     val pillEffectModifier: Modifier = when {
-        useLgPill && settingsBackdrop != null -> Modifier.drawBackdrop(
-            backdrop = settingsBackdrop,
+        useLgPill -> Modifier.drawBackdrop(
+            backdrop = settingsBackdrop!!,
             shape = { pillShape },
             effects = {
                 val d = density
@@ -665,8 +696,8 @@ fun SettingsPillTopAppBar(
             highlight = { Highlight.Default },
             shadow = null
         )
-        useBlurPill && settingsBackdrop != null -> Modifier.drawBackdrop(
-            backdrop = settingsBackdrop,
+        useBlurPill -> Modifier.drawBackdrop(
+            backdrop = settingsBackdrop!!,
             shape = { pillShape },
             effects = {
                 val d = density
@@ -685,10 +716,18 @@ fun SettingsPillTopAppBar(
     }
 
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
+        modifier = if (isAtBottom) {
+            modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp)
+        } else {
+            modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
+        },
         contentAlignment = Alignment.CenterStart
     ) {
         Surface(

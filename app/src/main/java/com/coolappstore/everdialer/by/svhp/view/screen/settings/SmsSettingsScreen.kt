@@ -295,7 +295,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
             },
             containerColor = MaterialTheme.colorScheme.surface
         ) { paddingValues ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), paddingValues.calculateBottomPadding())
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize(),

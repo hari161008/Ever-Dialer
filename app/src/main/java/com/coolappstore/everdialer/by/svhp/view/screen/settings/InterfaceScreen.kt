@@ -162,6 +162,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var saturationLevelLight by remember { mutableFloatStateOf(prefs.getSaturationLevel(false)) }
     var saturationLevelDark  by remember { mutableFloatStateOf(prefs.getSaturationLevel(true)) }
     var cornerRadius        by remember { mutableFloatStateOf(prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f)) }
+    var settingsHeaderAtBottom by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, false)) }
     val iconShape           = remember(settingsVer) { prefs.getIconShape() }
     val iconAnimate         = remember(settingsVer) { prefs.getIconShapeAnimate() }
     var showFirstLetter     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_FIRST_LETTER, true)) }
@@ -902,7 +903,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.surface
     ) { padding ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
         val scrollState = rememberScrollState()
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -1538,6 +1539,24 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     )
                                 }
                             }
+                        }
+                    }
+
+                // ── Settings Heading Position ───────────────────────────
+                    RivoAnimatedSection(delayMs = 77L) {
+                        RivoExpressiveCard {
+                            RivoSwitchListItem(
+                                headline = "Show Back button and settings heading at bottom",
+                                supporting = "Place the floating back button and heading pill at the bottom of Settings screens",
+                                leadingIcon = Icons.Outlined.VerticalAlignBottom,
+                                iconContainerColor = ColorTeal,
+                                checked = settingsHeaderAtBottom,
+                                modifier = Modifier.settingsSearchHighlight("settings_header_at_bottom", highlightedKey) { highlightedKey = null },
+                                onCheckedChange = {
+                                    settingsHeaderAtBottom = it
+                                    prefs.setBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, it)
+                                }
+                            )
                         }
                     }
 

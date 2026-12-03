@@ -92,6 +92,7 @@ object BackupManager {
                 key.startsWith("show_ongoing_") ||
                 key.startsWith("show_fullscreen_") ||
                 key.startsWith("dialpad_bg_") ||
+                key.startsWith("pfp_") ||
                 key.endsWith("_pfp_shape") ||
                 key.endsWith("_pfp_shape_animate") ||
                 key == PreferenceManager.KEY_SHOW_INCOMING_CALL_UI ||
@@ -111,16 +112,7 @@ object BackupManager {
         return key == PreferenceManager.KEY_LIQUID_GLASS ||
                 key == PreferenceManager.KEY_BLUR_EFFECTS ||
                 key.startsWith("lg_") ||
-                key.startsWith("blur_") ||
-                key.endsWith("_blur") ||
-                key.endsWith("_refraction_h") ||
-                key.endsWith("_refraction_a") ||
-                key.endsWith("_chromatic") ||
-                key.endsWith("_depth") ||
-                key.endsWith("_saturation") ||
-                key.endsWith("_brightness") ||
-                key.endsWith("_blur_radius") ||
-                key.endsWith("_blur_sat")
+                key.startsWith("blur_")
     }
 
     fun filterLiquidGlassPrefs(prefs: SharedPreferences): Map<String, Any> {
@@ -744,7 +736,10 @@ object BackupManager {
                                 val fontFile = File(context.filesDir, "custom_font.ttf")
                                 FileOutputStream(fontFile).use { zip.copyTo(it) }
                                 val rivoPrefs = context.getSharedPreferences(PREFS_RIVO, Context.MODE_PRIVATE)
-                                rivoPrefs.edit().putString(PreferenceManager.KEY_CUSTOM_FONT_PATH, fontFile.absolutePath).apply()
+                                val currentFontPref = rivoPrefs.getString(PreferenceManager.KEY_CUSTOM_FONT_PATH, null)
+                                if (currentFontPref == null || currentFontPref.endsWith("custom_font.ttf")) {
+                                    rivoPrefs.edit().putString(PreferenceManager.KEY_CUSTOM_FONT_PATH, fontFile.absolutePath).commit()
+                                }
                                 restoredAny = true
                             }
                         }
@@ -1395,11 +1390,31 @@ object BackupManager {
                     val fileName = File(strValue).name
                     val localFile = File(bgDir, fileName)
                     if (localFile.exists()) localFile.absolutePath else strValue
-                } else if (key == PreferenceManager.KEY_CUSTOM_FONT_PATH && strValue.isNotBlank()) {
-                    val fontFile = File(context.filesDir, "custom_font.ttf")
-                    if (fontFile.exists()) fontFile.absolutePath else strValue
+                } else if (key == PreferenceManager.KEY_CUSTOM_FONT_PATH && strValue.isNotBlank() && strValue.endsWith("custom_font.ttf")) {
+                    File(context.filesDir, "custom_font.ttf").absolutePath
                 } else {
                     strValue
+                }
+            }
+
+            if (prefName == PREFS_RIVO && !onlyCallingCardKeys && !onlyLiquidGlassKeys) {
+                val protectedLifecycleKeys = setOf(
+                    PreferenceManager.KEY_FIRST_LAUNCH_DONE,
+                    PreferenceManager.KEY_DIALER_POPUP_SHOWN,
+                    PreferenceManager.KEY_TELEGRAM_SHOWN,
+                    PreferenceManager.KEY_APP_OPEN_COUNT,
+                    PreferenceManager.KEY_LAST_APP_VERSION,
+                    PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL,
+                    PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION
+                )
+                prefs.all.keys.forEach { existingKey ->
+                    if (!jsonObj.has(existingKey) &&
+                        existingKey !in protectedLifecycleKeys &&
+                        !isContactGroupKey(existingKey) &&
+                        (restoreLiquidGlass || !isLiquidGlassKey(existingKey))
+                    ) {
+                        editor.remove(existingKey)
+                    }
                 }
             }
 

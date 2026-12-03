@@ -125,7 +125,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         },
         containerColor = MaterialTheme.colorScheme.surface
     ) { innerPadding ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), innerPadding.calculateBottomPadding())
         Column(
             modifier = Modifier
                 .fillMaxSize()

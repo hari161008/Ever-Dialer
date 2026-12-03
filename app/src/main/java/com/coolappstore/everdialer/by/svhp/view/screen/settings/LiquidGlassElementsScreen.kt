@@ -34,6 +34,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
+import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -189,7 +190,7 @@ fun LiquidGlassElementsScreen(
             )
         }
     ) { padding ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
         androidx.compose.foundation.lazy.LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -279,84 +280,63 @@ fun LiquidGlassElementsScreen(
                                 onCheckedChange = { newValue ->
                                     isLgMainEnabled = newValue
                                     prefs.setBoolean(PreferenceManager.KEY_LIQUID_GLASS, newValue)
+                                    if (newValue) {
+                                        (LG_ELEMENTS + LG_SETTINGS_ELEMENT).forEach { el ->
+                                            lgStates[el.key]!!.value = true
+                                            prefs.setBoolean(el.key, true)
+                                        }
+                                    }
                                 }
                             )
                         }
                     }
                 }
 
-                item(key = "lg_header") {
-                    RivoAnimatedSection(delayMs = 30L) {
-                        Text(
-                            text = "Elements",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp)
-                        )
+                val lgCategories = listOf(
+                    "Navigation & Menus" to LG_ELEMENTS.take(2),
+                    "Dialpad & Screens" to LG_ELEMENTS.drop(2),
+                    "Settings" to listOf(LG_SETTINGS_ELEMENT)
+                )
+                lgCategories.forEachIndexed { catIndex, (heading, elements) ->
+                    item(key = "lg_header_$catIndex") {
+                        RivoAnimatedSection(delayMs = 30L + catIndex * 15L) {
+                            Text(
+                                text = heading,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 2.dp)
+                            )
+                        }
                     }
-                }
 
-                item(key = "lg_elements") {
-                    RivoAnimatedSection(delayMs = 40L) {
-                        RivoExpressiveCard {
-                            LG_ELEMENTS.forEachIndexed { index, element ->
-                                val checked by lgStates[element.key]!!
-                                RivoSwitchListItem(
-                                    headline = element.headline,
-                                    supporting = element.supporting,
-                                    leadingIcon = element.icon,
-                                    iconContainerColor = element.iconColor,
-                                    checked = checked,
-                                    enabled = isLgMainEnabled,
-                                    onCheckedChange = { newValue ->
-                                        lgStates[element.key]!!.value = newValue
-                                        prefs.setBoolean(element.key, newValue)
-                                    },
-                                    onArrowClick = {
-                                        configuringLgElement = element
-                                    }
-                                )
-                                if (index < LG_ELEMENTS.lastIndex) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isLgMainEnabled) 0.5f else 0.2f)
+                    item(key = "lg_card_$catIndex") {
+                        RivoAnimatedSection(delayMs = 40L + catIndex * 15L) {
+                            RivoExpressiveCard {
+                                elements.forEachIndexed { index, element ->
+                                    val checked by lgStates[element.key]!!
+                                    RivoSwitchListItem(
+                                        headline = element.headline,
+                                        supporting = element.supporting,
+                                        leadingIcon = element.icon,
+                                        iconContainerColor = element.iconColor,
+                                        checked = checked,
+                                        enabled = isLgMainEnabled,
+                                        onCheckedChange = { newValue ->
+                                            lgStates[element.key]!!.value = newValue
+                                            prefs.setBoolean(element.key, newValue)
+                                        },
+                                        onArrowClick = {
+                                            configuringLgElement = element
+                                        }
                                     )
+                                    if (index < elements.lastIndex) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isLgMainEnabled) 0.5f else 0.2f)
+                                        )
+                                    }
                                 }
                             }
-                        }
-                    }
-                }
-
-                item(key = "lg_settings_header") {
-                    RivoAnimatedSection(delayMs = 50L) {
-                        Text(
-                            text = "Settings",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp)
-                        )
-                    }
-                }
-
-                item(key = "lg_settings_card") {
-                    RivoAnimatedSection(delayMs = 60L) {
-                        RivoExpressiveCard {
-                            val checked by lgStates[LG_SETTINGS_ELEMENT.key]!!
-                            RivoSwitchListItem(
-                                headline = LG_SETTINGS_ELEMENT.headline,
-                                supporting = LG_SETTINGS_ELEMENT.supporting,
-                                leadingIcon = LG_SETTINGS_ELEMENT.icon,
-                                iconContainerColor = LG_SETTINGS_ELEMENT.iconColor,
-                                checked = checked,
-                                enabled = isLgMainEnabled,
-                                onCheckedChange = { newValue ->
-                                    lgStates[LG_SETTINGS_ELEMENT.key]!!.value = newValue
-                                    prefs.setBoolean(LG_SETTINGS_ELEMENT.key, newValue)
-                                },
-                                onArrowClick = {
-                                    configuringLgElement = LG_SETTINGS_ELEMENT
-                                }
-                            )
                         }
                     }
                 }
@@ -374,84 +354,63 @@ fun LiquidGlassElementsScreen(
                                 onCheckedChange = { newValue ->
                                     isBlurMainEnabled = newValue
                                     prefs.setBoolean(PreferenceManager.KEY_BLUR_EFFECTS, newValue)
+                                    if (newValue) {
+                                        (BLUR_ELEMENTS + BLUR_SETTINGS_ELEMENT).forEach { el ->
+                                            blurStates[el.key]!!.value = true
+                                            prefs.setBoolean(el.key, true)
+                                        }
+                                    }
                                 }
                             )
                         }
                     }
                 }
 
-                item(key = "blur_header") {
-                    RivoAnimatedSection(delayMs = 30L) {
-                        Text(
-                            text = "Elements",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp)
-                        )
+                val blurCategories = listOf(
+                    "Navigation & Menus" to BLUR_ELEMENTS.take(2),
+                    "Dialpad & Screens" to BLUR_ELEMENTS.drop(2),
+                    "Settings" to listOf(BLUR_SETTINGS_ELEMENT)
+                )
+                blurCategories.forEachIndexed { catIndex, (heading, elements) ->
+                    item(key = "blur_header_$catIndex") {
+                        RivoAnimatedSection(delayMs = 30L + catIndex * 15L) {
+                            Text(
+                                text = heading,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 2.dp)
+                            )
+                        }
                     }
-                }
 
-                item(key = "blur_elements") {
-                    RivoAnimatedSection(delayMs = 40L) {
-                        RivoExpressiveCard {
-                            BLUR_ELEMENTS.forEachIndexed { index, element ->
-                                val checked by blurStates[element.key]!!
-                                RivoSwitchListItem(
-                                    headline = element.headline,
-                                    supporting = element.supporting,
-                                    leadingIcon = element.icon,
-                                    iconContainerColor = element.iconColor,
-                                    checked = checked,
-                                    enabled = isBlurMainEnabled,
-                                    onCheckedChange = { newValue ->
-                                        blurStates[element.key]!!.value = newValue
-                                        prefs.setBoolean(element.key, newValue)
-                                    },
-                                    onArrowClick = {
-                                        configuringBlurElement = element
-                                    }
-                                )
-                                if (index < BLUR_ELEMENTS.lastIndex) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isBlurMainEnabled) 0.5f else 0.2f)
+                    item(key = "blur_card_$catIndex") {
+                        RivoAnimatedSection(delayMs = 40L + catIndex * 15L) {
+                            RivoExpressiveCard {
+                                elements.forEachIndexed { index, element ->
+                                    val checked by blurStates[element.key]!!
+                                    RivoSwitchListItem(
+                                        headline = element.headline,
+                                        supporting = element.supporting,
+                                        leadingIcon = element.icon,
+                                        iconContainerColor = element.iconColor,
+                                        checked = checked,
+                                        enabled = isBlurMainEnabled,
+                                        onCheckedChange = { newValue ->
+                                            blurStates[element.key]!!.value = newValue
+                                            prefs.setBoolean(element.key, newValue)
+                                        },
+                                        onArrowClick = {
+                                            configuringBlurElement = element
+                                        }
                                     )
+                                    if (index < elements.lastIndex) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isBlurMainEnabled) 0.5f else 0.2f)
+                                        )
+                                    }
                                 }
                             }
-                        }
-                    }
-                }
-
-                item(key = "blur_settings_header") {
-                    RivoAnimatedSection(delayMs = 50L) {
-                        Text(
-                            text = "Settings",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp)
-                        )
-                    }
-                }
-
-                item(key = "blur_settings_card") {
-                    RivoAnimatedSection(delayMs = 60L) {
-                        RivoExpressiveCard {
-                            val checked by blurStates[BLUR_SETTINGS_ELEMENT.key]!!
-                            RivoSwitchListItem(
-                                headline = BLUR_SETTINGS_ELEMENT.headline,
-                                supporting = BLUR_SETTINGS_ELEMENT.supporting,
-                                leadingIcon = BLUR_SETTINGS_ELEMENT.icon,
-                                iconContainerColor = BLUR_SETTINGS_ELEMENT.iconColor,
-                                checked = checked,
-                                enabled = isBlurMainEnabled,
-                                onCheckedChange = { newValue ->
-                                    blurStates[BLUR_SETTINGS_ELEMENT.key]!!.value = newValue
-                                    prefs.setBoolean(BLUR_SETTINGS_ELEMENT.key, newValue)
-                                },
-                                onArrowClick = {
-                                    configuringBlurElement = BLUR_SETTINGS_ELEMENT
-                                }
-                            )
                         }
                     }
                 }

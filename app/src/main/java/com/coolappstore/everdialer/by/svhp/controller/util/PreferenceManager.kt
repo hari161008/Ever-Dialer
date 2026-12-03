@@ -75,7 +75,10 @@ class PreferenceManager(context: Context) {
     fun remove(key: String)                            { prefs.edit().remove(key).apply(); _settingsChanged.value += 1 }
     fun contains(key: String): Boolean                 = prefs.contains(key)
     fun getAllKeys(): Set<String>                      = prefs.all.keys
-    fun notifyChanged()                                { _settingsChanged.value += 1 }
+    fun notifyChanged() {
+        currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
+        _settingsChanged.value += 1
+    }
 
     fun getRingHapticCustomSequence(): com.coolappstore.everdialer.by.svhp.haptics.CustomHapticSequence {
         val raw = getString(KEY_RING_HAPTIC_CUSTOM_SEQUENCE, "")
@@ -1658,6 +1661,7 @@ class PreferenceManager(context: Context) {
         const val KEY_LG_CONTACTS_FAB          = "lg_contacts_fab"
         const val KEY_LG_RECENTS_FAB           = "lg_recents_fab"
         const val KEY_LG_SETTINGS_TOP_BAR      = "lg_settings_top_bar"
+        const val KEY_SETTINGS_HEADER_AT_BOTTOM = "settings_header_at_bottom"
         const val KEY_BLUR_EFFECTS            = "blur_effects_ui"
         // Material Blur effect elements
         const val KEY_BLUR_BOTTOM_NAV          = "blur_bottom_nav"

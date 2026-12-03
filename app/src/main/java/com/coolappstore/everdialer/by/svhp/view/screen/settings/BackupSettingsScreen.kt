@@ -254,7 +254,7 @@ fun BackupSettingsScreen(
             )
         }
     ) { padding ->
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
 
         LazyColumn(
             modifier = Modifier
@@ -401,7 +401,7 @@ fun BackupSettingsScreen(
                                 CardDivider()
                                 RivoSwitchListItem(
                                     headline = "Backup settings",
-                                    supporting = "Preferences, app lock, PFP shapes, PC sync, widgets & customizations",
+                                    supporting = "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, app lock, PC sync & widgets",
                                     leadingIcon = Icons.Outlined.Settings,
                                     iconContainerColor = Color(0xFF4CAF50),
                                     checked = backupSettings,
@@ -552,7 +552,7 @@ fun BackupSettingsScreen(
                                 RivoExpressiveCard {
                                     RivoSwitchListItem(
                                         headline = "Restore settings",
-                                        supporting = if (contents.hasSettings || contents.hasLiquidGlass) "Preferences, app lock, PFP shapes, PC sync, widgets & customizations" else "Not present in this backup",
+                                        supporting = if (contents.hasSettings || contents.hasLiquidGlass) "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, app lock, PC sync & widgets" else "Not present in this backup",
                                         leadingIcon = Icons.Outlined.Settings,
                                         iconContainerColor = Color(0xFF4CAF50),
                                         checked = restoreSettings,
