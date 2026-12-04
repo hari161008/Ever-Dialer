@@ -6,13 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.coolappstore.everdialer.by.svhp.controller.util.UpdateNotificationManager
 import com.coolappstore.everdialer.by.svhp.modal.data.RecordingItem
 
 object AppFeatures {
     val isCallRecorderAvailable: Boolean = false
     val isNetworkSwitchAvailable: Boolean = false
     val isVolumeDndAvailable: Boolean = false
-    val isUpdaterAvailable: Boolean = false
+    val isUpdaterAvailable: Boolean = true
     val showAndroid14WelcomeDialog: Boolean = false
     val installedBuildName: String = "Play"
     val isFdroidOrPlay: Boolean = true
@@ -47,11 +48,88 @@ object AppFeatures {
     fun isNetworkSwitchNotificationsEnabled(context: Context): Boolean = false
     fun setNetworkSwitchNotificationsEnabled(context: Context, enabled: Boolean) {}
 
-    fun checkUpdatesAndNotify(context: Context) {}
+    fun checkUpdatesAndNotify(context: Context) {
+        try {
+            UpdateNotificationManager.checkUpdatesAndNotify(context)
+        } catch (_: Throwable) {}
+    }
 
-    fun scheduleUpdateCheck(context: Context) {}
+    fun scheduleUpdateCheck(context: Context) {
+        try {
+            UpdateNotificationManager.scheduleUpdateCheck(context)
+        } catch (_: Throwable) {}
+    }
 
-    fun cancelUpdateCheck(context: Context) {}
+    fun cancelUpdateCheck(context: Context) {
+        try {
+            UpdateNotificationManager.cancelUpdateCheck(context)
+        } catch (_: Throwable) {}
+    }
+
+    suspend fun checkPlayInAppUpdateAvailable(context: Context): Int? =
+        kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+            try {
+                val manager = com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(context.applicationContext)
+                manager.appUpdateInfo
+                    .addOnSuccessListener { info ->
+                        val available = info.updateAvailability() ==
+                            com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE
+                        if (cont.isActive) {
+                            cont.resumeWith(Result.success(if (available) info.availableVersionCode() else null))
+                        }
+                    }
+                    .addOnFailureListener {
+                        if (cont.isActive) cont.resumeWith(Result.success(null))
+                    }
+            } catch (_: Throwable) {
+                if (cont.isActive) cont.resumeWith(Result.success(null))
+            }
+        }
+
+    fun startPlayInAppUpdate(
+        activity: android.app.Activity,
+        launcher: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>,
+        onFallbackOpenStore: () -> Unit
+    ) {
+        try {
+            val manager = com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(activity.applicationContext)
+            manager.appUpdateInfo
+                .addOnSuccessListener { info ->
+                    val isAvailable = info.updateAvailability() ==
+                        com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE ||
+                        info.updateAvailability() ==
+                        com.google.android.play.core.install.model.UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+                    val updateType = when {
+                        info.isUpdateTypeAllowed(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE) ->
+                            com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE
+                        info.isUpdateTypeAllowed(com.google.android.play.core.install.model.AppUpdateType.FLEXIBLE) ->
+                            com.google.android.play.core.install.model.AppUpdateType.FLEXIBLE
+                        else -> null
+                    }
+                    if (isAvailable && updateType != null) {
+                        val started = try {
+                            manager.startUpdateFlowForResult(
+                                info,
+                                launcher,
+                                com.google.android.play.core.appupdate.AppUpdateOptions.newBuilder(updateType).build()
+                            )
+                        } catch (_: Throwable) {
+                            false
+                        }
+                        if (!started) {
+                            onFallbackOpenStore()
+                        }
+                    } else {
+                        onFallbackOpenStore()
+                    }
+                }
+                .addOnFailureListener {
+                    onFallbackOpenStore()
+                }
+        } catch (_: Throwable) {
+            onFallbackOpenStore()
+        }
+    }
 
     fun getPrivateStorageDir(context: Context): java.io.File {
         val dir = java.io.File(context.filesDir, "recordings")

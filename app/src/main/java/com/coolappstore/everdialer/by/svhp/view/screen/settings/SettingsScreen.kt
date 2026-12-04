@@ -225,7 +225,6 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
     var showRestoreDialog by remember { mutableStateOf(false) }
     var pendingRestoreFile by remember { mutableStateOf<File?>(null) }
     var pendingRestoreContents by remember { mutableStateOf<BackupManager.BackupContents?>(null) }
-    var showDonateDialog by remember { mutableStateOf(false) }
 
     // Save backup file picker
     val saveBackupLauncher = rememberLauncherForActivityResult(
@@ -303,23 +302,6 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         }
         lifecycleOwner?.lifecycle?.addObserver(observer)
         onDispose { lifecycleOwner?.lifecycle?.removeObserver(observer) }
-    }
-
-    if (showDonateDialog) {
-        com.coolappstore.everdialer.by.svhp.view.components.DonateOptionDialog(
-            onDismiss = { showDonateDialog = false },
-            onOpenBrowser = {
-                showDonateDialog = false
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://hariprabhu.com/Ever-Dialer/#donate")).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(intent)
-            },
-            onOpenInApp = {
-                showDonateDialog = false
-                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.DonateWebViewScreenDestination)
-            }
-        )
     }
 
     // ── Haptics Dialog ────────────────────────────────────────────────────────
@@ -1088,9 +1070,9 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 supporting = "Support this open source project",
                                 leadingIcon = Icons.Default.Favorite,
                                 iconContainerColor = ColorRed,
-                                trailingIcon = Icons.Default.OpenInNew,
+                                trailingIcon = Icons.Default.ChevronRight,
                                 modifier = Modifier.settingsSearchHighlight("donate", highlightedSettingKey) { highlightedSettingKey = null },
-                                onClick = { showDonateDialog = true }
+                                onClick = { navigator.navigate(AboutAppScreenDestination(highlightKey = "donate")) }
                             )
                         }
                     }

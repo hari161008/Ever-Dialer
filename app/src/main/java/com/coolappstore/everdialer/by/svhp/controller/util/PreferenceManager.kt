@@ -1697,6 +1697,7 @@ class PreferenceManager(context: Context) {
         // Dialer role popup shown after welcome
         const val KEY_DIALER_POPUP_SHOWN    = "dialer_popup_shown"
         const val KEY_TELEGRAM_SHOWN        = "telegram_shown"
+        const val KEY_TELEGRAM_CHANNEL_SHOWN = "telegram_channel_shown"
         const val KEY_MATERIAL_THEME        = "material_theme"
         const val MATERIAL_THEME_YOU        = "material_you"
         const val MATERIAL_THEME_EXPRESSIVE = "material_expressive"

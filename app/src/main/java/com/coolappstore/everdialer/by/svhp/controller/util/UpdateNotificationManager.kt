@@ -15,6 +15,7 @@ import com.coolappstore.everdialer.by.svhp.APP_VERSION
 import com.coolappstore.everdialer.by.svhp.GITHUB_API_RELEASES
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.R
+import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -96,7 +97,11 @@ object UpdateNotificationManager {
                     return@launch
                 }
 
-                val latest = fetchLatestRelease(GITHUB_API_RELEASES)
+                val latest = if (AppFeatures.isPlayStore) {
+                    fetchPlayStoreLatestRelease()
+                } else {
+                    fetchLatestRelease(GITHUB_API_RELEASES)
+                }
                 if (latest != null && isNewerVersion(latest.tagName, APP_VERSION)) {
                     postUpdateNotification(context, latest)
                 }
@@ -146,9 +151,16 @@ object UpdateNotificationManager {
         )
 
         val title = "Update Available • v${latest.tagName}"
-        val summary = "New version v${latest.tagName} is available (Current: v$APP_VERSION). Tap to view and install."
+        val summary = if (AppFeatures.isPlayStore) {
+            "New version v${latest.tagName} is available on Google Play (Current: v$APP_VERSION). Tap to view."
+        } else {
+            "New version v${latest.tagName} is available (Current: v$APP_VERSION). Tap to view and install."
+        }
         val expandedDetails = buildString {
-            append("New version v").append(latest.tagName).append(" is ready to install.")
+            append(
+                if (AppFeatures.isPlayStore) "New version v${latest.tagName} is available on Google Play."
+                else "New version v${latest.tagName} is ready to install."
+            )
             append("\nCurrently installed: v").append(APP_VERSION)
             if (!latest.releaseNotes.isNullOrBlank()) {
                 append("\n\nWhat's New:\n").append(latest.releaseNotes.take(300))

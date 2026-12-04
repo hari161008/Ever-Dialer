@@ -126,6 +126,16 @@ object AppFeatures {
         } catch (_: Throwable) {}
     }
 
+    suspend fun checkPlayInAppUpdateAvailable(context: Context): Int? = null
+
+    fun startPlayInAppUpdate(
+        activity: android.app.Activity,
+        launcher: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>,
+        onFallbackOpenStore: () -> Unit
+    ) {
+        onFallbackOpenStore()
+    }
+
     fun getPrivateStorageDir(context: Context): java.io.File =
         com.coolappstore.evercallrecorder.by.svhp.system.storage.SafHelper.getPrivateStorageDir(context)
 

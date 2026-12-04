@@ -311,6 +311,40 @@ fun TelegramJoinDialog(
     onJoin: () -> Unit,
     onSkip: () -> Unit
 ) {
+    TelegramPromptDialog(
+        title = "Join the Group",
+        subtitle = "Stay connected with the community",
+        body = "Support the developer by joining the Telegram group. It's the best way to stay connected, request features, and get help.",
+        joinButtonText = "Join Group",
+        onJoin = onJoin,
+        onSkip = onSkip
+    )
+}
+
+@Composable
+fun TelegramChannelDialog(
+    onJoin: () -> Unit,
+    onSkip: () -> Unit
+) {
+    TelegramPromptDialog(
+        title = "Join the Channel",
+        subtitle = "Announcements & new releases",
+        body = "We have created a new Telegram channel, please join this channel for announcements.",
+        joinButtonText = "Join Channel",
+        onJoin = onJoin,
+        onSkip = onSkip
+    )
+}
+
+@Composable
+private fun TelegramPromptDialog(
+    title: String,
+    subtitle: String,
+    body: String,
+    joinButtonText: String,
+    onJoin: () -> Unit,
+    onSkip: () -> Unit
+) {
     LaunchDialogSurface {
         // Solid banner — pills sit inside top area
         Box(
@@ -360,13 +394,13 @@ fun TelegramJoinDialog(
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Join the Community",
+                    title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    "Stay in the loop with every release",
+                    subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                 )
@@ -380,7 +414,7 @@ fun TelegramJoinDialog(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "Support the developer by joining the Telegram channel & group. It's the best way to stay updated, request features, and get help.",
+                body,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -426,7 +460,7 @@ fun TelegramJoinDialog(
             ) {
                 Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Join Telegram", fontWeight = FontWeight.Bold)
+                Text(joinButtonText, fontWeight = FontWeight.Bold)
             }
 
             TextButton(

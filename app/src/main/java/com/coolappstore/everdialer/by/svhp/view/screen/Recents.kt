@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
@@ -174,8 +175,8 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
     var dialpadClosing by remember { mutableStateOf(false) }
     val dialpadProgress = remember { Animatable(if (showDialpad) 1f else 0f) }
 
-    val recentsLifecycleState by recentsLifecycleOwner.lifecycle.currentStateFlow.collectAsState()
-    val isRecentsResumed = recentsLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+    val currentNavEntry by navController.currentBackStackEntryAsState()
+    val isRecentsTop = currentNavEntry?.destination?.route?.contains(RecentScreenDestination.baseRoute, ignoreCase = true) == true
 
     SideEffect {
         if (showDialpad && !dialpadClosing) {
@@ -226,7 +227,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
     }
 
     if (predictiveBackEnabled) {
-        PredictiveBackHandler(enabled = showDialpad && !dialpadClosing && isRecentsResumed) { progressFlow ->
+        PredictiveBackHandler(enabled = showDialpad && !dialpadClosing && isRecentsTop) { progressFlow ->
             var isCommitted = false
             try {
                 progressFlow.collect { backEvent ->
@@ -246,7 +247,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
             }
         }
     } else {
-        BackHandler(enabled = showDialpad && !dialpadClosing && isRecentsResumed) {
+        BackHandler(enabled = showDialpad && !dialpadClosing && isRecentsTop) {
             closeDialpad(null)
         }
     }

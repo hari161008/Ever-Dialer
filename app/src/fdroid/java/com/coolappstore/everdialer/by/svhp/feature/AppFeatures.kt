@@ -74,6 +74,16 @@ object AppFeatures {
 
     fun cancelUpdateCheck(context: Context) {}
 
+    suspend fun checkPlayInAppUpdateAvailable(context: Context): Int? = null
+
+    fun startPlayInAppUpdate(
+        activity: android.app.Activity,
+        launcher: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>,
+        onFallbackOpenStore: () -> Unit
+    ) {
+        onFallbackOpenStore()
+    }
+
     fun getPrivateStorageDir(context: Context): java.io.File {
         val dir = java.io.File(context.filesDir, "recordings")
         if (!dir.exists()) dir.mkdirs()

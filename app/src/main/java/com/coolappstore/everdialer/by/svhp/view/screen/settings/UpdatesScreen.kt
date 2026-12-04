@@ -1,7 +1,10 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -68,14 +71,18 @@ import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.APP_VERSION
 import com.coolappstore.everdialer.by.svhp.GITHUB_API_RELEASES
 import com.coolappstore.everdialer.by.svhp.GITHUB_API_RELEASES_LIST
+import com.coolappstore.everdialer.by.svhp.PLAYSTORE_APP_DETAILS_URL
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.ReleaseInfo
 import com.coolappstore.everdialer.by.svhp.controller.util.enqueueApkDownload
 import com.coolappstore.everdialer.by.svhp.controller.util.fetchLatestRelease
+import com.coolappstore.everdialer.by.svhp.controller.util.fetchPlayStoreLatestRelease
 import com.coolappstore.everdialer.by.svhp.controller.util.fetchReleaseForVersion
 import com.coolappstore.everdialer.by.svhp.controller.util.getApkDestinationFile
 import com.coolappstore.everdialer.by.svhp.controller.util.installApkAndScheduleDelete
 import com.coolappstore.everdialer.by.svhp.controller.util.isNewerVersion
+import com.coolappstore.everdialer.by.svhp.controller.util.openLink
+import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -119,14 +126,21 @@ private val ColorBluGrey = Color(0xFF607D8B)
 private val ColorAmber   = Color(0xFFFFC107)
 private val ColorCyan    = Color(0xFF00BCD4)
 
+private fun formatVersionLabel(tag: String): String =
+    if (tag.firstOrNull()?.isDigit() == true) "v$tag" else tag
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun UpdatesScreen(navigator: DestinationsNavigator) {
     val context = LocalContext.current
+    val activity = context as? Activity
     val prefs = koinInject<PreferenceManager>()
     val scope = rememberCoroutineScope()
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val playUpdateLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { }
 
     var checkState by remember { mutableStateOf<CheckState>(CheckState.Idle) }
     var downloadState by remember { mutableStateOf<DownloadState>(DownloadState.Idle) }
@@ -164,11 +178,31 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
         triggerHaptic()
         scope.launch {
             checkState = CheckState.Checking
-            val release = fetchLatestRelease(GITHUB_API_RELEASES)
-            checkState = when {
-                release == null -> CheckState.Failed
-                isNewerVersion(release.tagName, APP_VERSION) -> CheckState.Done(release, true)
-                else -> CheckState.Done(release, false)
+            checkState = if (AppFeatures.isPlayStore) {
+                val storeRelease = fetchPlayStoreLatestRelease()
+                val inAppVersionCode = AppFeatures.checkPlayInAppUpdateAvailable(context)
+                when {
+                    storeRelease != null && (isNewerVersion(storeRelease.tagName, APP_VERSION) || inAppVersionCode != null) ->
+                        CheckState.Done(storeRelease, isNewer = true)
+                    storeRelease != null ->
+                        CheckState.Done(storeRelease, isNewer = false)
+                    inAppVersionCode != null ->
+                        CheckState.Done(
+                            ReleaseInfo(
+                                tagName = "Build $inAppVersionCode",
+                                apkUrl = PLAYSTORE_APP_DETAILS_URL
+                            ),
+                            isNewer = true
+                        )
+                    else -> CheckState.Failed
+                }
+            } else {
+                val release = fetchLatestRelease(GITHUB_API_RELEASES)
+                when {
+                    release == null -> CheckState.Failed
+                    isNewerVersion(release.tagName, APP_VERSION) -> CheckState.Done(release, true)
+                    else -> CheckState.Done(release, false)
+                }
             }
         }
     }
@@ -177,12 +211,14 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
         runCheck()
     }
     LaunchedEffect(Unit) {
-        installedNotes = fetchReleaseForVersion(GITHUB_API_RELEASES_LIST, APP_VERSION)?.releaseNotes
+        if (!AppFeatures.isPlayStore) {
+            installedNotes = fetchReleaseForVersion(GITHUB_API_RELEASES_LIST, APP_VERSION)?.releaseNotes
+        }
         installedNotesLoaded = true
     }
 
-    // ── Download confirmation + progress flow ──────────────────────────────
-    when (val ds = downloadState) {
+    // ── Download confirmation + progress flow (GitHub build only) ──────────
+    if (!AppFeatures.isPlayStore) when (val ds = downloadState) {
         is DownloadState.Confirm -> {
             PermissionToDownloadDialog(
                 currentVersion = APP_VERSION,
@@ -333,39 +369,51 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                             onCheckAgain = { runCheck() },
                             onUpdateClick = { latest ->
                                 triggerHaptic()
-                                val apkFile = getApkDestinationFile()
-                                val downloadedVersion = prefs.getString(PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION, null)
-                                val readyToInstall = apkFile.exists() && apkFile.length() > 0L && downloadedVersion == latest.tagName
-                                downloadState = DownloadState.Confirm(latest, readyToInstall)
+                                if (AppFeatures.isPlayStore) {
+                                    if (activity != null) {
+                                        AppFeatures.startPlayInAppUpdate(activity, playUpdateLauncher) {
+                                            openLink(context, PLAYSTORE_APP_DETAILS_URL)
+                                        }
+                                    } else {
+                                        openLink(context, PLAYSTORE_APP_DETAILS_URL)
+                                    }
+                                } else {
+                                    val apkFile = getApkDestinationFile()
+                                    val downloadedVersion = prefs.getString(PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION, null)
+                                    val readyToInstall = apkFile.exists() && apkFile.length() > 0L && downloadedVersion == latest.tagName
+                                    downloadState = DownloadState.Confirm(latest, readyToInstall)
+                                }
                             }
                         )
                     }
                 }
             }
 
-            // ── Release Notes Section ────────────────────────────────
-            RivoAnimatedSection(delayMs = 180L) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RivoSectionHeader(title = "What's New")
-                    ExpressiveReleaseNotesCard(
-                        checkState = checkState,
-                        installedNotes = installedNotes,
-                        onCompareClick = { showCompareSheet = true }
-                    )
+            if (!AppFeatures.isPlayStore) {
+                // ── Release Notes Section ────────────────────────────────
+                RivoAnimatedSection(delayMs = 180L) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RivoSectionHeader(title = "What's New")
+                        ExpressiveReleaseNotesCard(
+                            checkState = checkState,
+                            installedNotes = installedNotes,
+                            onCompareClick = { showCompareSheet = true }
+                        )
+                    }
                 }
-            }
 
-            // ── Compare Release Notes ─────────────────────────────────
-            RivoAnimatedSection(delayMs = 210L) {
-                RivoExpressiveCard {
-                    RivoListItem(
-                        headline = "Compare Release Notes",
-                        supporting = "Compare installed v$APP_VERSION with the latest release",
-                        leadingIcon = Icons.Outlined.Difference,
-                        iconContainerColor = MaterialTheme.colorScheme.primary,
-                        trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
-                        onClick = { showCompareSheet = true }
-                    )
+                // ── Compare Release Notes ─────────────────────────────────
+                RivoAnimatedSection(delayMs = 210L) {
+                    RivoExpressiveCard {
+                        RivoListItem(
+                            headline = "Compare Release Notes",
+                            supporting = "Compare installed v$APP_VERSION with the latest release",
+                            leadingIcon = Icons.Outlined.Difference,
+                            iconContainerColor = MaterialTheme.colorScheme.primary,
+                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                            onClick = { showCompareSheet = true }
+                        )
+                    }
                 }
             }
 
@@ -565,7 +613,7 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
                         )
                         is CheckState.Done -> if (state.isNewer && state.latest != null) {
                             ExpressiveStatusChip(
-                                text = "New v${state.latest.tagName}",
+                                text = "New ${formatVersionLabel(state.latest.tagName)}",
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
@@ -608,13 +656,14 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
                     label = "heroTitle"
                 ) { state ->
                     val (title, subtitle) = when (state) {
-                        is CheckState.Checking -> "Checking for updates…" to "Connecting to release repository"
+                        is CheckState.Checking -> "Checking for updates…" to if (AppFeatures.isPlayStore) "Connecting to Google Play Store" else "Connecting to release repository"
                         is CheckState.Done -> if (state.isNewer && state.latest != null) {
-                            "Update Available!" to "Version v${state.latest.tagName} is ready to download"
+                            val label = formatVersionLabel(state.latest.tagName)
+                            "Update Available!" to if (AppFeatures.isPlayStore) "Version $label is available on Google Play" else "Version $label is ready to download"
                         } else {
                             "You're Up to Date" to "Ever Dialer v$APP_VERSION is the latest version"
                         }
-                        is CheckState.Failed -> "Update Check Failed" to "Could not connect to release server"
+                        is CheckState.Failed -> "Update Check Failed" to if (AppFeatures.isPlayStore) "Could not check Google Play Store" else "Could not connect to release server"
                         else -> "Ever Dialer Updates" to "Current installed build v$APP_VERSION"
                     }
 
@@ -748,7 +797,7 @@ private fun ExpressiveStatusChip(
 @Composable
 private fun VersionStatsRow(checkState: CheckState) {
     val latestVersionText = when (checkState) {
-        is CheckState.Done -> checkState.latest?.tagName?.let { "v$it" } ?: "v$APP_VERSION"
+        is CheckState.Done -> checkState.latest?.tagName?.let(::formatVersionLabel) ?: "v$APP_VERSION"
         is CheckState.Checking -> "Checking…"
         is CheckState.Failed -> "Unavailable"
         else -> "v$APP_VERSION"
@@ -869,10 +918,14 @@ private fun ExpressiveActionArea(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(
+                        if (AppFeatures.isPlayStore) Icons.Default.OpenInNew else Icons.Default.Download,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Download & Install v${state.latest.tagName}",
+                        if (AppFeatures.isPlayStore) "Open Playstore" else "Download & Install v${state.latest.tagName}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )

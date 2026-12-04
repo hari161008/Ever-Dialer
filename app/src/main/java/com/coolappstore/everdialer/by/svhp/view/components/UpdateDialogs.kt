@@ -229,7 +229,10 @@ fun UpdateAvailableDialog(
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "A newer build of Ever Dialer is ready to download & explore.",
+                if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isPlayStore)
+                    "A newer version of Ever Dialer is available on Google Play."
+                else
+                    "A newer build of Ever Dialer is ready to download & explore.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -253,7 +256,8 @@ fun UpdateAvailableDialog(
                     .size(20.dp)
             )
             
-            VersionChip(label = "Latest", version = "v$latestVersion", highlighted = true, accent = accent, modifier = Modifier.weight(1f))
+            val formattedLatest = if (latestVersion.firstOrNull()?.isDigit() == true) "v$latestVersion" else latestVersion
+            VersionChip(label = "Latest", version = formattedLatest, highlighted = true, accent = accent, modifier = Modifier.weight(1f))
         }
 
         Column(
@@ -268,7 +272,10 @@ fun UpdateAvailableDialog(
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accent)
             ) {
-                Text("View Update", fontWeight = FontWeight.Bold)
+                Text(
+                    if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isPlayStore) "Open Playstore" else "View Update",
+                    fontWeight = FontWeight.Bold
+                )
                 Spacer(Modifier.width(8.dp))
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,

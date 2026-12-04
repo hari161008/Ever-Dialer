@@ -29,6 +29,7 @@ import android.provider.ContactsContract
 import android.provider.Settings
 import android.telecom.TelecomManager
 import androidx.fragment.app.FragmentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -87,9 +88,11 @@ import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.components.SimPickerDialog
 import com.coolappstore.everdialer.by.svhp.controller.util.enqueueApkDownload
 import com.coolappstore.everdialer.by.svhp.controller.util.fetchLatestRelease
+import com.coolappstore.everdialer.by.svhp.controller.util.fetchPlayStoreLatestRelease
 import com.coolappstore.everdialer.by.svhp.controller.util.getApkDestinationFile
 import com.coolappstore.everdialer.by.svhp.controller.util.installApkAndScheduleDelete
 import com.coolappstore.everdialer.by.svhp.controller.util.isNewerVersion
+import com.coolappstore.everdialer.by.svhp.controller.util.openLink
 import com.coolappstore.everdialer.by.svhp.view.screen.CallActivity
 import com.coolappstore.everdialer.by.svhp.view.components.Android14WelcomeDialog
 import com.coolappstore.everdialer.by.svhp.view.components.TelegramJoinDialog
@@ -236,8 +239,7 @@ class MainActivity : FragmentActivity() {
             (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 
         if (AppFeatures.isPlayStore) {
-            val needsPlayOnboarding = !hasBasicPermissions ||
-                !DefaultDialerManager.isDefaultDialer(this) ||
+            val needsPlayOnboarding = !DefaultDialerManager.isDefaultDialer(this) ||
                 ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
             if (needsPlayOnboarding) {
                 showPlayPermissionsPage = true
@@ -349,7 +351,12 @@ class MainActivity : FragmentActivity() {
                 // ── First Launch / Android 14 Welcome Dialog ─────────────────
                 var showWelcomeDialog by remember { mutableStateOf(false) }
                 var showTelegramDialog by remember { mutableStateOf(false) }
+                var showTelegramChannelDialog by remember { mutableStateOf(false) }
                 var showFullScreenIntentDialog by remember { mutableStateOf(false) }
+                var showDonateDialog by remember { mutableStateOf(false) }
+                var showChannelAfterDonate by remember { mutableStateOf(false) }
+                var forceShowTelegramAfterPlaySkip by remember { mutableStateOf(false) }
+
                 LaunchedEffect(showPlayPermissionsPage) {
                     if (showPlayPermissionsPage) return@LaunchedEffect
                     if (needsWelcomeDialog) {
@@ -360,8 +367,16 @@ class MainActivity : FragmentActivity() {
                             prefs.setBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, true)
                         }
                         if (!prefs.getBoolean(PreferenceManager.KEY_TELEGRAM_SHOWN, false)) {
-                            // Welcome already done but Telegram dialog not yet shown — show it
-                            kotlinx.coroutines.delay(800)
+                            // Welcome already done but Telegram group dialog not yet shown — show it
+                            if (!forceShowTelegramAfterPlaySkip) kotlinx.coroutines.delay(800)
+                            forceShowTelegramAfterPlaySkip = false
+                            showTelegramDialog = true
+                        } else if (!prefs.getBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, false)) {
+                            if (!forceShowTelegramAfterPlaySkip) kotlinx.coroutines.delay(800)
+                            forceShowTelegramAfterPlaySkip = false
+                            showTelegramChannelDialog = true
+                        } else if (forceShowTelegramAfterPlaySkip) {
+                            forceShowTelegramAfterPlaySkip = false
                             showTelegramDialog = true
                         } else if (needsFullScreenIntentPermission()) {
                             kotlinx.coroutines.delay(800)
@@ -384,6 +399,8 @@ class MainActivity : FragmentActivity() {
                             requestDefaultDialer()
                             if (!prefs.getBoolean(PreferenceManager.KEY_TELEGRAM_SHOWN, false)) {
                                 showTelegramDialog = true
+                            } else if (!prefs.getBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, false)) {
+                                showTelegramChannelDialog = true
                             } else if (needsFullScreenIntentPermission()) {
                                 showFullScreenIntentDialog = true
                             }
@@ -393,21 +410,47 @@ class MainActivity : FragmentActivity() {
 
                 // On subsequent launches, requestDefaultDialer is called in onCreate
 
-                // ── Telegram Support Dialog ─────────────────────────────────
-                if (showTelegramDialog) {
+                // ── Telegram Group Support Dialog ───────────────────────────
+                if (showTelegramDialog && !showPlayPermissionsPage) {
                     TelegramJoinDialog(
                         onJoin = {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/EverlastingAndroidTweak"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_SUPPORT_URL))
                             startActivity(intent)
                             prefs.setBoolean(PreferenceManager.KEY_TELEGRAM_SHOWN, true)
                             showTelegramDialog = false
-                            if (needsFullScreenIntentPermission()) {
+                            if (!prefs.getBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, false)) {
+                                showTelegramChannelDialog = true
+                            } else if (needsFullScreenIntentPermission()) {
                                 showFullScreenIntentDialog = true
                             }
                         },
                         onSkip = {
                             prefs.setBoolean(PreferenceManager.KEY_TELEGRAM_SHOWN, true)
                             showTelegramDialog = false
+                            if (!prefs.getBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, false)) {
+                                showTelegramChannelDialog = true
+                            } else if (needsFullScreenIntentPermission()) {
+                                showFullScreenIntentDialog = true
+                            }
+                        }
+                    )
+                }
+
+                // ── Telegram Announcements Channel Dialog ───────────────────
+                if (showTelegramChannelDialog && !showPlayPermissionsPage && !showWelcomeDialog && !showTelegramDialog && !showDonateDialog) {
+                    com.coolappstore.everdialer.by.svhp.view.components.TelegramChannelDialog(
+                        onJoin = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_ANNOUNCEMENTS_CHANNEL_URL))
+                            startActivity(intent)
+                            prefs.setBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, true)
+                            showTelegramChannelDialog = false
+                            if (needsFullScreenIntentPermission()) {
+                                showFullScreenIntentDialog = true
+                            }
+                        },
+                        onSkip = {
+                            prefs.setBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, true)
+                            showTelegramChannelDialog = false
                             if (needsFullScreenIntentPermission()) {
                                 showFullScreenIntentDialog = true
                             }
@@ -442,15 +485,32 @@ class MainActivity : FragmentActivity() {
                 var autoDownloadId by remember { mutableStateOf<Long?>(null) }
                 var autoDownloadProgress by remember { mutableFloatStateOf(0f) }
                 var showAutoDownloadProgress by remember { mutableStateOf(false) }
+                val playUpdateLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.StartIntentSenderForResult()
+                ) { }
 
                 LaunchedEffect(Unit) {
                     val autoCheck = prefs.getBoolean(PreferenceManager.KEY_AUTO_UPDATE_CHECK, true)
-                    if (autoCheck) {
-                        val release = fetchLatestRelease(GITHUB_API_RELEASES)
-                        if (release != null && isNewerVersion(release.tagName, APP_VERSION)) {
-                            autoUpdateVersion = release.tagName
-                            autoUpdateApkUrl = release.apkUrl
-                            showAutoUpdateDialog = true
+                    if (AppFeatures.isUpdaterAvailable && autoCheck) {
+                        if (AppFeatures.isPlayStore) {
+                            val release = fetchPlayStoreLatestRelease()
+                            val inAppVersionCode = AppFeatures.checkPlayInAppUpdateAvailable(this@MainActivity)
+                            if (release != null && (isNewerVersion(release.tagName, APP_VERSION) || inAppVersionCode != null)) {
+                                autoUpdateVersion = release.tagName
+                                autoUpdateApkUrl = release.apkUrl
+                                showAutoUpdateDialog = true
+                            } else if (inAppVersionCode != null) {
+                                autoUpdateVersion = "Build $inAppVersionCode"
+                                autoUpdateApkUrl = PLAYSTORE_APP_DETAILS_URL
+                                showAutoUpdateDialog = true
+                            }
+                        } else {
+                            val release = fetchLatestRelease(GITHUB_API_RELEASES)
+                            if (release != null && isNewerVersion(release.tagName, APP_VERSION)) {
+                                autoUpdateVersion = release.tagName
+                                autoUpdateApkUrl = release.apkUrl
+                                showAutoUpdateDialog = true
+                            }
                         }
                     }
                 }
@@ -492,14 +552,20 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                if (showAutoUpdateDialog) {
+                if (showAutoUpdateDialog && !showPlayPermissionsPage) {
                     com.coolappstore.everdialer.by.svhp.view.components.UpdateAvailableDialog(
                         currentVersion = com.coolappstore.everdialer.by.svhp.APP_VERSION,
                         latestVersion = autoUpdateVersion ?: "",
                         readyToInstall = false,
                         onAction = {
                             showAutoUpdateDialog = false
-                            navController.navigate(UpdatesScreenDestination.route)
+                            if (AppFeatures.isPlayStore) {
+                                AppFeatures.startPlayInAppUpdate(this@MainActivity, playUpdateLauncher) {
+                                    openLink(this@MainActivity, PLAYSTORE_APP_DETAILS_URL)
+                                }
+                            } else {
+                                navController.navigate(UpdatesScreenDestination.route)
+                            }
                         },
                         onDismiss = { showAutoUpdateDialog = false }
                     )
@@ -512,30 +578,38 @@ class MainActivity : FragmentActivity() {
                     )
                 }
 
-                // ── Donate popup state ──────────────────────────────────────
-                var showDonateDialog by remember { mutableStateOf(false) }
+                // ── Donate & App Update popups ──────────────────────────────
+                LaunchedEffect(Unit) {
+                    val lastVersion = prefs.getString(PreferenceManager.KEY_LAST_APP_VERSION, null)
+                    val openCount = prefs.getInt(PreferenceManager.KEY_APP_OPEN_COUNT, 0) + 1
+                    prefs.setInt(PreferenceManager.KEY_APP_OPEN_COUNT, openCount)
 
-                if (AppFeatures.isDonationAvailable) {
-                    LaunchedEffect(Unit) {
-                        val lastVersion = prefs.getString(PreferenceManager.KEY_LAST_APP_VERSION, null)
-                        val openCount = prefs.getInt(PreferenceManager.KEY_APP_OPEN_COUNT, 0) + 1
-                        prefs.setInt(PreferenceManager.KEY_APP_OPEN_COUNT, openCount)
-
-                        if (lastVersion == null) {
-                            // Fresh install
-                            prefs.setString(PreferenceManager.KEY_LAST_APP_VERSION, APP_VERSION)
-                            if (openCount == 4 && !prefs.getBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, false)) {
+                    if (lastVersion == null) {
+                        // Fresh install (unless upgrading from a pre-tracking install where first launch already finished)
+                        prefs.setString(PreferenceManager.KEY_LAST_APP_VERSION, APP_VERSION)
+                        if (prefs.getBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, false)) {
+                            if (AppFeatures.isDonationAvailable) {
                                 showDonateDialog = true
+                                showChannelAfterDonate = true
+                            } else {
+                                showTelegramChannelDialog = true
                             }
-                        } else if (lastVersion != APP_VERSION) {
-                            // App update!
-                            prefs.setString(PreferenceManager.KEY_LAST_APP_VERSION, APP_VERSION)
+                        } else if (AppFeatures.isDonationAvailable && openCount == 4 && !prefs.getBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, false)) {
                             showDonateDialog = true
+                        }
+                    } else if (lastVersion != APP_VERSION) {
+                        // App update from any previous version
+                        prefs.setString(PreferenceManager.KEY_LAST_APP_VERSION, APP_VERSION)
+                        if (AppFeatures.isDonationAvailable) {
+                            showDonateDialog = true
+                            showChannelAfterDonate = true
                         } else {
-                            // Same version
-                            if (openCount == 4 && !prefs.getBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, false)) {
-                                showDonateDialog = true
-                            }
+                            showTelegramChannelDialog = true
+                        }
+                    } else {
+                        // Same version
+                        if (AppFeatures.isDonationAvailable && openCount == 4 && !prefs.getBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, false)) {
+                            showDonateDialog = true
                         }
                     }
                 }
@@ -555,11 +629,15 @@ class MainActivity : FragmentActivity() {
                 val hasOngoingCall = isCallActive && callSession?.state != android.telecom.Call.STATE_RINGING
 
                 // ── Donate Popup Dialog (shows on update or 4th launch; if in call, waits until call ends) ──
-                if (AppFeatures.isDonationAvailable && showDonateDialog && !isCallActive && !showWelcomeDialog && !showTelegramDialog && !showFullScreenIntentDialog) {
+                if (AppFeatures.isDonationAvailable && showDonateDialog && !isCallActive && !showPlayPermissionsPage && !showWelcomeDialog && !showTelegramDialog && !showFullScreenIntentDialog) {
                     com.coolappstore.everdialer.by.svhp.view.components.DonateDialog(
                         onDonate = {
                             prefs.setBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, true)
                             showDonateDialog = false
+                            if (showChannelAfterDonate) {
+                                showChannelAfterDonate = false
+                                showTelegramChannelDialog = true
+                            }
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://hariprabhu.com/Ever-Dialer/#donate")).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
@@ -568,6 +646,10 @@ class MainActivity : FragmentActivity() {
                         onLater = {
                             prefs.setBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, true)
                             showDonateDialog = false
+                            if (showChannelAfterDonate) {
+                                showChannelAfterDonate = false
+                                showTelegramChannelDialog = true
+                            }
                         }
                     )
                 }
@@ -1008,6 +1090,15 @@ class MainActivity : FragmentActivity() {
                     if (AppFeatures.isPlayStore && showPlayPermissionsPage) {
                         com.coolappstore.everdialer.by.svhp.view.screen.PlayPermissionsScreen(
                             onDismiss = {
+                                showPlayPermissionsPage = false
+                                try {
+                                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel>()?.fetchContacts()
+                                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
+                                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.SmsViewModel>()?.refreshConversations()
+                                } catch (_: Throwable) {}
+                            },
+                            onSkip = {
+                                forceShowTelegramAfterPlaySkip = true
                                 showPlayPermissionsPage = false
                                 try {
                                     GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel>()?.fetchContacts()

@@ -20,11 +20,4 @@
         android:name="android.hardware.bluetooth"
         android:required="false" />
 
-    <application>
-        <!-- Google Play Policy: remove GitHub update checker receiver in Play build -->
-        <receiver
-            android:name="com.coolappstore.everdialer.by.svhp.controller.util.UpdateNotificationReceiver"
-            tools:node="remove" />
-    </application>
-
 </manifest>

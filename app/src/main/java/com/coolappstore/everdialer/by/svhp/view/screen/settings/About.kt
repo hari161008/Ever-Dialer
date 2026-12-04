@@ -21,10 +21,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PhoneAndroid
@@ -53,10 +53,10 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.coolappstore.everdialer.by.svhp.APP_VERSION
 import com.coolappstore.everdialer.by.svhp.view.components.DonateOptionDialog
-import com.coolappstore.everdialer.by.svhp.EVERLASTING_TWEAK_URL
 import com.coolappstore.everdialer.by.svhp.GITHUB_URL
 import com.coolappstore.everdialer.by.svhp.PLAYSTORE_PRIVACY_POLICY_URL
 import com.coolappstore.everdialer.by.svhp.R
+import com.coolappstore.everdialer.by.svhp.TELEGRAM_ANNOUNCEMENTS_CHANNEL_URL
 import com.coolappstore.everdialer.by.svhp.TELEGRAM_CHANNEL_URL
 import com.coolappstore.everdialer.by.svhp.TELEGRAM_DEV_URL
 import com.coolappstore.everdialer.by.svhp.TELEGRAM_SUPPORT_URL
@@ -333,15 +333,13 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         )
                     }
 
-                    if (AppFeatures.isDonationAvailable) {
-                        // Huge modern Donate container with animated Mount Fuji vector elements in the background
-                        DonateContainer(
-                            modifier = Modifier.settingsSearchHighlight("donate", highlightedKey) { highlightedKey = null },
-                            onDonateClick = { showDonateDialog = true },
-                            onBuyMeACoffeeClick = { showBmacDialog = true },
-                            onGitHubSponsorClick = { showGithubSponsorDialog = true }
-                        )
-                    }
+                    DonateContainer(
+                        modifier = Modifier.settingsSearchHighlight("donate", highlightedKey) { highlightedKey = null },
+                        onDonateClick = { showDonateDialog = true },
+                        onBuyMeACoffeeClick = { showBmacDialog = true },
+                        onGitHubSponsorClick = { showGithubSponsorDialog = true },
+                        onUpiClick = { openLink(context, DonateWebViewConfig.DEFAULT_DONATE_URL) }
+                    )
 
                     RivoExpressiveCard {
                         RivoListItem(
@@ -382,12 +380,25 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "Telegram App Support Group",
-                            supporting = "Bug Reports | Feature Requests | Announcements | Support",
+                            supporting = "Bug Reports | Feature Requests | Support",
                             leadingIcon = Icons.Outlined.Groups,
                             iconContainerColor = ColorDeepPurp,
                             trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
                             modifier = Modifier.settingsSearchHighlight("telegram_support", highlightedKey) { highlightedKey = null },
                             onClick = { openLink(context, TELEGRAM_SUPPORT_URL) }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                        )
+                        RivoListItem(
+                            headline = "Telegram Announcements Channel",
+                            supporting = "Only Announcements & App Updates",
+                            leadingIcon = Icons.Outlined.Notifications,
+                            iconContainerColor = ColorBlue,
+                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                            modifier = Modifier.settingsSearchHighlight("telegram_announcements_channel", highlightedKey) { highlightedKey = null },
+                            onClick = { openLink(context, TELEGRAM_ANNOUNCEMENTS_CHANNEL_URL) }
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -407,13 +418,13 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                         )
                         RivoListItem(
-                            headline = "My Other App (Everlasting Android Tweak)",
-                            supporting = "Tweaks | System Tools | Modify | Customize",
-                            leadingIcon = Icons.Outlined.Build,
-                            iconContainerColor = ColorTeal,
-                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
-                            modifier = Modifier.settingsSearchHighlight("other_app_link", highlightedKey) { highlightedKey = null },
-                            onClick = { openLink(context, EVERLASTING_TWEAK_URL) }
+                            headline = "More Apps",
+                            supporting = "Check out other apps from the developer",
+                            leadingIcon = Icons.Default.Apps,
+                            iconContainerColor = Color(0xFF3F51B5),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("more_apps", highlightedKey) { highlightedKey = null },
+                            onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.MoreAppsWebViewScreenDestination) }
                         )
                     }
                 }
@@ -595,75 +606,73 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             }
         }
 
-        if (AppFeatures.isDonationAvailable) {
-            if (showDonateDialog) {
-                DonateOptionDialog(
-                    title = "Donate",
-                    description = "Choose how you'd like to open the donation page:",
-                    icon = Icons.Default.Favorite,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    onDismiss = { showDonateDialog = false },
-                    onOpenBrowser = {
-                        showDonateDialog = false
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DonateWebViewConfig.DEFAULT_DONATE_URL)).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        context.startActivity(intent)
-                    },
-                    onOpenInApp = {
-                        showDonateDialog = false
-                        DonateWebViewConfig.targetUrl = DonateWebViewConfig.DEFAULT_DONATE_URL
-                        DonateWebViewConfig.targetTitle = "Donate"
-                        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.DonateWebViewScreenDestination)
+        if (showDonateDialog) {
+            DonateOptionDialog(
+                title = "Donate",
+                description = "Choose how you'd like to open the donation page:",
+                icon = Icons.Default.Favorite,
+                iconTint = MaterialTheme.colorScheme.primary,
+                onDismiss = { showDonateDialog = false },
+                onOpenBrowser = {
+                    showDonateDialog = false
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DonateWebViewConfig.DEFAULT_DONATE_URL)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                )
-            }
+                    context.startActivity(intent)
+                },
+                onOpenInApp = {
+                    showDonateDialog = false
+                    DonateWebViewConfig.targetUrl = DonateWebViewConfig.DEFAULT_DONATE_URL
+                    DonateWebViewConfig.targetTitle = "Donate"
+                    navigator.navigate(com.ramcosta.composedestinations.generated.destinations.DonateWebViewScreenDestination)
+                }
+            )
+        }
 
-            if (showBmacDialog) {
-                DonateOptionDialog(
-                    title = "Buy Me A Coffee",
-                    description = "Choose how you'd like to open Buy Me A Coffee:",
-                    icon = Icons.Filled.LocalCafe,
-                    iconTint = Color(0xFFFF9800),
-                    onDismiss = { showBmacDialog = false },
-                    onOpenBrowser = {
-                        showBmacDialog = false
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DonateWebViewConfig.BUY_ME_A_COFFEE_URL)).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        context.startActivity(intent)
-                    },
-                    onOpenInApp = {
-                        showBmacDialog = false
-                        DonateWebViewConfig.targetUrl = DonateWebViewConfig.BUY_ME_A_COFFEE_URL
-                        DonateWebViewConfig.targetTitle = "Buy Me A Coffee"
-                        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.DonateWebViewScreenDestination)
+        if (showBmacDialog) {
+            DonateOptionDialog(
+                title = "Buy Me A Coffee",
+                description = "Choose how you'd like to open Buy Me A Coffee:",
+                icon = Icons.Filled.LocalCafe,
+                iconTint = Color(0xFFFF9800),
+                onDismiss = { showBmacDialog = false },
+                onOpenBrowser = {
+                    showBmacDialog = false
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DonateWebViewConfig.BUY_ME_A_COFFEE_URL)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                )
-            }
+                    context.startActivity(intent)
+                },
+                onOpenInApp = {
+                    showBmacDialog = false
+                    DonateWebViewConfig.targetUrl = DonateWebViewConfig.BUY_ME_A_COFFEE_URL
+                    DonateWebViewConfig.targetTitle = "Buy Me A Coffee"
+                    navigator.navigate(com.ramcosta.composedestinations.generated.destinations.DonateWebViewScreenDestination)
+                }
+            )
+        }
 
-            if (showGithubSponsorDialog) {
-                DonateOptionDialog(
-                    title = "GitHub Sponsors",
-                    description = "Choose how you'd like to open GitHub Sponsors:",
-                    icon = Icons.Default.Favorite,
-                    iconTint = Color(0xFFEA4AAA),
-                    onDismiss = { showGithubSponsorDialog = false },
-                    onOpenBrowser = {
-                        showGithubSponsorDialog = false
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DonateWebViewConfig.GITHUB_SPONSORS_URL)).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        context.startActivity(intent)
-                    },
-                    onOpenInApp = {
-                        showGithubSponsorDialog = false
-                        DonateWebViewConfig.targetUrl = DonateWebViewConfig.GITHUB_SPONSORS_URL
-                        DonateWebViewConfig.targetTitle = "GitHub Sponsors"
-                        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.DonateWebViewScreenDestination)
+        if (showGithubSponsorDialog) {
+            DonateOptionDialog(
+                title = "GitHub Sponsors",
+                description = "Choose how you'd like to open GitHub Sponsors:",
+                icon = Icons.Default.Favorite,
+                iconTint = Color(0xFFEA4AAA),
+                onDismiss = { showGithubSponsorDialog = false },
+                onOpenBrowser = {
+                    showGithubSponsorDialog = false
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DonateWebViewConfig.GITHUB_SPONSORS_URL)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                )
-            }
+                    context.startActivity(intent)
+                },
+                onOpenInApp = {
+                    showGithubSponsorDialog = false
+                    DonateWebViewConfig.targetUrl = DonateWebViewConfig.GITHUB_SPONSORS_URL
+                    DonateWebViewConfig.targetTitle = "GitHub Sponsors"
+                    navigator.navigate(com.ramcosta.composedestinations.generated.destinations.DonateWebViewScreenDestination)
+                }
+            )
         }
     }
 }
@@ -674,26 +683,36 @@ private fun DonateContainer(
     modifier: Modifier = Modifier,
     onDonateClick: () -> Unit,
     onBuyMeACoffeeClick: () -> Unit,
-    onGitHubSponsorClick: () -> Unit
+    onGitHubSponsorClick: () -> Unit,
+    onUpiClick: () -> Unit
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "donateLandscapeMotion")
-    val cloud1Offset by infiniteTransition.animateFloat(
-        initialValue = -140f,
-        targetValue = 750f,
+    val cloud1Progress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(18000, easing = LinearEasing),
+            animation = tween(16000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "cloud1"
     )
-    val cloud2Offset by infiniteTransition.animateFloat(
-        initialValue = -180f,
-        targetValue = 800f,
+    val cloud2Progress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(26000, easing = LinearEasing),
+            animation = tween(23000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "cloud2"
+    )
+    val cloud3Progress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(19500, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "cloud3"
     )
     val starTwinkle by infiniteTransition.animateFloat(
         initialValue = 0.25f,
@@ -734,16 +753,17 @@ private fun DonateContainer(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 2.dp,
         shadowElevation = 0.dp,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(32.dp))
+            .then(modifier)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 190.dp)
         ) {
-            // ── Background Multi-Layer 2D Mount Fuji Landscape ──
+            // ── Background Clean 2D Flat-Vector Mount Fuji Landscape ──
             Canvas(
                 modifier = Modifier
                     .matchParentSize()
@@ -752,22 +772,22 @@ private fun DonateContainer(
                 val w = size.width
                 val h = size.height
 
-                // 1. Subtle Atmospheric Radial Glow (no hard circles)
+                // 1. Soft 2D Horizon Glow behind the mountain
+                val sunCenter = Offset(w * 0.85f, h * 0.28f)
+                val sunRadius = h * 0.145f
                 drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            primaryCol.copy(alpha = if (isDark) 0.22f else 0.14f),
-                            tertiaryCol.copy(alpha = if (isDark) 0.10f else 0.06f),
-                            Color.Transparent
-                        ),
-                        center = Offset(w * 0.82f, h * 0.24f),
-                        radius = h * 0.75f
-                    ),
-                    center = Offset(w * 0.82f, h * 0.24f),
-                    radius = h * 0.75f
+                    color = (if (isDark) Color(0xFFFF7A70) else Color(0xFFE85D56)).copy(alpha = if (isDark) 0.12f else 0.10f),
+                    center = sunCenter,
+                    radius = sunRadius * 1.65f
+                )
+                // Crisp 2D Sun Disc
+                drawCircle(
+                    color = (if (isDark) Color(0xFFFF7A70) else Color(0xFFE85D56)).copy(alpha = if (isDark) 0.42f else 0.36f),
+                    center = sunCenter,
+                    radius = sunRadius
                 )
 
-                // 2. Celestial 4-Point Sparkle Stars in the sky
+                // 2. Subtle 2D 4-Point Stars in upper-right sky
                 fun drawSparkleStar(cx: Float, cy: Float, starSize: Float, alpha: Float) {
                     val sPath = Path().apply {
                         moveTo(cx, cy - starSize)
@@ -780,249 +800,215 @@ private fun DonateContainer(
                     drawPath(sPath, color = Color.White.copy(alpha = alpha.coerceIn(0f, 1f)))
                 }
 
-                drawSparkleStar(w * 0.58f, h * 0.12f, 7f, starTwinkle * 0.75f)
-                drawSparkleStar(w * 0.74f, h * 0.08f, 9f, (1.25f - starTwinkle) * 0.85f)
-                drawSparkleStar(w * 0.92f, h * 0.14f, 6.5f, starTwinkle * 0.65f)
-                drawSparkleStar(w * 0.84f, h * 0.26f, 5f, (1.1f - starTwinkle) * 0.55f)
+                drawSparkleStar(w * 0.64f, h * 0.14f, 5.5f, starTwinkle * 0.65f)
+                drawSparkleStar(w * 0.74f, h * 0.10f, 7f, (1.25f - starTwinkle) * 0.75f)
+                drawSparkleStar(w * 0.94f, h * 0.15f, 5f, starTwinkle * 0.55f)
 
-                // 3. Drifting Minimalist 2D Vector Clouds
-                fun drawCloud(x: Float, y: Float, scale: Float, alpha: Float) {
-                    val cColor = (if (isDark) Color(0xFFE0E5EC) else Color.White).copy(alpha = alpha)
-                    val r = 14f * scale
-                    drawCircle(color = cColor, center = Offset(x, y), radius = r)
-                    drawCircle(color = cColor, center = Offset(x + r * 1.25f, y - r * 0.38f), radius = r * 1.35f)
-                    drawCircle(color = cColor, center = Offset(x + r * 2.6f, y), radius = r * 0.95f)
+                // 3. Flat 2D Minimalist Pill Clouds (continuously moving across the sky & slopes)
+                fun drawFlatCloud(x: Float, y: Float, cloudW: Float, cloudH: Float, alpha: Float) {
+                    val cColor = (if (isDark) Color(0xFFE2E8F0) else Color.White).copy(alpha = alpha)
                     drawRoundRect(
                         color = cColor,
-                        topLeft = Offset(x - r * 0.5f, y),
-                        size = androidx.compose.ui.geometry.Size(r * 3.6f, r * 1.15f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r)
+                        topLeft = Offset(x, y),
+                        size = androidx.compose.ui.geometry.Size(cloudW, cloudH),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(cloudH / 2f, cloudH / 2f)
+                    )
+                    drawRoundRect(
+                        color = cColor,
+                        topLeft = Offset(x + cloudW * 0.22f, y - cloudH * 0.55f),
+                        size = androidx.compose.ui.geometry.Size(cloudW * 0.52f, cloudH * 0.9f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(cloudH / 2f, cloudH / 2f)
                     )
                 }
 
-                drawCloud((cloud1Offset % (w + 260f)) - 130f, h * 0.16f, 1.05f, if (isDark) 0.14f else 0.22f)
-                drawCloud(((cloud2Offset + 200f) % (w + 280f)) - 140f, h * 0.32f, 0.75f, if (isDark) 0.09f else 0.15f)
-                drawCloud(((cloud1Offset * 0.65f + 340f) % (w + 260f)) - 120f, h * 0.07f, 0.6f, if (isDark) 0.07f else 0.12f)
+                val c1W = 82f
+                val c1X = -c1W + ((cloud1Progress + 0.15f) % 1f) * (w + c1W * 2f)
+                drawFlatCloud(c1X, h * 0.15f, c1W, 13f, if (isDark) 0.16f else 0.36f)
 
-                // 4. Distant Background Mountain Ridge (atmospheric depth)
-                val distPeakX = w * 0.64f
-                val distPeakY = h * 0.42f
-                val distPath = Path().apply {
-                    moveTo(w * 0.42f, h + 10f)
+                val c2W = 64f
+                val c2X = -c2W + ((cloud2Progress + 0.62f) % 1f) * (w + c2W * 2f)
+                drawFlatCloud(c2X, h * 0.38f, c2W, 11f, if (isDark) 0.12f else 0.28f)
+
+                val c3W = 72f
+                val c3X = (w + c3W) - ((cloud3Progress + 0.35f) % 1f) * (w + c3W * 2f)
+                drawFlatCloud(c3X, h * 0.55f, c3W, 11f, if (isDark) 0.11f else 0.25f)
+
+                // 4. Distant 2D Rolling Foothill Silhouette
+                val hillPath = Path().apply {
+                    moveTo(w * 0.16f, h + 6f)
                     cubicTo(
-                        w * 0.50f, h * 0.78f,
-                        w * 0.56f, h * 0.55f,
-                        distPeakX, distPeakY
+                        w * 0.36f, h * 0.76f,
+                        w * 0.56f, h * 0.72f,
+                        w * 0.74f, h * 0.80f
                     )
                     cubicTo(
-                        w * 0.70f, h * 0.50f,
-                        w * 0.76f, h * 0.60f,
-                        w * 0.88f, distPeakY + h * 0.10f
+                        w * 0.88f, h * 0.86f,
+                        w * 0.96f, h * 0.74f,
+                        w * 1.08f, h * 0.78f
                     )
-                    lineTo(w * 1.10f, h + 10f)
+                    lineTo(w * 1.08f, h + 6f)
                     close()
                 }
                 drawPath(
-                    distPath,
+                    hillPath,
+                    color = tertiaryCol.copy(alpha = if (isDark) 0.18f else 0.13f)
+                )
+
+                // 5. Wide Iconic 2D Flat-Vector Mount Fuji (sweeping concave volcanic slopes & crater rim)
+                val fujiLeftBase = w * 0.22f
+                val fujiRightBase = w * 1.08f
+                val fujiCraterLeft = w * 0.665f
+                val fujiCraterRight = w * 0.765f
+                val fujiPeakY = h * 0.29f
+                val fujiBottomY = h + 8f
+
+                val fujiBodyPath = Path().apply {
+                    moveTo(fujiLeftBase, fujiBottomY)
+                    cubicTo(
+                        w * 0.43f, h * 0.84f,
+                        w * 0.57f, h * 0.56f,
+                        fujiCraterLeft, fujiPeakY
+                    )
+                    lineTo(fujiCraterRight, fujiPeakY)
+                    cubicTo(
+                        w * 0.85f, h * 0.56f,
+                        w * 0.96f, h * 0.84f,
+                        fujiRightBase, fujiBottomY
+                    )
+                    close()
+                }
+                drawPath(
+                    fujiBodyPath,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            tertiaryCol.copy(alpha = if (isDark) 0.24f else 0.15f),
-                            surfaceCol.copy(alpha = if (isDark) 0.45f else 0.30f)
+                            primaryCol.copy(alpha = if (isDark) 0.38f else 0.24f),
+                            secondaryCol.copy(alpha = if (isDark) 0.48f else 0.30f)
                         ),
-                        startY = distPeakY,
-                        endY = h
+                        startY = fujiPeakY,
+                        endY = fujiBottomY
                     )
                 )
 
-                // 5. Majestic Foreground Mount Fuji (Faceted 2D Vector)
-                val baseLeft = w * 0.46f
-                val baseRight = w * 1.15f
-                val peakLeft = w * 0.77f
-                val peakMid = w * 0.81f
-                val peakRight = w * 0.86f
-                val peakTop = h * 0.18f
-                val baseMid = w * 0.78f
-                val baseBottom = h + 15f
-
-                // Left Facet (Sunlit Slope)
-                val leftSlopePath = Path().apply {
-                    moveTo(baseLeft, baseBottom)
+                // Crisp 2D Cel-Shaded Right Shadow Wing (subtle depth without harsh vertical seam)
+                val fujiCenterX = (fujiCraterLeft + fujiCraterRight) * 0.5f
+                val fujiShadowPath = Path().apply {
+                    moveTo(fujiCenterX + w * 0.01f, fujiPeakY)
+                    lineTo(fujiCraterRight, fujiPeakY)
                     cubicTo(
-                        w * 0.56f, h * 0.82f,
-                        w * 0.68f, h * 0.48f,
-                        peakLeft, peakTop
+                        w * 0.85f, h * 0.56f,
+                        w * 0.96f, h * 0.84f,
+                        fujiRightBase, fujiBottomY
                     )
-                    lineTo(peakMid, peakTop)
+                    lineTo(w * 0.79f, fujiBottomY)
                     cubicTo(
-                        w * 0.80f, h * 0.45f,
-                        w * 0.79f, h * 0.75f,
-                        baseMid, baseBottom
+                        w * 0.77f, h * 0.76f,
+                        w * 0.75f, h * 0.54f,
+                        fujiCenterX + w * 0.01f, fujiPeakY
                     )
                     close()
                 }
                 drawPath(
-                    leftSlopePath,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            primaryCol.copy(alpha = if (isDark) 0.38f else 0.25f),
-                            surfaceCol.copy(alpha = if (isDark) 0.58f else 0.42f)
-                        ),
-                        startY = peakTop,
-                        endY = baseBottom
-                    )
+                    fujiShadowPath,
+                    color = (if (isDark) Color(0xFF101828) else primaryCol).copy(alpha = if (isDark) 0.26f else 0.13f)
                 )
 
-                // Right Facet (Shaded Slope)
-                val rightSlopePath = Path().apply {
-                    moveTo(baseMid, baseBottom)
+                // 6. Smooth 2D Scalloped Snow Cap (proportioned to wide Mount Fuji)
+                val snowLeftX = w * 0.575f
+                val snowRightX = w * 0.855f
+                val snowDropY = fujiPeakY + h * 0.22f
+                val snowCapPath = Path().apply {
+                    moveTo(fujiCraterLeft, fujiPeakY)
+                    lineTo(fujiCraterRight, fujiPeakY)
                     cubicTo(
-                        w * 0.79f, h * 0.75f,
-                        w * 0.80f, h * 0.45f,
-                        peakMid, peakTop
+                        w * 0.795f, fujiPeakY + h * 0.09f,
+                        w * 0.825f, fujiPeakY + h * 0.16f,
+                        snowRightX, snowDropY
                     )
-                    lineTo(peakRight, peakTop + h * 0.015f)
+                    quadraticTo(w * 0.805f, snowDropY + h * 0.045f, w * 0.77f, snowDropY - h * 0.015f)
+                    quadraticTo(w * 0.715f, snowDropY + h * 0.05f, w * 0.66f, snowDropY - h * 0.015f)
+                    quadraticTo(w * 0.615f, snowDropY + h * 0.04f, snowLeftX, snowDropY)
                     cubicTo(
-                        w * 0.94f, h * 0.50f,
-                        w * 1.04f, h * 0.80f,
-                        baseRight, baseBottom
+                        w * 0.605f, fujiPeakY + h * 0.16f,
+                        w * 0.635f, fujiPeakY + h * 0.09f,
+                        fujiCraterLeft, fujiPeakY
                     )
                     close()
                 }
                 drawPath(
-                    rightSlopePath,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            secondaryCol.copy(alpha = if (isDark) 0.48f else 0.34f),
-                            surfaceCol.copy(alpha = if (isDark) 0.72f else 0.54f)
-                        ),
-                        startY = peakTop,
-                        endY = baseBottom
-                    )
+                    snowCapPath,
+                    color = Color.White.copy(alpha = if (isDark) 0.80f else 0.92f)
                 )
 
-                // 6. Crisp 2D Vector Snow Cap with geometric crevasses
-                // Left Snow Facet (bright white)
-                val leftSnowPath = Path().apply {
-                    moveTo(peakLeft, peakTop)
-                    lineTo(peakMid, peakTop)
-                    lineTo(peakMid, peakTop + h * 0.17f)
-                    lineTo(w * 0.79f, peakTop + h * 0.14f)
-                    lineTo(w * 0.77f, peakTop + h * 0.19f)
-                    lineTo(w * 0.75f, peakTop + h * 0.13f)
-                    lineTo(w * 0.73f, peakTop + h * 0.18f)
+                // Subtle 2D shaded right edge on the snow cap
+                val snowShadePath = Path().apply {
+                    moveTo(fujiCenterX + w * 0.01f, fujiPeakY)
+                    lineTo(fujiCraterRight, fujiPeakY)
+                    cubicTo(
+                        w * 0.795f, fujiPeakY + h * 0.09f,
+                        w * 0.825f, fujiPeakY + h * 0.16f,
+                        snowRightX, snowDropY
+                    )
+                    quadraticTo(w * 0.805f, snowDropY + h * 0.045f, w * 0.77f, snowDropY - h * 0.015f)
+                    quadraticTo(w * 0.74f, snowDropY + h * 0.02f, fujiCenterX + w * 0.01f, fujiPeakY)
                     close()
                 }
                 drawPath(
-                    leftSnowPath,
-                    color = Color.White.copy(alpha = if (isDark) 0.80f else 0.95f)
+                    snowShadePath,
+                    color = (if (isDark) Color(0xFFB8CCE0) else Color(0xFFDCE8F5)).copy(alpha = 0.55f)
                 )
 
-                // Right Snow Facet (shaded snow)
-                val rightSnowPath = Path().apply {
-                    moveTo(peakMid, peakTop)
-                    lineTo(peakRight, peakTop + h * 0.015f)
-                    lineTo(w * 0.90f, peakTop + h * 0.18f)
-                    lineTo(w * 0.87f, peakTop + h * 0.13f)
-                    lineTo(w * 0.85f, peakTop + h * 0.19f)
-                    lineTo(w * 0.83f, peakTop + h * 0.14f)
-                    lineTo(peakMid, peakTop + h * 0.17f)
+                // 7. Clean 2D Foreground Rolling Hill & Mist Band
+                val fgHillPath = Path().apply {
+                    moveTo(w * 0.28f, h + 6f)
+                    cubicTo(
+                        w * 0.50f, h * 0.84f,
+                        w * 0.74f, h * 0.86f,
+                        w * 1.06f, h * 0.80f
+                    )
+                    lineTo(w * 1.06f, h + 6f)
                     close()
                 }
                 drawPath(
-                    rightSnowPath,
-                    color = (if (isDark) Color(0xFFD6E4F0) else Color(0xFFEBF2F8)).copy(alpha = if (isDark) 0.65f else 0.80f)
+                    fgHillPath,
+                    color = surfaceCol.copy(alpha = if (isDark) 0.65f else 0.55f)
                 )
 
-                // 7. Stylized 2D Evergreen / Pine Trees along the foothills
-                fun drawPineTree(x: Float, baseY: Float, treeW: Float, treeH: Float, color: Color) {
-                    val trunkW = treeW * 0.18f
-                    val trunkH = treeH * 0.18f
-                    drawRect(
-                        color = color.copy(alpha = color.alpha * 0.85f),
-                        topLeft = Offset(x - trunkW / 2, baseY - trunkH),
-                        size = androidx.compose.ui.geometry.Size(trunkW, trunkH)
-                    )
-                    // Tier 3
-                    val p3 = Path().apply {
-                        moveTo(x, baseY - treeH * 0.70f)
-                        lineTo(x + treeW / 2, baseY - trunkH)
-                        lineTo(x - treeW / 2, baseY - trunkH)
-                        close()
-                    }
-                    drawPath(p3, color = color)
-                    // Tier 2
-                    val p2 = Path().apply {
-                        moveTo(x, baseY - treeH * 0.85f)
-                        lineTo(x + treeW * 0.42f, baseY - treeH * 0.35f)
-                        lineTo(x - treeW * 0.42f, baseY - treeH * 0.35f)
-                        close()
-                    }
-                    drawPath(p2, color = color)
-                    // Tier 1 (top)
-                    val p1 = Path().apply {
-                        moveTo(x, baseY - treeH)
-                        lineTo(x + treeW * 0.30f, baseY - treeH * 0.55f)
-                        lineTo(x - treeW * 0.30f, baseY - treeH * 0.55f)
-                        close()
-                    }
-                    drawPath(p1, color = color)
-                }
-
-                val treeBaseColor = if (isDark) Color(0xFF1E3329) else Color(0xFF2E533F)
-                val treeTint = treeBaseColor.copy(alpha = if (isDark) 0.32f else 0.22f)
-                val treeTintAlt = treeBaseColor.copy(alpha = if (isDark) 0.22f else 0.15f)
-
-                drawPineTree(w * 0.52f, h * 0.98f, 18f, 30f, treeTintAlt)
-                drawPineTree(w * 0.58f, h * 0.94f, 22f, 36f, treeTint)
-                drawPineTree(w * 0.65f, h * 0.99f, 26f, 44f, treeTintAlt)
-                drawPineTree(w * 0.72f, h * 0.92f, 22f, 38f, treeTint)
-                drawPineTree(w * 0.79f, h * 0.98f, 28f, 48f, treeTint)
-                drawPineTree(w * 0.86f, h * 0.92f, 24f, 40f, treeTintAlt)
-                drawPineTree(w * 0.93f, h * 0.96f, 26f, 44f, treeTint)
-                drawPineTree(w * 1.01f, h * 0.93f, 20f, 34f, treeTintAlt)
-
-                // 8. Drifting Foothill Mist Ribbons
+                // Soft 2D Mist Ribbon across lower Fuji
                 drawRoundRect(
                     brush = Brush.horizontalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            surfaceCol.copy(alpha = if (isDark) 0.40f else 0.28f),
+                            (if (isDark) Color.White else surfaceCol).copy(alpha = if (isDark) 0.14f else 0.45f),
                             Color.Transparent
                         )
                     ),
-                    topLeft = Offset(w * 0.48f + mistOffset, h * 0.84f),
-                    size = androidx.compose.ui.geometry.Size(w * 0.56f, 12f),
+                    topLeft = Offset(w * 0.52f + mistOffset * 0.6f, h * 0.78f),
+                    size = androidx.compose.ui.geometry.Size(w * 0.48f, 12f),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(6f, 6f)
                 )
-                drawRoundRect(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            surfaceCol.copy(alpha = if (isDark) 0.50f else 0.35f),
-                            Color.Transparent
-                        )
-                    ),
-                    topLeft = Offset(w * 0.55f - mistOffset * 0.7f, h * 0.92f),
-                    size = androidx.compose.ui.geometry.Size(w * 0.52f, 14f),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(7f, 7f)
-                )
 
-                // 9. Floating Cherry Blossom (Sakura) Petals & Warm Sparks
+                // 8. Stylized 2D Sakura Petals drifting gently on the right side
                 val petalColors = listOf(
                     Color(0xFFFF80AB),
-                    Color(0xFFFF4081),
-                    Color(0xFFFFB2DD),
-                    Color(0xFFFFD54F)
+                    Color(0xFFFFA6C9),
+                    Color(0xFFFFB2DD)
                 )
-                for (i in 0..5) {
-                    val pT = (petalProgress + i * 0.17f) % 1.0f
-                    val pX = w * (0.95f - pT * 0.55f) + kotlin.math.sin(pT * 6.28f + i) * 22f
-                    val pY = h * 0.06f + pT * (h * 0.88f)
-                    val pAlpha = (kotlin.math.sin(pT * 3.14f) * (if (isDark) 0.65f else 0.78f)).coerceIn(0f, 1f)
-                    drawCircle(
-                        color = petalColors[i % petalColors.size].copy(alpha = pAlpha),
-                        center = Offset(pX, pY),
-                        radius = 3.2f + (i % 3) * 1.2f
+                for (i in 0..4) {
+                    val pT = (petalProgress + i * 0.20f) % 1.0f
+                    val pX = w * (0.94f - pT * 0.40f) + kotlin.math.sin(pT * 6.28f + i) * 14f
+                    val pY = h * 0.10f + pT * (h * 0.78f)
+                    val pAlpha = (kotlin.math.sin(pT * 3.14f) * (if (isDark) 0.65f else 0.75f)).coerceIn(0f, 1f)
+                    val pLen = 7.5f + (i % 2) * 2.5f
+                    val pWid = 4.2f
+                    val petalPath = Path().apply {
+                        moveTo(pX, pY - pLen * 0.5f)
+                        quadraticTo(pX + pWid, pY, pX, pY + pLen * 0.5f)
+                        quadraticTo(pX - pWid, pY, pX, pY - pLen * 0.5f)
+                        close()
+                    }
+                    drawPath(
+                        petalPath,
+                        color = petalColors[i % petalColors.size].copy(alpha = pAlpha)
                     )
                 }
             }
@@ -1114,6 +1100,10 @@ private fun DonateContainer(
 
                     GitHubSponsorButton(
                         onClick = onGitHubSponsorClick
+                    )
+
+                    UpiButton(
+                        onClick = onUpiClick
                     )
                 }
             }
@@ -1337,6 +1327,114 @@ fun GitHubSponsorButton(
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     letterSpacing = 0.2.sp
+                )
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Animated "UPI" pill button redirecting to the UPI donation page.
+ */
+@Composable
+fun UpiButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.94f else 1.0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "upiPressScale"
+    )
+
+    val infiniteTransition = rememberInfiniteTransition(label = "upiShimmer")
+    val shimmerPhase by infiniteTransition.animateFloat(
+        initialValue = -0.6f,
+        targetValue = 1.6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3400, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "upiShimmerSweep"
+    )
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        shape = RoundedCornerShape(50),
+        color = Color.Transparent,
+        border = BorderStroke(
+            width = 1.dp,
+            color = Color.White.copy(alpha = 0.28f)
+        ),
+        interactionSource = interactionSource
+    ) {
+        Box(
+            modifier = Modifier
+                .background(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(
+                            Color(0xFF00A86B),
+                            Color(0xFF00897B),
+                            Color(0xFF00695C)
+                        )
+                    )
+                )
+                .drawWithContent {
+                    drawContent()
+                    if (shimmerPhase in -0.3f..1.3f) {
+                        val sweepWidth = size.width * 0.45f
+                        val startX = size.width * shimmerPhase - sweepWidth / 2
+                        val shimmerBrush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = 0.35f),
+                                Color.White.copy(alpha = 0.10f),
+                                Color.Transparent
+                            ),
+                            start = Offset(startX, 0f),
+                            end = Offset(startX + sweepWidth, size.height)
+                        )
+                        drawRect(brush = shimmerBrush)
+                    }
+                }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CurrencyRupee,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+
+                Text(
+                    text = "UPI",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    letterSpacing = 0.3.sp
                 )
 
                 Icon(

@@ -51,6 +51,7 @@ private data class PermissionItemState(
     val label: String,
     val description: String,
     val granted: Boolean,
+    val isOptional: Boolean = false,
     val statusOverride: String? = null,
     val onClick: () -> Unit
 )
@@ -58,6 +59,7 @@ private data class PermissionItemState(
 @Composable
 fun PlayPermissionsScreen(
     onDismiss: () -> Unit,
+    onSkip: () -> Unit = onDismiss,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -263,7 +265,7 @@ fun PlayPermissionsScreen(
     }
 
     val permissionsList = remember(
-        defaultDialerGranted, phoneGranted, contactsGranted, callLogGranted, showCallLogFallback,
+        defaultDialerGranted, callLogGranted, showCallLogFallback,
         overlayGranted, defaultSmsGranted, smsGranted, showSmsFallback, notificationsGranted
     ) {
         val list = mutableListOf(
@@ -275,20 +277,6 @@ fun PlayPermissionsScreen(
                 onClick = { DefaultDialerManager.requestDefaultDialer(defaultDialerLauncher, context) }
             ),
             PermissionItemState(
-                icon = Icons.Outlined.Phone,
-                label = "Phone Calls & State",
-                description = "Essential to make and answer calls, display active in-call controls, and monitor call state.",
-                granted = phoneGranted,
-                onClick = { requestPhonePermissions() }
-            ),
-            PermissionItemState(
-                icon = Icons.Outlined.Contacts,
-                label = "Contacts",
-                description = "Required to display your contacts list, enable T9 dialer search, and identify caller names.",
-                granted = contactsGranted,
-                onClick = { requestContactsPermissions() }
-            ),
-            PermissionItemState(
                 icon = Icons.Outlined.Layers,
                 label = "Display Over Other Apps",
                 description = "Enables floating ongoing call bubble, floating SMS quick replies, and missed call popups.",
@@ -298,14 +286,16 @@ fun PlayPermissionsScreen(
             PermissionItemState(
                 icon = Icons.AutoMirrored.Outlined.Chat,
                 label = "Default SMS App",
-                description = "Sets Ever Dialer as your default messaging handler to send and receive text messages.",
+                description = "Optional — sets Ever Dialer as your default messaging handler to send and receive text messages.",
                 granted = defaultSmsGranted,
+                isOptional = true,
+                statusOverride = if (defaultSmsGranted) "Granted" else "Optional",
                 onClick = { DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context) }
             )
         )
         if (showCallLogFallback) {
             list.add(
-                3,
+                1,
                 PermissionItemState(
                     icon = Icons.Outlined.History,
                     label = "Call History",
@@ -320,8 +310,10 @@ fun PlayPermissionsScreen(
                 PermissionItemState(
                     icon = Icons.Outlined.MarkChatRead,
                     label = "SMS & Messaging",
-                    description = "Allows reading and sending text messages, viewing message threads, and sending quick replies.",
+                    description = "Optional — allows reading and sending text messages, viewing message threads, and sending quick replies.",
                     granted = smsGranted,
+                    isOptional = true,
+                    statusOverride = if (smsGranted) "Granted" else "Optional",
                     onClick = { requestSmsPermissions() }
                 )
             )
@@ -342,8 +334,9 @@ fun PlayPermissionsScreen(
         list
     }
 
-    val grantedCount = permissionsList.count { it.granted }
-    val totalCount = permissionsList.size
+    val requiredPermissions = permissionsList.filter { !it.isOptional }
+    val grantedCount = requiredPermissions.count { it.granted }
+    val totalCount = requiredPermissions.size
     val isComplete = grantedCount == totalCount
 
     val animatedProgress by animateFloatAsState(
@@ -361,12 +354,8 @@ fun PlayPermissionsScreen(
     val grantNextAccess = {
         when {
             !defaultDialerGranted -> DefaultDialerManager.requestDefaultDialer(defaultDialerLauncher, context)
-            !phoneGranted -> requestPhonePermissions()
-            !contactsGranted -> requestContactsPermissions()
             !callLogGranted -> requestCallLogPermissions()
             !overlayGranted -> openOverlaySettings()
-            !defaultSmsGranted -> DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context)
-            !smsGranted -> requestSmsPermissions()
             !notificationsGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
                 notificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -454,7 +443,7 @@ fun PlayPermissionsScreen(
 
                     // Skip button in header
                     Surface(
-                        onClick = onDismiss,
+                        onClick = onSkip,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .statusBarsPadding()

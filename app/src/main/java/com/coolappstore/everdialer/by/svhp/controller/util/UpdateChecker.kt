@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Environment
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.coolappstore.everdialer.by.svhp.PLAYSTORE_APP_DETAILS_URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -63,6 +64,53 @@ suspend fun fetchLatestRelease(apiUrl: String): ReleaseInfo? = withContext(Dispa
         val body = connection.inputStream.bufferedReader().readText()
         parseReleaseJson(JSONObject(body))
     } catch (_: Exception) { null }
+}
+
+/**
+ * Fetches the currently published app version from the Google Play Store web listing.
+ * Returns null if the network request fails or if Google Play reports "Varies with device" /
+ * does not expose a numeric version string.
+ */
+suspend fun fetchPlayStoreLatestRelease(
+    playStoreUrl: String = PLAYSTORE_APP_DETAILS_URL
+): ReleaseInfo? = withContext(Dispatchers.IO) {
+    try {
+        val separator = if ("?" in playStoreUrl) "&" else "?"
+        val queryUrl = "$playStoreUrl${separator}hl=en&gl=US"
+        val connection = URL(queryUrl).openConnection() as HttpURLConnection
+        connection.apply {
+            requestMethod = "GET"
+            setRequestProperty(
+                "User-Agent",
+                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+            )
+            setRequestProperty("Accept-Language", "en-US,en;q=0.9")
+            connectTimeout = 10_000
+            readTimeout = 10_000
+        }
+        if (connection.responseCode != 200) return@withContext null
+        val html = connection.inputStream.bufferedReader().readText()
+
+        val version = Regex(""""141":\[\[\["(\d+(?:\.\d+)+)"\]\]""")
+            .find(html)?.groupValues?.getOrNull(1)
+            ?: Regex("""\[\[\["(\d+\.\d+(?:\.\d+)+)"\]\],\[\[\[\d+\]\]""")
+                .find(html)?.groupValues?.getOrNull(1)
+            ?: Regex("""Current Version.*?(\d+\.\d+(?:\.\d+)+)""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+                .find(html)?.groupValues?.getOrNull(1)
+            ?: return@withContext null
+
+        val publishedAt = Regex(""""146":\[\["([^"]+)"""")
+            .find(html)?.groupValues?.getOrNull(1)
+
+        ReleaseInfo(
+            tagName = version.trimStart('v', 'V'),
+            apkUrl = null,
+            releaseNotes = null,
+            publishedAt = publishedAt
+        )
+    } catch (_: Exception) {
+        null
+    }
 }
 
 /**

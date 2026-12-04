@@ -98,6 +98,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.FakeCallManager
@@ -318,9 +320,8 @@ fun DialPadScreen(
         }
     }
 
-    val dialpadLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val dialpadLifecycleState by dialpadLifecycleOwner.lifecycle.currentStateFlow.collectAsState()
-    val isDialpadResumed = dialpadLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+    val currentNavEntry by navController.currentBackStackEntryAsState()
+    val isDialpadTop = currentNavEntry?.destination?.route?.contains(DialPadScreenDestination.baseRoute, ignoreCase = true) == true
 
     var hasEnteredOnce by rememberSaveable { mutableStateOf(false) }
     val closeProgress = remember { Animatable(0f) }
@@ -454,7 +455,7 @@ fun DialPadScreen(
                     prefs.getBoolean(PreferenceManager.KEY_PREDICTIVE_BACK_GESTURE, true)
                 }
                 if (predictiveBackEnabled) {
-                    PredictiveBackHandler(enabled = !dialpadClosing && isDialpadResumed) { progressFlow ->
+                    PredictiveBackHandler(enabled = !dialpadClosing && isDialpadTop) { progressFlow ->
                         var isCommitted = false
                         try {
                             progressFlow.collect { backEvent ->
@@ -472,7 +473,7 @@ fun DialPadScreen(
                         }
                     }
                 } else {
-                    BackHandler(enabled = !dialpadClosing && isDialpadResumed) { closeWithSlowAnimation() }
+                    BackHandler(enabled = !dialpadClosing && isDialpadTop) { closeWithSlowAnimation() }
                 }
                 val density = LocalDensity.current
                 val slideDistancePx = with(density) { slideDistance.toPx() }

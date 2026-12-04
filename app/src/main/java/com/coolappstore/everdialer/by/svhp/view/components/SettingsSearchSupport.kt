@@ -459,8 +459,9 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("@modiprincekr", "Contributors: Co-Developer • UI/UX Architect", "contributor_modiprincekr", Icons.Outlined.Code, Color(0xFF7C4DFF)) { it.navigate(com.ramcosta.composedestinations.generated.destinations.ContributorsScreenDestination) },
         GlobalSettingsSearchEntry("Source Code", "View Ever Dialer's source on GitHub", "source_code", Icons.Outlined.Info, GsColorBluGrey) { it.navigate(AboutAppScreenDestination(highlightKey = "source_code")) },
         GlobalSettingsSearchEntry("Telegram App Support Group", "Get help and discuss the app", "telegram_support", Icons.Outlined.Info, GsColorBlue) { it.navigate(AboutAppScreenDestination(highlightKey = "telegram_support")) },
+        GlobalSettingsSearchEntry("Telegram Announcements Channel", "Only announcements and app updates", "telegram_announcements_channel", Icons.Outlined.Notifications, GsColorBlue) { it.navigate(AboutAppScreenDestination(highlightKey = "telegram_announcements_channel")) },
         GlobalSettingsSearchEntry("App Recommending Channel in Telegram", "Follow for app announcements", "telegram_channel", Icons.Outlined.Info, GsColorBlue) { it.navigate(AboutAppScreenDestination(highlightKey = "telegram_channel")) },
-        GlobalSettingsSearchEntry("My Other App (Everlasting Android Tweak)", "Check out the developer's other app", "other_app_link", Icons.Outlined.Info, GsColorIndigo) { it.navigate(AboutAppScreenDestination(highlightKey = "other_app_link")) },
+        GlobalSettingsSearchEntry("More Apps (About)", "Check out other apps from the developer", "more_apps", Icons.Default.Apps, GsColorIndigo) { it.navigate(AboutAppScreenDestination(highlightKey = "more_apps")) },
         if (AppFeatures.isPlayStore) GlobalSettingsSearchEntry("Privacy Policy", "Read how Ever Dialer protects your privacy", "privacy_policy", Icons.Outlined.Security, GsColorTeal) { it.navigate(AboutAppScreenDestination(highlightKey = "privacy_policy")) } else null,
 
         // ── PC Connect & PC Sync ─────────────────────────────────────────────────
