@@ -147,6 +147,22 @@ private val BLUR_SETTINGS_ELEMENT = EffectElement(
     iconColor = Color(0xFF607D8B)
 )
 
+private val ALL_LG_PREVIEW_ELEMENT = EffectElement(
+    key = "all_lg_elements",
+    headline = "All Elements",
+    supporting = "",
+    icon = Icons.Outlined.Lens,
+    iconColor = Color(0xFF00BCD4)
+)
+
+private val ALL_BLUR_PREVIEW_ELEMENT = EffectElement(
+    key = "all_blur_elements",
+    headline = "All Elements",
+    supporting = "",
+    icon = Icons.Outlined.BlurOn,
+    iconColor = Color(0xFF5C6BC0)
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
@@ -179,6 +195,8 @@ fun LiquidGlassElementsScreen(
 
     var configuringLgElement by remember { mutableStateOf<EffectElement?>(null) }
     var configuringBlurElement by remember { mutableStateOf<EffectElement?>(null) }
+    var configuringAllLg by remember { mutableStateOf(false) }
+    var configuringAllBlur by remember { mutableStateOf(false) }
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
@@ -286,6 +304,9 @@ fun LiquidGlassElementsScreen(
                                             prefs.setBoolean(el.key, true)
                                         }
                                     }
+                                },
+                                onArrowClick = {
+                                    configuringAllLg = true
                                 }
                             )
                         }
@@ -360,6 +381,9 @@ fun LiquidGlassElementsScreen(
                                             prefs.setBoolean(el.key, true)
                                         }
                                     }
+                                },
+                                onArrowClick = {
+                                    configuringAllBlur = true
                                 }
                             )
                         }
@@ -426,11 +450,31 @@ fun LiquidGlassElementsScreen(
         )
     }
 
+    if (configuringAllLg) {
+        LiquidGlassConfigDialog(
+            element = ALL_LG_PREVIEW_ELEMENT,
+            targetKeys = (LG_ELEMENTS + LG_SETTINGS_ELEMENT).map { it.key },
+            dialogTitle = "All Liquid Glass Effects",
+            prefs = prefs,
+            onDismiss = { configuringAllLg = false }
+        )
+    }
+
     if (configuringBlurElement != null) {
         BlurConfigDialog(
             element = configuringBlurElement!!,
             prefs = prefs,
             onDismiss = { configuringBlurElement = null }
+        )
+    }
+
+    if (configuringAllBlur) {
+        BlurConfigDialog(
+            element = ALL_BLUR_PREVIEW_ELEMENT,
+            targetKeys = (BLUR_ELEMENTS + BLUR_SETTINGS_ELEMENT).map { it.key },
+            dialogTitle = "All Blur Effects",
+            prefs = prefs,
+            onDismiss = { configuringAllBlur = false }
         )
     }
 }
@@ -624,30 +668,24 @@ private fun EffectElementPreview(
 private fun LiquidGlassConfigDialog(
     element: EffectElement,
     prefs: PreferenceManager,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    targetKeys: List<String> = listOf(element.key),
+    dialogTitle: String = "${element.headline} Glass"
 ) {
-    val initialConfig = remember(element.key) { prefs.getLiquidGlassConfig(element.key) }
-    var blurRadius by remember(element.key) { mutableFloatStateOf(initialConfig.blurRadiusDp) }
-    var refractionHeight by remember(element.key) { mutableFloatStateOf(initialConfig.refractionHeightDp) }
-    var refractionAmount by remember(element.key) { mutableFloatStateOf(initialConfig.refractionAmountDp) }
-    var saturation by remember(element.key) { mutableFloatStateOf(initialConfig.saturation) }
-    var brightness by remember(element.key) { mutableFloatStateOf(initialConfig.brightness) }
-    var chromaticAberration by remember(element.key) { mutableStateOf(initialConfig.chromaticAberration) }
-    var depthEffect by remember(element.key) { mutableStateOf(initialConfig.depthEffect) }
+    val seedKey = targetKeys.first()
+    val initialConfig = remember(element.key, targetKeys) { prefs.getLiquidGlassConfig(seedKey) }
+    var blurRadius by remember(element.key, targetKeys) { mutableFloatStateOf(initialConfig.blurRadiusDp) }
+    var refractionHeight by remember(element.key, targetKeys) { mutableFloatStateOf(initialConfig.refractionHeightDp) }
+    var refractionAmount by remember(element.key, targetKeys) { mutableFloatStateOf(initialConfig.refractionAmountDp) }
+    var saturation by remember(element.key, targetKeys) { mutableFloatStateOf(initialConfig.saturation) }
+    var brightness by remember(element.key, targetKeys) { mutableFloatStateOf(initialConfig.brightness) }
+    var chromaticAberration by remember(element.key, targetKeys) { mutableStateOf(initialConfig.chromaticAberration) }
+    var depthEffect by remember(element.key, targetKeys) { mutableStateOf(initialConfig.depthEffect) }
 
-    fun syncPrefs() {
-        prefs.setLiquidGlassConfig(
-            element.key,
-            LiquidGlassElementConfig(
-                blurRadiusDp = blurRadius,
-                refractionHeightDp = refractionHeight,
-                refractionAmountDp = refractionAmount,
-                chromaticAberration = chromaticAberration,
-                depthEffect = depthEffect,
-                saturation = saturation,
-                brightness = brightness
-            )
-        )
+    fun updateConfigs(transform: (LiquidGlassElementConfig) -> LiquidGlassElementConfig) {
+        targetKeys.forEach { key ->
+            prefs.setLiquidGlassConfig(key, transform(prefs.getLiquidGlassConfig(key)))
+        }
     }
 
     AlertDialog(
@@ -664,7 +702,7 @@ private fun LiquidGlassConfigDialog(
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = "${element.headline} Glass",
+                    text = dialogTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -708,9 +746,9 @@ private fun LiquidGlassConfigDialog(
                         value = blurRadius,
                         onValueChange = {
                             blurRadius = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(blurRadiusDp = it) }
                         },
-                        onValueChangeFinished = { syncPrefs() },
+                        onValueChangeFinished = { updateConfigs { cfg -> cfg.copy(blurRadiusDp = blurRadius) } },
                         valueRange = 0f..32f,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -735,9 +773,9 @@ private fun LiquidGlassConfigDialog(
                         value = refractionHeight,
                         onValueChange = {
                             refractionHeight = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(refractionHeightDp = it) }
                         },
-                        onValueChangeFinished = { syncPrefs() },
+                        onValueChangeFinished = { updateConfigs { cfg -> cfg.copy(refractionHeightDp = refractionHeight) } },
                         valueRange = 0f..60f,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -762,9 +800,9 @@ private fun LiquidGlassConfigDialog(
                         value = refractionAmount,
                         onValueChange = {
                             refractionAmount = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(refractionAmountDp = it) }
                         },
-                        onValueChangeFinished = { syncPrefs() },
+                        onValueChangeFinished = { updateConfigs { cfg -> cfg.copy(refractionAmountDp = refractionAmount) } },
                         valueRange = 0f..300f,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -789,9 +827,9 @@ private fun LiquidGlassConfigDialog(
                         value = saturation,
                         onValueChange = {
                             saturation = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(saturation = it) }
                         },
-                        onValueChangeFinished = { syncPrefs() },
+                        onValueChangeFinished = { updateConfigs { cfg -> cfg.copy(saturation = saturation) } },
                         valueRange = 0.5f..2.5f,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -816,9 +854,9 @@ private fun LiquidGlassConfigDialog(
                         value = brightness,
                         onValueChange = {
                             brightness = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(brightness = it) }
                         },
-                        onValueChangeFinished = { syncPrefs() },
+                        onValueChangeFinished = { updateConfigs { cfg -> cfg.copy(brightness = brightness) } },
                         valueRange = -0.5f..0.5f,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -840,7 +878,7 @@ private fun LiquidGlassConfigDialog(
                         checked = chromaticAberration,
                         onCheckedChange = {
                             chromaticAberration = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(chromaticAberration = it) }
                         }
                     )
                 }
@@ -859,7 +897,7 @@ private fun LiquidGlassConfigDialog(
                         checked = depthEffect,
                         onCheckedChange = {
                             depthEffect = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(depthEffect = it) }
                         }
                     )
                 }
@@ -873,8 +911,8 @@ private fun LiquidGlassConfigDialog(
         dismissButton = {
             TextButton(
                 onClick = {
-                    prefs.resetLiquidGlassConfig(element.key)
-                    val def = prefs.getLiquidGlassDefaultConfig(element.key)
+                    targetKeys.forEach { prefs.resetLiquidGlassConfig(it) }
+                    val def = prefs.getLiquidGlassDefaultConfig(seedKey)
                     blurRadius = def.blurRadiusDp
                     refractionHeight = def.refractionHeightDp
                     refractionAmount = def.refractionAmountDp
@@ -894,20 +932,19 @@ private fun LiquidGlassConfigDialog(
 private fun BlurConfigDialog(
     element: EffectElement,
     prefs: PreferenceManager,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    targetKeys: List<String> = listOf(element.key),
+    dialogTitle: String = "${element.headline} Blur"
 ) {
-    val initialConfig = remember(element.key) { prefs.getBlurConfig(element.key) }
-    var blurRadius by remember(element.key) { mutableFloatStateOf(initialConfig.blurRadiusDp) }
-    var saturation by remember(element.key) { mutableFloatStateOf(initialConfig.saturation) }
+    val seedKey = targetKeys.first()
+    val initialConfig = remember(element.key, targetKeys) { prefs.getBlurConfig(seedKey) }
+    var blurRadius by remember(element.key, targetKeys) { mutableFloatStateOf(initialConfig.blurRadiusDp) }
+    var saturation by remember(element.key, targetKeys) { mutableFloatStateOf(initialConfig.saturation) }
 
-    fun syncPrefs() {
-        prefs.setBlurConfig(
-            element.key,
-            BlurElementConfig(
-                blurRadiusDp = blurRadius,
-                saturation = saturation
-            )
-        )
+    fun updateConfigs(transform: (BlurElementConfig) -> BlurElementConfig) {
+        targetKeys.forEach { key ->
+            prefs.setBlurConfig(key, transform(prefs.getBlurConfig(key)))
+        }
     }
 
     AlertDialog(
@@ -924,7 +961,7 @@ private fun BlurConfigDialog(
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = "${element.headline} Blur",
+                    text = dialogTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -963,9 +1000,9 @@ private fun BlurConfigDialog(
                         value = blurRadius,
                         onValueChange = {
                             blurRadius = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(blurRadiusDp = it) }
                         },
-                        onValueChangeFinished = { syncPrefs() },
+                        onValueChangeFinished = { updateConfigs { cfg -> cfg.copy(blurRadiusDp = blurRadius) } },
                         valueRange = 0f..60f,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -990,9 +1027,9 @@ private fun BlurConfigDialog(
                         value = saturation,
                         onValueChange = {
                             saturation = it
-                            syncPrefs()
+                            updateConfigs { cfg -> cfg.copy(saturation = it) }
                         },
-                        onValueChangeFinished = { syncPrefs() },
+                        onValueChangeFinished = { updateConfigs { cfg -> cfg.copy(saturation = saturation) } },
                         valueRange = 0.5f..2.5f,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1007,8 +1044,8 @@ private fun BlurConfigDialog(
         dismissButton = {
             TextButton(
                 onClick = {
-                    prefs.resetBlurConfig(element.key)
-                    val def = prefs.getBlurDefaultConfig(element.key)
+                    targetKeys.forEach { prefs.resetBlurConfig(it) }
+                    val def = prefs.getBlurDefaultConfig(seedKey)
                     blurRadius = def.blurRadiusDp
                     saturation = def.saturation
                 }

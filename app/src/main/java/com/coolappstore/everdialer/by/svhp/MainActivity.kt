@@ -680,7 +680,8 @@ class MainActivity : FragmentActivity() {
                     }
 
                     val isDialpadActive = currentRoute.contains("dial_pad_screen", ignoreCase = true) ||
-                            com.coolappstore.everdialer.by.svhp.view.components.NavBarVisibilityState.hideForDialpad
+                            (currentRoute.contains("recent_screen", ignoreCase = true) &&
+                                com.coolappstore.everdialer.by.svhp.view.components.NavBarVisibilityState.hideForDialpad)
                     val isContactDetailsActive = currentRoute.contains("contact_details_screen", ignoreCase = true)
                     val isDialpadCustomiseActive = currentRoute.contains("dialpad_customisation_screen", ignoreCase = true)
 

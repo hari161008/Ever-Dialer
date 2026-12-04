@@ -602,7 +602,7 @@ class CallService : InCallService() {
             val heldCall = allCalls.find { it.state == Call.STATE_HOLDING && it.parent == null }
             val ringingCall = allCalls.find { it.state == Call.STATE_RINGING }
 
-            if (activeCall != null && heldCall != null) {
+            if (activeCall != null && activeCall.state == Call.STATE_ACTIVE && heldCall != null) {
                 val num1 = activeCall.details?.handle?.schemeSpecificPart
                 val num2 = heldCall.details?.handle?.schemeSpecificPart
                 if (!num1.isNullOrBlank() && !num2.isNullOrBlank()) {

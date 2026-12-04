@@ -124,8 +124,8 @@ object MultiCallRecordStore {
             existing.indexOfFirst { it.id == currentSessionId }
         } else {
             existing.indexOfLast {
-                (numbersMatch(it.number1, number1) && numbersMatch(it.number2, number2)) ||
-                    (numbersMatch(it.number1, number2) && numbersMatch(it.number2, number1)) &&
+                ((numbersMatch(it.number1, number1) && numbersMatch(it.number2, number2)) ||
+                    (numbersMatch(it.number1, number2) && numbersMatch(it.number2, number1))) &&
                     (it.endTime == 0L || (System.currentTimeMillis() - it.startTime < 1_800_000L))
             }
         }

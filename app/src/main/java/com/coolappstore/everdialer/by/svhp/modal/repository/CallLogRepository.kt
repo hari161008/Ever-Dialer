@@ -256,8 +256,21 @@ class CallLogRepository(
             }
         }
 
+        val combineGroupCalls = prefs.getBoolean(PreferenceManager.KEY_COMBINE_GROUP_CALLS, true)
+        if (!combineGroupCalls) {
+            return callLogs
+        }
+
         val multiRecords = com.coolappstore.everdialer.by.svhp.controller.call.MultiCallRecordStore.getAllRecords(context)
         return combineMultiCalls(callLogs, multiRecords)
+    }
+
+    private fun isAnsweredCallEntry(entry: CallLogEntry): Boolean {
+        return entry.type != CallLog.Calls.MISSED_TYPE &&
+            entry.type != 5 /* CallLog.Calls.REJECTED_TYPE */ &&
+            entry.type != CallLog.Calls.BLOCKED_TYPE &&
+            entry.type != CallLog.Calls.VOICEMAIL_TYPE &&
+            entry.duration > 0L
     }
 
     private fun combineMultiCalls(
@@ -272,12 +285,17 @@ class CallLogRepository(
         for (i in callLogs.indices) {
             if (i in consumed) continue
             val entryA = callLogs[i]
+            if (!isAnsweredCallEntry(entryA)) {
+                result.add(entryA)
+                continue
+            }
             var combinedEntry: CallLogEntry? = null
 
             for (j in (i + 1) until minOf(i + 10, callLogs.size)) {
                 if (j in consumed) continue
                 val entryB = callLogs[j]
 
+                if (!isAnsweredCallEntry(entryB)) continue
                 if (entryA.number == entryB.number) continue
                 if (!isSameCalendarDay(entryA.date, entryB.date)) continue
 

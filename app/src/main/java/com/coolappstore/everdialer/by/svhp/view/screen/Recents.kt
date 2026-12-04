@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.*
 import android.content.Intent
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -120,7 +121,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
     val prefs = koinInject<com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager>()
     val pillNav = remember { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_PILL_NAV, true) }
 
-    var showDialpad by remember { mutableStateOf(false) }
+    var showDialpad by rememberSaveable { mutableStateOf(false) }
     var fabVisible by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -171,17 +172,28 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
 
     var fabCenter by remember { mutableStateOf<Offset?>(null) }
     var dialpadClosing by remember { mutableStateOf(false) }
-    val dialpadProgress = remember { Animatable(0f) }
+    val dialpadProgress = remember { Animatable(if (showDialpad) 1f else 0f) }
+
+    val recentsLifecycleState by recentsLifecycleOwner.lifecycle.currentStateFlow.collectAsState()
+    val isRecentsResumed = recentsLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+
+    SideEffect {
+        if (showDialpad && !dialpadClosing) {
+            NavBarVisibilityState.hideForDialpad = true
+        }
+    }
 
     LaunchedEffect(showDialpad) {
         NavBarVisibilityState.hideForDialpad = showDialpad
         if (showDialpad) {
             dialpadClosing = false
-            dialpadProgress.snapTo(0f)
-            dialpadProgress.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = com.coolappstore.everdialer.by.svhp.view.theme.animDuration(680), easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f))
-            )
+            if (dialpadProgress.value < 0.99f) {
+                dialpadProgress.snapTo(0f)
+                dialpadProgress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = com.coolappstore.everdialer.by.svhp.view.theme.animDuration(680), easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f))
+                )
+            }
         } else {
             dialpadProgress.snapTo(0f)
         }
@@ -214,7 +226,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
     }
 
     if (predictiveBackEnabled) {
-        PredictiveBackHandler(enabled = showDialpad && !dialpadClosing) { progressFlow ->
+        PredictiveBackHandler(enabled = showDialpad && !dialpadClosing && isRecentsResumed) { progressFlow ->
             var isCommitted = false
             try {
                 progressFlow.collect { backEvent ->
@@ -234,7 +246,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
             }
         }
     } else {
-        BackHandler(enabled = showDialpad && !dialpadClosing) {
+        BackHandler(enabled = showDialpad && !dialpadClosing && isRecentsResumed) {
             closeDialpad(null)
         }
     }
@@ -773,14 +785,12 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                 onDismiss = { closeDialpad(null) },
                                 closing = dialpadClosing,
                                 onNavigateToContact = { contactId, phoneNumber ->
-                                    closeDialpad {
-                                        navigator.navigate(
-                                            ContactDetailsScreenDestination(
-                                                contactId = contactId,
-                                                phoneNumber = phoneNumber
-                                            )
+                                    navigator.navigate(
+                                        ContactDetailsScreenDestination(
+                                            contactId = contactId,
+                                            phoneNumber = phoneNumber
                                         )
-                                    }
+                                    )
                                 }
                             )
                         }

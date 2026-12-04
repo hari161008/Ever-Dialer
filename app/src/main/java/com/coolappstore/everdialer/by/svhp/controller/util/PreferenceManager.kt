@@ -1632,6 +1632,7 @@ class PreferenceManager(context: Context) {
         const val KEY_PILL_NAV              = "pill_style_nav"
         const val KEY_SLIDE_TO_OPEN         = "slide_to_open"
         const val KEY_GROUP_CALLS_BY_LATEST = "group_calls_by_latest"
+        const val KEY_COMBINE_GROUP_CALLS   = "combine_group_calls"
         const val KEY_SHOW_SIMS_IN_CALL_LOGS = "show_sims_in_call_logs"
         const val KEY_SHOW_TOTAL_CALLS_MADE = "show_total_calls_made"
         // Dialpad Memory — on by default. When on, whatever digits are typed into the Dialpad

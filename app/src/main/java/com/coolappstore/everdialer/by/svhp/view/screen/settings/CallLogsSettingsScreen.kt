@@ -85,6 +85,7 @@ fun CallLogsSettingsScreen(
     }
 
     var groupCallsByLatest by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GROUP_CALLS_BY_LATEST, false)) }
+    var combineGroupCalls by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_COMBINE_GROUP_CALLS, true)) }
     var showSimsInCallLogs by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_SIMS_IN_CALL_LOGS, prefs.getShowSimsInCallLogsDefault())) }
     var showTotalCallsMade by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_TOTAL_CALLS_MADE, false)) }
     var nameNonContactsAsUnknown by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_NAME_NON_CONTACTS_AS_UNKNOWN, true)) }
@@ -541,6 +542,22 @@ fun CallLogsSettingsScreen(
                             onCheckedChange = {
                                 showTotalCallsMade = it
                                 prefs.setBoolean(PreferenceManager.KEY_SHOW_TOTAL_CALLS_MADE, it)
+                            }
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Combine and show group calls",
+                            supporting = "Merge simultaneous or conference calls into one entry instead of showing them separately",
+                            leadingIcon = Icons.Outlined.Group,
+                            iconContainerColor = ColorTeal,
+                            checked = combineGroupCalls,
+                            modifier = Modifier.settingsSearchHighlight("combine_group_calls", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                combineGroupCalls = it
+                                prefs.setBoolean(PreferenceManager.KEY_COMBINE_GROUP_CALLS, it)
                             }
                         )
                     }

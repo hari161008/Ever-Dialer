@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.PhoneCallback
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -293,43 +294,13 @@ fun DialPadScreen(
     navigator: DestinationsNavigator,
     initialNumber: String? = null
 ) {
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { true }
-    )
     val sheetScope = rememberCoroutineScope()
 
-    // See DialPadContent's `closing` param doc — flipping this (rather than clearing focus from
-    // out here) is what actually reaches the search field's real focus manager, since the sheet
-    // renders in its own separate Dialog window.
+    // See DialPadContent's `closing` param doc — flipping this clears focus and hides IME
+    // cleanly before the slide-down starts.
     var dialpadClosing by remember { mutableStateOf(false) }
-    // Catch a swipe-down or scrim-tap dismiss the moment the drag/tap decides to close the sheet
-    // (sheetState.targetValue flips to Hidden), not only once onDismissRequest fires after the
-    // sheet's own hide animation has already finished playing — otherwise the search field keeps
-    // its focus and the keyboard stays up for that whole animation before finally hiding, which is
-    // exactly the "sometimes" glitch (X button / back already set dialpadClosing immediately and
-    // don't have this gap; only swipe/scrim-tap went through the delayed onDismissRequest path).
-    //
-    // sheetState.targetValue actually starts at Hidden too, for the single frame before the sheet's
-    // own internal LaunchedEffect calls show() to open it — so naively treating "target == Hidden"
-    // as "closing" misfired on that very first frame and permanently blocked the search field from
-    // ever focusing (via DialPadContent's `closing`-gated focusProperties) even on a fresh open.
-    // hasOpenedOnce guards against that: we only start treating a Hidden target as a real close
-    // once the sheet has actually reached a non-Hidden target at least once first.
-    var hasOpenedOnce by remember { mutableStateOf(false) }
-    LaunchedEffect(sheetState) {
-        snapshotFlow { sheetState.targetValue }.collect { target ->
-            if (target != SheetValue.Hidden) {
-                hasOpenedOnce = true
-            } else if (hasOpenedOnce) {
-                dialpadClosing = true
-            }
-        }
-    }
 
-    // Lock the window so the keyboard never pushes the bottom sheet up.
-    // WindowCompat.setDecorFitsSystemWindows(false) in MainActivity normally causes
-    // the sheet to resize with the IME; overriding softInputMode here prevents that.
+    // Lock the window so the keyboard never pushes the dialpad up.
     val view = LocalView.current
     DisposableEffect(Unit) {
         val window = (view.context as? android.app.Activity)?.window
@@ -337,19 +308,30 @@ fun DialPadScreen(
         window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
         onDispose {
             window?.setSoftInputMode(prevMode)
+            com.coolappstore.everdialer.by.svhp.view.components.NavBarVisibilityState.hideForDialpad = false
         }
     }
 
-    // ModalBottomSheet.animateTo(targetValue, animationSpec) is internal, so we can't hand it a
-    // custom spec to slow down its own animation. Instead we drive a manual slide + scrim fade
-    // over the sheet content ourselves — slow and smooth — then finish the real dismiss/
-    // navigation once that completes. Animating the scrim's alpha down alongside the slide (not
-    // just translating the content) avoids the dim background cutting out abruptly the instant
-    // the Dialog is torn down at the end, leaving the same (quicker) swipe-to-dismiss untouched.
+    SideEffect {
+        if (!dialpadClosing) {
+            com.coolappstore.everdialer.by.svhp.view.components.NavBarVisibilityState.hideForDialpad = true
+        }
+    }
+
+    val dialpadLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val dialpadLifecycleState by dialpadLifecycleOwner.lifecycle.currentStateFlow.collectAsState()
+    val isDialpadResumed = dialpadLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+
+    var hasEnteredOnce by rememberSaveable { mutableStateOf(false) }
     val closeProgress = remember { Animatable(0f) }
-    val openAlpha = remember { Animatable(0f) }
+    val openAlpha = remember { Animatable(if (hasEnteredOnce) 1f else 0f) }
     LaunchedEffect(Unit) {
-        openAlpha.animateTo(1f, tween(durationMillis = com.coolappstore.everdialer.by.svhp.view.theme.animDuration(400), easing = FastOutSlowInEasing))
+        if (!hasEnteredOnce) {
+            hasEnteredOnce = true
+            openAlpha.animateTo(1f, tween(durationMillis = com.coolappstore.everdialer.by.svhp.view.theme.animDuration(400), easing = FastOutSlowInEasing))
+        } else {
+            openAlpha.snapTo(1f)
+        }
     }
     LaunchedEffect(dialpadClosing) {
         if (dialpadClosing && closeProgress.value < 1f && !closeProgress.isRunning) {
@@ -357,41 +339,19 @@ fun DialPadScreen(
         }
     }
     val slowSlideSpec = tween<Float>(durationMillis = com.coolappstore.everdialer.by.svhp.view.theme.animDuration(650), easing = FastOutSlowInEasing)
-    // Fixed dp offsets don't clear the screen on taller devices, so the sheet gets torn down
-    // mid-slide and appears to vanish abruptly. Basing it on the actual screen height (plus a
-    // buffer for the status/nav bars) guarantees it's fully off-screen before removal.
     val dialpadConfiguration = LocalConfiguration.current
     val slideDistance = dialpadConfiguration.screenHeightDp.dp + 150.dp
 
-    // ModalBottomSheet fires onDismissRequest itself once sheetState reaches Hidden (e.g. after
-    // a swipe-down completes). Without this guard, that auto-fire would also call navigateUp()
-    // right after we navigate forward to Contact Info, popping DialPadScreen off the back stack —
-    // so pressing back from Contact Info would skip past the dialpad entirely instead of
-    // returning to it.
-    var didNavigateAway by remember { mutableStateOf(false) }
-
     fun finishDismiss() {
-        if (!didNavigateAway) {
-            didNavigateAway = true
-            if (navController.currentDestination?.route?.contains("dial_pad_screen") == true) {
-                navigator.navigateUp()
-            }
+        if (navController.currentDestination?.route?.contains("dial_pad_screen") == true) {
+            navigator.navigateUp()
         }
     }
 
-    // Used by swipe-down / scrim tap / predictive back — sheetState has already played its own
-    // (quicker) hide animation by the time onDismissRequest fires, so just finish up.
-    fun animateDismiss() {
-        if (didNavigateAway) return
-        dialpadClosing = true
-        finishDismiss()
-    }
-
-    // Used by the X button — plays our own slow, smooth slide-down instead of relying on the
-    // sheet's quicker default.
     fun closeWithSlowAnimation() {
-        if (didNavigateAway) return
+        if (dialpadClosing) return
         dialpadClosing = true
+        com.coolappstore.everdialer.by.svhp.view.components.NavBarVisibilityState.hideForDialpad = false
         sheetScope.launch {
             closeProgress.animateTo(1f, slowSlideSpec)
         }.invokeOnCompletion {
@@ -399,29 +359,10 @@ fun DialPadScreen(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = { animateDismiss() },
-        sheetState = sheetState,
-        // The default containerColor/shape/dragHandle paint their own background surface that
-        // sits BEHIND whatever we put in the content slot below. Animating only our content with
-        // Modifier.offset moved the buttons/text but left that background surface fixed in
-        // place, so the background appeared static while only the elements slid down. Making the
-        // sheet itself fully transparent and drawing our own background + handle inside the
-        // offset Box (below) means the background now moves together with the content as one
-        // unit during the slide.
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = Color.Transparent,
-        tonalElevation = 0.dp,
-        // No dim behind the sheet.
-        scrimColor = Color.Transparent,
-        // Stop the sheet from reserving its own system-bar inset padding around the content —
-        // that reserved space stayed transparent once containerColor became Transparent, showing
-        // as a gap between the sheet's visible bottom and the actual screen edge. We apply the
-        // navigation-bar inset ourselves inside the Surface below instead, so the background
-        // extends all the way to the screen edge and only the content is padded above it.
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        dragHandle = null
-    ) {
+    // Hosted directly inside NavHost (not in a separate Dialog/ModalBottomSheet window) so
+    // navigating to Contact Info keeps the dialpad open underneath and uses the app-wide
+    // opening and closing destination animations.
+    Box(modifier = Modifier.fillMaxSize()) {
         val prefs = koinInject<PreferenceManager>()
         val settingsState by prefs.settingsChanged.collectAsState()
         val bgType = remember(settingsState) { prefs.getString(PreferenceManager.KEY_DIALPAD_BG_TYPE, "none") ?: "none" }
@@ -447,30 +388,18 @@ fun DialPadScreen(
         val isWallpaper = bgType == "wallpaper"
         DisposableEffect(isWallpaper) {
             val activityWindow = (view.context as? android.app.Activity)?.window
-            var parent: android.view.ViewParent? = view.parent
-            var dialogWindow: android.view.Window? = null
-            while (parent != null) {
-                if (parent is androidx.compose.ui.window.DialogWindowProvider) {
-                    dialogWindow = parent.window
-                    break
-                }
-                parent = parent.parent
-            }
-            val windows = listOfNotNull(dialogWindow, activityWindow)
-            if (isWallpaper) {
-                for (w in windows) {
-                    com.coolappstore.everdialer.by.svhp.controller.util.WallpaperWindowManager.setWallpaperActive(
-                        w,
-                        if (w == dialogWindow) "DialpadDialog" else "DialpadActivity",
-                        true
-                    )
-                }
+            if (isWallpaper && activityWindow != null) {
+                com.coolappstore.everdialer.by.svhp.controller.util.WallpaperWindowManager.setWallpaperActive(
+                    activityWindow,
+                    "DialpadActivity",
+                    true
+                )
             }
             onDispose {
-                for (w in windows) {
+                if (activityWindow != null) {
                     com.coolappstore.everdialer.by.svhp.controller.util.WallpaperWindowManager.setWallpaperActive(
-                        w,
-                        if (w == dialogWindow) "DialpadDialog" else "DialpadActivity",
+                        activityWindow,
+                        "DialpadActivity",
                         false
                     )
                 }
@@ -525,7 +454,7 @@ fun DialPadScreen(
                     prefs.getBoolean(PreferenceManager.KEY_PREDICTIVE_BACK_GESTURE, true)
                 }
                 if (predictiveBackEnabled) {
-                    PredictiveBackHandler(enabled = !dialpadClosing && !didNavigateAway) { progressFlow ->
+                    PredictiveBackHandler(enabled = !dialpadClosing && isDialpadResumed) { progressFlow ->
                         var isCommitted = false
                         try {
                             progressFlow.collect { backEvent ->
@@ -543,7 +472,7 @@ fun DialPadScreen(
                         }
                     }
                 } else {
-                    BackHandler(enabled = !dialpadClosing && !didNavigateAway) { closeWithSlowAnimation() }
+                    BackHandler(enabled = !dialpadClosing && isDialpadResumed) { closeWithSlowAnimation() }
                 }
                 val density = LocalDensity.current
                 val slideDistancePx = with(density) { slideDistance.toPx() }
@@ -603,6 +532,7 @@ fun DialPadScreen(
                                     sheetScope.launch {
                                         if (shouldDismiss) {
                                             dialpadClosing = true
+                                            com.coolappstore.everdialer.by.svhp.view.components.NavBarVisibilityState.hideForDialpad = false
                                             val duration = ((1f - progress) * 360).toInt().coerceIn(160, 380)
                                             closeProgress.animateTo(
                                                 targetValue = 1f,
@@ -635,14 +565,7 @@ fun DialPadScreen(
                         navigator = navigator,
                         onDismiss = { closeWithSlowAnimation() },
                         closing = dialpadClosing,
-                        // Because this screen's content is a ModalBottomSheet (its own Dialog window), the
-                        // NavHost's normal slide/fade destination transition can't visually animate it — a
-                        // Dialog window ignores the parent's transition offsets. So instead of navigating
-                        // immediately (which just swapped destinations with no visible motion), we play our
-                        // own slow, smooth slide-down first, then navigate once it's finished — giving
-                        // Contact Info a gentle reveal instead of popping in instantly.
                         onNavigateToContact = { contactId, phoneNumber ->
-                            didNavigateAway = true
                             navigator.navigate(ContactDetailsScreenDestination(contactId = contactId, phoneNumber = phoneNumber))
                         }
                     )
@@ -720,10 +643,13 @@ fun DialPadContent(
 
     val allContacts by contactsVM.allContacts.collectAsState()
     fun navigateToContact(contactId: String? = null, phoneNumber: String? = null) {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        ViewCompat.getWindowInsetsController(view)?.hide(WindowInsetsCompat.Type.ime())
         if (onNavigateToContact != null) onNavigateToContact(contactId, phoneNumber)
         else navigator?.navigate(ContactDetailsScreenDestination(contactId = contactId, phoneNumber = phoneNumber))
     }
-    var number by remember(initialNumber) {
+    var number by rememberSaveable(initialNumber) {
         mutableStateOf(initialNumber ?: if (dialpadMemoryEnabled) DialpadDraftHolder.pendingNumber else "")
     }
     var showAddContactChoiceDialog by remember { mutableStateOf(false) }
@@ -735,7 +661,7 @@ fun DialPadContent(
     // Where new digits get inserted / backspace deletes from. Defaults to the end of the number
     // (normal typing behaviour), but the user can tap anywhere in the number to move it, so they
     // can fill in a missing digit in the middle without having to delete and retype everything.
-    var cursorPosition by remember(initialNumber) { mutableIntStateOf(number.length) }
+    var cursorPosition by rememberSaveable(initialNumber) { mutableIntStateOf(number.length) }
 
     // Route every edit through these so the cursor position stays correct and consistent no
     // matter where the edit originates from (dialpad keys, backspace, paste, clipboard banner,
@@ -800,7 +726,7 @@ fun DialPadContent(
             shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
         )
     }
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     val soundPool = remember { buildDtmfSoundPool(context) }
 
     // Filter state for the search bar's Filter button (Contacts / Non contacts / Contact
