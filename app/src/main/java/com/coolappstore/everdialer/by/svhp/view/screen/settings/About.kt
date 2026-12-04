@@ -319,6 +319,20 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         )
                     }
 
+                    RivoExpressiveCard {
+                        RivoListItem(
+                            headline = "Contributors",
+                            supporting = "Developers & contributors behind Ever Dialer",
+                            leadingIcon = Icons.Outlined.Groups,
+                            iconContainerColor = ColorDeepPurp,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("contributors_link", highlightedKey) { highlightedKey = null },
+                            onClick = {
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.ContributorsScreenDestination)
+                            }
+                        )
+                    }
+
                     if (AppFeatures.isDonationAvailable) {
                         // Huge modern Donate container with animated Mount Fuji vector elements in the background
                         DonateContainer(

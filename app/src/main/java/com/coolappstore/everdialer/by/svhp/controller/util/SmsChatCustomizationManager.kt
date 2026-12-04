@@ -1,13 +1,30 @@
 package com.coolappstore.everdialer.by.svhp.controller.util
 
+data class ChatBackgroundSpec(
+    val type: String = "none",
+    val path: String = "",
+    val zoom: Float = 1f,
+    val panX: Float = 0f,
+    val panY: Float = 0f,
+    val dim: Float = 0f,
+    val blur: Float = 0f,
+    val videoSpeed: Float = 1.0f,
+    val legacyUri: String? = null
+) {
+    val file: java.io.File?
+        get() = path.takeIf { it.isNotBlank() }?.let { java.io.File(it) }?.takeIf { it.exists() }
+    val hasCustomBackground: Boolean
+        get() = type == "wallpaper" || ((type == "picture" || type == "video") && file != null) || !legacyUri.isNullOrBlank()
+}
+
 /**
  * Manages per-chat and global customization for SMS conversations:
- * - Wallpaper URI (photo picker URI)
+ * - Custom Background (none / wallpaper / picture / video with zoom, pan, dim, blur & speed)
+ * - Legacy Wallpaper URI fallback
  * - Solid Background Color (ARGB Int)
  * - Outgoing Bubble Color (ARGB Int)
  * - Incoming Bubble Color (ARGB Int)
  * - Chat Text Size (sp Float)
- * - Blur Effects (Master + per-element toggles & configs for Top Bar, Bottom Bar, Message Bubbles)
  */
 object SmsChatCustomizationManager {
 
@@ -26,6 +43,58 @@ object SmsChatCustomizationManager {
         val digits = address.filter { it.isDigit() }
         if (digits.length >= 7) return digits.takeLast(10)
         return address.filter { it.isLetterOrDigit() }.lowercase()
+    }
+
+    fun bgPrefix(address: String = ""): String {
+        val norm = normalizeAddress(address)
+        return if (norm.isNotBlank()) "sms_chat_$norm" else "sms_chat_global"
+    }
+
+    fun getBackgroundSpecForScope(prefs: PreferenceManager, address: String = ""): ChatBackgroundSpec {
+        val prefix = bgPrefix(address)
+        val type = prefs.getString("${prefix}_bg_type", "none") ?: "none"
+        val path = prefs.getString("${prefix}_bg_path", "") ?: ""
+        val legacyKey = normalizeAddress(address).let { norm ->
+            if (norm.isNotBlank()) "sms_custom_wallpaper_uri_$norm" else PREF_KEY_GLOBAL_WALLPAPER_URI
+        }
+        val legacyUri = prefs.getString(legacyKey, null)?.takeIf { it.isNotBlank() }
+        return ChatBackgroundSpec(
+            type = if (type == "none" && legacyUri != null) "legacy" else type,
+            path = path,
+            zoom = prefs.getFloat("${prefix}_bg_zoom", 1f),
+            panX = prefs.getFloat("${prefix}_bg_pan_x", 0f),
+            panY = prefs.getFloat("${prefix}_bg_pan_y", 0f),
+            dim = prefs.getFloat("${prefix}_bg_dim", 0f),
+            blur = prefs.getFloat("${prefix}_bg_blur", 0f),
+            videoSpeed = prefs.getFloat("${prefix}_bg_video_speed", 1.0f),
+            legacyUri = legacyUri
+        )
+    }
+
+    fun getBackgroundSpec(prefs: PreferenceManager, address: String = ""): ChatBackgroundSpec {
+        if (normalizeAddress(address).isNotBlank()) {
+            val chatSpec = getBackgroundSpecForScope(prefs, address)
+            if (chatSpec.hasCustomBackground) return chatSpec
+        }
+        return getBackgroundSpecForScope(prefs, "")
+    }
+
+    fun clearBackgroundSpec(context: android.content.Context, prefs: PreferenceManager, address: String = "") {
+        val prefix = bgPrefix(address)
+        listOf("type", "path", "zoom", "pan_x", "pan_y", "dim", "blur", "video_speed").forEach { suffix ->
+            prefs.remove("${prefix}_bg_${suffix}")
+        }
+        setWallpaperUri(prefs, address, null)
+        BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
+    }
+
+    fun setWallpaperBackground(context: android.content.Context, prefs: PreferenceManager, address: String = "") {
+        val prefix = bgPrefix(address)
+        prefs.setString("${prefix}_bg_type", "wallpaper")
+        prefs.setString("${prefix}_bg_path", "")
+        setWallpaperUri(prefs, address, null)
+        setBackgroundColor(prefs, address, null)
+        BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
     }
 
     // ── Wallpaper URI ───────────────────────────────────────────────────────────
@@ -193,6 +262,10 @@ object SmsChatCustomizationManager {
 
     fun resetChatCustomization(prefs: PreferenceManager, address: String) {
         val norm = normalizeAddress(address)
+        val prefix = bgPrefix(address)
+        listOf("type", "path", "zoom", "pan_x", "pan_y", "dim", "blur", "video_speed").forEach { suffix ->
+            prefs.remove("${prefix}_bg_${suffix}")
+        }
         if (norm.isNotBlank()) {
             prefs.remove("sms_custom_wallpaper_uri_$norm")
             prefs.remove("sms_custom_bg_color_$norm")

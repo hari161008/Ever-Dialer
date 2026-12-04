@@ -375,7 +375,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                 }
             }
 
-            // Appearance Section
+            // Appearance & Chat customisation Section
             item {
                 RivoAnimatedSection(delayMs = 40L) {
                     Column {
@@ -391,20 +391,10 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     navigator.navigate(SmsAppearanceSettingsScreenDestination())
                                 }
                             )
-                        }
-                    }
-                }
-            }
-
-            // Chat customisation Section
-            item {
-                RivoAnimatedSection(delayMs = 60L) {
-                    Column {
-                        RivoSectionHeader("Chat customisation")
-                        RivoExpressiveCard {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                             RivoListItem(
                                 headline = "Chat customisation",
-                                supporting = "Wallpaper, bubble colors, text size & text animation",
+                                supporting = "Background, bubble colors, text size & text animation",
                                 leadingIcon = Icons.Outlined.Wallpaper,
                                 iconContainerColor = ColorTeal,
                                 trailingIcon = Icons.Default.ChevronRight,

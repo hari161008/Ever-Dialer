@@ -1,10 +1,7 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
-import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -13,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.coolappstore.everdialer.by.svhp.controller.util.BackgroundMediaManager
+import com.coolappstore.everdialer.by.svhp.controller.util.ChatBackgroundSpec
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
 import com.coolappstore.everdialer.by.svhp.view.components.*
@@ -47,7 +45,10 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.TextAnimationScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import java.io.File
 import kotlin.math.roundToInt
 
 private val ColorTeal   = Color(0xFF009688)
@@ -67,15 +68,17 @@ fun SmsChatCustomizationScreen(
     val address = initialAddress
     val contactName = initialContactName.ifBlank { null }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
 
     val isChatSpecific = address.isNotBlank()
     var applyGlobally by remember { mutableStateOf(!isChatSpecific) }
     val effectiveAddress = if (applyGlobally) "" else address
+    val effectiveBgPrefix = SmsChatCustomizationManager.bgPrefix(effectiveAddress)
 
-    var wallpaperUri by remember(settingsVer, effectiveAddress) {
-        mutableStateOf(SmsChatCustomizationManager.getWallpaperUri(prefs, effectiveAddress))
+    var bgSpec by remember(settingsVer, effectiveAddress) {
+        mutableStateOf(SmsChatCustomizationManager.getBackgroundSpecForScope(prefs, effectiveAddress))
     }
     var bgColorInt by remember(settingsVer, effectiveAddress) {
         mutableStateOf(SmsChatCustomizationManager.getBackgroundColor(prefs, effectiveAddress))
@@ -90,6 +93,8 @@ fun SmsChatCustomizationScreen(
         mutableFloatStateOf(SmsChatCustomizationManager.getTextSize(prefs, effectiveAddress))
     }
 
+    var showBgOptionsPopup by remember { mutableStateOf(false) }
+    var bgEditorMediaState by remember { mutableStateOf<Triple<File, Boolean, String>?>(null) }
     var showBgColorPicker by remember { mutableStateOf(false) }
     var showBubbleColorPicker by remember { mutableStateOf(false) }
     var bubbleTab by remember { mutableIntStateOf(0) } // 0 = Outgoing, 1 = Incoming
@@ -109,23 +114,6 @@ fun SmsChatCustomizationScreen(
     }
     val appCornerRadius = remember(settingsVer) {
         prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f)
-    }
-
-    val photoLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            } catch (_: Exception) {}
-            val uriStr = uri.toString()
-            wallpaperUri = uriStr
-            SmsChatCustomizationManager.setWallpaperUri(prefs, effectiveAddress, uriStr)
-            Toast.makeText(context, "Wallpaper updated", Toast.LENGTH_SHORT).show()
-        }
     }
 
     RivoSettingsScaffold(
@@ -159,7 +147,8 @@ fun SmsChatCustomizationScreen(
                     IconButton(
                         onClick = {
                             SmsChatCustomizationManager.resetChatCustomization(prefs, effectiveAddress)
-                            wallpaperUri = null
+                            BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
+                            bgSpec = ChatBackgroundSpec()
                             bgColorInt = null
                             outgoingColorInt = null
                             incomingColorInt = null
@@ -221,7 +210,7 @@ fun SmsChatCustomizationScreen(
                         Column {
                             RivoSectionHeader("Live Preview")
                             LiveChatPreviewCard(
-                                wallpaperUri = wallpaperUri,
+                                bgSpec = bgSpec,
                                 bgColorInt = bgColorInt,
                                 outgoingColorInt = outgoingColorInt,
                                 incomingColorInt = incomingColorInt,
@@ -235,54 +224,94 @@ fun SmsChatCustomizationScreen(
                     }
                 }
 
-                // ── Section 1: Wallpaper & Background ───────────────────────────
+                // ── Section 1: Custom Background & Solid Color ──────────────────
                 item {
                     RivoAnimatedSection(delayMs = 40L) {
                         Column {
-                            RivoSectionHeader("Wallpaper & Background")
+                            RivoSectionHeader("Custom Background")
                             RivoExpressiveCard {
+                                val bgLabel = when (bgSpec.type) {
+                                    "wallpaper" -> "Device Wallpaper"
+                                    "picture" -> "Custom Picture"
+                                    "video" -> "Custom Video"
+                                    "legacy" -> "Custom Wallpaper"
+                                    else -> "None (Default)"
+                                }
+
+                                RivoListItem(
+                                    headline = "Chat Background",
+                                    supporting = "Currently: $bgLabel",
+                                    leadingIcon = Icons.Outlined.Wallpaper,
+                                    iconContainerColor = ColorPurple,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    onClick = { showBgOptionsPopup = true }
+                                )
+
+                                if (bgSpec.hasCustomBackground) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        if (bgSpec.type != "wallpaper" && bgSpec.type != "legacy") {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    bgSpec.file?.let { file ->
+                                                        bgEditorMediaState = Triple(file, bgSpec.type == "video", bgSpec.type)
+                                                    }
+                                                },
+                                                modifier = Modifier.weight(1f),
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.Tune,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text("Edit / Adjust")
+                                            }
+                                        }
+
+                                        Button(
+                                            onClick = {
+                                                SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
+                                                bgSpec = ChatBackgroundSpec()
+                                                Toast.makeText(context, "Default background restored", Toast.LENGTH_SHORT).show()
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                            ),
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.DeleteOutline,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text("Remove")
+                                        }
+                                    }
+                                }
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                )
+
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        FilledTonalButton(
-                                            onClick = { photoLauncher.launch(arrayOf("image/*")) },
-                                            modifier = Modifier.weight(1f),
-                                            shape = RoundedCornerShape(14.dp)
-                                        ) {
-                                            Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Text("Pick photo wallpaper", style = MaterialTheme.typography.labelLarge)
-                                        }
-
-                                        if (wallpaperUri != null || bgColorInt != null) {
-                                            FilledTonalIconButton(
-                                                onClick = {
-                                                    wallpaperUri = null
-                                                    bgColorInt = null
-                                                    SmsChatCustomizationManager.setWallpaperUri(prefs, effectiveAddress, null)
-                                                    SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, null)
-                                                    Toast.makeText(context, "Background cleared", Toast.LENGTH_SHORT).show()
-                                                },
-                                                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                                                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                                )
-                                            ) {
-                                                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Clear background")
-                                            }
-                                        }
-                                    }
-
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-
                                     Text(
                                         text = "Solid background color",
                                         style = MaterialTheme.typography.labelMedium,
@@ -307,14 +336,22 @@ fun SmsChatCustomizationScreen(
 
                                     MaterialYouColorPaletteRow(
                                         presets = bgPresets,
-                                        selectedColorInt = if (wallpaperUri == null) bgColorInt else null,
-                                        isPresetActive = wallpaperUri == null && bgColorInt != null && bgColorInt in bgPresets,
-                                        isCustomSelected = wallpaperUri == null && bgColorInt != null && bgColorInt !in bgPresets,
+                                        selectedColorInt = if (!bgSpec.hasCustomBackground) bgColorInt else null,
+                                        isPresetActive = !bgSpec.hasCustomBackground && bgColorInt != null && bgColorInt in bgPresets,
+                                        isCustomSelected = !bgSpec.hasCustomBackground && bgColorInt != null && bgColorInt !in bgPresets,
+                                        showDefaultOption = true,
+                                        isDefaultSelected = !bgSpec.hasCustomBackground && bgColorInt == null,
+                                        onDefaultSelected = {
+                                            SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
+                                            SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, null)
+                                            bgSpec = ChatBackgroundSpec()
+                                            bgColorInt = null
+                                        },
                                         onPresetSelected = { cInt ->
-                                            wallpaperUri = null
-                                            bgColorInt = cInt
-                                            SmsChatCustomizationManager.setWallpaperUri(prefs, effectiveAddress, null)
+                                            SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
                                             SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, cInt)
+                                            bgSpec = ChatBackgroundSpec()
+                                            bgColorInt = cInt
                                         },
                                         onPickerClick = { showBgColorPicker = true }
                                     )
@@ -352,32 +389,12 @@ fun SmsChatCustomizationScreen(
                                         }
                                     )
 
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = if (bubbleTab == 0) "Outgoing bubble color" else "Incoming bubble color",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        TextButton(
-                                            onClick = {
-                                                if (bubbleTab == 0) {
-                                                    outgoingColorInt = null
-                                                    SmsChatCustomizationManager.setOutgoingBubbleColor(prefs, effectiveAddress, null)
-                                                } else {
-                                                    incomingColorInt = null
-                                                    SmsChatCustomizationManager.setIncomingBubbleColor(prefs, effectiveAddress, null)
-                                                }
-                                                Toast.makeText(context, "Restored default theme color", Toast.LENGTH_SHORT).show()
-                                            }
-                                        ) {
-                                            Text("Reset", style = MaterialTheme.typography.labelMedium)
-                                        }
-                                    }
+                                    Text(
+                                        text = if (bubbleTab == 0) "Outgoing bubble color" else "Incoming bubble color",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
 
                                     val bubblePresets = remember(bubbleTab) {
                                         if (bubbleTab == 0) {
@@ -401,6 +418,17 @@ fun SmsChatCustomizationScreen(
                                         selectedColorInt = activeBubbleColor,
                                         isPresetActive = activeBubbleColor != null && activeBubbleColor in bubblePresets,
                                         isCustomSelected = activeBubbleColor != null && activeBubbleColor !in bubblePresets,
+                                        showDefaultOption = true,
+                                        isDefaultSelected = activeBubbleColor == null,
+                                        onDefaultSelected = {
+                                            if (bubbleTab == 0) {
+                                                outgoingColorInt = null
+                                                SmsChatCustomizationManager.setOutgoingBubbleColor(prefs, effectiveAddress, null)
+                                            } else {
+                                                incomingColorInt = null
+                                                SmsChatCustomizationManager.setIncomingBubbleColor(prefs, effectiveAddress, null)
+                                            }
+                                        },
                                         onPresetSelected = { cInt ->
                                             if (bubbleTab == 0) {
                                                 outgoingColorInt = cInt
@@ -523,17 +551,75 @@ fun SmsChatCustomizationScreen(
             }
         }
 
+    if (showBgOptionsPopup) {
+        CustomBackgroundOptionsPopup(
+            target = CustomBackgroundTarget.SMS_CHAT,
+            currentType = bgSpec.type,
+            dialogTitle = "Choose Chat Background",
+            dialogSubtitle = "Personalise chat background with wallpaper, photo, or video",
+            noneSubtitle = "Default solid chat theme",
+            onDismiss = { showBgOptionsPopup = false },
+            onSelectNone = {
+                SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
+                bgSpec = ChatBackgroundSpec()
+                Toast.makeText(context, "Default background applied", Toast.LENGTH_SHORT).show()
+                showBgOptionsPopup = false
+            },
+            onSelectWallpaper = {
+                SmsChatCustomizationManager.setWallpaperBackground(context, prefs, effectiveAddress)
+                bgColorInt = null
+                bgSpec = SmsChatCustomizationManager.getBackgroundSpecForScope(prefs, effectiveAddress)
+                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                showBgOptionsPopup = false
+            },
+            onOpenEditor = { file, isVideo, type ->
+                bgEditorMediaState = Triple(file, isVideo, type)
+                showBgOptionsPopup = false
+            }
+        )
+    }
+
+    bgEditorMediaState?.let { (file, isVideo, type) ->
+        CustomBackgroundEditorDialog(
+            target = CustomBackgroundTarget.SMS_CHAT,
+            mediaFile = file,
+            isVideo = isVideo,
+            bgType = type,
+            prefixOverride = effectiveBgPrefix,
+            initialZoom = bgSpec.zoom,
+            initialPanX = bgSpec.panX,
+            initialPanY = bgSpec.panY,
+            initialDim = bgSpec.dim,
+            initialBlur = bgSpec.blur,
+            initialVideoSpeed = bgSpec.videoSpeed,
+            onDismiss = {
+                scope.launch(Dispatchers.IO) {
+                    BackgroundMediaManager.cleanupFileIfInCache(context, file)
+                }
+                bgEditorMediaState = null
+            },
+            onSaveSuccess = {
+                SmsChatCustomizationManager.setWallpaperUri(prefs, effectiveAddress, null)
+                SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, null)
+                bgColorInt = null
+                bgSpec = SmsChatCustomizationManager.getBackgroundSpecForScope(prefs, effectiveAddress)
+                bgEditorMediaState = null
+                BackgroundMediaManager.autoCleanInBackground(context, prefs)
+            }
+        )
+    }
+
     if (showBgColorPicker) {
         FloatingColorPickerDialog(
             title = "Background Color",
             initialColor = bgColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.surface,
             onDismiss = { showBgColorPicker = false },
             onColorSelected = { selColor ->
-                wallpaperUri = null
                 val argb = selColor.toArgb()
-                bgColorInt = argb
-                SmsChatCustomizationManager.setWallpaperUri(prefs, effectiveAddress, null)
+                SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
                 SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, argb)
+                bgSpec = ChatBackgroundSpec()
+                bgColorInt = argb
                 showBgColorPicker = false
             }
         )
@@ -623,7 +709,7 @@ private fun RivoPillSegmentedTabs(
 
 @Composable
 private fun LiveChatPreviewCard(
-    wallpaperUri: String?,
+    bgSpec: ChatBackgroundSpec,
     bgColorInt: Int?,
     outgoingColorInt: Int?,
     incomingColorInt: Int?,
@@ -633,6 +719,7 @@ private fun LiveChatPreviewCard(
     smsAvatarConfig: AvatarDisplayConfig,
     autoColorAvatars: Boolean
 ) {
+    val context = LocalContext.current
     val cardRadius = LocalCardCornerRadius.current
     val previewShape = RoundedCornerShape(cardRadius)
 
@@ -679,22 +766,73 @@ private fun LiveChatPreviewCard(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
-                        if (bgColorInt != null && wallpaperUri.isNullOrBlank()) {
-                            Modifier.background(Color(bgColorInt))
-                        } else if (wallpaperUri.isNullOrBlank()) {
-                            Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        if (!bgSpec.hasCustomBackground) {
+                            Modifier.background(bgColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceContainerLow)
                         } else {
                             Modifier
                         }
                     )
             ) {
-                if (!wallpaperUri.isNullOrBlank()) {
-                    AsyncImage(
-                        model = Uri.parse(wallpaperUri),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                when (bgSpec.type) {
+                    "wallpaper" -> {
+                        val wallpaperDrawable = remember {
+                            try {
+                                android.app.WallpaperManager.getInstance(context).drawable
+                            } catch (_: Throwable) { null }
+                        }
+                        if (wallpaperDrawable != null) {
+                            AsyncImage(
+                                model = wallpaperDrawable,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.38f),
+                                                MaterialTheme.colorScheme.surface
+                                            )
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Wallpaper,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                )
+                            }
+                        }
+                    }
+                    "picture", "video" -> {
+                        DialpadBackgroundLayer(
+                            bgType = bgSpec.type,
+                            bgFile = bgSpec.file,
+                            bgZoom = bgSpec.zoom,
+                            bgPanX = bgSpec.panX,
+                            bgPanY = bgSpec.panY,
+                            bgDim = bgSpec.dim,
+                            bgBlur = bgSpec.blur,
+                            bgVideoSpeed = bgSpec.videoSpeed
+                        )
+                    }
+                    "legacy" -> {
+                        bgSpec.legacyUri?.let { uriStr ->
+                            AsyncImage(
+                                model = Uri.parse(uriStr),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    }
                 }
             }
 

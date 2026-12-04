@@ -80,7 +80,8 @@ enum class CustomBackgroundTarget(val prefix: String, val title: String) {
     ONGOING("ongoing", "Ongoing Call"),
     DIALPAD("dialpad", "Dialpad"),
     CONTACT_HEADER("contact_header", "Contact Header"),
-    CONTACT_INFO("contact_info", "Contact Info")
+    CONTACT_INFO("contact_info", "Contact Info"),
+    SMS_CHAT("sms_chat", "SMS Chat")
 }
 
 @Composable

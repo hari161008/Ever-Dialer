@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Colorize
+import androidx.compose.material.icons.outlined.FormatColorReset
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -336,7 +337,10 @@ fun MaterialYouColorPaletteRow(
     isCustomSelected: Boolean = selectedColorInt != null && selectedColorInt !in presets,
     onPresetSelected: (Int) -> Unit,
     onPickerClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showDefaultOption: Boolean = false,
+    isDefaultSelected: Boolean = false,
+    onDefaultSelected: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -347,6 +351,53 @@ fun MaterialYouColorPaletteRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (showDefaultOption && onDefaultSelected != null) {
+                item {
+                    val defContainerRadius by animateDpAsState(
+                        targetValue = if (isDefaultSelected) 16.dp else 24.dp,
+                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                        label = "defaultSwatchRadius"
+                    )
+                    val defRingWidth by animateDpAsState(
+                        targetValue = if (isDefaultSelected) 2.5.dp else 1.dp,
+                        animationSpec = tween(200),
+                        label = "defaultSwatchBorder"
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(defContainerRadius),
+                        color = if (isDefaultSelected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        },
+                        border = BorderStroke(
+                            width = defRingWidth,
+                            color = if (isDefaultSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            }
+                        ),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(defContainerRadius))
+                            .clickable { onDefaultSelected() }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.FormatColorReset,
+                                contentDescription = "Default",
+                                tint = if (isDefaultSelected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
             items(presets) { cInt ->
                 val isSelected = isPresetActive && selectedColorInt == cInt
                 val tones = remember(cInt) { computeMaterialYouSwatchTones(Color(cInt)) }

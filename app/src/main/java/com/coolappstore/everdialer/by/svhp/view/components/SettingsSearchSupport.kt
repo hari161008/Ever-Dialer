@@ -454,6 +454,8 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
 
         // ── About screen ──────────────────────────────────────────────────────────
         GlobalSettingsSearchEntry("Made By Hari", "Developer info", "made_by_hari", Icons.Outlined.Info, GsColorBluGrey) { it.navigate(AboutAppScreenDestination(highlightKey = "made_by_hari")) },
+        GlobalSettingsSearchEntry("Contributors", "Developers & contributors behind Ever Dialer", "contributors_link", Icons.Outlined.Groups, Color(0xFF7C4DFF)) { it.navigate(com.ramcosta.composedestinations.generated.destinations.ContributorsScreenDestination) },
+        GlobalSettingsSearchEntry("@modiprincekr", "Contributors: Co-Developer • UI/UX Architect", "contributor_modiprincekr", Icons.Outlined.Code, Color(0xFF7C4DFF)) { it.navigate(com.ramcosta.composedestinations.generated.destinations.ContributorsScreenDestination) },
         GlobalSettingsSearchEntry("Source Code", "View Ever Dialer's source on GitHub", "source_code", Icons.Outlined.Info, GsColorBluGrey) { it.navigate(AboutAppScreenDestination(highlightKey = "source_code")) },
         GlobalSettingsSearchEntry("Telegram App Support Group", "Get help and discuss the app", "telegram_support", Icons.Outlined.Info, GsColorBlue) { it.navigate(AboutAppScreenDestination(highlightKey = "telegram_support")) },
         GlobalSettingsSearchEntry("App Recommending Channel in Telegram", "Follow for app announcements", "telegram_channel", Icons.Outlined.Info, GsColorBlue) { it.navigate(AboutAppScreenDestination(highlightKey = "telegram_channel")) },
@@ -483,8 +485,8 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show all unread messages on top", "SMS Appearance: Show a separate Unread section at the top of SMS", "sms_show_all_unread_on_top", Icons.Outlined.MarkChatUnread, GsColorBlue) { it.navigate(SmsAppearanceSettingsScreenDestination(highlightKey = "sms_show_all_unread_on_top")) },
 
         // ── SMS Nested Settings ──────────────────────────────────────────────────
-        GlobalSettingsSearchEntry("Chat Customisation", "SMS: Wallpaper, bubble colors, text size & text animation", "sms_chat_customization", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
-        GlobalSettingsSearchEntry("SMS Chat Wallpaper", "SMS Chat Customisation: Set a custom wallpaper or color for SMS chats", "sms_chat_wallpaper", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
+        GlobalSettingsSearchEntry("Chat Customisation", "SMS: Custom background, bubble colors, text size & text animation", "sms_chat_customization", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
+        GlobalSettingsSearchEntry("SMS Chat Background", "SMS Chat Customisation: Choose wallpaper, photo, video, or solid color for SMS chats", "sms_chat_wallpaper", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
         GlobalSettingsSearchEntry("SMS Bubble Colors", "SMS Chat Customisation: Customize incoming and outgoing bubble colors", "sms_bubble_colors", Icons.Outlined.Palette, GsColorPurple) { it.navigate(SmsChatCustomizationScreenDestination()) },
         GlobalSettingsSearchEntry("SMS Chat Text Animation", "SMS Chat Customisation: Configure character typing, particles & cursor effects", "sms_chat_text_animation", Icons.Outlined.TextFields, GsColorPink) { it.navigate(TextAnimationScreenDestination()) },
         GlobalSettingsSearchEntry("Message Text Size", "SMS Chat Customisation: Customize message font size in chats", "sms_text_size", Icons.Outlined.FormatSize, GsColorPurple) { it.navigate(SmsChatCustomizationScreenDestination()) },

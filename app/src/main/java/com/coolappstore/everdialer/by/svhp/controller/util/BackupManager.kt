@@ -94,6 +94,7 @@ object BackupManager {
                 key.startsWith("dialpad_bg_") ||
                 key.startsWith("dialpad_button_") ||
                 key.startsWith("sms_custom_") ||
+                key.startsWith("sms_chat_") ||
                 key.startsWith("pfp_") ||
                 key.endsWith("_pfp_shape") ||
                 key.endsWith("_pfp_shape_animate") ||

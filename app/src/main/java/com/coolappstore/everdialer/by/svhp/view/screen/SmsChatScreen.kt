@@ -217,8 +217,8 @@ fun SmsChatScreen(
     val chatFontSize = remember(settingsVer, address) {
         SmsChatCustomizationManager.getTextSize(prefs, address)
     }
-    val customWallpaperUri = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getWallpaperUri(prefs, address)
+    val chatBgSpec = remember(settingsVer, address) {
+        SmsChatCustomizationManager.getBackgroundSpec(prefs, address)
     }
     val customBgColorInt = remember(settingsVer, address) {
         SmsChatCustomizationManager.getBackgroundColor(prefs, address)
@@ -601,22 +601,51 @@ fun SmsChatScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
-                            if (customBgColorInt != null && customWallpaperUri.isNullOrBlank()) {
-                                Modifier.background(Color(customBgColorInt))
-                            } else if (customWallpaperUri.isNullOrBlank()) {
-                                Modifier.background(MaterialTheme.colorScheme.surface)
+                            if (!chatBgSpec.hasCustomBackground) {
+                                Modifier.background(customBgColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.surface)
                             } else {
                                 Modifier
                             }
                         )
                 ) {
-                    if (!customWallpaperUri.isNullOrBlank()) {
-                        AsyncImage(
-                            model = Uri.parse(customWallpaperUri),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                    when (chatBgSpec.type) {
+                        "wallpaper" -> {
+                            val wallpaperDrawable = remember {
+                                try {
+                                    android.app.WallpaperManager.getInstance(context).drawable
+                                } catch (_: Throwable) { null }
+                            }
+                            if (wallpaperDrawable != null) {
+                                AsyncImage(
+                                    model = wallpaperDrawable,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+                        "picture", "video" -> {
+                            com.coolappstore.everdialer.by.svhp.view.components.DialpadBackgroundLayer(
+                                bgType = chatBgSpec.type,
+                                bgFile = chatBgSpec.file,
+                                bgZoom = chatBgSpec.zoom,
+                                bgPanX = chatBgSpec.panX,
+                                bgPanY = chatBgSpec.panY,
+                                bgDim = chatBgSpec.dim,
+                                bgBlur = chatBgSpec.blur,
+                                bgVideoSpeed = chatBgSpec.videoSpeed
+                            )
+                        }
+                        "legacy" -> {
+                            chatBgSpec.legacyUri?.let { uriStr ->
+                                AsyncImage(
+                                    model = Uri.parse(uriStr),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
                     }
                 }
 
