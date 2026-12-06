@@ -3,6 +3,7 @@ package com.coolappstore.everdialer.by.svhp.view.components
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -11,12 +12,18 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -25,6 +32,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
@@ -65,6 +73,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
@@ -74,11 +83,13 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.TextAnimationConfig
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.core.context.GlobalContext
 import kotlin.math.PI
@@ -586,8 +597,8 @@ internal fun DrawScope.drawEnteringGlyphs(
     for (item in entering) {
         if (item.index < 0 || item.index >= text.length) continue
         if (text[item.index] != item.char) continue
-        val elapsed = (nowMs - item.startMs).coerceAtLeast(0L)
-        if (elapsed >= duration) continue
+        val elapsed = nowMs - item.startMs
+        if (elapsed < 0L || elapsed >= duration) continue
         val rawT = (elapsed.toFloat() / duration).coerceIn(0f, 1f)
         val p = easing.transform(rawT)
 
@@ -2166,6 +2177,226 @@ fun AnimatedTypingPreviewCanvas(
                 lastEditMs = lastEditMs,
                 nowMs = nowMs
             )
+        }
+    }
+}
+
+/**
+ * Search bar placeholder that alternates every 2.5 seconds between [baseText] and
+ * `"Say ' I use Ever Dialer btw :) '"` when [PreferenceManager.KEY_I_USE_EVER_DIALER_BTW]
+ * is enabled (default `true`). Transitions smoothly and obeys [TextAnimationConfig] when active.
+ */
+@Composable
+fun AlternatingSearchPlaceholderText(
+    baseText: String,
+    color: Color,
+    style: TextStyle = LocalTextStyle.current,
+    modifier: Modifier = Modifier,
+    btwText: String = "Say ' I use Ever Dialer btw :) '"
+) {
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        runCatching { GlobalContext.getOrNull()?.get<PreferenceManager>() }.getOrNull()
+            ?: PreferenceManager(context)
+    }
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val btwEnabled = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_I_USE_EVER_DIALER_BTW, true)
+    }
+
+    if (!btwEnabled) {
+        Text(
+            text = baseText,
+            color = color,
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier
+        )
+        return
+    }
+
+    var showBtw by remember { mutableStateOf(false) }
+    LaunchedEffect(btwEnabled) {
+        showBtw = false
+        while (true) {
+            delay(2500L)
+            showBtw = !showBtw
+        }
+    }
+
+    val targetText = if (showBtw) btwText else baseText
+    val config = rememberTextAnimationConfig()
+    val slowConfig = remember(config) {
+        config.copy(speed = PreferenceManager.TEXT_ANIM_SPEED_SLOW)
+    }
+
+    if (!config.enabled) {
+        AnimatedContent(
+            targetState = targetText,
+            transitionSpec = {
+                (fadeIn(tween(durationMillis = 900, easing = FastOutSlowInEasing)) +
+                    slideInVertically(tween(durationMillis = 900, easing = FastOutSlowInEasing)) { it / 4 }) togetherWith
+                    (fadeOut(tween(durationMillis = 750, easing = FastOutSlowInEasing)) +
+                        slideOutVertically(tween(durationMillis = 750, easing = FastOutSlowInEasing)) { -it / 4 })
+            },
+            modifier = modifier,
+            label = "btwPlaceholderCrossfade"
+        ) { displayText ->
+            Text(
+                text = displayText,
+                color = color,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        return
+    }
+
+    val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
+    val resolvedStyle = remember(style, color) {
+        style.copy(
+            color = color,
+            fontSize = if (style.fontSize.value > 0f) style.fontSize else 16.sp,
+            platformStyle = PlatformTextStyle(includeFontPadding = false)
+        )
+    }
+    val fontSizePx = with(density) { resolvedStyle.fontSize.toPx() }
+
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val maxWidthPx = with(density) { maxWidth.roundToPx() }.coerceAtLeast(80)
+        val layoutResult = remember(targetText, resolvedStyle, maxWidthPx, textMeasurer) {
+            textMeasurer.measure(
+                text = AnnotatedString(targetText),
+                style = resolvedStyle,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                constraints = Constraints(maxWidth = maxWidthPx)
+            )
+        }
+
+        var prevText by remember { mutableStateOf(targetText) }
+        var prevLayout by remember { mutableStateOf(layoutResult) }
+        var nextId by remember { mutableLongStateOf(1L) }
+        var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+        val enteringGlyphs = remember { mutableStateListOf<EnteringGlyphAnim>() }
+        val deletedGhosts = remember { mutableStateListOf<DeletedGhostGlyph>() }
+        val particles = remember { mutableStateListOf<AnimParticle>() }
+
+        LaunchedEffect(targetText, slowConfig.enabled) {
+            val old = prevText
+            if (old == targetText) return@LaunchedEffect
+            val now = System.currentTimeMillis()
+            nowMs = now
+            enteringGlyphs.clear()
+
+            val oldLimit = min(old.length, prevLayout.layoutInput.text.length)
+            for (idx in 0 until oldLimit) {
+                val box = runCatching { prevLayout.getBoundingBox(idx) }.getOrNull() ?: continue
+                if (box.width <= 0f || box.right > maxWidthPx + 2f) continue
+                val ch = old[idx]
+                val staggerMs = now + (idx * 12L)
+                if (slowConfig.fadeOut && !ch.isWhitespace()) {
+                    deletedGhosts.add(
+                        DeletedGhostGlyph(
+                            id = nextId++,
+                            char = ch,
+                            rect = box,
+                            fontSizePx = fontSizePx,
+                            color = color,
+                            startMs = staggerMs,
+                            durationMs = (slowConfig.characterDurationMs * 0.9f).toLong().coerceAtLeast(650L)
+                        )
+                    )
+                }
+                spawnCharParticles(
+                    targetList = particles,
+                    ch = ch,
+                    box = box,
+                    config = slowConfig,
+                    baseColor = color,
+                    nowMs = staggerMs,
+                    nextId = { nextId++ },
+                    burstTarget = null
+                )
+            }
+
+            for (idx in targetText.indices) {
+                enteringGlyphs.add(
+                    EnteringGlyphAnim(
+                        id = nextId++,
+                        index = idx,
+                        char = targetText[idx],
+                        startMs = now + (idx * 22L),
+                        initialAngleDeg = -26f
+                    )
+                )
+            }
+
+            prevText = targetText
+            prevLayout = layoutResult
+        }
+
+        LaunchedEffect(enteringGlyphs.size, deletedGhosts.size, particles.size) {
+            if (enteringGlyphs.isEmpty() && deletedGhosts.isEmpty() && particles.isEmpty()) {
+                return@LaunchedEffect
+            }
+            while (enteringGlyphs.isNotEmpty() || deletedGhosts.isNotEmpty() || particles.isNotEmpty()) {
+                withFrameMillis {
+                    val t = System.currentTimeMillis()
+                    nowMs = t
+                    val charDur = slowConfig.characterDurationMs.toLong()
+                    enteringGlyphs.removeAll { t - it.startMs >= charDur }
+                    deletedGhosts.removeAll { t - it.startMs >= it.durationMs }
+                    particles.removeAll { t - it.startMs >= it.lifetimeMs }
+                }
+            }
+        }
+
+        val lineHeightDp = with(density) { layoutResult.size.height.coerceAtLeast(1).toDp() }
+        val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(lineHeightDp)
+        ) {
+            val activeSet = enteringGlyphs
+                .filter { nowMs - it.startMs < slowConfig.characterDurationMs }
+                .map { it.index }
+                .toSet()
+            val visibleEnd = if (targetText.isEmpty()) 0 else {
+                layoutResult.getLineEnd(0, visibleEnd = true).coerceAtMost(targetText.length)
+            }
+
+            drawIntoCanvas { canvas ->
+                paint.color = color.toArgb()
+                paint.textSize = fontSizePx
+                paint.maskFilter = null
+                paint.typeface = Typeface.DEFAULT
+                for (i in 0 until visibleEnd) {
+                    if (i in activeSet) continue
+                    val ch = targetText[i]
+                    if (ch.isWhitespace()) continue
+                    val box = runCatching { layoutResult.getBoundingBox(i) }.getOrNull() ?: continue
+                    if (box.width <= 0f || box.right > maxWidthPx + 2f) continue
+                    val baseline = layoutResult.getLineBaseline(0)
+                    canvas.nativeCanvas.drawText(ch.toString(), box.left, baseline, paint)
+                }
+            }
+
+            val visibleEntering = enteringGlyphs.filter { item ->
+                if (item.index !in 0 until visibleEnd) return@filter false
+                val box = runCatching { layoutResult.getBoundingBox(item.index) }.getOrNull() ?: return@filter false
+                box.width > 0f && box.right <= maxWidthPx + 2f
+            }
+            drawEnteringGlyphs(visibleEntering, layoutResult, targetText, color, fontSizePx, slowConfig, nowMs)
+            drawDeletedGhostGlyphs(deletedGhosts, nowMs)
+            drawDeletionParticles(particles, nowMs)
         }
     }
 }

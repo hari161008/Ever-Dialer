@@ -380,27 +380,7 @@ fun SimAndCallPlacementScreen(
                             leadingIcon = Icons.Outlined.Settings,
                             iconContainerColor = ColorBluGrey,
                             trailingIcon = Icons.Default.ChevronRight,
-                            onClick = {
-                                try {
-                                    val intent = Intent().apply {
-                                        component = ComponentName(
-                                            "com.android.phone",
-                                            "com.android.phone.settings.PhoneAccountSettingsActivity"
-                                        )
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    }
-                                    context.startActivity(intent)
-                                } catch (e: Exception) {
-                                    try {
-                                        context.startActivity(
-                                            Intent(Settings.ACTION_SETTINGS)
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    } catch (_: Exception) {
-                                        Toast.makeText(context, "Couldn't open system settings", Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            }
+                            onClick = { openSystemAdditionalSettings(context) }
                         )
                         HorizontalDivider(
                             Modifier.padding(horizontal = 16.dp),
@@ -431,4 +411,27 @@ private fun SimCallSectionLabel(text: String) {
         color = rivoHeadingColor(),
         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
     )
+}
+
+/** Opens Android's system Phone Account settings, falling back to general Settings. */
+internal fun openSystemAdditionalSettings(context: Context) {
+    try {
+        val intent = Intent().apply {
+            component = ComponentName(
+                "com.android.phone",
+                "com.android.phone.settings.PhoneAccountSettingsActivity"
+            )
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    } catch (_: Exception) {
+        try {
+            context.startActivity(
+                Intent(Settings.ACTION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) {
+            Toast.makeText(context, "Couldn't open system settings", Toast.LENGTH_SHORT).show()
+        }
+    }
 }

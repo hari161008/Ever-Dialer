@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -48,12 +49,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -74,7 +77,10 @@ import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLauncher
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
+import com.coolappstore.everdialer.by.svhp.view.components.AlternatingSearchPlaceholderText
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingBasicTextField
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingTextField
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.SearchHistorySection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
@@ -805,23 +811,70 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     }
 
                     // Main Search Box
+                    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
+                    val searchShape = RoundedCornerShape(appRoundness)
                     Surface(
-                        shape = RoundedCornerShape(28.dp),
+                        shape = searchShape,
                         color = searchContainerBg,
-                        border = BorderStroke(1.dp, if (isSaturatedActive && (isBackgroundTarget || isSaturatedContainer)) Color.Transparent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f)),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .clip(searchShape)
                     ) {
-                        AnimatedTypingTextField(
+                        AnimatedTypingBasicTextField(
                             value = settingsSearchQuery,
                             onValueChange = { settingsSearchQuery = it },
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .fillMaxSize()
                                 .onFocusChanged { isSearchFocused = it.isFocused },
-                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search settings"), color = searchPlaceholderColor) },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = searchIconColor) },
-                            trailingIcon = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    AnimatedVisibility(visible = settingsSearchQuery.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = searchContentColor,
+                                platformStyle = PlatformTextStyle(includeFontPadding = false)
+                            ),
+                            cursorBrush = SolidColor(searchContentColor),
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Search
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    saveSettingsSearchQuery()
+                                    keyboardController?.hide()
+                                }
+                            ),
+                            singleLine = true,
+                            decorationBox = { innerTextField ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(start = 16.dp, end = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.Search,
+                                        contentDescription = "Search",
+                                        tint = searchIconColor
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Box(
+                                        modifier = Modifier.weight(1f),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
+                                        if (settingsSearchQuery.isEmpty()) {
+                                            AlternatingSearchPlaceholderText(
+                                                baseText = com.coolappstore.everdialer.by.svhp.controller.util.tr("Search settings"),
+                                                color = searchPlaceholderColor,
+                                                style = MaterialTheme.typography.bodyLarge.copy(
+                                                    platformStyle = PlatformTextStyle(includeFontPadding = false)
+                                                )
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                    AnimatedVisibility(
+                                        visible = settingsSearchQuery.isNotEmpty(),
+                                        enter = fadeIn() + scaleIn(),
+                                        exit = fadeOut() + scaleOut()
+                                    ) {
                                         IconButton(onClick = { settingsSearchQuery = "" }) {
                                             Icon(Icons.Default.Close, contentDescription = "Clear", tint = searchIconColor)
                                         }
@@ -832,30 +885,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                         Icon(Icons.Default.Mic, contentDescription = "Voice Search", tint = searchIconColor)
                                     }
                                 }
-                            },
-                            colors = TextFieldDefaults.colors(
-                                focusedTextColor = searchContentColor,
-                                unfocusedTextColor = searchContentColor,
-                                cursorColor = searchContentColor,
-                                focusedLeadingIconColor = searchIconColor,
-                                unfocusedLeadingIconColor = searchIconColor,
-                                focusedTrailingIconColor = searchIconColor,
-                                unfocusedTrailingIconColor = searchIconColor,
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent
-                            ),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                                imeAction = androidx.compose.ui.text.input.ImeAction.Search
-                            ),
-                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                                onSearch = {
-                                    saveSettingsSearchQuery()
-                                    keyboardController?.hide()
-                                }
-                            ),
-                            singleLine = true
+                            }
                         )
                     }
                 }

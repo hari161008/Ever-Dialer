@@ -52,6 +52,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.RainModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RaiseToAnswerScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.VolumeDndScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -115,6 +116,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
     var floatingCall by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_FLOATING_CALL, false)) }
     var directCallOnTap by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DIRECT_CALL_ON_TAP, true)) }
     var autoSpeaker by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AUTO_SPEAKER, false)) }
+    var liftToReduceVolume by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME, false)) }
     val raiseToAnswerSupported = remember { RaiseToAnswerManager.hasRequiredSensors(context) }
     var raiseToAnswerEnabled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_RAISE_TO_ANSWER_ENABLED, false) && raiseToAnswerSupported) }
     var rainModeEnabled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_RAIN_MODE_ENABLED, false)) }
@@ -368,6 +370,19 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                             }
                         )
                         CardDivider()
+                        RivoSwitchListItem(
+                            headline   = "Lift to Reduce Volume",
+                            supporting = "Lower ringtone volume when moving the phone during an incoming call (waits until uncovered if in pocket)",
+                            leadingIcon = Icons.Outlined.VolumeDown,
+                            iconContainerColor = Color(0xFF7E57C2),
+                            checked = liftToReduceVolume,
+                            modifier = Modifier.settingsSearchHighlight("lift_to_reduce_volume", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                liftToReduceVolume = it
+                                prefs.setBoolean(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME, it)
+                            }
+                        )
+                        CardDivider()
                         RivoListItem(
                             headline   = "Raise to Answer",
                             supporting = if (!raiseToAnswerSupported)
@@ -592,79 +607,95 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
             }
 
             // ── More Settings ─────────────────────────────────────────────────
-            val showMoreSettings = AppFeatures.isNetworkSwitchAvailable ||
-                    AppFeatures.isVolumeDndAvailable ||
-                    AppFeatures.isCallRecorderAvailable
+            RivoAnimatedSection(delayMs = 30L) {
+                Column {
+                    AppSettingsSectionLabel("More Settings")
+                    RivoExpressiveCard {
+                        var needsDivider = false
 
-            if (showMoreSettings) {
-                RivoAnimatedSection(delayMs = 30L) {
-                    Column {
-                        AppSettingsSectionLabel("More Settings")
-                        RivoExpressiveCard {
-                            var needsDivider = false
+                        if (AppFeatures.isNetworkSwitchAvailable) {
+                            RivoListItem(
+                                headline = "4G/5G Switcher",
+                                supporting = "Quickly toggle your network mode",
+                                leadingIcon = Icons.Outlined.SignalCellularAlt,
+                                iconContainerColor = Color(0xFF00897B),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                modifier = Modifier.settingsSearchHighlight("network_switcher", highlightedKey) { highlightedKey = null },
+                                onClick = {
+                                    AppFeatures.openNetworkSwitch(context)
+                                }
+                            )
+                            needsDivider = true
+                        }
 
-                            if (AppFeatures.isNetworkSwitchAvailable) {
-                                RivoListItem(
-                                    headline = "4G/5G Switcher",
-                                    supporting = "Quickly toggle your network mode",
-                                    leadingIcon = Icons.Outlined.SignalCellularAlt,
-                                    iconContainerColor = Color(0xFF00897B),
-                                    trailingIcon = Icons.Default.ChevronRight,
-                                    modifier = Modifier.settingsSearchHighlight("network_switcher", highlightedKey) { highlightedKey = null },
-                                    onClick = {
-                                        AppFeatures.openNetworkSwitch(context)
-                                    }
-                                )
-                                needsDivider = true
-                            }
+                        if (needsDivider) CardDivider()
+                        RivoListItem(
+                            headline = "Open System Additional Settings",
+                            supporting = "Manage phone accounts in Android system settings",
+                            leadingIcon = Icons.Outlined.Settings,
+                            iconContainerColor = Color(0xFF607D8B),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("open_system_additional_settings", highlightedKey) { highlightedKey = null },
+                            onClick = { openSystemAdditionalSettings(context) }
+                        )
+                        CardDivider()
+                        RivoListItem(
+                            headline = "USSD & Secret Codes",
+                            supporting = "Carrier codes, network settings, and hardware diagnostics",
+                            leadingIcon = Icons.Outlined.Key,
+                            iconContainerColor = Color(0xFF009688),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("ussd_secret_codes", highlightedKey) { highlightedKey = null },
+                            onClick = { navigator.navigate(UssdCodesScreenDestination()) }
+                        )
+                        needsDivider = true
 
-                            if (AppFeatures.isVolumeDndAvailable) {
-                                if (needsDivider) CardDivider()
-                                RivoListItem(
-                                    headline = "Volume DND",
-                                    supporting = "Toggle Do Not Disturb using a volume button sequence",
-                                    leadingIcon = Icons.Outlined.DoNotDisturbOn,
-                                    iconContainerColor = Color(0xFF7C4DFF),
-                                    trailingIcon = Icons.Default.ChevronRight,
-                                    modifier = Modifier.settingsSearchHighlight("volume_dnd", highlightedKey) { highlightedKey = null },
-                                    onClick = { navigator.navigate(VolumeDndScreenDestination()) }
-                                )
-                                needsDivider = true
-                            }
+                        if (AppFeatures.isVolumeDndAvailable) {
+                            if (needsDivider) CardDivider()
+                            RivoListItem(
+                                headline = "Volume DND",
+                                supporting = "Toggle Do Not Disturb using a volume button sequence",
+                                leadingIcon = Icons.Outlined.DoNotDisturbOn,
+                                iconContainerColor = Color(0xFF7C4DFF),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                modifier = Modifier.settingsSearchHighlight("volume_dnd", highlightedKey) { highlightedKey = null },
+                                onClick = { navigator.navigate(VolumeDndScreenDestination()) }
+                            )
+                            needsDivider = true
+                        }
 
-                            if (AppFeatures.isCallRecorderAvailable) {
-                                if (needsDivider) CardDivider()
-                                RivoSwitchListItem(
-                                    headline   = "Integrate Notes Section",
-                                    supporting = if (integrateNotes)
-                                        "Call recording notes stay separate from the app's Notes section"
-                                    else
-                                        "Call recording notes are merged into the app's Notes section",
-                                    leadingIcon = Icons.Default.Note,
-                                    iconContainerColor = Color(0xFFE53935),
-                                    checked = integrateNotes,
-                                    modifier = Modifier.settingsSearchHighlight("integrate_notes", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = {
-                                        integrateNotes = it
-                                        prefs.setBoolean(PreferenceManager.KEY_INTEGRATE_NOTES, it)
-                                    }
-                                )
-                                AnimatedVisibility(visible = integrateNotes) {
-                                    Column {
-                                        CardDivider()
-                                        RivoSwitchListItem(
-                                            headline   = "Delete Notes With Recording",
-                                            supporting = "Also delete the linked note in Notes when its call recording is deleted",
-                                            leadingIcon = Icons.Default.DeleteSweep,
-                                            iconContainerColor = Color(0xFF6D4C41),
-                                            checked = deleteNotesWithRecording,
-                                            modifier = Modifier.settingsSearchHighlight("delete_notes_with_recording", highlightedKey) { highlightedKey = null },
-                                            onCheckedChange = {
-                                                deleteNotesWithRecording = it
-                                                prefs.setBoolean(PreferenceManager.KEY_DELETE_NOTES_WITH_RECORDING, it)
-                                            }
-                                        )
-                                    }
+                        if (AppFeatures.isCallRecorderAvailable) {
+                            if (needsDivider) CardDivider()
+                            RivoSwitchListItem(
+                                headline   = "Integrate Notes Section",
+                                supporting = if (integrateNotes)
+                                    "Call recording notes stay separate from the app's Notes section"
+                                else
+                                    "Call recording notes are merged into the app's Notes section",
+                                leadingIcon = Icons.Default.Note,
+                                iconContainerColor = Color(0xFFE53935),
+                                checked = integrateNotes,
+                                modifier = Modifier.settingsSearchHighlight("integrate_notes", highlightedKey) { highlightedKey = null },
+                                onCheckedChange = {
+                                    integrateNotes = it
+                                    prefs.setBoolean(PreferenceManager.KEY_INTEGRATE_NOTES, it)
+                                }
+                            )
+                            AnimatedVisibility(visible = integrateNotes) {
+                                Column {
+                                    CardDivider()
+                                    RivoSwitchListItem(
+                                        headline   = "Delete Notes With Recording",
+                                        supporting = "Also delete the linked note in Notes when its call recording is deleted",
+                                        leadingIcon = Icons.Default.DeleteSweep,
+                                        iconContainerColor = Color(0xFF6D4C41),
+                                        checked = deleteNotesWithRecording,
+                                        modifier = Modifier.settingsSearchHighlight("delete_notes_with_recording", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = {
+                                            deleteNotesWithRecording = it
+                                            prefs.setBoolean(PreferenceManager.KEY_DELETE_NOTES_WITH_RECORDING, it)
+                                        }
+                                    )
                                 }
                             }
                         }

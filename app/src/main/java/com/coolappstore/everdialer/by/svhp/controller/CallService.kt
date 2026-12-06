@@ -324,6 +324,7 @@ class CallService : InCallService() {
     override fun onDestroy() {
         super.onDestroy()
         teardownProximityScreenOff()
+        LiftToReduceVolumeManager.stop(this)
         RainModeManager.stop(this)
     }
 
@@ -821,6 +822,7 @@ class CallService : InCallService() {
 
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
+            LiftToReduceVolumeManager.onCallsChanged(this@CallService, calls)
 
             // Normal state update
             when {
@@ -928,6 +930,7 @@ class CallService : InCallService() {
             super.onStateChanged(call, state)
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
+            LiftToReduceVolumeManager.onCallsChanged(this@CallService, calls)
             if (state == Call.STATE_RINGING) {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             } else if (state == Call.STATE_ACTIVE) {
@@ -957,6 +960,7 @@ class CallService : InCallService() {
             super.onStateChanged(call, state)
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
+            LiftToReduceVolumeManager.onCallsChanged(this@CallService, calls)
             if (state == Call.STATE_RINGING) {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
                 _incomingCallSession.value = CallSession(call, state)
@@ -983,6 +987,7 @@ class CallService : InCallService() {
         com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
         RaiseToAnswerManager.stop(this)
         RainModeManager.onCallStateChanged(this, call)
+        LiftToReduceVolumeManager.onCallsChanged(this, calls)
         recordMissedCallDurationIfNeeded(call)
         call.unregisterCallback(callCallback)
         call.unregisterCallback(heldCallCallback)
@@ -1230,9 +1235,11 @@ class CallService : InCallService() {
             callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             RaiseToAnswerManager.onCallStateChanged(this, call)
             RainModeManager.onCallStateChanged(this, call)
+            LiftToReduceVolumeManager.onCallsChanged(this, calls)
             com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.startIncomingCallHaptics(this)
         } else {
             RainModeManager.onCallStateChanged(this, call)
+            LiftToReduceVolumeManager.onCallsChanged(this, calls)
         }
 
         val isConference = call.details?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true || call.children.isNotEmpty()

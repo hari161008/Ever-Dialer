@@ -130,12 +130,10 @@ fun AppSearchBar(
                     contentDescription = "Search",
                     tint = searchBarFg
                 )
-                Text(
-                    text = placeholderText,
-                    style = MaterialTheme.typography.bodyLarge,
+                AlternatingSearchPlaceholderText(
+                    baseText = placeholderText,
                     color = searchBarFg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f)
                 )
                 if (onVoiceClick != null) {
@@ -190,14 +188,12 @@ fun AppSearchBar(
                             contentAlignment = Alignment.CenterStart
                         ) {
                             if (query.text.isEmpty()) {
-                                Text(
-                                    text = if (animProgress < 0.35f) placeholderText else tr("Search in Ever Dialer"),
+                                AlternatingSearchPlaceholderText(
+                                    baseText = if (animProgress < 0.35f) placeholderText else tr("Search in Ever Dialer"),
                                     color = searchBarPlaceholder,
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         platformStyle = PlatformTextStyle(includeFontPadding = false)
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    )
                                 )
                             }
                             innerTextField()

@@ -969,21 +969,7 @@ fun DialPadContent(
             return true
         }
         if (code == "*#07#") {
-            // "SAR information" doesn't have one stable intent action across all OEMs/OS
-            // versions the way IMEI does, so try the couple of known ones first and fall
-            // back to the general device-info settings screen (still a real system menu,
-            // not a failed call) if none of them resolve on this device.
-            val sarActions = listOf(
-                "android.settings.SAR_INFORMATION",
-                "android.settings.RF_EXPOSURE_SETTINGS",
-                android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS
-            )
-            for (action in sarActions) {
-                try {
-                    context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    break
-                } catch (_: Exception) { /* try next action */ }
-            }
+            UssdRepository.openSarInfo(context)
             return true
         }
 
@@ -1343,8 +1329,8 @@ fun DialPadContent(
     val dialpadAvatarConfig = rememberAvatarDisplayConfig(
         prefs,
         settingsState,
-        PreferenceManager.KEY_DIALPAD_PFP_SHAPE,
-        PreferenceManager.KEY_DIALPAD_PFP_SHAPE_ANIMATE
+        PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE,
+        PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE_ANIMATE
     )
 
     CompositionLocalProvider(

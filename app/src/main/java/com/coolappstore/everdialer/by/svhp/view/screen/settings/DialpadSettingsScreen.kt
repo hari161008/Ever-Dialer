@@ -56,8 +56,8 @@ fun DialpadSettingsScreen(
     var showCallLogsInDialpadSearchList by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_CALL_LOGS_IN_DIALPAD_SEARCH_LIST, true)) }
     var openDialpadDefault by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_OPEN_DIALPAD_DEFAULT, false)) }
 
-    var dialpadPfpShape by remember(settingsVer) {
-        mutableStateOf(prefs.getString(PreferenceManager.KEY_DIALPAD_PFP_SHAPE, "circle") ?: "circle")
+    var callLogsPfpShape by remember(settingsVer) {
+        mutableStateOf(prefs.getString(PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE, "circle") ?: "circle")
     }
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
@@ -123,17 +123,17 @@ fun DialpadSettingsScreen(
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "PFP Shape",
-                            supporting = PfpShapeRegistry.getDisplayLabel(dialpadPfpShape),
-                            leadingIcon = if (dialpadPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
+                            supporting = "${PfpShapeRegistry.getDisplayLabel(callLogsPfpShape)} (Shared with Call Logs)",
+                            leadingIcon = if (callLogsPfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                             iconContainerColor = ColorPurple,
                             trailingIcon = Icons.Default.ChevronRight,
                             modifier = Modifier.settingsSearchHighlight("dialpad_pfp_shape", highlightedKey) { highlightedKey = null },
                             onClick = {
                                 navigator.navigate(
                                     PfpShapeChooserScreenDestination(
-                                        title = "Dialpad PFP Shape",
-                                        shapePrefKey = PreferenceManager.KEY_DIALPAD_PFP_SHAPE,
-                                        animatePrefKey = PreferenceManager.KEY_DIALPAD_PFP_SHAPE_ANIMATE
+                                        title = "Call Logs & Dialpad PFP Shape",
+                                        shapePrefKey = PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE,
+                                        animatePrefKey = PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE_ANIMATE
                                     )
                                 )
                             }

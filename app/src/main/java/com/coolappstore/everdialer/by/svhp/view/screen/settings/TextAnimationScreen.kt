@@ -229,32 +229,14 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState)
                     .padding(
                         start = 16.dp,
                         top = padding.calculateTopPadding() + 16.dp,
-                        end = 16.dp,
-                        bottom = 16.dp + navBarBottom
-                    ),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                        end = 16.dp
+                    )
             ) {
-                // ── Universal Enable Toggle ──────────────────────────────────────────
+                // ── Live Auto-Looping Preview (Locked at top, never scrolls) ────────
                 RivoAnimatedSection(delayMs = 0L) {
-                    RivoExpressiveCard {
-                        RivoSwitchListItem(
-                            headline = "Enable Text Animation",
-                            supporting = "Animate character typing, deletion particles, and cursor effects",
-                            leadingIcon = Icons.Outlined.TextFields,
-                            iconContainerColor = Color(0xFFE91E63),
-                            checked = isEnabled,
-                            modifier = Modifier.settingsSearchHighlight("text_anim_enabled", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, it) }
-                        )
-                    }
-                }
-
-                // ── Live Auto-Looping Preview ───────────────────────────────────────
-                RivoAnimatedSection(delayMs = 15L) {
                     Column(
                         modifier = Modifier.alpha(if (isEnabled) 1f else 0.55f),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -316,6 +298,31 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(scrollState)
+                        .padding(bottom = 16.dp + navBarBottom),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    // ── Universal Enable Toggle ──────────────────────────────────────────
+                    RivoAnimatedSection(delayMs = 15L) {
+                        RivoExpressiveCard {
+                            RivoSwitchListItem(
+                                headline = "Enable Text Animation",
+                                supporting = "Animate character typing, deletion particles, and cursor effects",
+                                leadingIcon = Icons.Outlined.TextFields,
+                                iconContainerColor = Color(0xFFE91E63),
+                                checked = isEnabled,
+                                modifier = Modifier.settingsSearchHighlight("text_anim_enabled", highlightedKey) { highlightedKey = null },
+                                onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, it) }
+                            )
+                        }
+                    }
 
                 // ── Section 1: Appearance ───────────────────────────────────────────
                 RivoAnimatedSection(delayMs = 30L) {
@@ -579,6 +586,7 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
+                }
             }
         }
 

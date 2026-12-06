@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,9 +81,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.APP_VERSION
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.CardDivider
@@ -128,6 +133,7 @@ import com.ramcosta.composedestinations.generated.destinations.SimAndCallPlaceme
 import com.ramcosta.composedestinations.generated.destinations.SoundVibrationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UpdatesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.VolumeDndScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PcConnectScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PcSyncSettingsScreenDestination
@@ -267,6 +273,8 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Notes Swipe Actions", "Configure swipe actions for notes items", "notes_swipe_actions", Icons.Outlined.Notes, GsColorTeal) { it.navigate(SwipeActionsScreenDestination()) },
         GlobalSettingsSearchEntry("SMS / Messages Swipe Actions", "Configure swipe actions for messages items", "sms_swipe_actions", Icons.Outlined.Message, GsColorPurple) { it.navigate(SwipeActionsScreenDestination()) },
         GlobalSettingsSearchEntry("4G/5G Switcher", "Quickly switch network mode per app", "network_switcher", Icons.Outlined.NetworkCell, GsColorBlue) { it.navigate(AppSettingsScreenDestination(highlightKey = "network_switcher")) },
+        GlobalSettingsSearchEntry("Open System Additional Settings", "Manage phone accounts in Android system settings", "open_system_additional_settings", Icons.Outlined.Settings, Color(0xFF607D8B)) { it.navigate(AppSettingsScreenDestination(highlightKey = "open_system_additional_settings")) },
+        GlobalSettingsSearchEntry("USSD & Secret Codes", "Carrier codes, network settings, and hardware diagnostics", "ussd_secret_codes", Icons.Outlined.Key, GsColorTeal) { it.navigate(UssdCodesScreenDestination()) },
         GlobalSettingsSearchEntry("Integrate Notes Section", "Show notes alongside call recordings", "integrate_notes", Icons.Outlined.Notes, GsColorGreen) { it.navigate(AppSettingsScreenDestination(highlightKey = "integrate_notes")) },
         GlobalSettingsSearchEntry("Delete Notes With Recording", "Remove the note when its recording is deleted", "delete_notes_with_recording", Icons.Outlined.NoteAlt, GsColorRed) { it.navigate(AppSettingsScreenDestination(highlightKey = "delete_notes_with_recording")) },
 
@@ -288,6 +296,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Floating Ongoing Call", "Draggable floating bubble during calls", "floating_ongoing_call", Icons.Outlined.Sensors, GsColorBlue) { it.navigate(AppSettingsScreenDestination(highlightKey = "floating_ongoing_call")) },
         GlobalSettingsSearchEntry("Direct Call on Tap", "Tap a call log entry to call directly", "direct_call_on_tap", Icons.Outlined.Call, GsColorGreen) { it.navigate(AppSettingsScreenDestination(highlightKey = "direct_call_on_tap")) },
         GlobalSettingsSearchEntry("Auto Speaker", "Switch to loudspeaker when phone is away from ear", "auto_speaker", Icons.Outlined.VolumeUp, GsColorRed) { it.navigate(AppSettingsScreenDestination(highlightKey = "auto_speaker")) },
+        GlobalSettingsSearchEntry("Lift to Reduce Volume", "Lower ringtone volume when moving the phone during an incoming call", "lift_to_reduce_volume", Icons.Outlined.VolumeDown, GsColorPurple) { it.navigate(AppSettingsScreenDestination(highlightKey = "lift_to_reduce_volume")) },
         GlobalSettingsSearchEntry("Rain Mode", "Answer/decline calls by shaking your device", "rain_mode_link", Icons.Outlined.WaterDrop, Color(0xFF0288D1)) { it.navigate(RainModeScreenDestination()) },
         GlobalSettingsSearchEntry("Auto Redial", "Automatically redial on rejected/unanswered/busy calls", "auto_redial", Icons.Default.Replay, GsColorBlue) { it.navigate(AppSettingsScreenDestination(highlightKey = "auto_redial")) },
         GlobalSettingsSearchEntry("Missed Call Popup", "Show interactive popup over other apps on missed calls", "missed_call_popup", Icons.AutoMirrored.Filled.CallMissed, GsColorAmber) { it.navigate(AppSettingsScreenDestination(highlightKey = "missed_call_popup")) },
@@ -350,6 +359,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Text Animation — Appearance & Speed", "Blur, slide from above, grow from a point, rotate in & curves", "text_anim_speed", Icons.Outlined.TextFields, GsColorBlue) { it.navigate(TextAnimationScreenDestination(highlightKey = "text_anim_speed")) },
         GlobalSettingsSearchEntry("Text Animation — Deletion Scatter", "Dust, snowflakes, sakura petals, letters & burst into send button", "text_anim_scatter", Icons.Outlined.TextFields, GsColorAmber) { it.navigate(TextAnimationScreenDestination(highlightKey = "text_anim_scatter")) },
         GlobalSettingsSearchEntry("Text Animation — Liquid Cursor & Selection", "Cursor shape, rainbow color, soft blinking & trail", "text_anim_liquid_cursor", Icons.Outlined.TextFields, GsColorPurple) { it.navigate(TextAnimationScreenDestination(highlightKey = "text_anim_liquid_cursor")) },
+        GlobalSettingsSearchEntry("I use Ever Dialer btw", "Alternate search bar placeholder text every 2.5 seconds", "i_use_ever_dialer_btw", Icons.Outlined.AutoAwesome, GsColorPurple) { it.navigate(InterfaceScreenDestination(highlightKey = "i_use_ever_dialer_btw")) },
         GlobalSettingsSearchEntry("Material Liquid You Glass", "Liquid glass visual effects", "liquid_glass_toggle", Icons.Outlined.Palette, GsColorBlue) { it.navigate(InterfaceScreenDestination(highlightKey = "liquid_glass_toggle")) },
         GlobalSettingsSearchEntry("Elements to have liquid glass effect", "Choose where liquid glass effects apply", "liquid_glass_elements_link", Icons.Outlined.Palette, GsColorBlue) { it.navigate(InterfaceScreenDestination(highlightKey = "liquid_glass_elements_link")) },
         GlobalSettingsSearchEntry("Material Blur Effects", "Blur effects across the interface", "blur_effects_toggle", Icons.Outlined.Palette, GsColorIndigo) { it.navigate(InterfaceScreenDestination(highlightKey = "blur_effects_toggle")) },
@@ -372,6 +382,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Backgrounds — Chat Customisation", "Backgrounds: SMS chat wallpaper, bubble colors & text animation", "bg_sms_chat_customisation", Icons.Outlined.Chat, GsColorTeal) { it.navigate(com.ramcosta.composedestinations.generated.destinations.BackgroundsSettingsScreenDestination(highlightKey = "bg_sms_chat_customisation")) },
         GlobalSettingsSearchEntry("Call Logs Settings", "UI Elements: Customize call log grouping, SIM icons, call counts, formatting and auto-deletion", "call_logs_settings_link", Icons.Outlined.Call, GsColorGreen) { it.navigate(CallLogsSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Contacts Settings", "UI Elements: Customize contacts display, sorting, avatars and PFP shape", "contacts_settings_link", Icons.Outlined.Person, GsColorBlue) { it.navigate(ContactsSettingsScreenDestination()) },
+        GlobalSettingsSearchEntry("Show alphabet scrolling menu", "Contacts: Show A–Z quick scroll bar on the side of the contacts list", "show_alphabet_scrolling_menu", Icons.Outlined.SortByAlpha, GsColorTeal) { it.navigate(ContactsSettingsScreenDestination(highlightKey = "show_alphabet_scrolling_menu")) },
         GlobalSettingsSearchEntry("Dialpad Settings", "UI Elements: Customize dialpad memory, search list call logs, and startup behavior", "dialpad_settings_link", Icons.Outlined.Dialpad, GsColorBlue) { it.navigate(DialpadSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Circle buttons", "Dialpad: Use circular buttons on the dialpad", "circle_buttons", Icons.Outlined.Lens, GsColorPurple) { it.navigate(DialpadSettingsScreenDestination(highlightKey = "circle_buttons")) },
         GlobalSettingsSearchEntry("Customise Dialpad", "Dialpad: Customize dialpad height, spacing, button size, style & background", "customise_dialpad", Icons.Outlined.Dialpad, GsColorPurple) { it.navigate(com.ramcosta.composedestinations.generated.destinations.DialpadCustomisationScreenDestination) },
@@ -380,7 +391,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Favourites Settings", "UI Elements: Customize favourites layout and view mode", "favourites_settings_link", Icons.Outlined.Star, Color(0xFFE91E63)) { it.navigate(FavouritesSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Call Logs PFP Shape", "Call Logs: Choose avatar shape, 360° rotation animation & multiple shapes", "call_logs_pfp_shape", Icons.Outlined.AccountCircle, GsColorGreen) { it.navigate(CallLogsSettingsScreenDestination(highlightKey = "call_logs_pfp_shape")) },
         GlobalSettingsSearchEntry("Contacts PFP Shape", "Contacts: Choose avatar shape, 360° rotation animation & multiple shapes", "contacts_pfp_shape", Icons.Outlined.AccountCircle, GsColorBlue) { it.navigate(ContactsSettingsScreenDestination(highlightKey = "contacts_pfp_shape")) },
-        GlobalSettingsSearchEntry("Dialpad PFP Shape", "Dialpad: Choose avatar shape, 360° rotation animation & multiple shapes", "dialpad_pfp_shape", Icons.Outlined.AccountCircle, GsColorTeal) { it.navigate(DialpadSettingsScreenDestination(highlightKey = "dialpad_pfp_shape")) },
+        GlobalSettingsSearchEntry("Dialpad PFP Shape", "Call Logs & Dialpad: Shared avatar shape, 360° rotation animation & multiple shapes", "dialpad_pfp_shape", Icons.Outlined.AccountCircle, GsColorTeal) { it.navigate(DialpadSettingsScreenDestination(highlightKey = "dialpad_pfp_shape")) },
         GlobalSettingsSearchEntry("Favourites PFP Shape", "Favourites: Choose avatar shape, 360° rotation animation & multiple shapes", "favorites_pfp_shape", Icons.Outlined.AccountCircle, Color(0xFFE91E63)) { it.navigate(FavouritesSettingsScreenDestination(highlightKey = "favorites_pfp_shape")) },
         GlobalSettingsSearchEntry("Contact Info PFP Shape", "Contact Info: Choose avatar shape, 360° rotation animation & multiple shapes", "contact_info_pfp_shape", Icons.Outlined.AccountCircle, Color(0xFF673AB7)) { it.navigate(ContactInfoSettingsScreenDestination(highlightKey = "contact_info_pfp_shape")) },
         GlobalSettingsSearchEntry("Contact Info PFP Size", "Contact Info: Adjust profile picture size slider", "contact_info_pfp_size", Icons.Default.PhotoSizeSelectLarge, Color(0xFF009688)) { it.navigate(ContactInfoSettingsScreenDestination(highlightKey = "contact_info_pfp_size")) },
@@ -560,21 +571,63 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
         Surface(
             shape = searchShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth().clip(searchShape)
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp)
+                .clip(searchShape)
         ) {
-            AnimatedTypingTextField(
+            AnimatedTypingBasicTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .onFocusChanged { isFocused = it.isFocused },
-                placeholder = { Text("Search settings") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                trailingIcon = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false)
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Search
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                    onSearch = {
+                        saveQuery()
+                        keyboardController?.hide()
+                    }
+                ),
+                singleLine = true,
+                decorationBox = { innerTextField ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(start = 16.dp, end = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = "Search",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (query.isEmpty()) {
+                                AlternatingSearchPlaceholderText(
+                                    baseText = com.coolappstore.everdialer.by.svhp.controller.util.tr("Search settings"),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                                    )
+                                )
+                            }
+                            innerTextField()
+                        }
                         AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                                Icon(Icons.Default.Close, contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         IconButton(onClick = {
@@ -587,23 +640,7 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
                             )
                         }
                     }
-                },
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    imeAction = androidx.compose.ui.text.input.ImeAction.Search
-                ),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                    onSearch = {
-                        saveQuery()
-                        keyboardController?.hide()
-                    }
-                ),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
-                ),
-                singleLine = true
+                }
             )
         }
 

@@ -1491,6 +1491,25 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     modifier = Modifier.settingsSearchHighlight("text_animation_link", highlightedKey) { highlightedKey = null },
                                     onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.TextAnimationScreenDestination()) }
                                 )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                var iUseEverDialerBtw by remember(settingsVer) {
+                                    mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_I_USE_EVER_DIALER_BTW, true))
+                                }
+                                RivoSwitchListItem(
+                                    headline = "I use Ever Dialer btw",
+                                    supporting = "Alternate search bar text with \"Say ' I use Ever Dialer btw :) '\" every 2.5 seconds",
+                                    leadingIcon = Icons.Outlined.AutoAwesome,
+                                    iconContainerColor = Color(0xFF9C27B0),
+                                    checked = iUseEverDialerBtw,
+                                    modifier = Modifier.settingsSearchHighlight("i_use_ever_dialer_btw", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = {
+                                        iUseEverDialerBtw = it
+                                        prefs.setBoolean(PreferenceManager.KEY_I_USE_EVER_DIALER_BTW, it)
+                                    }
+                                )
                             }
                         }
                     }

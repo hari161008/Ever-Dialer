@@ -167,6 +167,12 @@ fun AZListContent(
         map
     }
 
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val showAlphabetScrollMenu = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SHOW_ALPHABET_SCROLLING_MENU, true)
+    }
+
     val scope = rememberCoroutineScope()
     var draggingChar by remember { mutableStateOf<Char?>(null) }
 
@@ -325,7 +331,7 @@ fun AZListContent(
             }
         }
 
-        if (isAlphabetical) {
+        if (isAlphabetical && showAlphabetScrollMenu) {
             AlphabetSideBar(
                 alphabet = alphabetIndices.keys.toList(),
                 selectedCharProvider = { draggingChar ?: scrollingChar },

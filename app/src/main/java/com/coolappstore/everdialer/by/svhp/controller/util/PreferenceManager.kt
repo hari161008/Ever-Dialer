@@ -1759,6 +1759,8 @@ class PreferenceManager(context: Context) {
         const val KEY_AUTO_DELETE_BACKUPS_COUNT_VALUE   = "auto_delete_backups_count_value" // default: 5
         const val KEY_DEFAULT_TAB              = "default_tab"
         const val KEY_AUTO_SPEAKER             = "auto_speaker"
+        const val KEY_LIFT_TO_REDUCE_VOLUME    = "lift_to_reduce_volume"
+        const val KEY_SHOW_ALPHABET_SCROLLING_MENU = "show_alphabet_scrolling_menu"
         const val KEY_FAVORITES_ORDER          = "favorites_order"
         const val KEY_FLOATING_CALL            = "floating_ongoing_call"
         // Tab Sections visibility
@@ -2219,6 +2221,9 @@ class PreferenceManager(context: Context) {
         const val TEXT_ANIM_CURSOR_COLOR_THEME     = "theme"
         const val TEXT_ANIM_CURSOR_COLOR_ACCENT    = "accent"
         const val TEXT_ANIM_CURSOR_COLOR_RAINBOW   = "rainbow"
+
+        // "I use Ever Dialer btw" alternating search bar placeholder (default true)
+        const val KEY_I_USE_EVER_DIALER_BTW        = "i_use_ever_dialer_btw"
     }
 }
 

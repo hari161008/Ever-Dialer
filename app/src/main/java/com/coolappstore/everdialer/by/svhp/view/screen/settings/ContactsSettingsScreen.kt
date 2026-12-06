@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.SortByAlpha
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -68,6 +69,9 @@ fun ContactsSettingsScreen(
 
     var contactsPfpShape by remember(settingsVer) {
         mutableStateOf(prefs.getString(PreferenceManager.KEY_CONTACTS_PFP_SHAPE, "circle") ?: "circle")
+    }
+    var showAlphabetScrollingMenu by remember(settingsVer) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_ALPHABET_SCROLLING_MENU, true))
     }
 
     if (showAppNameDialog) {
@@ -183,6 +187,22 @@ fun ContactsSettingsScreen(
                             trailingIcon = Icons.Default.ChevronRight,
                             modifier = Modifier.settingsSearchHighlight("contacts_to_display", highlightedKey) { highlightedKey = null },
                             onClick = { showContactsToDisplayDialog = true }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Show alphabet scrolling menu",
+                            supporting = "Show A–Z quick scroll bar on the side of the contacts list",
+                            leadingIcon = Icons.Outlined.SortByAlpha,
+                            iconContainerColor = ColorTeal,
+                            checked = showAlphabetScrollingMenu,
+                            modifier = Modifier.settingsSearchHighlight("show_alphabet_scrolling_menu", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                showAlphabetScrollingMenu = it
+                                prefs.setBoolean(PreferenceManager.KEY_SHOW_ALPHABET_SCROLLING_MENU, it)
+                            }
                         )
                     }
                 }

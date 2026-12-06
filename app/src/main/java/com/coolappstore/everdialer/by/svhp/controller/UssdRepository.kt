@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.controller
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.telephony.TelephonyManager
@@ -296,6 +297,55 @@ object UssdRepository {
     }
 
     /**
+     * Opens the device's SAR / Regulatory information screen for `*#07#`.
+     */
+    fun openSarInfo(context: Context) {
+        val sarActions = listOf(
+            "android.settings.SHOW_REGULATORY_INFO",
+            "android.settings.SHOW_SAFETY_AND_REGULATORY_INFO",
+            "android.settings.SAR_INFORMATION",
+            "android.settings.RF_EXPOSURE_SETTINGS"
+        )
+        for (action in sarActions) {
+            try {
+                context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: Exception) {}
+        }
+
+        val sarComponents = listOf(
+            ComponentName("com.android.settings", "com.android.settings.RegulatoryInfoDisplayActivity"),
+            ComponentName("com.android.settings", "com.android.settings.deviceinfo.RegulatoryInfoActivity"),
+            ComponentName("com.android.settings", "com.android.settings.Settings\$RegulatoryInfoActivity")
+        )
+        for (component in sarComponents) {
+            try {
+                context.startActivity(Intent().setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: Exception) {}
+        }
+
+        try {
+            val telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+            telephonyManager?.sendDialerSpecialCode("07")
+        } catch (_: Exception) {}
+
+        val uri = android.net.Uri.parse("android_secret_code://07")
+        listOf(
+            "android.provider.Telephony.SECRET_CODE",
+            "android.telephony.action.SECRET_CODE"
+        ).forEach { action ->
+            try {
+                context.sendBroadcast(
+                    Intent(action, uri).apply {
+                        addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+                    }
+                )
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
      * Executes a code appropriately:
      * - IMEI / SAR opens native device settings
      * - *#*#DIGITS#*#* broadcasts secret code
@@ -316,17 +366,8 @@ object UssdRepository {
         }
 
         if (trimmed == "*#07#") {
-            val sarActions = listOf(
-                "android.settings.SAR_INFORMATION",
-                "android.settings.RF_EXPOSURE_SETTINGS",
-                android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS
-            )
-            for (action in sarActions) {
-                try {
-                    context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    return
-                } catch (_: Exception) {}
-            }
+            openSarInfo(context)
+            return
         }
 
         val secretMatch = Regex("^\\*#\\*#(\\d+)#\\*#\\*$").find(trimmed)

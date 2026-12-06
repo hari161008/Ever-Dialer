@@ -70,7 +70,7 @@ fun PfpShapesSettingsScreen(
             ),
             PfpScreenTarget(
                 title = "Call Logs",
-                description = "Call history & recent call avatars",
+                description = "Call history, recent calls & dialpad search avatars",
                 icon = Icons.Outlined.Call,
                 color = ColorGreen,
                 shapePrefKey = PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE,
@@ -85,15 +85,6 @@ fun PfpShapesSettingsScreen(
                 shapePrefKey = PreferenceManager.KEY_FAVORITES_PFP_SHAPE,
                 animatePrefKey = PreferenceManager.KEY_FAVORITES_PFP_SHAPE_ANIMATE,
                 searchKey = "favorites_pfp_shape"
-            ),
-            PfpScreenTarget(
-                title = "Dialpad",
-                description = "Quick dial search result avatars",
-                icon = Icons.Outlined.Dialpad,
-                color = ColorBlue,
-                shapePrefKey = PreferenceManager.KEY_DIALPAD_PFP_SHAPE,
-                animatePrefKey = PreferenceManager.KEY_DIALPAD_PFP_SHAPE_ANIMATE,
-                searchKey = "dialpad_pfp_shape"
             ),
             PfpScreenTarget(
                 title = "Contact Info",
@@ -171,7 +162,7 @@ fun PfpShapesSettingsScreen(
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "Apply Shape to All Screens",
-                            supporting = "Set the same avatar shape and rotation across all 8 screens at once",
+                            supporting = "Set the same avatar shape and rotation across all 7 screens at once",
                             leadingIcon = Icons.Outlined.AutoAwesome,
                             iconContainerColor = ColorIndigo,
                             trailingIcon = Icons.Default.ChevronRight,
