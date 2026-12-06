@@ -243,7 +243,7 @@ fun DefaultSpeakerMicDialog(
                                     )
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Switch(
+                                RivoSwitch(
                                     checked = usePreviousConfig,
                                     onCheckedChange = {
                                         usePreviousConfig = it

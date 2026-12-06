@@ -155,6 +155,10 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
             contentPadding = PaddingValues(start = 16.dp, top = paddingValues.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 80.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item {
+                SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // Call Blocker Engine selection: Ever Dialer Blocker vs System Blocker
             item {
                 RivoAnimatedSection(delayMs = 0L) {

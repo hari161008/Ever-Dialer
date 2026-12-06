@@ -179,6 +179,8 @@ fun ActionButtonsSettingsScreen(
                     .padding(start = 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+
                 // Card 1: Button Options & Toggles
                 RivoAnimatedSection(delayMs = 0L) {
                     Column {
@@ -578,7 +580,7 @@ private fun FeatureButtonsPreview(
                                 )
                             },
                             trailingIcon = {
-                                Switch(
+                                com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                     checked = itemEnabled,
                                     onCheckedChange = null,
                                     enabled = !locked,

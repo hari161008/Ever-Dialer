@@ -199,6 +199,10 @@ fun ContactsAppIconScreen(navigator: DestinationsNavigator) {
             verticalArrangement = Arrangement.spacedBy(20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(3) }) {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             itemsIndexed(icons) { _, entry ->
                 val isSelected = selectedKey == entry.key
                 val bitmap = iconBitmaps[entry.key]

@@ -935,7 +935,7 @@ fun PfpShapeChooserDialog(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                             checked = animateRotation,
                             onCheckedChange = { onAnimateRotationChange(it) }
                         )
@@ -974,7 +974,7 @@ fun PfpShapeChooserDialog(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                             checked = chooseMultipleShapes,
                             onCheckedChange = { isChecked ->
                                 chooseMultipleShapes = isChecked

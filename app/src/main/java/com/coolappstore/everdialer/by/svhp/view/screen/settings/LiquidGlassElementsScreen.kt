@@ -216,6 +216,9 @@ fun LiquidGlassElementsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(top = padding.calculateTopPadding() + 12.dp, bottom = 12.dp + navBarBottom)
         ) {
+            item {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
 
             // ── Pill tabs on top ──────────────────────────────────────────────
             item {
@@ -874,7 +877,7 @@ private fun LiquidGlassConfigDialog(
                         Text("Chromatic Aberration", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text("Color dispersion on refraction edges", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(
+                    com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                         checked = chromaticAberration,
                         onCheckedChange = {
                             chromaticAberration = it
@@ -893,7 +896,7 @@ private fun LiquidGlassConfigDialog(
                         Text("Depth Effect", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text("Simulates 3D curved lens refraction", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(
+                    com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                         checked = depthEffect,
                         onCheckedChange = {
                             depthEffect = it

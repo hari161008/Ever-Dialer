@@ -178,6 +178,8 @@ fun PcConnectScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+
             // ── Dismissible Dreamy PC App Promo Card (Top of PC Sync Container) ──
             AnimatedVisibility(
                 visible = !promoDismissed,

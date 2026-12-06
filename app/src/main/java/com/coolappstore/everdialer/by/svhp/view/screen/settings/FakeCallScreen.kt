@@ -180,7 +180,13 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                 .padding(top = padding.calculateTopPadding())
                 .padding(bottom = navBarBottom)
         ) {
-            if (entries.isEmpty()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(
+                    navigator = navigator,
+                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)
+                )
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    if (entries.isEmpty()) {
                 // Empty state
                 Column(
                     modifier = Modifier.fillMaxSize(),
@@ -238,6 +244,8 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                         )
                     }
                     item { Spacer(Modifier.height(80.dp)) }
+                }
+            }
                 }
             }
 
@@ -519,7 +527,7 @@ private fun FakeCallCard(
             }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Switch(
+                com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                     checked = entry.enabled,
                     onCheckedChange = onToggle,
                     modifier = Modifier.scale(0.85f)

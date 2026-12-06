@@ -179,7 +179,7 @@ fun ContactSortButton(
     Box(modifier = modifier) {
         Surface(
             onClick = { expanded = true },
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 2.dp
         ) {

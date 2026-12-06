@@ -342,6 +342,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 12.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
 
             // ── Unified Top Card with Background Container ───────────
             RivoAnimatedSection(delayMs = 0L) {

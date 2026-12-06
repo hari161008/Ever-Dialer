@@ -106,6 +106,10 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
             contentPadding = PaddingValues(start = 16.dp, top = paddingValues.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 80.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item {
+                SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // System blocking option if available
             if (canUseSystem) {
                 item {

@@ -1500,7 +1500,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 }
                                 RivoSwitchListItem(
                                     headline = "I use Ever Dialer btw",
-                                    supporting = "Alternate search bar text with \"Say ' I use Ever Dialer btw :) '\" every 2.5 seconds",
+                                    supporting = ":)",
                                     leadingIcon = Icons.Outlined.AutoAwesome,
                                     iconContainerColor = Color(0xFF9C27B0),
                                     checked = iUseEverDialerBtw,

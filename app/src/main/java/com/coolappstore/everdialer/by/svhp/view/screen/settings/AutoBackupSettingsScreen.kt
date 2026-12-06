@@ -164,6 +164,10 @@ fun AutoBackupSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(top = padding.calculateTopPadding() + 12.dp, bottom = 16.dp + navBarBottom)
         ) {
+            item {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // ── Master Switch Container ───────────────────────────────────────
             item {
                 RivoAnimatedSection(delayMs = 0L) {
@@ -416,7 +420,7 @@ fun AutoBackupSettingsScreen(
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.weight(1f)
                                             )
-                                            Switch(
+                                            com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                                 checked = autoDeleteTimeEnabled,
                                                 enabled = lowerFeaturesEnabled,
                                                 onCheckedChange = { checked ->
@@ -539,7 +543,7 @@ fun AutoBackupSettingsScreen(
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.weight(1f)
                                             )
-                                            Switch(
+                                            com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                                 checked = autoDeleteCountEnabled,
                                                 enabled = lowerFeaturesEnabled,
                                                 onCheckedChange = { checked ->
@@ -684,7 +688,7 @@ fun AutoBackupSettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Switch(
+                            com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                 checked = checked,
                                 onCheckedChange = onToggle
                             )

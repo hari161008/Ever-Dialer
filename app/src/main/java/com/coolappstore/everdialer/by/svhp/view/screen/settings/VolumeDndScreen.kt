@@ -657,7 +657,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Switch(
+                                com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                     checked = volumeDndLockScreenOnly,
                                     onCheckedChange = { newVal ->
                                         volumeDndLockScreenOnly = newVal

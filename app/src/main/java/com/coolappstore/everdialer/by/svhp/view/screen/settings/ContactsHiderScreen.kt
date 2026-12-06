@@ -94,6 +94,9 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, bottom = 32.dp + navBarBottom)
         ) {
+            item {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
 
             // ── Secret Code ──────────────────────────────────────────────────
             item {
@@ -295,7 +298,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Switch(
+                            com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                 checked = hideNames,
                                 onCheckedChange = { v ->
                                     hideNames = v
@@ -335,7 +338,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Switch(
+                            com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                 checked = hideEverywhere,
                                 onCheckedChange = { v ->
                                     hideEverywhere = v

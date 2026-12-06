@@ -194,6 +194,8 @@ fun CallLogFullScreen(
                 }
                 val customCategories = remember(settingsVersion) { prefs.getCustomCallCategories() }
 
+                val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                val chipShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -206,7 +208,7 @@ fun CallLogFullScreen(
                             selected = selectedCategoryId == cat.id,
                             onClick = { viewModel.setCategoryId(cat.id) },
                             label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(cat.name)) },
-                            shape = RoundedCornerShape(50.dp),
+                            shape = chipShape,
                             border = null,
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = activeChipBg,
@@ -280,7 +282,7 @@ fun CallLogFullScreen(
                             ) { index, lg ->
                                 val isFirst = index == 0
                                 val isLast = index == logsInGroup.size - 1
-                                val cornerRadius = 24.dp
+                                val cornerRadius = (LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp
                                 val topStart = if (isFirst) cornerRadius else 0.dp
                                 val topEnd = if (isFirst) cornerRadius else 0.dp
                                 val bottomStart = if (isLast) cornerRadius else 0.dp

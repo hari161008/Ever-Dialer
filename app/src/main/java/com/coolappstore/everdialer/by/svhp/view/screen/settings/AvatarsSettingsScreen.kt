@@ -94,6 +94,10 @@ fun AvatarsSettingsScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = paddingValues.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                item {
+                    com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+                }
+
                 // Section 1: Visibility
                 item {
                     RivoAnimatedSection(delayMs = 20L) {

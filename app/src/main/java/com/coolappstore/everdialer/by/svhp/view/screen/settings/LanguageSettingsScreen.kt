@@ -74,6 +74,8 @@ fun LanguageSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+
             // ── Language Options ─────────────────────────────────────────────
             RivoAnimatedSection(delayMs = 0L) {
                 Column(modifier = Modifier.fillMaxWidth()) {

@@ -56,7 +56,7 @@ data class SwipeActionItem(
 @Composable
 fun SwipeableItemContainer(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
     leftAction: SwipeActionItem? = null,
     rightAction: SwipeActionItem? = null,
     onSwipeLeft: (() -> Unit)? = null,

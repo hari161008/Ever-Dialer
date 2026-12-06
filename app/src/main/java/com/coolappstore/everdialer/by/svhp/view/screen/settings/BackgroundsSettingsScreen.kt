@@ -105,6 +105,8 @@ fun BackgroundsSettingsScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            SettingsSearchEntryPoint(navigator = navigator)
+
             // ── Call Screens ─────────────────────────────────────────────────
             RivoAnimatedSection(delayMs = 0L) {
                 Column {

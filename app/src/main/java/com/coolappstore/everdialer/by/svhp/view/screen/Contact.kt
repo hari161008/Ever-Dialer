@@ -208,7 +208,7 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
             val usePrimary = isSaturatedActive || !isDynamic
             val fabBg = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
             val fabFg = if (isSaturatedActive && isDark) Color.Black else if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
-            val fabShape = RoundedCornerShape(17.dp)
+            val fabShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp)
             val useLiquidGlass = liquidGlass && lgContactsFab && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             val useBlur = blurEffects && blurContactsFab && !useLiquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             val baseModifier = Modifier
@@ -511,7 +511,7 @@ fun ContactContent(
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
-                                shape = RoundedCornerShape(20.dp)
+                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp)
                             )
                         }
 
@@ -532,7 +532,7 @@ fun ContactContent(
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
-                                shape = RoundedCornerShape(20.dp)
+                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp)
                             )
                         }
 
@@ -553,7 +553,7 @@ fun ContactContent(
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
-                                shape = RoundedCornerShape(20.dp)
+                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp)
                             )
                         }
                     }
@@ -572,7 +572,7 @@ fun ContactContent(
                 ) {
                     Surface(
                         onClick = { showAccountSheet = true },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
                         color = if (selectedAccountKey != null)
                             MaterialTheme.colorScheme.secondaryContainer
                         else

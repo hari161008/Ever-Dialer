@@ -57,14 +57,16 @@ fun SpeedDialScreen(
     navigator: DestinationsNavigator
 ) {
     SpeedDialScreenContent(
-        onBackClick = { navigator.navigateUp() }
+        onBackClick = { navigator.navigateUp() },
+        navigator = navigator
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SpeedDialScreenContent(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    navigator: DestinationsNavigator? = null
 ) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
@@ -130,6 +132,10 @@ fun SpeedDialScreenContent(
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            if (navigator != null) {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // Header Info Card
             RivoAnimatedSection(delayMs = 0L) {
                 Column {

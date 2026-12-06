@@ -344,7 +344,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Enable Tap Haptics", style = MaterialTheme.typography.bodyLarge)
-                        Switch(
+                        com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                             checked = tapHapticsEnabled,
                             onCheckedChange = {
                                 tapHapticsEnabled = it
@@ -365,7 +365,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 Text("Trigger only by just touching screen", style = MaterialTheme.typography.bodyLarge)
                                 Text("Haptics trigger directly on touching anywhere on screen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Switch(
+                            com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                 checked = triggerOnlyByTouching,
                                 onCheckedChange = {
                                     triggerOnlyByTouching = it

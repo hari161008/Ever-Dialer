@@ -303,6 +303,10 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
             contentPadding = PaddingValues(start = 16.dp, top = paddingValues.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // Master Enable SMS Toggle Card
             item {
                 RivoAnimatedSection(delayMs = 0L) {

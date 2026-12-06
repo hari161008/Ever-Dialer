@@ -708,6 +708,10 @@ fun CustomBackgroundPickerScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            item {
+                SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // ── Live Preview Mockup Frame ────────────────────────────
             item {
                 RivoAnimatedSection(delayMs = 0L) {

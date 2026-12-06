@@ -263,6 +263,10 @@ fun BackupSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(top = padding.calculateTopPadding() + 12.dp, bottom = 16.dp + navBarBottom)
         ) {
+            item {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // ── Pill Tab Selector ─────────────────────────────────────────────
             item {
                 RivoAnimatedSection(delayMs = 0L) {

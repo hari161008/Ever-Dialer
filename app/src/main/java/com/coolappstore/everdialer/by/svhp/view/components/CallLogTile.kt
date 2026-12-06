@@ -294,7 +294,7 @@ fun CallLogTileSimple(
         headlineEndContent = if (count > 1) {
             {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.padding(start = 4.dp)
                 ) {
@@ -528,7 +528,7 @@ fun CallLogTile(
             {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (12f / 28f)).dp))
                         .background(MaterialTheme.colorScheme.secondaryContainer)
                         .padding(horizontal = 6.dp, vertical = 1.dp),
                     contentAlignment = Alignment.Center
@@ -662,7 +662,7 @@ fun CallLogTile(
             onSwipeLeft = { handleSwipeAction(leftSwipeKey) },
             onSwipeRight = { handleSwipeAction(rightSwipeKey) },
             enabled = !selectionMode,
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
         ) {
             RivoListItem(
                 headline = buildString {
@@ -864,7 +864,7 @@ fun CallLogTile(
                                                     showMenu = false
                                                     makeCall(context, log.number, account1)
                                                 },
-                                                shape = RoundedCornerShape(8.dp),
+                                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                 modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                             ) {
@@ -877,7 +877,7 @@ fun CallLogTile(
                                                     showMenu = false
                                                     makeCall(context, log.number, account2)
                                                 },
-                                                shape = RoundedCornerShape(8.dp),
+                                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                 modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                             ) {

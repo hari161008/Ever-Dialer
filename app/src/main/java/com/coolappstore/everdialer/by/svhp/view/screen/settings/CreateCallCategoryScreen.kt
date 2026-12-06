@@ -124,6 +124,10 @@ fun CreateCallCategoryScreen(navigator: DestinationsNavigator, categoryId: Strin
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, bottom = 88.dp + navBarBottom)
         ) {
+            item(key = "settings_search") {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // Category Name Card
             item(key = "name_card") {
                 RivoSectionHeader("Category Details")

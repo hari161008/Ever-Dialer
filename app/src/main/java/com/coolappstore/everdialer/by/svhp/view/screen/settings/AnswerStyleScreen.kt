@@ -140,6 +140,8 @@ fun AnswerStyleScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            SettingsSearchEntryPoint(navigator = navigator)
+
             // ── Live Preview Mockup Frame ────────────────────────────
             RivoAnimatedSection(delayMs = 0L) {
                 Column(

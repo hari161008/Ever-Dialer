@@ -165,6 +165,10 @@ fun CustomHapticEditorScreen(
             contentPadding = PaddingValues(start = 16.dp, top = padding.calculateTopPadding() + 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item("settings_search") {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             item("timeline") {
                 TimelineVisualizer(
                     beats = beats,

@@ -78,6 +78,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.ScrollHapticsEffect
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.TopBar
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.EaseInOutCubic
@@ -484,7 +485,7 @@ fun SmsScreen(
                                 Box {
                                     FilledIconButton(
                                         onClick = { showTopMenu = true },
-                                        shape = CircleShape,
+                                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
                                         modifier = Modifier.size(40.dp),
                                         colors = IconButtonDefaults.filledIconButtonColors(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -589,7 +590,7 @@ fun SmsScreen(
                                         }
                                     },
                                     label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                                    shape = RoundedCornerShape(50.dp),
+                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (50f / 28f)).dp),
                                     border = null,
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
@@ -616,7 +617,7 @@ fun SmsScreen(
                 val usePrimary = isSaturatedActive || !isDynamic
                 val fabBg = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
                 val fabFg = if (isSaturatedActive && isDark) Color.Black else if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
-                val fabShape = RoundedCornerShape(17.dp)
+                val fabShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp)
                 val pillNav = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_PILL_NAV, true) }
                 val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -788,7 +789,7 @@ fun SmsScreen(
                             onClick = {
                                 DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context)
                             },
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (18f / 28f)).dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -850,7 +851,7 @@ fun SmsScreen(
                                     )
                                 )
                             },
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (18f / 28f)).dp),
                             color = MaterialTheme.colorScheme.errorContainer,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -928,7 +929,7 @@ fun SmsScreen(
                                     onClick = {
                                         navigator.navigate(SmsSettingsScreenDestination())
                                     },
-                                    shape = RoundedCornerShape(100)
+                                    shape = RoundedCornerShape(LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp)
                                 ) {
                                     Text("Open SMS Settings")
                                 }
@@ -990,7 +991,7 @@ fun SmsScreen(
                         ) { index, item ->
                             val isFirst = index == 0
                             val isLast = index == starredMessages.size - 1
-                            val cornerRadius = 28.dp
+                            val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
                             val topStart = if (isFirst) cornerRadius else 0.dp
                             val topEnd = if (isFirst) cornerRadius else 0.dp
                             val bottomStart = if (isLast) cornerRadius else 0.dp
@@ -1200,7 +1201,7 @@ fun SmsScreen(
                         ) { index, entry ->
                             val isFirst = index == 0
                             val isLast = index == allScheduled.size - 1
-                            val cornerRadius = 28.dp
+                            val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
                             val topStart = if (isFirst) cornerRadius else 0.dp
                             val topEnd = if (isFirst) cornerRadius else 0.dp
                             val bottomStart = if (isLast) cornerRadius else 0.dp
@@ -1343,7 +1344,7 @@ fun SmsScreen(
                                                             }
                                                         }
                                                     },
-                                                    shape = RoundedCornerShape(50)
+                                                    shape = RoundedCornerShape(LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp)
                                                 ) {
                                                     Text("Send now", style = MaterialTheme.typography.labelMedium)
                                                 }
@@ -1435,7 +1436,7 @@ fun SmsScreen(
                         ) { index, conv ->
                             val isFirst = index == 0
                             val isLast = index == sectionConvs.size - 1
-                            val cornerRadius = 28.dp
+                            val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
                             val topStart = if (isFirst) cornerRadius else 0.dp
                             val topEnd = if (isFirst) cornerRadius else 0.dp
                             val bottomStart = if (isLast) cornerRadius else 0.dp
@@ -1593,7 +1594,7 @@ fun SmsScreen(
                         ) { index, conv ->
                             val isFirst = index == 0
                             val isLast = index == convsInGroup.size - 1
-                            val cornerRadius = 28.dp
+                            val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
                             val topStart = if (isFirst) cornerRadius else 0.dp
                             val topEnd = if (isFirst) cornerRadius else 0.dp
                             val bottomStart = if (isLast) cornerRadius else 0.dp
@@ -1880,7 +1881,7 @@ private fun SelectionActionButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 4.dp)
     ) {
@@ -1912,7 +1913,7 @@ internal fun ConversationItemRow(
     showAvatar: Boolean = true,
     isPinned: Boolean = false,
     isMuted: Boolean = false,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(16.dp),
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onAvatarClick: () -> Unit
@@ -2248,7 +2249,7 @@ private fun SmsConversationContextMenuItems(
                                         onDismiss()
                                         makeCall(context, conv.address, account1)
                                     },
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                 ) {
@@ -2261,7 +2262,7 @@ private fun SmsConversationContextMenuItems(
                                         onDismiss()
                                         makeCall(context, conv.address, account2)
                                     },
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                 ) {

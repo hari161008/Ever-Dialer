@@ -143,6 +143,10 @@ fun PfpShapeChooserScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize()
         ) {
+            item(span = { GridItemSpan(3) }) {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+            }
+
             // Selected shape label banner
             item(span = { GridItemSpan(3) }) {
                 RivoAnimatedSection(delayMs = 0L) {

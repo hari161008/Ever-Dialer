@@ -76,6 +76,8 @@ fun AutoHapticsSettingsScreen(
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+
             // Hero
             Surface(
                 modifier = Modifier.fillMaxWidth(),

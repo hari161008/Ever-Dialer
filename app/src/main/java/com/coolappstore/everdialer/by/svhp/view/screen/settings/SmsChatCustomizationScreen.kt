@@ -181,6 +181,10 @@ fun SmsChatCustomizationScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                item {
+                    SettingsSearchEntryPoint(navigator = navigator)
+                }
+
                 // Scope Switcher (only shown when entered from a specific chat)
                 if (isChatSpecific) {
                     item {

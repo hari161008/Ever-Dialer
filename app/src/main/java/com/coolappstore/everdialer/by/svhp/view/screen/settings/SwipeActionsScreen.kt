@@ -291,6 +291,8 @@ fun SwipeActionsScreen(
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            SettingsSearchEntryPoint(navigator = navigator)
+
             swipeSections.forEachIndexed { index, section ->
                 RivoAnimatedSection(delayMs = (index * 25).toLong()) {
                     SwipeActionConfigSection(

@@ -443,7 +443,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
             val usePrimary = isSaturatedActive || !isDynamic
             val fabBg = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
             val fabFg = if (isSaturatedActive && isDark) Color.Black else if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
-            val fabShape = RoundedCornerShape(17.dp)
+            val fabShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp)
             val useLiquidGlass = liquidGlass && lgRecentsFab && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             val useBlur = blurEffects && blurRecentsFab && !useLiquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             val onOpenDialpad: () -> Unit = {
@@ -1256,13 +1256,16 @@ fun CallLogFullContent(
                                 animationSpec = spring(stiffness = Spring.StiffnessMedium, dampingRatio = Spring.DampingRatioMediumBouncy),
                                 label = "chipScale"
                             )
+                            val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                            val filterPillShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
+                            val filterMenuShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
                             Box {
                                 Surface(
-                                    shape = RoundedCornerShape(50.dp),
+                                    shape = filterPillShape,
                                     color = containerColor,
                                     modifier = Modifier
                                         .scale(scale)
-                                        .clip(RoundedCornerShape(50.dp))
+                                        .clip(filterPillShape)
                                         .combinedClickable(
                                             onClick = {
                                                 previousFilterIndex = visibleCategories.indexOfFirst { it.id == selectedCategoryId }
@@ -1296,7 +1299,7 @@ fun CallLogFullContent(
                                     DropdownMenu(
                                         expanded = showAllGroupMenuPortrait,
                                         onDismissRequest = { showAllGroupMenuPortrait = false },
-                                        shape = RoundedCornerShape(16.dp)
+                                        shape = filterMenuShape
                                     ) {
                                         DropdownMenuItem(
                                             text = { Text("Grouped based on date") },
@@ -1451,13 +1454,16 @@ fun CallLogFullContent(
                                             animationSpec = spring(stiffness = Spring.StiffnessMedium, dampingRatio = Spring.DampingRatioMediumBouncy),
                                             label = "chipScale"
                                         )
+                                        val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                                        val filterPillShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
+                                        val filterMenuShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
                                         Box {
                                             Surface(
-                                                shape = RoundedCornerShape(50.dp),
+                                                shape = filterPillShape,
                                                 color = containerColor,
                                                 modifier = Modifier
                                                     .scale(scale)
-                                                    .clip(RoundedCornerShape(50.dp))
+                                                    .clip(filterPillShape)
                                                     .combinedClickable(
                                                         onClick = {
                                                             previousFilterIndex = visibleCategories.indexOfFirst { it.id == selectedCategoryId }
@@ -1491,7 +1497,7 @@ fun CallLogFullContent(
                                                 DropdownMenu(
                                                     expanded = showAllGroupMenuLandscape,
                                                     onDismissRequest = { showAllGroupMenuLandscape = false },
-                                                    shape = RoundedCornerShape(16.dp)
+                                                    shape = filterMenuShape
                                                 ) {
                                                     DropdownMenuItem(
                                                         text = { Text("Grouped based on date") },
@@ -1559,7 +1565,7 @@ fun CallLogFullContent(
                             ) { index, lg ->
                                 val isFirst = index == 0
                                 val isLast = index == logsInGroup.size - 1
-                                val cornerRadius = 28.dp
+                                val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
                                 val topStart = if (isFirst) cornerRadius else 0.dp
                                 val topEnd = if (isFirst) cornerRadius else 0.dp
                                 val bottomStart = if (isLast) cornerRadius else 0.dp
@@ -1676,12 +1682,13 @@ private fun AnimatedStatCard(
     LaunchedEffect(Unit) { delay(delayMs); visible = true }
     val cardAlpha by animateFloatAsState(if (visible) 1f else 0f, tween(350), label = "statAlpha")
     val cardOffset by animateDpAsState(if (visible) 0.dp else 16.dp, spring(stiffness = Spring.StiffnessMediumLow), label = "statOffset")
+    val statCardShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp)
     Box(modifier = Modifier.alpha(cardAlpha).offset(y = cardOffset)) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = statCardShape,
             color = Color.Transparent,
             modifier = modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(statCardShape)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick

@@ -172,6 +172,9 @@ fun AZListContent(
     val showAlphabetScrollMenu = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SHOW_ALPHABET_SCROLLING_MENU, true)
     }
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val cardRadius = appRoundness.dp
+    val innerRadius = (appRoundness * (4f / 28f)).dp
 
     val scope = rememberCoroutineScope()
     var draggingChar by remember { mutableStateOf<Char?>(null) }
@@ -228,16 +231,16 @@ fun AZListContent(
                         val isLast   = index == contactsForChar.lastIndex
 
                         val shape = when {
-                            isOnly  -> RoundedCornerShape(CARD_RADIUS)
+                            isOnly  -> RoundedCornerShape(cardRadius)
                             isFirst -> RoundedCornerShape(
-                                topStart = CARD_RADIUS, topEnd = CARD_RADIUS,
-                                bottomStart = INNER_RADIUS, bottomEnd = INNER_RADIUS
+                                topStart = cardRadius, topEnd = cardRadius,
+                                bottomStart = innerRadius, bottomEnd = innerRadius
                             )
                             isLast  -> RoundedCornerShape(
-                                topStart = INNER_RADIUS, topEnd = INNER_RADIUS,
-                                bottomStart = CARD_RADIUS, bottomEnd = CARD_RADIUS
+                                topStart = innerRadius, topEnd = innerRadius,
+                                bottomStart = cardRadius, bottomEnd = cardRadius
                             )
-                            else    -> RoundedCornerShape(INNER_RADIUS)
+                            else    -> RoundedCornerShape(innerRadius)
                         }
 
                         Box(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -285,16 +288,16 @@ fun AZListContent(
                     val isLast   = index == contacts.lastIndex
 
                     val shape = when {
-                        isOnly  -> RoundedCornerShape(CARD_RADIUS)
+                        isOnly  -> RoundedCornerShape(cardRadius)
                         isFirst -> RoundedCornerShape(
-                            topStart = CARD_RADIUS, topEnd = CARD_RADIUS,
-                            bottomStart = INNER_RADIUS, bottomEnd = INNER_RADIUS
+                            topStart = cardRadius, topEnd = cardRadius,
+                            bottomStart = innerRadius, bottomEnd = innerRadius
                         )
                         isLast  -> RoundedCornerShape(
-                            topStart = INNER_RADIUS, topEnd = INNER_RADIUS,
-                            bottomStart = CARD_RADIUS, bottomEnd = CARD_RADIUS
+                            topStart = innerRadius, topEnd = innerRadius,
+                            bottomStart = cardRadius, bottomEnd = cardRadius
                         )
-                        else    -> RoundedCornerShape(INNER_RADIUS)
+                        else    -> RoundedCornerShape(innerRadius)
                     }
 
                     Box(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -351,7 +354,7 @@ fun AZListContent(
                     modifier = Modifier
                         .size(100.dp)
                         .align(Alignment.Center),
-                    shape = RoundedCornerShape(40.dp),
+                    shape = RoundedCornerShape((appRoundness * (40f / 28f)).dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shadowElevation = 8.dp
                 ) {
@@ -564,7 +567,7 @@ fun ContactListItem(
             onSwipeLeft = { handleSwipeAction(leftSwipeKey) },
             onSwipeRight = { handleSwipeAction(rightSwipeKey) },
             enabled = !selectionMode,
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
         ) {
             Row(
                 modifier = Modifier
@@ -747,7 +750,7 @@ fun ContactListItem(
                                                 showMenu = false
                                                 makeCall(context, numToCall, account1)
                                             },
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                             modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                         ) {
@@ -760,7 +763,7 @@ fun ContactListItem(
                                                 showMenu = false
                                                 makeCall(context, numToCall, account2)
                                             },
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                             modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                         ) {
@@ -961,7 +964,7 @@ fun AlphabetSideBar(
                 }
             },
         color = Color.Transparent,
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (12f / 28f)).dp)
     ) {
         val activeChar = selectedCharProvider?.invoke() ?: selectedChar
         Column(

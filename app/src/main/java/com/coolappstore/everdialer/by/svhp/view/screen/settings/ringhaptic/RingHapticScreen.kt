@@ -79,6 +79,8 @@ fun RingHapticScreen(
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+
             // Permission Card (only shown when READ_PHONE_STATE is not granted)
             PhonePermissionCard()
 

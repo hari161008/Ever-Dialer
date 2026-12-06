@@ -1067,6 +1067,7 @@ fun DialpadCustomisationScreen(
         }
 
         val settingsSections: @Composable () -> Unit = {
+            SettingsSearchEntryPoint(navigator = navigator)
 
             // ── SLIDER CONTAINER: NUMBERPAD HEIGHT ──────────────────────────
             RivoAnimatedSection(delayMs = 40L) {

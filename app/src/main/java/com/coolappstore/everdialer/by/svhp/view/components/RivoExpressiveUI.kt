@@ -14,6 +14,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import kotlinx.coroutines.CancellationException
 import androidx.compose.animation.core.Spring
@@ -21,6 +22,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.lazy.LazyListState
@@ -48,6 +50,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.runtime.snapshotFlow
@@ -606,7 +609,7 @@ fun RivoStatCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
         color = actualContainerColor,
         modifier = modifier
     ) {
@@ -1237,6 +1240,112 @@ fun RivoListItem(
 
 // ─── Switch List Item ─────────────────────────────────────────────────────────
 
+/**
+ * Switch whose track and thumb corner radii scale with [LocalCardCornerRadius] (App Roundness).
+ */
+@Composable
+fun RivoSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: SwitchColors = SwitchDefaults.colors(),
+    interactionSource: MutableInteractionSource? = null
+) {
+    val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isPressed by resolvedInteraction.collectIsPressedAsState()
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+
+    val trackShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
+    val thumbShape = RoundedCornerShape((appRoundness * (12f / 28f)).dp)
+
+    val thumbSize by animateDpAsState(
+        targetValue = when {
+            isPressed && enabled -> 28.dp
+            checked -> 24.dp
+            else -> 16.dp
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy),
+        label = "rivoSwitchThumbSize"
+    )
+    val thumbOffsetX by animateDpAsState(
+        targetValue = when {
+            isPressed && enabled -> if (checked) 22.dp else 2.dp
+            checked -> 24.dp
+            else -> 8.dp
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy),
+        label = "rivoSwitchThumbOffset"
+    )
+
+    val trackColor by animateColorAsState(
+        targetValue = when {
+            !enabled && checked -> colors.disabledCheckedTrackColor
+            !enabled -> colors.disabledUncheckedTrackColor
+            checked -> colors.checkedTrackColor
+            else -> colors.uncheckedTrackColor
+        },
+        animationSpec = tween(150),
+        label = "rivoSwitchTrackColor"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            !enabled && checked -> colors.disabledCheckedBorderColor
+            !enabled -> colors.disabledUncheckedBorderColor
+            checked -> colors.checkedBorderColor
+            else -> colors.uncheckedBorderColor
+        },
+        animationSpec = tween(150),
+        label = "rivoSwitchBorderColor"
+    )
+    val thumbColor by animateColorAsState(
+        targetValue = when {
+            !enabled && checked -> colors.disabledCheckedThumbColor
+            !enabled -> colors.disabledUncheckedThumbColor
+            checked -> colors.checkedThumbColor
+            else -> colors.uncheckedThumbColor
+        },
+        animationSpec = tween(150),
+        label = "rivoSwitchThumbColor"
+    )
+
+    val interactionModifier = if (onCheckedChange != null) {
+        Modifier.clickable(
+            interactionSource = resolvedInteraction,
+            indication = null,
+            enabled = enabled,
+            role = Role.Switch,
+            onClick = { onCheckedChange(!checked) }
+        )
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = modifier
+            .size(width = 52.dp, height = 32.dp)
+            .clip(trackShape)
+            .background(trackColor, trackShape)
+            .then(
+                if (borderColor != Color.Transparent) {
+                    Modifier.border(2.dp, borderColor, trackShape)
+                } else {
+                    Modifier
+                }
+            )
+            .then(interactionModifier),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffsetX)
+                .size(thumbSize)
+                .clip(thumbShape)
+                .background(thumbColor, thumbShape)
+        )
+    }
+}
+
 @Composable
 fun RivoSwitchListItem(
     headline: String,
@@ -1332,7 +1441,7 @@ fun RivoSwitchListItem(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Switch(
+                RivoSwitch(
                     checked = checked && enabled,
                     onCheckedChange = {
                         if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
@@ -1368,7 +1477,7 @@ fun RivoSwitchListItem(
                             onArrowClick()
                         },
                         enabled = enabled,
-                        shape = CircleShape,
+                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant

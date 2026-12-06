@@ -102,6 +102,10 @@ fun AppSearchBar(
         label = "appSearchBarPressScale"
     )
 
+    val searchBarShape = androidx.compose.foundation.shape.RoundedCornerShape(
+        LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
+    )
+
     Surface(
         onClick = { onSearchBarClick?.invoke() },
         enabled = (!isEditable && onSearchBarClick != null),
@@ -112,7 +116,7 @@ fun AppSearchBar(
                 if (onGloballyPositioned != null) Modifier.onGloballyPositioned(onGloballyPositioned)
                 else Modifier
             ),
-        shape = CircleShape,
+        shape = searchBarShape,
         color = searchBarBg,
         shadowElevation = 0.dp,
         interactionSource = activeSource

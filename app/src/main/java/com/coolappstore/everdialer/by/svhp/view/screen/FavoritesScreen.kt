@@ -106,6 +106,7 @@ import com.ramcosta.composedestinations.generated.destinations.RecentScreenDesti
 import com.ramcosta.composedestinations.generated.destinations.NotesScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.ramcosta.composedestinations.generated.destinations.FavoritesScreenDestination
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.SwipeableItemContainer
 import com.coolappstore.everdialer.by.svhp.controller.util.SwipeActionHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager
@@ -690,8 +691,16 @@ private fun FavoriteContactCard(
         label = "cardBg"
     )
 
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val cardCorner = (appRoundness * (if (isListView) 16f / 28f else 20f / 28f)).dp
+    val listSwipeCorner = (appRoundness * (16f / 28f)).dp
+    val listCallPillShape = RoundedCornerShape((appRoundness * (18f / 28f)).dp)
+    val gridCallPillShape = RoundedCornerShape((appRoundness * (12f / 28f)).dp)
+    val gridCheckShape = RoundedCornerShape((appRoundness * (14f / 28f)).dp)
+    val simBadgeCorner = (appRoundness * (8f / 28f)).dp
+
     Surface(
-        shape = RoundedCornerShape(if (isListView) 16.dp else 20.dp),
+        shape = RoundedCornerShape(cardCorner),
         color = cardBgColor,
         tonalElevation = if (isDragging) 8.dp else 2.dp,
         modifier = Modifier
@@ -796,7 +805,7 @@ private fun FavoriteContactCard(
                 onSwipeLeft = { handleSwipeAction(leftSwipeKey) },
                 onSwipeRight = { handleSwipeAction(rightSwipeKey) },
                 enabled = !selectionMode && !isDragging,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(listSwipeCorner)
             ) {
                 Row(
                     modifier = Modifier
@@ -874,7 +883,7 @@ private fun FavoriteContactCard(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Surface(
-                        shape = CircleShape,
+                        shape = listCallPillShape,
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                         modifier = Modifier.size(36.dp)
                     ) {
@@ -902,16 +911,16 @@ private fun FavoriteContactCard(
                             name = contact.name,
                             photoUri = contact.photoUri,
                             modifier = Modifier.fillMaxSize(),
-                            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                            shape = RoundedCornerShape(topStart = cardCorner, topEnd = cardCorner)
                         )
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
                                 .padding(6.dp)
-                                .clip(CircleShape)
+                                .clip(gridCallPillShape)
                         ) {
                             Surface(
-                                shape = CircleShape,
+                                shape = gridCallPillShape,
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                                 modifier = Modifier.size(24.dp)
                             ) {
@@ -946,7 +955,7 @@ private fun FavoriteContactCard(
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
                 ) {
                     Surface(
-                        shape = CircleShape,
+                        shape = gridCheckShape,
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                         modifier = Modifier.size(28.dp)
                     ) {
@@ -1033,7 +1042,7 @@ private fun FavoriteContactCard(
                                             showMenu = false
                                             makeCall(context, phoneNumber, account1)
                                         },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(simBadgeCorner),
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                         modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                     ) {
@@ -1046,7 +1055,7 @@ private fun FavoriteContactCard(
                                             showMenu = false
                                             makeCall(context, phoneNumber, account2)
                                         },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(simBadgeCorner),
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                         modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                     ) {

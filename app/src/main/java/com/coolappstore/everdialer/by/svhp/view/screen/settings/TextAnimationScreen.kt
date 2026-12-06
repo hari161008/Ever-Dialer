@@ -309,6 +309,8 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
                         .padding(bottom = 16.dp + navBarBottom),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
+                    SettingsSearchEntryPoint(navigator = navigator)
+
                     // ── Universal Enable Toggle ──────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 15L) {
                         RivoExpressiveCard {

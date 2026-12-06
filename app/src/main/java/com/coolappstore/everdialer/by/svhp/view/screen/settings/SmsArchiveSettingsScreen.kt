@@ -75,6 +75,10 @@ fun SmsArchiveSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
+                    com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+                }
+
+                item {
                     RivoAnimatedSection(delayMs = 20L) {
                         Column {
                             RivoSectionHeader("Archived Chats Behavior")
