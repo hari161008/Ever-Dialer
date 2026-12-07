@@ -86,6 +86,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.SearchHistorySection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.ScrollHapticsEffect
 import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
@@ -439,7 +440,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Slider(
+                                RivoSlider(
                                     value = customIntensity,
                                     onValueChange = { v ->
                                         customIntensity = v
@@ -1209,7 +1210,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                             )
                                         }
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = scrollCmPerHaptic,
                                         onValueChange = { v ->
                                             val snapped = (v * 10f).roundToInt() / 10f
@@ -1245,7 +1246,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                             )
                                         }
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = scrollHapticStrength.toFloat(),
                                         onValueChange = { v ->
                                             val snapped = v.roundToInt().coerceIn(1, 255)

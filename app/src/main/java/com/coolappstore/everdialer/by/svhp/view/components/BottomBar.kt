@@ -357,6 +357,8 @@ fun BottomBar(navController: NavController) {
     if (pillNav) {
         if (!isOnTabScreen && pillAlpha <= 0.005f && pillOffsetY >= pillExitOffsetY * 0.95f) return
 
+        val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -366,7 +368,7 @@ fun BottomBar(navController: NavController) {
                 .graphicsLayer { alpha = pillAlpha },
             contentAlignment = Alignment.Center
         ) {
-            val pillShape = RoundedCornerShape(percent = 50)
+            val pillShape = RoundedCornerShape((appRoundness * (32f / 28f)).dp)
 
             val screenWidth = configuration.screenWidthDp.dp
             val horizontalGap = 24.dp
@@ -624,7 +626,9 @@ fun BottomBar(navController: NavController) {
                             }
                             .drawBehind {
                                 if (slideToOpen && boundsReady && selectedRect != null && animPillWidth > 0f && highlightPillProgress > 0.005f) {
-                                    val cornerRadiusPx = if (isExpressive) 18.dp.toPx() else (calcHeight / 2f)
+                                    val baseCornerRadiusPx = if (isExpressive) 18.dp.toPx() else (calcHeight / 2f)
+                                    val roundScale = (appRoundness / 28f).let { if (isExpressive) it else it.coerceAtMost(1f) }
+                                    val cornerRadiusPx = baseCornerRadiusPx * roundScale
                                     val scale = 0.85f + 0.15f * highlightPillProgress
                                     val scaledW = animPillWidth * scale
                                     val currentH = if (isSliding) calcHeight else targetHeight
@@ -1034,6 +1038,7 @@ fun BottomBar(navController: NavController) {
             label = "standardSlidingPillLeft"
         )
 
+        val standardAppRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
         val isStandardExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
         val isStandardDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
         val isStandardSaturatedActive = remember(settingsState, isStandardDark) { prefs.isSaturatedForTheme(isStandardDark) }
@@ -1076,7 +1081,9 @@ fun BottomBar(navController: NavController) {
                             }
                             .drawBehind {
                                 if (slideToOpen && standardBoundsReady && standardSelectedRect != null && standardAnimPillWidth > 0f && standardHighlightPillProgress > 0.005f) {
-                                    val cornerRadiusPx = if (isStandardExpressive) 16.dp.toPx() else (standardCalcHeight / 2f)
+                                    val baseCornerRadiusPx = if (isStandardExpressive) 16.dp.toPx() else (standardCalcHeight / 2f)
+                                    val roundScale = (standardAppRoundness / 28f).let { if (isStandardExpressive) it else it.coerceAtMost(1f) }
+                                    val cornerRadiusPx = baseCornerRadiusPx * roundScale
                                     val scale = 0.85f + 0.15f * standardHighlightPillProgress
                                     val scaledW = standardAnimPillWidth * scale
                                     val currentH = if (standardIsSliding) standardCalcHeight else standardTargetHeight
@@ -1339,11 +1346,10 @@ private fun AnimatedNavBarItem(
     )
 
     val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
-    val indicatorShape = if (isExpressive && (selected || isHovered)) {
-        RoundedCornerShape(16.dp)
-    } else {
-        RoundedCornerShape(50.dp)
-    }
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val indicatorShape = RoundedCornerShape(
+        (appRoundness * (if (isExpressive && (selected || isHovered)) 16f else 24f) / 28f).dp
+    )
 
     val gestureModifier = if (slideToOpen && selected) {
         Modifier.pointerInput(Unit) {
@@ -1439,7 +1445,7 @@ private fun AnimatedNavBarItem(
     Column(
         modifier = modifier
             .scale(scale)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape((appRoundness * (16f / 28f)).dp))
             .then(gestureModifier)
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1549,11 +1555,10 @@ private fun PillNavItem(
     )
 
     val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
-    val navShape = if (isExpressive && (selected || isHovered)) {
-        RoundedCornerShape(18.dp)
-    } else {
-        RoundedCornerShape(50.dp)
-    }
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val navShape = RoundedCornerShape(
+        (appRoundness * (if (isExpressive && (selected || isHovered)) 18f else 28f) / 28f).dp
+    )
 
     val currentOnClick by rememberUpdatedState(onClick)
     val currentOnLongClick by rememberUpdatedState(onLongClick)
@@ -1754,7 +1759,8 @@ private fun ScrollIndicatorPill(
         Color.Black.copy(alpha = 0.12f)
     }
 
-    val indicatorPillShape = RoundedCornerShape(percent = 50)
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val indicatorPillShape = RoundedCornerShape((appRoundness * (12f / 28f)).dp)
     val trackWidth = 44.dp
     val trackHeight = 3.5.dp
 

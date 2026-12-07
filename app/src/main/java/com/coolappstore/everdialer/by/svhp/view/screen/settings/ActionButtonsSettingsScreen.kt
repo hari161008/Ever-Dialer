@@ -28,9 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.coolappstore.everdialer.by.svhp.controller.util.CallButtonPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoIconBox
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
@@ -263,7 +265,7 @@ fun ActionButtonsSettingsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Slider(
+                                    RivoSlider(
                                         value = containerHeight,
                                         onValueChange = { containerHeight = it },
                                         onValueChangeFinished = {
@@ -324,7 +326,7 @@ fun ActionButtonsSettingsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Slider(
+                                    RivoSlider(
                                         value = elementSize,
                                         onValueChange = { elementSize = it },
                                         onValueChangeFinished = {
@@ -423,7 +425,7 @@ fun ActionButtonsSettingsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Slider(
+                                    RivoSlider(
                                         value = hangupWidth,
                                         onValueChange = { hangupWidth = it },
                                         onValueChangeFinished = {
@@ -557,6 +559,7 @@ private fun FeatureButtonsPreview(
                 DropdownMenu(
                     expanded = showButtonsMenu,
                     onDismissRequest = { onShowButtonsMenuChange(false) },
+                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
                     modifier = Modifier.widthIn(min = 240.dp)
                 ) {
                     buttonOrder.forEach { id ->

@@ -107,6 +107,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.DialpadToneStyle
 import com.coolappstore.everdialer.by.svhp.controller.util.DialpadTonePlayer
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -408,13 +409,14 @@ fun DialPadScreen(
         }
 
         val wallpaperDisplayAlpha = (openAlpha.value * (1f - closeProgress.value)).coerceIn(0f, 1f)
+        val screenAppRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
 
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity(prefs = prefs) {
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
                     .offset(y = slideDistance * closeProgress.value),
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                shape = RoundedCornerShape(topStart = screenAppRoundness.dp, topEnd = screenAppRoundness.dp),
                 color = if (hasCustomBg) Color.Transparent else MaterialTheme.colorScheme.surface,
                 tonalElevation = if (hasCustomBg) 0.dp else 4.dp
             ) {
@@ -556,7 +558,7 @@ fun DialPadScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(percent = 50),
+                            shape = RoundedCornerShape((screenAppRoundness * (3f / 28f)).dp),
                             color = handleColor,
                             modifier = Modifier.size(width = handleWidth, height = handleHeight)
                         ) {}
@@ -619,6 +621,7 @@ fun DialPadContent(
     }
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val prefs = koinInject<PreferenceManager>()
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
     val settingsState by prefs.settingsChanged.collectAsState()
     val bgType = remember(settingsState) { prefs.getString(PreferenceManager.KEY_DIALPAD_BG_TYPE, "none") ?: "none" }
     val bgPath = remember(settingsState) { prefs.getString(PreferenceManager.KEY_DIALPAD_BG_PATH, "") ?: "" }
@@ -724,7 +727,7 @@ fun DialPadContent(
                     Text("OK")
                 }
             },
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+            shape = androidx.compose.foundation.shape.RoundedCornerShape((appRoundness * (24f / 28f)).dp)
         )
     }
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -1270,7 +1273,7 @@ fun DialPadContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape((appRoundness * (8f / 28f)).dp),
                             color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
@@ -1387,7 +1390,7 @@ fun DialPadContent(
                             }
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(28.dp),
+                        shape = RoundedCornerShape(appRoundness.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = dialpadSearchBarFg,
                             unfocusedTextColor = dialpadSearchBarFg,
@@ -1418,12 +1421,13 @@ fun DialPadContent(
 
                     if (onDismiss != null) {
                         Spacer(modifier = Modifier.width(8.dp))
+                        val closeShape = RoundedCornerShape((appRoundness * (24f / 28f)).dp)
                         IconButton(
                             onClick = onDismiss,
                             modifier = Modifier
                                 .size(48.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                                .clip(closeShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh, closeShape)
                         ) {
                             Icon(
                                 Icons.Default.Close,
@@ -1439,7 +1443,7 @@ fun DialPadContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 44.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape((appRoundness * (16f / 28f)).dp))
                         .background(
                             if (number.isNotEmpty())
                                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
@@ -1483,7 +1487,7 @@ fun DialPadContent(
                                 shrinkVertically(tween(200, easing = FastOutLinearInEasing))
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape((appRoundness * (20f / 28f)).dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy))
                         ) {
@@ -1626,7 +1630,7 @@ fun DialPadContent(
                                     }
                                     context.startActivity(intent)
                                 },
-                                shape = RoundedCornerShape(50.dp),
+                                shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -1645,7 +1649,7 @@ fun DialPadContent(
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     showSelectExistingContactDialog = true
                                 },
-                                shape = RoundedCornerShape(50.dp),
+                                shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -1682,7 +1686,7 @@ fun DialPadContent(
                     .weight(1f)
                     .fillMaxHeight()
                     .padding(horizontal = 8.dp, vertical = 8.dp),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(appRoundness.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             ) {
                 BoxWithConstraints(
@@ -1989,7 +1993,7 @@ fun DialPadContent(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(appRoundness.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = if (hasCustomBg) (if (isDark) Color.White else MaterialTheme.colorScheme.onSurface) else dialpadSearchBarFg,
                         unfocusedTextColor = if (hasCustomBg) (if (isDark) Color.White else MaterialTheme.colorScheme.onSurface) else dialpadSearchBarFg,
@@ -2020,13 +2024,14 @@ fun DialPadContent(
 
                 if (onDismiss != null) {
                     Spacer(modifier = Modifier.width(8.dp))
+                    val closeShape = RoundedCornerShape((appRoundness * (24f / 28f)).dp)
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
-                            .background(if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.65f)) else MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
-                            .then(if (hasCustomBg) Modifier.border(0.5.dp, if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.12f), CircleShape) else Modifier)
+                            .clip(closeShape)
+                            .background(if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.65f)) else MaterialTheme.colorScheme.surfaceContainerHigh, closeShape)
+                            .then(if (hasCustomBg) Modifier.border(0.5.dp, if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.12f), closeShape) else Modifier)
                     ) {
                         Icon(
                             Icons.Default.Close,
@@ -2122,7 +2127,7 @@ fun DialPadContent(
         ) {
             Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                     color = if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.65f)) else MaterialTheme.colorScheme.surfaceContainerLow,
                     border = if (hasCustomBg) androidx.compose.foundation.BorderStroke(0.5.dp, if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.12f)) else null,
                     modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy))
@@ -2266,7 +2271,7 @@ fun DialPadContent(
                         }
                         context.startActivity(intent)
                     },
-                    shape = RoundedCornerShape(50.dp),
+                    shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -2285,7 +2290,7 @@ fun DialPadContent(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         showSelectExistingContactDialog = true
                     },
-                    shape = RoundedCornerShape(50.dp),
+                    shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -2310,7 +2315,7 @@ fun DialPadContent(
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape((appRoundness * (16f / 28f)).dp),
                 color = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Row(
@@ -2473,7 +2478,7 @@ fun DialPadContent(
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = if (isGridButtons) RectangleShape else RoundedCornerShape(32.dp),
+            shape = if (isGridButtons) RectangleShape else RoundedCornerShape((appRoundness * (32f / 28f)).dp),
             color = if (isGridButtons && hasCustomBg) Color.Transparent
             else if (hasCustomBg) {
                 if (isDark) Color.Black.copy(alpha = if (isBrightBg) 0.50f else 0.35f)
@@ -2509,7 +2514,7 @@ fun DialPadContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = ((46 * scaleFactor).coerceIn(40f, 48f) * (0.85f + 0.15f * heightScalePref)).dp)
-                                .clip(RoundedCornerShape(24.dp))
+                                .clip(RoundedCornerShape((appRoundness * (24f / 28f)).dp))
                                 .background(
                                     if (number.isNotEmpty())
                                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (hasCustomBg) 0.50f else 0.30f)
@@ -3031,8 +3036,9 @@ fun DialerActionExpressive(
         onLongClick()
     }) else null
 
+    val dialpadRoundScale = LocalCardCornerRadius.current.value.coerceAtLeast(0f) / 28f
     val cornerRadius by animateDpAsState(
-        targetValue = if (isVisuallyPressed) (if (isLarge) 14.dp else 10.dp) else (if (isLarge) 28.dp else 24.dp),
+        targetValue = ((if (isVisuallyPressed) (if (isLarge) 14f else 10f) else (if (isLarge) 28f else 24f)) * dialpadRoundScale).dp,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy), label = "ButtonShape"
     )
     val scale by animateFloatAsState(
@@ -3306,8 +3312,9 @@ fun DialPadKey(
     val showLetters = hasLetters && (showAlphabets || isPlusSubKey)
     val showSubInKey = showLetters && (!isGridButtons || isPlusSubKey || showAlphabets)
 
+    val dialpadRoundScale = LocalCardCornerRadius.current.value.coerceAtLeast(0f) / 28f
     val cornerRadius by animateDpAsState(
-        targetValue = if (isVisuallyPressed) 10.dp else minOf(keyHeight / 2, if (compact) 22.dp else 26.dp),
+        targetValue = ((if (isVisuallyPressed) 10f else minOf(keyHeight.value / 2f, if (compact) 22f else 26f)) * dialpadRoundScale).dp,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "ButtonShapeAnimation"
     )

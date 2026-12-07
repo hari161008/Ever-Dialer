@@ -29,6 +29,7 @@ import com.coolappstore.everdialer.by.svhp.controller.VolumeDndAccessibilityServ
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint
@@ -521,7 +522,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 )
 
                                 val currentTimeoutFloat = volumeDndTimeoutMs.toFloatOrNull()?.coerceIn(100f, 3000f) ?: 600f
-                                Slider(
+                                RivoSlider(
                                     value = currentTimeoutFloat,
                                     onValueChange = { newMs ->
                                         val rounded = (newMs / 50).toInt() * 50

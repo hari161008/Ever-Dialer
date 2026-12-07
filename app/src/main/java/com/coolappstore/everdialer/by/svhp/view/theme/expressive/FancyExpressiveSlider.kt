@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import kotlin.math.roundToInt
 
 @Composable
@@ -31,6 +32,7 @@ fun FancyExpressiveSlider(
 ) {
     var isPressed by remember { mutableStateOf(false) }
     var widthPx by remember { mutableFloatStateOf(1f) }
+    val roundScale = LocalCardCornerRadius.current.value.coerceAtLeast(0f) / 28f
     val rangeSpan = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
     var progress by remember(value, valueRange) {
         mutableFloatStateOf(((value - valueRange.start) / rangeSpan).coerceIn(0f, 1f))
@@ -82,7 +84,7 @@ fun FancyExpressiveSlider(
                         scaleY = tooltipScale
                         alpha = tooltipScale.coerceIn(0f, 1f)
                     }
-                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape((12f * roundScale).dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
                 Text(
@@ -123,7 +125,7 @@ fun FancyExpressiveSlider(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(trackHeight)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape((12f * roundScale).dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     Box(
@@ -143,7 +145,7 @@ fun FancyExpressiveSlider(
                         }
                         .graphicsLayer { scaleX = thumbScale; scaleY = thumbScale }
                         .size(22.dp)
-                        .clip(RoundedCornerShape(50))
+                        .clip(RoundedCornerShape((11f * roundScale).dp))
                         .background(MaterialTheme.colorScheme.primary),
                 )
             }
@@ -165,6 +167,7 @@ fun FancyExpressiveSlider(
 ) {
     var isPressed by remember { mutableStateOf(false) }
     var widthPx by remember { mutableFloatStateOf(1f) }
+    val roundScale = LocalCardCornerRadius.current.value.coerceAtLeast(0f) / 28f
     var progress by remember(value) { mutableFloatStateOf((value - min).toFloat() / (max - min)) }
 
     val trackHeight by animateDpAsState(
@@ -211,7 +214,7 @@ fun FancyExpressiveSlider(
                         scaleY = tooltipScale
                         alpha = tooltipScale.coerceIn(0f, 1f)
                     }
-                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape((12f * roundScale).dp))
                     .padding(horizontal = 12.dp, vertical = 4.dp),
             ) {
                 Text(
@@ -252,7 +255,7 @@ fun FancyExpressiveSlider(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(trackHeight)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape((12f * roundScale).dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     Box(
@@ -272,7 +275,7 @@ fun FancyExpressiveSlider(
                         }
                         .graphicsLayer { scaleX = thumbScale; scaleY = thumbScale }
                         .size(22.dp)
-                        .clip(RoundedCornerShape(50))
+                        .clip(RoundedCornerShape((11f * roundScale).dp))
                         .background(MaterialTheme.colorScheme.tertiary),
                 )
             }

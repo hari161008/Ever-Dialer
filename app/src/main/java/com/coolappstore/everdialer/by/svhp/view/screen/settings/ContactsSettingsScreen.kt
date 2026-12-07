@@ -55,69 +55,12 @@ fun ContactsSettingsScreen(
     var highlightedKey by remember { mutableStateOf(highlightKey) }
 
     var showContactsToDisplayDialog by remember { mutableStateOf(false) }
-    var showAppNameDialog by remember { mutableStateOf(false) }
-
-    val contactsLauncherIconEnabled = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, true)
-    }
-    val contactsAppName = remember(settingsVer) {
-        prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
-    }
-    val contactsAppIcon = remember(settingsVer) {
-        prefs.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
-    }
 
     var contactsPfpShape by remember(settingsVer) {
         mutableStateOf(prefs.getString(PreferenceManager.KEY_CONTACTS_PFP_SHAPE, "circle") ?: "circle")
     }
     var showAlphabetScrollingMenu by remember(settingsVer) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_ALPHABET_SCROLLING_MENU, true))
-    }
-
-    if (showAppNameDialog) {
-        val appNameOptions = listOf("Ever Contacts", "Contacts", "Phonebook", "People", "Address Book")
-        AlertDialog(
-            onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name in App Drawer") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    appNameOptions.forEach { nameOption ->
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (contactsAppName == nameOption) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    prefs.setString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, nameOption)
-                                    updateContactsLauncherAliasFull(context, contactsLauncherIconEnabled, nameOption, contactsAppIcon)
-                                    showAppNameDialog = false
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = contactsAppName == nameOption,
-                                    onClick = {
-                                        prefs.setString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, nameOption)
-                                        updateContactsLauncherAliasFull(context, contactsLauncherIconEnabled, nameOption, contactsAppIcon)
-                                        showAppNameDialog = false
-                                    }
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Text(nameOption, style = MaterialTheme.typography.bodyLarge)
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
-            }
-        )
     }
 
     if (showContactsToDisplayDialog) {
@@ -250,70 +193,7 @@ fun ContactsSettingsScreen(
 
             // Launcher / App Drawer Section
             RivoAnimatedSection(delayMs = 40L) {
-                Column {
-                    Text(
-                        "App Drawer",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = rivoHeadingColor(),
-                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
-                    )
-                    RivoExpressiveCard {
-                        RivoSwitchListItem(
-                            headline = "Show in App drawer",
-                            supporting = "Show a dedicated icon in your app drawer to launch Contacts directly",
-                            leadingIcon = Icons.Outlined.Apps,
-                            iconContainerColor = ColorIndigo,
-                            checked = contactsLauncherIconEnabled,
-                            onCheckedChange = { enabled ->
-                                prefs.setBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, enabled)
-                                updateContactsLauncherAliasFull(context, enabled, contactsAppName, contactsAppIcon)
-                            }
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    RivoExpressiveCard {
-                        RivoListItem(
-                            headline = "App name",
-                            supporting = contactsAppName,
-                            leadingIcon = Icons.Outlined.Badge,
-                            iconContainerColor = if (contactsLauncherIconEnabled) ColorTeal else MaterialTheme.colorScheme.surfaceVariant,
-                            trailingIcon = Icons.Default.ChevronRight,
-                            modifier = if (!contactsLauncherIconEnabled) Modifier.alpha(0.4f) else Modifier,
-                            onClick = {
-                                if (contactsLauncherIconEnabled) {
-                                    showAppNameDialog = true
-                                }
-                            }
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                        val contactsAppIconLabel = when (contactsAppIcon) {
-                            "google" -> if (AppFeatures.isFdroidOrPlay) "Ggl" else "Google"
-                            "nothing" -> "NOTHING"
-                            "blue_contacts" -> "Blue Contacts"
-                            "windows_phone" -> "Windows Phone"
-                            "bubble_blue" -> "Bubble Blue"
-                            "purple" -> "Purple Velvet"
-                            "amoled" -> if (AppFeatures.isFdroidOrPlay) "Black" else "GrapheneOS"
-                            "coral" -> "Coral Sunset"
-                            "neon_green" -> "Neon Mint"
-                            "yellow" -> "Yellow"
-                            else -> "Default"
-                        }
-                        RivoListItem(
-                            headline = "App icon",
-                            supporting = contactsAppIconLabel,
-                            leadingIcon = Icons.Outlined.Palette,
-                            iconContainerColor = if (contactsLauncherIconEnabled) ColorPurple else MaterialTheme.colorScheme.surfaceVariant,
-                            trailingIcon = Icons.Default.ChevronRight,
-                            modifier = if (!contactsLauncherIconEnabled) Modifier.alpha(0.4f) else Modifier,
-                            onClick = {
-                                if (contactsLauncherIconEnabled) {
-                                    navigator.navigate(ContactsAppIconScreenDestination)
-                                }
-                            }
-                        )
-                    }
-                }
+                ContactsAppDrawerSection(navigator = navigator)
             }
         }
     }

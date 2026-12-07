@@ -201,18 +201,6 @@ fun SmsAppearanceSettingsScreen(
         }
     }
     var showSpecificContactPicker by remember { mutableStateOf(false) }
-    val smsLauncherIconEnabled = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_LAUNCHER_ICON_ENABLED, true)
-    }
-    val smsAppName = remember(settingsVer) {
-        prefs.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
-    }
-    val smsAppIcon = remember(settingsVer) {
-        prefs.getString(PreferenceManager.KEY_SMS_SELECTED_APP_ICON, "default") ?: "default"
-    }
-
-    var showAppNameDialog by remember { mutableStateOf(false) }
-    val appNameOptions = remember { listOf("Ever SMS", "Ever Messages", "SMS", "Messages", "Chats") }
 
     com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
         com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
@@ -555,70 +543,7 @@ fun SmsAppearanceSettingsScreen(
                 // Section 4: App Drawer Integration
                 item {
                     RivoAnimatedSection(delayMs = 80L) {
-                        Column {
-                            RivoSectionHeader("App Drawer Integration")
-                            RivoExpressiveCard {
-                                Column {
-                                    // Direct App Drawer Icon for SMS
-                                    RivoSwitchListItem(
-                                        headline = "SMS app icon in App Drawer",
-                                        supporting = "Show a dedicated icon in your app drawer to launch SMS directly",
-                                        leadingIcon = Icons.Outlined.Apps,
-                                        iconContainerColor = ColorIndigo,
-                                        checked = smsLauncherIconEnabled,
-                                        onCheckedChange = { enabled ->
-                                            prefs.setBoolean(PreferenceManager.KEY_SMS_LAUNCHER_ICON_ENABLED, enabled)
-                                            updateSmsLauncherAlias(context, enabled, smsAppName, smsAppIcon)
-                                        }
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                                    // SMS App Name
-                                    RivoListItem(
-                                        headline = "App name",
-                                        supporting = smsAppName,
-                                        leadingIcon = Icons.Outlined.Badge,
-                                        iconContainerColor = if (smsLauncherIconEnabled) ColorTeal else MaterialTheme.colorScheme.surfaceVariant,
-                                        trailingIcon = Icons.Default.ChevronRight,
-                                        modifier = if (!smsLauncherIconEnabled) Modifier.alpha(0.4f) else Modifier,
-                                        onClick = {
-                                            if (smsLauncherIconEnabled) {
-                                                showAppNameDialog = true
-                                            }
-                                        }
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                                    // SMS App Icon
-                                    val smsAppIconLabel = when (smsAppIcon) {
-                                        "google" -> if (AppFeatures.isFdroidOrPlay) "Ggl" else "Google"
-                                        "nothing" -> "NOTHING"
-                                        "lineageos" -> if (AppFeatures.isFdroidOrPlay) "Line" else "LineageOS"
-                                        "windows_phone" -> "Windows Phone"
-                                        "bubble_blue" -> "Bubble Blue"
-                                        "purple" -> "Purple Velvet"
-                                        "amoled" -> if (AppFeatures.isFdroidOrPlay) "Black" else "GrapheneOS"
-                                        "coral" -> "Coral Sunset"
-                                        "neon_green" -> "Neon Mint"
-                                        "yellow" -> "Yellow"
-                                        else -> "Default"
-                                    }
-                                    RivoListItem(
-                                        headline = "App icon",
-                                        supporting = smsAppIconLabel,
-                                        leadingIcon = Icons.Outlined.Palette,
-                                        iconContainerColor = if (smsLauncherIconEnabled) ColorPurple else MaterialTheme.colorScheme.surfaceVariant,
-                                        trailingIcon = Icons.Default.ChevronRight,
-                                        modifier = if (!smsLauncherIconEnabled) Modifier.alpha(0.4f) else Modifier,
-                                        onClick = {
-                                            if (smsLauncherIconEnabled) {
-                                                navigator.navigate(SmsAppIconScreenDestination)
-                                            }
-                                        }
-                                    )
-                                }
-                            }
-                        }
+                        SmsAppDrawerIntegrationSection(navigator = navigator)
                     }
                 }
                 item {
@@ -626,52 +551,6 @@ fun SmsAppearanceSettingsScreen(
                 }
             }
         }
-    }
-
-    if (showAppNameDialog) {
-        AlertDialog(
-            onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name in App Drawer") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    appNameOptions.forEach { nameOption ->
-                        val isSelected = smsAppName == nameOption
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    prefs.setString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, nameOption)
-                                    updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
-                                    showAppNameDialog = false
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = {
-                                        prefs.setString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, nameOption)
-                                        updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
-                                        showAppNameDialog = false
-                                    }
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Text(nameOption, style = MaterialTheme.typography.bodyLarge)
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
-            }
-        )
     }
 
     if (showSpecificContactPicker) {

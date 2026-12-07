@@ -231,6 +231,7 @@ fun ContactSortButton(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
             modifier = Modifier.widthIn(min = 230.dp)
         ) {
             Text(

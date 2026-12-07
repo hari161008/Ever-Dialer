@@ -200,7 +200,8 @@ fun GroupsScreen(
                                 }
                                 DropdownMenu(
                                     expanded = showSortMenu,
-                                    onDismissRequest = { showSortMenu = false }
+                                    onDismissRequest = { showSortMenu = false },
+                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                                 ) {
                                     DropdownMenuItem(
                                         text = { Text("Default") },

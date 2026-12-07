@@ -1239,24 +1239,24 @@ class PreferenceManager(context: Context) {
     fun getLiquidGlassDefaultConfig(elementKey: String): LiquidGlassElementConfig {
         val defaultBlur = when (elementKey) {
             KEY_LG_DROPDOWN_MENU -> 6f
-            KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB -> 2f
+            KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB, KEY_LG_SMS_FAB -> 2f
             KEY_LG_SETTINGS_TOP_BAR -> 4f
             else -> 2f
         }
         val defaultRefractionHeight = when (elementKey) {
-            KEY_LG_BOTTOM_NAV, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB -> 23f
+            KEY_LG_BOTTOM_NAV, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB, KEY_LG_SMS_FAB -> 23f
             KEY_LG_DROPDOWN_MENU -> 40f
             else -> 18f
         }
         val defaultRefractionAmount = when (elementKey) {
-            KEY_LG_BOTTOM_NAV, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB -> 64f
+            KEY_LG_BOTTOM_NAV, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB, KEY_LG_SMS_FAB -> 64f
             KEY_LG_DROPDOWN_MENU -> 248f
             KEY_LG_DIALPAD_CALL_BUTTON -> 52f
             KEY_LG_SETTINGS_TOP_BAR -> 44f
             else -> 48f
         }
         val defaultSaturation = when (elementKey) {
-            KEY_LG_BOTTOM_NAV, KEY_LG_DROPDOWN_MENU, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB -> 1.4f
+            KEY_LG_BOTTOM_NAV, KEY_LG_DROPDOWN_MENU, KEY_LG_CONTACTS_FAB, KEY_LG_RECENTS_FAB, KEY_LG_SMS_FAB -> 1.4f
             KEY_LG_DIALPAD_CALL_BUTTON, KEY_LG_SETTINGS_TOP_BAR -> 1.3f
             else -> 1.0f
         }
@@ -1277,20 +1277,21 @@ class PreferenceManager(context: Context) {
 
     fun getLiquidGlassConfig(elementKey: String): LiquidGlassElementConfig {
         val def = getLiquidGlassDefaultConfig(elementKey)
+        val isFabKey = elementKey == KEY_LG_CONTACTS_FAB || elementKey == KEY_LG_RECENTS_FAB || elementKey == KEY_LG_SMS_FAB
         val rawBrightness = getFloat("${elementKey}_brightness", def.brightness)
-        val brightness = if ((elementKey == KEY_LG_CONTACTS_FAB || elementKey == KEY_LG_RECENTS_FAB) && rawBrightness == -0.15f) {
+        val brightness = if (isFabKey && rawBrightness == -0.15f) {
             def.brightness
         } else {
             rawBrightness
         }
         val rawBlur = getFloat("${elementKey}_blur", def.blurRadiusDp)
-        val blurRadiusDp = if ((elementKey == KEY_LG_CONTACTS_FAB || elementKey == KEY_LG_RECENTS_FAB) && rawBlur == 0f) {
+        val blurRadiusDp = if (isFabKey && rawBlur == 0f) {
             def.blurRadiusDp
         } else {
             rawBlur
         }
         val rawSat = getFloat("${elementKey}_saturation", def.saturation)
-        val saturation = if ((elementKey == KEY_LG_CONTACTS_FAB || elementKey == KEY_LG_RECENTS_FAB) && rawSat == 1.0f) {
+        val saturation = if (isFabKey && rawSat == 1.0f) {
             def.saturation
         } else {
             rawSat
@@ -1725,6 +1726,7 @@ class PreferenceManager(context: Context) {
         const val KEY_LG_DIALPAD_CALL_BUTTON   = "lg_dialpad_call_button"
         const val KEY_LG_CONTACTS_FAB          = "lg_contacts_fab"
         const val KEY_LG_RECENTS_FAB           = "lg_recents_fab"
+        const val KEY_LG_SMS_FAB               = "lg_sms_fab"
         const val KEY_LG_SETTINGS_TOP_BAR      = "lg_settings_top_bar"
         const val KEY_SETTINGS_HEADER_AT_BOTTOM = "settings_header_at_bottom"
         const val KEY_BLUR_EFFECTS            = "blur_effects_ui"
@@ -1734,6 +1736,7 @@ class PreferenceManager(context: Context) {
         const val KEY_BLUR_DIALPAD_CALL_BUTTON = "blur_dialpad_call_button"
         const val KEY_BLUR_CONTACTS_FAB        = "blur_contacts_fab"
         const val KEY_BLUR_RECENTS_FAB         = "blur_recents_fab"
+        const val KEY_BLUR_SMS_FAB             = "blur_sms_fab"
         const val KEY_BLUR_SETTINGS_TOP_BAR    = "blur_settings_top_bar"
 
         // ── Auto Backup Configuration ───────────────────────────────────────

@@ -2010,7 +2010,7 @@ fun CustomBackgroundPickerScreen(
                                             }
                                         }
 
-                                        Slider(
+                                        RivoSlider(
                                             value = fontSizeScale,
                                             onValueChange = { newScale ->
                                                 fontSizeScale = newScale
@@ -2153,7 +2153,7 @@ fun CustomBackgroundPickerScreen(
                                             )
                                         }
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = pfpSize,
                                         onValueChange = {
                                             pfpSize = it
@@ -2544,7 +2544,7 @@ internal fun InteractiveColorPicker(
                         )
                     )
             ) {
-                Slider(
+                RivoSlider(
                     value = hue,
                     onValueChange = { updateColor(it, saturation, value) },
                     valueRange = 0f..360f,

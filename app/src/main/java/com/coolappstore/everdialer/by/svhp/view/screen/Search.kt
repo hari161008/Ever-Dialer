@@ -151,7 +151,9 @@ fun SearchScreen(
  * only on the outer edge of the first/last row in the group so consecutive rows still read as one
  * continuous card, just like [RivoExpressiveCard], while each row is its own LazyColumn item.
  */
-private fun groupedRowShape(index: Int, count: Int, corner: androidx.compose.ui.unit.Dp = 20.dp): Shape {
+@Composable
+private fun groupedRowShape(index: Int, count: Int): Shape {
+    val corner = (LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp
     val top = if (index == 0) corner else 0.dp
     val bottom = if (index == count - 1) corner else 0.dp
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
@@ -447,7 +449,7 @@ fun ContactSearchContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Row(
@@ -578,7 +580,7 @@ fun ContactSearchContent(
                     item {
                         Surface(
                             modifier = Modifier.padding(start = 8.dp),
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
                             Text(

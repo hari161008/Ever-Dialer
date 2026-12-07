@@ -362,22 +362,32 @@ class CallService : InCallService() {
 
         private val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
 
-        // Third-party apps that register their own voice/video calls as
-        // self-managed Telecom connections. Because CallService declares
-        // INCLUDE_SELF_MANAGED_CALLS, Telecom hands these to us too — but
-        // Ever Dialer must never touch them (no CallActivity, no notification,
-        // no cellular call side-effects). Snapchat is one such app: without
-        // this exclusion its self-managed call was being treated like a real
-        // cellular call by this service.
+        // Fallback list of known third-party VoIP packages in case any OEM/API reports them
+        // without PROPERTY_SELF_MANAGED.
         private val SELF_MANAGED_THIRD_PARTY_PACKAGES = WHATSAPP_PACKAGES + setOf(
             "com.snapchat.android"
         )
 
-        /** True if [call] is a self-managed call placed/received by a third-party app (WhatsApp, Snapchat, etc.) that Ever Dialer must not touch. */
-        private fun isWhatsAppCall(call: Call): Boolean {
-            val pkg = call.details?.accountHandle?.componentName?.packageName ?: return false
-            return pkg in SELF_MANAGED_THIRD_PARTY_PACKAGES
+        /**
+         * True if [call] is a self-managed call belonging to another calling app (WhatsApp,
+         * Telegram, Meet, Signal, Snapchat, Discord, etc.) that Ever Dialer must never touch.
+         * Ever Dialer's own [FakeCallConnectionService] is explicitly excluded so Fake Call
+         * continues to use [CallService] / [CallActivity].
+         */
+        private fun isThirdPartySelfManagedCall(context: Context, call: Call): Boolean {
+            val details = try { call.details } catch (_: Throwable) { null } ?: return false
+            val pkg = details.accountHandle?.componentName?.packageName
+            if (pkg == context.packageName) return false
+            if (pkg != null && pkg in SELF_MANAGED_THIRD_PARTY_PACKAGES) return true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                details.hasProperty(Call.Details.PROPERTY_SELF_MANAGED)) {
+                return true
+            }
+            return false
         }
+
+        private fun managedCalls(service: CallService): List<Call> =
+            try { service.calls.filter { !isThirdPartySelfManagedCall(service, it) } } catch (_: Throwable) { emptyList() }
 
         private val _currentCallSession = MutableStateFlow<CallSession?>(null)
         val currentCallSession = _currentCallSession.asStateFlow()
@@ -459,10 +469,11 @@ class CallService : InCallService() {
                 answerCallHoldingCurrent()
                 return
             }
+            val serviceCalls = instance?.let { managedCalls(it) }.orEmpty()
             val call = _currentCallSession.value?.call
                 ?: _heldCallSession.value?.call
-                ?: instance?.calls?.find { it.state == Call.STATE_RINGING }
-                ?: instance?.calls?.firstOrNull()
+                ?: serviceCalls.find { it.state == Call.STATE_RINGING }
+                ?: serviceCalls.firstOrNull()
             try {
                 call?.answer(VideoProfile.STATE_AUDIO_ONLY)
             } catch (_: Exception) {}
@@ -485,9 +496,10 @@ class CallService : InCallService() {
                 _currentCallSession.value?.call?.let { instance?.updateNotification(it) }
                 return
             }
+            val serviceCalls = instance?.let { managedCalls(it) }.orEmpty()
             val call = _currentCallSession.value?.call
                 ?: _heldCallSession.value?.call
-                ?: instance?.calls?.firstOrNull()
+                ?: serviceCalls.firstOrNull()
             try {
                 call?.disconnect()
             } catch (_: Exception) {}
@@ -567,7 +579,7 @@ class CallService : InCallService() {
 
         fun syncCallSessions() {
             val service = instance ?: return
-            val allCalls = try { service.calls } catch (_: Throwable) { emptyList() }
+            val allCalls = managedCalls(service)
             if (allCalls.isEmpty()) return
 
             val confCall = allCalls.find {
@@ -643,11 +655,12 @@ class CallService : InCallService() {
         }
 
         fun mergeCalls() {
+            val serviceCalls = instance?.let { managedCalls(it) }.orEmpty()
             val primary = _currentCallSession.value?.call
-                ?: instance?.calls?.find { it.state == Call.STATE_ACTIVE }
+                ?: serviceCalls.find { it.state == Call.STATE_ACTIVE }
                 ?: return
             val secondary = _heldCallSession.value?.call
-                ?: instance?.calls?.find { it.state == Call.STATE_HOLDING }
+                ?: serviceCalls.find { it.state == Call.STATE_HOLDING }
                 ?: return
 
             if (primary == secondary) return
@@ -822,7 +835,7 @@ class CallService : InCallService() {
 
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
-            LiftToReduceVolumeManager.onCallsChanged(this@CallService, calls)
+            LiftToReduceVolumeManager.onCallsChanged(this@CallService, managedCalls(this@CallService))
 
             // Normal state update
             when {
@@ -930,7 +943,7 @@ class CallService : InCallService() {
             super.onStateChanged(call, state)
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
-            LiftToReduceVolumeManager.onCallsChanged(this@CallService, calls)
+            LiftToReduceVolumeManager.onCallsChanged(this@CallService, managedCalls(this@CallService))
             if (state == Call.STATE_RINGING) {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             } else if (state == Call.STATE_ACTIVE) {
@@ -960,7 +973,7 @@ class CallService : InCallService() {
             super.onStateChanged(call, state)
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
-            LiftToReduceVolumeManager.onCallsChanged(this@CallService, calls)
+            LiftToReduceVolumeManager.onCallsChanged(this@CallService, managedCalls(this@CallService))
             if (state == Call.STATE_RINGING) {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
                 _incomingCallSession.value = CallSession(call, state)
@@ -984,10 +997,11 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
+        if (isThirdPartySelfManagedCall(this, call)) return
         com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
         RaiseToAnswerManager.stop(this)
         RainModeManager.onCallStateChanged(this, call)
-        LiftToReduceVolumeManager.onCallsChanged(this, calls)
+        LiftToReduceVolumeManager.onCallsChanged(this, managedCalls(this))
         recordMissedCallDurationIfNeeded(call)
         call.unregisterCallback(callCallback)
         call.unregisterCallback(heldCallCallback)
@@ -1006,7 +1020,7 @@ class CallService : InCallService() {
                 _heldCallSession.value = null
             }
             if (_currentCallSession.value?.call == call) {
-                val remaining = try { calls.filter { it != call && it.state != Call.STATE_DISCONNECTED } } catch (_: Throwable) { emptyList() }
+                val remaining = managedCalls(this).filter { it != call && it.state != Call.STATE_DISCONNECTED }
                 val conf = remaining.find { it.details?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true || it.children.isNotEmpty() }
                 val nextActive = conf ?: remaining.find { it.state == Call.STATE_ACTIVE } ?: remaining.firstOrNull()
                 if (nextActive != null) {
@@ -1196,13 +1210,12 @@ class CallService : InCallService() {
                 "account=${call.details?.accountHandle} isOutgoing=$direction"
         )
 
-        // WhatsApp registers its voice/video calls as a self-managed Telecom
-        // connection. Because this InCallService declares
-        // INCLUDE_SELF_MANAGED_CALLS, Telecom hands those calls to us too —
-        // but Ever Dialer must never touch them: no callback, no notification,
-        // no CallActivity, no missed-call alert. Bail out immediately so
-        // WhatsApp's own call UI is left completely alone.
-        if (isWhatsAppCall(call)) return
+        // Third-party VoIP apps (WhatsApp, Telegram, Meet, Signal, Snapchat, Discord, etc.)
+        // register self-managed Telecom connections. Because this InCallService declares
+        // INCLUDE_SELF_MANAGED_CALLS (needed for FakeCallConnectionService), Telecom hands
+        // third-party calls to us too — bail out immediately so Ever Dialer never shows its
+        // notification, banner, or ongoing call screen for another app's call.
+        if (isThirdPartySelfManagedCall(this, call)) return
 
         val number = call.details.handle?.schemeSpecificPart
             ?.let { android.net.Uri.decode(it) } ?: ""
@@ -1235,11 +1248,11 @@ class CallService : InCallService() {
             callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             RaiseToAnswerManager.onCallStateChanged(this, call)
             RainModeManager.onCallStateChanged(this, call)
-            LiftToReduceVolumeManager.onCallsChanged(this, calls)
+            LiftToReduceVolumeManager.onCallsChanged(this, managedCalls(this))
             com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.startIncomingCallHaptics(this)
         } else {
             RainModeManager.onCallStateChanged(this, call)
-            LiftToReduceVolumeManager.onCallsChanged(this, calls)
+            LiftToReduceVolumeManager.onCallsChanged(this, managedCalls(this))
         }
 
         val isConference = call.details?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true || call.children.isNotEmpty()

@@ -148,7 +148,7 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
             modifier = Modifier.widthIn(min = 280.dp, max = 330.dp)
         ) {
             Text(

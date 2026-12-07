@@ -1769,10 +1769,11 @@ private fun RailItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        val railRoundness = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f)
         Box(
             modifier = androidx.compose.ui.Modifier
                 .size(width = 56.dp, height = 32.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                .clip(RoundedCornerShape((railRoundness * (16f / 28f)).dp))
                 .background(bgColor),
             contentAlignment = Alignment.Center
         ) {
@@ -1822,7 +1823,8 @@ private fun RailVerticalScrollIndicator(
         Color.Black.copy(alpha = 0.12f)
     }
 
-    val indicatorPillShape = RoundedCornerShape(percent = 50)
+    val railIndicatorRoundness = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val indicatorPillShape = RoundedCornerShape((railIndicatorRoundness * (12f / 28f)).dp)
     val trackHeight = 44.dp
     val trackWidth = 3.5.dp
 

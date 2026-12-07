@@ -294,7 +294,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                         Text("Reset")
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = 115f - slantThreshold,
                                     onValueChange = { slantThreshold = 115f - it },
                                     onValueChangeFinished = {
@@ -955,7 +955,7 @@ private fun UnboundedLiftSlider(
                     modifier = Modifier.size(18.dp)
                 )
             }
-            Slider(
+            RivoSlider(
                 value = value,
                 onValueChange = onValueChange,
                 onValueChangeFinished = { onValueCommit(latestValue) },

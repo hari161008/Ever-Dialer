@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
@@ -310,7 +311,7 @@ fun PfpShapeChooserScreen(
                                         )
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = pfpSize,
                                     onValueChange = {
                                         pfpSize = it
@@ -370,7 +371,7 @@ fun PfpShapeChooserScreen(
                                         )
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = pfpBgShapeSize,
                                     onValueChange = {
                                         pfpBgShapeSize = it

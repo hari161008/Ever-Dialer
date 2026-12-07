@@ -396,7 +396,7 @@ fun SettingsIconButton(
 }
 
 @Composable
-private fun resolveSettingsActionButtonColors(
+internal fun resolveSettingsActionButtonColors(
     solidIcons: Boolean,
     solidIconsDynamic: Boolean,
     solidStyle: String,

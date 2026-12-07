@@ -1156,7 +1156,7 @@ fun DialpadCustomisationScreen(
                                     Icon(Icons.Default.Remove, contentDescription = "Decrease height by 1%", modifier = Modifier.size(16.dp))
                                 }
 
-                                Slider(
+                                RivoSlider(
                                     value = heightScale,
                                     onValueChange = {
                                         val rounded = (it * 100f).roundToInt() / 100f
@@ -1801,7 +1801,7 @@ private fun DialpadPercentSliderRow(
                 Icon(Icons.Default.Remove, contentDescription = "Decrease $label by 1%", modifier = Modifier.size(16.dp))
             }
 
-            Slider(
+            RivoSlider(
                 value = value,
                 onValueChange = {
                     val rounded = ((it * 100f).roundToInt() / 100f).coerceIn(minValue, maxValue)

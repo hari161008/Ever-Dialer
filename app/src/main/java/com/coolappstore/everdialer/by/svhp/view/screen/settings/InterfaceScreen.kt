@@ -10,6 +10,7 @@ import com.ramcosta.composedestinations.generated.destinations.ContactsSettingsS
 import com.ramcosta.composedestinations.generated.destinations.FavouritesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NotesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AvatarsSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PfpShapesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NavigationSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
@@ -83,6 +84,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -209,13 +211,6 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var motionBlurAnimation by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MOTION_BLUR_ANIMATION, false)) }
     val liquidGlass = remember(rateReviewToggleSettingsVersion) { prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) }
     val blurEffects = remember(rateReviewToggleSettingsVersion) { prefs.getBoolean(PreferenceManager.KEY_BLUR_EFFECTS, false) }
-
-    // App Name preset picker
-    var showAppNameDialog by remember { mutableStateOf(false) }
-    val appNamePresets = remember { buildAppNamePresets(context) }
-    var selectedAppNameKey by remember {
-        mutableStateOf(prefs.getString(PreferenceManager.KEY_APP_NAME_PRESET, "default") ?: "default")
-    }
 
 
 
@@ -1022,7 +1017,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = displayScale,
                                         onValueChange = { displayScale = it },
                                         onValueChangeFinished = {
@@ -1053,7 +1048,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = fontSizeScale,
                                         onValueChange = { fontSizeScale = it },
                                         onValueChangeFinished = {
@@ -1365,7 +1360,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
-                                            Slider(
+                                            RivoSlider(
                                                 value = saturationLevelLight,
                                                 onValueChange = {
                                                     saturationLevelLight = it
@@ -1411,7 +1406,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
-                                            Slider(
+                                            RivoSlider(
                                                 value = saturationLevelDark,
                                                 onValueChange = {
                                                     saturationLevelDark = it
@@ -1421,6 +1416,35 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                 steps = 17,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
+
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.End
+                                            ) {
+                                                FilledTonalButton(
+                                                    onClick = {
+                                                        navigator.navigate(
+                                                            IconShapesScreenDestination(highlightKey = "solid_icons_dynamic")
+                                                        )
+                                                    },
+                                                    shape = RoundedCornerShape((appRoundness * (20f / 28f)).dp),
+                                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                                    modifier = Modifier.height(34.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Palette,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(6.dp))
+                                                    Text(
+                                                        text = "Icon Theme",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -1567,7 +1591,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         )
                                     }
                                     Spacer(Modifier.height(10.dp))
-                                    Slider(
+                                    RivoSlider(
                                         value = cornerRadius,
                                         onValueChange = {
                                             cornerRadius = it
@@ -1722,7 +1746,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         )
                                     }
                                     Spacer(Modifier.height(10.dp))
-                                    Slider(
+                                    RivoSlider(
                                         value = animationScale,
                                         onValueChange = {
                                             val snapped = ((it * 10f).roundToInt() / 10f).coerceIn(0.2f, 4.0f)
@@ -1982,80 +2006,20 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         )
                         RivoExpressiveCard {
                             RivoListItem(
-                                headline = "App Icon (Change)",
-                                supporting = "Choose the app icon displayed on your home screen",
+                                headline = "App Icons And Names",
+                                supporting = "Customize launcher icons and names for Dialer, Contacts, and SMS",
                                 leadingIcon = Icons.Outlined.Apps,
                                 iconContainerColor = ColorIndigo,
-                                modifier = Modifier.settingsSearchHighlight("app_icon_link", highlightedKey) { highlightedKey = null },
+                                trailingIcon = Icons.Default.ChevronRight,
+                                modifier = Modifier.settingsSearchHighlight("app_icons_and_names_link", highlightedKey) { highlightedKey = null },
                                 onClick = {
-                                    navigator.navigate(com.ramcosta.composedestinations.generated.destinations.AppIconScreenDestination)
+                                    navigator.navigate(AppIconsAndNamesScreenDestination)
                                 }
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        RivoExpressiveCard {
-                            RivoListItem(
-                                headline = "App Name (Change)",
-                                supporting = "Currently: " + (appNamePresets.firstOrNull { it.key == selectedAppNameKey }?.label ?: "Ever Dialer (Default)"),
-                                leadingIcon = Icons.Outlined.Badge,
-                                iconContainerColor = ColorTeal,
-                                modifier = Modifier.settingsSearchHighlight("app_name_link", highlightedKey) { highlightedKey = null },
-                                onClick = { showAppNameDialog = true }
                             )
                         }
                     }
 
                 Spacer(modifier = Modifier.height(100.dp))
-            }
-
-            if (showAppNameDialog) {
-                AlertDialog(
-                    onDismissRequest = { showAppNameDialog = false },
-                    title = { Text("App Name") },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            appNamePresets.forEach { entry ->
-                                val isSelected = selectedAppNameKey == entry.key
-                                Surface(
-                                    shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
-                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            selectedAppNameKey = entry.key
-                                            prefs.setString(PreferenceManager.KEY_APP_NAME_PRESET, entry.key)
-                                            applyAppNamePreset(context, prefs, entry)
-                                            showAppNameDialog = false
-                                        }
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        RadioButton(
-                                            selected = isSelected,
-                                            onClick = {
-                                                selectedAppNameKey = entry.key
-                                                prefs.setString(PreferenceManager.KEY_APP_NAME_PRESET, entry.key)
-                                                applyAppNamePreset(context, prefs, entry)
-                                                showAppNameDialog = false
-                                            }
-                                        )
-                                        Spacer(Modifier.width(12.dp))
-                                        Text(entry.label, style = MaterialTheme.typography.bodyLarge)
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
-                    }
-                )
             }
 
             if (showFloatingColorPicker) {

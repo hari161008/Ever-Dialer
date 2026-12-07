@@ -109,7 +109,9 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.filled.Favorite
 import com.ramcosta.composedestinations.generated.destinations.AboutAppScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BackupSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.DialerAppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.LanguageSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AnswerStyleScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppSettingsScreenDestination
@@ -428,7 +430,8 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show favourites in list", "UI Elements: Display favourites in a vertical list instead of grid", "favorites_in_list", Icons.Outlined.Palette, GsColorPink) { it.navigate(FavouritesSettingsScreenDestination(highlightKey = "favorites_in_list")) },
         GlobalSettingsSearchEntry("Hide Rate and Review", "Hide Rate and Review tile in settings", "hide_rate_and_review", Icons.Outlined.Palette, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "hide_rate_and_review")) },
         GlobalSettingsSearchEntry("Show First Letter in Avatar", "Fallback avatar shows a contact's initial", "avatar_first_letter", Icons.Outlined.Palette, GsColorAmber) { it.navigate(InterfaceScreenDestination(highlightKey = "avatar_first_letter")) },
-        GlobalSettingsSearchEntry("Solid Icons", "Use solid colorful backgrounds behind icons", "solid_icons", Icons.Outlined.Palette, GsColorBluGrey) { it.navigate(com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination()) },
+        GlobalSettingsSearchEntry("Solid Icons", "Use solid colorful backgrounds behind icons", "solid_icons", Icons.Outlined.Palette, GsColorBluGrey) { it.navigate(com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination(highlightKey = "solid_icons")) },
+        GlobalSettingsSearchEntry("Dynamic Colored Icons", "Use theme accent colors instead of per-icon colors", "solid_icons_dynamic", Icons.Outlined.Palette, GsColorBlue) { it.navigate(com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination(highlightKey = "solid_icons_dynamic")) },
         GlobalSettingsSearchEntry("Icon Shapes and Size", "Appearance: Customize icon shapes and size across the app", "icon_shapes", Icons.Outlined.Category, GsColorCyan) { it.navigate(com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination()) },
         GlobalSettingsSearchEntry("Icon Size", "Appearance: Adjust icon size across the app", "icon_size", Icons.Outlined.PhotoSizeSelectLarge, GsColorCyan) { it.navigate(com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination()) },
         GlobalSettingsSearchEntry("Circle Icons", "Appearance: Customize icon shapes across the app", "circle_icons", Icons.Outlined.Category, GsColorCyan) { it.navigate(com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination()) },
@@ -436,8 +439,9 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show Avatars in Calls", "Display avatars in call history and logs", "avatar_calls", Icons.Outlined.Call, GsColorIndigo) { it.navigate(InterfaceScreenDestination(highlightKey = "avatar_calls")) },
         GlobalSettingsSearchEntry("Show Avatars in Contacts", "Display avatars in contacts list", "avatar_contacts", Icons.Outlined.Person, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "avatar_contacts")) },
         GlobalSettingsSearchEntry("Show Picture in Avatar", "Show a contact's photo in their avatar", "avatar_picture", Icons.Outlined.Palette, GsColorGreen) { it.navigate(InterfaceScreenDestination(highlightKey = "avatar_picture")) },
-        GlobalSettingsSearchEntry("App Icon (Change)", "Choose a custom launcher icon", "app_icon_link", Icons.Outlined.Palette, GsColorRed) { it.navigate(InterfaceScreenDestination(highlightKey = "app_icon_link")) },
-        GlobalSettingsSearchEntry("App Name (Change)", "Change the name shown for the app", "app_name_link", Icons.Outlined.Badge, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "app_name_link")) },
+        GlobalSettingsSearchEntry("App Icons And Names", "Appearance: Customize launcher icons and names for Dialer, Contacts, and SMS", "app_icons_and_names_link", Icons.Outlined.Palette, GsColorIndigo) { it.navigate(AppIconsAndNamesScreenDestination) },
+        GlobalSettingsSearchEntry("App Icon", "Dialer: Choose a custom launcher icon", "app_icon_link", Icons.Outlined.Palette, GsColorRed) { it.navigate(DialerAppIconsAndNamesScreenDestination(highlightKey = "app_icon_link")) },
+        GlobalSettingsSearchEntry("App Name", "Dialer: Change the name shown for the app", "app_name_link", Icons.Outlined.Badge, GsColorTeal) { it.navigate(DialerAppIconsAndNamesScreenDestination(highlightKey = "app_name_link")) },
         GlobalSettingsSearchEntry("Show call logs in the dialpad search list", "UI Elements: Show recent call logs in the search list when nothing is typed or searched", "show_call_logs_in_dialpad_search_list", Icons.Outlined.History, GsColorTeal) { it.navigate(DialpadSettingsScreenDestination(highlightKey = "show_call_logs_in_dialpad_search_list")) },
         GlobalSettingsSearchEntry("Show numbers in call logs", "UI Elements: Show phone numbers below contact names in call logs", "show_numbers_in_call_logs", Icons.Outlined.Numbers, GsColorBlue) { it.navigate(CallLogsSettingsScreenDestination(highlightKey = "show_numbers_in_call_logs")) },
         GlobalSettingsSearchEntry("Fonts", "23 categorized typography styles (Rounded, Script, Futuristic, Display, Pixel, Gothic) & font scaling", "fonts", Icons.Outlined.TextFormat, GsColorPurple) { it.navigate(CustomFontScreenDestination()) },

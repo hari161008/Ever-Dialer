@@ -620,7 +620,11 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                 IconButton(onClick = { showSelectionMenuOuter = true }) {
                                     Icon(Icons.Default.MoreVert, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
-                                DropdownMenu(expanded = showSelectionMenuOuter, onDismissRequest = { showSelectionMenuOuter = false }) {
+                                DropdownMenu(
+                                    expanded = showSelectionMenuOuter,
+                                    onDismissRequest = { showSelectionMenuOuter = false },
+                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
+                                ) {
                                     DropdownMenuItem(
                                         text = { Text("Select All") },
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },

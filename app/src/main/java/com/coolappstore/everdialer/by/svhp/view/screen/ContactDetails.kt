@@ -1237,6 +1237,24 @@ fun ContactDetailsScreen(
                             MaterialTheme.colorScheme.onSurface
                         }
 
+                        val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                        val solidIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
+                        val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
+                        val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
+                        val isBackgroundTarget = remember(settingsVer) { prefs.getSaturatedTarget() == PreferenceManager.SATURATED_TARGET_BACKGROUND }
+                        val (backContainerColor, backContentColor) = if (solidIcons) {
+                            resolveSettingsActionButtonColors(
+                                solidIcons = true,
+                                solidIconsDynamic = solidIconsDynamic,
+                                solidStyle = solidStyle,
+                                isDark = isDark,
+                                isSaturatedActive = isSaturatedActive,
+                                isBackgroundTarget = isBackgroundTarget,
+                                fallbackUsePrimary = false
+                            )
+                        } else {
+                            MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
+                        }
                         val iconShape = remember(settingsVer) { prefs.getIconShape() }
                         val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                         val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
@@ -1244,9 +1262,11 @@ fun ContactDetailsScreen(
                         val backShapeKey = remember(iconShape) {
                             IconShapeRegistry.resolveShapeKey(iconShape, "contact_details_back")
                         }
-                        val backButtonShape = remember(backShapeKey) {
-                            IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                        val backDefaultShape = RoundedCornerShape((appRoundness * (22f / 28f)).dp)
+                        val backButtonShape = remember(backShapeKey, backDefaultShape) {
+                            IconShapeRegistry.resolveShape(backShapeKey, backDefaultShape, 0.dp)
                         }
+                        val topFloatingBarShape = RoundedCornerShape((appRoundness * (24f / 28f)).dp)
                         val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
                         val rotationAngleProvider = LocalPfpRotationAngle.current
 
@@ -1262,14 +1282,14 @@ fun ContactDetailsScreen(
                                     .size(44.dp * iconBgShapeScale)
                                     .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                     .clip(backButtonShape)
-                                    .background(topFloatingBg),
+                                    .background(backContainerColor),
                                 contentAlignment = Alignment.Center
                             ) {
                                 IconButton(onClick = { closeWithAnimation() }) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = "Back",
-                                        tint = topFloatingContentColor,
+                                        tint = backContentColor,
                                         modifier = Modifier
                                             .size(24.dp * iconSizeScale)
                                             .then(if (shouldAnimateBack) Modifier.graphicsLayer {
@@ -1283,7 +1303,7 @@ fun ContactDetailsScreen(
 
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
+                                    .clip(topFloatingBarShape)
                                     .background(topFloatingBg),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1417,6 +1437,9 @@ fun ContactDetailsScreen(
                     "quick_actions" -> {
                         if (showQuickActions) {
                             item {
+                                val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                                val callTextButtonShape = RoundedCornerShape((appRoundness * (32f / 28f)).dp)
+                                val simPickerButtonShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -1428,7 +1451,7 @@ fun ContactDetailsScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(64.dp)
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(callTextButtonShape)
                                                 .combinedClickable(
                                                     onClick = {
                                                         if (contact != null && contactPhoneNumbers.size > 1) {
@@ -1442,7 +1465,7 @@ fun ContactDetailsScreen(
                                                         showCallLongPressMenu = true
                                                     }
                                                 ),
-                                            shape = RoundedCornerShape(50),
+                                            shape = callTextButtonShape,
                                             color = if (isSaturatedActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
                                             contentColor = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
                                         ) {
@@ -1473,7 +1496,7 @@ fun ContactDetailsScreen(
                                                         callWithSimSlot(0)
                                                     },
                                                     modifier = Modifier.weight(1f).height(48.dp),
-                                                    shape = RoundedCornerShape(16.dp),
+                                                    shape = simPickerButtonShape,
                                                     color = sim1Color,
                                                     contentColor = Color.White
                                                 ) {
@@ -1494,7 +1517,7 @@ fun ContactDetailsScreen(
                                                             callWithSimSlot(1)
                                                         },
                                                         modifier = Modifier.weight(1f).height(48.dp),
-                                                        shape = RoundedCornerShape(16.dp),
+                                                        shape = simPickerButtonShape,
                                                         color = sim2Color,
                                                         contentColor = Color.White
                                                     ) {
@@ -1559,7 +1582,7 @@ fun ContactDetailsScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(64.dp)
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(callTextButtonShape)
                                                 .combinedClickable(
                                                     onClick = {
                                                         chooseTextApp("sms")
@@ -1568,7 +1591,7 @@ fun ContactDetailsScreen(
                                                         showTextLongPressMenu = true
                                                     }
                                                 ),
-                                            shape = RoundedCornerShape(50),
+                                            shape = callTextButtonShape,
                                             color = MaterialTheme.colorScheme.secondaryContainer,
                                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                                         ) {
@@ -2419,7 +2442,8 @@ fun ContactDetailsScreen(
                                                 }
                                                 DropdownMenu(
                                                     expanded = showDescriptionOverflowMenu,
-                                                    onDismissRequest = { showDescriptionOverflowMenu = false }
+                                                    onDismissRequest = { showDescriptionOverflowMenu = false },
+                                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                                                 ) {
                                                     DropdownMenuItem(
                                                         text = { Text("Visibility") },

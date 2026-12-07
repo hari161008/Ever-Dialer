@@ -247,7 +247,7 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                         }
                                     }
 
-                                    Slider(
+                                    RivoSlider(
                                         value = shakeIntensity,
                                         onValueChange = { shakeIntensity = it },
                                         onValueChangeFinished = {

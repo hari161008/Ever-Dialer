@@ -672,11 +672,13 @@ fun PetalSlider(
                 label = "sliderFraction"
             )
 
+            val trackRadius = (com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (23f / 28f)).dp
+
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(TrackHeight)
-                    .clip(RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(trackRadius))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             ) {
                 val travel = maxWidth - ThumbSize - ThumbInset * 2
@@ -688,7 +690,7 @@ fun PetalSlider(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(thumbStart + ThumbSize + ThumbInset)
-                        .clip(RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(trackRadius))
                         .background(
                             if (enabled) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.outlineVariant

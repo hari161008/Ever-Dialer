@@ -86,6 +86,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSimSlot
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingBasicTextField
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
 import com.coolappstore.everdialer.by.svhp.view.components.drawSendBurstOverlay
 import com.coolappstore.everdialer.by.svhp.view.components.rememberSendButtonBurstController
@@ -582,6 +583,7 @@ fun SmsChatScreen(
     }
     val topBarPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val bottomBarPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
 
     Scaffold(
         modifier = Modifier.settingsMotionBlur(),
@@ -769,21 +771,24 @@ fun SmsChatScreen(
                                 )
                             },
                             navigationIcon = {
+                                val selBtnShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp)
                                 FilledIconButton(
                                     onClick = { selectedMessageIds.clear() },
                                     colors = IconButtonDefaults.filledIconButtonColors(
                                         containerColor = topBarPillColor,
                                         contentColor = MaterialTheme.colorScheme.onSurface
                                     ),
-                                    shape = CircleShape,
+                                    shape = selBtnShape,
                                     modifier = Modifier
                                         .padding(start = 6.dp)
                                         .size(46.dp)
+                                        .softDropShadow(shape = selBtnShape, elevation = 4.dp, isDark = isDarkSurface)
                                 ) {
                                     Icon(Icons.Default.Close, contentDescription = "Cancel", modifier = Modifier.size(24.dp))
                                 }
                             },
                             actions = {
+                                val selActionShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp)
                                 FilledIconButton(
                                     onClick = {
                                         if (selectedMessageIds.size == messages.size) {
@@ -797,8 +802,10 @@ fun SmsChatScreen(
                                         containerColor = topBarPillColor,
                                         contentColor = MaterialTheme.colorScheme.onSurface
                                     ),
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(46.dp)
+                                    shape = selActionShape,
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .softDropShadow(shape = selActionShape, elevation = 4.dp, isDark = isDarkSurface)
                                 ) {
                                     Icon(Icons.Default.SelectAll, contentDescription = "Select All", modifier = Modifier.size(24.dp))
                                 }
@@ -817,8 +824,10 @@ fun SmsChatScreen(
                                         containerColor = topBarPillColor,
                                         contentColor = MaterialTheme.colorScheme.onSurface
                                     ),
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(46.dp)
+                                    shape = selActionShape,
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .softDropShadow(shape = selActionShape, elevation = 4.dp, isDark = isDarkSurface)
                                 ) {
                                     Icon(Icons.Default.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(24.dp))
                                 }
@@ -831,8 +840,10 @@ fun SmsChatScreen(
                                         containerColor = topBarPillColor,
                                         contentColor = MaterialTheme.colorScheme.error
                                     ),
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(46.dp)
+                                    shape = selActionShape,
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .softDropShadow(shape = selActionShape, elevation = 4.dp, isDark = isDarkSurface)
                                 ) {
                                     Icon(Icons.Outlined.Delete, contentDescription = "Delete", modifier = Modifier.size(24.dp))
                                 }
@@ -846,13 +857,15 @@ fun SmsChatScreen(
                         TopAppBar(
                             title = {
                                 var pillCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                                val contactPillShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp)
                                 Surface(
-                                    shape = CircleShape,
+                                    shape = contactPillShape,
                                     color = topBarPillColor,
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                     modifier = Modifier
                                         .onGloballyPositioned { pillCoords = it }
-                                        .clip(CircleShape)
+                                        .softDropShadow(shape = contactPillShape, elevation = 4.dp, isDark = isDarkSurface)
+                                        .clip(contactPillShape)
                                         .clickable {
                                             pillCoords?.let { coords ->
                                                 val center = coords.boundsInRoot().center
@@ -913,38 +926,52 @@ fun SmsChatScreen(
                                 val backShapeKey = remember(iconShape) {
                                     IconShapeRegistry.resolveShapeKey(iconShape, "sms_chat_back")
                                 }
-                                val backButtonShape = remember(backShapeKey) {
-                                    IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                                val backDefaultShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp)
+                                val backButtonShape = remember(backShapeKey, backDefaultShape) {
+                                    IconShapeRegistry.resolveShape(backShapeKey, backDefaultShape, 0.dp)
                                 }
                                 val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
                                 val rotationAngleProvider = LocalPfpRotationAngle.current
 
-                                FilledIconButton(
-                                    onClick = { navigator.navigateUp() },
-                                    colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary
-                                    ),
-                                    shape = backButtonShape,
+                                Box(
                                     modifier = Modifier
                                         .padding(start = 6.dp)
                                         .size(48.dp * iconBgShapeScale)
-                                        .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                        .softDropShadow(
+                                            shape = backButtonShape,
+                                            elevation = 8.dp,
+                                            isDark = isDarkSurface,
+                                            alphaMultiplier = 1.6f,
+                                            rotationDegrees = if (shouldAnimateBack) rotationAngleProvider else null
+                                        )
                                 ) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Back",
+                                    FilledIconButton(
+                                        onClick = { navigator.navigateUp() },
+                                        colors = IconButtonDefaults.filledIconButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        ),
+                                        shape = backButtonShape,
                                         modifier = Modifier
-                                            .size(26.dp * iconSizeScale)
-                                            .then(if (shouldAnimateBack) Modifier.graphicsLayer {
-                                                rotationZ = -rotationAngleProvider()
-                                                scaleX = 1.18f
-                                                scaleY = 1.18f
-                                            } else Modifier)
-                                    )
+                                            .fillMaxSize()
+                                            .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                                    ) {
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = "Back",
+                                            modifier = Modifier
+                                                .size(26.dp * iconSizeScale)
+                                                .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                                    rotationZ = -rotationAngleProvider()
+                                                    scaleX = 1.18f
+                                                    scaleY = 1.18f
+                                                } else Modifier)
+                                        )
+                                    }
                                 }
                             },
                             actions = {
+                                val topActionShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp)
                                 FilledIconButton(
                                     onClick = {
                                         makeCall(context, address, null)
@@ -953,8 +980,10 @@ fun SmsChatScreen(
                                         containerColor = topBarPillColor,
                                         contentColor = MaterialTheme.colorScheme.primary
                                     ),
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(48.dp)
+                                    shape = topActionShape,
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .softDropShadow(shape = topActionShape, elevation = 4.dp, isDark = isDarkSurface)
                                 ) {
                                     Icon(
                                         Icons.Default.Call,
@@ -970,8 +999,10 @@ fun SmsChatScreen(
                                             containerColor = topBarPillColor,
                                             contentColor = MaterialTheme.colorScheme.primary
                                         ),
-                                        shape = CircleShape,
-                                        modifier = Modifier.size(48.dp)
+                                        shape = topActionShape,
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .softDropShadow(shape = topActionShape, elevation = 4.dp, isDark = isDarkSurface)
                                     ) {
                                         Icon(
                                             Icons.Default.MoreVert,
@@ -1008,7 +1039,7 @@ fun SmsChatScreen(
                                                                 showMenu = false
                                                                 makeCall(context, address, account1)
                                                             },
-                                                            shape = RoundedCornerShape(8.dp),
+                                                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                             modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                                         ) {
@@ -1021,7 +1052,7 @@ fun SmsChatScreen(
                                                                 showMenu = false
                                                                 makeCall(context, address, account2)
                                                             },
-                                                            shape = RoundedCornerShape(8.dp),
+                                                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
                                                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                             modifier = Modifier.size(width = 36.dp, height = 32.dp)
                                                         ) {
@@ -1197,7 +1228,7 @@ fun SmsChatScreen(
                 ) {
                     val pinnedMsg = pinnedMessages.lastOrNull()
                     if (pinnedMsg != null) {
-                        val pinnedShape = RoundedCornerShape(16.dp)
+                        val pinnedShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                         Surface(
                             shape = pinnedShape,
                             color = topBarPillColor,
@@ -1205,6 +1236,7 @@ fun SmsChatScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 6.dp)
+                                .softDropShadow(shape = pinnedShape, elevation = 4.dp, isDark = isDarkSurface)
                                 .clickable {
                                     val reversedItems = chatListItems.asReversed()
                                     val targetIndex = reversedItems.indexOfFirst {
@@ -1281,7 +1313,7 @@ fun SmsChatScreen(
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut()
                 ) {
-                    val countdownShape = RoundedCornerShape(16.dp)
+                    val countdownShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         shape = countdownShape,
@@ -1320,7 +1352,6 @@ fun SmsChatScreen(
                 }
 
                 // Floating Input Bar Row
-                val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Bottom,
@@ -1335,47 +1366,61 @@ fun SmsChatScreen(
                         val voiceShapeKey = remember(iconShape) {
                             IconShapeRegistry.resolveShapeKey(iconShape, "sms_chat_voice")
                         }
-                        val voiceButtonShape = remember(voiceShapeKey) {
-                            IconShapeRegistry.resolveShape(voiceShapeKey, CircleShape, 0.dp)
+                        val voiceDefaultShape = RoundedCornerShape(LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp)
+                        val voiceButtonShape = remember(voiceShapeKey, voiceDefaultShape) {
+                            IconShapeRegistry.resolveShape(voiceShapeKey, voiceDefaultShape, 0.dp)
                         }
                         val shouldAnimateVoice = iconAnimate && IconShapeRegistry.isExpressive(voiceShapeKey)
                         val rotationAngleProvider = LocalPfpRotationAngle.current
                         val voiceBtnSize = (56.dp * iconBgShapeScale).coerceIn(44.dp, 68.dp)
                         val voiceIconSize = (26.dp * iconSizeScale).coerceIn(18.dp, 34.dp)
 
-                        Surface(
-                            shape = voiceButtonShape,
-                            color = MaterialTheme.colorScheme.primary,
+                        Box(
                             modifier = Modifier
                                 .size(voiceBtnSize)
-                                .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
-                                .softDropShadow(shape = voiceButtonShape, elevation = 4.dp, isDark = isDarkSurface),
-                            tonalElevation = 2.dp,
-                            shadowElevation = 0.dp,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    VoiceSearchHelper.launchVoiceSearch(context, sttLauncher)
-                                },
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    Icons.Default.Mic,
-                                    contentDescription = "Speech to Text",
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier
-                                        .size(voiceIconSize)
-                                        .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
+                                .softDropShadow(
+                                    shape = voiceButtonShape,
+                                    elevation = 8.dp,
+                                    isDark = isDarkSurface,
+                                    alphaMultiplier = 1.6f,
+                                    rotationDegrees = if (shouldAnimateVoice) rotationAngleProvider else null
                                 )
+                        ) {
+                            Surface(
+                                shape = voiceButtonShape,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                                tonalElevation = 2.dp,
+                                shadowElevation = 0.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        VoiceSearchHelper.launchVoiceSearch(context, sttLauncher)
+                                    },
+                                    modifier = Modifier.fillMaxSize()
+                                ) {
+                                    Icon(
+                                        Icons.Default.Mic,
+                                        contentDescription = "Speech to Text",
+                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier
+                                            .size(voiceIconSize)
+                                            .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
+                                    )
+                                }
                             }
                         }
                     }
 
                     // Floating Text Box Pill with stable 2D soft shadow (avoids HWUI RenderNode elevation glitch after enter transition) & subtle border
                     val isMultiLine = messageText.contains('\n')
-                    val textPillShape = remember(isMultiLine) {
-                        if (isMultiLine) RoundedCornerShape(24.dp) else CircleShape
+                    val inputCornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                    val textPillShape = remember(isMultiLine, inputCornerRadius) {
+                        val r = if (isMultiLine) inputCornerRadius * (24f / 28f) else inputCornerRadius
+                        RoundedCornerShape(r.dp)
                     }
                     Surface(
                         modifier = Modifier
@@ -1446,7 +1491,7 @@ fun SmsChatScreen(
                                         Box(
                                             modifier = Modifier
                                                 .size(34.dp)
-                                                .clip(CircleShape)
+                                                .clip(RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp))
                                                 .background(
                                                     if (isSelected) MaterialTheme.colorScheme.primaryContainer
                                                     else Color.Transparent
@@ -1514,9 +1559,10 @@ fun SmsChatScreen(
 
                             // Send Button: circular curve matching the pill's circular side with uniform space
                             val canSend = messageText.isNotBlank()
+                            val sendBtnShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (27f / 28f)).dp)
                             Box {
                                 Surface(
-                                    shape = CircleShape,
+                                    shape = sendBtnShape,
                                     color = if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier
                                         .size(54.dp)
@@ -1525,7 +1571,7 @@ fun SmsChatScreen(
                                             scaleX = sendButtonScale.value
                                             scaleY = sendButtonScale.value
                                         }
-                                        .clip(CircleShape)
+                                        .clip(sendBtnShape)
                                         .combinedClickable(
                                             enabled = canSend,
                                             onClick = { initiateSend() },
@@ -1583,6 +1629,7 @@ fun SmsChatScreen(
     if (showDeleteConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmDialog = false },
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text("Delete conversation?") },
             text = { Text("All messages in this conversation will be permanently deleted.") },
@@ -1615,6 +1662,7 @@ fun SmsChatScreen(
     messageToSelect?.let { msg ->
         AlertDialog(
             onDismissRequest = { messageToSelect = null },
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             title = { Text("Select text") },
             text = {
                 SelectionContainer {
@@ -1649,6 +1697,7 @@ fun SmsChatScreen(
     if (showDeleteMultipleMessagesDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteMultipleMessagesDialog = false },
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text("Delete ${selectedMessageIds.size} messages?") },
             text = { Text("The selected messages will be permanently deleted.") },
@@ -1684,6 +1733,7 @@ fun SmsChatScreen(
     messageToDelete?.let { msg ->
         AlertDialog(
             onDismissRequest = { messageToDelete = null },
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             title = { Text("Delete message?") },
             text = { Text("This message will be deleted permanently.") },
             confirmButton = {
@@ -1715,6 +1765,7 @@ fun SmsChatScreen(
     if (showDefaultSmsRequiredDialog) {
         AlertDialog(
             onDismissRequest = { showDefaultSmsRequiredDialog = false },
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             title = { Text("Default SMS app required") },
             text = { Text("Android requires Ever Dialer to be set as the default SMS app to delete messages or conversations from your device.") },
@@ -1769,7 +1820,7 @@ fun SmsChatScreen(
                     Text("Cancel")
                 }
             },
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             colors = DatePickerDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             )
@@ -1842,7 +1893,7 @@ fun SmsChatScreen(
                     )
                 }
             },
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
@@ -1898,7 +1949,7 @@ private fun ChatDateHeader(text: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (12f / 28f)).dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
             tonalElevation = 1.dp
         ) {
@@ -1950,7 +2001,9 @@ private fun buildClickableMessageText(text: String, linkColor: Color): Annotated
 private fun Modifier.softDropShadow(
     shape: Shape,
     elevation: Dp = 4.dp,
-    isDark: Boolean = false
+    isDark: Boolean = false,
+    alphaMultiplier: Float = 1f,
+    rotationDegrees: (() -> Float)? = null
 ): Modifier {
     val ambientPaint = remember { Paint() }
     val spotPaint = remember { Paint() }
@@ -1962,16 +2015,37 @@ private fun Modifier.softDropShadow(
         val spotBlur = (elevPx * 1.45f).coerceAtLeast(1f)
         val spotOffsetY = elevPx * 0.45f
 
-        ambientPaint.color = Color.Black.copy(alpha = if (isDark) 0.24f else 0.08f)
+        ambientPaint.color = Color.Black.copy(alpha = ((if (isDark) 0.24f else 0.08f) * alphaMultiplier).coerceAtMost(0.75f))
         ambientPaint.asFrameworkPaint().maskFilter = BlurMaskFilter(ambientBlur, BlurMaskFilter.Blur.NORMAL)
 
-        spotPaint.color = Color.Black.copy(alpha = if (isDark) 0.34f else 0.14f)
+        spotPaint.color = Color.Black.copy(alpha = ((if (isDark) 0.34f else 0.14f) * alphaMultiplier).coerceAtMost(0.85f))
         spotPaint.asFrameworkPaint().maskFilter = BlurMaskFilter(spotBlur, BlurMaskFilter.Blur.NORMAL)
 
+        val deg = rotationDegrees?.invoke() ?: 0f
         drawIntoCanvas { canvas ->
-            canvas.drawOutline(outline, ambientPaint)
-            translate(top = spotOffsetY) {
-                canvas.drawOutline(outline, spotPaint)
+            if (deg != 0f) {
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                canvas.save()
+                canvas.translate(cx, cy)
+                canvas.rotate(deg)
+                canvas.translate(-cx, -cy)
+                canvas.drawOutline(outline, ambientPaint)
+                canvas.restore()
+
+                translate(top = spotOffsetY) {
+                    canvas.save()
+                    canvas.translate(cx, cy)
+                    canvas.rotate(deg)
+                    canvas.translate(-cx, -cy)
+                    canvas.drawOutline(outline, spotPaint)
+                    canvas.restore()
+                }
+            } else {
+                canvas.drawOutline(outline, ambientPaint)
+                translate(top = spotOffsetY) {
+                    canvas.drawOutline(outline, spotPaint)
+                }
             }
         }
     }
@@ -2129,7 +2203,7 @@ private fun ChatBubble(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(rowBg, RoundedCornerShape(16.dp))
+            .background(rowBg, RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp))
             .combinedClickable(
                 onClick = {
                     if (isSelectionMode) {
@@ -2211,7 +2285,7 @@ private fun ChatBubble(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(max = 240.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp))
                                 .padding(bottom = 6.dp)
                         )
                     }

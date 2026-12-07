@@ -520,7 +520,11 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                                 IconButton(onClick = { showFavSelectionMenu = true }) {
                                     Icon(Icons.Default.MoreVert, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
-                                DropdownMenu(expanded = showFavSelectionMenu, onDismissRequest = { showFavSelectionMenu = false }) {
+                                DropdownMenu(
+                                    expanded = showFavSelectionMenu,
+                                    onDismissRequest = { showFavSelectionMenu = false },
+                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
+                                ) {
                                     DropdownMenuItem(
                                         text = { Text("Remove from Favourites") },
                                         leadingIcon = { Icon(Icons.Default.Favorite, null, tint = MaterialTheme.colorScheme.error) },

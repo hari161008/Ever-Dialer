@@ -49,6 +49,7 @@ import com.coolappstore.everdialer.by.svhp.view.screen.settings.CardDivider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
@@ -436,7 +437,7 @@ fun ContactInfoSettingsScreen(
                                     )
                                 }
                             }
-                            Slider(
+                            RivoSlider(
                                 value = contactInfoPfpSize,
                                 onValueChange = {
                                     contactInfoPfpSize = it

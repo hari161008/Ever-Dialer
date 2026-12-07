@@ -45,6 +45,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.theme.*
 import com.ramcosta.composedestinations.annotation.Destination
@@ -439,7 +440,7 @@ fun CustomFontScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = fontHeightScale,
                                         onValueChange = { fontHeightScale = it },
                                         onValueChangeFinished = {
@@ -470,7 +471,7 @@ fun CustomFontScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = fontWidthScale,
                                         onValueChange = { fontWidthScale = it },
                                         onValueChangeFinished = {
@@ -512,7 +513,7 @@ fun CustomFontScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = fontWeightOverride,
                                         onValueChange = { fontWeightOverride = it },
                                         onValueChangeFinished = {
@@ -550,7 +551,7 @@ fun CustomFontScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = fontOrientation,
                                         onValueChange = { fontOrientation = it },
                                         onValueChangeFinished = {
@@ -594,7 +595,7 @@ fun CustomFontScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = fontRoundness,
                                         onValueChange = { fontRoundness = it },
                                         onValueChangeFinished = {
@@ -699,7 +700,7 @@ fun CustomFontScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = displayScale,
                                         onValueChange = { displayScale = it },
                                         onValueChangeFinished = {
@@ -730,7 +731,7 @@ fun CustomFontScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Slider(
+                                    RivoSlider(
                                         value = fontSizeScale,
                                         onValueChange = { fontSizeScale = it },
                                         onValueChangeFinished = {

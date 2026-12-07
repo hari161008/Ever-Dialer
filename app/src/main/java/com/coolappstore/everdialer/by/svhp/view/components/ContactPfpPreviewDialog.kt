@@ -183,7 +183,8 @@ fun ContactPfpPreviewDialog(
     // Dynamic background and content colors based on current theme (light, dark, white, black/AMOLED)
     val backgroundColor = MaterialTheme.colorScheme.background
     val contentColor = MaterialTheme.colorScheme.onBackground
-    val iconButtonBg = MaterialTheme.colorScheme.surfaceContainerHigh
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val backButtonShape = RoundedCornerShape((appRoundness * (22f / 28f)).dp)
 
     val effectiveScrim = (scrimAlpha * predictiveBackScale.value).coerceIn(0f, 1f)
 
@@ -337,15 +338,15 @@ fun ContactPfpPreviewDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = CircleShape,
-                    color = iconButtonBg,
+                    shape = backButtonShape,
+                    color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(44.dp)
                 ) {
                     IconButton(onClick = { dismissWithAnimation() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = contentColor
+                            tint = MaterialTheme.colorScheme.onSecondary
                         )
                     }
                 }

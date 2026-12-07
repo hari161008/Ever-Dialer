@@ -775,8 +775,9 @@ fun CustomBackgroundOptionsPopup(
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
+            val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
             Surface(
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(appRoundness.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 6.dp,
                 shadowElevation = 12.dp,
@@ -795,7 +796,7 @@ fun CustomBackgroundOptionsPopup(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape((appRoundness * (14f / 28f)).dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(44.dp)
                         ) {
@@ -1438,7 +1439,7 @@ fun CustomBackgroundEditorDialog(
                                         }
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = dimValue,
                                     onValueChange = { dimValue = it },
                                     valueRange = 0f..0.90f,
@@ -1492,7 +1493,7 @@ fun CustomBackgroundEditorDialog(
                                         }
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = blurValue,
                                     onValueChange = { blurValue = it },
                                     valueRange = 0f..50f,
@@ -1546,7 +1547,7 @@ fun CustomBackgroundEditorDialog(
                                         }
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = videoSpeed,
                                     onValueChange = { videoSpeed = it },
                                     valueRange = 0.25f..2.5f,

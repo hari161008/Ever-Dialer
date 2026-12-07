@@ -3,12 +3,19 @@ package com.coolappstore.everdialer.by.svhp.view.components
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
+import androidx.annotation.IntRange
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import android.os.VibratorManager
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -24,6 +31,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.ScrollState
@@ -1743,7 +1751,9 @@ fun RivoDropdownMenu(
                             transformOrigin = TransformOrigin(0.5f, 0.5f)
                         ) + fadeOut(tween(200))
                     ) {
-                        val menuShape = RoundedCornerShape(35.dp)
+                        val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                        val menuShape = RoundedCornerShape((appRoundness * (35f / 28f)).dp)
+                        val regularMenuShape = RoundedCornerShape((appRoundness * (24f / 28f)).dp)
                         val globalBackdrop = LocalLiquidGlassBackdrop.current
                         val useLgDropdown = liquidGlass && lgDropdownMenu && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && globalBackdrop != null
                         val useBlurDropdown = blurEffects && blurDropdownMenu && !useLgDropdown
@@ -1758,7 +1768,7 @@ fun RivoDropdownMenu(
                                     if (useLgDropdown) Modifier
                                     else Modifier.shadow(
                                         elevation = 16.dp,
-                                        shape = RoundedCornerShape(24.dp),
+                                        shape = regularMenuShape,
                                         spotColor = Color.Black.copy(alpha = 0.28f),
                                         ambientColor = Color.Black.copy(alpha = 0.12f)
                                     )
@@ -1769,7 +1779,7 @@ fun RivoDropdownMenu(
                                     onClick = {}
                                 )
                         ) {
-                            val dropdownShape = if (useLgDropdown) menuShape else RoundedCornerShape(24.dp)
+                            val dropdownShape = if (useLgDropdown) menuShape else regularMenuShape
                             if (useLgDropdown) {
                                 Surface(
                                     modifier = Modifier
@@ -1876,7 +1886,7 @@ fun RivoDropdownMenuItem(
             .fillMaxWidth()
             .scale(scale)
             .padding(horizontal = 8.dp, vertical = 2.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (12f / 28f)).dp),
         interactionSource = interactionSource
     ) {
         Row(
@@ -2035,8 +2045,156 @@ fun RivoBlurFab(
 }
 
 /**
+ * Material 3 Slider whose track ends, near-thumb corners, stop dot, step ticks, and thumb
+ * adapt smoothly to [LocalCardCornerRadius] while delegating all gesture/range/step logic to [Slider].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RivoSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    @IntRange(from = 0) steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
+    colors: SliderColors = SliderDefaults.colors(),
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
+) {
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val roundScale = appRoundness / 28f
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val isDragged by interactionSource.collectIsDraggedAsState()
+    val thumbWidth by animateDpAsState(
+        targetValue = if (isPressed || isDragged) 2.dp else 4.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "rivoSliderThumbW"
+    )
+    val thumbShape = RoundedCornerShape((2f * roundScale).dp)
+    val thumbColor = if (enabled) colors.thumbColor else colors.disabledThumbColor
+    val activeTrackColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
+    val inactiveTrackColor = if (enabled) colors.inactiveTrackColor else colors.disabledInactiveTrackColor
+    val activeTickColor = if (enabled) colors.activeTickColor else colors.disabledActiveTickColor
+    val inactiveTickColor = if (enabled) colors.inactiveTickColor else colors.disabledInactiveTickColor
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        enabled = enabled,
+        valueRange = valueRange,
+        steps = steps,
+        onValueChangeFinished = onValueChangeFinished,
+        colors = colors,
+        interactionSource = interactionSource,
+        thumb = {
+            Box(
+                modifier = Modifier
+                    .size(width = thumbWidth, height = 44.dp)
+                    .clip(thumbShape)
+                    .background(thumbColor)
+            )
+        },
+        track = { sliderState ->
+            val span = (sliderState.valueRange.endInclusive - sliderState.valueRange.start).coerceAtLeast(0.0001f)
+            val fraction = ((sliderState.value - sliderState.valueRange.start) / span).coerceIn(0f, 1f)
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+            ) {
+                val trackH = 16.dp.toPx()
+                val trackTop = (size.height - trackH) / 2f
+                val trackBottom = trackTop + trackH
+                val outerR = (8.dp.toPx() * roundScale).coerceAtMost(trackH / 2f)
+                val innerR = (2.dp.toPx() * roundScale).coerceAtMost(trackH / 2f)
+                val outerRadius = CornerRadius(outerR, outerR)
+                val innerRadius = CornerRadius(innerR, innerR)
+                val gapPx = 6.dp.toPx()
+
+                val visualFrac = if (isRtl) 1f - fraction else fraction
+                val thumbCenterX = visualFrac * size.width
+                val activeStart = if (isRtl) (thumbCenterX + gapPx).coerceAtMost(size.width) else 0f
+                val activeEnd = if (isRtl) size.width else (thumbCenterX - gapPx).coerceAtLeast(0f)
+                val inactiveStart = if (isRtl) 0f else (thumbCenterX + gapPx).coerceAtMost(size.width)
+                val inactiveEnd = if (isRtl) (thumbCenterX - gapPx).coerceAtLeast(0f) else size.width
+
+                if (activeEnd - activeStart > 1f) {
+                    val activePath = Path().apply {
+                        addRoundRect(
+                            RoundRect(
+                                left = activeStart,
+                                top = trackTop,
+                                right = activeEnd,
+                                bottom = trackBottom,
+                                topLeftCornerRadius = if (isRtl) innerRadius else outerRadius,
+                                topRightCornerRadius = if (isRtl) outerRadius else innerRadius,
+                                bottomLeftCornerRadius = if (isRtl) innerRadius else outerRadius,
+                                bottomRightCornerRadius = if (isRtl) outerRadius else innerRadius
+                            )
+                        )
+                    }
+                    drawPath(activePath, color = activeTrackColor)
+                }
+
+                if (inactiveEnd - inactiveStart > 1f) {
+                    val inactivePath = Path().apply {
+                        addRoundRect(
+                            RoundRect(
+                                left = inactiveStart,
+                                top = trackTop,
+                                right = inactiveEnd,
+                                bottom = trackBottom,
+                                topLeftCornerRadius = if (isRtl) outerRadius else innerRadius,
+                                topRightCornerRadius = if (isRtl) innerRadius else outerRadius,
+                                bottomLeftCornerRadius = if (isRtl) outerRadius else innerRadius,
+                                bottomRightCornerRadius = if (isRtl) innerRadius else outerRadius
+                            )
+                        )
+                    }
+                    drawPath(inactivePath, color = inactiveTrackColor)
+                }
+
+                val dotSize = 4.dp.toPx()
+                val dotCornerPx = (dotSize / 2f) * roundScale.coerceAtMost(1f)
+                val dotCorner = CornerRadius(dotCornerPx, dotCornerPx)
+                val inset = 6.dp.toPx()
+                val stopX = if (isRtl) inset else (size.width - inset - dotSize)
+                if (if (isRtl) inactiveEnd - dotSize > stopX else stopX > inactiveStart) {
+                    drawRoundRect(
+                        color = activeTrackColor,
+                        topLeft = Offset(stopX, (size.height - dotSize) / 2f),
+                        size = Size(dotSize, dotSize),
+                        cornerRadius = dotCorner
+                    )
+                }
+
+                if (sliderState.steps > 0) {
+                    val totalSegments = sliderState.steps + 1
+                    for (i in 0..totalSegments) {
+                        val tickFrac = i.toFloat() / totalSegments.toFloat()
+                        val mappedX = (if (isRtl) 1f - tickFrac else tickFrac) * (size.width - dotSize)
+                        val inGap = kotlin.math.abs((mappedX + dotSize / 2f) - thumbCenterX) < gapPx
+                        if (!inGap) {
+                            val isTickActive = tickFrac <= fraction + 0.0001f
+                            drawRoundRect(
+                                color = if (isTickActive) activeTickColor else inactiveTickColor,
+                                topLeft = Offset(mappedX, (size.height - dotSize) / 2f),
+                                size = Size(dotSize, dotSize),
+                                cornerRadius = dotCorner
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    )
+}
+
+/**
  * Expressive slider that seamlessly delegates to [FancyExpressiveSlider] when
- * Material Expressive is selected, or standard Material [Slider] when in Material You mode.
+ * Material Expressive is selected, or roundness-adaptive [RivoSlider] when in Material You mode.
  */
 @Composable
 fun RivoExpressiveSlider(
@@ -2055,7 +2213,7 @@ fun RivoExpressiveSlider(
             displayValue = displayValue
         )
     } else {
-        Slider(
+        RivoSlider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,

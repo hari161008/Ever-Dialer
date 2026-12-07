@@ -3,8 +3,12 @@ package com.coolappstore.evercallrecorder.by.svhp.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
@@ -21,11 +25,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -223,6 +234,14 @@ fun PlaybackScreen(
                             else if (duration > 0) position / duration.toFloat()
                             else 0f
 
+                        val sliderColors = SliderDefaults.colors(thumbColor = accentColor, activeTrackColor = accentColor, inactiveTrackColor = accentColor.copy(alpha = 0.2f))
+                        val sliderInteraction = remember { MutableInteractionSource() }
+                        val sliderPressed by sliderInteraction.collectIsPressedAsState()
+                        val sliderDragged by sliderInteraction.collectIsDraggedAsState()
+                        val thumbWidth by animateDpAsState(if (sliderPressed || sliderDragged) 2.dp else 4.dp, label = "playbackThumbW")
+                        val roundScale = appRoundness / 28f
+                        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
                         Slider(
                             value = sliderPosition.coerceIn(0f, 1f),
                             onValueChange = { newVal ->
@@ -234,7 +253,64 @@ fun PlaybackScreen(
                                 vm.seekTo((seekValue * duration).toLong())
                                 isSeeking = false
                             },
-                            colors = SliderDefaults.colors(thumbColor = accentColor, activeTrackColor = accentColor, inactiveTrackColor = accentColor.copy(alpha = 0.2f)),
+                            colors = sliderColors,
+                            interactionSource = sliderInteraction,
+                            thumb = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = thumbWidth, height = 40.dp)
+                                        .clip(RoundedCornerShape((2f * roundScale).dp))
+                                        .background(sliderColors.thumbColor)
+                                )
+                            },
+                            track = { sliderState ->
+                                val fraction = sliderState.value.coerceIn(0f, 1f)
+                                Canvas(modifier = Modifier.fillMaxWidth().height(40.dp)) {
+                                    val trackH = 12.dp.toPx()
+                                    val trackTop = (size.height - trackH) / 2f
+                                    val trackBottom = trackTop + trackH
+                                    val outerR = (6.dp.toPx() * roundScale).coerceAtMost(trackH / 2f)
+                                    val innerR = (2.dp.toPx() * roundScale).coerceAtMost(trackH / 2f)
+                                    val outerRadius = CornerRadius(outerR, outerR)
+                                    val innerRadius = CornerRadius(innerR, innerR)
+                                    val gapPx = 6.dp.toPx()
+                                    val visualFrac = if (isRtl) 1f - fraction else fraction
+                                    val thumbCenterX = visualFrac * size.width
+                                    val activeStart = if (isRtl) (thumbCenterX + gapPx).coerceAtMost(size.width) else 0f
+                                    val activeEnd = if (isRtl) size.width else (thumbCenterX - gapPx).coerceAtLeast(0f)
+                                    val inactiveStart = if (isRtl) 0f else (thumbCenterX + gapPx).coerceAtMost(size.width)
+                                    val inactiveEnd = if (isRtl) (thumbCenterX - gapPx).coerceAtLeast(0f) else size.width
+
+                                    if (activeEnd - activeStart > 1f) {
+                                        val path = Path().apply {
+                                            addRoundRect(
+                                                RoundRect(
+                                                    left = activeStart, top = trackTop, right = activeEnd, bottom = trackBottom,
+                                                    topLeftCornerRadius = if (isRtl) innerRadius else outerRadius,
+                                                    topRightCornerRadius = if (isRtl) outerRadius else innerRadius,
+                                                    bottomLeftCornerRadius = if (isRtl) innerRadius else outerRadius,
+                                                    bottomRightCornerRadius = if (isRtl) outerRadius else innerRadius
+                                                )
+                                            )
+                                        }
+                                        drawPath(path, color = sliderColors.activeTrackColor)
+                                    }
+                                    if (inactiveEnd - inactiveStart > 1f) {
+                                        val path = Path().apply {
+                                            addRoundRect(
+                                                RoundRect(
+                                                    left = inactiveStart, top = trackTop, right = inactiveEnd, bottom = trackBottom,
+                                                    topLeftCornerRadius = if (isRtl) outerRadius else innerRadius,
+                                                    topRightCornerRadius = if (isRtl) innerRadius else outerRadius,
+                                                    bottomLeftCornerRadius = if (isRtl) outerRadius else innerRadius,
+                                                    bottomRightCornerRadius = if (isRtl) innerRadius else outerRadius
+                                                )
+                                            )
+                                        }
+                                        drawPath(path, color = sliderColors.inactiveTrackColor)
+                                    }
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth()
                         )
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -87,6 +87,7 @@ import com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
@@ -2287,7 +2288,11 @@ fun ExpressiveCallScreen(
                     btnColor = controlBtnColor, activeBtnColor = controlBtnActiveColor,
                     fgColor = controlBtnFg, activeFgColor = controlBtnActiveFg
                 ) { showMoreMenu = true }
-                DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                DropdownMenu(
+                    expanded = showMoreMenu,
+                    onDismissRequest = { showMoreMenu = false },
+                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
+                ) {
                     DropdownMenuItem(
                         text = { Text(if (showNoteWindow) "Hide Note" else "Note") },
                         leadingIcon = { Icon(Icons.Default.EditNote, null) },
@@ -4470,7 +4475,8 @@ private fun AutoRedialDialog(
                         )
                         ExposedDropdownMenu(
                             expanded = expanded,
-                            onDismissRequest = { expanded = false }
+                            onDismissRequest = { expanded = false },
+                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                         ) {
                             options.forEach { count ->
                                 DropdownMenuItem(

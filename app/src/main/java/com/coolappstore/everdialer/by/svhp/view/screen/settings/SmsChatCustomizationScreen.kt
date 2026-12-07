@@ -505,7 +505,7 @@ fun SmsChatCustomizationScreen(
                                         )
                                     }
 
-                                    Slider(
+                                    RivoSlider(
                                         value = textSizeSp,
                                         onValueChange = {
                                             textSizeSp = it

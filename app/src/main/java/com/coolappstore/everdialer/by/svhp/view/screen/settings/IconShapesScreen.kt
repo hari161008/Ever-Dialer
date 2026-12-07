@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,11 +33,13 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoCheckboxListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.adjustIconColorForTheme
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
+import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.RotatingIconShapeContainer
@@ -54,12 +57,22 @@ import kotlin.math.roundToInt
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun IconShapesScreen(
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
+    highlightKey: String? = null
 ) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
     val isExpressive = isMaterialExpressive()
+    var highlightedKey by remember { mutableStateOf(highlightKey) }
+    val gridState = rememberLazyGridState()
+
+    LaunchedEffect(highlightKey) {
+        if (highlightKey == "solid_icons_dynamic" || highlightKey == "solid_icons") {
+            kotlinx.coroutines.delay(80L)
+            gridState.animateScrollToItem(4)
+        }
+    }
 
     val rawShapePref = remember(settingsVer) {
         prefs.getIconShape()
@@ -138,6 +151,7 @@ fun IconShapesScreen(
         }
     ) { paddingValues ->
         LazyVerticalGrid(
+            state = gridState,
             columns = GridCells.Fixed(3),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -374,7 +388,7 @@ fun IconShapesScreen(
                                         )
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = iconSize,
                                     onValueChange = {
                                         iconSize = it
@@ -434,7 +448,7 @@ fun IconShapesScreen(
                                         )
                                     }
                                 }
-                                Slider(
+                                RivoSlider(
                                     value = iconBgShapeSize,
                                     onValueChange = {
                                         iconBgShapeSize = it
@@ -461,12 +475,14 @@ fun IconShapesScreen(
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                         )
                         RivoExpressiveCard {
+                            val solidRowHighlightTag = if (!solidIcons && highlightedKey == "solid_icons_dynamic") "solid_icons_dynamic" else "solid_icons"
                             RivoSwitchListItem(
                                 headline = "Solid Icons",
                                 supporting = "Use solid colorful backgrounds behind icons",
                                 leadingIcon = Icons.Outlined.Layers,
                                 iconContainerColor = Color(0xFF9C27B0),
                                 checked = solidIcons,
+                                modifier = Modifier.settingsSearchHighlight(solidRowHighlightTag, highlightedKey) { highlightedKey = null },
                                 onCheckedChange = { isChecked ->
                                     solidIcons = isChecked
                                     prefs.setBoolean(PreferenceManager.KEY_SOLID_ICONS, isChecked)
@@ -485,6 +501,7 @@ fun IconShapesScreen(
                                         leadingIcon = Icons.Outlined.Palette,
                                         iconContainerColor = Color(0xFF2196F3),
                                         checked = solidIconsDynamic,
+                                        modifier = Modifier.settingsSearchHighlight("solid_icons_dynamic", highlightedKey) { highlightedKey = null },
                                         onCheckedChange = { isChecked ->
                                             solidIconsDynamic = isChecked
                                             prefs.setBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, isChecked)

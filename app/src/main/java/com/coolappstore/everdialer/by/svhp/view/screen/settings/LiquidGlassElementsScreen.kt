@@ -33,6 +33,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -52,7 +53,8 @@ private data class EffectElement(
     val headline: String,
     val supporting: String,
     val icon: ImageVector,
-    val iconColor: Color
+    val iconColor: Color,
+    val groupKeys: List<String> = listOf(key)
 )
 
 private val LG_ELEMENTS = listOf(
@@ -79,17 +81,15 @@ private val LG_ELEMENTS = listOf(
     ),
     EffectElement(
         key = PreferenceManager.KEY_LG_CONTACTS_FAB,
-        headline = "Contacts Add Button",
-        supporting = "Apply liquid glass to the add contact floating action button",
-        icon = Icons.Outlined.PersonAdd,
-        iconColor = Color(0xFF2196F3)
-    ),
-    EffectElement(
-        key = PreferenceManager.KEY_LG_RECENTS_FAB,
-        headline = "Recents Dialpad Button",
-        supporting = "Apply liquid glass to the dialpad button on recents screen",
-        icon = Icons.Outlined.History,
-        iconColor = Color(0xFFFF9800)
+        headline = "Action Buttons",
+        supporting = "Apply liquid glass to Contacts Add, Recents Dialpad, and New SMS buttons",
+        icon = Icons.Outlined.AddCircleOutline,
+        iconColor = Color(0xFF2196F3),
+        groupKeys = listOf(
+            PreferenceManager.KEY_LG_CONTACTS_FAB,
+            PreferenceManager.KEY_LG_RECENTS_FAB,
+            PreferenceManager.KEY_LG_SMS_FAB
+        )
     ),
 )
 
@@ -117,17 +117,15 @@ private val BLUR_ELEMENTS = listOf(
     ),
     EffectElement(
         key = PreferenceManager.KEY_BLUR_CONTACTS_FAB,
-        headline = "Contacts Add Button",
-        supporting = "Apply blur to the add contact floating action button",
-        icon = Icons.Outlined.PersonAdd,
-        iconColor = Color(0xFF2196F3)
-    ),
-    EffectElement(
-        key = PreferenceManager.KEY_BLUR_RECENTS_FAB,
-        headline = "Recents Dialpad Button",
-        supporting = "Apply blur to the dialpad button on recents screen",
-        icon = Icons.Outlined.History,
-        iconColor = Color(0xFFFF9800)
+        headline = "Action Buttons",
+        supporting = "Apply blur to Contacts Add, Recents Dialpad, and New SMS buttons",
+        icon = Icons.Outlined.AddCircleOutline,
+        iconColor = Color(0xFF2196F3),
+        groupKeys = listOf(
+            PreferenceManager.KEY_BLUR_CONTACTS_FAB,
+            PreferenceManager.KEY_BLUR_RECENTS_FAB,
+            PreferenceManager.KEY_BLUR_SMS_FAB
+        )
     ),
 )
 
@@ -184,12 +182,12 @@ fun LiquidGlassElementsScreen(
 
     val lgStates = remember {
         LG_ELEMENTS.associate { el ->
-            el.key to mutableStateOf(prefs.getBoolean(el.key, true))
+            el.key to mutableStateOf(el.groupKeys.any { prefs.getBoolean(it, true) })
         } + (LG_SETTINGS_ELEMENT.key to mutableStateOf(prefs.getBoolean(LG_SETTINGS_ELEMENT.key, false)))
     }
     val blurStates = remember {
         BLUR_ELEMENTS.associate { el ->
-            el.key to mutableStateOf(prefs.getBoolean(el.key, true))
+            el.key to mutableStateOf(el.groupKeys.any { prefs.getBoolean(it, true) })
         } + (BLUR_SETTINGS_ELEMENT.key to mutableStateOf(prefs.getBoolean(BLUR_SETTINGS_ELEMENT.key, false)))
     }
 
@@ -304,7 +302,7 @@ fun LiquidGlassElementsScreen(
                                     if (newValue) {
                                         (LG_ELEMENTS + LG_SETTINGS_ELEMENT).forEach { el ->
                                             lgStates[el.key]!!.value = true
-                                            prefs.setBoolean(el.key, true)
+                                            el.groupKeys.forEach { k -> prefs.setBoolean(k, true) }
                                         }
                                     }
                                 },
@@ -347,7 +345,7 @@ fun LiquidGlassElementsScreen(
                                         enabled = isLgMainEnabled,
                                         onCheckedChange = { newValue ->
                                             lgStates[element.key]!!.value = newValue
-                                            prefs.setBoolean(element.key, newValue)
+                                            element.groupKeys.forEach { k -> prefs.setBoolean(k, newValue) }
                                         },
                                         onArrowClick = {
                                             configuringLgElement = element
@@ -381,7 +379,7 @@ fun LiquidGlassElementsScreen(
                                     if (newValue) {
                                         (BLUR_ELEMENTS + BLUR_SETTINGS_ELEMENT).forEach { el ->
                                             blurStates[el.key]!!.value = true
-                                            prefs.setBoolean(el.key, true)
+                                            el.groupKeys.forEach { k -> prefs.setBoolean(k, true) }
                                         }
                                     }
                                 },
@@ -424,7 +422,7 @@ fun LiquidGlassElementsScreen(
                                         enabled = isBlurMainEnabled,
                                         onCheckedChange = { newValue ->
                                             blurStates[element.key]!!.value = newValue
-                                            prefs.setBoolean(element.key, newValue)
+                                            element.groupKeys.forEach { k -> prefs.setBoolean(k, newValue) }
                                         },
                                         onArrowClick = {
                                             configuringBlurElement = element
@@ -446,9 +444,11 @@ fun LiquidGlassElementsScreen(
     }
 
     if (configuringLgElement != null) {
+        val el = configuringLgElement!!
         LiquidGlassConfigDialog(
-            element = configuringLgElement!!,
+            element = el,
             prefs = prefs,
+            targetKeys = el.groupKeys,
             onDismiss = { configuringLgElement = null }
         )
     }
@@ -456,7 +456,7 @@ fun LiquidGlassElementsScreen(
     if (configuringAllLg) {
         LiquidGlassConfigDialog(
             element = ALL_LG_PREVIEW_ELEMENT,
-            targetKeys = (LG_ELEMENTS + LG_SETTINGS_ELEMENT).map { it.key },
+            targetKeys = (LG_ELEMENTS + LG_SETTINGS_ELEMENT).flatMap { it.groupKeys }.distinct(),
             dialogTitle = "All Liquid Glass Effects",
             prefs = prefs,
             onDismiss = { configuringAllLg = false }
@@ -464,9 +464,11 @@ fun LiquidGlassElementsScreen(
     }
 
     if (configuringBlurElement != null) {
+        val el = configuringBlurElement!!
         BlurConfigDialog(
-            element = configuringBlurElement!!,
+            element = el,
             prefs = prefs,
+            targetKeys = el.groupKeys,
             onDismiss = { configuringBlurElement = null }
         )
     }
@@ -474,7 +476,7 @@ fun LiquidGlassElementsScreen(
     if (configuringAllBlur) {
         BlurConfigDialog(
             element = ALL_BLUR_PREVIEW_ELEMENT,
-            targetKeys = (BLUR_ELEMENTS + BLUR_SETTINGS_ELEMENT).map { it.key },
+            targetKeys = (BLUR_ELEMENTS + BLUR_SETTINGS_ELEMENT).flatMap { it.groupKeys }.distinct(),
             dialogTitle = "All Blur Effects",
             prefs = prefs,
             onDismiss = { configuringAllBlur = false }
@@ -745,7 +747,7 @@ private fun LiquidGlassConfigDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Slider(
+                    RivoSlider(
                         value = blurRadius,
                         onValueChange = {
                             blurRadius = it
@@ -772,7 +774,7 @@ private fun LiquidGlassConfigDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Slider(
+                    RivoSlider(
                         value = refractionHeight,
                         onValueChange = {
                             refractionHeight = it
@@ -799,7 +801,7 @@ private fun LiquidGlassConfigDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Slider(
+                    RivoSlider(
                         value = refractionAmount,
                         onValueChange = {
                             refractionAmount = it
@@ -826,7 +828,7 @@ private fun LiquidGlassConfigDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Slider(
+                    RivoSlider(
                         value = saturation,
                         onValueChange = {
                             saturation = it
@@ -853,7 +855,7 @@ private fun LiquidGlassConfigDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Slider(
+                    RivoSlider(
                         value = brightness,
                         onValueChange = {
                             brightness = it
@@ -999,7 +1001,7 @@ private fun BlurConfigDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Slider(
+                    RivoSlider(
                         value = blurRadius,
                         onValueChange = {
                             blurRadius = it
@@ -1026,7 +1028,7 @@ private fun BlurConfigDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Slider(
+                    RivoSlider(
                         value = saturation,
                         onValueChange = {
                             saturation = it

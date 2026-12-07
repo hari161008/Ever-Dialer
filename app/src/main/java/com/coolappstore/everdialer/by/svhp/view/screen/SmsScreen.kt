@@ -3,6 +3,14 @@ package com.coolappstore.everdialer.by.svhp.view.screen
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
+import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.layerBackdrop
+import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.rememberLayerBackdrop
+import com.coolappstore.everdialer.by.svhp.liquidglass.drawBackdrop
+import com.coolappstore.everdialer.by.svhp.liquidglass.effects.blur
+import com.coolappstore.everdialer.by.svhp.liquidglass.effects.colorControls
+import com.coolappstore.everdialer.by.svhp.liquidglass.effects.lens
+import com.coolappstore.everdialer.by.svhp.liquidglass.highlight.Highlight
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -342,6 +350,8 @@ fun SmsScreen(
         }
     }
 
+    val smsBackdrop = rememberLayerBackdrop()
+
     Scaffold(
         topBar = {
             AnimatedContent(
@@ -611,6 +621,30 @@ fun SmsScreen(
                 enter = fadeIn(androidx.compose.animation.core.tween(400)) + scaleIn(androidx.compose.animation.core.tween(400), initialScale = 0.8f),
                 exit = fadeOut(androidx.compose.animation.core.tween(400)) + scaleOut(androidx.compose.animation.core.tween(400), targetScale = 0.8f)
             ) {
+                val liquidGlass = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) }
+                val lgSmsFab = remember(settingsVer) {
+                    prefs.getBoolean(PreferenceManager.KEY_LG_SMS_FAB, prefs.getBoolean(PreferenceManager.KEY_LG_CONTACTS_FAB, true))
+                }
+                val blurEffects = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_BLUR_EFFECTS, false) }
+                val blurSmsFab = remember(settingsVer) {
+                    prefs.getBoolean(PreferenceManager.KEY_BLUR_SMS_FAB, prefs.getBoolean(PreferenceManager.KEY_BLUR_CONTACTS_FAB, true))
+                }
+                val lgSmsConfig = remember(settingsVer) {
+                    val key = if (prefs.contains("${PreferenceManager.KEY_LG_SMS_FAB}_blur")) {
+                        PreferenceManager.KEY_LG_SMS_FAB
+                    } else {
+                        PreferenceManager.KEY_LG_CONTACTS_FAB
+                    }
+                    prefs.getLiquidGlassConfig(key)
+                }
+                val blurSmsConfig = remember(settingsVer) {
+                    val key = if (prefs.contains("${PreferenceManager.KEY_BLUR_SMS_FAB}_blur_radius")) {
+                        PreferenceManager.KEY_BLUR_SMS_FAB
+                    } else {
+                        PreferenceManager.KEY_BLUR_CONTACTS_FAB
+                    }
+                    prefs.getBlurConfig(key)
+                }
                 val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
                 val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
                 val isDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }
@@ -618,6 +652,8 @@ fun SmsScreen(
                 val fabBg = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
                 val fabFg = if (isSaturatedActive && isDark) Color.Black else if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
                 val fabShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp)
+                val useLiquidGlass = liquidGlass && lgSmsFab && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                val useBlur = blurEffects && blurSmsFab && !useLiquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 val pillNav = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_PILL_NAV, true) }
                 val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -655,43 +691,110 @@ fun SmsScreen(
                             Modifier.navigationBarsPadding().padding(bottom = 80.dp)
                         }
                     )
+                val fabOnClick: () -> Unit = {
+                    if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                        com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic(
+                            context,
+                            prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                            prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                        )
+                    }
+                    fabCoordinates?.let { coords ->
+                        val center = coords.boundsInRoot().center
+                        val rootSize = coords.findRootCoordinates().size
+                        com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(
+                            center.x,
+                            center.y,
+                            rootSize.width.toFloat(),
+                            rootSize.height.toFloat()
+                        )
+                    } ?: com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.88f, 0.92f)
+                    com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageClosing = false
+                    com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageOpening = true
+                    com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageOpen = true
+                    navigator.navigate(NewMessageScreenDestination(initialText = null))
+                }
 
-                FloatingActionButton(
-                    onClick = {
-                        if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
-                            com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic(
-                                context,
-                                prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
-                                prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                if (useLiquidGlass) {
+                    FloatingActionButton(
+                        onClick = fabOnClick,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        shape = fabShape,
+                        elevation = FloatingActionButtonDefaults.elevation(
+                            defaultElevation = 0.dp,
+                            pressedElevation = 0.dp,
+                            focusedElevation = 0.dp,
+                            hoveredElevation = 0.dp
+                        ),
+                        modifier = baseModifier.drawBackdrop(
+                            backdrop = smsBackdrop,
+                            shape = { fabShape },
+                            effects = {
+                                val d = density
+                                colorControls(brightness = lgSmsConfig.brightness, saturation = lgSmsConfig.saturation)
+                                if (lgSmsConfig.blurRadiusDp > 0f) blur(lgSmsConfig.blurRadiusDp * d)
+                                lens(
+                                    refractionHeight = lgSmsConfig.refractionHeightDp * d,
+                                    refractionAmount = lgSmsConfig.refractionAmountDp * d,
+                                    chromaticAberration = lgSmsConfig.chromaticAberration,
+                                    depthEffect = lgSmsConfig.depthEffect
+                                )
+                            },
+                            highlight = { Highlight.Default }
+                        )
+                    ) {
+                        Icon(Icons.Default.AddComment, contentDescription = "New Message")
+                    }
+                } else if (useBlur) {
+                    Box(
+                        modifier = baseModifier.drawBackdrop(
+                            backdrop = smsBackdrop,
+                            shape = { fabShape },
+                            effects = {
+                                val d = density
+                                colorControls(saturation = blurSmsConfig.saturation)
+                                blur(blurSmsConfig.blurRadiusDp * d)
+                            },
+                            highlight = { Highlight.Default }
+                        )
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(fabBg.copy(alpha = 0.35f), fabShape)
+                        )
+                        FloatingActionButton(
+                            onClick = fabOnClick,
+                            containerColor = Color.Transparent,
+                            contentColor = fabFg,
+                            shape = fabShape,
+                            elevation = FloatingActionButtonDefaults.elevation(
+                                defaultElevation = 0.dp,
+                                pressedElevation = 0.dp,
+                                focusedElevation = 0.dp,
+                                hoveredElevation = 0.dp
                             )
+                        ) {
+                            Icon(Icons.Default.AddComment, contentDescription = "New Message")
                         }
-                        fabCoordinates?.let { coords ->
-                            val center = coords.boundsInRoot().center
-                            val rootSize = coords.findRootCoordinates().size
-                            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(
-                                center.x,
-                                center.y,
-                                rootSize.width.toFloat(),
-                                rootSize.height.toFloat()
-                            )
-                        } ?: com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.88f, 0.92f)
-                        com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageClosing = false
-                        com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageOpening = true
-                        com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageOpen = true
-                        navigator.navigate(NewMessageScreenDestination(initialText = null))
-                    },
-                    containerColor = fabBg,
-                    contentColor = fabFg,
-                    shape = fabShape,
-                    elevation = FloatingActionButtonDefaults.elevation(
-                        defaultElevation = newMessageFabElevation,
-                        pressedElevation = newMessageFabElevation,
-                        focusedElevation = newMessageFabElevation,
-                        hoveredElevation = newMessageFabElevation
-                    ),
-                    modifier = baseModifier
-                ) {
-                    Icon(Icons.Default.AddComment, contentDescription = "New Message")
+                    }
+                } else {
+                    FloatingActionButton(
+                        onClick = fabOnClick,
+                        containerColor = fabBg,
+                        contentColor = fabFg,
+                        shape = fabShape,
+                        elevation = FloatingActionButtonDefaults.elevation(
+                            defaultElevation = newMessageFabElevation,
+                            pressedElevation = newMessageFabElevation,
+                            focusedElevation = newMessageFabElevation,
+                            hoveredElevation = newMessageFabElevation
+                        ),
+                        modifier = baseModifier
+                    ) {
+                        Icon(Icons.Default.AddComment, contentDescription = "New Message")
+                    }
                 }
             }
         },
@@ -708,6 +811,13 @@ fun SmsScreen(
             com.coolappstore.everdialer.by.svhp.view.components.LocalAvatarDisplayConfig provides smsAvatarConfig
         ) {
             val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val needBackdropContent = remember(settingsVer) {
+            val lgSms = prefs.getBoolean(PreferenceManager.KEY_LG_SMS_FAB, prefs.getBoolean(PreferenceManager.KEY_LG_CONTACTS_FAB, true))
+            val blurSms = prefs.getBoolean(PreferenceManager.KEY_BLUR_SMS_FAB, prefs.getBoolean(PreferenceManager.KEY_BLUR_CONTACTS_FAB, true))
+            val lg = prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) && lgSms
+            val bl = prefs.getBoolean(PreferenceManager.KEY_BLUR_EFFECTS, false) && blurSms
+            (lg || bl) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        }
 
         AnimatedContent(
             targetState = selectedFilter,
@@ -746,7 +856,8 @@ fun SmsScreen(
             },
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
+                .padding(paddingValues)
+                .then(if (needBackdropContent) Modifier.layerBackdrop(smsBackdrop) else Modifier),
             label = "SmsTabAnimatedContent"
         ) { currentFilter ->
             val currentListState = rememberSaveable(currentFilter, saver = LazyListState.Saver) {
