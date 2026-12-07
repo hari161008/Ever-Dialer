@@ -51,6 +51,8 @@ import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.system.openNotificationListenerSettings
 import com.coolappstore.evercallrecorder.by.svhp.system.permissions.PermissionChecks
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 
 /**
  * Floating popup for the "Record calls from apps" setting.
@@ -94,9 +96,10 @@ fun AppCallRecordingDialog(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val appRoundness = rememberRecorderAppRoundness()
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
+        shape = recorderScaledShape(appRoundness, 28f),
         title = { Text(stringResource(R.string.settings_app_call_recording_dialog_title), fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -108,7 +111,7 @@ fun AppCallRecordingDialog(
 
                 if (hasNotificationAccess) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = recorderScaledShape(appRoundness, 16f),
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -127,7 +130,7 @@ fun AppCallRecordingDialog(
                     }
                 } else {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = recorderScaledShape(appRoundness, 16f),
                         color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -186,7 +189,7 @@ private fun AppCallTargetCheckboxRow(
     onCheckedChange: (Boolean) -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
         color = if (checked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth()
     ) {

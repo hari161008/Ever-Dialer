@@ -557,44 +557,39 @@ fun RivoStatCard(
 
     val adjustedTint = adjustIconColorForTheme(iconTint, isDark)
 
+    val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
+    val usePrimaryContainer = solidIcons && (solidIconsDynamic || isSaturatedActive)
+
     val actualContainerColor = when {
         !solidIcons -> {
             if (containerColor == Color.Transparent) Color.Transparent
             else adjustedTint.copy(alpha = if (isDark) 0.18f else 0.12f)
         }
-        isSaturatedActive -> {
+        usePrimaryContainer -> {
             if (containerColor == Color.Transparent) Color.Transparent
             else MaterialTheme.colorScheme.primary
         }
         else -> containerColor
     }
 
-    val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
     val isSaturatedSolidBrightDark = isDark && isSaturatedActive && solidIcons && solidIconsDynamic && (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT)
-    val valueTextColor = if (isSaturatedSolidBrightDark) Color.Black else if (solidIcons && solidIconsDynamic && isSaturatedActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-    val labelTextColor = if (isSaturatedSolidBrightDark) Color.Black.copy(alpha = 0.78f) else if (solidIcons && solidIconsDynamic && isSaturatedActive) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val valueTextColor = if (isSaturatedSolidBrightDark) Color.Black else if (usePrimaryContainer) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val labelTextColor = if (isSaturatedSolidBrightDark) Color.Black.copy(alpha = 0.78f) else if (usePrimaryContainer) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant
 
     val (iconBgColor, iconContentColor) = when {
         solidIcons -> {
             if (solidIconsDynamic) {
-                if (isSaturatedActive) {
-                    if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-                        if (isDark) Color.Black to MaterialTheme.colorScheme.primary
-                        else {
-                            val isPrimaryBright = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.primary.toArgb()) > 0.45
-                            MaterialTheme.colorScheme.onPrimary to (if (isPrimaryBright) MaterialTheme.colorScheme.primary else Color(0xFF1C1B1F))
-                        }
+                if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
+                    if (isSaturatedActive && isDark) {
+                        Color.Black to MaterialTheme.colorScheme.primary
                     } else {
-                        MaterialTheme.colorScheme.onPrimary to (if (isDark) Color.White else Color(0xFF1C1B1F))
+                        val isPrimaryBright = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.primary.toArgb()) > 0.45
+                        MaterialTheme.colorScheme.onPrimary to (if (isPrimaryBright) MaterialTheme.colorScheme.primary else Color(0xFF1C1B1F))
                     }
-                } else if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-                    val primary = MaterialTheme.colorScheme.primary
-                    val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb()) > 0.45
-                    primary to (if (isBright) Color(0xFF1C1B1F) else Color.White)
                 } else {
-                    val container = if (!isDark && isSaturatedActive) androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, 0.30f) else MaterialTheme.colorScheme.primaryContainer
-                    val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
-                    container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else MaterialTheme.colorScheme.onPrimaryContainer)
+                    val iconBg = MaterialTheme.colorScheme.onPrimary
+                    val isBgBright = androidx.core.graphics.ColorUtils.calculateLuminance(iconBg.toArgb()) > 0.45
+                    iconBg to (if (isBgBright) Color(0xFF1C1B1F) else Color.White)
                 }
             } else {
                 val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(adjustedTint.toArgb()) > 0.45

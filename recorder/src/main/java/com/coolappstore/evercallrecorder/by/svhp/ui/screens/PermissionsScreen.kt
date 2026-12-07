@@ -48,6 +48,9 @@ import com.coolappstore.evercallrecorder.by.svhp.onboarding.OnboardingStatus
 import com.coolappstore.evercallrecorder.by.svhp.system.openAppSettings
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.StorageLocationDialog
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledRadius
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.PermissionsViewModel
 import kotlin.system.exitProcess
 
@@ -177,7 +180,12 @@ fun PermissionsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(210.dp)
-                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                    .clip(
+                        RoundedCornerShape(
+                            bottomStart = recorderScaledRadius(rememberRecorderAppRoundness(), 28f),
+                            bottomEnd = recorderScaledRadius(rememberRecorderAppRoundness(), 28f)
+                        )
+                    )
                     .background(
                         Brush.linearGradient(
                             colorStops = arrayOf(
@@ -252,7 +260,7 @@ fun PermissionsContent(
                             .statusBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 16.dp)
                             .zIndex(2f),
-                        shape = RoundedCornerShape(50),
+                        shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
                         color = Color.White.copy(alpha = 0.18f),
                         contentColor = onPrimaryCont
                     ) {
@@ -411,7 +419,7 @@ private fun PermissionRow(
         animationSpec = tween(400), label = "iconTint"
     )
 
-    Surface(shape = RoundedCornerShape(18.dp), color = bgColor, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = recorderScaledShape(rememberRecorderAppRoundness(), 18f), color = bgColor, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

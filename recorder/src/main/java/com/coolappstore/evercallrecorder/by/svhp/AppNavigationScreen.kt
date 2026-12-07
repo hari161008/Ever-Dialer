@@ -34,6 +34,8 @@ import com.coolappstore.evercallrecorder.by.svhp.ui.screens.PlaybackScreen
 import com.coolappstore.evercallrecorder.by.svhp.ui.screens.SettingsScreen
 import com.coolappstore.evercallrecorder.by.svhp.ui.screens.WelcomeDialog
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.AppLockViewModel
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.AppNavigationViewModel
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.RecordingItem
@@ -227,7 +229,7 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
 
     if (showAutoDownloadProgress) {
         Dialog(onDismissRequest = {}) {
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Surface(shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(
                     modifier = Modifier.padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -381,7 +383,7 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
 
         if (showAutoDownloadProgress) {
             Dialog(onDismissRequest = {}) {
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(
                         modifier = Modifier.padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,

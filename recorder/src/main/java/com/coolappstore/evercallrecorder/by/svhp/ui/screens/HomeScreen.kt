@@ -55,6 +55,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledRadius
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -145,7 +148,7 @@ fun HomeScreen(
                                     Surface(
                                         onClick = onEverDialerSettingsClick,
                                         modifier = Modifier.padding(end = 8.dp).size(52.dp),
-                                        shape = RoundedCornerShape(16.dp),
+                                        shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
                                         color = MaterialTheme.colorScheme.primaryContainer
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
@@ -293,6 +296,7 @@ fun HomeScreen(
         val count = selectedUris.size
         AlertDialog(
             onDismissRequest = { showBulkDeleteConfirm = false },
+            shape = recorderScaledShape(rememberRecorderAppRoundness(), 28f),
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text("Delete $count Recording${if (count != 1) "s" else ""}?") },
             text  = { Text("This will permanently delete the selected recording${if (count != 1) "s" else ""}. This action cannot be undone.") },
@@ -319,8 +323,9 @@ private fun SelectionBar(
     onShare: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val appRoundness = rememberRecorderAppRoundness()
     Surface(
-        shape          = RoundedCornerShape(28.dp),
+        shape          = recorderScaledShape(appRoundness, 28f),
         color          = MaterialTheme.colorScheme.surfaceContainerHighest,
         tonalElevation = 6.dp,
         shadowElevation = 0.dp,
@@ -347,7 +352,7 @@ private fun SelectionBar(
             if (count < total) {
                 Surface(
                     onClick = onSelectAll,
-                    shape = CircleShape,
+                    shape = recorderScaledShape(appRoundness, 16f),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                     contentColor = MaterialTheme.colorScheme.primary
                 ) {
@@ -407,7 +412,7 @@ fun GlobalSearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         modifier = modifier.height(52.dp),
-        shape = CircleShape,
+        shape = recorderScaledShape(rememberRecorderAppRoundness(), 26f),
         color = searchBarBg
     ) {
         Row(
@@ -459,7 +464,7 @@ private fun FilterPillRow(
                 trailingIcon = if (sortConfig.order == SortOrder.DESC) Icons.Rounded.ArrowDownward else Icons.Rounded.ArrowUpward,
                 onClick = { showSortMenu = true }
             )
-            DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }, shape = RoundedCornerShape(16.dp)) {
+            DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }, shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f)) {
                 SortOption.entries.forEach { opt ->
                     val selected = sortConfig.field == opt.field && sortConfig.order == opt.order
                     DropdownMenuItem(
@@ -478,7 +483,7 @@ private fun FilterPillRow(
 private fun FilterPill(label: String, selected: Boolean, icon: ImageVector, trailingIcon: ImageVector? = null, onClick: () -> Unit) {
     val containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
     val contentColor   = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(onClick = onClick, shape = CircleShape, color = containerColor, contentColor = contentColor, tonalElevation = 0.dp) {
+    Surface(onClick = onClick, shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), color = containerColor, contentColor = contentColor, tonalElevation = 0.dp) {
         Row(modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
             Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
@@ -517,19 +522,21 @@ private fun RecordingGroupCard(
     onOpenContactInfo: ((com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.RecordingItem) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val appRoundness = rememberRecorderAppRoundness()
+    val cardRadius = recorderScaledRadius(appRoundness, 20f)
     Card(
         modifier  = modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape     = RoundedCornerShape(20.dp),
+        shape     = RoundedCornerShape(cardRadius),
         colors    = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(vertical = 4.dp)) {
             items.forEachIndexed { index, item ->
                 val rowShape = RoundedCornerShape(
-                    topStart = if (index == 0) 20.dp else 0.dp,
-                    topEnd = if (index == 0) 20.dp else 0.dp,
-                    bottomStart = if (index == items.lastIndex) 20.dp else 0.dp,
-                    bottomEnd = if (index == items.lastIndex) 20.dp else 0.dp
+                    topStart = if (index == 0) cardRadius else 0.dp,
+                    topEnd = if (index == 0) cardRadius else 0.dp,
+                    bottomStart = if (index == items.lastIndex) cardRadius else 0.dp,
+                    bottomEnd = if (index == items.lastIndex) cardRadius else 0.dp
                 )
                 RecordingRow(
                     item            = item,
@@ -925,7 +932,7 @@ private fun RecordingRow(
         DropdownMenu(
             expanded = showMenu,
             onDismissRequest = { showMenu = false },
-            shape = RoundedCornerShape(16.dp)
+            shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f)
         ) {
             DropdownMenuItem(
                 text = { Text("Select") },
@@ -978,6 +985,7 @@ private fun RecordingRow(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
+            shape = recorderScaledShape(rememberRecorderAppRoundness(), 28f),
             icon  = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text("Delete Recording?") },
             text  = { Text("This will permanently delete the recording of ${item.contactName ?: item.phoneNumber}. This action cannot be undone.") },
@@ -999,7 +1007,7 @@ private fun RecordingInfoDialog(item: com.coolappstore.evercallrecorder.by.svhp.
     val accentColor = if (isIncoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
+        shape = recorderScaledShape(rememberRecorderAppRoundness(), 28f),
         icon  = {
             Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(accentColor.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
                 Icon(imageVector = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade, contentDescription = null, tint = accentColor, modifier = Modifier.size(24.dp))
@@ -1052,7 +1060,7 @@ private fun CallRecordingDisabledBanner(onClick: () -> Unit, modifier: Modifier 
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
         color = Color(0xFFB71C1C),
         tonalElevation = 2.dp
     ) {

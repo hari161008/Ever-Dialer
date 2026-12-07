@@ -33,6 +33,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.DualRecordingAvatar
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.HomeViewModel
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.PlaybackViewModel
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.RecordingItem
@@ -52,6 +54,7 @@ fun PlaybackScreen(
     val vm: PlaybackViewModel = viewModel()
     val homeVm: HomeViewModel = viewModel()
     val context = LocalContext.current
+    val appRoundness = rememberRecorderAppRoundness()
     val isPlaying by vm.isPlaying.collectAsState()
     val position by vm.currentPosition.collectAsState()
     val duration by vm.duration.collectAsState()
@@ -138,7 +141,7 @@ fun PlaybackScreen(
                             Modifier.clickable { onOpenContactInfo(recording) }
                         } else Modifier
                     ),
-                shape = RoundedCornerShape(24.dp),
+                shape = recorderScaledShape(appRoundness, 24f),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 elevation = CardDefaults.cardElevation(0.dp)
             ) {
@@ -189,7 +192,7 @@ fun PlaybackScreen(
                         if (subtitle.isNotBlank()) Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (dateStr.isNotBlank()) { Spacer(Modifier.height(2.dp)); Text(text = dateStr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
-                    Surface(shape = RoundedCornerShape(8.dp), color = accentColor.copy(alpha = 0.12f)) {
+                    Surface(shape = recorderScaledShape(appRoundness, 8f), color = accentColor.copy(alpha = 0.12f)) {
                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Icon(imageVector = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade, contentDescription = null, tint = accentColor, modifier = Modifier.size(14.dp))
                             Text(text = if (isIncoming) "Incoming" else "Outgoing", style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium)
@@ -201,7 +204,7 @@ fun PlaybackScreen(
             // ── Player card ───────────────────────────────────────────────────
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = recorderScaledShape(appRoundness, 28f),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 elevation = CardDefaults.cardElevation(0.dp)
             ) {
@@ -267,7 +270,7 @@ fun PlaybackScreen(
                         Text(text = "Notes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         if (highlightQuery.isNotBlank() && note.lowercase().contains(highlightQuery.lowercase())) {
                             Spacer(Modifier.width(4.dp))
-                            Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)) {
+                            Surface(shape = recorderScaledShape(appRoundness, 4f), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)) {
                                 Text(
                                     text = "match",
                                     style = MaterialTheme.typography.labelSmall,
@@ -288,7 +291,7 @@ fun PlaybackScreen(
                             Text("Add notes about this call…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = recorderScaledShape(appRoundness, 16f),
                         colors = OutlinedTextFieldDefaults.colors(
                             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                             focusedBorderColor = MaterialTheme.colorScheme.primary,

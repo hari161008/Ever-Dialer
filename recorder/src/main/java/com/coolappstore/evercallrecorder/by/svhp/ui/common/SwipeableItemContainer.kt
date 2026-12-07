@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -56,7 +58,7 @@ data class SwipeActionItem(
 @Composable
 fun SwipeableItemContainer(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
     leftAction: SwipeActionItem? = null,
     rightAction: SwipeActionItem? = null,
     onSwipeLeft: (() -> Unit)? = null,

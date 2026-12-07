@@ -86,6 +86,8 @@ import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.system.BiometricAvailability
 import com.coolappstore.evercallrecorder.by.svhp.system.checkBiometricAvailability
 import com.coolappstore.evercallrecorder.by.svhp.system.rememberBiometricPrompt
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -397,7 +399,7 @@ private fun MethodOptionCard(
     Surface(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(18.dp),
+        shape = recorderScaledShape(rememberRecorderAppRoundness(), 18f),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = alpha),
         modifier = Modifier.fillMaxWidth()
     ) {

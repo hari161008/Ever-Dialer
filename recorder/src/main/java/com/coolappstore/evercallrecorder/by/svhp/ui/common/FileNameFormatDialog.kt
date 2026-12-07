@@ -45,6 +45,8 @@ import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingDirection
 import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingMetadata
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import com.coolappstore.evercallrecorder.by.svhp.utils.RecordingFileNameFormatter
 
 /**
@@ -93,7 +95,9 @@ fun FileNameFormatDialog(
         }
     }
 
+    val appRoundness = rememberRecorderAppRoundness()
     AlertDialog(
+        shape = recorderScaledShape(appRoundness, 28f),
         title = { Text(stringResource(R.string.settings_file_name_template)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -102,6 +106,7 @@ fun FileNameFormatDialog(
                     onValueChange = { text = it },
                     singleLine = true,
                     isError = text.isBlank(),
+                    shape = recorderScaledShape(appRoundness, 14f),
                     modifier = Modifier.fillMaxWidth()
                 )
 

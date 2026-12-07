@@ -36,6 +36,9 @@ import androidx.compose.ui.unit.sp
 import com.coolappstore.evercallrecorder.by.svhp.AppUrls
 import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledRadius
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 
 @Composable
 fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
@@ -64,7 +67,12 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(210.dp)
-                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                    .clip(
+                        RoundedCornerShape(
+                            bottomStart = recorderScaledRadius(rememberRecorderAppRoundness(), 28f),
+                            bottomEnd = recorderScaledRadius(rememberRecorderAppRoundness(), 28f)
+                        )
+                    )
                     .background(
                         Brush.linearGradient(
                             colorStops = arrayOf(
@@ -121,7 +129,7 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                shape = RoundedCornerShape(20.dp),
+                shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 1.dp
             ) {
@@ -149,7 +157,7 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                 ) {
                     // Checkbox row
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = recorderScaledShape(rememberRecorderAppRoundness(), 14f),
                         color = if (hasScrolledToBottom) primaryCont.copy(alpha = 0.35f)
                                 else MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth()

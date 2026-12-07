@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.tooling.preview.Preview
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 
 /**
  * A key/label/description/etc... data class used to populate dropdown menus.
@@ -50,6 +52,7 @@ fun M3DropdownField(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val appRoundness = rememberRecorderAppRoundness()
 
     ExposedDropdownMenuBox(
         expanded         = expanded,
@@ -63,11 +66,13 @@ fun M3DropdownField(
             label         = { Text(label) },
             trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             colors        = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+            shape         = recorderScaledShape(appRoundness, 14f),
             modifier      = Modifier.menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true).fillMaxWidth()
         )
         ExposedDropdownMenu(
             expanded         = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            shape            = recorderScaledShape(appRoundness, 16f)
         ) {
             options.forEach { option ->
                 DropdownMenuItem(

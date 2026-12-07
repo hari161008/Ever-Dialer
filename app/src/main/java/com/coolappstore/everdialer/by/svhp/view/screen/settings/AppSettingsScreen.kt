@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallMissed
@@ -36,11 +37,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.coolappstore.everdialer.by.svhp.controller.LiftTestPhase
+import com.coolappstore.everdialer.by.svhp.controller.LiftToReduceVolumeManager
 import com.coolappstore.everdialer.by.svhp.controller.MissedCallPopupService
 import com.coolappstore.everdialer.by.svhp.controller.RaiseToAnswerManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
@@ -117,6 +124,31 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
     var directCallOnTap by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DIRECT_CALL_ON_TAP, true)) }
     var autoSpeaker by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AUTO_SPEAKER, false)) }
     var liftToReduceVolume by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME, false)) }
+    var liftSensitivity by remember {
+        mutableFloatStateOf(
+            prefs.getFloat(
+                PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME_SENSITIVITY,
+                PreferenceManager.DEFAULT_LIFT_SENSITIVITY
+            )
+        )
+    }
+    var liftTargetVolume by remember {
+        mutableFloatStateOf(
+            prefs.getFloat(
+                PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME_TARGET,
+                PreferenceManager.DEFAULT_LIFT_TARGET_VOLUME
+            )
+        )
+    }
+    val liftTestStatus by LiftToReduceVolumeManager.testStatus.collectAsState()
+    DisposableEffect(liftToReduceVolume) {
+        if (!liftToReduceVolume) {
+            LiftToReduceVolumeManager.stopTest(context)
+        }
+        onDispose {
+            LiftToReduceVolumeManager.stopTest(context)
+        }
+    }
     val raiseToAnswerSupported = remember { RaiseToAnswerManager.hasRequiredSensors(context) }
     var raiseToAnswerEnabled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_RAISE_TO_ANSWER_ENABLED, false) && raiseToAnswerSupported) }
     var rainModeEnabled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_RAIN_MODE_ENABLED, false)) }
@@ -220,10 +252,10 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         ) {
             SettingsSearchEntryPoint(navigator = navigator)
 
-            // ── Call Behavior ─────────────────────────────────────────────────
+            // ── Proximity & Screen ────────────────────────────────────────────
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
-                    AppSettingsSectionLabel("Call Behavior")
+                    AppSettingsSectionLabel("Proximity & Screen")
                     RivoExpressiveCard {
                         RivoSwitchListItem(
                             headline   = "Device Orientation with Proximity Sensor",
@@ -321,68 +353,15 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 prefs.setBoolean(PreferenceManager.KEY_POCKET_MODE_PREVENTION, it)
                             }
                         )
-                        CardDivider()
-                        RivoSwitchListItem(
-                            headline   = "Floating Ongoing Call",
-                            supporting = "Show a draggable floating bubble during calls. Requires 'Display over other apps' permission.",
-                            leadingIcon = Icons.Outlined.Sensors,
-                            iconContainerColor = ColorBlue,
-                            checked = floatingCall,
-                            modifier = Modifier.settingsSearchHighlight("floating_ongoing_call", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = { newValue ->
-                                if (newValue && !Settings.canDrawOverlays(context)) {
-                                    context.startActivity(
-                                        Intent(
-                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                            Uri.parse("package:${context.packageName}")
-                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    )
-                                } else {
-                                    floatingCall = newValue
-                                    prefs.setBoolean(PreferenceManager.KEY_FLOATING_CALL, newValue)
-                                }
-                            }
-                        )
-                        CardDivider()
-                        RivoSwitchListItem(
-                            headline   = "Direct Call on Tap",
-                            supporting = "Tap a call log entry to call directly instead of viewing contact info",
-                            leadingIcon = Icons.Outlined.Call,
-                            iconContainerColor = ColorGreen,
-                            checked = directCallOnTap,
-                            modifier = Modifier.settingsSearchHighlight("direct_call_on_tap", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = {
-                                directCallOnTap = it
-                                prefs.setBoolean(PreferenceManager.KEY_DIRECT_CALL_ON_TAP, it)
-                            }
-                        )
-                        CardDivider()
-                        RivoSwitchListItem(
-                            headline   = "Auto Speaker",
-                            supporting = "Automatically switch to loudspeaker when phone is away from ear, and back to earpiece when near",
-                            leadingIcon = Icons.Outlined.VolumeUp,
-                            iconContainerColor = ColorPink,
-                            checked = autoSpeaker,
-                            modifier = Modifier.settingsSearchHighlight("auto_speaker", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = {
-                                autoSpeaker = it
-                                prefs.setBoolean(PreferenceManager.KEY_AUTO_SPEAKER, it)
-                            }
-                        )
-                        CardDivider()
-                        RivoSwitchListItem(
-                            headline   = "Lift to Reduce Volume",
-                            supporting = "Lower ringtone volume when moving the phone during an incoming call (waits until uncovered if in pocket)",
-                            leadingIcon = Icons.Outlined.VolumeDown,
-                            iconContainerColor = Color(0xFF7E57C2),
-                            checked = liftToReduceVolume,
-                            modifier = Modifier.settingsSearchHighlight("lift_to_reduce_volume", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = {
-                                liftToReduceVolume = it
-                                prefs.setBoolean(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME, it)
-                            }
-                        )
-                        CardDivider()
+                    }
+                }
+            }
+
+            // ── Motion & Call Gestures ────────────────────────────────────────
+            RivoAnimatedSection(delayMs = 20L) {
+                Column {
+                    AppSettingsSectionLabel("Motion & Call Gestures")
+                    RivoExpressiveCard {
                         RivoListItem(
                             headline   = "Raise to Answer",
                             supporting = if (!raiseToAnswerSupported)
@@ -406,6 +385,141 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                         )
                         CardDivider()
                         RivoSwitchListItem(
+                            headline   = "Lift to Reduce Volume",
+                            supporting = "Gradually lower ringtone volume when moving the phone during an incoming call (waits until uncovered if in pocket)",
+                            leadingIcon = Icons.Outlined.VolumeDown,
+                            iconContainerColor = Color(0xFF7E57C2),
+                            checked = liftToReduceVolume,
+                            modifier = Modifier.settingsSearchHighlight("lift_to_reduce_volume", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                liftToReduceVolume = it
+                                prefs.setBoolean(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME, it)
+                            }
+                        )
+                        AnimatedVisibility(
+                            visible = liftToReduceVolume,
+                            enter = expandVertically(animationSpec = tween(250)) + fadeIn(animationSpec = tween(250)),
+                            exit = shrinkVertically(animationSpec = tween(200)) + fadeOut(animationSpec = tween(200))
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                UnboundedLiftSlider(
+                                    label = "Sensitivity",
+                                    value = liftSensitivity,
+                                    defaultValue = PreferenceManager.DEFAULT_LIFT_SENSITIVITY,
+                                    onValueChange = { liftSensitivity = it },
+                                    onValueCommit = {
+                                        prefs.setFloat(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME_SENSITIVITY, it)
+                                    }
+                                )
+                                UnboundedLiftSlider(
+                                    label = "Volume",
+                                    value = liftTargetVolume,
+                                    defaultValue = PreferenceManager.DEFAULT_LIFT_TARGET_VOLUME,
+                                    onValueChange = { liftTargetVolume = it },
+                                    onValueCommit = {
+                                        prefs.setFloat(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME_TARGET, it)
+                                    }
+                                )
+                                val isTestActive = liftTestStatus.phase == LiftTestPhase.LISTENING ||
+                                    liftTestStatus.phase == LiftTestPhase.REDUCING ||
+                                    liftTestStatus.phase == LiftTestPhase.COMPLETED
+                                val statusMessage = when (liftTestStatus.phase) {
+                                    LiftTestPhase.IDLE -> null
+                                    LiftTestPhase.LISTENING -> "Playing ringtone (vol ${liftTestStatus.currentVolume}/${liftTestStatus.maxVolume}). Lift your device to test..."
+                                    LiftTestPhase.REDUCING -> "Lift detected! Reducing volume: ${liftTestStatus.currentVolume} → ${liftTestStatus.targetVolume}"
+                                    LiftTestPhase.COMPLETED -> "Reduced to ${liftTestStatus.currentVolume}/${liftTestStatus.maxVolume}. Restoring volume..."
+                                    LiftTestPhase.SILENT_MODE -> "Device is in Silent/Vibrate mode — switch to Ring mode to test"
+                                    LiftTestPhase.NO_SENSOR -> "Accelerometer sensor not available on this device"
+                                }
+                                if (statusMessage != null) {
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = if (liftTestStatus.phase == LiftTestPhase.REDUCING || liftTestStatus.phase == LiftTestPhase.COMPLETED) {
+                                            Color(0xFF2ECC71).copy(alpha = 0.16f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f)
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = statusMessage,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                        )
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    FilledTonalButton(
+                                        onClick = {
+                                            if (isTestActive) {
+                                                LiftToReduceVolumeManager.stopTest(context)
+                                            } else {
+                                                LiftToReduceVolumeManager.startTest(
+                                                    context = context,
+                                                    sensitivity = liftSensitivity,
+                                                    targetVolume = liftTargetVolume
+                                                )
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(14.dp),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isTestActive) Icons.Outlined.Stop else Icons.Outlined.PlayArrow,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(if (isTestActive) "Stop Test" else "Test", fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
+                        CardDivider()
+                        RivoSwitchListItem(
+                            headline   = "Auto Speaker",
+                            supporting = "Automatically switch to loudspeaker when phone is away from ear, and back to earpiece when near",
+                            leadingIcon = Icons.Outlined.VolumeUp,
+                            iconContainerColor = ColorPink,
+                            checked = autoSpeaker,
+                            modifier = Modifier.settingsSearchHighlight("auto_speaker", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                autoSpeaker = it
+                                prefs.setBoolean(PreferenceManager.KEY_AUTO_SPEAKER, it)
+                            }
+                        )
+                    }
+                }
+            }
+
+            // ── Call Behavior & Popups ────────────────────────────────────────
+            RivoAnimatedSection(delayMs = 40L) {
+                Column {
+                    AppSettingsSectionLabel("Call Behavior & Popups")
+                    RivoExpressiveCard {
+                        RivoSwitchListItem(
+                            headline   = "Direct Call on Tap",
+                            supporting = "Tap a call log entry to call directly instead of viewing contact info",
+                            leadingIcon = Icons.Outlined.Call,
+                            iconContainerColor = ColorGreen,
+                            checked = directCallOnTap,
+                            modifier = Modifier.settingsSearchHighlight("direct_call_on_tap", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                directCallOnTap = it
+                                prefs.setBoolean(PreferenceManager.KEY_DIRECT_CALL_ON_TAP, it)
+                            }
+                        )
+                        CardDivider()
+                        RivoSwitchListItem(
                             headline   = "Auto Redial",
                             supporting = "When a call is rejected, unanswered, or busy, show an option to automatically redial",
                             leadingIcon = Icons.Default.Replay,
@@ -415,6 +529,28 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                             onCheckedChange = {
                                 autoRedial = it
                                 prefs.setBoolean(PreferenceManager.KEY_AUTO_REDIAL_ENABLED, it)
+                            }
+                        )
+                        CardDivider()
+                        RivoSwitchListItem(
+                            headline   = "Floating Ongoing Call",
+                            supporting = "Show a draggable floating bubble during calls. Requires 'Display over other apps' permission.",
+                            leadingIcon = Icons.Outlined.Sensors,
+                            iconContainerColor = ColorBlue,
+                            checked = floatingCall,
+                            modifier = Modifier.settingsSearchHighlight("floating_ongoing_call", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = { newValue ->
+                                if (newValue && !Settings.canDrawOverlays(context)) {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.parse("package:${context.packageName}")
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                } else {
+                                    floatingCall = newValue
+                                    prefs.setBoolean(PreferenceManager.KEY_FLOATING_CALL, newValue)
+                                }
                             }
                         )
                         CardDivider()
@@ -588,10 +724,10 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                 }
             }
 
-            // ── Swipe Actions ─────────────────────────────────────────────────
-            RivoAnimatedSection(delayMs = 20L) {
+            // ── Shortcuts & Controls ──────────────────────────────────────────
+            RivoAnimatedSection(delayMs = 60L) {
                 Column {
-                    AppSettingsSectionLabel("Swipe Actions")
+                    AppSettingsSectionLabel("Shortcuts & Controls")
                     RivoExpressiveCard {
                         RivoListItem(
                             headline = "Swipe Actions",
@@ -602,56 +738,8 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                             modifier = Modifier.settingsSearchHighlight("swipe_actions", highlightedKey) { highlightedKey = null },
                             onClick = { navigator.navigate(SwipeActionsScreenDestination()) }
                         )
-                    }
-                }
-            }
-
-            // ── More Settings ─────────────────────────────────────────────────
-            RivoAnimatedSection(delayMs = 30L) {
-                Column {
-                    AppSettingsSectionLabel("More Settings")
-                    RivoExpressiveCard {
-                        var needsDivider = false
-
-                        if (AppFeatures.isNetworkSwitchAvailable) {
-                            RivoListItem(
-                                headline = "4G/5G Switcher",
-                                supporting = "Quickly toggle your network mode",
-                                leadingIcon = Icons.Outlined.SignalCellularAlt,
-                                iconContainerColor = Color(0xFF00897B),
-                                trailingIcon = Icons.Default.ChevronRight,
-                                modifier = Modifier.settingsSearchHighlight("network_switcher", highlightedKey) { highlightedKey = null },
-                                onClick = {
-                                    AppFeatures.openNetworkSwitch(context)
-                                }
-                            )
-                            needsDivider = true
-                        }
-
-                        if (needsDivider) CardDivider()
-                        RivoListItem(
-                            headline = "Open System Additional Settings",
-                            supporting = "Manage phone accounts in Android system settings",
-                            leadingIcon = Icons.Outlined.Settings,
-                            iconContainerColor = Color(0xFF607D8B),
-                            trailingIcon = Icons.Default.ChevronRight,
-                            modifier = Modifier.settingsSearchHighlight("open_system_additional_settings", highlightedKey) { highlightedKey = null },
-                            onClick = { openSystemAdditionalSettings(context) }
-                        )
-                        CardDivider()
-                        RivoListItem(
-                            headline = "USSD & Secret Codes",
-                            supporting = "Carrier codes, network settings, and hardware diagnostics",
-                            leadingIcon = Icons.Outlined.Key,
-                            iconContainerColor = Color(0xFF009688),
-                            trailingIcon = Icons.Default.ChevronRight,
-                            modifier = Modifier.settingsSearchHighlight("ussd_secret_codes", highlightedKey) { highlightedKey = null },
-                            onClick = { navigator.navigate(UssdCodesScreenDestination()) }
-                        )
-                        needsDivider = true
-
                         if (AppFeatures.isVolumeDndAvailable) {
-                            if (needsDivider) CardDivider()
+                            CardDivider()
                             RivoListItem(
                                 headline = "Volume DND",
                                 supporting = "Toggle Do Not Disturb using a volume button sequence",
@@ -661,11 +749,17 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 modifier = Modifier.settingsSearchHighlight("volume_dnd", highlightedKey) { highlightedKey = null },
                                 onClick = { navigator.navigate(VolumeDndScreenDestination()) }
                             )
-                            needsDivider = true
                         }
+                    }
+                }
+            }
 
-                        if (AppFeatures.isCallRecorderAvailable) {
-                            if (needsDivider) CardDivider()
+            // ── Notes & Recordings ────────────────────────────────────────────
+            if (AppFeatures.isCallRecorderAvailable) {
+                RivoAnimatedSection(delayMs = 80L) {
+                    Column {
+                        AppSettingsSectionLabel("Notes & Recordings")
+                        RivoExpressiveCard {
                             RivoSwitchListItem(
                                 headline   = "Integrate Notes Section",
                                 supporting = if (integrateNotes)
@@ -703,8 +797,195 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                 }
             }
 
+            // ── Network & System ──────────────────────────────────────────────
+            RivoAnimatedSection(delayMs = 100L) {
+                Column {
+                    AppSettingsSectionLabel("Network & System")
+                    RivoExpressiveCard {
+                        if (AppFeatures.isNetworkSwitchAvailable) {
+                            RivoListItem(
+                                headline = "4G/5G Switcher",
+                                supporting = "Quickly toggle your network mode",
+                                leadingIcon = Icons.Outlined.SignalCellularAlt,
+                                iconContainerColor = Color(0xFF00897B),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                modifier = Modifier.settingsSearchHighlight("network_switcher", highlightedKey) { highlightedKey = null },
+                                onClick = {
+                                    AppFeatures.openNetworkSwitch(context)
+                                }
+                            )
+                            CardDivider()
+                        }
+                        RivoListItem(
+                            headline = "USSD & Secret Codes",
+                            supporting = "Carrier codes, network settings, and hardware diagnostics",
+                            leadingIcon = Icons.Outlined.Key,
+                            iconContainerColor = Color(0xFF009688),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("ussd_secret_codes", highlightedKey) { highlightedKey = null },
+                            onClick = { navigator.navigate(UssdCodesScreenDestination()) }
+                        )
+                        CardDivider()
+                        RivoListItem(
+                            headline = "Open System Additional Settings",
+                            supporting = "Manage phone accounts in Android system settings",
+                            leadingIcon = Icons.Outlined.Settings,
+                            iconContainerColor = Color(0xFF607D8B),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("open_system_additional_settings", highlightedKey) { highlightedKey = null },
+                            onClick = { openSystemAdditionalSettings(context) }
+                        )
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(100.dp))
         }
+    }
+}
+
+@Composable
+private fun UnboundedLiftSlider(
+    label: String,
+    value: Float,
+    defaultValue: Float,
+    onValueChange: (Float) -> Unit,
+    onValueCommit: (Float) -> Unit
+) {
+    var showValueDialog by remember { mutableStateOf(false) }
+    var textInput by remember(value) { mutableStateOf(formatLiftSliderNumber(value)) }
+    val latestValue by rememberUpdatedState(value)
+
+    if (showValueDialog) {
+        AlertDialog(
+            onDismissRequest = { showValueDialog = false },
+            title = { Text("Set $label") },
+            text = {
+                OutlinedTextField(
+                    value = textInput,
+                    onValueChange = { textInput = it },
+                    label = { Text("$label (%)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val parsed = textInput.trim().toFloatOrNull()
+                        if (parsed != null && parsed.isFinite()) {
+                            onValueChange(parsed)
+                            onValueCommit(parsed)
+                        }
+                        showValueDialog = false
+                    }
+                ) {
+                    Text("Apply")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showValueDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    val sliderRange = minOf(0f, value)..maxOf(100f, value)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            textInput = formatLiftSliderNumber(value)
+                            showValueDialog = true
+                        }
+                ) {
+                    Text(
+                        text = "${formatLiftSliderNumber(value)}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+                TextButton(
+                    onClick = {
+                        onValueChange(defaultValue)
+                        onValueCommit(defaultValue)
+                    }
+                ) {
+                    Text("Reset")
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = {
+                    val next = value - 5f
+                    onValueChange(next)
+                    onValueCommit(next)
+                },
+                modifier = Modifier.size(32.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Remove,
+                    contentDescription = "Decrease $label",
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Slider(
+                value = value,
+                onValueChange = onValueChange,
+                onValueChangeFinished = { onValueCommit(latestValue) },
+                valueRange = sliderRange,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = {
+                    val next = value + 5f
+                    onValueChange(next)
+                    onValueCommit(next)
+                },
+                modifier = Modifier.size(32.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Add,
+                    contentDescription = "Increase $label",
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+private fun formatLiftSliderNumber(value: Float): String {
+    val rounded = value.roundToInt()
+    return if (abs(value - rounded) < 0.05f) {
+        rounded.toString()
+    } else {
+        String.format(Locale.US, "%.1f", value)
     }
 }
 

@@ -83,6 +83,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.installApkAndSchedule
 import com.coolappstore.everdialer.by.svhp.controller.util.isNewerVersion
 import com.coolappstore.everdialer.by.svhp.controller.util.openLink
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -100,6 +101,10 @@ import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
 // ─── State machines ────────────────────────────────────────────────────────
+
+@Composable
+private fun updatesScaledRadius(baseDp: Float) =
+    (LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (baseDp / 28f)).dp
 
 private sealed class CheckState {
     object Idle : CheckState()
@@ -277,10 +282,10 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
         is DownloadState.Failed -> {
             AlertDialog(
                 onDismissRequest = { downloadState = DownloadState.Idle },
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(updatesScaledRadius(28f)),
                 icon = {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(updatesScaledRadius(16f)),
                         color = ColorRed.copy(alpha = 0.16f),
                         modifier = Modifier.size(48.dp)
                     ) {
@@ -299,7 +304,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                 confirmButton = {
                     Button(
                         onClick = { downloadState = DownloadState.Idle },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(updatesScaledRadius(16f)),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("OK")
@@ -348,7 +353,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
             RivoAnimatedSection(delayMs = 0L) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
+                    shape = RoundedCornerShape(updatesScaledRadius(32f)),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     shadowElevation = 0.dp
                 ) {
@@ -493,7 +498,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                                 keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(updatesScaledRadius(12f)),
                                 modifier = Modifier
                                     .width(90.dp)
                                     .onFocusEvent { focusState ->
@@ -514,6 +519,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                         UpdateNotificationManager.scheduleUpdateCheck(context)
                                     }
                                 },
+                                shape = RoundedCornerShape(updatesScaledRadius(10f)),
                                 label = { Text("Hours") }
                             )
                             FilterChip(
@@ -525,6 +531,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                         UpdateNotificationManager.scheduleUpdateCheck(context)
                                     }
                                 },
+                                shape = RoundedCornerShape(updatesScaledRadius(10f)),
                                 label = { Text("Days") }
                             )
                         }
@@ -582,7 +589,7 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(updatesScaledRadius(24f)),
         color = animatedContainerColor,
         shadowElevation = 0.dp
     ) {
@@ -735,7 +742,7 @@ private fun HeroStatusIcon(checkState: CheckState) {
     }
 
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(updatesScaledRadius(22f)),
         color = iconBgColor,
         modifier = Modifier
             .size(64.dp)
@@ -779,7 +786,7 @@ private fun ExpressiveStatusChip(
     )
 
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(updatesScaledRadius(16f)),
         color = containerColor,
         modifier = Modifier.alpha(if (pulsing) alphaAnim else 1f)
     ) {
@@ -846,7 +853,7 @@ private fun ExpressiveStatCard(
     val subtextColor = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.80f) else MaterialTheme.colorScheme.onSurfaceVariant
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(updatesScaledRadius(20f)),
         color = containerBgColor,
         shadowElevation = 0.dp,
         modifier = modifier
@@ -856,7 +863,7 @@ private fun ExpressiveStatCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(updatesScaledRadius(12f)),
                 color = iconTint.copy(alpha = 0.16f),
                 modifier = Modifier.size(38.dp)
             ) {
@@ -913,7 +920,7 @@ private fun ExpressiveActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(updatesScaledRadius(18f)),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -939,7 +946,7 @@ private fun ExpressiveActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(updatesScaledRadius(18f)),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -958,7 +965,7 @@ private fun ExpressiveActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(updatesScaledRadius(18f)),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -980,7 +987,7 @@ private fun ExpressiveActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(updatesScaledRadius(18f)),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -1034,7 +1041,7 @@ private fun ExpressiveReleaseNotesCard(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = RoundedCornerShape(updatesScaledRadius(12f)),
                                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                                         modifier = Modifier.size(38.dp)
                                     ) {
@@ -1066,7 +1073,7 @@ private fun ExpressiveReleaseNotesCard(
                                 // Right Pane: Date Badge
                                 if (state.latest.publishedAt != null) {
                                     Surface(
-                                        shape = RoundedCornerShape(50),
+                                        shape = RoundedCornerShape(updatesScaledRadius(14f)),
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest
                                     ) {
                                         Row(
@@ -1090,7 +1097,7 @@ private fun ExpressiveReleaseNotesCard(
 
                             // Inset content container
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(updatesScaledRadius(16f)),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -1112,7 +1119,7 @@ private fun ExpressiveReleaseNotesCard(
                         ) {
                             // Left Pane: Status Icon Surface
                             Surface(
-                                shape = RoundedCornerShape(20.dp),
+                                shape = RoundedCornerShape(updatesScaledRadius(20f)),
                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                                 modifier = Modifier.size(56.dp)
                             ) {
@@ -1148,7 +1155,7 @@ private fun ExpressiveReleaseNotesCard(
                                     Spacer(Modifier.height(4.dp))
                                     Surface(
                                         onClick = onCompareClick,
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = RoundedCornerShape(updatesScaledRadius(12f)),
                                         color = MaterialTheme.colorScheme.primary
                                     ) {
                                         Row(
@@ -1187,7 +1194,7 @@ private fun ExpressiveReleaseNotesCard(
                     ) {
                         // Left Pane: Error Icon Surface
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(updatesScaledRadius(20f)),
                             color = MaterialTheme.colorScheme.error.copy(alpha = 0.18f),
                             modifier = Modifier.size(56.dp)
                         ) {
@@ -1242,7 +1249,7 @@ private fun NotesShimmerPlaceholder() {
                 modifier = Modifier
                     .fillMaxWidth(widthFraction)
                     .height(14.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(updatesScaledRadius(8f)))
                     .background(
                         Brush.linearGradient(
                             colors = listOf(base, highlight, base),
@@ -1285,7 +1292,7 @@ private fun ReleaseNotesText(rawNotes: String?) {
                 if (inCodeBlock) {
                     val codeContent = codeBlockLines.joinToString("\n")
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(updatesScaledRadius(12f)),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1369,7 +1376,7 @@ private fun ReleaseNotesText(rawNotes: String?) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(2.dp),
+                            shape = RoundedCornerShape(updatesScaledRadius(2f)),
                             color = primaryColor.copy(alpha = 0.7f),
                             modifier = Modifier
                                 .width(3.5.dp)
@@ -1452,7 +1459,7 @@ private fun ReleaseNotesText(rawNotes: String?) {
         if (inCodeBlock && codeBlockLines.isNotEmpty()) {
             val codeContent = codeBlockLines.joinToString("\n")
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(updatesScaledRadius(12f)),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -1563,11 +1570,11 @@ private fun PermissionToDownloadDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(updatesScaledRadius(28f)),
         icon = {
             val iconColor = if (readyToInstall) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(updatesScaledRadius(18f)),
                 color = iconColor.copy(alpha = 0.16f),
                 modifier = Modifier.size(52.dp)
             ) {
@@ -1598,7 +1605,7 @@ private fun PermissionToDownloadDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(updatesScaledRadius(16f)),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text(if (readyToInstall) "Install Now" else "Download")
@@ -1607,7 +1614,7 @@ private fun PermissionToDownloadDialog(
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(updatesScaledRadius(16f))
             ) {
                 Text("Not Now")
             }
@@ -1629,10 +1636,10 @@ private fun DownloadingDialog(latestVersion: String, progress: Float) {
             dismissOnBackPress = false,
             dismissOnClickOutside = false
         ),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(updatesScaledRadius(28f)),
         icon = {
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(updatesScaledRadius(18f)),
                 color = ColorIndigo.copy(alpha = 0.16f),
                 modifier = Modifier.size(52.dp)
             ) {
@@ -1657,7 +1664,7 @@ private fun DownloadingDialog(latestVersion: String, progress: Float) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
-                        .clip(RoundedCornerShape(50)),
+                        .clip(RoundedCornerShape(updatesScaledRadius(8f))),
                     strokeCap = StrokeCap.Round,
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -1708,7 +1715,10 @@ private fun CompareReleaseNotesSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(
+            topStart = updatesScaledRadius(28f),
+            topEnd = updatesScaledRadius(28f)
+        ),
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(
@@ -1770,7 +1780,7 @@ private fun CompareReleaseNotesSheet(
                 label = "compareContent"
             ) { tab ->
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(updatesScaledRadius(20f)),
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1792,7 +1802,7 @@ private fun CompareReleaseNotesSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(updatesScaledRadius(16f)),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("Close", fontWeight = FontWeight.Bold)
@@ -1810,7 +1820,7 @@ private fun ExpressiveSegmentedTab(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(updatesScaledRadius(16f)))
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
             .padding(4.dp)
     ) {
@@ -1829,7 +1839,7 @@ private fun ExpressiveSegmentedTab(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(updatesScaledRadius(12f)))
                     .background(bg)
                     .clickable { onSelect(index) }
                     .padding(vertical = 10.dp),

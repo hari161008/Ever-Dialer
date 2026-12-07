@@ -79,6 +79,7 @@ import android.os.Build
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
@@ -163,6 +164,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var saturationLevelLight by remember { mutableFloatStateOf(prefs.getSaturationLevel(false)) }
     var saturationLevelDark  by remember { mutableFloatStateOf(prefs.getSaturationLevel(true)) }
     var cornerRadius        by remember { mutableFloatStateOf(prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f)) }
+    val appRoundness        = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
     var settingsHeaderAtBottom by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, false)) }
     val iconShape           = remember(settingsVer) { prefs.getIconShape() }
     val iconAnimate         = remember(settingsVer) { prefs.getIconShapeAnimate() }
@@ -934,7 +936,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             rowItems.forEach { option ->
                                                 val selected = themeMode == option.key
                                                 Surface(
-                                                    shape = RoundedCornerShape(50),
+                                                    shape = RoundedCornerShape((appRoundness * (20f / 28f)).dp),
                                                     color = if (selected) MaterialTheme.colorScheme.primary
                                                             else MaterialTheme.colorScheme.surfaceContainerHighest,
                                                     modifier = Modifier
@@ -2017,7 +2019,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             appNamePresets.forEach { entry ->
                                 val isSelected = selectedAppNameKey == entry.key
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
                                     color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -2093,6 +2095,8 @@ private fun FloatingColorPickerDialog(
         Color(rgb)
     }
 
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -2101,7 +2105,7 @@ private fun FloatingColorPickerDialog(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight()
-                .clip(RoundedCornerShape(28.dp)),
+                .clip(RoundedCornerShape(appRoundness.dp)),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 6.dp,
             shadowElevation = 12.dp
@@ -2127,9 +2131,9 @@ private fun FloatingColorPickerDialog(
                         modifier = Modifier
                             .height(36.dp)
                             .width(80.dp)
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape((appRoundness * (18f / 28f)).dp))
                             .background(currentColor)
-                            .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                            .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape((appRoundness * (18f / 28f)).dp))
                     )
                 }
 
@@ -2147,8 +2151,8 @@ private fun FloatingColorPickerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape((appRoundness * (16f / 28f)).dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape((appRoundness * (16f / 28f)).dp))
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -2223,8 +2227,8 @@ private fun FloatingColorPickerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(36.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape((appRoundness * (18f / 28f)).dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape((appRoundness * (18f / 28f)).dp))
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -2315,7 +2319,7 @@ private fun FloatingColorPickerDialog(
                     Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = { onColorSelected(currentColor) },
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp)
                     ) {
                         Text("Select Color")
                     }

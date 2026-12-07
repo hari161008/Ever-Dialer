@@ -13,20 +13,58 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+
+/**
+ * Reads Ever Dialer's global `corner_radius` preference from `"rivo_prefs"` (default 28f)
+ * reactively so both embedded `:recorder` screens and standalone recorder UI track App Roundness.
+ */
+@Composable
+fun rememberRecorderAppRoundness(): Float {
+    val context = LocalContext.current
+    val rivoPrefs = remember(context) {
+        try { context.getSharedPreferences("rivo_prefs", Context.MODE_PRIVATE) } catch (_: Exception) { null }
+    }
+    var cornerRadius by remember(rivoPrefs) {
+        mutableFloatStateOf(rivoPrefs?.getFloat("corner_radius", 28f) ?: 28f)
+    }
+    DisposableEffect(rivoPrefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+            if (key == "corner_radius" || key == null) {
+                cornerRadius = prefs.getFloat("corner_radius", 28f)
+            }
+        }
+        rivoPrefs?.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { rivoPrefs?.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return cornerRadius.coerceAtLeast(0f)
+}
+
+fun recorderScaledRadius(appRoundness: Float, baseDp: Float): Dp =
+    (appRoundness.coerceAtLeast(0f) * (baseDp / 28f)).dp
+
+fun recorderScaledShape(appRoundness: Float, baseDp: Float): RoundedCornerShape =
+    RoundedCornerShape(recorderScaledRadius(appRoundness, baseDp))
 
 // ── Static fallback schemes (original green) ──────────────────────────────────
 

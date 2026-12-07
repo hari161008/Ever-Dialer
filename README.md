@@ -418,7 +418,7 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 235. 🎚️ **Dual Independent Light & Dark Saturation Sliders** – Fine-tune accent color saturation separately for Light theme and Dark theme (20% to 200%).
 236. 🔆 **Solid Action Icons (Bright vs Dim Styles)** – Switch solid icon themes between *Bright High-Contrast* and *Dimmed Subtle* styles for dark mode.
 237. 🔘 **Circle Action Icons Styling** – Toggle rounded circular backgrounds for action icons throughout the entire app interface.
-238. 🔤 **Built-in Designer Font Presets** – Select from 5 curated expressive fonts: *Playwrite USA Modern*, *Comfortaa*, *Patrick Hand*, *Gochi Hand*, and *Advent Pro*.
+238. 🔤 **Built-in Designer Font Presets** – Select from 23 curated categorized expressive fonts across Clean & Rounded, Handwriting & Script, Tech & Futuristic, Display & Bold, Pixel & Retro, and Gothic & Decorative styles.
 239. 📁 **Custom TTF / OTF Font File Loader** – Import any custom TrueType or OpenType font file from device storage with live preview.
 240. 📏 **Font Height Scaling Slider** – Fine-tune vertical font proportions from 0.8x to 1.3x independently from base size.
 241. 📐 **Font Width Scaling Slider** – Adjust horizontal font expansion and condensation from 0.8x to 1.3x.
@@ -643,4 +643,22 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 ┈➤ [Comfortaa](https://fonts.google.com/specimen/Comfortaa)<br><br>
 ┈➤ [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)<br><br>
 ┈➤ [Gochi Hand](https://fonts.google.com/specimen/Gochi+Hand)<br><br>
-┈➤ [Advent Pro](https://fonts.google.com/specimen/Advent+Pro)
+┈➤ [Advent Pro](https://fonts.google.com/specimen/Advent+Pro)<br><br>
+┈➤ [Righteous](https://fonts.google.com/specimen/Righteous)<br><br>
+┈➤ [Silkscreen](https://fonts.google.com/specimen/Silkscreen)<br><br>
+┈➤ [DotGothic16](https://fonts.google.com/specimen/DotGothic16)<br><br>
+┈➤ [Fredoka](https://fonts.google.com/specimen/Fredoka)<br><br>
+┈➤ [Sniglet](https://fonts.google.com/specimen/Sniglet)<br><br>
+┈➤ [Aldrich](https://fonts.google.com/specimen/Aldrich)<br><br>
+┈➤ [Bruno Ace SC](https://fonts.google.com/specimen/Bruno+Ace+SC)<br><br>
+┈➤ [Russo One](https://fonts.google.com/specimen/Russo+One)<br><br>
+┈➤ [Sarpanch](https://fonts.google.com/specimen/Sarpanch)<br><br>
+┈➤ [Nova Square](https://fonts.google.com/specimen/Nova+Square)<br><br>
+┈➤ [Turret Road](https://fonts.google.com/specimen/Turret+Road)<br><br>
+┈➤ [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp)<br><br>
+┈➤ [Pirata One](https://fonts.google.com/specimen/Pirata+One)<br><br>
+┈➤ [Eater](https://fonts.google.com/specimen/Eater)<br><br>
+┈➤ [Audiowide](https://fonts.google.com/specimen/Audiowide)<br><br>
+┈➤ [Black Ops One](https://fonts.google.com/specimen/Black+Ops+One)<br><br>
+┈➤ [Grenze Gotisch](https://fonts.google.com/specimen/Grenze+Gotisch)<br><br>
+┈➤ [VT323](https://fonts.google.com/specimen/VT323)

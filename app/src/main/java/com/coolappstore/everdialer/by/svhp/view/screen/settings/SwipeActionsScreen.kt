@@ -172,7 +172,7 @@ fun SwipeActionConfigSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (12f / 28f)).dp),
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
                 ) {
                     Column(
@@ -323,7 +323,7 @@ private fun SwipeActionFloatingDialog(
     Dialog(onDismissRequest = onDismiss) {
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
             Surface(
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(LocalCardCornerRadius.current),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 6.dp,
                 modifier = Modifier
@@ -503,7 +503,7 @@ private fun SwipeDirectionChoiceRow(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (18f / 28f)).dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -555,7 +555,7 @@ private fun SwipeOptionItem(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
         color = containerColor,
         modifier = Modifier.fillMaxWidth()
     ) {

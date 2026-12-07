@@ -41,6 +41,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledRadius
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
@@ -174,7 +177,10 @@ fun FileSavePickerDialog(
                         indication        = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ) { /* consume */ },
-                shape          = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                shape          = RoundedCornerShape(
+                    topStart = recorderScaledRadius(rememberRecorderAppRoundness(), 28f),
+                    topEnd = recorderScaledRadius(rememberRecorderAppRoundness(), 28f)
+                ),
                 color          = MaterialTheme.colorScheme.surface,
                 tonalElevation = 4.dp
             ) {
@@ -225,7 +231,7 @@ fun FileSavePickerDialog(
                                         modifier = Modifier
                                             .padding(start = 12.dp)
                                             .size(46.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .clip(recorderScaledShape(rememberRecorderAppRoundness(), 14f))
                                             .background(MaterialTheme.colorScheme.primaryContainer),
                                         contentAlignment = Alignment.Center
                                     ) {
@@ -435,7 +441,7 @@ private fun BottomFabBar(
                 modifier     = Modifier.weight(1f).padding(horizontal = 12.dp)
             ) {
                 Surface(
-                    shape    = RoundedCornerShape(20.dp),
+                    shape    = recorderScaledShape(rememberRecorderAppRoundness(), 20f),
                     color    = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f)
                 ) {
                     Row(
@@ -503,9 +509,10 @@ private fun StorageRootCard(root: StorageRoot, onClick: () -> Unit) {
     val secondary = MaterialTheme.colorScheme.secondary
     val accent    = if (root.icon == Icons.Rounded.SdCard) secondary else primary
 
+    val appRoundness = rememberRecorderAppRoundness()
     Surface(
         onClick   = onClick,
-        shape     = RoundedCornerShape(20.dp),
+        shape     = recorderScaledShape(appRoundness, 20f),
         color     = accent.copy(alpha = 0.07f),
         modifier  = Modifier
             .fillMaxWidth()
@@ -519,7 +526,7 @@ private fun StorageRootCard(root: StorageRoot, onClick: () -> Unit) {
             Box(
                 modifier           = Modifier
                     .size(52.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(recorderScaledShape(appRoundness, 16f))
                     .background(accent.copy(alpha = 0.14f)),
                 contentAlignment   = Alignment.Center
             ) {
@@ -555,7 +562,7 @@ private fun FolderRow(folder: File, onClick: () -> Unit) {
         Box(
             modifier         = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(recorderScaledShape(rememberRecorderAppRoundness(), 12f))
                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)),
             contentAlignment = Alignment.Center
         ) {

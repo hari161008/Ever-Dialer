@@ -1760,6 +1760,10 @@ class PreferenceManager(context: Context) {
         const val KEY_DEFAULT_TAB              = "default_tab"
         const val KEY_AUTO_SPEAKER             = "auto_speaker"
         const val KEY_LIFT_TO_REDUCE_VOLUME    = "lift_to_reduce_volume"
+        const val KEY_LIFT_TO_REDUCE_VOLUME_SENSITIVITY = "lift_to_reduce_volume_sensitivity"
+        const val KEY_LIFT_TO_REDUCE_VOLUME_TARGET      = "lift_to_reduce_volume_target"
+        const val DEFAULT_LIFT_SENSITIVITY              = 50f
+        const val DEFAULT_LIFT_TARGET_VOLUME            = 33f
         const val KEY_SHOW_ALPHABET_SCROLLING_MENU = "show_alphabet_scrolling_menu"
         const val KEY_FAVORITES_ORDER          = "favorites_order"
         const val KEY_FLOATING_CALL            = "floating_ongoing_call"

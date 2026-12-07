@@ -207,24 +207,28 @@ fun CustomFontScreen(
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
 
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-            com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
-
-            // ── Live Preview Container ───────────────────────────────────────────
-            RivoAnimatedSection(delayMs = 0L) {
-                Card(
-                    shape = RoundedCornerShape(LocalCardCornerRadius.current),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
+            // ── Pinned Live Preview Container (locked from scrolling) ────────────
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = 16.dp,
+                        top = padding.calculateTopPadding() + 12.dp,
+                        end = 16.dp,
+                        bottom = 8.dp
+                    )
+            ) {
+                RivoAnimatedSection(delayMs = 0L) {
+                    Card(
+                        shape = RoundedCornerShape(LocalCardCornerRadius.current),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(20.dp),
@@ -307,13 +311,42 @@ fun CustomFontScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+            }
 
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                        )
+            // ── Scrollable Font Controls & Font List ─────────────────────────────
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 16.dp,
+                        top = 8.dp,
+                        end = 16.dp,
+                        bottom = 24.dp + navBarBottom
+                    ),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
 
-                        // ── Font Adjustments (Height, Width, Weight, Orientation, Corner Rounding) ─
+                RivoAnimatedSection(delayMs = 0L) {
+                    Card(
+                        shape = RoundedCornerShape(LocalCardCornerRadius.current),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            // ── Font Adjustments (Height, Width, Weight, Orientation, Corner Rounding) ─
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -799,104 +832,99 @@ fun CustomFontScreen(
                 }
             }
 
-            // ── Built-in Fonts Section ──────────────────────────────────────────
-            RivoAnimatedSection(delayMs = 80L) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RivoSectionHeader(title = "Fonts")
+            // ── Categorized Built-in Fonts Sections ─────────────────────────────
+            val fontCategories = remember { BuiltInAppFonts.groupBy { it.category }.entries.toList() }
+            fontCategories.forEachIndexed { catIndex, (category, fontsInCategory) ->
+                RivoAnimatedSection(delayMs = (80L + catIndex * 20L).coerceAtMost(180L)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RivoSectionHeader(title = category)
 
-                    RivoExpressiveCard {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            BuiltInAppFonts.forEachIndexed { index, fontItem ->
-                                val isSelected = (selectedFontId == fontItem.id) ||
-                                        (fontItem.id == AppFontConstants.FONT_ID_SYSTEM &&
-                                                (selectedFontId.isEmpty() || selectedFontId == "system" || (selectedFontId.startsWith("/") && !File(selectedFontId).exists())))
+                        RivoExpressiveCard {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                fontsInCategory.forEachIndexed { index, fontItem ->
+                                    val isSelected = (selectedFontId == fontItem.id) ||
+                                            (fontItem.id == AppFontConstants.FONT_ID_SYSTEM &&
+                                                    (selectedFontId.isEmpty() || selectedFontId == "system" || (selectedFontId.startsWith("/") && !File(selectedFontId).exists())))
 
-                                val targetBg = if (isSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                                } else {
-                                    Color.Transparent
-                                }
-                                val animatedBg by animateColorAsState(targetBg, label = "fontItemBg")
+                                    val targetBg = if (isSelected) {
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                    } else {
+                                        Color.Transparent
+                                    }
+                                    val animatedBg by animateColorAsState(targetBg, label = "fontItemBg")
 
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .background(animatedBg)
-                                        .clickable {
-                                            selectedFontId = fontItem.id
-                                            val pathToSave = if (fontItem.id == AppFontConstants.FONT_ID_SYSTEM) {
-                                                null
-                                            } else {
-                                                fontItem.id
-                                            }
-                                            prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, pathToSave)
+                                    val selectFont = {
+                                        selectedFontId = fontItem.id
+                                        val pathToSave = if (fontItem.id == AppFontConstants.FONT_ID_SYSTEM) {
+                                            null
+                                        } else {
+                                            fontItem.id
                                         }
-                                        .padding(horizontal = 8.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // Info button on the left of each font
-                                    IconButton(
-                                        onClick = { inspectingFontItem = fontItem },
-                                        modifier = Modifier.size(38.dp)
+                                        prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, pathToSave)
+                                    }
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(18.dp))
+                                            .background(animatedBg)
+                                            .clickable(onClick = selectFont)
+                                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Info,
-                                            contentDescription = "About & License for ${fontItem.name}",
-                                            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-
-                                    Spacer(Modifier.width(8.dp))
-
-                                    // Font title and designer
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = fontItem.name,
-                                            fontFamily = fontItem.fontFamily,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "${fontItem.styleTag} • ${fontItem.designer.split(",").firstOrNull() ?: fontItem.designer}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-
-                                    Spacer(Modifier.width(8.dp))
-
-                                    // RadioButton
-                                    RadioButton(
-                                        selected = isSelected,
-                                        onClick = {
-                                            selectedFontId = fontItem.id
-                                            val pathToSave = if (fontItem.id == AppFontConstants.FONT_ID_SYSTEM) {
-                                                null
-                                            } else {
-                                                fontItem.id
-                                            }
-                                            prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, pathToSave)
+                                        IconButton(
+                                            onClick = { inspectingFontItem = fontItem },
+                                            modifier = Modifier.size(38.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Info,
+                                                contentDescription = "About & License for ${fontItem.name}",
+                                                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
-                                    )
-                                }
 
-                                if (index < BuiltInAppFonts.size - 1) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                                    )
+                                        Spacer(Modifier.width(8.dp))
+
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = fontItem.name,
+                                                fontFamily = fontItem.fontFamily,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = "${fontItem.styleTag} • ${fontItem.designer.split(",").firstOrNull() ?: fontItem.designer}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+
+                                        Spacer(Modifier.width(8.dp))
+
+                                        RadioButton(
+                                            selected = isSelected,
+                                            onClick = selectFont
+                                        )
+                                    }
+
+                                    if (index < fontsInCategory.size - 1) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+        }
         }
     }
 

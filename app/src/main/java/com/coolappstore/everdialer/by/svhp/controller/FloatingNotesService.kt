@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -129,6 +130,7 @@ private fun FloatingNoteOverlay(
     onDismiss: () -> Unit
 ) {
     val context      = LocalContext.current
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
     val coroutineScope = rememberCoroutineScope()
     var text         by remember { mutableStateOf(NoteManager.readNote(context, contactName, phoneNumber)) }
 
@@ -177,13 +179,13 @@ private fun FloatingNoteOverlay(
                     .fillMaxWidth(0.93f)
                     .shadow(
                         elevation = 16.dp,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                         ambientColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f),
                         spotColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f),
                         clip = false
                     )
                     .clickable(onClick = {}),  // consume – block scrim dismiss
-                shape           = RoundedCornerShape(24.dp),
+                shape           = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                 color           = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation  = 4.dp,
                 shadowElevation = 0.dp
@@ -236,7 +238,7 @@ private fun FloatingNoteOverlay(
                                 .fillMaxWidth()
                                 .heightIn(min = 90.dp, max = 240.dp),
                             placeholder   = { Text("Type your note here…") },
-                            shape         = RoundedCornerShape(14.dp),
+                            shape         = RoundedCornerShape((appRoundness * (14f / 28f)).dp),
                             minLines      = 3,
                             maxLines      = 9
                         )
@@ -259,7 +261,7 @@ private fun FloatingNoteOverlay(
                                 onClick           = { saveAndDismiss() },
                                 interactionSource = btnSrc,
                                 modifier          = Modifier.graphicsLayer(scaleX = btnScale, scaleY = btnScale),
-                                shape             = RoundedCornerShape(12.dp)
+                                shape             = RoundedCornerShape((appRoundness * (12f / 28f)).dp)
                             ) { Text("Save & Close") }
                         }
                     }

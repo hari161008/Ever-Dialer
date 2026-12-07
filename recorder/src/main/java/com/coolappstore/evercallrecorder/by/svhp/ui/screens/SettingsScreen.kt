@@ -70,6 +70,8 @@ import com.coolappstore.evercallrecorder.by.svhp.system.storage.SafHelper
 import com.coolappstore.evercallrecorder.by.svhp.system.takePersistableFolderPermission
 import com.coolappstore.evercallrecorder.by.svhp.services.call.AppCallTarget
 import com.coolappstore.evercallrecorder.by.svhp.ui.common.*
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.*
 import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
@@ -155,6 +157,7 @@ fun SettingsContent(
     modifier: Modifier = Modifier
 ) {
     var showLicensesDialog by remember { mutableStateOf(false) }
+    val appRoundness = rememberRecorderAppRoundness()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -200,7 +203,7 @@ fun SettingsContent(
 
     if (showLicensesDialog) {
         Dialog(onDismissRequest = { showLicensesDialog = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(modifier = Modifier.fillMaxSize().padding(16.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+            Surface(modifier = Modifier.fillMaxSize().padding(16.dp), shape = recorderScaledShape(appRoundness, 24f), color = MaterialTheme.colorScheme.surface) {
                 Column {
                     Text(text = stringResource(R.string.general_licenses), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
                     val libraries by produceLibraries(R.raw.aboutlibraries)
@@ -347,8 +350,10 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
         val direction = pickerDirection!!
         val isLeft = direction == "left"
         val currentKey = if (isLeft) leftActionKey else rightActionKey
+        val appRoundness = rememberRecorderAppRoundness()
         AlertDialog(
             onDismissRequest = { pickerDirection = null },
+            shape = recorderScaledShape(appRoundness, 28f),
             title = {
                 Text(
                     text = if (isLeft) "Left Swipe Action" else "Right Swipe Action",
@@ -376,7 +381,7 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
                                 }
                                 pickerDirection = null
                             },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = recorderScaledShape(appRoundness, 14f),
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -476,7 +481,7 @@ private fun AboutSection(versionString: String, onShowLicenses: () -> Unit) {
     SettingsSection(title = stringResource(R.string.settings_section_about), icon = Icons.Outlined.Info) {
         SectionListItem(icon = Icons.Outlined.Storage, headline = versionString, supporting = stringResource(R.string.settings_scrcpy_server, serverVersion))
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onShowLicenses, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.settings_view_licenses)) }
+            OutlinedButton(onClick = onShowLicenses, modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 12f)) { Text(stringResource(R.string.settings_view_licenses)) }
         }
         SectionListItem(
             icon = Icons.Outlined.Code,
@@ -615,7 +620,7 @@ private fun RecordingSection(
             }
             Text(text = stringResource(R.string.settings_call_detection_method), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
+        Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val detectionOptions = listOf(
                     OptionItem(AppPreferences.CallDetectionMode.PHONE_STATE.key, stringResource(R.string.settings_call_detection_phone_state), description = stringResource(R.string.settings_call_detection_phone_state_desc)),
@@ -671,7 +676,7 @@ private fun RecordingSection(
             }
             Text(text = stringResource(R.string.settings_auto_record_incoming), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
+        Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 ToggleListItem(label = stringResource(R.string.settings_auto_record_incoming), checked = autoRecordIncoming, onCheckedChange = { actions.setAutoRecordIncoming(it) })
                 AnimatedVisibility(visible = autoRecordIncoming, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
@@ -694,7 +699,7 @@ private fun RecordingSection(
             }
             Text(text = stringResource(R.string.settings_auto_record_outgoing), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
+        Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 ToggleListItem(label = stringResource(R.string.settings_auto_record_outgoing), checked = autoRecordOutgoing, onCheckedChange = { actions.setAutoRecordOutgoing(it) })
                 AnimatedVisibility(visible = autoRecordOutgoing, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
@@ -751,6 +756,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
     var spaceEnabled by remember(updateTrigger) { mutableStateOf(preferences.isAutoDeleteBySpaceEnabled()) }
     var spaceValue   by remember(updateTrigger) { mutableStateOf(preferences.getAutoDeleteBySpaceValue().toString()) }
     var spaceUnit    by remember(updateTrigger) { mutableStateOf(preferences.getAutoDeleteBySpaceUnit()) }
+    val appRoundness = rememberRecorderAppRoundness()
 
     SettingsSection(title = "Auto Delete", icon = Icons.Outlined.DeleteSweep) {
 
@@ -790,7 +796,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                             modifier = Modifier.width(88.dp),
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = recorderScaledShape(appRoundness, 14f),
                             label = { Text("Amount", style = MaterialTheme.typography.labelSmall) }
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -798,7 +804,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                                 val sel = timeUnit == opt
                                 Surface(
                                     onClick = { timeUnit = opt; actions.setAutoDeleteByTimeUnit(opt) },
-                                    shape = CircleShape,
+                                    shape = recorderScaledShape(appRoundness, 20f),
                                     color = if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                     border = if (sel) androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
                                     modifier = Modifier.height(40.dp)
@@ -855,7 +861,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                             modifier = Modifier.width(96.dp),
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = recorderScaledShape(appRoundness, 14f),
                             label = { Text("Size", style = MaterialTheme.typography.labelSmall) }
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -863,7 +869,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                                 val sel = spaceUnit == opt
                                 Surface(
                                     onClick = { spaceUnit = opt; actions.setAutoDeleteBySpaceUnit(opt) },
-                                    shape = CircleShape,
+                                    shape = recorderScaledShape(appRoundness, 20f),
                                     color = if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                     border = if (sel) androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
                                     modifier = Modifier.height(40.dp)
@@ -964,8 +970,9 @@ private fun DebugSection(preferences: AppPreferences, updateTrigger: Int, action
                 if (isDebugEnabled) { Spacer(modifier = Modifier.height(5.dp)); Text(text = stringResource(R.string.settings_debug_logging_step_warning_no_redaction), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) }
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onExportLogs, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_debug_logging_generate_report)) }
-                    OutlinedButton(onClick = { context.openGithubReportIssue() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_debug_logging_report_on_github)) }
+                    val btnShape = recorderScaledShape(rememberRecorderAppRoundness(), 20f)
+                    Button(onClick = onExportLogs, modifier = Modifier.weight(1f), shape = btnShape) { Text(stringResource(R.string.settings_debug_logging_generate_report)) }
+                    OutlinedButton(onClick = { context.openGithubReportIssue() }, modifier = Modifier.weight(1f), shape = btnShape) { Text(stringResource(R.string.settings_debug_logging_report_on_github)) }
                 }
             }
         }
@@ -1002,7 +1009,7 @@ private fun SettingsSection(title: String, icon: ImageVector, content: @Composab
             }
             Text(text = title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
+        Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)).padding(vertical = 4.dp)) { content() }
         }
     }
@@ -1029,7 +1036,7 @@ private fun IgnoreContactsOptions(label: String, selectedEnum: AppPreferences.Ig
                 Surface(
                     onClick = { onSelected(mode) },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CircleShape,
+                    shape = recorderScaledShape(rememberRecorderAppRoundness(), 24f),
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = if (selected) androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
                 ) {
@@ -1046,7 +1053,7 @@ private fun IgnoreContactsOptions(label: String, selectedEnum: AppPreferences.Ig
             }
         }
         if (selectedEnum == AppPreferences.IgnoreContactsMode.SELECTED) {
-            Button(onClick = onSelectContacts, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
+            Button(onClick = onSelectContacts, modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 12f)) {
                 Text(stringResource(R.string.settings_select_contacts, selectedCount))
             }
         }
@@ -1056,8 +1063,9 @@ private fun IgnoreContactsOptions(label: String, selectedEnum: AppPreferences.Ig
 @Composable
 private fun DebugActionGrid(actions: SettingsActions) {
     val items = listOf(DebugAction.RINGING to stringResource(R.string.settings_debug_action_ringing), DebugAction.OFFHOOK to stringResource(R.string.settings_debug_action_offhook), DebugAction.IDLE to stringResource(R.string.settings_debug_action_idle))
+    val pillShape = recorderScaledShape(rememberRecorderAppRoundness(), 20f)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        items.forEach { (action, label) -> FilledTonalButton(onClick = { actions.triggerDebugAction(action) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text(label, style = MaterialTheme.typography.labelSmall) } }
+        items.forEach { (action, label) -> FilledTonalButton(onClick = { actions.triggerDebugAction(action) }, modifier = Modifier.weight(1f), shape = pillShape, contentPadding = PaddingValues(horizontal = 4.dp)) { Text(label, style = MaterialTheme.typography.labelSmall) } }
     }
 }
 

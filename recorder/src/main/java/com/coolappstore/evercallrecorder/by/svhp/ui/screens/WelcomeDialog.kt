@@ -27,10 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledRadius
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 
 @Composable
 fun WelcomeDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val appRoundness = rememberRecorderAppRoundness()
 
     var visible by remember { mutableStateOf(false) }
     val alpha by animateFloatAsState(targetValue = if (visible) 1f else 0f, animationSpec = tween(380), label = "alpha")
@@ -56,7 +60,7 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
                 .alpha(alpha)
                 .scale(scale)
                 .fillMaxWidth(0.78f)
-                .clip(RoundedCornerShape(32.dp))
+                .clip(recorderScaledShape(appRoundness, 32f))
                 .background(surface)
         ) {
             Column {
@@ -65,7 +69,12 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(150.dp)
-                        .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                        .clip(
+                            RoundedCornerShape(
+                                topStart = recorderScaledRadius(appRoundness, 32f),
+                                topEnd = recorderScaledRadius(appRoundness, 32f)
+                            )
+                        )
                         .background(
                             Brush.linearGradient(
                                 colorStops = arrayOf(
@@ -149,7 +158,7 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Surface(shape = RoundedCornerShape(14.dp), color = primaryCont.copy(alpha = 0.40f), modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = recorderScaledShape(appRoundness, 14f), color = primaryCont.copy(alpha = 0.40f), modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                             Icon(Icons.Outlined.Groups, null, tint = primary, modifier = Modifier.size(20.dp).padding(top = 1.dp))
                             Text(
@@ -161,7 +170,7 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
                         }
                     }
 
-                    Surface(shape = RoundedCornerShape(10.dp), color = secondaryCont.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = recorderScaledShape(appRoundness, 10f), color = secondaryCont.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Announcements · Updates · Feature Requests · Bug Fixes · Support",
                             style = MaterialTheme.typography.labelMedium,

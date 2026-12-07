@@ -38,6 +38,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
+import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.coolappstore.evercallrecorder.by.svhp.R
@@ -129,11 +131,12 @@ fun ContactSelectionContent(
         }
     }
 
+    val appRoundness = rememberRecorderAppRoundness()
     Surface(
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = recorderScaledShape(appRoundness, 28f),
         tonalElevation = 6.dp
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -151,7 +154,7 @@ fun ContactSelectionContent(
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 placeholder = { Text(stringResource(R.string.contact_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                shape = CircleShape,
+                shape = recorderScaledShape(appRoundness, 28f),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surface

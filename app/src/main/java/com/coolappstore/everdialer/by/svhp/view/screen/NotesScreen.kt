@@ -43,6 +43,7 @@ import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteEntry
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.SwipeableItemContainer
 import com.coolappstore.everdialer.by.svhp.controller.util.SwipeActionHelper
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
@@ -132,6 +133,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
     if (showNotesDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showNotesDeleteConfirm = false },
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             title = { Text("Delete ${selectedNotes.size} notes?") },
             confirmButton = {
                 Button(
@@ -227,6 +229,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
     if (showDeleteConfirm && noteToDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
+            shape = RoundedCornerShape(LocalCardCornerRadius.current),
             title = { Text("Delete Note") },
             text = { Text("Delete note for ${noteToDelete!!.contactName}?") },
             confirmButton = {
@@ -355,7 +358,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                         RivoScrollAnimatedItem {
                             SwipeableItemContainer(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
+                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
                                 enabled = !selectionMode,
                                 leftAction = leftSwipeAction,
                                 rightAction = rightSwipeAction,
@@ -478,7 +481,11 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                                 IconButton(onClick = { showNotesSelectionMenu = true }) {
                                     Icon(Icons.Default.MoreVert, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
-                                DropdownMenu(expanded = showNotesSelectionMenu, onDismissRequest = { showNotesSelectionMenu = false }) {
+                                DropdownMenu(
+                                    expanded = showNotesSelectionMenu,
+                                    onDismissRequest = { showNotesSelectionMenu = false },
+                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
+                                ) {
                                     DropdownMenuItem(
                                         text = { Text("Delete") },
                                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
@@ -613,7 +620,7 @@ fun NoteCard(note: NoteEntry, photoUri: String? = null, isSelected: Boolean = fa
                     }
                 }
             },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
         color = cardBgColor
     ) {
         Row(
@@ -699,7 +706,10 @@ fun NoteEditorDialog(
             onDismiss()
         },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(
+            topStart = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp,
+            topEnd = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
+        ),
         containerColor = MaterialTheme.colorScheme.surface
     ) {
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
@@ -733,7 +743,7 @@ fun NoteEditorDialog(
                             NoteManager.writeNote(context, contactName, phoneNumber, text)
                             onDismiss()
                         },
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (12f / 28f)).dp)
                     ) { Text("Save") }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -744,7 +754,7 @@ fun NoteEditorDialog(
                         .fillMaxWidth()
                         .heightIn(min = 200.dp),
                     placeholder = { Text("Type your note here...") },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
                     minLines = 8,
                     visualTransformation = if (!highlightQuery.isNullOrBlank())
                         NoteHighlightTransformation(highlightQuery, MaterialTheme.colorScheme.tertiary)
