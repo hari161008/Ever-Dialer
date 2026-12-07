@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -89,8 +88,7 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
     var expanded by remember { mutableStateOf(false) }
     val settingsVer by prefs.settingsChanged.collectAsState()
     val state = remember(settingsVer) { prefs.getSearchFilterState() }
-    val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-    val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
+    val (buttonBg, buttonFg) = rememberSettingsBackButtonColors()
     val iconShape = remember(settingsVer) { prefs.getIconShape() }
     val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
     val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
@@ -103,18 +101,6 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
     val density = LocalDensity.current
     val rowHeightDp = 48.dp
     val rowHeightPx = with(density) { rowHeightDp.toPx() }
-
-    val buttonBg = when {
-        isSaturatedActive && !state.isDefault -> MaterialTheme.colorScheme.primary
-        isSaturatedActive -> MaterialTheme.colorScheme.primary
-        !state.isDefault -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val buttonFg = when {
-        isSaturatedActive -> MaterialTheme.colorScheme.onPrimary
-        !state.isDefault -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
 
     Box(modifier = modifier) {
         Surface(

@@ -337,16 +337,17 @@ fun ContactPfpPreviewDialog(
                     .graphicsLayer { alpha = contentAlpha * predictiveBackScale.value.coerceIn(0f, 1f) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val (backBtnBg, backBtnFg) = rememberSettingsBackButtonColors()
                 Surface(
                     shape = backButtonShape,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = backBtnBg,
                     modifier = Modifier.size(44.dp)
                 ) {
                     IconButton(onClick = { dismissWithAnimation() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSecondary
+                            tint = backBtnFg
                         )
                     }
                 }

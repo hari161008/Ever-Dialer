@@ -406,11 +406,6 @@ internal fun resolveSettingsActionButtonColors(
     fallbackUsePrimary: Boolean
 ): Pair<Color, Color> {
     return when {
-        isSaturatedActive && isBackgroundTarget -> {
-            val primary = MaterialTheme.colorScheme.primary
-            val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb()) > 0.45
-            primary to (if (isBright) Color(0xFF1C1B1F) else Color.White)
-        }
         solidIcons && solidIconsDynamic -> {
             if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
                 val primary = MaterialTheme.colorScheme.primary
@@ -429,6 +424,11 @@ internal fun resolveSettingsActionButtonColors(
                 val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
                 container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else MaterialTheme.colorScheme.onPrimaryContainer)
             }
+        }
+        isSaturatedActive && isBackgroundTarget -> {
+            val primary = MaterialTheme.colorScheme.primary
+            val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb()) > 0.45
+            primary to (if (isBright) Color(0xFF1C1B1F) else Color.White)
         }
         solidIcons -> {
             val adjusted = adjustIconColorForTheme(MaterialTheme.colorScheme.primary, isDark)
@@ -462,6 +462,33 @@ internal fun resolveSettingsActionButtonColors(
             MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
         }
     }
+}
+
+/**
+ * Resolves the exact container/content colors used by the Settings screen back button,
+ * adapting to Solid Icons (Light/Dark Bright/Dim), Dynamic Colored Icons, Saturated Colors,
+ * and custom theme colors.
+ */
+@Composable
+fun rememberSettingsBackButtonColors(): Pair<Color, Color> {
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
+    val isDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }
+    val isBackgroundTarget = remember(settingsVer) { prefs.getSaturatedTarget() == PreferenceManager.SATURATED_TARGET_BACKGROUND }
+    val solidIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
+    val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
+    val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
+    return resolveSettingsActionButtonColors(
+        solidIcons = solidIcons,
+        solidIconsDynamic = solidIconsDynamic,
+        solidStyle = solidStyle,
+        isDark = isDark,
+        isSaturatedActive = isSaturatedActive,
+        isBackgroundTarget = isBackgroundTarget,
+        fallbackUsePrimary = isSaturatedActive || !isDynamic
+    )
 }
 
 @Composable
@@ -651,11 +678,7 @@ fun SettingsPillTopAppBar(
     val settingsVer by prefs.settingsChanged.collectAsState()
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
-    val isDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }
     val isBackgroundTarget = remember(settingsVer) { prefs.getSaturatedTarget() == PreferenceManager.SATURATED_TARGET_BACKGROUND }
-    val solidIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
-    val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
-    val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
 
     val liquidGlass = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) }
     val lgSettingsTopBar = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_LG_SETTINGS_TOP_BAR, false) }
@@ -665,6 +688,11 @@ fun SettingsPillTopAppBar(
     val blurConfig = remember(settingsVer) { prefs.getBlurConfig(PreferenceManager.KEY_BLUR_SETTINGS_TOP_BAR) }
     val settingsBackdrop = LocalSettingsTopBarBackdrop.current
     val isAtBottom = LocalSettingsPillAtBottom.current
+    val headerAlignment = remember(settingsVer) {
+        prefs.getString(PreferenceManager.KEY_SETTINGS_HEADER_ALIGNMENT, "left") ?: "left"
+    }
+    val isRightAligned = headerAlignment == "right"
+    val showBackOnRightInPill = isAtBottom && isRightAligned
     val useLgPill = liquidGlass && lgSettingsTopBar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settingsBackdrop != null
     val useBlurPill = blurEffects && blurSettingsTopBar && !useLgPill && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settingsBackdrop != null
 
@@ -716,6 +744,76 @@ fun SettingsPillTopAppBar(
     }
 
     val mainPill: @Composable (Modifier) -> Unit = { pillModifier ->
+        val pillHorizontalPaddingStart = when {
+            onBackClick == null -> 16.dp
+            showBackOnRightInPill -> if (actions != null) 8.dp else 22.dp
+            else -> 7.dp
+        }
+        val pillHorizontalPaddingEnd = when {
+            onBackClick == null -> if (actions != null) 8.dp else 22.dp
+            showBackOnRightInPill -> 7.dp
+            else -> if (actions != null) 8.dp else 22.dp
+        }
+
+        val renderBackButton: @Composable () -> Unit = {
+            if (onBackClick != null) {
+                val lifecycleOwner = LocalLifecycleOwner.current
+                val lifecycleState by lifecycleOwner.lifecycle.currentStateFlow.collectAsState()
+                val isInteractive = lifecycleState.isAtLeast(Lifecycle.State.STARTED)
+
+                val (backBtnBg, backBtnFg) = rememberSettingsBackButtonColors()
+                val iconShape = remember(settingsVer) { prefs.getIconShape() }
+                val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+                val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+                val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
+                val backShapeKey = remember(iconShape) {
+                    IconShapeRegistry.resolveShapeKey(iconShape, "settings_pill_back")
+                }
+                val backButtonShape = remember(backShapeKey) {
+                    IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
+                }
+                val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
+                val rotationAngleProvider = LocalPfpRotationAngle.current
+
+                FilledIconButton(
+                    onClick = {
+                        if (!isInteractive) return@FilledIconButton
+                        if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                            performAppHaptic(
+                                context,
+                                prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                                prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                            )
+                        }
+                        onBackClick()
+                    },
+                    enabled = true,
+                    shape = backButtonShape,
+                    modifier = Modifier
+                        .size((44.dp * iconBgShapeScale).coerceIn(36.dp, 50.dp))
+                        .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = backBtnBg,
+                        contentColor = backBtnFg,
+                        disabledContainerColor = backBtnBg,
+                        disabledContentColor = backBtnFg
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        modifier = Modifier
+                            .size((22.dp * iconSizeScale).coerceIn(16.dp, 26.dp))
+                            .then(if (shouldAnimateBack) Modifier.graphicsLayer {
+                                rotationZ = -rotationAngleProvider()
+                                scaleX = 1.18f
+                                scaleY = 1.18f
+                            } else Modifier)
+                    )
+                }
+            }
+        }
+
         Surface(
             modifier = pillModifier
                 .wrapContentSize()
@@ -731,75 +829,12 @@ fun SettingsPillTopAppBar(
                 modifier = Modifier
                     .wrapContentWidth()
                     .heightIn(min = 58.dp)
-                    .padding(start = 7.dp, end = if (actions != null) 8.dp else 22.dp, top = 6.dp, bottom = 6.dp),
+                    .padding(start = pillHorizontalPaddingStart, end = pillHorizontalPaddingEnd, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (onBackClick != null) {
-                    val lifecycleOwner = LocalLifecycleOwner.current
-                    val lifecycleState by lifecycleOwner.lifecycle.currentStateFlow.collectAsState()
-                    val isInteractive = lifecycleState.isAtLeast(Lifecycle.State.STARTED)
-
-                    val (backBtnBg, backBtnFg) = resolveSettingsActionButtonColors(
-                        solidIcons = solidIcons,
-                        solidIconsDynamic = solidIconsDynamic,
-                        solidStyle = solidStyle,
-                        isDark = isDark,
-                        isSaturatedActive = isSaturatedActive,
-                        isBackgroundTarget = isBackgroundTarget,
-                        fallbackUsePrimary = isSaturatedActive || !isDynamic
-                    )
-                    val iconShape = remember(settingsVer) { prefs.getIconShape() }
-                    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
-                    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
-                    val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
-                    val backShapeKey = remember(iconShape) {
-                        IconShapeRegistry.resolveShapeKey(iconShape, "settings_pill_back")
-                    }
-                    val backButtonShape = remember(backShapeKey) {
-                        IconShapeRegistry.resolveShape(backShapeKey, CircleShape, 0.dp)
-                    }
-                    val shouldAnimateBack = iconAnimate && IconShapeRegistry.isExpressive(backShapeKey)
-                    val rotationAngleProvider = LocalPfpRotationAngle.current
-
-                    FilledIconButton(
-                        onClick = {
-                            if (!isInteractive) return@FilledIconButton
-                            if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
-                                performAppHaptic(
-                                    context,
-                                    prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
-                                    prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
-                                )
-                            }
-                            onBackClick()
-                        },
-                        enabled = true,
-                        shape = backButtonShape,
-                        modifier = Modifier
-                            .size((44.dp * iconBgShapeScale).coerceIn(36.dp, 50.dp))
-                            .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = backBtnBg,
-                            contentColor = backBtnFg,
-                            disabledContainerColor = backBtnBg,
-                            disabledContentColor = backBtnFg
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            modifier = Modifier
-                                .size((22.dp * iconSizeScale).coerceIn(16.dp, 26.dp))
-                                .then(if (shouldAnimateBack) Modifier.graphicsLayer {
-                                    rotationZ = -rotationAngleProvider()
-                                    scaleX = 1.18f
-                                    scaleY = 1.18f
-                                } else Modifier)
-                        )
-                    }
+                if (onBackClick != null && !showBackOnRightInPill) {
+                    renderBackButton()
                     Spacer(Modifier.width(10.dp))
-                } else {
-                    Spacer(Modifier.width(16.dp))
                 }
 
                 Box(
@@ -823,6 +858,11 @@ fun SettingsPillTopAppBar(
                     ) {
                         actions()
                     }
+                }
+
+                if (onBackClick != null && showBackOnRightInPill) {
+                    Spacer(Modifier.width(10.dp))
+                    renderBackButton()
                 }
             }
         }
@@ -866,7 +906,11 @@ fun SettingsPillTopAppBar(
                 .statusBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
         },
-        contentAlignment = if (isAtBottom) Alignment.Center else Alignment.CenterStart
+        contentAlignment = when {
+            isAtBottom -> Alignment.Center
+            isRightAligned -> Alignment.CenterEnd
+            else -> Alignment.CenterStart
+        }
     ) {
         if (isAtBottom) {
             if (endActions == null) {
@@ -880,9 +924,24 @@ fun SettingsPillTopAppBar(
                     endActionsPill(Modifier)
                 }
             }
-        } else {
+        } else if (endActions == null) {
             mainPill(Modifier)
-            endActionsPill(Modifier.align(Alignment.CenterEnd))
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isRightAligned) {
+                    endActionsPill(Modifier)
+                    Spacer(Modifier.width(10.dp))
+                    mainPill(Modifier.weight(1f, fill = false))
+                } else {
+                    mainPill(Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(10.dp))
+                    endActionsPill(Modifier)
+                }
+            }
         }
     }
 }

@@ -1238,31 +1238,14 @@ fun ContactDetailsScreen(
                         }
 
                         val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
-                        val solidIcons = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
-                        val solidIconsDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
-                        val solidStyle = remember(settingsVer, isDark) { prefs.getSolidIconsStyle(isDark) }
-                        val isBackgroundTarget = remember(settingsVer) { prefs.getSaturatedTarget() == PreferenceManager.SATURATED_TARGET_BACKGROUND }
-                        val (backContainerColor, backContentColor) = if (solidIcons) {
-                            resolveSettingsActionButtonColors(
-                                solidIcons = true,
-                                solidIconsDynamic = solidIconsDynamic,
-                                solidStyle = solidStyle,
-                                isDark = isDark,
-                                isSaturatedActive = isSaturatedActive,
-                                isBackgroundTarget = isBackgroundTarget,
-                                fallbackUsePrimary = false
-                            )
-                        } else {
-                            MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
-                        }
+                        val (backContainerColor, backContentColor) = rememberSettingsBackButtonColors()
                         val iconShape = remember(settingsVer) { prefs.getIconShape() }
                         val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                         val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
-                        val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
                         val backShapeKey = remember(iconShape) {
                             IconShapeRegistry.resolveShapeKey(iconShape, "contact_details_back")
                         }
-                        val backDefaultShape = RoundedCornerShape((appRoundness * (22f / 28f)).dp)
+                        val backDefaultShape = RoundedCornerShape((appRoundness * (24f / 28f)).dp)
                         val backButtonShape = remember(backShapeKey, backDefaultShape) {
                             IconShapeRegistry.resolveShape(backShapeKey, backDefaultShape, 0.dp)
                         }
@@ -1279,7 +1262,7 @@ fun ContactDetailsScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(44.dp * iconBgShapeScale)
+                                    .size(48.dp)
                                     .then(if (shouldAnimateBack) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                                     .clip(backButtonShape)
                                     .background(backContainerColor),
@@ -1291,7 +1274,7 @@ fun ContactDetailsScreen(
                                         contentDescription = "Back",
                                         tint = backContentColor,
                                         modifier = Modifier
-                                            .size(24.dp * iconSizeScale)
+                                            .size((24.dp * iconSizeScale).coerceIn(18.dp, 28.dp))
                                             .then(if (shouldAnimateBack) Modifier.graphicsLayer {
                                                 rotationZ = -rotationAngleProvider()
                                                 scaleX = 1.18f
@@ -1303,6 +1286,7 @@ fun ContactDetailsScreen(
 
                             Row(
                                 modifier = Modifier
+                                    .height(48.dp)
                                     .clip(topFloatingBarShape)
                                     .background(topFloatingBg),
                                 verticalAlignment = Alignment.CenterVertically

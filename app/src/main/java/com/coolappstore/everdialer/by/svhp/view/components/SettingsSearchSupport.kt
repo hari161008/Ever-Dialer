@@ -113,6 +113,7 @@ import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesS
 import com.ramcosta.composedestinations.generated.destinations.BackupSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialerAppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.LanguageSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.MainScreenSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AnswerStyleScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BiometricScreenDestination
@@ -375,6 +376,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
 
         // ── UI Elements ──────────────────────────────────────────────────────────
         GlobalSettingsSearchEntry("UI Elements", "Backgrounds, Call Logs, Contacts, Dialpad, Contact info, Favourites, Navigation, Context Menu and Contact Info Elements", "ui_elements_section", Icons.Outlined.Widgets, GsColorPurple) { it.navigate(InterfaceScreenDestination(highlightKey = "backgrounds_settings_link")) },
+        GlobalSettingsSearchEntry("Main Screen", "Appearance: Call Logs, Dialpad, Contact info, Favourites, Notes, Navigation, and Context Menu Elements", "main_screen_settings_link", Icons.Outlined.Dashboard, GsColorIndigo) { it.navigate(MainScreenSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Backgrounds", "Custom wallpapers, headers & backgrounds for calls, contact info, dialpad, and SMS", "backgrounds_settings_link", Icons.Outlined.Wallpaper, GsColorPurple) { it.navigate(com.ramcosta.composedestinations.generated.destinations.BackgroundsSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Backgrounds — Incoming Call Background & PFP", "Backgrounds: Customize incoming call screen background and avatar photo", "bg_incoming_call", Icons.Outlined.PhoneCallback, GsColorPurple) { it.navigate(com.ramcosta.composedestinations.generated.destinations.BackgroundsSettingsScreenDestination(highlightKey = "bg_incoming_call")) },
         GlobalSettingsSearchEntry("Backgrounds — Ongoing Call Background & PFP", "Backgrounds: Customize ongoing call screen background and avatar photo", "bg_ongoing_call", Icons.Outlined.PhoneInTalk, GsColorBlue) { it.navigate(com.ramcosta.composedestinations.generated.destinations.BackgroundsSettingsScreenDestination(highlightKey = "bg_ongoing_call")) },
@@ -404,7 +406,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Choose Multiple Shapes", "PFP Shape: Select multiple designs to randomize avatar shape per contact", "choose_multiple_shapes", Icons.Default.Category, GsColorAmber) { it.navigate(CallLogsSettingsScreenDestination(highlightKey = "call_logs_pfp_shape")) },
         GlobalSettingsSearchEntry("Pfp Shapes", "UI Elements: Customize avatar and profile picture shapes across all screens", "pfp_shapes_settings_link", Icons.Outlined.AccountCircle, GsColorPurple) { it.navigate(com.ramcosta.composedestinations.generated.destinations.PfpShapesSettingsScreenDestination()) },
         GlobalSettingsSearchEntry("Navigation Settings", "UI Elements: Customize tab sections, default tab, and bottom bar appearance", "navigation_settings_link", Icons.Default.ViewWeek, GsColorIndigo) { it.navigate(NavigationSettingsScreenDestination()) },
-        GlobalSettingsSearchEntry("Context Menu Elements", "UI Elements: Customize Favourites, Call Logs, and Contacts context menus", "context_menu_elements", Icons.Default.MoreVert, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "context_menu_elements")) },
+        GlobalSettingsSearchEntry("Context Menu Elements", "Main Screen: Customize Favourites, Call Logs, Contacts, and SMS context menus", "context_menu_elements", Icons.Default.MoreVert, GsColorTeal) { it.navigate(MainScreenSettingsScreenDestination(highlightKey = "context_menu_elements")) },
         GlobalSettingsSearchEntry("Contact Info Elements", "UI Elements: Toggle and drag to reorder elements in contact details", "contact_info_elements", Icons.Default.Contacts, GsColorAmber) { it.navigate(ContactInfoSettingsScreenDestination(highlightKey = "contact_info_elements")) },
         GlobalSettingsSearchEntry("Tab Sections", "UI Elements: Choose which bottom tabs are visible", "tab_sections", Icons.Outlined.Palette, GsColorAmber) { it.navigate(NavigationSettingsScreenDestination(highlightKey = "tab_sections")) },
         GlobalSettingsSearchEntry("Animation Style", "Zoom (in/out), Cards, or Windows Phone transition", "animation_style", Icons.Outlined.Animation, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "animation_style")) },
