@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -150,7 +151,16 @@ class CallLogViewModel(
             // Step 2: refresh from provider in background if needed
             val isFastEngine = prefs.isFastLogsSmsEnabled()
             val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-            if ((isFastEngine || isNewLogic) && diskCache.isNotEmpty()) {
+            if (isFastEngine && diskCache.isNotEmpty() && CallLogsCache.isFullCacheSaved(application)) {
+                val latestDate = callLogRepo.getLatestCallDate()
+                if (latestDate != null && diskCache.firstOrNull()?.date == latestDate) {
+                    withContext(Dispatchers.Main) {
+                        _isFullHistoryLoaded.value = true
+                    }
+                    // Full cache is already up to date with latest call log; skip heavy reload on launch
+                    return@launch
+                }
+            } else if (!isFastEngine && isNewLogic && diskCache.isNotEmpty()) {
                 val latestDate = callLogRepo.getLatestCallDate()
                 if (latestDate != null && diskCache.firstOrNull()?.date == latestDate) {
                     // Cache is up to date with latest call log; skip heavy reload on launch
@@ -160,9 +170,22 @@ class CallLogViewModel(
             fetchLogsInternal()
         }
 
-        viewModelScope.launch {
-            prefs.settingsChanged.collect {
-                fetchLogs(forceRefresh = true)
+        if (prefs.isFastLogsSmsEnabled()) {
+            var lastRelevantSig = computeRelevantPrefsSignature()
+            viewModelScope.launch(Dispatchers.IO) {
+                prefs.settingsChanged.drop(1).collect {
+                    val newSig = computeRelevantPrefsSignature()
+                    if (newSig != lastRelevantSig) {
+                        lastRelevantSig = newSig
+                        fetchLogsInternal()
+                    }
+                }
+            }
+        } else {
+            viewModelScope.launch {
+                prefs.settingsChanged.collect {
+                    fetchLogs(forceRefresh = true)
+                }
             }
         }
 
@@ -315,11 +338,24 @@ class CallLogViewModel(
         }
     }
 
+    private fun computeRelevantPrefsSignature(): String {
+        val blocked = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager
+            .getBlockedList(getApplication(), prefs).joinToString(",")
+        return listOf(
+            prefs.getBoolean(PreferenceManager.KEY_SHOW_BLOCKED_CALLS_IN_CALL_LOGS, false),
+            prefs.getBoolean(PreferenceManager.KEY_COMBINE_GROUP_CALLS, true),
+            prefs.getBoolean(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_ENABLED, false),
+            prefs.getBoolean(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_ENABLED, false),
+            prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_IDS, "") ?: "",
+            blocked
+        ).joinToString("|")
+    }
+
     fun loadOlderHistory() {
         if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication())) return
         val isFastEngine = prefs.isFastLogsSmsEnabled()
         val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-        if ((!isFastEngine && isNewLogic) || _isFullHistoryLoaded.value || _isLoadingMore.value) return
+        if (isFastEngine || isNewLogic || _isFullHistoryLoaded.value || _isLoadingMore.value) return
         viewModelScope.launch(Dispatchers.IO) {
             _isLoadingMore.value = true
             try {
@@ -364,15 +400,22 @@ class CallLogViewModel(
                 pendingRefresh = false
                 val isFastEngine = prefs.getBoolean(PreferenceManager.KEY_DEBUG_FAST_LOGS_SMS, false)
                 val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-                val limit = if (isFastEngine) {
-                    if (_isFullHistoryLoaded.value) null else currentLoadedLimit
-                } else {
-                    if (!isNewLogic && !_isFullHistoryLoaded.value) currentLoadedLimit else null
-                }
-                val result = callLogRepo.getCallLogs(limit = limit)
-                val prevCached = cachedLogs
-                cachedLogs = result
                 if (isFastEngine) {
+                    // Cold start with no cache: emit newest 80 raw rows first for instant paint,
+                    // then always load the complete call log history (limit = null) right after
+                    // because same-day grouping can shrink 80 raw rows to far fewer than 80 entries.
+                    if (_allCallLogs.value.isEmpty()) {
+                        val quickResult = callLogRepo.getCallLogs(limit = 80)
+                        if (quickResult.isNotEmpty()) {
+                            cachedLogs = quickResult
+                            withContext(Dispatchers.Main) {
+                                _allCallLogs.value = quickResult
+                            }
+                        }
+                    }
+                    val result = callLogRepo.getCallLogs(limit = null)
+                    val prevCached = cachedLogs
+                    cachedLogs = result
                     val changed = result.size != prevCached.size ||
                         result.indices.any { idx ->
                             val a = result[idx]
@@ -382,18 +425,22 @@ class CallLogViewModel(
                                 a.callIds != b.callIds || a.isMultiCall != b.isMultiCall ||
                                 a.isMergedCall != b.isMergedCall || a.secondNumber != b.secondNumber
                         }
-                    if (changed || _allCallLogs.value.isEmpty()) {
+                    if (changed || _allCallLogs.value.isEmpty() || !CallLogsCache.isFullCacheSaved(getApplication())) {
                         CallLogsCache.write(getApplication(), result)
+                        CallLogsCache.markFullCacheSaved(getApplication(), true)
                         withContext(Dispatchers.Main) {
                             _allCallLogs.value = result
                         }
                     }
-                    if (limit == null || result.isEmpty()) {
-                        withContext(Dispatchers.Main) {
-                            _isFullHistoryLoaded.value = true
-                        }
+                    withContext(Dispatchers.Main) {
+                        _isFullHistoryLoaded.value = true
                     }
-                } else if (isNewLogic) {
+                } else {
+                val limit = if (!isNewLogic && !_isFullHistoryLoaded.value) currentLoadedLimit else null
+                val result = callLogRepo.getCallLogs(limit = limit)
+                val prevCached = cachedLogs
+                cachedLogs = result
+                if (isNewLogic) {
                     val changed = result.size != prevCached.size ||
                         result.zip(prevCached).any { (a, b) ->
                             a.number != b.number || a.date != b.date || a.type != b.type ||
@@ -420,6 +467,7 @@ class CallLogViewModel(
                             _allCallLogs.value = result
                         }
                     }
+                }
                 }
             } while (pendingRefresh)
 

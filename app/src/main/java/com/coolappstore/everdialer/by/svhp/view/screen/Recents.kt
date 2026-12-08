@@ -1047,18 +1047,6 @@ fun CallLogFullContent(
                     config = callLogDisplayConfig
                 )
             }
-            LaunchedEffect(listState, isFullHistoryLoaded, isLoadingMore) {
-                snapshotFlow {
-                    val info = listState.layoutInfo
-                    val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-                    val total = info.totalItemsCount
-                    total > 0 && lastVisible >= total - 12
-                }.collect { nearEnd ->
-                    if (nearEnd && !isFullHistoryLoaded && !isLoadingMore) {
-                        viewModel.loadOlderHistory()
-                    }
-                }
-            }
         }
         val fastSnapshot = fastSnapshotState.value
 
@@ -1697,7 +1685,9 @@ fun CallLogFullContent(
                             fastSnapshot.sections.forEach { section ->
                                 if (section.header.isNotBlank()) {
                                     item(key = "fast_header_${section.header}", contentType = "sectionHeader") {
-                                        RivoSectionHeader(title = section.header)
+                                        RivoScrollAnimatedItem(enabled = callLogDisplayConfig.isScrollAnimEnabled) {
+                                            RivoSectionHeader(title = section.header)
+                                        }
                                     }
                                 } else {
                                     item(key = "fast_header_top_spacer") {
@@ -1717,6 +1707,7 @@ fun CallLogFullContent(
                                         isLast -> bottomCardShape
                                         else -> middleCardShape
                                     }
+                                    RivoScrollAnimatedItem(delayMs = 0L, enabled = callLogDisplayConfig.isScrollAnimEnabled) {
                                     Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                                         Surface(
                                             shape = cardShape,
@@ -1784,6 +1775,7 @@ fun CallLogFullContent(
                                                 )
                                             }
                                         }
+                                    }
                                     }
                                     if (isLast) Spacer(modifier = Modifier.height(12.dp))
                                 }

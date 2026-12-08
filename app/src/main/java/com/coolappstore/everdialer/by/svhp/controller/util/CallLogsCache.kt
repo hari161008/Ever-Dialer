@@ -17,6 +17,7 @@ import java.io.File
 object CallLogsCache {
 
     private const val CACHE_FILE_NAME = "call_logs_cache.json"
+    private const val FULL_FLAG_FILE_NAME = "call_logs_cache_full_v2.flag"
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -87,6 +88,24 @@ object CallLogsCache {
         inMemoryCache = null
         try {
             cacheFile(context).delete()
+            File(context.filesDir, FULL_FLAG_FILE_NAME).delete()
+        } catch (_: Exception) {}
+    }
+
+    fun isFullCacheSaved(context: Context): Boolean = try {
+        File(context.filesDir, FULL_FLAG_FILE_NAME).exists()
+    } catch (_: Exception) {
+        false
+    }
+
+    fun markFullCacheSaved(context: Context, isFull: Boolean) {
+        try {
+            val flag = File(context.filesDir, FULL_FLAG_FILE_NAME)
+            if (isFull) {
+                if (!flag.exists()) flag.createNewFile()
+            } else if (flag.exists()) {
+                flag.delete()
+            }
         } catch (_: Exception) {}
     }
 }

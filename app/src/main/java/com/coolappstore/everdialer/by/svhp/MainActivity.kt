@@ -1648,10 +1648,20 @@ class MainActivity : FragmentActivity() {
         if (DefaultDialerManager.isCallLogAccessAllowed(this) &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
         ) {
-            com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsRead(this)
-            try {
-                org.koin.core.context.GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
-            } catch (_: Throwable) {}
+            val fastEngine = try {
+                GlobalContext.get().get<PreferenceManager>().isFastLogsSmsEnabled()
+            } catch (_: Throwable) { false }
+            if (fastEngine) {
+                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsReadAsync(this)
+                try {
+                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshIfStale()
+                } catch (_: Throwable) {}
+            } else {
+                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsRead(this)
+                try {
+                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
+                } catch (_: Throwable) {}
+            }
         }
     }
 

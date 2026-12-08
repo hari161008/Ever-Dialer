@@ -115,7 +115,7 @@ fun DebugSettingsScreen(
                         RivoExpressiveCard {
                             RivoSwitchListItem(
                                 headline = "Fast Call Logs & SMS Engine",
-                                supporting = "Precompute list models off the main thread, batch database queries, and use lightweight scrolling rows. Toggling restarts the app.",
+                                supporting = "Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app.",
                                 leadingIcon = Icons.Outlined.Speed,
                                 iconContainerColor = Color(0xFFFF5722),
                                 checked = fastLogsSmsEnabled,

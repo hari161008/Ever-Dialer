@@ -16,10 +16,20 @@ import android.provider.CallLog
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.coolappstore.everdialer.by.svhp.MainActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 object MissedCallBadgeManager {
     const val CHANNEL_MISSED_CALLS_ID = "channel_missed_calls"
     const val MISSED_CALLS_NOTIF_ID = 4001
+    private val badgeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile private var cachedLauncherClassName: String? = null
+    @Volatile private var secBadgeAvailable: Boolean? = null
+    @Volatile private var huaweiBadgeAvailable: Boolean? = null
+    @Volatile private var oppoBadgeAvailable: Boolean? = null
 
     fun getUnreadMissedCallsCount(context: Context): Int {
         if (!DefaultDialerManager.isCallLogAccessAllowed(context) ||
@@ -336,6 +346,34 @@ object MissedCallBadgeManager {
         applyOemBadges(context, 0)
     }
 
+    fun markMissedCallsAsReadAsync(context: Context) {
+        val appContext = context.applicationContext
+        badgeScope.launch {
+            clearAllMissedCallNotifications(appContext)
+            if (getUnreadMissedCallsCount(appContext) > 0) {
+                markCallLogMissedAsReadSilently(appContext)
+            }
+            cancelSystemMissedCallNotificationFast(appContext)
+            applyOemBadges(appContext, 0)
+        }
+    }
+
+    fun updateBadgeAsync(context: Context, explicitCount: Int? = null) {
+        val appContext = context.applicationContext
+        badgeScope.launch {
+            updateBadge(appContext, explicitCount)
+        }
+    }
+
+    private fun cancelSystemMissedCallNotificationFast(context: Context) {
+        try {
+            val tm = context.getSystemService(Context.TELECOM_SERVICE) as? android.telecom.TelecomManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                tm?.cancelMissedCallsNotification()
+            }
+        } catch (_: Throwable) {}
+    }
+
     fun markCallLogMissedAsReadSilently(context: Context) {
         if (!DefaultDialerManager.isCallLogAccessAllowed(context) ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED ||
@@ -371,6 +409,7 @@ object MissedCallBadgeManager {
     }
 
     private fun getLauncherActivityName(context: Context): String {
+        cachedLauncherClassName?.let { return it }
         return try {
             val pm = context.packageManager
             val intent = Intent(Intent.ACTION_MAIN).apply {
@@ -378,7 +417,9 @@ object MissedCallBadgeManager {
                 setPackage(context.packageName)
             }
             val resolveInfo = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            resolveInfo?.activityInfo?.name ?: MainActivity::class.java.name
+            val resolved = resolveInfo?.activityInfo?.name ?: MainActivity::class.java.name
+            cachedLauncherClassName = resolved
+            resolved
         } catch (_: Throwable) {
             MainActivity::class.java.name
         }
@@ -387,6 +428,9 @@ object MissedCallBadgeManager {
     private fun applyOemBadges(context: Context, count: Int) {
         val packageName = context.packageName
         val className = getLauncherActivityName(context)
+        val fastMode = try {
+            PreferenceManager(context).isFastLogsSmsEnabled()
+        } catch (_: Throwable) { false }
 
         // 1. Samsung / LG / Generic Intent
         try {
@@ -399,15 +443,20 @@ object MissedCallBadgeManager {
         } catch (_: Throwable) {}
 
         // 2. Samsung ContentProvider
-        try {
-            val contentUri = Uri.parse("content://com.sec.badge/apps")
-            val contentValues = ContentValues().apply {
-                put("package", packageName)
-                put("class", className)
-                put("badgecount", count)
+        if (!fastMode || secBadgeAvailable != false) {
+            try {
+                val contentUri = Uri.parse("content://com.sec.badge/apps")
+                val contentValues = ContentValues().apply {
+                    put("package", packageName)
+                    put("class", className)
+                    put("badgecount", count)
+                }
+                val res = context.contentResolver.insert(contentUri, contentValues)
+                if (fastMode) secBadgeAvailable = res != null
+            } catch (_: Throwable) {
+                if (fastMode) secBadgeAvailable = false
             }
-            context.contentResolver.insert(contentUri, contentValues)
-        } catch (_: Throwable) {}
+        }
 
         // 3. Sony
         try {
@@ -421,19 +470,24 @@ object MissedCallBadgeManager {
         } catch (_: Throwable) {}
 
         // 4. Huawei
-        try {
-            val bundle = Bundle().apply {
-                putString("package", packageName)
-                putString("class", className)
-                putInt("badgenumber", count)
+        if (!fastMode || huaweiBadgeAvailable != false) {
+            try {
+                val bundle = Bundle().apply {
+                    putString("package", packageName)
+                    putString("class", className)
+                    putInt("badgenumber", count)
+                }
+                val res = context.contentResolver.call(
+                    Uri.parse("content://com.huawei.android.launcher.settings/badge/"),
+                    "change_badge",
+                    null,
+                    bundle
+                )
+                if (fastMode) huaweiBadgeAvailable = res != null
+            } catch (_: Throwable) {
+                if (fastMode) huaweiBadgeAvailable = false
             }
-            context.contentResolver.call(
-                Uri.parse("content://com.huawei.android.launcher.settings/badge/"),
-                "change_badge",
-                null,
-                bundle
-            )
-        } catch (_: Throwable) {}
+        }
 
         // 5. Vivo
         try {
@@ -446,17 +500,22 @@ object MissedCallBadgeManager {
         } catch (_: Throwable) {}
 
         // 6. Oppo
-        try {
-            val bundle = Bundle().apply {
-                putInt("app_badge_count", count)
+        if (!fastMode || oppoBadgeAvailable != false) {
+            try {
+                val bundle = Bundle().apply {
+                    putInt("app_badge_count", count)
+                }
+                val res = context.contentResolver.call(
+                    Uri.parse("content://com.android.badge/badge"),
+                    "setAppBadgeCount",
+                    null,
+                    bundle
+                )
+                if (fastMode) oppoBadgeAvailable = res != null
+            } catch (_: Throwable) {
+                if (fastMode) oppoBadgeAvailable = false
             }
-            context.contentResolver.call(
-                Uri.parse("content://com.android.badge/badge"),
-                "setAppBadgeCount",
-                null,
-                bundle
-            )
-        } catch (_: Throwable) {}
+        }
 
         // 7. HTC
         try {

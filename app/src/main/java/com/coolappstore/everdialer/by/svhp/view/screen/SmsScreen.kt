@@ -1592,6 +1592,7 @@ fun SmsScreen(
                                     }
                                     val isSelected = selectedThreadIds.contains(conv.threadId)
 
+                                    RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                     Surface(
                                         shape = itemShape,
                                         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -1672,6 +1673,7 @@ fun SmsScreen(
                                                 onDeleteRequest = { threadToDelete = conv }
                                             )
                                         }
+                                    }
                                     }
                                     if (isLast) Spacer(modifier = Modifier.height(12.dp))
                                 }
