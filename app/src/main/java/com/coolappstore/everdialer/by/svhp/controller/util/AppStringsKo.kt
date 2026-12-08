@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsKo {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsKo {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsKo {
         m["e.g. Work, Family, Banking"] = "예: 직장, 가족, 금융"
         m["e.g. Work, Family, Friends"] = "예: 직장, 가족, 친구"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "활성: 고속 통화 기록 및 SMS 엔진"
+        m["Active: Standard Legacy Logic"] = "활성: 표준 기존 로직"
+        m["Activities"] = "활동"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Play 스토어 외부에서 설치한 경우 Android 14 이상에서 기본 전화 앱으로 설정하려면 \"제한된 설정 허용\"이 필요합니다."
+        m["Animals & Nature"] = "동물 및 자연"
+        m["Call Logs & SMS"] = "통화 기록 및 SMS"
+        m["Composer & Emoji"] = "입력기 및 이모지"
+        m["Custom Pack"] = "사용자 팩"
+        m["Custom emoji pack loaded"] = "사용자 지정 이모지 팩 로드됨"
+        m["Custom emoji pack removed"] = "사용자 지정 이모지 팩 제거됨"
+        m["Debug"] = "디버그"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "디버그: 백그라운드 목록 모델 생성, 일괄 쿼리 및 경량 행"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "이 토글이 꺼져 있으면 기존 통화 기록 및 SMS 로직이 유지됩니다. 켜면 최적화된 파이프라인으로 전환되며 앱이 재시작됩니다."
+        m["Fast Call Logs & SMS Engine"] = "고속 통화 기록 및 SMS 엔진"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "고속 통화 기록 및 SMS 엔진 및 실험적 옵션"
+        m["Flags"] = "깃발"
+        m["Food & Drink"] = "음식 및 음료"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "최상의 결과를 위해 수신 통화에 대한 기본 시스템 진동을 끄세요. 그렇지 않으면 시스템과 Ever Dialer 패턴이 겹칠 수 있습니다."
+        m["Frequently"] = "자주 연락함"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "Ever Dialer가 수신 전화를 정확히 감지할 수 있도록 전화 상태 권한을 허용하세요."
+        m["Join Channel"] = "채널 구독"
+        m["Join Group"] = "그룹 참여"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "메인 스레드 외부에서 통화 기록 및 SMS를 불러오고 시작 시 새로고침 과부하를 방지하며 부드러운 스크롤을 유지합니다. 전환 시 앱이 재시작됩니다."
+        m["Long-press Ever Dialer icon → tap App info"] = "Ever Dialer 아이콘 길게 누르기 → 앱 정보 탭"
+        m["Name"] = "이름"
+        m["No emojis found"] = "이모지를 찾을 수 없습니다"
+        m["Objects"] = "사물"
+        m["People & Body"] = "사람 및 신체"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "이모지 글꼴(.ttf, .otf) 또는 팩(.zip, .json, .txt) 선택"
+        m["Recent"] = "최근 사용"
+        m["Recently called"] = "최근 통화순"
+        m["Record your own haptic rhythm"] = "나만의 햅틱 리듬 녹음"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "채팅의 마이크 버튼을 부드러운 이모지 선택기로 교체합니다"
+        m["Replace voice button with emoji picker"] = "음성 버튼을 이모지 선택기로 교체"
+        m["Return here and set as default dialer. Enjoy!"] = "여기로 돌아와 기본 전화 앱으로 설정하세요. 즐겨보세요!"
+        m["Return here — incoming calls will now show full-screen"] = "여기로 돌아오기 — 이제 수신 통화가 전체 화면으로 표시됩니다"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "SMS 채팅 맞춤 설정: 사용자 지정 이모지 글꼴 또는 팩 가져오기"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "SMS 채팅 맞춤 설정: 음성 버튼을 이모지 선택기로 교체"
+        m["Search emojis"] = "이모지 검색"
+        m["Smileys & Emotion"] = "스마일리 및 감정"
+        m["Symbols"] = "기호"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "시스템 통화 진동이 꺼져 있습니다. Ever Dialer가 기기의 터치 피드백 엔진을 통해 벨소리 햅틱을 전달하여 사용자 지정 패턴과 비트 동기화가 부드럽게 진동합니다."
+        m["Tap \"Allow restricted settings\""] = "\"제한된 설정 허용\" 탭"
+        m["Tap \"Enable\" below to open system settings"] = "시스템 설정을 열려면 아래 \"활성화\"를 탭하세요"
+        m["Tap the ⋮ menu (top-right corner)"] = "⋮ 메뉴 탭 (오른쪽 상단)"
+        m["Touch Engine Routing Active"] = "터치 엔진 라우팅 활성화됨"
+        m["Travel & Places"] = "여행 및 장소"
+        m["Turn off system vibration for calls"] = "통화 시스템 진동 끄기"
+        m["Turn on \"Allow full screen notifications\""] = "\"전체 화면 알림 허용\" 켜기"
+        m["Unsupported or invalid emoji pack file"] = "지원되지 않거나 잘못된 이모지 팩 파일"
+        m["Use custom emoji pack"] = "사용자 지정 이모지 팩 사용"
+
+        m["Container size"] = "컨테이너 크기"
     }
 }

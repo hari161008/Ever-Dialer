@@ -37,15 +37,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 import com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSlider
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
@@ -111,6 +114,14 @@ fun CallLogsSettingsScreen(
     var callUIShowCallTime by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CALL_TIME, true)) }
     var callUIShowContacts by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CONTACTS, false)) }
     var callUIShowGroups   by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_GROUPS, false)) }
+    var callUIContainerSize by remember {
+        mutableFloatStateOf(
+            prefs.getFloat(
+                PreferenceManager.KEY_CALL_UI_CONTAINER_SIZE,
+                PreferenceManager.DEFAULT_CALL_UI_CONTAINER_SIZE
+            ).coerceIn(80f, 150f)
+        )
+    }
 
     data class CallUIOption(val key: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
     val callUIOptions = listOf(
@@ -143,6 +154,8 @@ fun CallLogsSettingsScreen(
         callUIShowCallTime = true;  prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CALL_TIME, true)
         callUIShowContacts = false; prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CONTACTS,  false)
         callUIShowGroups   = false; prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_GROUPS,    false)
+        callUIContainerSize = PreferenceManager.DEFAULT_CALL_UI_CONTAINER_SIZE
+        prefs.setFloat(PreferenceManager.KEY_CALL_UI_CONTAINER_SIZE, PreferenceManager.DEFAULT_CALL_UI_CONTAINER_SIZE)
     }
 
     if (showCallUIDialog) {
@@ -185,7 +198,7 @@ fun CallLogsSettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(8.dp))
-                    val maxListHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.55f).coerceAtLeast(240.dp)
+                    val maxListHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.42f).coerceAtLeast(180.dp)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -279,6 +292,45 @@ fun CallLogsSettingsScreen(
                                 }
                             }
                         }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                    )
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Container size"),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${callUIContainerSize.roundToInt()} dp",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        RivoSlider(
+                            value = callUIContainerSize,
+                            onValueChange = { newSize ->
+                                callUIContainerSize = newSize
+                                prefs.setFloat(PreferenceManager.KEY_CALL_UI_CONTAINER_SIZE, newSize)
+                            },
+                            valueRange = 80f..150f,
+                            steps = 13,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             },

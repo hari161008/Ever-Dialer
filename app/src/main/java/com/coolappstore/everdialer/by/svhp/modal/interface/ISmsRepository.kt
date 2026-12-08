@@ -7,6 +7,7 @@ interface ISmsRepository {
     suspend fun getConversations(): List<SmsConversation>
     suspend fun getConversationsPaged(limit: Int? = null): List<SmsConversation> = getConversations()
     suspend fun getMessagesForThread(threadId: Long): List<SmsMessage>
+    suspend fun getMessagesForThreadRecent(threadId: Long, limit: Int): List<SmsMessage> = getMessagesForThread(threadId)
     suspend fun getOrCreateThreadId(address: String): Long
     suspend fun sendSms(address: String, body: String, subId: Int? = null): Boolean
     suspend fun deleteThread(threadId: Long): Boolean

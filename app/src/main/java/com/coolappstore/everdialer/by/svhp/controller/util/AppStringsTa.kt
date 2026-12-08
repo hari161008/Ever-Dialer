@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsTa {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsTa {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsTa {
         m["e.g. Work, Family, Banking"] = "எ.கா. பணி, குடும்பம், வங்கி"
         m["e.g. Work, Family, Friends"] = "எ.கா. பணி, குடும்பம், நண்பர்கள்"
         m["ms"] = "மி.வி."
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "செயலில்: வேகமான அழைப்புப் பதிவு & SMS இன்ஜின்"
+        m["Active: Standard Legacy Logic"] = "செயலில்: நிலையான பழைய தர்க்கம்"
+        m["Activities"] = "செயல்பாடுகள்"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Play Store-க்கு வெளியில் நிறுவும்போது இயல்புநிலை டயலராக அமைக்க Android 14+-இல் \"Allow restricted settings\" தேவை."
+        m["Animals & Nature"] = "விலங்குகள் & இயற்கை"
+        m["Call Logs & SMS"] = "அழைப்புப் பதிவுகள் & SMS"
+        m["Composer & Emoji"] = "எழுதி & எமோஜி"
+        m["Custom Pack"] = "தனிப்பயன் தொகுப்பு"
+        m["Custom emoji pack loaded"] = "தனிப்பயன் எமோஜி தொகுப்பு ஏற்றப்பட்டது"
+        m["Custom emoji pack removed"] = "தனிப்பயன் எமோஜி தொகுப்பு நீக்கப்பட்டது"
+        m["Debug"] = "பிழைத்திருத்தம்"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "பிழைத்திருத்தம்: பின்னணி பட்டியல் தயாரிப்பு, தொகுப்பு வினவல்கள் & இலகு வரிசைகள்"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "இந்த நிலைமாற்றி முடக்கப்பட்டிருக்கும்போது பழைய அழைப்புப் பதிவு மற்றும் SMS தர்க்கம் தொடரும். இயக்கினால் மேம்படுத்தப்பட்ட பாதைக்கு மாறி செயலி மறுதொடக்கம் ஆகும்."
+        m["Fast Call Logs & SMS Engine"] = "வேகமான அழைப்புப் பதிவு & SMS இன்ஜின்"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "வேகமான அழைப்புப் பதிவு & SMS இன்ஜின் மற்றும் சோதனை விருப்பங்கள்"
+        m["Flags"] = "கொடிகள்"
+        m["Food & Drink"] = "உணவு & பானம்"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "சிறந்த முடிவுகளுக்கு, உள்வரும் அழைப்புகளுக்கான சிஸ்டத்தின் இயல்புநிலை அதிர்வை அணைக்கவும். இல்லையெனில் வடிவங்கள் ஒன்றோடொன்று மோதலாம்."
+        m["Frequently"] = "அடிக்கடி"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "உள்வரும் அழைப்புகளைத் துல்லியமாகக் கண்டறிய Ever Dialer-க்கு தொலைபேசி நிலை அனுமதியை வழங்கவும்."
+        m["Join Channel"] = "சேனலில் சேரவும்"
+        m["Join Group"] = "குழுவில் சேரவும்"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "பிரதான இழைக்கு வெளியே அழைப்புப் பதிவுகள் & SMS-ஐ ஏற்றி, தொடக்கச் சுமையைக் குறைத்து ஸ்க்ரோலிங்கை மென்மையாக வைத்திருக்கும். மாற்றினால் செயலி மறுதொடக்கம் ஆகும்."
+        m["Long-press Ever Dialer icon → tap App info"] = "Ever Dialer ஐகானை அழுத்திப் பிடிக்கவும் → App info தட்டவும்"
+        m["Name"] = "பெயர்"
+        m["No emojis found"] = "எமோஜிகள் எதுவும் கிடைக்கவில்லை"
+        m["Objects"] = "பொருட்கள்"
+        m["People & Body"] = "மக்கள் & உடல்"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "எமோஜி எழுத்துரு (.ttf, .otf) அல்லது தொகுப்பு (.zip, .json, .txt) தேர்ந்தெடு"
+        m["Recent"] = "சமீபத்தியவை"
+        m["Recently called"] = "சமீபத்தில் அழைத்தவை"
+        m["Record your own haptic rhythm"] = "உங்கள் சொந்த ஹாப்டிக் தாளத்தைப் பதிவுசெய்க"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "அரட்டையில் மைக்ரோஃபோன் பொத்தானுக்குப் பதிலாக மென்மையான எமோஜி தேர்வியைக் காட்டு"
+        m["Replace voice button with emoji picker"] = "குரல் பொத்தானுக்குப் பதிலாக எமோஜி தேர்வி"
+        m["Return here and set as default dialer. Enjoy!"] = "இங்கே திரும்பி இயல்புநிலை டயலராக அமைக்கவும். மகிழுங்கள்!"
+        m["Return here — incoming calls will now show full-screen"] = "இங்கே திரும்பவும் — உள்வரும் அழைப்புகள் இப்போது முழுத் திரையில் தோன்றும்"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "SMS அரட்டை தனிப்பயனாக்கம்: தனிப்பயன் எமோஜி எழுத்துரு அல்லது தொகுப்பை இறக்குமதி செய்"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "SMS அரட்டை தனிப்பயனாக்கம்: குரல் பொத்தானுக்குப் பதிலாக எமோஜி தேர்வி"
+        m["Search emojis"] = "எமோஜிகளைத் தேடு"
+        m["Smileys & Emotion"] = "ஸ்மைலிகள் & உணர்வுகள்"
+        m["Symbols"] = "குறியீடுகள்"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "சிஸ்டம் அழைப்பு அதிர்வு முடக்கப்பட்டுள்ளது. Ever Dialer உங்கள் சாதனத்தின் டச் ஃபீட்பேக் இன்ஜின் வழியாக ரிங் ஹாப்டிக்ஸை இயக்குகிறது."
+        m["Tap \"Allow restricted settings\""] = "\"Allow restricted settings\" தட்டவும்"
+        m["Tap \"Enable\" below to open system settings"] = "சிஸ்டம் அமைப்புகளைத் திறக்க கீழே \"Enable\" தட்டவும்"
+        m["Tap the ⋮ menu (top-right corner)"] = "⋮ மெனுவைத் தட்டவும் (மேல்-வலது மூலை)"
+        m["Touch Engine Routing Active"] = "டச் இன்ஜின் ரூட்டிங் செயலில்"
+        m["Travel & Places"] = "பயணம் & இடங்கள்"
+        m["Turn off system vibration for calls"] = "அழைப்புகளுக்கான சிஸ்டம் அதிர்வை அணைக்கவும்"
+        m["Turn on \"Allow full screen notifications\""] = "\"Allow full screen notifications\" இயக்கவும்"
+        m["Unsupported or invalid emoji pack file"] = "ஆதரிக்கப்படாத அல்லது தவறான எமோஜி தொகுப்பு கோப்பு"
+        m["Use custom emoji pack"] = "தனிப்பயன் எமோஜி தொகுப்பைப் பயன்படுத்து"
+
+        m["Container size"] = "கொள்கலன் அளவு"
     }
 }

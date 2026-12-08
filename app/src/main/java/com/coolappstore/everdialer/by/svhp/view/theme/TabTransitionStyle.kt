@@ -122,6 +122,15 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
                 if (isWindowsPhoneAnimation()) {
                     TurnstileNavigationTracker.recordEnter(isBack = false, targetState.destination.route)
                     fadeIn(tween(animDuration(SETTINGS_WP_ANIM_DURATION_ENTER), easing = LinearOutSlowInEasing))
+                } else if (isCardsAnimation()) {
+                    val cardsPushDur = animDuration(CARDS_PUSH_DURATION)
+                    slideInHorizontally(
+                        initialOffsetX = { full -> full },
+                        animationSpec = tween(cardsPushDur, easing = PetalPopSlideEasing)
+                    ) + scaleIn(
+                        initialScale = 0.91f,
+                        animationSpec = tween(cardsPushDur, easing = PetalPopSlideEasing)
+                    )
                 } else {
                     scaleIn(
                         animationSpec = tween(enterDuration, easing = enterEasing),
@@ -134,6 +143,15 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
                 if (isWindowsPhoneAnimation()) {
                     TurnstileNavigationTracker.recordEnter(isBack = true, targetState.destination.route)
                     fadeIn(tween(animDuration(SETTINGS_WP_ANIM_DURATION_ENTER), easing = LinearOutSlowInEasing))
+                } else if (isCardsAnimation()) {
+                    val cardsPopDur = animDuration(CARDS_POP_DURATION)
+                    slideInHorizontally(
+                        initialOffsetX = { full -> -full / 8 },
+                        animationSpec = tween(cardsPopDur, easing = PetalPopSlideEasing)
+                    ) + scaleIn(
+                        animationSpec = tween(cardsPopDur, easing = PetalPopSlideEasing),
+                        initialScale = 0.95f
+                    ) + fadeIn(tween(cardsPopDur, easing = PetalPopSlideEasing), initialAlpha = 0.70f)
                 } else {
                     scaleIn(
                         animationSpec = tween(enterDuration, easing = enterEasing),
@@ -202,6 +220,15 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
             fromSettings || toSettings -> {
                 if (isWindowsPhoneAnimation()) {
                     fadeOut(tween(animDuration(SETTINGS_WP_ANIM_DURATION_EXIT), easing = FastOutLinearInEasing))
+                } else if (isCardsAnimation()) {
+                    val cardsPushDur = animDuration(CARDS_PUSH_DURATION)
+                    slideOutHorizontally(
+                        targetOffsetX = { full -> -full / 8 },
+                        animationSpec = tween(cardsPushDur, easing = PetalPopSlideEasing)
+                    ) + scaleOut(
+                        animationSpec = tween(cardsPushDur, easing = PetalPopSlideEasing),
+                        targetScale = 0.95f
+                    ) + fadeOut(tween(cardsPushDur, easing = PetalPopSlideEasing), targetAlpha = 0.70f)
                 } else {
                     scaleOut(
                         animationSpec = tween(exitDuration, easing = exitEasing),
@@ -279,6 +306,15 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
                 if (isWindowsPhoneAnimation()) {
                     TurnstileNavigationTracker.recordEnter(isBack = true, targetState.destination.route)
                     fadeIn(tween(animDuration(SETTINGS_WP_ANIM_DURATION_ENTER), easing = LinearOutSlowInEasing))
+                } else if (isCardsAnimation()) {
+                    val cardsPopDur = animDuration(CARDS_POP_DURATION)
+                    slideInHorizontally(
+                        initialOffsetX = { full -> -full / 8 },
+                        animationSpec = tween(cardsPopDur, easing = PetalPopSlideEasing)
+                    ) + scaleIn(
+                        animationSpec = tween(cardsPopDur, easing = PetalPopSlideEasing),
+                        initialScale = 0.95f
+                    ) + fadeIn(tween(cardsPopDur, easing = PetalPopSlideEasing), initialAlpha = 0.70f)
                 } else {
                     scaleIn(
                         animationSpec = tween(enterDuration, easing = enterEasing),
@@ -354,6 +390,18 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
                         animationSpec = tween(animDuration(SETTINGS_WP_ANIM_DURATION_EXIT), easing = FastOutLinearInEasing),
                         targetOffsetX = { full -> full / 6 }
                     ) + fadeOut(tween(animDuration(SETTINGS_WP_ANIM_DURATION_EXIT), easing = FastOutLinearInEasing))
+                } else if (isCardsAnimation()) {
+                    val cardsPopDur = animDuration(CARDS_POP_DURATION)
+                    slideOutHorizontally(
+                        animationSpec = tween(cardsPopDur, easing = PetalPopSlideEasing),
+                        targetOffsetX = { full -> full }
+                    ) + scaleOut(
+                        animationSpec = tween(cardsPopDur, easing = PetalPopSlideEasing),
+                        targetScale = 0.85f
+                    ) + fadeOut(
+                        animationSpec = tween(cardsPopDur, easing = PetalPopSlideEasing),
+                        targetAlpha = 0.85f
+                    )
                 } else {
                     scaleOut(
                         animationSpec = tween(exitDuration, easing = exitEasing),

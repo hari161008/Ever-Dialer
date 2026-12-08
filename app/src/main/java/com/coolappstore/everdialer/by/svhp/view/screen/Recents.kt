@@ -1264,6 +1264,12 @@ fun CallLogFullContent(
                 val showCallTime = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_CALL_TIME, true) }
                 val showContacts = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_CONTACTS, false) }
                 val showGroups   = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_GROUPS, false) }
+                val statCardSize = remember(settingsVersion) {
+                    prefs.getFloat(
+                        com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_CONTAINER_SIZE,
+                        com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.DEFAULT_CALL_UI_CONTAINER_SIZE
+                    ).coerceIn(80f, 150f).dp
+                }
                 val callUIOrder  = remember(settingsVersion) {
                     com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.parseCallUIOrder(
                         prefs.getString(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_ORDER, null)
@@ -1299,14 +1305,14 @@ fun CallLogFullContent(
                 @Composable
                 fun StatCardItem(cardKey: String, delayMs: Long) {
                     when (cardKey) {
-                        "today" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Today"), totalToday.toString(), Icons.AutoMirrored.Filled.CallReceived, ColorBlue, Modifier.size(110.dp)) { viewModel.setFilter(CallLogFilter.All) }
+                        "today" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Today"), totalToday.toString(), Icons.AutoMirrored.Filled.CallReceived, ColorBlue, Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.All) }
                         "missed" -> AnimatedStatCard(
                             delayMs = delayMs,
                             label = com.coolappstore.everdialer.by.svhp.controller.util.tr("Missed"),
                             value = missedToday.toString(),
                             icon = Icons.AutoMirrored.Filled.CallMissed,
                             iconTint = ColorRed,
-                            modifier = Modifier.size(110.dp),
+                            modifier = Modifier.size(statCardSize),
                             containerColor = if (missedToday > 0) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainerLow,
                             onClick = { viewModel.setFilter(CallLogFilter.Missed) },
                             onLongClick = {
@@ -1317,16 +1323,16 @@ fun CallLogFullContent(
                                 com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsRead(context)
                             }
                         )
-                        "outgoing" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Outgoing"), outgoingToday.toString(), Icons.AutoMirrored.Filled.CallMade, ColorGreen, Modifier.size(110.dp)) { viewModel.setFilter(CallLogFilter.Outgoing) }
-                        "call_time" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Time"), if (totalDurationToday > 0) formatDuration(totalDurationToday) else "0s", Icons.Default.Timer, ColorOrange, Modifier.size(110.dp)) { viewModel.setFilter(CallLogFilter.Incoming) }
-                        "contacts" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts"), if (contactsCount > 0) contactsCount.toString() else "Open", Icons.Default.People, ColorPurple, Modifier.size(110.dp)) {
+                        "outgoing" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Outgoing"), outgoingToday.toString(), Icons.AutoMirrored.Filled.CallMade, ColorGreen, Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.Outgoing) }
+                        "call_time" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Time"), if (totalDurationToday > 0) formatDuration(totalDurationToday) else "0s", Icons.Default.Timer, ColorOrange, Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.Incoming) }
+                        "contacts" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts"), if (contactsCount > 0) contactsCount.toString() else "Open", Icons.Default.People, ColorPurple, Modifier.size(statCardSize)) {
                             navController.navigate(ContactScreenDestination.route) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }
                         }
-                        "groups" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Groups"), if (groupsCount > 0) groupsCount.toString() else "Open", Icons.Default.Group, Color(0xFF00897B), Modifier.size(110.dp)) {
+                        "groups" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Groups"), if (groupsCount > 0) groupsCount.toString() else "Open", Icons.Default.Group, Color(0xFF00897B), Modifier.size(statCardSize)) {
                             navController.navigate(GroupsScreenDestination.route) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true

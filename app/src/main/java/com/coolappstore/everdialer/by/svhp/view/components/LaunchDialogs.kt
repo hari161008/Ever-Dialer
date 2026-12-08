@@ -295,7 +295,7 @@ private fun StepRow(number: String, icon: ImageVector, text: String) {
             )
         }
         Text(
-            text,
+            com.coolappstore.everdialer.by.svhp.controller.util.tr(text),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
@@ -460,7 +460,7 @@ private fun TelegramPromptDialog(
             ) {
                 Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(joinButtonText, fontWeight = FontWeight.Bold)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(joinButtonText), fontWeight = FontWeight.Bold)
             }
 
             TextButton(
@@ -579,8 +579,9 @@ fun DonateDialog(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
                 ) {
+                    val laterText = com.coolappstore.everdialer.by.svhp.controller.util.tr("Later")
                     Text(
-                        if (secondsRemaining > 0) "Later (${secondsRemaining}s)" else "Later",
+                        if (secondsRemaining > 0) "$laterText (${secondsRemaining}s)" else laterText,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

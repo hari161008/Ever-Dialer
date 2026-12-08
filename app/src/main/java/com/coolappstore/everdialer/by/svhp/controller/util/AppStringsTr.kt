@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsTr {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsTr {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsTr {
         m["e.g. Work, Family, Banking"] = "örn. İş, Aile, Bankacılık"
         m["e.g. Work, Family, Friends"] = "örn. İş, Aile, Arkadaşlar"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "Etkin: Hızlı Arama Kayıtları ve SMS Motoru"
+        m["Active: Standard Legacy Logic"] = "Etkin: Standart Eski Mantık"
+        m["Activities"] = "Etkinlikler"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Play Store dışından yüklendiğinde varsayılan çevirici yapmak için Android 14+ üzerinde \"Kısıtlı ayarlara izin ver\" gerekir."
+        m["Animals & Nature"] = "Hayvanlar ve Doğa"
+        m["Call Logs & SMS"] = "Arama Kayıtları ve SMS"
+        m["Composer & Emoji"] = "Oluşturucu ve Emoji"
+        m["Custom Pack"] = "Özel Paket"
+        m["Custom emoji pack loaded"] = "Özel emoji paketi yüklendi"
+        m["Custom emoji pack removed"] = "Özel emoji paketi kaldırıldı"
+        m["Debug"] = "Hata Ayıklama"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "Hata Ayıklama: Arka planda liste hazırlama, toplu sorgular ve hafif satırlar"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "Bu anahtar kapalıyken mevcut Arama Kayıtları ve SMS mantığı korunur. Açıldığında optimize edilmiş hatta geçer ve uygulamayı yeniden başlatır."
+        m["Fast Call Logs & SMS Engine"] = "Hızlı Arama Kayıtları ve SMS Motoru"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "Hızlı Arama Kayıtları, SMS Motoru ve deneysel seçenekler"
+        m["Flags"] = "Bayraklar"
+        m["Food & Drink"] = "Yiyecek ve İçecek"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "En iyi sonuçlar için gelen aramalar için sistemin varsayılan titreşimini kapatın. Aksi halde sistem ve Ever Dialer desenleri çakışabilir."
+        m["Frequently"] = "Sık arananlar"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "Ever Dialer'ın gelen aramaları doğru algılayabilmesi için telefon durumu iznini verin."
+        m["Join Channel"] = "Kanala Katıl"
+        m["Join Group"] = "Gruba Katıl"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "Arama kayıtlarını ve SMS'leri ana iş parçacığı dışında yükler, başlangıç yenileme yoğunluğunu önler ve kaydırmayı akıcı tutar. Değiştirmek uygulamayı yeniden başlatır."
+        m["Long-press Ever Dialer icon → tap App info"] = "Ever Dialer simgesine basılı tut → Uygulama bilgisi"
+        m["Name"] = "Ad"
+        m["No emojis found"] = "Emoji bulunamadı"
+        m["Objects"] = "Nesneler"
+        m["People & Body"] = "Kişiler ve Vücut"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "Bir emoji yazı tipi (.ttf, .otf) veya paketi (.zip, .json, .txt) seçin"
+        m["Recent"] = "Son Kullanılanlar"
+        m["Recently called"] = "Son arananlar"
+        m["Record your own haptic rhythm"] = "Kendi dokunsal ritmini kaydet"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "Sohbette mikrofon düğmesini akıcı bir emoji seçiciyle değiştir"
+        m["Replace voice button with emoji picker"] = "Ses düğmesini emoji seçiciyle değiştir"
+        m["Return here and set as default dialer. Enjoy!"] = "Buraya dön ve varsayılan çevirici olarak ayarla. Keyfini çıkar!"
+        m["Return here — incoming calls will now show full-screen"] = "Buraya dön — gelen aramalar artık tam ekran görünecek"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "SMS Sohbet Özelleştirme: Özel emoji yazı tipi veya paketi içe aktar"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "SMS Sohbet Özelleştirme: Ses düğmesini emoji seçiciyle değiştir"
+        m["Search emojis"] = "Emoji ara"
+        m["Smileys & Emotion"] = "İfadeler ve Duygular"
+        m["Symbols"] = "Semboller"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "Sistem arama titreşimi devre dışı. Ever Dialer zil dokunsallığını cihazınızın dokunma geri bildirim motoru üzerinden yönlendirerek özel desenlerin akıcı çalışmasını sağlar."
+        m["Tap \"Allow restricted settings\""] = "\"Kısıtlı ayarlara izin ver\"e dokun"
+        m["Tap \"Enable\" below to open system settings"] = "Sistem ayarlarını açmak için aşağıda \"Etkinleştir\"e dokun"
+        m["Tap the ⋮ menu (top-right corner)"] = "⋮ menüsüne dokun (sağ üst köşe)"
+        m["Touch Engine Routing Active"] = "Dokunma Motoru Yönlendirmesi Etkin"
+        m["Travel & Places"] = "Seyahat ve Yerler"
+        m["Turn off system vibration for calls"] = "Aramalar için sistem titreşimini kapatın"
+        m["Turn on \"Allow full screen notifications\""] = "\"Tam ekran bildirimlere izin ver\"i aç"
+        m["Unsupported or invalid emoji pack file"] = "Desteklenmeyen veya geçersiz emoji paketi dosyası"
+        m["Use custom emoji pack"] = "Özel emoji paketi kullan"
+
+        m["Container size"] = "Kapsayıcı boyutu"
     }
 }

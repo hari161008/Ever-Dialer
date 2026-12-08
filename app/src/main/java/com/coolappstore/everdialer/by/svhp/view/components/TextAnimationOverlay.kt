@@ -56,6 +56,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -73,6 +74,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
@@ -84,14 +86,19 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiFontFamily
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.TextAnimationConfig
 import kotlinx.coroutines.delay
@@ -127,7 +134,8 @@ internal data class ResolvedTextVisuals(
     val style: TextStyle,
     val typeface: Typeface,
     val textScaleX: Float = 1f,
-    val textSkewX: Float = 0f
+    val textSkewX: Float = 0f,
+    val emojiTypeface: Typeface? = null
 )
 
 @Composable
@@ -190,11 +198,26 @@ internal fun rememberResolvedTextVisuals(textStyle: TextStyle): ResolvedTextVisu
         }
         ?: Typeface.DEFAULT
 
+    val customEmojiFontFamily = LocalCustomEmojiFontFamily.current
+    val resolvedEmojiTypeface = remember(resolver, customEmojiFontFamily) {
+        if (customEmojiFontFamily != null) {
+            runCatching {
+                resolver.resolve(
+                    fontFamily = customEmojiFontFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontStyle = FontStyle.Normal,
+                    fontSynthesis = FontSynthesis.All
+                ).value as? Typeface
+            }.getOrNull()
+        } else null
+    }
+
     return ResolvedTextVisuals(
         style = effectiveStyle,
         typeface = resolvedTypeface,
         textScaleX = effectiveTransform?.scaleX ?: 1f,
-        textSkewX = effectiveTransform?.skewX ?: 0f
+        textSkewX = effectiveTransform?.skewX ?: 0f,
+        emojiTypeface = resolvedEmojiTypeface
     )
 }
 
@@ -255,7 +278,7 @@ class SendButtonBurstController {
     }
 
     fun emitBurstFromBoxes(
-        boxesInRoot: List<Pair<Char, Rect>>,
+        boxesInRoot: List<Pair<String, Rect>>,
         config: TextAnimationConfig,
         tintColor: Color
     ) {
@@ -276,7 +299,7 @@ class SendButtonBurstController {
             boxesInRoot
         }
 
-        sampled.forEachIndexed { idx, (ch, box) ->
+        sampled.forEachIndexed { idx, (glyph, box) ->
             val sx = box.center.x
             val sy = box.center.y
             repeat(perChar) { p ->
@@ -286,7 +309,7 @@ class SendButtonBurstController {
                 burstParticles.add(
                     AnimParticle(
                         id = burstEpoch * 1000L + idx * 32L + p,
-                        char = ch,
+                        glyph = glyph,
                         kind = config.scatterInto,
                         startX = sx + jitterX,
                         startY = sy + jitterY,
@@ -364,27 +387,190 @@ fun Modifier.drawSendBurstOverlay(controller: SendButtonBurstController?): Modif
         }
 }
 
+private data class GraphemeSlice(
+    val start: Int,
+    val end: Int,
+    val glyph: String
+)
+
+private fun isWhitespaceCluster(glyph: String): Boolean =
+    glyph.isEmpty() || glyph.all { it.isWhitespace() }
+
+private fun containsEmojiCodePoint(glyph: String): Boolean {
+    var i = 0
+    while (i < glyph.length) {
+        val cp = Character.codePointAt(glyph, i)
+        if (CustomEmojiPackManager.isEmojiCodePoint(cp)) return true
+        i += Character.charCount(cp)
+    }
+    return false
+}
+
+private fun graphemeSlicesInRange(text: String, start: Int, end: Int): List<GraphemeSlice> {
+    val safeStart = start.coerceIn(0, text.length)
+    val safeEnd = end.coerceIn(safeStart, text.length)
+    if (text.isEmpty() || safeStart >= safeEnd) return emptyList()
+    val bi = java.text.BreakIterator.getCharacterInstance()
+    bi.setText(text)
+    val slices = ArrayList<GraphemeSlice>((safeEnd - safeStart).coerceAtLeast(1))
+    var segStart = if (bi.isBoundary(safeStart)) safeStart else {
+        val prev = bi.preceding(safeStart)
+        if (prev != java.text.BreakIterator.DONE) prev else safeStart
+    }
+    while (segStart < safeEnd) {
+        val rawEnd = bi.following(segStart)
+        val segEnd = if (rawEnd == java.text.BreakIterator.DONE) text.length else rawEnd
+        if (segEnd <= segStart) break
+        if (segEnd > safeStart && segStart < safeEnd) {
+            slices.add(GraphemeSlice(segStart, segEnd, text.substring(segStart, segEnd)))
+        }
+        segStart = segEnd
+    }
+    return slices
+}
+
+private fun alignDiffBoundsToGraphemes(
+    oldText: String,
+    newText: String,
+    rawPrefix: Int,
+    rawSuffix: Int
+): Pair<Int, Int> {
+    val oldBi = java.text.BreakIterator.getCharacterInstance().apply { setText(oldText) }
+    val newBi = java.text.BreakIterator.getCharacterInstance().apply { setText(newText) }
+    var prefix = rawPrefix.coerceIn(0, min(oldText.length, newText.length))
+    while (prefix > 0 && (!oldBi.isBoundary(prefix) || !newBi.isBoundary(prefix))) {
+        prefix--
+    }
+    val maxSuffix = (min(oldText.length, newText.length) - prefix).coerceAtLeast(0)
+    var suffix = rawSuffix.coerceIn(0, maxSuffix)
+    while (suffix > 0 && (
+            !oldBi.isBoundary(oldText.length - suffix) ||
+            !newBi.isBoundary(newText.length - suffix)
+        )
+    ) {
+        suffix--
+    }
+    return prefix to suffix
+}
+
+private fun clusterBoundingBox(layoutResult: TextLayoutResult, start: Int, end: Int): Rect? {
+    val totalLen = layoutResult.layoutInput.text.length
+    val s = start.coerceIn(0, totalLen)
+    val e = end.coerceIn(s, totalLen)
+    if (s >= e) return null
+    var union: Rect? = null
+    for (i in s until e) {
+        val b = runCatching { layoutResult.getBoundingBox(i) }.getOrNull() ?: continue
+        if (b.width <= 0f && b.height <= 0f) continue
+        union = if (union == null) b else Rect(
+            left = min(union.left, b.left),
+            top = min(union.top, b.top),
+            right = max(union.right, b.right),
+            bottom = max(union.bottom, b.bottom)
+        )
+    }
+    return union
+}
+
+private fun isComplexShapingCodePoint(cp: Int): Boolean = when (cp) {
+    in 0x0600..0x06FF, // Arabic
+    in 0x0700..0x074F, // Syriac
+    in 0x0750..0x077F, // Arabic Supplement
+    in 0x0780..0x07BF, // Thaana
+    in 0x07C0..0x07FF, // N'Ko
+    in 0x08A0..0x08FF, // Arabic Extended-A
+    in 0x0900..0x0DFF, // Indic scripts (Devanagari..Sinhala)
+    in 0x0E00..0x0E7F, // Thai
+    in 0x0E80..0x0EFF, // Lao
+    in 0x0F00..0x0FFF, // Tibetan
+    in 0x1000..0x109F, // Myanmar
+    in 0x1100..0x11FF, // Hangul Jamo
+    in 0x1780..0x17FF, // Khmer
+    in 0x1800..0x18AF, // Mongolian
+    in 0x3130..0x318F, // Hangul Compatibility Jamo
+    in 0xA960..0xA97F, // Hangul Jamo Extended-A
+    in 0xD7B0..0xD7FF, // Hangul Jamo Extended-B
+    in 0xFB50..0xFDFF, // Arabic Presentation Forms-A
+    in 0xFE70..0xFEFF -> true // Arabic Presentation Forms-B
+    else -> false
+}
+
+private fun isComplexShapingGlyph(glyph: String): Boolean {
+    var i = 0
+    while (i < glyph.length) {
+        val cp = Character.codePointAt(glyph, i)
+        if (isComplexShapingCodePoint(cp)) return true
+        i += Character.charCount(cp)
+    }
+    return false
+}
+
+private fun isRtlCodePoint(cp: Int): Boolean {
+    val dir = Character.getDirectionality(cp)
+    return dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT ||
+        dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC ||
+        dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT_EMBEDDING ||
+        dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT_OVERRIDE
+}
+
+private fun textHasStrongRtl(text: String): Boolean {
+    var i = 0
+    while (i < text.length) {
+        val cp = Character.codePointAt(text, i)
+        if (isRtlCodePoint(cp)) return true
+        val dir = Character.getDirectionality(cp)
+        if (dir == Character.DIRECTIONALITY_LEFT_TO_RIGHT) return false
+        i += Character.charCount(cp)
+    }
+    return false
+}
+
+private fun isOffsetRtl(layoutResult: TextLayoutResult, offset: Int): Boolean {
+    val len = layoutResult.layoutInput.text.length
+    if (len == 0) return false
+    val line = runCatching { layoutResult.getLineForOffset(offset.coerceIn(0, len)) }.getOrElse { 0 }
+    val probe = (offset - 1).coerceIn(0, len - 1)
+    val bidi = runCatching { layoutResult.getBidiRunDirection(probe) }.getOrNull()
+    val para = runCatching { layoutResult.getParagraphDirection(line) }.getOrNull()
+    return bidi == ResolvedTextDirection.Rtl || (bidi == null && para == ResolvedTextDirection.Rtl)
+}
+
+private fun lineContextForSlice(text: String, start: Int, end: Int): Triple<String, Int, Int> {
+    val s = start.coerceIn(0, text.length)
+    val e = end.coerceIn(s, text.length)
+    val lineStart = text.lastIndexOf('\n', (s - 1).coerceAtLeast(0)).let { if (it < 0) 0 else it + 1 }
+    val lineEnd = text.indexOf('\n', e).let { if (it < 0) text.length else it }
+    val ctx = text.substring(lineStart, lineEnd)
+    return Triple(ctx, (s - lineStart).coerceIn(0, ctx.length), (e - lineStart).coerceIn(0, ctx.length))
+}
+
 internal data class EnteringGlyphAnim(
     val id: Long,
     val index: Int,
-    val char: Char,
+    val endIndex: Int,
+    val glyph: String,
     val startMs: Long,
-    val initialAngleDeg: Float
+    val initialAngleDeg: Float,
+    val isComplexScript: Boolean = false
 )
 
 internal data class DeletedGhostGlyph(
     val id: Long,
-    val char: Char,
+    val glyph: String,
     val rect: Rect,
     val fontSizePx: Float,
     val color: Color,
     val startMs: Long,
-    val durationMs: Long
+    val durationMs: Long,
+    val contextText: String = "",
+    val startInContext: Int = 0,
+    val endInContext: Int = 0,
+    val isRtl: Boolean = false
 )
 
 internal data class AnimParticle(
     val id: Long,
-    val char: Char,
+    val glyph: String,
     val kind: String,
     val startX: Float,
     val startY: Float,
@@ -398,7 +584,11 @@ internal data class AnimParticle(
     val color: Color,
     val startMs: Long,
     val lifetimeMs: Long,
-    val flutterPhase: Float
+    val flutterPhase: Float,
+    val contextText: String = "",
+    val startInContext: Int = 0,
+    val endInContext: Int = 0,
+    val isRtl: Boolean = false
 )
 
 internal data class CaretTrailSample(
@@ -459,7 +649,12 @@ internal fun computeGlyphAwareCaretTarget(
     val safeOffset = selectionStart.coerceIn(0, layoutResult.layoutInput.text.length)
     val rawCursorRect = runCatching { layoutResult.getCursorRect(safeOffset) }.getOrNull() ?: return null
     val prevChar: Char? = when {
-        safeOffset > 0 && text.isNotEmpty() -> text[(safeOffset - 1).coerceIn(0, text.lastIndex)]
+        safeOffset > 0 && text.isNotEmpty() -> {
+            val prevIdx = runCatching {
+                Character.offsetByCodePoints(text, safeOffset.coerceAtMost(text.length), -1)
+            }.getOrElse { (safeOffset - 1).coerceIn(0, text.lastIndex) }
+            text[prevIdx]
+        }
         text.isNotEmpty() -> text[0]
         else -> null
     }
@@ -467,9 +662,12 @@ internal fun computeGlyphAwareCaretTarget(
     val baselineY = rawCursorRect.top + (rawCursorRect.height * 0.84f)
     val targetHeight = (rawCursorRect.height * heightFactor).coerceAtLeast(10f)
     val targetTop = baselineY - targetHeight
-    val targetBlockWidth = if (safeOffset > 0 && safeOffset - 1 < layoutResult.layoutInput.text.length) {
-        runCatching { layoutResult.getBoundingBox(safeOffset - 1).width }
-            .getOrElse { defaultCharWidthPx }
+    val targetBlockWidth = if (safeOffset > 0 && text.isNotEmpty()) {
+        val bi = java.text.BreakIterator.getCharacterInstance().apply { setText(text) }
+        val prevStart = bi.preceding(safeOffset.coerceAtMost(text.length)).let {
+            if (it == java.text.BreakIterator.DONE) (safeOffset - 1).coerceAtLeast(0) else it
+        }
+        (clusterBoundingBox(layoutResult, prevStart, safeOffset)?.width ?: defaultCharWidthPx)
             .takeIf { it > 1f }
             ?.coerceAtLeast(defaultCharWidthPx * 0.6f)
             ?: defaultCharWidthPx
@@ -501,15 +699,19 @@ internal fun resolveCursorColor(
 
 private fun spawnCharParticles(
     targetList: MutableList<AnimParticle>,
-    ch: Char,
+    glyph: String,
     box: Rect,
     config: TextAnimationConfig,
     baseColor: Color,
     nowMs: Long,
     nextId: () -> Long,
-    burstTarget: Offset? = null
+    burstTarget: Offset? = null,
+    contextText: String = "",
+    startInContext: Int = 0,
+    endInContext: Int = 0,
+    isRtl: Boolean = false
 ) {
-    if (!config.scatter || ch.isWhitespace()) return
+    if (!config.scatter || isWhitespaceCluster(glyph)) return
     val count = config.particlesPerChar
     repeat(count) { i ->
         val px = box.left + Random.nextFloat() * max(6f, box.width)
@@ -544,7 +746,7 @@ private fun spawnCharParticles(
         targetList.add(
             AnimParticle(
                 id = nextId() + i,
-                char = ch,
+                glyph = glyph,
                 kind = config.scatterInto,
                 startX = px,
                 startY = py,
@@ -558,7 +760,11 @@ private fun spawnCharParticles(
                 color = pickParticleColor(config.scatterInto, baseColor),
                 startMs = nowMs,
                 lifetimeMs = lifetime,
-                flutterPhase = Random.nextFloat() * 6.28f
+                flutterPhase = Random.nextFloat() * 6.28f,
+                contextText = contextText,
+                startInContext = startInContext,
+                endInContext = endInContext,
+                isRtl = isRtl
             )
         )
     }
@@ -571,7 +777,8 @@ internal fun DrawScope.drawDeletionParticles(
     offsetY: Float = 0f,
     typeface: Typeface = Typeface.DEFAULT,
     textScaleX: Float = 1f,
-    textSkewX: Float = 0f
+    textSkewX: Float = 0f,
+    emojiTypeface: Typeface? = null
 ) {
     if (particles.isEmpty()) return
     val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -647,12 +854,26 @@ internal fun DrawScope.drawDeletionParticles(
                 drawIntoCanvas { canvas ->
                     textPaint.color = drawCol.toArgb()
                     textPaint.textSize = (p.sizePx * scale).coerceAtLeast(10f)
-                    textPaint.typeface = typeface
+                    textPaint.typeface = if (emojiTypeface != null && containsEmojiCodePoint(p.glyph)) emojiTypeface else typeface
                     textPaint.textScaleX = textScaleX
                     textPaint.textSkewX = textSkewX
                     canvas.nativeCanvas.save()
                     canvas.nativeCanvas.rotate(rot, posX, posY)
-                    canvas.nativeCanvas.drawText(p.char.toString(), posX, posY, textPaint)
+                    if (p.contextText.isNotEmpty() && p.startInContext < p.endInContext && p.endInContext <= p.contextText.length) {
+                        canvas.nativeCanvas.drawTextRun(
+                            p.contextText,
+                            p.startInContext,
+                            p.endInContext,
+                            0,
+                            p.contextText.length,
+                            posX,
+                            posY,
+                            p.isRtl,
+                            textPaint
+                        )
+                    } else {
+                        canvas.nativeCanvas.drawText(p.glyph, posX, posY, textPaint)
+                    }
                     canvas.nativeCanvas.restore()
                 }
             }
@@ -677,7 +898,8 @@ internal fun DrawScope.drawEnteringGlyphs(
     nowMs: Long,
     typeface: Typeface = Typeface.DEFAULT,
     textScaleX: Float = 1f,
-    textSkewX: Float = 0f
+    textSkewX: Float = 0f,
+    emojiTypeface: Typeface? = null
 ) {
     if (entering.isEmpty() || text.isEmpty()) return
     val easing = textAnimEasing(config.curve)
@@ -689,14 +911,14 @@ internal fun DrawScope.drawEnteringGlyphs(
     }
 
     for (item in entering) {
-        if (item.index < 0 || item.index >= text.length) continue
-        if (text[item.index] != item.char) continue
+        if (item.index < 0 || item.endIndex > text.length || item.endIndex <= item.index) continue
+        if (text.substring(item.index, item.endIndex) != item.glyph) continue
         val elapsed = nowMs - item.startMs
         if (elapsed < 0L || elapsed >= duration) continue
         val rawT = (elapsed.toFloat() / duration).coerceIn(0f, 1f)
         val p = easing.transform(rawT)
 
-        val box = runCatching { layoutResult.getBoundingBox(item.index) }.getOrNull() ?: continue
+        val box = clusterBoundingBox(layoutResult, item.index, item.endIndex) ?: continue
         if (box.width <= 0f && box.height <= 0f) continue
 
         val slideY = if (config.slideFromAbove) -(1f - p) * 20.dp.toPx() else 0f
@@ -707,12 +929,25 @@ internal fun DrawScope.drawEnteringGlyphs(
 
         val cx = box.center.x
         val cy = box.center.y + slideY
+        if (item.isComplexScript) {
+            val haloAlpha = (0.34f * (1f - rawT)).coerceIn(0f, 0.4f)
+            if (haloAlpha > 0.01f) {
+                val r = max(box.width, box.height) * (0.45f + 0.35f * p)
+                drawCircle(
+                    color = textColor.copy(alpha = haloAlpha),
+                    radius = r.coerceAtLeast(8f),
+                    center = Offset(cx, cy)
+                )
+            }
+            continue
+        }
         val baseline = runCatching {
             val line = layoutResult.getLineForOffset(item.index)
             layoutResult.getLineBaseline(line)
         }.getOrElse { box.bottom - fontSizePx * 0.18f }
 
         drawIntoCanvas { canvas ->
+            paint.typeface = if (emojiTypeface != null && containsEmojiCodePoint(item.glyph)) emojiTypeface else typeface
             paint.color = textColor.copy(alpha = alpha).toArgb()
             paint.textSize = fontSizePx
             paint.maskFilter = if (blurPx > 0.75f) {
@@ -725,7 +960,7 @@ internal fun DrawScope.drawEnteringGlyphs(
             canvas.nativeCanvas.rotate(rot)
             canvas.nativeCanvas.scale(scale, scale)
             canvas.nativeCanvas.translate(-cx, -box.center.y)
-            canvas.nativeCanvas.drawText(item.char.toString(), box.left, baseline, paint)
+            canvas.nativeCanvas.drawText(item.glyph, box.left, baseline, paint)
             canvas.nativeCanvas.restore()
             paint.maskFilter = null
         }
@@ -737,7 +972,8 @@ internal fun DrawScope.drawDeletedGhostGlyphs(
     nowMs: Long,
     typeface: Typeface = Typeface.DEFAULT,
     textScaleX: Float = 1f,
-    textSkewX: Float = 0f
+    textSkewX: Float = 0f,
+    emojiTypeface: Typeface? = null
 ) {
     if (ghosts.isEmpty()) return
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -754,18 +990,34 @@ internal fun DrawScope.drawDeletedGhostGlyphs(
         val scale = (1f - t * 0.2f).coerceAtLeast(0.75f)
 
         drawIntoCanvas { canvas ->
+            paint.typeface = if (emojiTypeface != null && containsEmojiCodePoint(g.glyph)) emojiTypeface else typeface
             paint.color = g.color.copy(alpha = alpha).toArgb()
             paint.textSize = g.fontSizePx
             canvas.nativeCanvas.save()
             canvas.nativeCanvas.translate(g.rect.center.x, g.rect.center.y + yOffset)
             canvas.nativeCanvas.scale(scale, scale)
             canvas.nativeCanvas.translate(-g.rect.center.x, -g.rect.center.y)
-            canvas.nativeCanvas.drawText(
-                g.char.toString(),
-                g.rect.left,
-                g.rect.bottom - g.fontSizePx * 0.18f,
-                paint
-            )
+            val baseline = g.rect.bottom - g.fontSizePx * 0.18f
+            if (g.contextText.isNotEmpty() && g.startInContext < g.endInContext && g.endInContext <= g.contextText.length) {
+                canvas.nativeCanvas.drawTextRun(
+                    g.contextText,
+                    g.startInContext,
+                    g.endInContext,
+                    0,
+                    g.contextText.length,
+                    g.rect.left,
+                    baseline,
+                    g.isRtl,
+                    paint
+                )
+            } else {
+                canvas.nativeCanvas.drawText(
+                    g.glyph,
+                    g.rect.left,
+                    baseline,
+                    paint
+                )
+            }
             canvas.nativeCanvas.restore()
         }
     }
@@ -825,7 +1077,8 @@ internal fun DrawScope.drawAnimatedCaretAndTrail(
     cursorColor: Color,
     config: TextAnimationConfig,
     lastEditMs: Long,
-    nowMs: Long
+    nowMs: Long,
+    isRtlCaret: Boolean = false
 ) {
     // 1. Cursor Trail (ring buffer of up to 6 recent cursor positions)
     if (config.cursorTrail && trailPoints.isNotEmpty()) {
@@ -895,15 +1148,16 @@ internal fun DrawScope.drawAnimatedCaretAndTrail(
             val w = max(charWidthHintPx, 8.dp.toPx()) + speedStretch * 0.6f
             val squeezeH = (h - squeezeDelta * 0.8f).coerceAtLeast(6.dp.toPx())
             val yTop = caretTop + (h - squeezeH) / 2f
+            val blockLeft = if (isRtlCaret) (caretX - w).coerceAtLeast(0f) else caretX
             drawRoundRect(
                 color = cursorColor.copy(alpha = blinkAlpha * 0.36f),
-                topLeft = Offset(caretX, yTop),
+                topLeft = Offset(blockLeft, yTop),
                 size = Size(w, squeezeH),
                 cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
             )
             drawRoundRect(
                 color = col.copy(alpha = blinkAlpha * 0.72f),
-                topLeft = Offset(caretX, yTop),
+                topLeft = Offset(blockLeft, yTop),
                 size = Size(w, squeezeH),
                 cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
                 style = Stroke(width = 1.4.dp.toPx())
@@ -912,17 +1166,18 @@ internal fun DrawScope.drawAnimatedCaretAndTrail(
         PreferenceManager.TEXT_ANIM_CURSOR_SHAPE_UNDERLINE -> {
             val w = max(charWidthHintPx * 1.05f, 12.dp.toPx()) + speedStretch * 0.8f
             val barH = 2.5.dp.toPx()
+            val barLeft = if (isRtlCaret) (caretX - w).coerceAtLeast(0f) else caretX
             if (config.liquidCursor) {
                 drawRoundRect(
                     color = cursorColor.copy(alpha = blinkAlpha * 0.30f),
-                    topLeft = Offset(caretX - 1.5.dp.toPx(), caretBottom - barH - 1.5.dp.toPx()),
+                    topLeft = Offset(barLeft - 1.5.dp.toPx(), caretBottom - barH - 1.5.dp.toPx()),
                     size = Size(w + 3.dp.toPx(), barH + 3.dp.toPx()),
                     cornerRadius = CornerRadius(barH, barH)
                 )
             }
             drawRoundRect(
                 color = col,
-                topLeft = Offset(caretX, caretBottom - barH),
+                topLeft = Offset(barLeft, caretBottom - barH),
                 size = Size(w, barH),
                 cornerRadius = CornerRadius(barH, barH)
             )
@@ -951,18 +1206,22 @@ internal fun DrawScope.drawAnimatedCaretAndTrail(
 
 private class MaskIndicesVisualTransformation(
     private val base: VisualTransformation,
-    private val maskedIndices: Set<Int>
+    private val maskedRanges: List<IntRange>
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val baseTransformed = base.filter(text)
-        if (maskedIndices.isEmpty()) return baseTransformed
+        if (maskedRanges.isEmpty()) return baseTransformed
         val origLen = baseTransformed.text.length
         val styled = buildAnnotatedString {
             append(baseTransformed.text)
-            for (rawIdx in maskedIndices) {
-                val mappedIdx = runCatching { baseTransformed.offsetMapping.originalToTransformed(rawIdx) }.getOrElse { rawIdx }
-                if (mappedIdx in 0 until origLen) {
-                    addStyle(SpanStyle(color = Color.Transparent), mappedIdx, mappedIdx + 1)
+            for (range in maskedRanges) {
+                if (range.isEmpty()) continue
+                val mappedStart = runCatching { baseTransformed.offsetMapping.originalToTransformed(range.first) }.getOrElse { range.first }
+                val mappedEnd = runCatching { baseTransformed.offsetMapping.originalToTransformed(range.last + 1) }.getOrElse { range.last + 1 }
+                val safeStart = mappedStart.coerceIn(0, origLen)
+                val safeEnd = mappedEnd.coerceIn(safeStart, origLen)
+                if (safeEnd > safeStart) {
+                    addStyle(SpanStyle(brush = SolidColor(Color.Transparent), alpha = 0f), safeStart, safeEnd)
                 }
             }
         }
@@ -972,10 +1231,10 @@ private class MaskIndicesVisualTransformation(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is MaskIndicesVisualTransformation) return false
-        return base == other.base && maskedIndices == other.maskedIndices
+        return base == other.base && maskedRanges == other.maskedRanges
     }
 
-    override fun hashCode(): Int = 31 * base.hashCode() + maskedIndices.hashCode()
+    override fun hashCode(): Int = 31 * base.hashCode() + maskedRanges.hashCode()
 }
 
 /**
@@ -1008,6 +1267,7 @@ private class BasicFieldAnimDriver(
     val animatedCursorHeight = Animatable(fontSizePx * 0.54f)
     val animatedBlockWidth = Animatable(fontSizePx * 0.56f)
     var hasInitializedVertCaret by mutableStateOf(false)
+    var lastParaRtl by mutableStateOf<Boolean?>(null)
 
     fun onTextLayoutResult(res: TextLayoutResult) {
         latestLayout = res
@@ -1062,13 +1322,14 @@ private fun rememberBasicFieldAnimDriver(
         driver.rainbowCharStep++
 
         val minLen = min(oldText.length, newText.length)
-        var prefix = 0
-        while (prefix < minLen && oldText[prefix] == newText[prefix]) prefix++
-        var suffix = 0
-        val maxSuffix = minLen - prefix
-        while (suffix < maxSuffix && oldText[oldText.length - 1 - suffix] == newText[newText.length - 1 - suffix]) {
-            suffix++
+        var rawPrefix = 0
+        while (rawPrefix < minLen && oldText[rawPrefix] == newText[rawPrefix]) rawPrefix++
+        var rawSuffix = 0
+        val maxRawSuffix = minLen - rawPrefix
+        while (rawSuffix < maxRawSuffix && oldText[oldText.length - 1 - rawSuffix] == newText[newText.length - 1 - rawSuffix]) {
+            rawSuffix++
         }
+        val (prefix, suffix) = alignDiffBoundsToGraphemes(oldText, newText, rawPrefix, rawSuffix)
 
         val removedLen = oldText.length - prefix - suffix
         val addedLen = newText.length - prefix - suffix
@@ -1078,18 +1339,19 @@ private fun rememberBasicFieldAnimDriver(
         }
 
         val charAnimEnabled = config.fromBlur || config.slideFromAbove || config.growFromPoint || config.rotateIn
-        if (addedLen > 0 && charAnimEnabled && visualTransformation == VisualTransformation.None) {
-            val startIdx = prefix
+        if (addedLen > 0 && charAnimEnabled && visualTransformation !is PasswordVisualTransformation) {
             val endIdx = newText.length - suffix
-            for (idx in startIdx until endIdx) {
+            for (slice in graphemeSlicesInRange(newText, prefix, endIdx)) {
                 val id = driver.nextAnimId++
                 driver.enteringGlyphs.add(
                     EnteringGlyphAnim(
                         id = id,
-                        index = idx,
-                        char = newText[idx],
+                        index = slice.start,
+                        endIndex = slice.end,
+                        glyph = slice.glyph,
                         startMs = now,
-                        initialAngleDeg = -26f
+                        initialAngleDeg = -26f,
+                        isComplexScript = isComplexShapingGlyph(slice.glyph)
                     )
                 )
             }
@@ -1103,13 +1365,14 @@ private fun rememberBasicFieldAnimDriver(
         val oldLayout = driver.lastLayoutSnapshot ?: driver.latestLayout
         if (removedLen > 0 && oldLayout != null) {
             val endDel = oldText.length - suffix
+            val deletedSlices = graphemeSlicesInRange(oldText, prefix, endDel)
             if (wasClearedBySend && sendBurstController != null) {
                 val boxes = buildList {
-                    for (idx in prefix until endDel) {
-                        if (idx < oldLayout.layoutInput.text.length && !oldText[idx].isWhitespace()) {
-                            val b = runCatching { oldLayout.getBoundingBox(idx) }.getOrNull() ?: continue
+                    for (slice in deletedSlices) {
+                        if (!isWhitespaceCluster(slice.glyph)) {
+                            val b = clusterBoundingBox(oldLayout, slice.start, slice.end) ?: continue
                             add(
-                                oldText[idx] to Rect(
+                                slice.glyph to Rect(
                                     b.left + driver.innerOriginInRoot.x,
                                     b.top + driver.innerOriginInRoot.y,
                                     b.right + driver.innerOriginInRoot.x,
@@ -1125,34 +1388,41 @@ private fun rememberBasicFieldAnimDriver(
                 val sendLocalTarget = sendBurstController?.sendButtonCenterInRoot?.let {
                     Offset(it.x - driver.innerOriginInRoot.x, it.y - driver.innerOriginInRoot.y)
                 }
-                for (idx in prefix until endDel) {
-                    if (idx < oldLayout.layoutInput.text.length) {
-                        val b = runCatching { oldLayout.getBoundingBox(idx) }.getOrNull() ?: continue
-                        val ch = oldText[idx]
-                        if (config.fadeOut && !ch.isWhitespace()) {
-                            driver.deletedGhosts.add(
-                                DeletedGhostGlyph(
-                                    id = driver.nextAnimId++,
-                                    char = ch,
-                                    rect = b,
-                                    fontSizePx = fontSizePx,
-                                    color = resolvedTextColor,
-                                    startMs = now,
-                                    durationMs = (config.characterDurationMs * 0.9f).toLong().coerceAtLeast(140L)
-                                )
+                for (slice in deletedSlices) {
+                    val b = clusterBoundingBox(oldLayout, slice.start, slice.end) ?: continue
+                    val (ctxText, ctxStart, ctxEnd) = lineContextForSlice(oldText, slice.start, slice.end)
+                    val rtlSlice = isOffsetRtl(oldLayout, slice.end)
+                    if (config.fadeOut && !isWhitespaceCluster(slice.glyph)) {
+                        driver.deletedGhosts.add(
+                            DeletedGhostGlyph(
+                                id = driver.nextAnimId++,
+                                glyph = slice.glyph,
+                                rect = b,
+                                fontSizePx = fontSizePx,
+                                color = resolvedTextColor,
+                                startMs = now,
+                                durationMs = (config.characterDurationMs * 0.9f).toLong().coerceAtLeast(140L),
+                                contextText = ctxText,
+                                startInContext = ctxStart,
+                                endInContext = ctxEnd,
+                                isRtl = rtlSlice
                             )
-                        }
-                        spawnCharParticles(
-                            targetList = driver.particles,
-                            ch = ch,
-                            box = b,
-                            config = config,
-                            baseColor = resolvedTextColor,
-                            nowMs = now,
-                            nextId = { driver.nextAnimId++ },
-                            burstTarget = if (driver.particles.size < 36) sendLocalTarget else null
                         )
                     }
+                    spawnCharParticles(
+                        targetList = driver.particles,
+                        glyph = slice.glyph,
+                        box = b,
+                        config = config,
+                        baseColor = resolvedTextColor,
+                        nowMs = now,
+                        nextId = { driver.nextAnimId++ },
+                        burstTarget = if (driver.particles.size < 36) sendLocalTarget else null,
+                        contextText = ctxText,
+                        startInContext = ctxStart,
+                        endInContext = ctxEnd,
+                        isRtl = rtlSlice
+                    )
                 }
             }
         }
@@ -1219,10 +1489,14 @@ private fun rememberBasicFieldAnimDriver(
                     val targetRect = runCatching { layout.getCursorRect(safeIdx) }.getOrNull()
                     if (targetRect != null) {
                         val tx = targetRect.left
+                        val curLine = runCatching { layout.getLineForOffset(safeIdx) }.getOrElse { 0 }
+                        val curParaRtl = runCatching { layout.getParagraphDirection(curLine) == ResolvedTextDirection.Rtl }.getOrElse { false }
+                        val prevParaRtl = driver.lastParaRtl
+                        driver.lastParaRtl = curParaRtl
                         val prevX = driver.animCaretX
                         val curTop = driver.animatedCursorTop.value
                         val curBot = curTop + driver.animatedCursorHeight.value
-                        if (prevX == null || !cfg.smoothCursor) {
+                        if (prevX == null || !cfg.smoothCursor || (prevParaRtl != null && prevParaRtl != curParaRtl)) {
                             driver.animCaretX = tx
                             driver.caretVelX = 0f
                         } else {
@@ -1267,6 +1541,7 @@ private fun AnimatedBasicFieldInnerBox(
     typeface: Typeface,
     textScaleX: Float,
     textSkewX: Float,
+    emojiTypeface: Typeface?,
     rawInner: @Composable () -> Unit
 ) {
     val density = LocalDensity.current
@@ -1286,19 +1561,24 @@ private fun AnimatedBasicFieldInnerBox(
                 drawContent()
                 driver.latestLayout?.let { layout ->
                     if (driver.enteringGlyphs.isNotEmpty()) {
-                        drawEnteringGlyphs(driver.enteringGlyphs, layout, text, resolvedTextColor, fontSizePx, driver.config, driver.nowMs, typeface, textScaleX, textSkewX)
+                        drawEnteringGlyphs(driver.enteringGlyphs, layout, text, resolvedTextColor, fontSizePx, driver.config, driver.nowMs, typeface, textScaleX, textSkewX, emojiTypeface)
                     }
                     if (driver.deletedGhosts.isNotEmpty()) {
-                        drawDeletedGhostGlyphs(driver.deletedGhosts, driver.nowMs, typeface, textScaleX, textSkewX)
+                        drawDeletedGhostGlyphs(driver.deletedGhosts, driver.nowMs, typeface, textScaleX, textSkewX, emojiTypeface)
                     }
                     if (driver.particles.isNotEmpty()) {
-                        drawDeletionParticles(driver.particles, driver.nowMs, typeface = typeface, textScaleX = textScaleX, textSkewX = textSkewX)
+                        drawDeletionParticles(driver.particles, driver.nowMs, typeface = typeface, textScaleX = textScaleX, textSkewX = textSkewX, emojiTypeface = emojiTypeface)
                     }
                     if (isFocused) {
                         val safeIdx = selection.start.coerceIn(0, layout.layoutInput.text.length)
                         val targetRect = runCatching { layout.getCursorRect(safeIdx) }.getOrNull()
                         val rawTargetX = targetRect?.left ?: 0f
-                        val hScrollOffset = if (singleLine && rawTargetX > size.width) (rawTargetX - size.width + 4.dp.toPx()) else 0f
+                        val hScrollOffset = when {
+                            !singleLine -> 0f
+                            rawTargetX > size.width -> rawTargetX - size.width + 4.dp.toPx()
+                            rawTargetX < 0f -> rawTargetX - 4.dp.toPx()
+                            else -> 0f
+                        }
                         val cx = ((driver.animCaretX ?: rawTargetX) - hScrollOffset).coerceIn(0f, max(0f, size.width - 2f))
                         val fallbackBottom = targetRect?.let { it.top + it.height * 0.84f } ?: max(fontSizePx * 0.84f, size.height - 2f)
                         val ct = if (driver.hasInitializedVertCaret) driver.animatedCursorTop.value else (fallbackBottom - fontSizePx * 0.54f)
@@ -1315,7 +1595,8 @@ private fun AnimatedBasicFieldInnerBox(
                             cursorColor = animatedCursorColor,
                             config = driver.config,
                             lastEditMs = driver.lastEditMs,
-                            nowMs = driver.nowMs
+                            nowMs = driver.nowMs,
+                            isRtlCaret = isOffsetRtl(layout, safeIdx)
                         )
                     }
                 }
@@ -1484,14 +1765,16 @@ fun AnimatedTypingBasicTextField(
         animConfigOverride = animConfigOverride
     )
 
-    val activeMaskedIndices = remember(driver.enteringGlyphs.size, driver.nowMs, driver.config.characterDurationMs) {
-        driver.enteringGlyphs.filter { driver.nowMs - it.startMs < driver.config.characterDurationMs }.map { it.index }.toSet()
+    val activeMaskedRanges = remember(driver.enteringGlyphs.size, driver.nowMs, driver.config.characterDurationMs) {
+        driver.enteringGlyphs
+            .filter { !it.isComplexScript && driver.nowMs - it.startMs < driver.config.characterDurationMs && it.endIndex > it.index }
+            .map { it.index until it.endIndex }
     }
-    val effectiveVisualTransform = remember(visualTransformation, activeMaskedIndices) {
-        if (activeMaskedIndices.isEmpty() || visualTransformation != VisualTransformation.None) {
+    val effectiveVisualTransform = remember(visualTransformation, activeMaskedRanges) {
+        if (activeMaskedRanges.isEmpty() || visualTransformation is PasswordVisualTransformation) {
             visualTransformation
         } else {
-            MaskIndicesVisualTransformation(visualTransformation, activeMaskedIndices)
+            MaskIndicesVisualTransformation(visualTransformation, activeMaskedRanges)
         }
     }
 
@@ -1532,6 +1815,7 @@ fun AnimatedTypingBasicTextField(
                     typeface = textVisuals.typeface,
                     textScaleX = textVisuals.textScaleX,
                     textSkewX = textVisuals.textSkewX,
+                    emojiTypeface = textVisuals.emojiTypeface,
                     rawInner = rawInner
                 )
             }
@@ -1844,6 +2128,8 @@ private fun AnimatedTypingFieldOverlay(
 ) {
     val config = rememberTextAnimationConfig()
     val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val textMeasurer = rememberTextMeasurer()
     val textVisuals = rememberResolvedTextVisuals(textStyle)
     val effectiveStyle = textVisuals.style
@@ -1883,26 +2169,40 @@ private fun AnimatedTypingFieldOverlay(
         val measured = runCatching {
             textMeasurer.measure(AnnotatedString(lastLine.ifEmpty { " " }), style = effectiveStyle)
         }.getOrNull()
-        val densityScale = 3f
+        val densityScale = density.density
         val startOffsetPx = (if (hasLeadingIcon) 48f else 16f) * densityScale
-        val rawX = startOffsetPx + (measured?.size?.width?.toFloat() ?: 0f)
-        val cx = rawX.coerceIn(startOffsetPx, max(startOffsetPx + 8f, boxWidthPx - 48f))
+        val measuredWidth = measured?.size?.width?.toFloat() ?: 0f
+        val isRtlLine = textHasStrongRtl(lastLine) || (lastLine.isBlank() && layoutDirection == LayoutDirection.Rtl)
+        val rawX = if (isRtlLine) {
+            boxWidthPx - 16f * densityScale - measuredWidth
+        } else {
+            startOffsetPx + measuredWidth
+        }
+        val minBound = min(startOffsetPx, max(16f * densityScale, boxWidthPx - 48f))
+        val maxBound = max(startOffsetPx + 8f, boxWidthPx - 48f)
+        val cx = rawX.coerceIn(minBound, maxBound)
         val cy = if (hasLabel) boxHeightPx * 0.54f else boxHeightPx * 0.50f
 
         if (text.length > old.length) {
             lastPopMs = now
             popPoint = Offset(cx, cy)
         } else if (text.length < old.length && old.isNotEmpty()) {
-            val removed = old.takeLast((old.length - text.length).coerceAtMost(4))
-            removed.forEachIndexed { idx, ch ->
+            val allSlices = graphemeSlicesInRange(old, 0, old.length)
+            val removed = allSlices.takeLast(min(4, max(1, (old.length - text.length))))
+            removed.forEachIndexed { idx, slice ->
+                val (ctxText, ctxStart, ctxEnd) = lineContextForSlice(old, slice.start, slice.end)
                 spawnCharParticles(
                     targetList = particles,
-                    ch = ch,
+                    glyph = slice.glyph,
                     box = Rect(cx - idx * 8f, cy - 12f, cx + 10f, cy + 14f),
                     config = config,
                     baseColor = inkColor,
                     nowMs = now,
-                    nextId = { nextId++ }
+                    nextId = { nextId++ },
+                    contextText = ctxText,
+                    startInContext = ctxStart,
+                    endInContext = ctxEnd,
+                    isRtl = textHasStrongRtl(ctxText) || layoutDirection == LayoutDirection.Rtl
                 )
             }
         }
@@ -2069,27 +2369,30 @@ fun AnimatedTypingPreviewCanvas(
             rainbowCharStep++
 
             val minLen = min(old.length, text.length)
-            var prefix = 0
-            while (prefix < minLen && old[prefix] == text[prefix]) prefix++
-            var suffix = 0
-            val maxSuffix = minLen - prefix
-            while (suffix < maxSuffix && old[old.length - 1 - suffix] == text[text.length - 1 - suffix]) {
-                suffix++
+            var rawPrefix = 0
+            while (rawPrefix < minLen && old[rawPrefix] == text[rawPrefix]) rawPrefix++
+            var rawSuffix = 0
+            val maxRawSuffix = minLen - rawPrefix
+            while (rawSuffix < maxRawSuffix && old[old.length - 1 - rawSuffix] == text[text.length - 1 - rawSuffix]) {
+                rawSuffix++
             }
+            val (prefix, suffix) = alignDiffBoundsToGraphemes(old, text, rawPrefix, rawSuffix)
 
             val removed = old.length - prefix - suffix
             val added = text.length - prefix - suffix
             if (added > 0) {
                 val endIdx = text.length - suffix
-                for (idx in prefix until endIdx) {
+                for (slice in graphemeSlicesInRange(text, prefix, endIdx)) {
                     val id = nextId++
                     enteringGlyphs.add(
                         EnteringGlyphAnim(
                             id = id,
-                            index = idx,
-                            char = text[idx],
+                            index = slice.start,
+                            endIndex = slice.end,
+                            glyph = slice.glyph,
                             startMs = now,
-                            initialAngleDeg = -26f
+                            initialAngleDeg = -26f,
+                            isComplexScript = isComplexShapingGlyph(slice.glyph)
                         )
                     )
                 }
@@ -2097,34 +2400,41 @@ fun AnimatedTypingPreviewCanvas(
             if (removed > 0) {
                 val endDel = old.length - suffix
                 val sendTarget = if (isSendBurstDemoActive && config.burstIntoSendButton && sendBurstDot != null) sendBurstDot else null
-                for (idx in prefix until endDel) {
-                    if (idx < prevLayout.layoutInput.text.length) {
-                        val b = runCatching { prevLayout.getBoundingBox(idx) }.getOrNull() ?: continue
-                        val ch = old[idx]
-                        if (config.fadeOut && !ch.isWhitespace()) {
-                            deletedGhosts.add(
-                                DeletedGhostGlyph(
-                                    id = nextId++,
-                                    char = ch,
-                                    rect = b,
-                                    fontSizePx = fontSizePx,
-                                    color = textColor,
-                                    startMs = now,
-                                    durationMs = (config.characterDurationMs * 0.9f).toLong().coerceAtLeast(140L)
-                                )
+                for (slice in graphemeSlicesInRange(old, prefix, endDel)) {
+                    val b = clusterBoundingBox(prevLayout, slice.start, slice.end) ?: continue
+                    val (ctxText, ctxStart, ctxEnd) = lineContextForSlice(old, slice.start, slice.end)
+                    val rtlSlice = isOffsetRtl(prevLayout, slice.end)
+                    if (config.fadeOut && !isWhitespaceCluster(slice.glyph)) {
+                        deletedGhosts.add(
+                            DeletedGhostGlyph(
+                                id = nextId++,
+                                glyph = slice.glyph,
+                                rect = b,
+                                fontSizePx = fontSizePx,
+                                color = textColor,
+                                startMs = now,
+                                durationMs = (config.characterDurationMs * 0.9f).toLong().coerceAtLeast(140L),
+                                contextText = ctxText,
+                                startInContext = ctxStart,
+                                endInContext = ctxEnd,
+                                isRtl = rtlSlice
                             )
-                        }
-                        spawnCharParticles(
-                            targetList = particles,
-                            ch = ch,
-                            box = b,
-                            config = config,
-                            baseColor = textColor,
-                            nowMs = now,
-                            nextId = { nextId++ },
-                            burstTarget = sendTarget
                         )
                     }
+                    spawnCharParticles(
+                        targetList = particles,
+                        glyph = slice.glyph,
+                        box = b,
+                        config = config,
+                        baseColor = textColor,
+                        nowMs = now,
+                        nextId = { nextId++ },
+                        burstTarget = sendTarget,
+                        contextText = ctxText,
+                        startInContext = ctxStart,
+                        endInContext = ctxEnd,
+                        isRtl = rtlSlice
+                    )
                 }
             }
             prevText = text
@@ -2221,20 +2531,10 @@ fun AnimatedTypingPreviewCanvas(
                     }
                 }
                 drawIntoCanvas { canvas ->
-                    paint.color = textColor.toArgb()
-                    paint.textSize = fontSizePx
-                    paint.maskFilter = null
-                    paint.typeface = textVisuals.typeface
-                    paint.textScaleX = textVisuals.textScaleX
-                    paint.textSkewX = textVisuals.textSkewX
-                    for (i in text.indices) {
-                        val ch = text[i]
-                        if (ch == '\n' || ch.isWhitespace()) continue
-                        val box = runCatching { layoutResult.getBoundingBox(i) }.getOrNull() ?: continue
-                        val line = layoutResult.getLineForOffset(i)
-                        val baseline = layoutResult.getLineBaseline(line)
-                        canvas.nativeCanvas.drawText(ch.toString(), box.left, baseline, paint)
-                    }
+                    canvas.save()
+                    canvas.clipRect(0f, 0f, size.width, size.height)
+                    layoutResult.multiParagraph.paint(canvas, color = textColor)
+                    canvas.restore()
                 }
                 val safeIdx = selection.start.coerceIn(0, layoutResult.layoutInput.text.length)
                 val targetRect = runCatching { layoutResult.getCursorRect(safeIdx) }.getOrNull()
@@ -2255,33 +2555,25 @@ fun AnimatedTypingPreviewCanvas(
                 drawLiquidSelection(layoutResult, selection, animatedCursorColor, config, nowMs)
             }
 
-            val activeSet = enteringGlyphs
-                .filter { nowMs - it.startMs < config.characterDurationMs }
-                .map { it.index }
-                .toSet()
-
-            // Draw settled characters directly from TextLayoutResult
+            // Draw settled characters via MultiParagraph so Arabic/Indic shaping & ligatures remain 100% intact
             drawIntoCanvas { canvas ->
-                paint.color = textColor.toArgb()
-                paint.textSize = fontSizePx
-                paint.maskFilter = null
-                paint.typeface = textVisuals.typeface
-                paint.textScaleX = textVisuals.textScaleX
-                paint.textSkewX = textVisuals.textSkewX
-                for (i in text.indices) {
-                    if (i in activeSet) continue
-                    val ch = text[i]
-                    if (ch == '\n' || ch.isWhitespace()) continue
-                    val box = runCatching { layoutResult.getBoundingBox(i) }.getOrNull() ?: continue
-                    val line = layoutResult.getLineForOffset(i)
-                    val baseline = layoutResult.getLineBaseline(line)
-                    canvas.nativeCanvas.drawText(ch.toString(), box.left, baseline, paint)
+                canvas.save()
+                canvas.clipRect(0f, 0f, size.width, size.height)
+                for (item in enteringGlyphs) {
+                    if (item.isComplexScript) continue
+                    if (nowMs - item.startMs < config.characterDurationMs) {
+                        clusterBoundingBox(layoutResult, item.index, item.endIndex)?.let { eb ->
+                            canvas.clipRect(eb, ClipOp.Difference)
+                        }
+                    }
                 }
+                layoutResult.multiParagraph.paint(canvas, color = textColor)
+                canvas.restore()
             }
 
-            drawEnteringGlyphs(enteringGlyphs, layoutResult, text, textColor, fontSizePx, config, nowMs, textVisuals.typeface, textVisuals.textScaleX, textVisuals.textSkewX)
-            drawDeletedGhostGlyphs(deletedGhosts, nowMs, textVisuals.typeface, textVisuals.textScaleX, textVisuals.textSkewX)
-            drawDeletionParticles(particles, nowMs, typeface = textVisuals.typeface, textScaleX = textVisuals.textScaleX, textSkewX = textVisuals.textSkewX)
+            drawEnteringGlyphs(enteringGlyphs, layoutResult, text, textColor, fontSizePx, config, nowMs, textVisuals.typeface, textVisuals.textScaleX, textVisuals.textSkewX, textVisuals.emojiTypeface)
+            drawDeletedGhostGlyphs(deletedGhosts, nowMs, textVisuals.typeface, textVisuals.textScaleX, textVisuals.textSkewX, textVisuals.emojiTypeface)
+            drawDeletionParticles(particles, nowMs, typeface = textVisuals.typeface, textScaleX = textVisuals.textScaleX, textSkewX = textVisuals.textSkewX, emojiTypeface = textVisuals.emojiTypeface)
 
             val safeIdx = selection.start.coerceIn(0, layoutResult.layoutInput.text.length)
             val targetRect = runCatching { layoutResult.getCursorRect(safeIdx) }.getOrNull()
@@ -2301,7 +2593,8 @@ fun AnimatedTypingPreviewCanvas(
                 cursorColor = animatedCursorColor,
                 config = config,
                 lastEditMs = lastEditMs,
-                nowMs = nowMs
+                nowMs = nowMs,
+                isRtlCaret = isOffsetRtl(layoutResult, safeIdx)
             )
         }
     }
@@ -2422,44 +2715,55 @@ fun AlternatingSearchPlaceholderText(
             enteringGlyphs.clear()
 
             val oldLimit = min(old.length, prevLayout.layoutInput.text.length)
-            for (idx in 0 until oldLimit) {
-                val box = runCatching { prevLayout.getBoundingBox(idx) }.getOrNull() ?: continue
-                if (box.width <= 0f || box.right > maxWidthPx + 2f) continue
-                val ch = old[idx]
-                val staggerMs = now + (idx * 12L)
-                if (slowConfig.fadeOut && !ch.isWhitespace()) {
+            graphemeSlicesInRange(old, 0, oldLimit).forEachIndexed { clusterIdx, slice ->
+                val box = clusterBoundingBox(prevLayout, slice.start, slice.end) ?: return@forEachIndexed
+                if (box.width <= 0f || box.right > maxWidthPx + 2f) return@forEachIndexed
+                val staggerMs = now + (clusterIdx * 12L)
+                val (ctxText, ctxStart, ctxEnd) = lineContextForSlice(old, slice.start, slice.end)
+                val rtlSlice = isOffsetRtl(prevLayout, slice.end)
+                if (slowConfig.fadeOut && !isWhitespaceCluster(slice.glyph)) {
                     deletedGhosts.add(
                         DeletedGhostGlyph(
                             id = nextId++,
-                            char = ch,
+                            glyph = slice.glyph,
                             rect = box,
                             fontSizePx = fontSizePx,
                             color = color,
                             startMs = staggerMs,
-                            durationMs = (slowConfig.characterDurationMs * 0.9f).toLong().coerceAtLeast(650L)
+                            durationMs = (slowConfig.characterDurationMs * 0.9f).toLong().coerceAtLeast(650L),
+                            contextText = ctxText,
+                            startInContext = ctxStart,
+                            endInContext = ctxEnd,
+                            isRtl = rtlSlice
                         )
                     )
                 }
                 spawnCharParticles(
                     targetList = particles,
-                    ch = ch,
+                    glyph = slice.glyph,
                     box = box,
                     config = slowConfig,
                     baseColor = color,
                     nowMs = staggerMs,
                     nextId = { nextId++ },
-                    burstTarget = null
+                    burstTarget = null,
+                    contextText = ctxText,
+                    startInContext = ctxStart,
+                    endInContext = ctxEnd,
+                    isRtl = rtlSlice
                 )
             }
 
-            for (idx in targetText.indices) {
+            graphemeSlicesInRange(targetText, 0, targetText.length).forEachIndexed { clusterIdx, slice ->
                 enteringGlyphs.add(
                     EnteringGlyphAnim(
                         id = nextId++,
-                        index = idx,
-                        char = targetText[idx],
-                        startMs = now + (idx * 22L),
-                        initialAngleDeg = -26f
+                        index = slice.start,
+                        endIndex = slice.end,
+                        glyph = slice.glyph,
+                        startMs = now + (clusterIdx * 22L),
+                        initialAngleDeg = -26f,
+                        isComplexScript = isComplexShapingGlyph(slice.glyph)
                     )
                 )
             }
@@ -2492,40 +2796,33 @@ fun AlternatingSearchPlaceholderText(
                 .fillMaxWidth()
                 .height(lineHeightDp)
         ) {
-            val activeSet = enteringGlyphs
-                .filter { nowMs - it.startMs < slowConfig.characterDurationMs }
-                .map { it.index }
-                .toSet()
             val visibleEnd = if (targetText.isEmpty()) 0 else {
                 layoutResult.getLineEnd(0, visibleEnd = true).coerceAtMost(targetText.length)
             }
 
             drawIntoCanvas { canvas ->
-                paint.color = color.toArgb()
-                paint.textSize = fontSizePx
-                paint.maskFilter = null
-                paint.typeface = resolvedVisuals.typeface
-                paint.textScaleX = resolvedVisuals.textScaleX
-                paint.textSkewX = resolvedVisuals.textSkewX
-                for (i in 0 until visibleEnd) {
-                    if (i in activeSet) continue
-                    val ch = targetText[i]
-                    if (ch.isWhitespace()) continue
-                    val box = runCatching { layoutResult.getBoundingBox(i) }.getOrNull() ?: continue
-                    if (box.width <= 0f || box.right > maxWidthPx + 2f) continue
-                    val baseline = layoutResult.getLineBaseline(0)
-                    canvas.nativeCanvas.drawText(ch.toString(), box.left, baseline, paint)
+                canvas.save()
+                canvas.clipRect(0f, 0f, size.width, size.height)
+                for (item in enteringGlyphs) {
+                    if (item.isComplexScript) continue
+                    if (nowMs - item.startMs < slowConfig.characterDurationMs && item.endIndex <= visibleEnd) {
+                        clusterBoundingBox(layoutResult, item.index, item.endIndex)?.let { eb ->
+                            canvas.clipRect(eb, ClipOp.Difference)
+                        }
+                    }
                 }
+                layoutResult.multiParagraph.paint(canvas, color = color)
+                canvas.restore()
             }
 
             val visibleEntering = enteringGlyphs.filter { item ->
-                if (item.index !in 0 until visibleEnd) return@filter false
-                val box = runCatching { layoutResult.getBoundingBox(item.index) }.getOrNull() ?: return@filter false
+                if (item.index < 0 || item.endIndex > visibleEnd) return@filter false
+                val box = clusterBoundingBox(layoutResult, item.index, item.endIndex) ?: return@filter false
                 box.width > 0f && box.right <= maxWidthPx + 2f
             }
-            drawEnteringGlyphs(visibleEntering, layoutResult, targetText, color, fontSizePx, slowConfig, nowMs, resolvedVisuals.typeface, resolvedVisuals.textScaleX, resolvedVisuals.textSkewX)
-            drawDeletedGhostGlyphs(deletedGhosts, nowMs, resolvedVisuals.typeface, resolvedVisuals.textScaleX, resolvedVisuals.textSkewX)
-            drawDeletionParticles(particles, nowMs, typeface = resolvedVisuals.typeface, textScaleX = resolvedVisuals.textScaleX, textSkewX = resolvedVisuals.textSkewX)
+            drawEnteringGlyphs(visibleEntering, layoutResult, targetText, color, fontSizePx, slowConfig, nowMs, resolvedVisuals.typeface, resolvedVisuals.textScaleX, resolvedVisuals.textSkewX, resolvedVisuals.emojiTypeface)
+            drawDeletedGhostGlyphs(deletedGhosts, nowMs, resolvedVisuals.typeface, resolvedVisuals.textScaleX, resolvedVisuals.textSkewX, resolvedVisuals.emojiTypeface)
+            drawDeletionParticles(particles, nowMs, typeface = resolvedVisuals.typeface, textScaleX = resolvedVisuals.textScaleX, textSkewX = resolvedVisuals.textSkewX, emojiTypeface = resolvedVisuals.emojiTypeface)
         }
     }
 }

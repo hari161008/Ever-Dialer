@@ -18,6 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,6 +33,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
+import com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -167,13 +173,26 @@ fun NewMessageScreen(
             // Direct send option if digits are entered
             val trimmedNumber = searchQuery.trim()
             if (trimmedNumber.any { it.isDigit() }) {
+                var sendCardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
                 Surface(
-                    onClick = { openChatWith(trimmedNumber, null) },
+                    onClick = {
+                        sendCardCoords?.let { coords ->
+                            val bounds = coords.boundsInRoot()
+                            val rootSize = coords.findRootCoordinates().size
+                            val center = bounds.center
+                            SettingsClickTracker.recordTap(
+                                center.x, center.y,
+                                rootSize.width.toFloat(), rootSize.height.toFloat()
+                            )
+                        }
+                        openChatWith(trimmedNumber, null)
+                    },
                     shape = RoundedCornerShape(16.dp),
                     color = if (isSaturatedActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp)
+                        .onGloballyPositioned { sendCardCoords = it }
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -235,15 +254,27 @@ fun NewMessageScreen(
                 } else {
                     items(filteredContacts, key = { it.id }) { contact ->
                         val primaryNumber = contact.phoneNumbers.firstOrNull() ?: ""
+                        var rowCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
                         Surface(
                             onClick = {
                                 if (primaryNumber.isNotBlank()) {
+                                    rowCoords?.let { coords ->
+                                        val bounds = coords.boundsInRoot()
+                                        val rootSize = coords.findRootCoordinates().size
+                                        val center = bounds.center
+                                        SettingsClickTracker.recordTap(
+                                            center.x, center.y,
+                                            rootSize.width.toFloat(), rootSize.height.toFloat()
+                                        )
+                                    }
                                     openChatWith(primaryNumber, contact.name)
                                 }
                             },
                             shape = RoundedCornerShape(14.dp),
                             color = Color.Transparent,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onGloballyPositioned { rowCoords = it }
                         ) {
                             Row(
                                 modifier = Modifier

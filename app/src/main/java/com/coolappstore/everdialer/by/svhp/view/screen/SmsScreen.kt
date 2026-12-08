@@ -544,6 +544,7 @@ fun SmsScreen(
                                             iconTint = Color(0xFF673AB7),
                                             onClick = {
                                                 showTopMenu = false
+                                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.90f, 0.08f)
                                                 navigator.navigate(SmsArchiveListScreenDestination)
                                             }
                                         )
@@ -553,6 +554,7 @@ fun SmsScreen(
                                             iconTint = MaterialTheme.colorScheme.error,
                                             onClick = {
                                                 showTopMenu = false
+                                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.90f, 0.08f)
                                                 navigator.navigate(SmsTrashListScreenDestination)
                                             }
                                         )
@@ -1520,11 +1522,11 @@ fun SmsScreen(
                 } else {
                     if (fastEngine) {
                         if (fastSmsSnapshot.totalFilteredCount == 0) {
-                            if (isLoading || !hasInitialLoaded) {
+                            if (activeRawConversations.isEmpty() && (isLoading || !hasInitialLoaded)) {
                                 item(key = "loading_state_$currentFilter") {
                                     SmsLoadingView()
                                 }
-                            } else {
+                            } else if (activeRawConversations.isEmpty() || currentFilter != "all") {
                                 item(key = "empty_state_$currentFilter") {
                                     Box(
                                         modifier = Modifier
@@ -2406,7 +2408,7 @@ internal fun ConversationItemRow(
                         )
                     } else {
                         Text(
-                            text = conversation.snippet.ifBlank { "No message text" },
+                            text = conversation.snippet.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("No message text") },
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (!conversation.isRead) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (!conversation.isRead) FontWeight.Medium else FontWeight.Normal,

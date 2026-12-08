@@ -631,75 +631,85 @@ fun RivoStatCard(
         color = actualContainerColor,
         modifier = modifier
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp)
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize()
         ) {
-            // Icon placed in the top right corner
-            val badgeShapeKey = remember(iconShape, icon.name) {
-                IconShapeRegistry.resolveShapeKey(iconShape, icon.name)
-            }
-            val badgeShape = IconShapeRegistry.resolveShape(badgeShapeKey, RoundedCornerShape(11.dp), 0.dp)
-            val shouldAnimateBadge = iconAnimate && IconShapeRegistry.isExpressive(badgeShapeKey)
-            val rotationAngleProvider = LocalPfpRotationAngle.current
+            val cardScale = (maxWidth.value / 110f).coerceIn(0.72f, 1.38f)
+            val textScale = cardScale.coerceIn(0.78f, 1.25f)
 
-            Surface(
-                shape = badgeShape,
-                color = iconBgColor,
+            Box(
                 modifier = Modifier
-                    .size(34.dp * iconBgShapeScale)
-                    .align(Alignment.TopEnd)
-                    .then(if (shouldAnimateBadge) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
+                    .fillMaxSize()
+                    .padding((12f * cardScale).dp)
             ) {
-                Box(
+                // Icon placed in the top right corner
+                val badgeShapeKey = remember(iconShape, icon.name) {
+                    IconShapeRegistry.resolveShapeKey(iconShape, icon.name)
+                }
+                val badgeShape = IconShapeRegistry.resolveShape(badgeShapeKey, RoundedCornerShape((11f * cardScale).dp), 0.dp)
+                val shouldAnimateBadge = iconAnimate && IconShapeRegistry.isExpressive(badgeShapeKey)
+                val rotationAngleProvider = LocalPfpRotationAngle.current
+
+                Surface(
+                    shape = badgeShape,
+                    color = iconBgColor,
                     modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (shouldAnimateBadge) Modifier.graphicsLayer {
-                                rotationZ = -rotationAngleProvider()
-                                scaleX = 1.18f
-                                scaleY = 1.18f
-                            } else Modifier
-                        ),
-                    contentAlignment = Alignment.Center
+                        .size(34.dp * iconBgShapeScale * cardScale)
+                        .align(Alignment.TopEnd)
+                        .then(if (shouldAnimateBadge) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconContentColor,
-                        modifier = Modifier.size(20.dp * iconSizeScale)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (shouldAnimateBadge) Modifier.graphicsLayer {
+                                    rotationZ = -rotationAngleProvider()
+                                    scaleX = 1.18f
+                                    scaleY = 1.18f
+                                } else Modifier
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = iconContentColor,
+                            modifier = Modifier.size(20.dp * iconSizeScale * cardScale)
+                        )
+                    }
+                }
+
+                // Value & Label on bottom left with dynamic text scaling
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    val baseTitleLarge = MaterialTheme.typography.titleLarge
+                    val baseTitleMedium = MaterialTheme.typography.titleMedium
+                    val baseLabelSmall = MaterialTheme.typography.labelSmall
+                    val valueStyle = when {
+                        value.length > 7 -> baseTitleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp * textScale)
+                        value.length > 5 -> baseTitleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp * textScale)
+                        else -> baseTitleLarge.copy(fontWeight = FontWeight.Bold, fontSize = baseTitleLarge.fontSize * textScale)
+                    }
+                    Text(
+                        text = value,
+                        style = valueStyle,
+                        color = valueTextColor,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                        style = baseLabelSmall.copy(fontSize = baseLabelSmall.fontSize * textScale),
+                        fontWeight = FontWeight.Medium,
+                        color = labelTextColor,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
-            }
-
-            // Value & Label on bottom left with dynamic text scaling
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                val valueStyle = when {
-                    value.length > 7 -> MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    value.length > 5 -> MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    else -> MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                }
-                Text(
-                    text = value,
-                    style = valueStyle,
-                    color = valueTextColor,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
-                Text(
-                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Medium,
-                    color = labelTextColor,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
             }
         }
     }

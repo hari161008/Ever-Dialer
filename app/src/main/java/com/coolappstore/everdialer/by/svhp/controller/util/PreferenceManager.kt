@@ -1462,6 +1462,8 @@ class PreferenceManager(context: Context) {
 
         const val DEFAULT_CALL_UI_ORDER = "today,missed,outgoing,call_time,contacts,groups"
         const val KEY_CALL_UI_ORDER = "call_ui_order"
+        const val KEY_CALL_UI_CONTAINER_SIZE = "call_ui_container_size"
+        const val DEFAULT_CALL_UI_CONTAINER_SIZE = 110f
 
         /** Parses a raw comma-separated call-ui element order preference string into an ordered list
          *  of valid card keys, falling back to [DEFAULT_CALL_UI_ORDER]. */
@@ -1910,6 +1912,11 @@ class PreferenceManager(context: Context) {
         const val KEY_SMS_PFP_SHAPE                 = "sms_pfp_shape"
         const val KEY_SMS_PFP_SHAPE_ANIMATE         = "sms_pfp_shape_animate"
         const val KEY_SMS_SHOW_STT                  = "sms_show_stt"
+        const val KEY_SMS_REPLACE_VOICE_WITH_EMOJI  = "sms_replace_voice_with_emoji"
+        const val KEY_SMS_CUSTOM_EMOJI_PACK_PATH    = "sms_custom_emoji_pack_path"
+        const val KEY_SMS_CUSTOM_EMOJI_PACK_NAME    = "sms_custom_emoji_pack_name"
+        const val KEY_SMS_CUSTOM_EMOJI_PACK_TYPE    = "sms_custom_emoji_pack_type" // "font", "images", "text", ""
+        const val KEY_SMS_RECENT_EMOJIS             = "sms_recent_emojis"
         const val KEY_SMS_SWIPE_RIGHT_ACTION        = "sms_swipe_right_action" // "call", "read", "delete", "none" (default: "none")
         const val KEY_SMS_SWIPE_LEFT_ACTION         = "sms_swipe_left_action" // "delete", "read", "none" (default: "none")
         const val KEY_SMS_SELECTED_FILTER          = "sms_selected_filter" // "all", "contacts", "unknown"

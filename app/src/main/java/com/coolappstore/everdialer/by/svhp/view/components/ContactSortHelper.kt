@@ -195,7 +195,7 @@ fun ContactSortButton(
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = currentOption.label,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(currentOption.label),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface

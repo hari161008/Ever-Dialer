@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsVi {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsVi {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsVi {
         m["e.g. Work, Family, Banking"] = "vd: Công việc, Gia đình, Ngân hàng"
         m["e.g. Work, Family, Friends"] = "vd: Công việc, Gia đình, Bạn bè"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "Đang bật: Bộ xử lý nhật ký cuộc gọi & SMS nhanh"
+        m["Active: Standard Legacy Logic"] = "Đang bật: Logic tiêu chuẩn cũ"
+        m["Activities"] = "Hoạt động"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Android 14+ yêu cầu bật \"Cho phép cài đặt bị hạn chế\" để đặt làm trình quay số mặc định khi cài ngoài Play Store."
+        m["Animals & Nature"] = "Động vật & thiên nhiên"
+        m["Call Logs & SMS"] = "Nhật ký cuộc gọi & SMS"
+        m["Composer & Emoji"] = "Khung soạn & Biểu tượng cảm xúc"
+        m["Custom Pack"] = "Gói tùy chỉnh"
+        m["Custom emoji pack loaded"] = "Đã tải gói biểu tượng cảm xúc tùy chỉnh"
+        m["Custom emoji pack removed"] = "Đã xóa gói biểu tượng cảm xúc tùy chỉnh"
+        m["Debug"] = "Gỡ lỗi"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "Gỡ lỗi: dựng danh sách nền, truy vấn gộp và hàng nhẹ"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "Logic nhật ký cuộc gọi và SMS hiện tại được giữ nguyên khi tắt tùy chọn này. Khi bật sẽ chuyển sang luồng tối ưu và khởi động lại ứng dụng."
+        m["Fast Call Logs & SMS Engine"] = "Bộ xử lý nhật ký cuộc gọi & SMS nhanh"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "Bộ xử lý nhật ký cuộc gọi & SMS nhanh và tùy chọn thử nghiệm"
+        m["Flags"] = "Cờ"
+        m["Food & Drink"] = "Đồ ăn & thức uống"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "Để có kết quả tốt nhất, hãy tắt rung mặc định của hệ thống cho cuộc gọi đến. Nếu không, mẫu của hệ thống và Ever Dialer có thể chồng chéo."
+        m["Frequently"] = "Thường xuyên"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "Cấp quyền trạng thái điện thoại để Ever Dialer phát hiện chính xác cuộc gọi đến."
+        m["Join Channel"] = "Tham gia kênh"
+        m["Join Group"] = "Tham gia nhóm"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "Tải nhật ký cuộc gọi & SMS ngoài luồng chính, tránh tải lại dồn dập khi mở và giữ cuộn mượt mà. Bật/tắt sẽ khởi động lại ứng dụng."
+        m["Long-press Ever Dialer icon → tap App info"] = "Nhấn giữ biểu tượng Ever Dialer → chạm Thông tin ứng dụng"
+        m["Name"] = "Tên"
+        m["No emojis found"] = "Không tìm thấy biểu tượng cảm xúc nào"
+        m["Objects"] = "Đồ vật"
+        m["People & Body"] = "Con người & cơ thể"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "Chọn phông chữ (.ttf, .otf) hoặc gói (.zip, .json, .txt)"
+        m["Recent"] = "Gần đây"
+        m["Recently called"] = "Gọi gần đây"
+        m["Record your own haptic rhythm"] = "Ghi lại nhịp rung của riêng bạn"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "Thay nút micro trong đoạn chat bằng bộ chọn biểu tượng cảm xúc mượt mà"
+        m["Replace voice button with emoji picker"] = "Thay nút thoại bằng bộ chọn biểu tượng cảm xúc"
+        m["Return here and set as default dialer. Enjoy!"] = "Quay lại đây và đặt làm trình quay số mặc định. Tận hưởng nhé!"
+        m["Return here — incoming calls will now show full-screen"] = "Quay lại đây — cuộc gọi đến giờ sẽ hiển thị toàn màn hình"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "Tùy chỉnh chat SMS: nhập phông hoặc gói biểu tượng cảm xúc tùy chỉnh"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "Tùy chỉnh chat SMS: thay nút thoại bằng bộ chọn biểu tượng cảm xúc"
+        m["Search emojis"] = "Tìm biểu tượng cảm xúc"
+        m["Smileys & Emotion"] = "Mặt cười & cảm xúc"
+        m["Symbols"] = "Ký hiệu"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "Rung cuộc gọi hệ thống đã tắt. Ever Dialer đang định tuyến xúc giác nhạc chuông qua bộ phản hồi chạm của thiết bị để các mẫu tùy chỉnh và đồng bộ nhịp rung mượt mà."
+        m["Tap \"Allow restricted settings\""] = "Chạm vào \"Cho phép cài đặt bị hạn chế\""
+        m["Tap \"Enable\" below to open system settings"] = "Chạm \"Bật\" bên dưới để mở cài đặt hệ thống"
+        m["Tap the ⋮ menu (top-right corner)"] = "Chạm vào menu ⋮ (góc trên bên phải)"
+        m["Touch Engine Routing Active"] = "Định tuyến qua bộ rung chạm đang bật"
+        m["Travel & Places"] = "Du lịch & địa điểm"
+        m["Turn off system vibration for calls"] = "Tắt rung hệ thống cho cuộc gọi"
+        m["Turn on \"Allow full screen notifications\""] = "Bật \"Cho phép thông báo toàn màn hình\""
+        m["Unsupported or invalid emoji pack file"] = "Tệp gói biểu tượng cảm xúc không hợp lệ hoặc không được hỗ trợ"
+        m["Use custom emoji pack"] = "Dùng gói biểu tượng cảm xúc tùy chỉnh"
+
+        m["Container size"] = "Kích thước khung chứa"
     }
 }

@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsAr {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsAr {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsAr {
         m["e.g. Work, Family, Banking"] = "مثل: العمل، العائلة، البنوك"
         m["e.g. Work, Family, Friends"] = "مثل: العمل، العائلة، الأصدقاء"
         m["ms"] = "مللي ثانية"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "نشط: محرك سجل المكالمات والرسائل السريع"
+        m["Active: Standard Legacy Logic"] = "نشط: المنطق التقليدي القياسي"
+        m["Activities"] = "الأنشطة"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "يتطلب Android 14+ تفعيل \"السماح بالإعدادات المقيدة\" لتعيينه كتطبيق اتصال افتراضي عند التثبيت من خارج متجر Play."
+        m["Animals & Nature"] = "الحيوانات والطبيعة"
+        m["Call Logs & SMS"] = "سجل المكالمات والرسائل"
+        m["Composer & Emoji"] = "المحرر والرموز التعبيرية"
+        m["Custom Pack"] = "حزمة مخصصة"
+        m["Custom emoji pack loaded"] = "تم تحميل حزمة الرموز التعبيرية المخصصة"
+        m["Custom emoji pack removed"] = "تمت إزالة حزمة الرموز التعبيرية المخصصة"
+        m["Debug"] = "التصحيح"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "التصحيح: تجهيز القوائم خارج الخيط الرئيسي وتجميع الاستعلامات لصفوف خفيفة"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "يبقى منطق سجل المكالمات والرسائل الحالي كما هو عند إيقاف هذا الخيار. تشغيله ينقل السجلات والرسائل إلى المسار المحسّن ويعيد تشغيل التطبيق."
+        m["Fast Call Logs & SMS Engine"] = "محرك سجل المكالمات والرسائل السريع"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "محرك سجل المكالمات والرسائل السريع وخيارات تجريبية"
+        m["Flags"] = "الأعلام"
+        m["Food & Drink"] = "الطعام والشراب"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "للحصول على أفضل النتائج، عطّل الاهتزاز الافتراضي للنظام للمكالمات الواردة، وإلا فقد تتداخل أنماط النظام مع Ever Dialer."
+        m["Frequently"] = "المتكررة"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "امنح صلاحية حالة الهاتف ليتمكن Ever Dialer من اكتشاف المكالمات الواردة بدقة."
+        m["Join Channel"] = "انضم إلى القناة"
+        m["Join Group"] = "انضم إلى المجموعة"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "تحميل سجل المكالمات والرسائل بالكامل خارج الخيط الرئيسي وتجنب التحديثات المزدحمة والحفاظ على سلاسة التمرير. التبديل يعيد تشغيل التطبيق."
+        m["Long-press Ever Dialer icon → tap App info"] = "اضغط مطولًا على أيقونة Ever Dialer ← اختر معلومات التطبيق"
+        m["Name"] = "الاسم"
+        m["No emojis found"] = "لم يتم العثور على رموز تعبيرية"
+        m["Objects"] = "الأشياء"
+        m["People & Body"] = "الأشخاص والجسم"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "اختر خط رموز (.ttf, .otf) أو حزمة (.zip, .json, .txt)"
+        m["Recent"] = "الأخيرة"
+        m["Recently called"] = "المتصل بهم مؤخرًا"
+        m["Record your own haptic rhythm"] = "سجّل إيقاع اهتزازك الخاص"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "استبدال زر الميكروفون في الدردشة بمنتقي رموز تعبيرية سلس"
+        m["Replace voice button with emoji picker"] = "استبدال زر الصوت بمنتقي الرموز التعبيرية"
+        m["Return here and set as default dialer. Enjoy!"] = "ارجع هنا وعيّنه كتطبيق الاتصال الافتراضي. استمتع!"
+        m["Return here — incoming calls will now show full-screen"] = "ارجع هنا — ستظهر المكالمات الواردة بملء الشاشة الآن"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "تخصيص دردشة SMS: استيراد خط أو حزمة رموز تعبيرية مخصصة"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "تخصيص دردشة SMS: استبدال زر الصوت بمنتقي الرموز التعبيرية"
+        m["Search emojis"] = "ابحث عن الرموز التعبيرية"
+        m["Smileys & Emotion"] = "الوجوه والمشاعر"
+        m["Symbols"] = "الرموز"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "تم تعطيل اهتزاز النظام للمكالمات. يقوم Ever Dialer بتوجيه اهتزازات الرنين عبر محرك اللمس لجهازك لتعمل الأنماط المخصصة ومزامنة الإيقاع بسلاسة."
+        m["Tap \"Allow restricted settings\""] = "اضغط على \"السماح بالإعدادات المقيدة\""
+        m["Tap \"Enable\" below to open system settings"] = "اضغط على \"تفعيل\" أدناه لفتح إعدادات النظام"
+        m["Tap the ⋮ menu (top-right corner)"] = "اضغط على قائمة ⋮ (في الزاوية العلوية)"
+        m["Touch Engine Routing Active"] = "توجيه محرك اللمس نشط"
+        m["Travel & Places"] = "السفر والأماكن"
+        m["Turn off system vibration for calls"] = "إيقاف اهتزاز النظام للمكالمات"
+        m["Turn on \"Allow full screen notifications\""] = "فعّل \"السماح بإشعارات ملء الشاشة\""
+        m["Unsupported or invalid emoji pack file"] = "ملف حزمة الرموز التعبيرية غير مدعوم أو غير صالح"
+        m["Use custom emoji pack"] = "استخدام حزمة رموز تعبيرية مخصصة"
+
+        m["Container size"] = "حجم الحاوية"
     }
 }

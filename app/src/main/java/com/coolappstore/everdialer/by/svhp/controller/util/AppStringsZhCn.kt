@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsZhCn {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsZhCn {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsZhCn {
         m["e.g. Work, Family, Banking"] = "例如 工作、家人、银行"
         m["e.g. Work, Family, Friends"] = "例如 工作、家人、朋友"
         m["ms"] = "毫秒"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "已启用：高速通话记录与短信引擎"
+        m["Active: Standard Legacy Logic"] = "已启用：标准旧版逻辑"
+        m["Activities"] = "活动"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "从 Play 商店外安装时，Android 14+ 需要“允许受限制的设置”才能设为默认拨号应用。"
+        m["Animals & Nature"] = "动物与自然"
+        m["Call Logs & SMS"] = "通话记录与短信"
+        m["Composer & Emoji"] = "输入栏与表情"
+        m["Custom Pack"] = "自定义包"
+        m["Custom emoji pack loaded"] = "已加载自定义表情包"
+        m["Custom emoji pack removed"] = "已移除自定义表情包"
+        m["Debug"] = "调试"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "调试：后台构建列表、批量查询与轻量行渲染"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "关闭此开关时将保留原有的通话记录和短信逻辑；开启后将切换到优化管线并重启应用。"
+        m["Fast Call Logs & SMS Engine"] = "高速通话记录与短信引擎"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "高速通话记录与短信引擎及实验性选项"
+        m["Flags"] = "旗帜"
+        m["Food & Drink"] = "美食与饮品"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "为获得最佳效果，请关闭系统默认的来电振动，否则系统振动与 Ever Dialer 模式可能会重叠。"
+        m["Frequently"] = "常用联系人"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "请授予电话状态权限，以便 Ever Dialer 准确检测来电。"
+        m["Join Channel"] = "加入频道"
+        m["Join Group"] = "加入群组"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "在后台线程加载全部通话记录和短信，避免启动刷新风暴并保持滚动流畅。切换后会重启应用。"
+        m["Long-press Ever Dialer icon → tap App info"] = "长按 Ever Dialer 图标 → 点击“应用信息”"
+        m["Name"] = "名称"
+        m["No emojis found"] = "未找到表情"
+        m["Objects"] = "物品"
+        m["People & Body"] = "人物与身体"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "选择表情字体 (.ttf, .otf) 或表情包 (.zip, .json, .txt)"
+        m["Recent"] = "最近使用"
+        m["Recently called"] = "最近通话"
+        m["Record your own haptic rhythm"] = "录制你自己的振感节奏"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "在聊天中将麦克风按钮替换为流畅的表情选择器"
+        m["Replace voice button with emoji picker"] = "将语音按钮替换为表情选择器"
+        m["Return here and set as default dialer. Enjoy!"] = "返回此处并设为默认拨号应用。尽情使用吧！"
+        m["Return here — incoming calls will now show full-screen"] = "返回此处 — 来电现在将全屏显示"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "短信聊天自定义：导入自定义表情字体或表情包"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "短信聊天自定义：将语音按钮替换为表情选择器"
+        m["Search emojis"] = "搜索表情"
+        m["Smileys & Emotion"] = "笑脸与情感"
+        m["Symbols"] = "符号"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "系统来电振动已关闭。Ever Dialer 正通过设备的触感反馈引擎输出振感，确保自定义模式与节拍同步流畅振动。"
+        m["Tap \"Allow restricted settings\""] = "点击“允许受限制的设置”"
+        m["Tap \"Enable\" below to open system settings"] = "点击下方“启用”打开系统设置"
+        m["Tap the ⋮ menu (top-right corner)"] = "点击右上角 ⋮ 菜单"
+        m["Touch Engine Routing Active"] = "触感引擎路由已激活"
+        m["Travel & Places"] = "旅行与地点"
+        m["Turn off system vibration for calls"] = "关闭来电系统振动"
+        m["Turn on \"Allow full screen notifications\""] = "开启“允许全屏通知”"
+        m["Unsupported or invalid emoji pack file"] = "不支持或无效的表情包文件"
+        m["Use custom emoji pack"] = "使用自定义表情包"
+
+        m["Container size"] = "容器大小"
     }
 }

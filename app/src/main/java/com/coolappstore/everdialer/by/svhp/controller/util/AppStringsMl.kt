@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsMl {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsMl {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsMl {
         m["e.g. Work, Family, Banking"] = "ഉദാ. ജോലി, കുടുംബം, ബാങ്കിംഗ്"
         m["e.g. Work, Family, Friends"] = "ഉദാ. ജോലി, കുടുംബം, സുഹൃത്തുക്കൾ"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "സജീവം: വേഗതയേറിയ കോൾ ലോഗ് & SMS എഞ്ചിൻ"
+        m["Active: Standard Legacy Logic"] = "സജീവം: സാധാരണ ലെഗസി ലോജിക്"
+        m["Activities"] = "പ്രവർത്തനങ്ങൾ"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Play Store-ന് പുറത്തുനിന്ന് ഇൻസ്റ്റാൾ ചെയ്യുമ്പോൾ ഡിഫോൾട്ട് ഡയലറായി സജ്ജീകരിക്കാൻ Android 14+-ൽ \"Allow restricted settings\" ആവശ്യമാണ്."
+        m["Animals & Nature"] = "മൃഗങ്ങളും പ്രകൃതിയും"
+        m["Call Logs & SMS"] = "കോൾ ലോഗുകളും SMS-ഉം"
+        m["Composer & Emoji"] = "കമ്പോസറും ഇമോജിയും"
+        m["Custom Pack"] = "കസ്റ്റം പാക്ക്"
+        m["Custom emoji pack loaded"] = "കസ്റ്റം ഇമോജി പാക്ക് ലോഡ് ചെയ്തു"
+        m["Custom emoji pack removed"] = "കസ്റ്റം ഇമോജി പാക്ക് നീക്കം ചെയ്തു"
+        m["Debug"] = "ഡീബഗ്"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "ഡീബഗ്: പശ്ചാത്തലത്തിൽ ലിസ്റ്റുകൾ തയ്യാറാക്കലും ഭാരം കുറഞ്ഞ വരികളും"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "ഈ ടോഗിൾ ഓഫായിരിക്കുമ്പോൾ നിലവിലുള്ള കോൾ ലോഗും SMS ലോജിക്കും തുടരും. ഓൺ ചെയ്താൽ ഒപ്റ്റിമൈസ് ചെയ്ത പൈപ്പ്‌ലൈനിലേക്ക് മാറി ആപ്പ് റീസ്റ്റാർട്ട് ചെയ്യും."
+        m["Fast Call Logs & SMS Engine"] = "വേഗതയേറിയ കോൾ ലോഗ് & SMS എഞ്ചിൻ"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "വേഗതയേറിയ കോൾ ലോഗ് & SMS എഞ്ചിനും പരീക്ഷണ ഓപ്ഷനുകളും"
+        m["Flags"] = "പതാകകൾ"
+        m["Food & Drink"] = "ഭക്ഷണവും പാനീയവും"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "മികച്ച ഫലങ്ങൾക്കായി, ഇൻകമിംഗ് കോളുകൾക്കുള്ള സിസ്റ്റത്തിന്റെ ഡിഫോൾട്ട് വൈബ്രേഷൻ ഓഫ് ചെയ്യുക. അല്ലെങ്കിൽ പാറ്റേണുകൾ കൂടിച്ചേർന്നേക്കാം."
+        m["Frequently"] = "പതിവായി"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "ഇൻകമിംഗ് കോളുകൾ കൃത്യമായി തിരിച്ചറിയാൻ Ever Dialer-ന് ഫോൺ സ്റ്റേറ്റ് അനുമതി നൽകുക."
+        m["Join Channel"] = "ചാനലിൽ ചേരുക"
+        m["Join Group"] = "ഗ്രൂപ്പിൽ ചേരുക"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "മെയിൻ ത്രെഡിന് പുറത്ത് കോൾ ലോഗുകളും SMS-ഉം ലോഡ് ചെയ്യുക, സ്ക്രോളിംഗ് സുഗമമാക്കുക. മാറ്റുന്നത് ആപ്പ് റീസ്റ്റാർട്ട് ചെയ്യും."
+        m["Long-press Ever Dialer icon → tap App info"] = "Ever Dialer ഐക്കണിൽ അമർത്തിപ്പിടിക്കുക → App info ടാപ്പ് ചെയ്യുക"
+        m["Name"] = "പേര്"
+        m["No emojis found"] = "ഇമോജികളൊന്നും കണ്ടെത്തിയില്ല"
+        m["Objects"] = "വസ്തുക്കൾ"
+        m["People & Body"] = "ആളുകളും ശരീരവും"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "ഇമോജി ഫോണ്ട് (.ttf, .otf) അല്ലെങ്കിൽ പാക്ക് (.zip, .json, .txt) തിരഞ്ഞെടുക്കുക"
+        m["Recent"] = "സമീപകാലം"
+        m["Recently called"] = "അടുത്തിടെ വിളിച്ചവർ"
+        m["Record your own haptic rhythm"] = "നിങ്ങളുടെ സ്വന്തം ഹാപ്റ്റിക് താളം റെക്കോർഡ് ചെയ്യുക"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "ചാറ്റിലെ മൈക്രോഫോൺ ബട്ടണിന് പകരം സുഗമമായ ഇമോജി പിക്കർ കാണിക്കുക"
+        m["Replace voice button with emoji picker"] = "വോയ്‌സ് ബട്ടണിന് പകരം ഇമോജി പിക്കർ"
+        m["Return here and set as default dialer. Enjoy!"] = "ഇവിടെ മടങ്ങിയെത്തി ഡിഫോൾട്ട് ഡയലറായി സജ്ജീകരിക്കുക. ആസ്വദിക്കൂ!"
+        m["Return here — incoming calls will now show full-screen"] = "ഇവിടെ മടങ്ങിയെത്തുക — ഇൻകമിംഗ് കോളുകൾ ഇപ്പോൾ ഫുൾ-സ്ക്രീനിൽ കാണിക്കും"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "SMS ചാറ്റ് ഇഷ്ടാനുസൃതമാക്കൽ: കസ്റ്റം ഇമോജി ഫോണ്ട് അല്ലെങ്കിൽ പാക്ക് ഇറക്കുമതി ചെയ്യുക"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "SMS ചാറ്റ് ഇഷ്ടാനുസൃതമാക്കൽ: വോയ്‌സ് ബട്ടണിന് പകരം ഇമോജി പിക്കർ"
+        m["Search emojis"] = "ഇമോജികൾ തിരയുക"
+        m["Smileys & Emotion"] = "സ്മൈലികളും വികാരങ്ങളും"
+        m["Symbols"] = "ചിഹ്നങ്ങൾ"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "സിസ്റ്റം കോൾ വൈബ്രേഷൻ ഓഫാണ്. Ever Dialer നിങ്ങളുടെ ഉപകരണത്തിന്റെ ടച്ച് ഫീഡ്‌ബാക്ക് എഞ്ചിൻ വഴി റിംഗ് ഹാപ്റ്റിക്സ് നൽകുന്നു."
+        m["Tap \"Allow restricted settings\""] = "\"Allow restricted settings\" ടാപ്പ് ചെയ്യുക"
+        m["Tap \"Enable\" below to open system settings"] = "സിസ്റ്റം ക്രമീകരണങ്ങൾ തുറക്കാൻ താഴെ \"Enable\" ടാപ്പ് ചെയ്യുക"
+        m["Tap the ⋮ menu (top-right corner)"] = "⋮ മെനു ടാപ്പ് ചെയ്യുക (മുകളിൽ വലത് കോണിൽ)"
+        m["Touch Engine Routing Active"] = "ടച്ച് എഞ്ചിൻ റൂട്ടിംഗ് സജീവമാണ്"
+        m["Travel & Places"] = "യാത്രയും സ്ഥലങ്ങളും"
+        m["Turn off system vibration for calls"] = "കോളുകൾക്കായി സിസ്റ്റം വൈബ്രേഷൻ ഓഫ് ചെയ്യുക"
+        m["Turn on \"Allow full screen notifications\""] = "\"Allow full screen notifications\" ഓൺ ചെയ്യുക"
+        m["Unsupported or invalid emoji pack file"] = "പിന്തുണയ്ക്കാത്തതോ അസാധുവായതോ ആയ ഇമോജി പാക്ക് ഫയൽ"
+        m["Use custom emoji pack"] = "കസ്റ്റം ഇമോജി പാക്ക് ഉപയോഗിക്കുക"
+
+        m["Container size"] = "കണ്ടെയ്നർ വലുപ്പം"
     }
 }

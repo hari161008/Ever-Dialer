@@ -16,6 +16,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -34,12 +36,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.coolappstore.everdialer.by.svhp.controller.FloatingSmsService
 import com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager
+import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiFontFamily
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiImageMap
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -62,11 +68,13 @@ import kotlin.math.ceil
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,6 +101,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSim
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingBasicTextField
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
+import com.coolappstore.everdialer.by.svhp.view.components.SmsEmojiPicker
 import com.coolappstore.everdialer.by.svhp.view.components.drawSendBurstOverlay
 import com.coolappstore.everdialer.by.svhp.view.components.rememberSendButtonBurstController
 import com.coolappstore.everdialer.by.svhp.view.components.trackSendBurstTarget
@@ -106,6 +115,7 @@ import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotatio
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
+import com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.animDuration
@@ -186,17 +196,7 @@ fun SmsChatScreen(
     val listState = remember(effectiveThreadId) { LazyListState() }
 
     val chatListItems = remember(messages) {
-        val items = mutableListOf<ChatListItem>()
-        var currentDayKey = -1L
-        for (message in messages) {
-            val dayKey = getDayKey(message.date)
-            if (dayKey != currentDayKey) {
-                currentDayKey = dayKey
-                items.add(ChatListItem.DateHeader(dayKey, formatChatDateHeader(message.date)))
-            }
-            items.add(ChatListItem.Message(message))
-        }
-        items
+        buildChatListItems(messages)
     }
 
     val latestMessageId = remember(messages) { messages.lastOrNull()?.id }
@@ -250,6 +250,65 @@ fun SmsChatScreen(
     }
     val showStt = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_STT, true)
+    }
+    val replaceVoiceWithEmoji = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_REPLACE_VOICE_WITH_EMOJI, false)
+    }
+    val customEmojiFontFamily = remember(settingsVer) {
+        CustomEmojiPackManager.getCustomEmojiFontFamily(prefs)
+    }
+    val customEmojiImageMap = remember(settingsVer) {
+        CustomEmojiPackManager.getImageEmojiMap(prefs)
+    }
+    var showEmojiPicker by remember { mutableStateOf(false) }
+    var isEmojiSearchFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(showEmojiPicker) {
+        if (!showEmojiPicker) {
+            isEmojiSearchFocused = false
+        }
+    }
+    val composerInteractionSource = remember { MutableInteractionSource() }
+    LaunchedEffect(composerInteractionSource) {
+        composerInteractionSource.interactions.collect { interaction ->
+            if (interaction is PressInteraction.Press && showEmojiPicker) {
+                isEmojiSearchFocused = false
+                showEmojiPicker = false
+            }
+        }
+    }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val isImeVisible = WindowInsets.isImeVisible
+    val density = LocalDensity.current
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val imeBottomDp = with(density) { WindowInsets.ime.getBottom(density).toDp() }
+    val imeAboveNavDp = (imeBottomDp - navBarBottom).coerceAtLeast(0.dp)
+    val targetEmojiHeight = when {
+        !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
+        isEmojiSearchFocused -> 248.dp
+        else -> 358.dp
+    }
+    val animatedEmojiHeight by animateDpAsState(
+        targetValue = targetEmojiHeight,
+        animationSpec = tween(
+            durationMillis = if (showEmojiPicker) 380 else 440,
+            easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+        ),
+        label = "emojiPanelHeight"
+    )
+    val bottomInsetDp = if (showEmojiPicker && isEmojiSearchFocused) {
+        navBarBottom + imeAboveNavDp + animatedEmojiHeight
+    } else {
+        navBarBottom + maxOf(imeAboveNavDp, animatedEmojiHeight)
+    }
+    val emojiComposerBottomPad = if (showEmojiPicker && isEmojiSearchFocused) {
+        navBarBottom + imeAboveNavDp
+    } else {
+        navBarBottom + (imeAboveNavDp - animatedEmojiHeight).coerceAtLeast(0.dp)
+    }
+
+    BackHandler(enabled = showEmojiPicker) {
+        isEmojiSearchFocused = false
+        showEmojiPicker = false
     }
     val autoColor = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
@@ -394,17 +453,19 @@ fun SmsChatScreen(
     }
 
     LaunchedEffect(effectiveThreadId, address) {
-        while (isActive) {
-            if (effectiveThreadId <= 0 && address.isNotBlank()) {
-                val resolved = smsVM.getOrCreateThreadId(address)
-                if (resolved > 0) {
-                    effectiveThreadId = resolved
-                }
+        if (effectiveThreadId <= 0 && address.isNotBlank()) {
+            val resolved = smsVM.getOrCreateThreadId(address)
+            if (resolved > 0) {
+                effectiveThreadId = resolved
             }
-            if (effectiveThreadId > 0) {
-                smsVM.loadThreadMessages(effectiveThreadId, address)
+        }
+        if (effectiveThreadId > 0) {
+            smsVM.loadThreadMessages(effectiveThreadId, address)
+            // Gentle fallback refresh only when idle, so large chats are never cancelled mid-load
+            while (isActive) {
+                delay(5000)
+                smsVM.refreshThreadIfIdle(effectiveThreadId, address)
             }
-            delay(1500)
         }
     }
 
@@ -414,11 +475,11 @@ fun SmsChatScreen(
                 val resolved = smsVM.getOrCreateThreadId(address)
                 if (resolved > 0) {
                     effectiveThreadId = resolved
-                    smsVM.loadThreadMessages(resolved, address)
+                    smsVM.loadThreadMessages(resolved, address, forceRefresh = true)
                 }
             } else if (effectiveThreadId > 0) {
                 if (eventThreadId == null || eventThreadId == effectiveThreadId) {
-                    smsVM.loadThreadMessages(effectiveThreadId, address)
+                    smsVM.loadThreadMessages(effectiveThreadId, address, forceRefresh = true)
                 }
             }
         }
@@ -591,6 +652,11 @@ fun SmsChatScreen(
     val bottomBarPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
 
+    CompositionLocalProvider(
+        LocalCustomEmojiFontFamily provides customEmojiFontFamily,
+        LocalCustomEmojiImageMap provides customEmojiImageMap
+    ) {
+        ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
     Scaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -599,7 +665,6 @@ fun SmsChatScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .imePadding()
         ) {
             // 1. Chat background + wallpaper + scrolling messages
             Box(
@@ -677,7 +742,6 @@ fun SmsChatScreen(
                         }
                     }
                 } else {
-                    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                     if (fastEngine) {
                         val pinnedMsgIds = remember(settingsVer) { prefs.getPinnedSmsMessages() }
@@ -702,7 +766,8 @@ fun SmsChatScreen(
                         val messageTimes = remember(messages) {
                             val map = HashMap<Long, String>(messages.size)
                             for (m in messages) {
-                                map[m.id] = timeFormat.format(Date(m.date))
+                                val timeKey = if (m.isMms) -m.id - 1L else m.id
+                                map[timeKey] = timeFormat.format(Date(m.date))
                             }
                             map
                         }
@@ -718,7 +783,7 @@ fun SmsChatScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
                             contentPadding = PaddingValues(
                                 top = statusBarTop + 80.dp + (if (pinnedMessages.isNotEmpty()) 58.dp else 0.dp),
-                                bottom = 108.dp + navBarBottom + (if (pendingCountdown > 0) 64.dp else 0.dp)
+                                bottom = 108.dp + bottomInsetDp + (if (pendingCountdown > 0) 64.dp else 0.dp)
                             )
                         ) {
                             items(
@@ -740,9 +805,10 @@ fun SmsChatScreen(
                                     is ChatListItem.DateHeader -> ChatDateHeader(text = item.title)
                                     is ChatListItem.Message -> {
                                         val message = item.message
+                                        val timeKey = if (message.isMms) -message.id - 1L else message.id
                                         com.coolappstore.everdialer.by.svhp.view.components.FastChatBubble(
                                             message = message,
-                                            timeStr = messageTimes[message.id] ?: timeFormat.format(Date(message.date)),
+                                            timeStr = messageTimes[timeKey] ?: timeFormat.format(Date(message.date)),
                                             fontSize = chatFontSize.sp,
                                             outgoingCustomColor = customOutgoingColorInt?.let { Color(it) },
                                             incomingCustomColor = customIncomingColorInt?.let { Color(it) },
@@ -791,7 +857,7 @@ fun SmsChatScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
                         contentPadding = PaddingValues(
                             top = statusBarTop + 80.dp + (if (pinnedMessages.isNotEmpty()) 58.dp else 0.dp),
-                            bottom = 108.dp + navBarBottom + (if (pendingCountdown > 0) 64.dp else 0.dp)
+                            bottom = 108.dp + bottomInsetDp + (if (pendingCountdown > 0) 64.dp else 0.dp)
                         )
                     ) {
                         items(
@@ -1001,7 +1067,7 @@ fun SmsChatScreen(
                                     )
                             ) {
                                 FilledIconButton(
-                                    onClick = { navigator.navigateUp() },
+                                    onClick = { closeWithAnimation() },
                                     colors = IconButtonDefaults.filledIconButtonColors(
                                         containerColor = backBtnBg,
                                         contentColor = backBtnFg
@@ -1268,7 +1334,7 @@ fun SmsChatScreen(
                                                 showMenu = false
                                                 smsVM.markThreadAsUnread(effectiveThreadId)
                                                 Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Marked as unread"), Toast.LENGTH_SHORT).show()
-                                                navigator.navigateUp()
+                                                closeWithAnimation()
                                             }
                                         )
                                         HorizontalDivider(
@@ -1293,6 +1359,7 @@ fun SmsChatScreen(
                                             iconTint = Color(0xFF009688),
                                             onClick = {
                                                 showMenu = false
+                                                SettingsClickTracker.recordNormalized(0.85f, 0.12f)
                                                 navigator.navigate(
                                                     ScheduledMessagesScreenDestination(
                                                         threadId = effectiveThreadId,
@@ -1308,6 +1375,7 @@ fun SmsChatScreen(
                                             iconTint = MaterialTheme.colorScheme.primary,
                                             onClick = {
                                                 showMenu = false
+                                                SettingsClickTracker.recordNormalized(0.85f, 0.12f)
                                                 navigator.navigate(
                                                     SmsChatCustomizationScreenDestination(
                                                         initialAddress = address,
@@ -1322,6 +1390,7 @@ fun SmsChatScreen(
                                             iconTint = Color(0xFF607D8B),
                                             onClick = {
                                                 showMenu = false
+                                                SettingsClickTracker.recordNormalized(0.85f, 0.12f)
                                                 navigator.navigate(SmsSettingsScreenDestination())
                                             }
                                         )
@@ -1394,8 +1463,20 @@ fun SmsChatScreen(
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
+                                    val pinnedBody = pinnedMsg.body.ifBlank { "MMS Message" }
+                                    val pinnedEmojiFont = LocalCustomEmojiFontFamily.current
+                                    val pinnedEmojiMap = LocalCustomEmojiImageMap.current
+                                    val pinnedAnnotated = remember(pinnedBody, pinnedEmojiFont, pinnedEmojiMap) {
+                                        buildAnnotatedString {
+                                            CustomEmojiPackManager.appendTextWithCustomEmojis(this, pinnedBody, pinnedEmojiFont, pinnedEmojiMap)
+                                        }
+                                    }
+                                    val pinnedInlineContent = remember(pinnedEmojiMap) {
+                                        CustomEmojiPackManager.buildEmojiInlineContent(pinnedEmojiMap)
+                                    }
                                     Text(
-                                        text = pinnedMsg.body.ifBlank { "MMS Message" },
+                                        text = pinnedAnnotated,
+                                        inlineContent = pinnedInlineContent,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -1423,12 +1504,11 @@ fun SmsChatScreen(
             }
 
             // 3. Floating bottom container (delayed sending countdown + floating input bar on transparent background)
-            val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(bottom = navBarBottom)
+                    .padding(bottom = emojiComposerBottomPad)
                     .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
                     .drawSendBurstOverlay(sendBurstController)
             ) {
@@ -1483,8 +1563,8 @@ fun SmsChatScreen(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Floating Voice Button matching text box container height
-                    if (showStt) {
+                    // Floating Voice or Emoji Picker Button matching text box container height
+                    if (showStt || replaceVoiceWithEmoji) {
                         val iconShape = remember(settingsVer) { prefs.getIconShape() }
                         val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                         val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
@@ -1500,6 +1580,8 @@ fun SmsChatScreen(
                         val voiceIconSize = (24.dp * iconSizeScale).coerceIn(18.dp, 30.dp)
 
                         val (voiceBtnBg, voiceBtnFg) = com.coolappstore.everdialer.by.svhp.view.components.rememberSettingsBackButtonColors()
+                        val effectiveBtnBg = if (replaceVoiceWithEmoji && showEmojiPicker) MaterialTheme.colorScheme.primaryContainer else voiceBtnBg
+                        val effectiveBtnFg = if (replaceVoiceWithEmoji && showEmojiPicker) MaterialTheme.colorScheme.primary else voiceBtnFg
                         Box(
                             modifier = Modifier
                                 .size(bottomBarControlHeight)
@@ -1513,7 +1595,7 @@ fun SmsChatScreen(
                         ) {
                             Surface(
                                 shape = voiceButtonShape,
-                                color = voiceBtnBg,
+                                color = effectiveBtnBg,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
@@ -1523,14 +1605,27 @@ fun SmsChatScreen(
                             ) {
                                 IconButton(
                                     onClick = {
-                                        VoiceSearchHelper.launchVoiceSearch(context, sttLauncher)
+                                        if (replaceVoiceWithEmoji) {
+                                            val next = !showEmojiPicker
+                                            isEmojiSearchFocused = false
+                                            if (next) {
+                                                keyboardController?.hide()
+                                            }
+                                            showEmojiPicker = next
+                                        } else {
+                                            VoiceSearchHelper.launchVoiceSearch(context, sttLauncher)
+                                        }
                                     },
                                     modifier = Modifier.fillMaxSize()
                                 ) {
                                     Icon(
-                                        Icons.Default.Mic,
-                                        contentDescription = "Speech to Text",
-                                        tint = voiceBtnFg,
+                                        imageVector = when {
+                                            replaceVoiceWithEmoji && showEmojiPicker -> Icons.Outlined.Keyboard
+                                            replaceVoiceWithEmoji -> Icons.Outlined.EmojiEmotions
+                                            else -> Icons.Default.Mic
+                                        },
+                                        contentDescription = if (replaceVoiceWithEmoji) "Emoji Picker" else "Speech to Text",
+                                        tint = effectiveBtnFg,
                                         modifier = Modifier
                                             .size(voiceIconSize)
                                             .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
@@ -1571,6 +1666,9 @@ fun SmsChatScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
+                            val composerVisualTransformation = remember(customEmojiFontFamily) {
+                                CustomEmojiPackManager.emojiFontVisualTransformation(customEmojiFontFamily)
+                            }
                             AnimatedTypingBasicTextField(
                                 value = messageText,
                                 onValueChange = {
@@ -1585,6 +1683,8 @@ fun SmsChatScreen(
                                     fontSize = 17.sp,
                                     lineHeight = 23.sp
                                 ),
+                                visualTransformation = composerVisualTransformation,
+                                interactionSource = composerInteractionSource,
                                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                                 maxLines = 5,
                                 sendBurstController = sendBurstController,
@@ -1752,6 +1852,47 @@ fun SmsChatScreen(
                     }
                     }
                 }
+
+                // Smoothly animated Emoji Picker UI below the composer (clips while collapsing/expanding without relayout glitches)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(animatedEmojiHeight)
+                        .clipToBounds()
+                ) {
+                    if (animatedEmojiHeight > 0.dp) {
+                        SmsEmojiPicker(
+                            prefs = prefs,
+                            settingsVer = settingsVer,
+                            isCompactHeight = isEmojiSearchFocused,
+                            heightOverride = if (isEmojiSearchFocused) 240.dp else 350.dp,
+                            modifier = Modifier.padding(top = 8.dp),
+                            onSearchFocusChanged = { focused ->
+                                isEmojiSearchFocused = focused
+                            },
+                            onEmojiSelected = { emoji ->
+                                val updated = messageText + emoji
+                                messageText = updated
+                                prefs.saveSmsDraft(effectiveThreadId, address, updated)
+                            },
+                            onBackspace = {
+                                if (messageText.isNotEmpty()) {
+                                    val bi = java.text.BreakIterator.getCharacterInstance()
+                                    bi.setText(messageText)
+                                    val end = bi.last()
+                                    val prev = bi.previous()
+                                    val updated = if (prev != java.text.BreakIterator.DONE && prev < end) {
+                                        messageText.substring(0, prev)
+                                    } else {
+                                        messageText.dropLast(1)
+                                    }
+                                    messageText = updated
+                                    prefs.saveSmsDraft(effectiveThreadId, address, updated)
+                                }
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -1772,7 +1913,7 @@ fun SmsChatScreen(
                             showDefaultSmsRequiredDialog = true
                         } else {
                             smsVM.deleteThread(effectiveThreadId) {
-                                navigator.navigateUp()
+                                closeWithAnimation()
                             }
                         }
                     },
@@ -2028,6 +2169,8 @@ fun SmsChatScreen(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
+    }
+    }
 }
 
 private sealed interface ChatListItem {
@@ -2035,40 +2178,42 @@ private sealed interface ChatListItem {
     data class Message(val message: SmsMessage) : ChatListItem
 }
 
-private fun getDayKey(timestamp: Long): Long {
-    var time = timestamp
-    if (time in 1..999999999999L) {
-        time *= 1000L
-    }
-    val cal = Calendar.getInstance().apply {
-        timeInMillis = time
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    return cal.timeInMillis
-}
-
-private fun formatChatDateHeader(timestamp: Long): String {
-    var time = timestamp
-    if (time in 1..999999999999L) {
-        time *= 1000L
-    }
+private fun buildChatListItems(messages: List<SmsMessage>): List<ChatListItem> {
+    if (messages.isEmpty()) return emptyList()
+    val items = ArrayList<ChatListItem>(messages.size + 16)
     val cal = Calendar.getInstance()
     val todayYear = cal.get(Calendar.YEAR)
     val todayDay = cal.get(Calendar.DAY_OF_YEAR)
+    var headerFormatter: SimpleDateFormat? = null
+    var currentDayKey = -1L
 
-    cal.timeInMillis = time
-    val msgYear = cal.get(Calendar.YEAR)
-    val msgDay = cal.get(Calendar.DAY_OF_YEAR)
-
-    return when {
-        todayYear == msgYear && todayDay == msgDay -> "Today"
-        todayYear == msgYear && todayDay - msgDay == 1 -> "Yesterday"
-        todayYear - msgYear == 1 && todayDay == 1 && msgDay >= 365 -> "Yesterday"
-        else -> SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date(time))
+    for (message in messages) {
+        var time = message.date
+        if (time in 1..999999999999L) {
+            time *= 1000L
+        }
+        cal.timeInMillis = time
+        val msgYear = cal.get(Calendar.YEAR)
+        val msgDay = cal.get(Calendar.DAY_OF_YEAR)
+        val dayKey = (msgYear.toLong() shl 10) or msgDay.toLong()
+        if (dayKey != currentDayKey) {
+            currentDayKey = dayKey
+            val title = when {
+                todayYear == msgYear && todayDay == msgDay -> "Today"
+                todayYear == msgYear && todayDay - msgDay == 1 -> "Yesterday"
+                todayYear - msgYear == 1 && todayDay == 1 && msgDay >= 365 -> "Yesterday"
+                else -> {
+                    val fmt = headerFormatter ?: SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).also {
+                        headerFormatter = it
+                    }
+                    fmt.format(Date(time))
+                }
+            }
+            items.add(ChatListItem.DateHeader(dayKey, title))
+        }
+        items.add(ChatListItem.Message(message))
     }
+    return items
 }
 
 @Composable
@@ -2085,7 +2230,7 @@ internal fun ChatDateHeader(text: String, modifier: Modifier = Modifier) {
             tonalElevation = 1.dp
         ) {
             Text(
-                text = text,
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(text),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -2094,7 +2239,12 @@ internal fun ChatDateHeader(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-internal fun buildClickableMessageText(text: String, linkColor: Color): AnnotatedString {
+internal fun buildClickableMessageText(
+    text: String,
+    linkColor: Color,
+    customFontFamily: FontFamily? = null,
+    customImageMap: Map<String, java.io.File> = emptyMap()
+): AnnotatedString {
     val urlPattern = android.util.Patterns.WEB_URL
     return buildAnnotatedString {
         var lastIdx = 0
@@ -2102,7 +2252,7 @@ internal fun buildClickableMessageText(text: String, linkColor: Color): Annotate
         while (matcher.find()) {
             val start = matcher.start()
             val end = matcher.end()
-            append(text.substring(lastIdx, start))
+            CustomEmojiPackManager.appendTextWithCustomEmojis(this, text.substring(lastIdx, start), customFontFamily, customImageMap)
             val rawUrl = matcher.group() ?: ""
             val fullUrl = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) rawUrl else "https://$rawUrl"
             val link = LinkAnnotation.Url(
@@ -2119,7 +2269,7 @@ internal fun buildClickableMessageText(text: String, linkColor: Color): Annotate
             }
             lastIdx = end
         }
-        append(text.substring(lastIdx))
+        CustomEmojiPackManager.appendTextWithCustomEmojis(this, text.substring(lastIdx), customFontFamily, customImageMap)
     }
 }
 
@@ -2450,11 +2600,17 @@ private fun ChatBubble(
 
                 if (message.body.isNotBlank()) {
                     val linkColor = MaterialTheme.colorScheme.primary
-                    val annotatedBody = remember(message.body, linkColor) {
-                        buildClickableMessageText(message.body, linkColor)
+                    val customEmojiFont = LocalCustomEmojiFontFamily.current
+                    val customEmojiMap = LocalCustomEmojiImageMap.current
+                    val annotatedBody = remember(message.body, linkColor, customEmojiFont, customEmojiMap) {
+                        buildClickableMessageText(message.body, linkColor, customEmojiFont, customEmojiMap)
+                    }
+                    val inlineEmojiContent = remember(customEmojiMap) {
+                        CustomEmojiPackManager.buildEmojiInlineContent(customEmojiMap)
                     }
                     Text(
                         text = annotatedBody,
+                        inlineContent = inlineEmojiContent,
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = fontSize),
                         color = textColor
                     )

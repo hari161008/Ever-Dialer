@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsJa {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsJa {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsJa {
         m["e.g. Work, Family, Banking"] = "例: 仕事、家族、銀行"
         m["e.g. Work, Family, Friends"] = "例: 仕事、家族、友人"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "有効: 高速通話履歴・SMS エンジン"
+        m["Active: Standard Legacy Logic"] = "有効: 標準レガシーロジック"
+        m["Activities"] = "アクティビティ"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Play ストア以外からインストールした場合、Android 14 以降ではデフォルトの電話アプリに設定するために「制限付き設定を許可」が必要です。"
+        m["Animals & Nature"] = "動物と自然"
+        m["Call Logs & SMS"] = "通話履歴と SMS"
+        m["Composer & Emoji"] = "入力と絵文字"
+        m["Custom Pack"] = "カスタム"
+        m["Custom emoji pack loaded"] = "カスタム絵文字パックを読み込みました"
+        m["Custom emoji pack removed"] = "カスタム絵文字パックを削除しました"
+        m["Debug"] = "デバッグ"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "デバッグ: バックグラウンドでのリスト構築・一括クエリ・軽量表示"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "オフのときは従来の通話履歴と SMS ロジックが使われます。オンにすると最適化されたパイプラインに切り替わり、アプリが再起動します。"
+        m["Fast Call Logs & SMS Engine"] = "高速通話履歴・SMS エンジン"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "高速通話履歴・SMS エンジンと試験的オプション"
+        m["Flags"] = "旗"
+        m["Food & Drink"] = "食べ物と飲み物"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "最適な結果を得るには、システムの着信バイブレーション設定をオフにしてください。オンのままだとパターンが重なる場合があります。"
+        m["Frequently"] = "よく使う連絡先"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "着信を正確に検出するために、電話の状態へのアクセス権限を許可してください。"
+        m["Join Channel"] = "チャンネルに参加"
+        m["Join Group"] = "グループに参加"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "通話履歴と SMS をメインスレッド外で読み込み、起動時の負荷を防いで滑らかなスクロールを維持します。切り替えるとアプリが再起動します。"
+        m["Long-press Ever Dialer icon → tap App info"] = "Ever Dialer アイコンを長押し →「アプリ情報」をタップ"
+        m["Name"] = "名前"
+        m["No emojis found"] = "絵文字が見つかりません"
+        m["Objects"] = "物"
+        m["People & Body"] = "人と体"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "絵文字フォント (.ttf, .otf) またはパック (.zip, .json, .txt) を選択"
+        m["Recent"] = "最近"
+        m["Recently called"] = "最近の通話"
+        m["Record your own haptic rhythm"] = "独自のハプティクスリズムを録音"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "チャットのマイクボタンを滑らかな絵文字ピッカーに置き換えます"
+        m["Replace voice button with emoji picker"] = "音声ボタンを絵文字ピッカーに置き換える"
+        m["Return here and set as default dialer. Enjoy!"] = "ここに戻ってデフォルトの電話アプリに設定してください！"
+        m["Return here — incoming calls will now show full-screen"] = "ここに戻る — 着信が全画面で表示されます"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "SMS チャット設定: カスタム絵文字フォントやパックを読み込む"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "SMS チャット設定: 音声ボタンを絵文字ピッカーに置き換える"
+        m["Search emojis"] = "絵文字を検索"
+        m["Smileys & Emotion"] = "顔文字と感情"
+        m["Symbols"] = "記号"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "システムの着信バイブレーションは無効です。Ever Dialer が端末のタッチフィードバックエンジン経由で着信ハプティクスを出力し、カスタムパターンやビート同期が滑らかに振動します。"
+        m["Tap \"Allow restricted settings\""] = "「制限付き設定を許可」をタップ"
+        m["Tap \"Enable\" below to open system settings"] = "下の「有効にする」をタップしてシステム設定を開く"
+        m["Tap the ⋮ menu (top-right corner)"] = "右上の ⋮ メニューをタップ"
+        m["Touch Engine Routing Active"] = "タッチエンジン経由ルーティング有効"
+        m["Travel & Places"] = "旅行と場所"
+        m["Turn off system vibration for calls"] = "通話のシステムバイブレーションをオフにする"
+        m["Turn on \"Allow full screen notifications\""] = "「全画面通知を許可」をオンにする"
+        m["Unsupported or invalid emoji pack file"] = "対応していないか無効な絵文字パックファイルです"
+        m["Use custom emoji pack"] = "カスタム絵文字パックを使用"
+
+        m["Container size"] = "コンテナサイズ"
     }
 }

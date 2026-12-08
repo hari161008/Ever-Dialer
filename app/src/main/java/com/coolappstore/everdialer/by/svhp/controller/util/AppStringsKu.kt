@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsKu {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsKu {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsKu {
         m["e.g. Work, Family, Banking"] = "mînak Kar, Malbat, Bankavanî"
         m["e.g. Work, Family, Friends"] = "mînak Kar, Malbat, Heval"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "Çalak: Motora Bilez a Bang û SMS"
+        m["Active: Standard Legacy Logic"] = "Çalak: Mantiqa Kevn a Standard"
+        m["Activities"] = "Çalakî"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Android 14+ pêdivî bi \"Destûr bide mîhengên bisînorkirî\" heye da ku ev sepan wekî bangkerê standard were danîn dema ku ji derveyî Play Store tê sazkirin."
+        m["Animals & Nature"] = "Heywan û Xweza"
+        m["Call Logs & SMS"] = "Tomarên Bang û SMS"
+        m["Composer & Emoji"] = "Nivîser û Emojî"
+        m["Custom Pack"] = "Pakêta Taybet"
+        m["Custom emoji pack loaded"] = "Pakêta emojî ya taybet hate barkirin"
+        m["Custom emoji pack removed"] = "Pakêta emojî ya taybet hate rakirin"
+        m["Debug"] = "Debug"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "Debug: Amadekirina lîsteyan di paşperdeyê de û rêzên sivik"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "Dema ev girtî be mantiqa heyî ya Bang û SMS dimîne. Vekirina wê rêça çêtirkirî çalak dike û sepanê ji nû ve dide destpêkirin."
+        m["Fast Call Logs & SMS Engine"] = "Motora Bilez a Bang û SMS"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "Motora Bilez a Bang û SMS û vebijarkên ceribandinê"
+        m["Flags"] = "Al"
+        m["Food & Drink"] = "Xwarin û Vexwarin"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "Ji bo encamên herî baş, lerizîna standard a pergalê ji bo bangên hatî bigire. Nexwe şêwaz dikarin li ser hev bikevin."
+        m["Frequently"] = "Pir caran"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "Destûra rewşa telefonê bide da ku Ever Dialer bangên hatî bi rastî nas bike."
+        m["Join Channel"] = "Tevlî kanalê bibe"
+        m["Join Group"] = "Tevlî komê bibe"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "Tomarên bang û SMS li derveyî threada sereke bar dike, şemitîna nerm diparêze. Guhertin sepanê ji nû ve dide destpêkirin."
+        m["Long-press Ever Dialer icon → tap App info"] = "Li îkona Ever Dialer dirêj bitikîne → Agahiya sepanê"
+        m["Name"] = "Nav"
+        m["No emojis found"] = "Tu emojî nehat dîtin"
+        m["Objects"] = "Tişt"
+        m["People & Body"] = "Mirov û Laş"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "Fonta emojî (.ttf, .otf) an pakêtê (.zip, .json, .txt) hilbijêre"
+        m["Recent"] = "Nû"
+        m["Recently called"] = "Nû hatine bangkirin"
+        m["Record your own haptic rhythm"] = "Rîtma xwe ya haptîk tomar bike"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "Di axaftinê de bişkoka mîkrofonê bi hilbijêrekî emojî yê nerm biguherîne"
+        m["Replace voice button with emoji picker"] = "Bişkoka deng bi hilbijêrê emojî biguherîne"
+        m["Return here and set as default dialer. Enjoy!"] = "Vegere vir û wekî bangkerê standard saz bike. Kêfê jê bistîne!"
+        m["Return here — incoming calls will now show full-screen"] = "Vegere vir — bangên hatî dê niha bi dîmendera tijî xuya bibin"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "Xwesazkirina SMS: font an pakêta emojî ya taybet bîne"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "Xwesazkirina SMS: bişkoka deng bi hilbijêrê emojî biguherîne"
+        m["Search emojis"] = "Li emojiyan bigere"
+        m["Smileys & Emotion"] = "Ken û Hest"
+        m["Symbols"] = "Nîşan"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "Lerizîna bangan a pergalê girtî ye. Ever Dialer haptîka zengilê bi rêya motora destdanê ya cîhazê dişîne da ku şêwazên taybet bi nermî bilerizin."
+        m["Tap \"Allow restricted settings\""] = "Li \"Destûr bide mîhengên bisînorkirî\" bitikîne"
+        m["Tap \"Enable\" below to open system settings"] = "Li jêr li \"Çalak bike\" bitikîne da ku mîhengên pergalê vekî"
+        m["Tap the ⋮ menu (top-right corner)"] = "Li menuya ⋮ bitikîne (goşeya jorîn a rastê)"
+        m["Touch Engine Routing Active"] = "Arastekirina motora destdanê çalak e"
+        m["Travel & Places"] = "Rêwîtî û Cih"
+        m["Turn off system vibration for calls"] = "Lerizîna pergalê ji bo bangan bigire"
+        m["Turn on \"Allow full screen notifications\""] = "\"Destûr bide agahdariyên dîmendera tijî\" veke"
+        m["Unsupported or invalid emoji pack file"] = "Pelê pakêta emojî ne derbasdar e an nayê piştgirîkirin"
+        m["Use custom emoji pack"] = "Pakêta emojî ya taybet bi kar bîne"
+
+        m["Container size"] = "Mezinahiya konteynirê"
     }
 }

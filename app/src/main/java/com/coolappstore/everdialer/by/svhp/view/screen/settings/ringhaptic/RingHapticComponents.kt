@@ -339,16 +339,20 @@ fun SystemHapticsNoticeCard(modifier: Modifier = Modifier) {
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                     Text(
-                        if (isWorkaroundActive) "Touch Engine Routing Active" else "Turn off system vibration for calls",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                            if (isWorkaroundActive) "Touch Engine Routing Active" else "Turn off system vibration for calls"
+                        ),
                         style = MaterialTheme.typography.titleSmall,
                         color = if (isWorkaroundActive) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        if (isWorkaroundActive)
-                            "System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."
-                        else
-                            "For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                            if (isWorkaroundActive)
+                                "System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."
+                            else
+                                "For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isWorkaroundActive) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                     )

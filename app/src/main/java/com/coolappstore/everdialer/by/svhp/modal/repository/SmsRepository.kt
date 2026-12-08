@@ -42,6 +42,7 @@ class SmsRepository(
     private val NO_CONTACT = Pair<String?, String?>(null, null)
     private val contactLookupCache = ConcurrentHashMap<String, Pair<String?, String?>>()
     private val threadAddressCache = ConcurrentHashMap<Long, String>()
+    private val mmsAddressCache = ConcurrentHashMap<Long, String>()
 
     private var contactsObserverRegistered = false
     private val contactsObserver = object : android.database.ContentObserver(
@@ -227,6 +228,7 @@ class SmsRepository(
             return@withContext fallbackGetConversations()
         }
 
+        fillMissingSnippets(result)
         result
     }
 
@@ -369,6 +371,7 @@ class SmsRepository(
             return@withContext fallbackGetConversationsPaged(limit)
         }
 
+        fillMissingSnippets(result)
         result
     }
 
@@ -591,10 +594,156 @@ class SmsRepository(
         return ""
     }
 
-    override suspend fun getMessagesForThread(threadId: Long): List<SmsMessage> = withContext(Dispatchers.IO) {
-        if (!hasReadSmsPermission()) return@withContext emptyList()
+    /**
+     * Resolves actual message snippets for conversations where [Telephony.Threads.SNIPPET] is blank
+     * (common on certain OEMs, restored threads, or MMS/RCS threads).
+     */
+    private fun fillMissingSnippets(conversations: MutableList<SmsConversation>) {
+        val missingIndices = ArrayList<Int>()
+        for (i in conversations.indices) {
+            if (conversations[i].snippet.isBlank() && conversations[i].threadId > 0L) {
+                missingIndices.add(i)
+            }
+        }
+        if (missingIndices.isEmpty()) return
 
-        val messages = mutableListOf<SmsMessage>()
+        for (idx in missingIndices) {
+            val conv = conversations[idx]
+            val tid = conv.threadId
+            val smsLatest = queryLatestSmsSnippetForThread(tid)
+            val mmsLatest = queryLatestMmsForThread(tid)
+
+            var resolvedSnippet = ""
+            if (mmsLatest != null && (smsLatest == null || mmsLatest.second >= smsLatest.second)) {
+                val (mmsId, _, subject) = mmsLatest
+                resolvedSnippet = subject?.takeIf { it.isNotBlank() } ?: run {
+                    val parts = getMmsPartsBatch(listOf(mmsId))[mmsId].orEmpty()
+                    val textPart = parts.firstOrNull { it.contentType == "text/plain" && !it.text.isNullOrBlank() }?.text
+                    when {
+                        !textPart.isNullOrBlank() -> textPart
+                        parts.any { it.isImage } -> "📷 Photo"
+                        parts.any { it.isVideo } -> "🎥 Video"
+                        parts.any { it.isAudio } -> "🎵 Audio"
+                        smsLatest != null && smsLatest.first.isNotBlank() -> smsLatest.first
+                        parts.isNotEmpty() -> "MMS"
+                        else -> ""
+                    }
+                }
+            } else if (smsLatest != null && smsLatest.first.isNotBlank()) {
+                resolvedSnippet = smsLatest.first
+            }
+
+            if (resolvedSnippet.isNotBlank()) {
+                conversations[idx] = conv.copy(snippet = resolvedSnippet)
+            }
+        }
+    }
+
+    private fun queryLatestSmsSnippetForThread(threadId: Long): Pair<String, Long>? {
+        fun queryOne(selection: String): Pair<String, Long>? {
+            try {
+                val projection = arrayOf(Telephony.Sms.BODY, Telephony.Sms.DATE)
+                val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    try {
+                        val args = android.os.Bundle().apply {
+                            putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
+                            putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(threadId.toString()))
+                            putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${Telephony.Sms.DATE} DESC")
+                            putInt(ContentResolver.QUERY_ARG_LIMIT, 1)
+                        }
+                        contentResolver.query(Telephony.Sms.CONTENT_URI, projection, args, null)
+                    } catch (_: Throwable) {
+                        contentResolver.query(
+                            Telephony.Sms.CONTENT_URI,
+                            projection,
+                            selection,
+                            arrayOf(threadId.toString()),
+                            "${Telephony.Sms.DATE} DESC"
+                        )
+                    }
+                } else {
+                    contentResolver.query(
+                        Telephony.Sms.CONTENT_URI,
+                        projection,
+                        selection,
+                        arrayOf(threadId.toString()),
+                        "${Telephony.Sms.DATE} DESC"
+                    )
+                }
+                cursor?.use { c ->
+                    if (c.moveToFirst()) {
+                        val body = c.getString(0) ?: ""
+                        val date = c.getLong(1)
+                        return Pair(body, date)
+                    }
+                }
+            } catch (_: Throwable) {}
+            return null
+        }
+
+        val latest = queryOne("${Telephony.Sms.THREAD_ID} = ?")
+        if (latest != null && latest.first.isNotBlank()) return latest
+        return queryOne("${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.BODY} IS NOT NULL AND ${Telephony.Sms.BODY} != ''")
+            ?: latest
+    }
+
+    private fun queryLatestMmsForThread(threadId: Long): Triple<Long, Long, String?>? {
+        try {
+            val projection = arrayOf(Telephony.Mms._ID, Telephony.Mms.DATE, Telephony.Mms.SUBJECT)
+            val selection = "${Telephony.Mms.THREAD_ID} = ?"
+            val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                try {
+                    val args = android.os.Bundle().apply {
+                        putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
+                        putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(threadId.toString()))
+                        putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${Telephony.Mms.DATE} DESC")
+                        putInt(ContentResolver.QUERY_ARG_LIMIT, 1)
+                    }
+                    contentResolver.query(Telephony.Mms.CONTENT_URI, projection, args, null)
+                } catch (_: Throwable) {
+                    contentResolver.query(
+                        Telephony.Mms.CONTENT_URI,
+                        projection,
+                        selection,
+                        arrayOf(threadId.toString()),
+                        "${Telephony.Mms.DATE} DESC"
+                    )
+                }
+            } else {
+                contentResolver.query(
+                    Telephony.Mms.CONTENT_URI,
+                    projection,
+                    selection,
+                    arrayOf(threadId.toString()),
+                    "${Telephony.Mms.DATE} DESC"
+                )
+            }
+            cursor?.use { c ->
+                if (c.moveToFirst()) {
+                    val mmsId = c.getLong(0)
+                    var date = c.getLong(1)
+                    if (date in 1..999999999999L) date *= 1000L
+                    val subject = c.getString(2)
+                    return Triple(mmsId, date, subject)
+                }
+            }
+        } catch (_: Throwable) {}
+        return null
+    }
+
+    override suspend fun getMessagesForThreadRecent(threadId: Long, limit: Int): List<SmsMessage> = withContext(Dispatchers.IO) {
+        fetchMessagesForThreadInternal(threadId, limit.coerceAtLeast(1))
+    }
+
+    override suspend fun getMessagesForThread(threadId: Long): List<SmsMessage> = withContext(Dispatchers.IO) {
+        fetchMessagesForThreadInternal(threadId, null)
+    }
+
+    private fun fetchMessagesForThreadInternal(threadId: Long, limit: Int?): List<SmsMessage> {
+        if (!hasReadSmsPermission()) return emptyList()
+
+        val messages = ArrayList<SmsMessage>(limit ?: 128)
+        val sortOrder = if (limit != null) "${Telephony.Sms.DATE} DESC" else "${Telephony.Sms.DATE} ASC"
 
         // 1. Fetch SMS messages for thread
         try {
@@ -610,36 +759,61 @@ class SmsRepository(
                 Telephony.Sms.SUBSCRIPTION_ID
             )
 
-            contentResolver.query(
-                Telephony.Sms.CONTENT_URI,
-                projection,
-                "${Telephony.Sms.THREAD_ID} = ?",
-                arrayOf(threadId.toString()),
-                "${Telephony.Sms.DATE} ASC"
-            )?.use { cursor ->
-                val idCol = cursor.getColumnIndex(Telephony.Sms._ID)
-                val threadCol = cursor.getColumnIndex(Telephony.Sms.THREAD_ID)
-                val addrCol = cursor.getColumnIndex(Telephony.Sms.ADDRESS)
-                val bodyCol = cursor.getColumnIndex(Telephony.Sms.BODY)
-                val dateCol = cursor.getColumnIndex(Telephony.Sms.DATE)
-                val typeCol = cursor.getColumnIndex(Telephony.Sms.TYPE)
-                val readCol = cursor.getColumnIndex(Telephony.Sms.READ)
-                val statusCol = cursor.getColumnIndex(Telephony.Sms.STATUS)
-                val subIdCol = cursor.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
+            val cursor = if (limit != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                try {
+                    val args = android.os.Bundle().apply {
+                        putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "${Telephony.Sms.THREAD_ID} = ?")
+                        putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(threadId.toString()))
+                        putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, sortOrder)
+                        putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
+                    }
+                    contentResolver.query(Telephony.Sms.CONTENT_URI, projection, args, null)
+                } catch (_: Throwable) {
+                    contentResolver.query(
+                        Telephony.Sms.CONTENT_URI,
+                        projection,
+                        "${Telephony.Sms.THREAD_ID} = ?",
+                        arrayOf(threadId.toString()),
+                        sortOrder
+                    )
+                }
+            } else {
+                contentResolver.query(
+                    Telephony.Sms.CONTENT_URI,
+                    projection,
+                    "${Telephony.Sms.THREAD_ID} = ?",
+                    arrayOf(threadId.toString()),
+                    sortOrder
+                )
+            }
 
-                while (cursor.moveToNext()) {
-                    val subId = if (subIdCol >= 0 && !cursor.isNull(subIdCol)) cursor.getInt(subIdCol) else null
+            cursor?.use { c ->
+                val idCol = c.getColumnIndex(Telephony.Sms._ID)
+                val threadCol = c.getColumnIndex(Telephony.Sms.THREAD_ID)
+                val addrCol = c.getColumnIndex(Telephony.Sms.ADDRESS)
+                val bodyCol = c.getColumnIndex(Telephony.Sms.BODY)
+                val dateCol = c.getColumnIndex(Telephony.Sms.DATE)
+                val typeCol = c.getColumnIndex(Telephony.Sms.TYPE)
+                val readCol = c.getColumnIndex(Telephony.Sms.READ)
+                val statusCol = c.getColumnIndex(Telephony.Sms.STATUS)
+                val subIdCol = c.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
+
+                var count = 0
+                while (c.moveToNext()) {
+                    if (limit != null && count >= limit) break
+                    count++
+                    val subId = if (subIdCol >= 0 && !c.isNull(subIdCol)) c.getInt(subIdCol) else null
                     messages.add(
                         SmsMessage(
-                            id = cursor.getLong(idCol),
-                            threadId = cursor.getLong(threadCol),
-                            address = cursor.getString(addrCol) ?: "",
-                            body = cursor.getString(bodyCol) ?: "",
-                            date = cursor.getLong(dateCol),
-                            type = cursor.getInt(typeCol),
-                            isRead = cursor.getInt(readCol) == 1,
+                            id = c.getLong(idCol),
+                            threadId = c.getLong(threadCol),
+                            address = c.getString(addrCol) ?: "",
+                            body = c.getString(bodyCol) ?: "",
+                            date = c.getLong(dateCol),
+                            type = c.getInt(typeCol),
+                            isRead = c.getInt(readCol) == 1,
                             isMms = false,
-                            deliveryStatus = if (statusCol >= 0) cursor.getInt(statusCol) else -1,
+                            deliveryStatus = if (statusCol >= 0) c.getInt(statusCol) else -1,
                             subId = subId
                         )
                     )
@@ -647,7 +821,17 @@ class SmsRepository(
             }
         } catch (_: Throwable) {}
 
-        // 2. Fetch MMS messages for thread
+        // 2. Fetch MMS messages for thread (metadata first, then batch parts)
+        data class RawMms(
+            val id: Long,
+            val threadId: Long,
+            val date: Long,
+            val msgType: Int,
+            val isRead: Boolean,
+            val subject: String?,
+            val subId: Int?
+        )
+        val rawMmsList = ArrayList<RawMms>()
         try {
             val mmsProjection = arrayOf(
                 Telephony.Mms._ID,
@@ -658,85 +842,121 @@ class SmsRepository(
                 Telephony.Mms.SUBJECT,
                 Telephony.Mms.SUBSCRIPTION_ID
             )
+            val mmsSortOrder = if (limit != null) "${Telephony.Mms.DATE} DESC" else "${Telephony.Mms.DATE} ASC"
 
-            contentResolver.query(
-                Telephony.Mms.CONTENT_URI,
-                mmsProjection,
-                "${Telephony.Mms.THREAD_ID} = ?",
-                arrayOf(threadId.toString()),
-                "${Telephony.Mms.DATE} ASC"
-            )?.use { cursor ->
-                val idCol = cursor.getColumnIndex(Telephony.Mms._ID)
-                val threadCol = cursor.getColumnIndex(Telephony.Mms.THREAD_ID)
-                val dateCol = cursor.getColumnIndex(Telephony.Mms.DATE)
-                val boxCol = cursor.getColumnIndex(Telephony.Mms.MESSAGE_BOX)
-                val readCol = cursor.getColumnIndex(Telephony.Mms.READ)
-                val subjCol = cursor.getColumnIndex(Telephony.Mms.SUBJECT)
-                val mmsSubIdCol = cursor.getColumnIndex(Telephony.Mms.SUBSCRIPTION_ID)
+            val cursor = if (limit != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                try {
+                    val args = android.os.Bundle().apply {
+                        putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "${Telephony.Mms.THREAD_ID} = ?")
+                        putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(threadId.toString()))
+                        putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, mmsSortOrder)
+                        putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
+                    }
+                    contentResolver.query(Telephony.Mms.CONTENT_URI, mmsProjection, args, null)
+                } catch (_: Throwable) {
+                    contentResolver.query(
+                        Telephony.Mms.CONTENT_URI,
+                        mmsProjection,
+                        "${Telephony.Mms.THREAD_ID} = ?",
+                        arrayOf(threadId.toString()),
+                        mmsSortOrder
+                    )
+                }
+            } else {
+                contentResolver.query(
+                    Telephony.Mms.CONTENT_URI,
+                    mmsProjection,
+                    "${Telephony.Mms.THREAD_ID} = ?",
+                    arrayOf(threadId.toString()),
+                    mmsSortOrder
+                )
+            }
 
-                while (cursor.moveToNext()) {
-                    val mmsId = cursor.getLong(idCol)
-                    val rawDate = cursor.getLong(dateCol)
-                    // MMS date is in seconds
-                    val date = if (rawDate < 1000000000000L) rawDate * 1000L else rawDate
-                    val box = cursor.getInt(boxCol)
-                    val isRead = cursor.getInt(readCol) == 1
-                    val subject = if (subjCol >= 0) cursor.getString(subjCol) else null
-                    val mmsSubId = if (mmsSubIdCol >= 0 && !cursor.isNull(mmsSubIdCol)) cursor.getInt(mmsSubIdCol) else null
+            cursor?.use { c ->
+                val idCol = c.getColumnIndex(Telephony.Mms._ID)
+                val threadCol = c.getColumnIndex(Telephony.Mms.THREAD_ID)
+                val dateCol = c.getColumnIndex(Telephony.Mms.DATE)
+                val boxCol = c.getColumnIndex(Telephony.Mms.MESSAGE_BOX)
+                val readCol = c.getColumnIndex(Telephony.Mms.READ)
+                val subjCol = c.getColumnIndex(Telephony.Mms.SUBJECT)
+                val mmsSubIdCol = c.getColumnIndex(Telephony.Mms.SUBSCRIPTION_ID)
 
-                    // Type mapping: box 1 = inbox, box 2 = sent
+                var count = 0
+                while (c.moveToNext()) {
+                    if (limit != null && count >= limit) break
+                    count++
+                    val mmsId = c.getLong(idCol)
+                    val rawDate = c.getLong(dateCol)
+                    val date = if (rawDate in 1..999999999999L) rawDate * 1000L else rawDate
+                    val box = c.getInt(boxCol)
+                    val isRead = c.getInt(readCol) == 1
+                    val subject = if (subjCol >= 0) c.getString(subjCol) else null
+                    val mmsSubId = if (mmsSubIdCol >= 0 && !c.isNull(mmsSubIdCol)) c.getInt(mmsSubIdCol) else null
                     val msgType = if (box == Telephony.Mms.MESSAGE_BOX_INBOX) {
                         Telephony.Sms.MESSAGE_TYPE_INBOX
                     } else {
                         Telephony.Sms.MESSAGE_TYPE_SENT
                     }
-
-                    // Extract MMS sender/recipient address
-                    val mmsAddress = getMmsAddress(mmsId)
-
-                    // Extract MMS parts (text, image, audio, video)
-                    val parts = getMmsParts(mmsId)
-                    val textBody = parts.firstOrNull { it.contentType == "text/plain" && !it.text.isNullOrBlank() }?.text
-                        ?: subject ?: ""
-
-                    messages.add(
-                        SmsMessage(
-                            id = mmsId,
-                            threadId = cursor.getLong(threadCol),
-                            address = mmsAddress,
-                            body = textBody,
-                            date = date,
-                            type = msgType,
-                            isRead = isRead,
-                            isMms = true,
-                            subject = subject,
-                            parts = parts,
-                            subId = mmsSubId
-                        )
-                    )
+                    rawMmsList.add(RawMms(mmsId, c.getLong(threadCol), date, msgType, isRead, subject, mmsSubId))
                 }
             }
         } catch (_: Throwable) {}
 
-        // Sort combined SMS + MMS messages chronologically and deduplicate
+        if (rawMmsList.isNotEmpty()) {
+            val partsByMmsId = getMmsPartsBatch(rawMmsList.map { it.id })
+            for (mms in rawMmsList) {
+                val mmsAddress = if (mms.msgType == Telephony.Sms.MESSAGE_TYPE_INBOX) getMmsAddress(mms.id) else ""
+                val parts = partsByMmsId[mms.id].orEmpty()
+                val textBody = parts.firstOrNull { it.contentType == "text/plain" && !it.text.isNullOrBlank() }?.text
+                    ?: mms.subject ?: ""
+                messages.add(
+                    SmsMessage(
+                        id = mms.id,
+                        threadId = mms.threadId,
+                        address = mmsAddress,
+                        body = textBody,
+                        date = mms.date,
+                        type = mms.msgType,
+                        isRead = mms.isRead,
+                        isMms = true,
+                        subject = mms.subject,
+                        parts = parts,
+                        subId = mms.subId
+                    )
+                )
+            }
+        }
+
+        // Sort combined SMS + MMS messages chronologically and deduplicate in O(N)
         val sorted = messages.sortedBy { it.date }
-        val deduplicated = mutableListOf<SmsMessage>()
+        val deduplicated = ArrayList<SmsMessage>(sorted.size)
         for (msg in sorted) {
-            val isDuplicate = deduplicated.any { existing ->
-                existing.isMms == msg.isMms &&
-                existing.type == msg.type &&
-                existing.address == msg.address &&
-                existing.body == msg.body &&
-                kotlin.math.abs(existing.date - msg.date) < 3000L
+            var isDuplicate = false
+            for (i in deduplicated.lastIndex downTo 0) {
+                val existing = deduplicated[i]
+                if (msg.date - existing.date >= 3000L) break
+                if (existing.isMms == msg.isMms &&
+                    existing.type == msg.type &&
+                    existing.address == msg.address &&
+                    existing.body == msg.body
+                ) {
+                    isDuplicate = true
+                    break
+                }
             }
             if (!isDuplicate) {
                 deduplicated.add(msg)
             }
         }
-        deduplicated
+        return if (limit != null && deduplicated.size > limit) {
+            deduplicated.takeLast(limit)
+        } else {
+            deduplicated
+        }
     }
 
     private fun getMmsAddress(mmsId: Long): String {
+        mmsAddressCache[mmsId]?.let { return it }
         try {
             val uri = Telephony.Mms.CONTENT_URI.buildUpon()
                 .appendPath(mmsId.toString())
@@ -755,62 +975,71 @@ class SmsRepository(
                     if (addrIdx >= 0) {
                         val addr = cursor.getString(addrIdx)
                         if (!addr.isNullOrBlank() && !addr.contains("insert-address-token")) {
+                            mmsAddressCache[mmsId] = addr
                             return addr
                         }
                     }
                 }
             }
         } catch (_: Throwable) {}
+        mmsAddressCache[mmsId] = ""
         return ""
     }
 
-    private fun getMmsParts(mmsId: Long): List<MmsPart> {
-        val parts = mutableListOf<MmsPart>()
-        try {
-            contentResolver.query(
-                MMS_PART_URI,
-                arrayOf(
-                    Telephony.Mms.Part._ID,
-                    Telephony.Mms.Part.MSG_ID,
-                    Telephony.Mms.Part.CONTENT_TYPE,
-                    Telephony.Mms.Part.TEXT
-                ),
-                "${Telephony.Mms.Part.MSG_ID} = ?",
-                arrayOf(mmsId.toString()),
-                null
-            )?.use { cursor ->
-                val idCol = cursor.getColumnIndex(Telephony.Mms.Part._ID)
-                val ctCol = cursor.getColumnIndex(Telephony.Mms.Part.CONTENT_TYPE)
-                val textCol = cursor.getColumnIndex(Telephony.Mms.Part.TEXT)
+    private fun getMmsPartsBatch(mmsIds: List<Long>): Map<Long, List<MmsPart>> {
+        if (mmsIds.isEmpty()) return emptyMap()
+        val result = HashMap<Long, MutableList<MmsPart>>(mmsIds.size)
+        for (chunk in mmsIds.chunked(200)) {
+            try {
+                val inClause = chunk.joinToString(",")
+                contentResolver.query(
+                    MMS_PART_URI,
+                    arrayOf(
+                        Telephony.Mms.Part._ID,
+                        Telephony.Mms.Part.MSG_ID,
+                        Telephony.Mms.Part.CONTENT_TYPE,
+                        Telephony.Mms.Part.TEXT
+                    ),
+                    "${Telephony.Mms.Part.MSG_ID} IN ($inClause)",
+                    null,
+                    null
+                )?.use { cursor ->
+                    val idCol = cursor.getColumnIndex(Telephony.Mms.Part._ID)
+                    val msgIdCol = cursor.getColumnIndex(Telephony.Mms.Part.MSG_ID)
+                    val ctCol = cursor.getColumnIndex(Telephony.Mms.Part.CONTENT_TYPE)
+                    val textCol = cursor.getColumnIndex(Telephony.Mms.Part.TEXT)
 
-                while (cursor.moveToNext()) {
-                    val partId = cursor.getLong(idCol)
-                    val contentType = cursor.getString(ctCol) ?: "*/*"
-                    var text = cursor.getString(textCol)
+                    while (cursor.moveToNext()) {
+                        val partId = cursor.getLong(idCol)
+                        val mmsId = cursor.getLong(msgIdCol)
+                        val contentType = cursor.getString(ctCol) ?: "*/*"
+                        var text = cursor.getString(textCol)
 
-                    // If text is in part body data file, read it
-                    if (contentType == "text/plain" && text == null) {
-                        text = readPartText(partId)
-                    }
+                        if (contentType == "text/plain" && text == null) {
+                            text = readPartText(partId)
+                        }
 
-                    val uriString = if (contentType.startsWith("image/") || contentType.startsWith("video/") || contentType.startsWith("audio/")) {
-                        "content://mms/part/$partId"
-                    } else null
+                        val uriString = if (contentType.startsWith("image/") || contentType.startsWith("video/") || contentType.startsWith("audio/")) {
+                            "content://mms/part/$partId"
+                        } else null
 
-                    parts.add(
-                        MmsPart(
-                            id = partId,
-                            messageId = mmsId,
-                            contentType = contentType,
-                            uri = uriString,
-                            text = text
+                        result.getOrPut(mmsId) { ArrayList() }.add(
+                            MmsPart(
+                                id = partId,
+                                messageId = mmsId,
+                                contentType = contentType,
+                                uri = uriString,
+                                text = text
+                            )
                         )
-                    )
+                    }
                 }
-            }
-        } catch (_: Throwable) {}
-        return parts
+            } catch (_: Throwable) {}
+        }
+        return result
     }
+
+    private fun getMmsParts(mmsId: Long): List<MmsPart> = getMmsPartsBatch(listOf(mmsId))[mmsId].orEmpty()
 
     private fun readPartText(partId: Long): String? {
         val partUri = Uri.parse("content://mms/part/$partId")

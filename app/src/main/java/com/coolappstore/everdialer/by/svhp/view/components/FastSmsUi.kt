@@ -39,7 +39,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +50,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +66,9 @@ import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
 import com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs
+import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiFontFamily
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiImageMap
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsCustomCategory
 import com.coolappstore.everdialer.by.svhp.controller.util.formatDate
@@ -266,6 +276,23 @@ fun FastConversationRow(
         !conv.isRead -> MaterialTheme.colorScheme.surfaceContainerHigh
         else -> Color.Transparent
     }
+    var rowCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var avatarCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val recordOrigin: () -> Unit = {
+        avatarCoords?.takeIf { it.isAttached }?.let { coords ->
+            val center = coords.boundsInRoot().center
+            val rootSize = coords.findRootCoordinates().size
+            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(
+                center.x, center.y, rootSize.width.toFloat(), rootSize.height.toFloat()
+            )
+        } ?: rowCoords?.takeIf { it.isAttached }?.let { coords ->
+            val bounds = coords.boundsInRoot()
+            val rootSize = coords.findRootCoordinates().size
+            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(
+                bounds.left + 38f, bounds.center.y, rootSize.width.toFloat(), rootSize.height.toFloat()
+            )
+        } ?: com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.12f, 0.5f)
+    }
 
     Box(modifier = Modifier.fillMaxWidth()) {
         SwipeableItemContainer(
@@ -279,10 +306,14 @@ fun FastConversationRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .onGloballyPositioned { rowCoords = it }
                     .clip(itemShape)
                     .background(bgColor)
                     .combinedClickable(
-                        onClick = onClick,
+                        onClick = {
+                            recordOrigin()
+                            onClick()
+                        },
                         onLongClick = onLongClick
                     )
                     .padding(14.dp),
@@ -299,8 +330,12 @@ fun FastConversationRow(
                 if (showAvatar) {
                     Box(
                         modifier = Modifier
+                            .onGloballyPositioned { avatarCoords = it }
                             .clip(CircleShape)
-                            .clickable(onClick = onAvatarClick)
+                            .clickable(onClick = {
+                                recordOrigin()
+                                onAvatarClick()
+                            })
                     ) {
                         RivoAvatar(
                             name = row.displayName,
@@ -385,7 +420,7 @@ fun FastConversationRow(
                             )
                         } else {
                             Text(
-                                text = conv.snippet.ifBlank { "No message text" },
+                                text = conv.snippet.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("No message text") },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (!conv.isRead) MaterialTheme.colorScheme.onSurface
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -537,11 +572,17 @@ fun FastChatBubble(
 
                     if (message.body.isNotBlank()) {
                         val linkColor = MaterialTheme.colorScheme.primary
-                        val annotatedBody = remember(message.body, linkColor) {
-                            buildClickableMessageText(message.body, linkColor)
+                        val customFontFamily = LocalCustomEmojiFontFamily.current
+                        val customImageMap = LocalCustomEmojiImageMap.current
+                        val annotatedBody = remember(message.body, linkColor, customFontFamily, customImageMap) {
+                            buildClickableMessageText(message.body, linkColor, customFontFamily, customImageMap)
+                        }
+                        val inlineContent = remember(customImageMap) {
+                            CustomEmojiPackManager.buildEmojiInlineContent(customImageMap)
                         }
                         Text(
                             text = annotatedBody,
+                            inlineContent = inlineContent,
                             style = MaterialTheme.typography.bodyLarge.copy(fontSize = fontSize),
                             color = textColor
                         )

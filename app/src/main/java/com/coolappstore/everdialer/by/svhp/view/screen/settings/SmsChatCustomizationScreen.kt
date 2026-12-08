@@ -2,6 +2,8 @@ package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -28,6 +30,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.util.BackgroundMediaManager
 import com.coolappstore.everdialer.by.svhp.controller.util.ChatBackgroundSpec
+import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
 import com.coolappstore.everdialer.by.svhp.view.components.*
@@ -47,6 +52,7 @@ import com.ramcosta.composedestinations.generated.destinations.TextAnimationScre
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.io.File
 import kotlin.math.roundToInt
@@ -63,7 +69,8 @@ private val ColorCyan   = Color(0xFF00BCD4)
 fun SmsChatCustomizationScreen(
     navigator: DestinationsNavigator,
     initialAddress: String = "",
-    initialContactName: String = ""
+    initialContactName: String = "",
+    highlightKey: String? = null
 ) {
     val address = initialAddress
     val contactName = initialContactName.ifBlank { null }
@@ -71,6 +78,7 @@ fun SmsChatCustomizationScreen(
     val scope = rememberCoroutineScope()
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
+    var highlightedKey by remember(highlightKey) { mutableStateOf(highlightKey) }
 
     val isChatSpecific = address.isNotBlank()
     var applyGlobally by remember { mutableStateOf(!isChatSpecific) }
@@ -101,6 +109,48 @@ fun SmsChatCustomizationScreen(
 
     val textAnimEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, false)
+    }
+    var replaceVoiceWithEmoji by remember(settingsVer) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SMS_REPLACE_VOICE_WITH_EMOJI, false))
+    }
+    var customEmojiPackName by remember(settingsVer) {
+        mutableStateOf(CustomEmojiPackManager.getActivePackName(prefs))
+    }
+    val customEmojiFontFamily = remember(settingsVer) {
+        CustomEmojiPackManager.getCustomEmojiFontFamily(prefs)
+    }
+    val customEmojiImageMap = remember(settingsVer) {
+        CustomEmojiPackManager.getImageEmojiMap(prefs)
+    }
+    var showEmojiPickerPreview by remember { mutableStateOf(false) }
+
+    val emojiPackPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch(Dispatchers.IO) {
+                val res = CustomEmojiPackManager.importEmojiPack(context, prefs, uri)
+                withContext(Dispatchers.Main) {
+                    when (res) {
+                        is CustomEmojiPackManager.ImportResult.Success -> {
+                            customEmojiPackName = res.displayName
+                            Toast.makeText(
+                                context,
+                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Custom emoji pack loaded"),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        is CustomEmojiPackManager.ImportResult.Failure -> {
+                            Toast.makeText(
+                                context,
+                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Unsupported or invalid emoji pack file"),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     val smsAvatarConfig = rememberAvatarDisplayConfig(
@@ -222,7 +272,11 @@ fun SmsChatCustomizationScreen(
                                 contactName = if (isChatSpecific) (contactName ?: address) else "Alex Rivera",
                                 appCornerRadius = appCornerRadius,
                                 smsAvatarConfig = smsAvatarConfig,
-                                autoColorAvatars = autoColor
+                                autoColorAvatars = autoColor,
+                                replaceVoiceWithEmoji = replaceVoiceWithEmoji,
+                                onEmojiPreviewClick = { showEmojiPickerPreview = true },
+                                customEmojiFontFamily = customEmojiFontFamily,
+                                customEmojiImageMap = customEmojiImageMap
                             )
                         }
                     }
@@ -552,6 +606,90 @@ fun SmsChatCustomizationScreen(
                         }
                     }
                 }
+
+                // ── Section 5: Composer & Emoji ───────────────────────────────
+                item {
+                    RivoAnimatedSection(delayMs = 120L) {
+                        Column {
+                            RivoSectionHeader("Composer & Emoji")
+                            RivoExpressiveCard {
+                                Column {
+                                    RivoSwitchListItem(
+                                        headline = "Replace voice button with emoji picker",
+                                        supporting = "Replace the microphone button in chat with a smooth emoji picker",
+                                        leadingIcon = Icons.Outlined.EmojiEmotions,
+                                        iconContainerColor = ColorIndigo,
+                                        checked = replaceVoiceWithEmoji,
+                                        modifier = Modifier.settingsSearchHighlight("sms_replace_voice_with_emoji", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = { enabled ->
+                                            replaceVoiceWithEmoji = enabled
+                                            prefs.setBoolean(PreferenceManager.KEY_SMS_REPLACE_VOICE_WITH_EMOJI, enabled)
+                                        }
+                                    )
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                    )
+
+                                    RivoListItem(
+                                        headline = "Use custom emoji pack",
+                                        supporting = if (customEmojiPackName != null) {
+                                            "Currently: $customEmojiPackName"
+                                        } else {
+                                            "Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"
+                                        },
+                                        leadingIcon = Icons.Outlined.FolderOpen,
+                                        iconContainerColor = ColorTeal,
+                                        trailingIcon = Icons.Default.ChevronRight,
+                                        modifier = Modifier.settingsSearchHighlight("sms_custom_emoji_pack", highlightedKey) { highlightedKey = null },
+                                        onClick = {
+                                            emojiPackPickerLauncher.launch(arrayOf("*/*"))
+                                        }
+                                    )
+
+                                    if (customEmojiPackName != null) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                        )
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                            horizontalArrangement = Arrangement.End
+                                        ) {
+                                            Button(
+                                                onClick = {
+                                                    CustomEmojiPackManager.clearCustomEmojiPack(context, prefs)
+                                                    customEmojiPackName = null
+                                                    Toast.makeText(
+                                                        context,
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Custom emoji pack removed"),
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                },
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                                ),
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.DeleteOutline,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove"))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -652,6 +790,30 @@ fun SmsChatCustomizationScreen(
             }
         )
     }
+
+    if (showEmojiPickerPreview) {
+        ModalBottomSheet(
+            onDismissRequest = { showEmojiPickerPreview = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 16.dp)
+            ) {
+                SmsEmojiPicker(
+                    prefs = prefs,
+                    settingsVer = settingsVer,
+                    onEmojiSelected = { selected ->
+                        Toast.makeText(context, selected, Toast.LENGTH_SHORT).show()
+                    },
+                    onBackspace = {}
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -721,9 +883,16 @@ private fun LiveChatPreviewCard(
     contactName: String,
     appCornerRadius: Float,
     smsAvatarConfig: AvatarDisplayConfig,
-    autoColorAvatars: Boolean
+    autoColorAvatars: Boolean,
+    replaceVoiceWithEmoji: Boolean = false,
+    onEmojiPreviewClick: () -> Unit = {},
+    customEmojiFontFamily: FontFamily? = null,
+    customEmojiImageMap: Map<String, File> = emptyMap()
 ) {
     val context = LocalContext.current
+    val emojiInlineContent = remember(customEmojiImageMap) {
+        CustomEmojiPackManager.buildEmojiInlineContent(customEmojiImageMap)
+    }
     val cardRadius = LocalCardCornerRadius.current
     val previewShape = RoundedCornerShape(cardRadius)
 
@@ -869,8 +1038,15 @@ private fun LiveChatPreviewCard(
                                     bottom = 8.dp
                                 )
                             ) {
+                                val inSampleText = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hey! How does this look?")
+                                val inSampleAnnotated = remember(inSampleText, customEmojiFontFamily, customEmojiImageMap) {
+                                    buildAnnotatedString {
+                                        CustomEmojiPackManager.appendTextWithCustomEmojis(this, inSampleText, customEmojiFontFamily, customEmojiImageMap)
+                                    }
+                                }
                                 Text(
-                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hey! How does this look?"),
+                                    text = inSampleAnnotated,
+                                    inlineContent = emojiInlineContent,
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontSize = textSizeSp.coerceAtMost(21f).sp
                                     ),
@@ -905,8 +1081,15 @@ private fun LiveChatPreviewCard(
                                     bottom = 20.dp
                                 )
                             ) {
+                                val outSampleText = com.coolappstore.everdialer.by.svhp.controller.util.tr("Clean, crisp & matches Ever Dialer!")
+                                val outSampleAnnotated = remember(outSampleText, customEmojiFontFamily, customEmojiImageMap) {
+                                    buildAnnotatedString {
+                                        CustomEmojiPackManager.appendTextWithCustomEmojis(this, outSampleText, customEmojiFontFamily, customEmojiImageMap)
+                                    }
+                                }
                                 Text(
-                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Clean, crisp & matches Ever Dialer!"),
+                                    text = outSampleAnnotated,
+                                    inlineContent = emojiInlineContent,
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontSize = textSizeSp.coerceAtMost(21f).sp
                                     ),
@@ -988,6 +1171,24 @@ private fun LiveChatPreviewCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Surface(
+                    shape = CircleShape,
+                    color = pillColor,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .clickable { if (replaceVoiceWithEmoji) onEmojiPreviewClick() }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (replaceVoiceWithEmoji) Icons.Outlined.EmojiEmotions else Icons.Outlined.Mic,
+                            contentDescription = null,
+                            tint = if (replaceVoiceWithEmoji) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
                 Surface(
                     shape = CircleShape,
                     color = pillColor,

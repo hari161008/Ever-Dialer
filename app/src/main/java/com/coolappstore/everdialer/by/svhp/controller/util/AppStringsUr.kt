@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsUr {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsUr {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsUr {
         m["e.g. Work, Family, Banking"] = "مثلاً دفتر، خاندان، بینکنگ"
         m["e.g. Work, Family, Friends"] = "مثلاً دفتر، خاندان، دوست"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "فعال: تیز کال لاگز اور SMS انجن"
+        m["Active: Standard Legacy Logic"] = "فعال: معیاری پرانا لاجک"
+        m["Activities"] = "سرگرمیاں"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Play Store کے باہر سے انسٹال کرنے پر ڈیفالٹ ڈائلر سیٹ کرنے کے لیے Android 14+ میں \"Allow restricted settings\" درکار ہے۔"
+        m["Animals & Nature"] = "جانور اور قدرت"
+        m["Call Logs & SMS"] = "کال لاگز اور SMS"
+        m["Composer & Emoji"] = "کمپوزر اور ایموجی"
+        m["Custom Pack"] = "کسٹم پیک"
+        m["Custom emoji pack loaded"] = "کسٹم ایموجی پیک لوڈ ہو گیا"
+        m["Custom emoji pack removed"] = "کسٹم ایموجی پیک ہٹا دیا گیا"
+        m["Debug"] = "ڈیبگ"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "ڈیبگ: پس منظر میں فہرست کی تیاری، بیچ کوئریز اور ہلکی قطاریں"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "یہ ٹوگل بند ہونے پر موجودہ کال لاگ اور SMS لاجک برقرار رہتا ہے۔ آن کرنے پر بہتر پائپ لائن پر منتقل ہو کر ایپ ری اسٹارٹ ہوتی ہے۔"
+        m["Fast Call Logs & SMS Engine"] = "تیز کال لاگز اور SMS انجن"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "تیز کال لاگز، SMS انجن اور تجرباتی اختیارات"
+        m["Flags"] = "جھنڈے"
+        m["Food & Drink"] = "کھانا اور مشروبات"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "بہترین نتائج کے لیے، آنے والی کالز کے لیے سسٹم کی ڈیفالٹ وائبریشن بند کر دیں، ورنہ پیٹرنز آپس میں مل سکتے ہیں۔"
+        m["Frequently"] = "اکثر"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "آنے والی کالز کو درست شناخت کرنے کے لیے Ever Dialer کو فون اسٹیٹ کی اجازت دیں۔"
+        m["Join Channel"] = "چینل میں شامل ہوں"
+        m["Join Group"] = "گروپ میں شامل ہوں"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "مین تھریڈ سے ہٹ کر کال لاگز اور SMS لوڈ کریں اور اسکرولنگ کو رواں رکھیں۔ تبدیل کرنے سے ایپ ری اسٹارٹ ہوگی۔"
+        m["Long-press Ever Dialer icon → tap App info"] = "Ever Dialer آئیکن کو دبائے رکھیں → App info پر ٹیپ کریں"
+        m["Name"] = "نام"
+        m["No emojis found"] = "کوئی ایموجی نہیں ملا"
+        m["Objects"] = "اشیاء"
+        m["People & Body"] = "لوگ اور جسم"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "ایموجی فونٹ (.ttf, .otf) یا پیک (.zip, .json, .txt) منتخب کریں"
+        m["Recent"] = "حالیہ"
+        m["Recently called"] = "حالیہ کال شدہ"
+        m["Record your own haptic rhythm"] = "اپنی ہیپٹک تال ریکارڈ کریں"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "چیٹ میں مائیکروفون بٹن کی جگہ رواں ایموجی پکر دکھائیں"
+        m["Replace voice button with emoji picker"] = "وائس بٹن کو ایموجی پکر سے بدلیں"
+        m["Return here and set as default dialer. Enjoy!"] = "یہاں واپس آئیں اور ڈیفالٹ ڈائلر کے طور پر سیٹ کریں۔ لطف اٹھائیں!"
+        m["Return here — incoming calls will now show full-screen"] = "یہاں واپس آئیں — اب آنے والی کالز فل اسکرین پر دکھیں گی"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "SMS چیٹ کسٹمائزیشن: کسٹم ایموجی فونٹ یا پیک درآمد کریں"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "SMS چیٹ کسٹمائزیشن: وائس بٹن کو ایموجی پکر سے بدلیں"
+        m["Search emojis"] = "ایموجیز تلاش کریں"
+        m["Smileys & Emotion"] = "مسکراہٹیں اور جذبات"
+        m["Symbols"] = "علامات"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "سسٹم کال وائبریشن بند ہے۔ Ever Dialer آپ کے ڈیوائس کے ٹچ فیڈبیک انجن کے ذریعے رنگ ہیپٹکس چلا رہا ہے تاکہ کسٹم پیٹرنز اور بیٹ سنک روانی سے کام کریں۔"
+        m["Tap \"Allow restricted settings\""] = "\"Allow restricted settings\" پر ٹیپ کریں"
+        m["Tap \"Enable\" below to open system settings"] = "سسٹم سیٹنگز کھولنے کے لیے نیچے \"Enable\" پر ٹیپ کریں"
+        m["Tap the ⋮ menu (top-right corner)"] = "⋮ مینو پر ٹیپ کریں (اوپر دائیں کونے میں)"
+        m["Touch Engine Routing Active"] = "ٹچ انجن روٹنگ فعال ہے"
+        m["Travel & Places"] = "سفر اور مقامات"
+        m["Turn off system vibration for calls"] = "کالز کے لیے سسٹم وائبریشن بند کریں"
+        m["Turn on \"Allow full screen notifications\""] = "\"Allow full screen notifications\" آن کریں"
+        m["Unsupported or invalid emoji pack file"] = "غیر معاون یا غلط ایموجی پیک فائل"
+        m["Use custom emoji pack"] = "کسٹم ایموجی پیک استعمال کریں"
+
+        m["Container size"] = "کنٹینر کا سائز"
     }
 }

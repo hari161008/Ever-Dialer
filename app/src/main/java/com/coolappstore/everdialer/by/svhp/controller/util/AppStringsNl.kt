@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsNl {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsNl {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsNl {
         m["e.g. Work, Family, Banking"] = "bijv. Werk, Familie, Bankieren"
         m["e.g. Work, Family, Friends"] = "bijv. Werk, Familie, Vrienden"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "Actief: Snelle oproepen- & SMS-engine"
+        m["Active: Standard Legacy Logic"] = "Actief: Standaard legacy-logica"
+        m["Activities"] = "Activiteiten"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Android 14+ vereist \"Beperkte instellingen toestaan\" om dit als standaard telefoon-app in te stellen wanneer geïnstalleerd buiten de Play Store."
+        m["Animals & Nature"] = "Dieren & natuur"
+        m["Call Logs & SMS"] = "Gesprekslogboek & SMS"
+        m["Composer & Emoji"] = "Invoer & emoji"
+        m["Custom Pack"] = "Eigen pakket"
+        m["Custom emoji pack loaded"] = "Aangepast emojipakket geladen"
+        m["Custom emoji pack removed"] = "Aangepast emojipakket verwijderd"
+        m["Debug"] = "Debug"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "Debug: lijsten op achtergrond voorbereiden, batch-query's en lichte rijen"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "Bestaande oproepen- en SMS-logica blijft intact als dit uit staat. Inschakelen schakelt over naar de geoptimaliseerde pijplijn en herstart de app."
+        m["Fast Call Logs & SMS Engine"] = "Snelle oproepen- & SMS-engine"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "Snelle oproepen- & SMS-engine & experimentele opties"
+        m["Flags"] = "Vlaggen"
+        m["Food & Drink"] = "Eten & drinken"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "Schakel voor het beste resultaat de standaard systeemtrilling voor inkomende oproepen uit, anders kunnen patronen elkaar overlappen."
+        m["Frequently"] = "Vaak"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "Geef toegang tot de telefoonstatus zodat Ever Dialer inkomende oproepen nauwkeurig kan detecteren."
+        m["Join Channel"] = "Word lid van het kanaal"
+        m["Join Group"] = "Word lid van de groep"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "Laadt oproepen en SMS buiten de hoofdthread, voorkomt verversingspieken bij opstarten en houdt scrollen vloeiend. Wisselen herstart de app."
+        m["Long-press Ever Dialer icon → tap App info"] = "Houd het Ever Dialer-pictogram ingedrukt → tik op App-info"
+        m["Name"] = "Naam"
+        m["No emojis found"] = "Geen emoji's gevonden"
+        m["Objects"] = "Objecten"
+        m["People & Body"] = "Mensen & lichaam"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "Kies een emojilettertype (.ttf, .otf) of pakket (.zip, .json, .txt)"
+        m["Recent"] = "Recent"
+        m["Recently called"] = "Recent gebeld"
+        m["Record your own haptic rhythm"] = "Neem je eigen haptisch ritme op"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "Vervang de microfoonknop in chats door een vloeiende emojikiezer"
+        m["Replace voice button with emoji picker"] = "Spraakknop vervangen door emojikiezer"
+        m["Return here and set as default dialer. Enjoy!"] = "Kom hier terug en stel in als standaard telefoon-app. Veel plezier!"
+        m["Return here — incoming calls will now show full-screen"] = "Kom hier terug — inkomende oproepen worden nu op volledig scherm getoond"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "SMS-chataanpassing: aangepast emojilettertype of -pakket importeren"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "SMS-chataanpassing: spraakknop vervangen door emojikiezer"
+        m["Search emojis"] = "Emoji's zoeken"
+        m["Smileys & Emotion"] = "Smileys & emoties"
+        m["Symbols"] = "Symbolen"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "Systeemtrilling voor oproepen is uitgeschakeld. Ever Dialer stuurt belhaptiek via de aanraakfeedback-engine van je apparaat voor vloeiende patronen en beat-sync."
+        m["Tap \"Allow restricted settings\""] = "Tik op \"Beperkte instellingen toestaan\""
+        m["Tap \"Enable\" below to open system settings"] = "Tik hieronder op \"Inschakelen\" om systeeminstellingen te openen"
+        m["Tap the ⋮ menu (top-right corner)"] = "Tik op het menu ⋮ (rechtsboven)"
+        m["Touch Engine Routing Active"] = "Touch-engine-routering actief"
+        m["Travel & Places"] = "Reizen & plaatsen"
+        m["Turn off system vibration for calls"] = "Systeemtrilling voor oproepen uitschakelen"
+        m["Turn on \"Allow full screen notifications\""] = "Schakel \"Meldingen op volledig scherm toestaan\" in"
+        m["Unsupported or invalid emoji pack file"] = "Niet-ondersteund of ongeldig emojipakketbestand"
+        m["Use custom emoji pack"] = "Aangepast emojipakket gebruiken"
+
+        m["Container size"] = "Containergrootte"
     }
 }

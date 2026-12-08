@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsRu {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsRu {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsRu {
         m["e.g. Work, Family, Banking"] = "например, Работа, Семья, Банки"
         m["e.g. Work, Family, Friends"] = "например, Работа, Семья, Друзья"
         m["ms"] = "мс"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "Активно: Быстрый движок вызовов и SMS"
+        m["Active: Standard Legacy Logic"] = "Активно: Стандартная логика"
+        m["Activities"] = "Занятия"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "В Android 14+ при установке не из Play Маркета требуется «Разрешить ограниченные настройки», чтобы выбрать приложение для звонков по умолчанию."
+        m["Animals & Nature"] = "Животные и природа"
+        m["Call Logs & SMS"] = "Журнал вызовов и SMS"
+        m["Composer & Emoji"] = "Ввод и эмодзи"
+        m["Custom Pack"] = "Свой набор"
+        m["Custom emoji pack loaded"] = "Свой набор эмодзи загружен"
+        m["Custom emoji pack removed"] = "Свой набор эмодзи удалён"
+        m["Debug"] = "Отладка"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "Отладка: фоновая подготовка списков, пакетные запросы и лёгкие строки"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "При выключении используется прежняя логика журнала вызовов и SMS. Включение переводит их на оптимизированный конвейер и перезапускает приложение."
+        m["Fast Call Logs & SMS Engine"] = "Быстрый движок вызовов и SMS"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "Быстрый движок вызовов и SMS и экспериментальные опции"
+        m["Flags"] = "Флаги"
+        m["Food & Drink"] = "Еда и напитки"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "Для лучшего результата отключите стандартную системную вибрацию входящих вызовов, иначе шаблоны могут накладываться."
+        m["Frequently"] = "Частые"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "Предоставьте доступ к состоянию телефона, чтобы Ever Dialer точно определял входящие вызовы."
+        m["Join Channel"] = "Подписаться на канал"
+        m["Join Group"] = "Вступить в группу"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "Загружает журнал вызовов и SMS вне основного потока, убирает лишние обновления при запуске и делает прокрутку плавной. Переключение перезапустит приложение."
+        m["Long-press Ever Dialer icon → tap App info"] = "Удерживайте значок Ever Dialer → О приложении"
+        m["Name"] = "Имя"
+        m["No emojis found"] = "Эмодзи не найдены"
+        m["Objects"] = "Предметы"
+        m["People & Body"] = "Люди и тело"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "Выберите шрифт эмодзи (.ttf, .otf) или набор (.zip, .json, .txt)"
+        m["Recent"] = "Недавние"
+        m["Recently called"] = "Недавние вызовы"
+        m["Record your own haptic rhythm"] = "Запишите собственный ритм вибрации"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "Заменить кнопку микрофона в чате на плавный выбор эмодзи"
+        m["Replace voice button with emoji picker"] = "Заменить голосовую кнопку на выбор эмодзи"
+        m["Return here and set as default dialer. Enjoy!"] = "Вернитесь сюда и выберите звонилкой по умолчанию. Готово!"
+        m["Return here — incoming calls will now show full-screen"] = "Вернитесь сюда — входящие вызовы теперь будут на весь экран"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "Настройка SMS-чата: импортировать свой шрифт или набор эмодзи"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "Настройка SMS-чата: заменить голосовую кнопку на выбор эмодзи"
+        m["Search emojis"] = "Поиск эмодзи"
+        m["Smileys & Emotion"] = "Смайлы и эмоции"
+        m["Symbols"] = "Символы"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "Системная вибрация звонков отключена. Ever Dialer направляет тактильный отклик вызова через движок отклика касаний устройства для плавной работы ритмов."
+        m["Tap \"Allow restricted settings\""] = "Нажмите «Разрешить ограниченные настройки»"
+        m["Tap \"Enable\" below to open system settings"] = "Нажмите «Включить» ниже, чтобы открыть системные настройки"
+        m["Tap the ⋮ menu (top-right corner)"] = "Нажмите меню ⋮ (в правом верхнем углу)"
+        m["Touch Engine Routing Active"] = "Маршрутизация через вибромотор активна"
+        m["Travel & Places"] = "Путешествия и места"
+        m["Turn off system vibration for calls"] = "Отключить системную вибрацию звонка"
+        m["Turn on \"Allow full screen notifications\""] = "Включите «Разрешить полноэкранные уведомления»"
+        m["Unsupported or invalid emoji pack file"] = "Неподдерживаемый или повреждённый файл набора эмодзи"
+        m["Use custom emoji pack"] = "Использовать свой набор эмодзи"
+
+        m["Container size"] = "Размер контейнера"
     }
 }

@@ -74,6 +74,7 @@ class SmsViewModel(
 
     private var activeThreadId: Long? = null
     private var debounceJob: Job? = null
+    private var threadObserverDebounceJob: Job? = null
 
     private val prefs: com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager by lazy {
         org.koin.core.context.GlobalContext.get().get()
@@ -92,17 +93,27 @@ class SmsViewModel(
     private val smsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             if (!isSmsEnabled()) return
-            // Immediately reload active thread messages without waiting for full conversation scan
+            // Debounce active thread reload so rapid DB updates don't cancel/storm big chats
             activeThreadId?.let { tid ->
-                viewModelScope.launch(Dispatchers.IO) {
-                    val msgs = smsRepository.getMessagesForThread(tid)
-                    withContext(Dispatchers.Main) {
-                        if (_currentThreadMessages.value != msgs) {
-                            _currentThreadMessages.value = msgs
+                threadObserverDebounceJob?.cancel()
+                threadObserverDebounceJob = viewModelScope.launch(Dispatchers.IO) {
+                    delay(250)
+                    if (activeThreadId == tid) {
+                        val msgs = smsRepository.getMessagesForThread(tid)
+                        withContext(Dispatchers.Main) {
+                            if (activeThreadId == tid) {
+                                if (_currentThreadMessages.value != msgs) {
+                                    _currentThreadMessages.value = msgs
+                                }
+                                SmsCache.setThreadMessages(tid, msgs)
+                            }
                         }
-                        SmsCache.setThreadMessages(tid, msgs)
+                        if (msgs.any { !it.isRead }) {
+                            if (msgs.any { !it.isRead }) {
+                            smsRepository.markThreadAsRead(tid)
+                        }
+                        }
                     }
-                    smsRepository.markThreadAsRead(tid)
                 }
             }
             // Debounce full conversation list refresh
@@ -156,7 +167,9 @@ class SmsViewModel(
                             }
                             SmsCache.setThreadMessages(tid, msgs)
                         }
-                        smsRepository.markThreadAsRead(tid)
+                        if (msgs.any { !it.isRead }) {
+                            smsRepository.markThreadAsRead(tid)
+                        }
                     }
                 }
                 fetchConversations()
@@ -235,6 +248,7 @@ class SmsViewModel(
     }
 
     private var loadThreadJob: Job? = null
+    private var loadingThreadId: Long? = null
 
     fun prepareThread(threadId: Long, address: String? = null) {
         activeThreadId = if (threadId > 0) threadId else null
@@ -249,22 +263,54 @@ class SmsViewModel(
         }
     }
 
-    fun loadThreadMessages(threadId: Long, address: String? = null) {
+    fun refreshThreadIfIdle(threadId: Long, address: String? = null) {
+        if (threadId <= 0) return
+        if (loadThreadJob?.isActive == true && loadingThreadId == threadId) return
+        loadThreadMessages(threadId, address, forceRefresh = false)
+    }
+
+    fun loadThreadMessages(threadId: Long, address: String? = null, forceRefresh: Boolean = false) {
+        if (threadId <= 0) return
         activeThreadId = threadId
+        if (!forceRefresh && loadThreadJob?.isActive == true && loadingThreadId == threadId) {
+            return
+        }
+
         val cached = SmsCache.getThreadMessages(threadId)
             ?: (if (!address.isNullOrBlank()) SmsCache.getThreadMessagesByAddress(address) else null)
-        if (!cached.isNullOrEmpty()) {
+        val hasImmediateMessages = if (!cached.isNullOrEmpty()) {
             if (_currentThreadMessages.value != cached) {
                 _currentThreadMessages.value = cached
             }
             _isThreadLoading.value = false
-        } else if (_currentThreadMessages.value.isEmpty()) {
-            _isThreadLoading.value = true
+            true
+        } else {
+            if (_currentThreadMessages.value.isEmpty()) {
+                _isThreadLoading.value = true
+            }
+            _currentThreadMessages.value.isNotEmpty()
         }
 
         loadThreadJob?.cancel()
+        loadingThreadId = threadId
         loadThreadJob = viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Stage 1: Show recent 80 messages immediately so big chats open in <100ms
+                if (!hasImmediateMessages) {
+                    val recent = smsRepository.getMessagesForThreadRecent(threadId, 80)
+                    if (recent.isNotEmpty()) {
+                        withContext(Dispatchers.Main) {
+                            if (activeThreadId == threadId) {
+                                if (_currentThreadMessages.value != recent) {
+                                    _currentThreadMessages.value = recent
+                                }
+                                _isThreadLoading.value = false
+                            }
+                        }
+                    }
+                }
+
+                // Stage 2: Load full history cleanly without getting cancelled
                 val msgs = smsRepository.getMessagesForThread(threadId)
                 withContext(Dispatchers.Main) {
                     if (activeThreadId == threadId) {
@@ -275,12 +321,18 @@ class SmsViewModel(
                         _isThreadLoading.value = false
                     }
                 }
-                smsRepository.markThreadAsRead(threadId)
+                if (msgs.any { !it.isRead }) {
+                    smsRepository.markThreadAsRead(threadId)
+                }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
                     if (activeThreadId == threadId) {
                         _isThreadLoading.value = false
                     }
+                }
+            } finally {
+                if (loadingThreadId == threadId) {
+                    loadingThreadId = null
                 }
             }
         }
@@ -290,6 +342,9 @@ class SmsViewModel(
         if (forThreadId == null || activeThreadId == forThreadId) {
             loadThreadJob?.cancel()
             loadThreadJob = null
+            loadingThreadId = null
+            threadObserverDebounceJob?.cancel()
+            threadObserverDebounceJob = null
             activeThreadId = null
             _currentThreadMessages.value = emptyList()
             _isThreadLoading.value = false
@@ -386,7 +441,7 @@ class SmsViewModel(
             } catch (_: Exception) {
                 false
             }
-            loadThreadMessages(threadId)
+            loadThreadMessages(threadId, forceRefresh = true)
             fetchConversations()
             withContext(Dispatchers.Main) {
                 onResult?.invoke(success)
@@ -405,7 +460,7 @@ class SmsViewModel(
             } catch (_: Exception) {
                 false
             }
-            loadThreadMessages(threadId)
+            loadThreadMessages(threadId, forceRefresh = true)
             fetchConversations()
             withContext(Dispatchers.Main) {
                 onResult?.invoke(success)

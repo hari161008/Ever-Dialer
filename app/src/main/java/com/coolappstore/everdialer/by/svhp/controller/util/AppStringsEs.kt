@@ -2,7 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 internal object AppStringsEs {
     val map: Map<String, String> by lazy {
-        HashMap<String, String>(2448).apply {
+        HashMap<String, String>(2520).apply {
             putPart1(this)
             putPart2(this)
             putPart3(this)
@@ -11,6 +11,7 @@ internal object AppStringsEs {
             putPart6(this)
             putPart7(this)
             putPart8(this)
+            putPart9(this)
         }
     }
 
@@ -2420,5 +2421,60 @@ internal object AppStringsEs {
         m["e.g. Work, Family, Banking"] = "p. ej. Trabajo, Familia, Banca"
         m["e.g. Work, Family, Friends"] = "p. ej. Trabajo, Familia, Amigos"
         m["ms"] = "ms"
+    }
+    private fun putPart9(m: MutableMap<String, String>) {
+        m["Active: Fast Call Logs & SMS Engine"] = "Activo: Motor rápido de llamadas y SMS"
+        m["Active: Standard Legacy Logic"] = "Activo: Lógica heredada estándar"
+        m["Activities"] = "Actividades"
+        m["Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."] = "Android 14+ requiere \"Permitir ajustes restringidos\" para establecer esta app como marcador predeterminado si se instala fuera de Play Store."
+        m["Animals & Nature"] = "Animales y naturaleza"
+        m["Call Logs & SMS"] = "Registro de llamadas y SMS"
+        m["Composer & Emoji"] = "Redactor y emojis"
+        m["Custom Pack"] = "Paquete propio"
+        m["Custom emoji pack loaded"] = "Paquete de emojis personalizado cargado"
+        m["Custom emoji pack removed"] = "Paquete de emojis personalizado eliminado"
+        m["Debug"] = "Depuración"
+        m["Debug: Precompute list models off main thread, batch queries & use lightweight rows"] = "Depuración: Precalcular listas en segundo plano, consultas por lotes y filas ligeras"
+        m["Existing Call Logs and SMS logic remains intact when this toggle is off. Turning it on switches Call Logs and SMS to the optimized pipeline and restarts the app cleanly."] = "La lógica actual de llamadas y SMS permanece intacta cuando está desactivado. Al activarlo, cambia al flujo optimizado y reinicia la app."
+        m["Fast Call Logs & SMS Engine"] = "Motor rápido de llamadas y SMS"
+        m["Fast Call Logs & SMS Engine & experimental options"] = "Motor rápido de llamadas y SMS y opciones experimentales"
+        m["Flags"] = "Banderas"
+        m["Food & Drink"] = "Comida y bebida"
+        m["For best results, disable your system's default vibration for incoming calls. Otherwise system and Ever Dialer patterns may overlap."] = "Para mejores resultados, desactiva la vibración predeterminada del sistema para llamadas entrantes; de lo contrario, los patrones pueden superponerse."
+        m["Frequently"] = "Frecuentes"
+        m["Grant phone state access so Ever Dialer can detect incoming calls accurately."] = "Concede acceso al estado del teléfono para que Ever Dialer detecte las llamadas entrantes con precisión."
+        m["Join Channel"] = "Unirse al canal"
+        m["Join Group"] = "Unirse al grupo"
+        m["Load full call logs & SMS cleanly off the main thread, skip startup refresh storms, and keep scrolling animations smooth. Toggling restarts the app."] = "Carga registros de llamadas y SMS fuera del hilo principal, evita ráfagas al iniciar y mantiene el desplazamiento fluido. Al cambiarlo, la app se reinicia."
+        m["Long-press Ever Dialer icon → tap App info"] = "Mantén pulsado el icono de Ever Dialer → toca Info. de la app"
+        m["Name"] = "Nombre"
+        m["No emojis found"] = "No se encontraron emojis"
+        m["Objects"] = "Objetos"
+        m["People & Body"] = "Personas y cuerpo"
+        m["Pick an emoji font (.ttf, .otf) or pack (.zip, .json, .txt)"] = "Elige una fuente de emojis (.ttf, .otf) o paquete (.zip, .json, .txt)"
+        m["Recent"] = "Recientes"
+        m["Recently called"] = "Llamados recientemente"
+        m["Record your own haptic rhythm"] = "Graba tu propio ritmo háptico"
+        m["Replace the microphone button in chat with a smooth emoji picker"] = "Reemplaza el botón de micrófono en el chat por un selector de emojis fluido"
+        m["Replace voice button with emoji picker"] = "Reemplazar botón de voz por selector de emojis"
+        m["Return here and set as default dialer. Enjoy!"] = "Vuelve aquí y establécela como marcador predeterminado. ¡Disfruta!"
+        m["Return here — incoming calls will now show full-screen"] = "Vuelve aquí — las llamadas entrantes se mostrarán a pantalla completa"
+        m["SMS Chat Customisation: Import a custom emoji font or pack"] = "Personalización de chat SMS: Importar fuente o paquete de emojis personalizado"
+        m["SMS Chat Customisation: Replace voice button with emoji picker"] = "Personalización de chat SMS: Reemplazar botón de voz por selector de emojis"
+        m["Search emojis"] = "Buscar emojis"
+        m["Smileys & Emotion"] = "Caritas y emociones"
+        m["Symbols"] = "Símbolos"
+        m["System call vibration is disabled. Ever Dialer is actively routing ring haptics through your device's touch feedback engine, so custom patterns and beat sync vibrate smoothly."] = "La vibración del sistema para llamadas está desactivada. Ever Dialer dirige la háptica de timbre por el motor táctil de tu dispositivo para que los patrones y la sincronización vibren con suavidad."
+        m["Tap \"Allow restricted settings\""] = "Toca \"Permitir ajustes restringidos\""
+        m["Tap \"Enable\" below to open system settings"] = "Toca \"Activar\" abajo para abrir los ajustes del sistema"
+        m["Tap the ⋮ menu (top-right corner)"] = "Toca el menú ⋮ (esquina superior derecha)"
+        m["Touch Engine Routing Active"] = "Enrutamiento táctil activo"
+        m["Travel & Places"] = "Viajes y lugares"
+        m["Turn off system vibration for calls"] = "Desactivar vibración del sistema para llamadas"
+        m["Turn on \"Allow full screen notifications\""] = "Activa \"Permitir notificaciones en pantalla completa\""
+        m["Unsupported or invalid emoji pack file"] = "Archivo de paquete de emojis no válido o no compatible"
+        m["Use custom emoji pack"] = "Usar paquete de emojis personalizado"
+
+        m["Container size"] = "Tamaño del contenedor"
     }
 }
