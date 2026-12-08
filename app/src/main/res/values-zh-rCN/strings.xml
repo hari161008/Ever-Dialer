@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">支持快速拨号的最近通话</string>
+    <string name="widget_direct_call_title">直接拨号</string>
+    <string name="widget_direct_call_description">点击一次即可呼叫联系人</string>
+    <string name="widget_contact_info_title">联系人详情</string>
+    <string name="widget_contact_info_description">快速访问联系人详情</string>
+    <string name="volume_dnd_accessibility_description">允许 Ever Dialer 检测音量键组合以切换勿扰模式 (DND)。</string>
+    <string name="pattern_click">点击</string>
+    <string name="pattern_click_desc">清脆、干脆的点击反馈</string>
+    <string name="pattern_tick">轻触</string>
+    <string name="pattern_tick_desc">细腻轻柔的脉冲</string>
+    <string name="pattern_heavy_click">较重</string>
+    <string name="pattern_heavy_click_desc">强劲干脆的反馈</string>
+    <string name="pattern_double_click">双击</string>
+    <string name="pattern_double_click_desc">连续快速轻触两次</string>
+    <string name="pattern_soft_bump">轻柔碰撞</string>
+    <string name="pattern_soft_bump_desc">轻柔的触碰感，宛如轻触软壁</string>
+    <string name="pattern_double_tick">双轻触</string>
+    <string name="pattern_double_tick_desc">明显的咚咚边界触感</string>
+    <string name="pattern_selected">已选择</string>
+    <string name="pattern_not_selected">未选择</string>
+</resources>

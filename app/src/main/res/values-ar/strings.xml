@@ -7,4 +7,18 @@
     <string name="widget_contact_info_title">معلومات جهة الاتصال</string>
     <string name="widget_contact_info_description">وصول سريع إلى تفاصيل جهة الاتصال</string>
     <string name="volume_dnd_accessibility_description">يتيح لـ Ever Dialer اكتشاف تركيبات أزرار الصوت لتبديل وضع عدم الإزعاج (DND).</string>
+    <string name="pattern_click">نقرة</string>
+    <string name="pattern_click_desc">ضغطة واضحة ومؤكدة</string>
+    <string name="pattern_tick">تكة</string>
+    <string name="pattern_tick_desc">نبضة خفيفة ومنخفضة الطاقة</string>
+    <string name="pattern_heavy_click">قوية</string>
+    <string name="pattern_heavy_click_desc">استجابة لمسية قوية وواضحة</string>
+    <string name="pattern_double_click">مزدوجة</string>
+    <string name="pattern_double_click_desc">ضغطتان سريعتان متتاليتان</string>
+    <string name="pattern_soft_bump">ارتطام ناعم</string>
+    <string name="pattern_soft_bump_desc">لمسة لطيفة كملامسة حاجز ناعم</string>
+    <string name="pattern_double_tick">تكة مزدوجة</string>
+    <string name="pattern_double_tick_desc">إحساس ثابت بحدّ مزدوج</string>
+    <string name="pattern_selected">محدد</string>
+    <string name="pattern_not_selected">غير محدد</string>
 </resources>

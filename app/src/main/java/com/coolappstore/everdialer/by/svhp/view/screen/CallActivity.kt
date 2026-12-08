@@ -2393,7 +2393,7 @@ fun ExpressiveCallScreen(
                     } catch (e: Exception) {
                         android.util.Log.e("EverDialerCall", "Add call: makeCall() for second party threw", e)
                         try { call.unhold() } catch (_: Exception) {}
-                        android.widget.Toast.makeText(context, "Couldn't place the second call", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Couldn't place the second call"), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             }

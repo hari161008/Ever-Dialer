@@ -140,10 +140,12 @@ fun DefaultMessageAppScreen(navigator: DestinationsNavigator) {
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                "This controls the Message button on the incoming call screen. " +
-                                    "\"Calling Card\" shows a floating popup with actions directly over the call screen. " +
-                                    "\"Always ask\" shows a quick popup to pick an app each time " +
-                                    "instead of opening one automatically.",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                    "This controls the Message button on the incoming call screen. " +
+                                        "\"Calling Card\" shows a floating popup with actions directly over the call screen. " +
+                                        "\"Always ask\" shows a quick popup to pick an app each time " +
+                                        "instead of opening one automatically."
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

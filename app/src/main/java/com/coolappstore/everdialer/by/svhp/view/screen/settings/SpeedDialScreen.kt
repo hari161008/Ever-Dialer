@@ -313,7 +313,7 @@ fun SpeedDialScreenContent(
                     val phone = primaryNum ?: contact.phoneNumbers.firstOrNull { it.isNotBlank() }
                     if (!phone.isNullOrBlank()) {
                         prefs.setSpeedDial(digit, phone, contact.name)
-                        Toast.makeText(context, "Key $digit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Key $digit set to ${contact.name}"), Toast.LENGTH_SHORT).show()
                     }
                     selectedKeyToAssign = null
                 }
@@ -342,7 +342,7 @@ fun SpeedDialScreenContent(
                             onClick = {
                                 pendingContactForNumberChoice = null
                                 prefs.setSpeedDial(digit, numOption, contact.name)
-                                Toast.makeText(context, "Key $digit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Key $digit set to ${contact.name}"), Toast.LENGTH_SHORT).show()
                                 selectedKeyToAssign = null
                             },
                             modifier = Modifier
@@ -455,7 +455,7 @@ fun SpeedDialScreenContent(
                         onClick = {
                             prefs.removeSpeedDial(key)
                             assignedActionKey = null
-                            Toast.makeText(context, "Key $key cleared", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Key $key cleared"), Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)

@@ -7,4 +7,18 @@
     <string name="widget_contact_info_title">संपर्क जानकारी</string>
     <string name="widget_contact_info_description">संपर्क विवरण तक त्वरित पहुँच</string>
     <string name="volume_dnd_accessibility_description">डू नॉट डिस्टर्ब (DND) मोड टॉगल करने के लिए वॉल्यूम बटन संयोजन का पता लगाने की अनुमति देता है।</string>
+    <string name="pattern_click">क्लिक</string>
+    <string name="pattern_click_desc">सटीक और स्पष्ट टैप</string>
+    <string name="pattern_tick">टिक</string>
+    <string name="pattern_tick_desc">हल्का, कम ऊर्जा वाला स्पंदन</string>
+    <string name="pattern_heavy_click">गहरा</string>
+    <string name="pattern_heavy_click_desc">मज़बूत और स्पष्ट स्पर्श अनुभव</string>
+    <string name="pattern_double_click">डबल</string>
+    <string name="pattern_double_click_desc">लगातार दो तेज़ टैप</string>
+    <string name="pattern_soft_bump">सॉफ्ट बंप</string>
+    <string name="pattern_soft_bump_desc">नरम दीवार से टकराने जैसा हल्का स्पर्श</string>
+    <string name="pattern_double_tick">डबल टिक</string>
+    <string name="pattern_double_tick_desc">दोहरा ठोस सीमा-स्पर्श अनुभव</string>
+    <string name="pattern_selected">चयनित</string>
+    <string name="pattern_not_selected">चयनित नहीं</string>
 </resources>

@@ -183,7 +183,7 @@ fun CustomFontScreen(
                     selectedFontId = fontFile.absolutePath
                     Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Custom font loaded"), Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
-                    Toast.makeText(context, "Failed to load font file: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to load font file: ${e.localizedMessage}"), Toast.LENGTH_SHORT).show()
                 }
             }
         }

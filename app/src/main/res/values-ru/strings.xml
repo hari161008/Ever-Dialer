@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">Недавние звонки с быстрым набором</string>
+    <string name="widget_direct_call_title">Быстрый вызов</string>
+    <string name="widget_direct_call_description">Позвонить контакту в одно касание</string>
+    <string name="widget_contact_info_title">Данные контакта</string>
+    <string name="widget_contact_info_description">Быстрый доступ к данным контакта</string>
+    <string name="volume_dnd_accessibility_description">Позволяет Ever Dialer распознавать комбинации кнопок громкости для переключения режима «Не беспокоить» (DND).</string>
+    <string name="pattern_click">Щелчок</string>
+    <string name="pattern_click_desc">Чёткое подтверждённое нажатие</string>
+    <string name="pattern_tick">Щелчок</string>
+    <string name="pattern_tick_desc">Лёгкий деликатный импульс</string>
+    <string name="pattern_heavy_click">Сильный</string>
+    <string name="pattern_heavy_click_desc">Сильный чёткий отклик</string>
+    <string name="pattern_double_click">Двойное</string>
+    <string name="pattern_double_click_desc">Два быстрых нажатия подряд</string>
+    <string name="pattern_soft_bump">Мягкий толчок</string>
+    <string name="pattern_soft_bump_desc">Мягкий отклик, словно касание мягкой преграды</string>
+    <string name="pattern_double_tick">Двойное касание</string>
+    <string name="pattern_double_tick_desc">Выраженное двойное ощущение границы</string>
+    <string name="pattern_selected">Выбрано</string>
+    <string name="pattern_not_selected">Не выбрано</string>
+</resources>

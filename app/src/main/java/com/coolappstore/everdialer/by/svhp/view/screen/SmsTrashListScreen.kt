@@ -216,7 +216,7 @@ fun SmsTrashListScreen(
                                                 onClick = {
                                                     selectedConvForMenu = null
                                                     prefs.setSmsThreadInTrash(conv.threadId, false)
-                                                    Toast.makeText(context, "Restored chat", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Restored chat"), Toast.LENGTH_SHORT).show()
                                                 }
                                             )
                                             RivoDropdownMenuItem(
@@ -256,7 +256,7 @@ fun SmsTrashListScreen(
                         threadToDeletePermanently = null
                         prefs.setSmsThreadInTrash(tid, false)
                         smsVM.deleteThread(tid)
-                        Toast.makeText(context, "Permanently deleted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Permanently deleted"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
@@ -286,7 +286,7 @@ fun SmsTrashListScreen(
                             smsVM.deleteThread(tid)
                         }
                         prefs.clearSmsTrash()
-                        Toast.makeText(context, "Trash emptied", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Trash emptied"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {

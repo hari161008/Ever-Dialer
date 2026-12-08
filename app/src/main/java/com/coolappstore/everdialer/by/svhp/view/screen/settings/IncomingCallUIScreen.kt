@@ -331,8 +331,10 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                "Choose which app the Message quick action opens on the " +
-                                    "incoming call screen.",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                    "Choose which app the Message quick action opens on the " +
+                                        "incoming call screen."
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

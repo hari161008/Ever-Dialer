@@ -88,10 +88,10 @@ fun LanguageSettingsScreen(
                             } else {
                                 "${lang.nativeTitle} (${lang.title})"
                             }
-                            val itemSupporting = if (lang.code == PreferenceManager.LANGUAGE_SYSTEM) {
-                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Follow System")
-                            } else {
-                                lang.subtitle
+                            val itemSupporting = when (lang.code) {
+                                PreferenceManager.LANGUAGE_SYSTEM -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Follow System")
+                                PreferenceManager.LANGUAGE_ENGLISH -> com.coolappstore.everdialer.by.svhp.controller.util.tr(lang.subtitle)
+                                else -> lang.subtitle
                             }
 
                             RivoListItem(
@@ -157,7 +157,7 @@ fun LanguageSettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Selecting Arabic activates Right-to-Left layout throughout the app, mirroring navigation and swipes while preserving standard dialpad keys."),
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Selecting Arabic or Urdu activates Right-to-Left layout throughout the app, mirroring navigation and swipes while preserving standard dialpad keys."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 18.sp

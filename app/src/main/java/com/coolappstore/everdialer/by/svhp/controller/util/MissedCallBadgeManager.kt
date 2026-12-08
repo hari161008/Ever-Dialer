@@ -226,20 +226,20 @@ object MissedCallBadgeManager {
                     activeMap.values.forEach { entry ->
                         val notifId = getNotifIdForKey(entry.key)
                         val displayName = entry.name?.ifBlank { null }
-                            ?: entry.number.ifBlank { "Unknown" }
+                            ?: entry.number.ifBlank { AppStrings.t("Unknown") }
 
                         val title = if (entry.count >= 2) {
-                            "Missed call from $displayName (${entry.count})"
+                            AppStrings.t("Missed call from $displayName (${entry.count})")
                         } else {
-                            "Missed call from $displayName"
+                            AppStrings.t("Missed call from $displayName")
                         }
 
                         val contentText = if (!entry.name.isNullOrBlank() && entry.name != entry.number && entry.number.isNotBlank()) {
-                            if (entry.count >= 2) "${entry.number} • ${entry.count} missed calls" else entry.number
+                            if (entry.count >= 2) "${entry.number} • ${AppStrings.t("${entry.count} missed calls")}" else entry.number
                         } else if (entry.count >= 2) {
-                            "${entry.count} missed calls"
+                            AppStrings.t("${entry.count} missed calls")
                         } else {
-                            "Tap to view call history"
+                            AppStrings.t("Tap to view call history")
                         }
 
                         val openIntent = Intent(context, MainActivity::class.java).apply {
@@ -290,7 +290,7 @@ object MissedCallBadgeManager {
                             )
                             builder.addAction(
                                 android.R.drawable.stat_notify_missed_call,
-                                "Call back",
+                                AppStrings.t("Call back"),
                                 callPendingIntent
                             )
 
@@ -305,7 +305,7 @@ object MissedCallBadgeManager {
                             )
                             builder.addAction(
                                 android.R.drawable.sym_action_chat,
-                                "Message",
+                                AppStrings.t("Message"),
                                 msgPendingIntent
                             )
                         }

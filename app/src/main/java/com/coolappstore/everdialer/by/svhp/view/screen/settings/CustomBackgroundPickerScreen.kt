@@ -447,7 +447,7 @@ fun CustomBackgroundPickerScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load file: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to load file: ${e.message}"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }

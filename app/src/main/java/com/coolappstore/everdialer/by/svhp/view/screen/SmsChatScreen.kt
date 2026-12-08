@@ -447,7 +447,7 @@ fun SmsChatScreen(
         )
         ScheduledSmsManager.addEntry(context, prefs, entry)
         scheduledVersion++
-        Toast.makeText(context, "Message scheduled", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Message scheduled"), Toast.LENGTH_SHORT).show()
     }
 
     var showModernTimePicker by remember { mutableStateOf(false) }
@@ -499,7 +499,7 @@ fun SmsChatScreen(
         userJustSentMessage = true
         smsVM.sendMessage(address, finalBody, selectedSubId) { success ->
             if (!success) {
-                Toast.makeText(context, "Failed to send message", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to send message"), Toast.LENGTH_SHORT).show()
             }
         }
         coroutineScope.launch {
@@ -828,7 +828,7 @@ fun SmsChatScreen(
                                         .joinToString("\n") { it.body }
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     clipboard.setPrimaryClip(ClipData.newPlainText("SMS Messages", selectedBodies))
-                                    Toast.makeText(context, "${selectedMessageIds.size} message(s) copied", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("${selectedMessageIds.size} message(s) copied"), Toast.LENGTH_SHORT).show()
                                     selectedMessageIds.clear()
                                 },
                                 colors = IconButtonDefaults.filledIconButtonColors(
@@ -1140,7 +1140,7 @@ fun SmsChatScreen(
                                                 val next = !isPinned
                                                 isPinned = next
                                                 prefs.setSmsThreadPinned(effectiveThreadId, next)
-                                                Toast.makeText(context, if (next) "Chat pinned" else "Chat unpinned", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (next) "Chat pinned" else "Chat unpinned"), Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         RivoDropdownMenuItem(
@@ -1152,7 +1152,7 @@ fun SmsChatScreen(
                                                 val next = !isMuted
                                                 isMuted = next
                                                 prefs.setSmsMuted(address, next)
-                                                Toast.makeText(context, if (next) "Muted notifications from ${contactName ?: address}" else "Unmuted ${contactName ?: address}", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (next) "Muted notifications from ${contactName ?: address}" else "Unmuted ${contactName ?: address}"), Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         RivoDropdownMenuItem(
@@ -1162,7 +1162,7 @@ fun SmsChatScreen(
                                             onClick = {
                                                 showMenu = false
                                                 smsVM.markThreadAsUnread(effectiveThreadId)
-                                                Toast.makeText(context, "Marked as unread", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Marked as unread"), Toast.LENGTH_SHORT).show()
                                                 navigator.navigateUp()
                                             }
                                         )
@@ -1179,7 +1179,7 @@ fun SmsChatScreen(
                                                 val next = !isBlocked
                                                 isBlocked = next
                                                 BlockedNumbersManager.toggle(context, prefs, address)
-                                                Toast.makeText(context, if (next) "Blocked ${contactName ?: address}" else "Unblocked ${contactName ?: address}", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (next) "Blocked ${contactName ?: address}" else "Unblocked ${contactName ?: address}"), Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         RivoDropdownMenuItem(
@@ -1704,7 +1704,7 @@ fun SmsChatScreen(
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", msg.body))
-                        Toast.makeText(context, "Copied all", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied all"), Toast.LENGTH_SHORT).show()
                         messageToSelect = null
                     }
                 ) {
@@ -1834,7 +1834,7 @@ fun SmsChatScreen(
                             showModernDatePicker = false
                             showModernTimePicker = true
                         } else {
-                            Toast.makeText(context, "Please select a date", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Please select a date"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {
@@ -1885,7 +1885,7 @@ fun SmsChatScreen(
                             showModernTimePicker = false
                             scheduledDateMillis = null
                         } else {
-                            Toast.makeText(context, "Cannot schedule in the past", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Cannot schedule in the past"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {

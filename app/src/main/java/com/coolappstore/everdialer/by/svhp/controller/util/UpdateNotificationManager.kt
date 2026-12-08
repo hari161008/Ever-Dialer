@@ -150,20 +150,20 @@ object UpdateNotificationManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val title = "Update Available • v${latest.tagName}"
+        val title = AppStrings.t("Update Available • v${latest.tagName}")
         val summary = if (AppFeatures.isPlayStore) {
-            "New version v${latest.tagName} is available on Google Play (Current: v$APP_VERSION). Tap to view."
+            AppStrings.t("New version v${latest.tagName} is available on Google Play (Current: v$APP_VERSION). Tap to view.")
         } else {
-            "New version v${latest.tagName} is available (Current: v$APP_VERSION). Tap to view and install."
+            AppStrings.t("New version v${latest.tagName} is available (Current: v$APP_VERSION). Tap to view and install.")
         }
         val expandedDetails = buildString {
             append(
-                if (AppFeatures.isPlayStore) "New version v${latest.tagName} is available on Google Play."
-                else "New version v${latest.tagName} is ready to install."
+                if (AppFeatures.isPlayStore) AppStrings.t("New version v${latest.tagName} is available on Google Play.")
+                else AppStrings.t("New version v${latest.tagName} is ready to install.")
             )
-            append("\nCurrently installed: v").append(APP_VERSION)
+            append("\n").append(AppStrings.t("Currently installed: v$APP_VERSION"))
             if (!latest.releaseNotes.isNullOrBlank()) {
-                append("\n\nWhat's New:\n").append(latest.releaseNotes.take(300))
+                append("\n\n").append(AppStrings.t("What's New:")).append("\n").append(latest.releaseNotes.take(300))
                 if (latest.releaseNotes.length > 300) append("…")
             }
         }

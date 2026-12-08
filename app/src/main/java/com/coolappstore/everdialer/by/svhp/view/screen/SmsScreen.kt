@@ -1437,7 +1437,7 @@ fun SmsScreen(
                                                 TextButton(
                                                     onClick = {
                                                         ScheduledSmsManager.removeEntry(context, prefs, entry.id)
-                                                        Toast.makeText(context, "Cancelled scheduled message", Toast.LENGTH_SHORT).show()
+                                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Cancelled scheduled message"), Toast.LENGTH_SHORT).show()
                                                     },
                                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                                 ) {
@@ -1449,9 +1449,9 @@ fun SmsScreen(
                                                         ScheduledSmsManager.removeEntry(context, prefs, entry.id)
                                                         smsVM.sendMessage(entry.address, entry.body, entry.subId) { success ->
                                                             if (success) {
-                                                                Toast.makeText(context, "Message sent", Toast.LENGTH_SHORT).show()
+                                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Message sent"), Toast.LENGTH_SHORT).show()
                                                             } else {
-                                                                Toast.makeText(context, "Failed to send", Toast.LENGTH_SHORT).show()
+                                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to send"), Toast.LENGTH_SHORT).show()
                                                             }
                                                         }
                                                     },
@@ -1858,7 +1858,7 @@ fun SmsScreen(
                         locallyHiddenThreads.add(tid)
                         if (moveToTrash) {
                             prefs.setSmsThreadInTrash(tid, true)
-                            android.widget.Toast.makeText(context, "Moved to trash", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Moved to trash"), android.widget.Toast.LENGTH_SHORT).show()
                         } else {
                             if (!DefaultSmsManager.isDefaultSms(context)) {
                                 showDefaultSmsRequiredDialog = true
@@ -1897,7 +1897,7 @@ fun SmsScreen(
                         showDeleteMultipleDialog = false
                         if (moveToTrash) {
                             toDelete.forEach { prefs.setSmsThreadInTrash(it, true) }
-                            android.widget.Toast.makeText(context, "Moved to trash", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Moved to trash"), android.widget.Toast.LENGTH_SHORT).show()
                         } else {
                             if (!DefaultSmsManager.isDefaultSms(context)) {
                                 showDefaultSmsRequiredDialog = true
@@ -1962,7 +1962,7 @@ fun SmsScreen(
                         }
                         selectedThreadIds.clear()
                         showBlockMultipleDialog = false
-                        Toast.makeText(context, "Blocked selected conversations", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Blocked selected conversations"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
@@ -2438,7 +2438,7 @@ private fun SmsConversationContextMenuItems(
                         prefs.setSmsMuted(conv.address, !isMuted)
                         android.widget.Toast.makeText(
                             context,
-                            if (isMuted) "Unmuted ${conv.contactName ?: conv.address}" else "Muted notifications from ${conv.contactName ?: conv.address}",
+                            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isMuted) "Unmuted ${conv.contactName ?: conv.address}" else "Muted notifications from ${conv.contactName ?: conv.address}"),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -2483,7 +2483,7 @@ private fun SmsConversationContextMenuItems(
                     onClick = {
                         onDismiss()
                         com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.block(context, prefs, conv.address)
-                        android.widget.Toast.makeText(context, "Blocked ${conv.contactName ?: conv.address}", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Blocked ${conv.contactName ?: conv.address}"), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 )
             }
@@ -2498,7 +2498,7 @@ private fun SmsConversationContextMenuItems(
                         prefs.setSmsThreadArchived(conv.threadId, !isArchived)
                         android.widget.Toast.makeText(
                             context,
-                            if (isArchived) "Unarchived chat" else "Chat archived",
+                            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isArchived) "Unarchived chat" else "Chat archived"),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
                     }

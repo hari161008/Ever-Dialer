@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">দ্রুত রিডায়ালসহ সাম্প্রতিক কল</string>
+    <string name="widget_direct_call_title">সরাসরি ডায়াল</string>
+    <string name="widget_direct_call_description">এক ট্যাপে পরিচিতিকে কল করুন</string>
+    <string name="widget_contact_info_title">পরিচিতির তথ্য</string>
+    <string name="widget_contact_info_description">কন্টাক্টের বিবরণে দ্রুত অ্যাক্সেস</string>
+    <string name="volume_dnd_accessibility_description">বিরক্ত করবেন না (DND) মোড টগল করতে Ever Dialer-কে ভলিউম বোতামের সংমিশ্রণ শনাক্ত করার অনুমতি দেয়।</string>
+    <string name="pattern_click">ক্লিক</string>
+    <string name="pattern_click_desc">স্পষ্ট, নিশ্চিত ট্যাপ</string>
+    <string name="pattern_tick">টিক</string>
+    <string name="pattern_tick_desc">সূক্ষ্ম, কম শক্তির পালস</string>
+    <string name="pattern_heavy_click">ভারী</string>
+    <string name="pattern_heavy_click_desc">শক্তিশালী, স্পষ্ট প্রতিক্রিয়া</string>
+    <string name="pattern_double_click">দ্বিগুণ</string>
+    <string name="pattern_double_click_desc">পরপর দুটি দ্রুত ট্যাপ</string>
+    <string name="pattern_soft_bump">হালকা ধাক্কা</string>
+    <string name="pattern_soft_bump_desc">নরম দেয়ালে আলতো টোকা দেওয়ার মতো অনুভূতি</string>
+    <string name="pattern_double_tick">ডাবল টিক</string>
+    <string name="pattern_double_tick_desc">সীমান্তে দৃঢ় ধাক্কার অনুভূতি</string>
+    <string name="pattern_selected">নির্বাচিত</string>
+    <string name="pattern_not_selected">নির্বাচিত নয়</string>
+</resources>

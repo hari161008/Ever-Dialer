@@ -1632,7 +1632,7 @@ fun MissedCallPopupContent(
                                                 else -> startGoogleMeetVoiceCall(context, phoneNumber)
                                             }
                                             if (!started) {
-                                                android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                             triggerDismiss()
                                         }
@@ -1651,7 +1651,7 @@ fun MissedCallPopupContent(
                                                 else -> startGoogleMeetVideoCall(context, phoneNumber)
                                             }
                                             if (!started) {
-                                                android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                             triggerDismiss()
                                         }

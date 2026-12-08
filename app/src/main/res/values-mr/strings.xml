@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">त्वरित रीडायलसह अलीकडील कॉल</string>
+    <string name="widget_direct_call_title">थेट डायल</string>
+    <string name="widget_direct_call_description">एका टॅपने संपर्काला कॉल करा</string>
+    <string name="widget_contact_info_title">संपर्क माहिती</string>
+    <string name="widget_contact_info_description">संपर्काच्या तपशीलांवर त्वरित प्रवेश</string>
+    <string name="volume_dnd_accessibility_description">Ever Dialer ला डू नॉट डिस्टर्ब (DND) मोड टॉगल करण्यासाठी व्हॉल्यूम बटण संयोजने ओळखण्याची अनुमती देते.</string>
+    <string name="pattern_click">क्लिक</string>
+    <string name="pattern_click_desc">स्पष्ट, निश्चित स्पर्श</string>
+    <string name="pattern_tick">टिक</string>
+    <string name="pattern_tick_desc">सूक्ष्म, कमी-ऊर्जा स्पंदन</string>
+    <string name="pattern_heavy_click">जड</string>
+    <string name="pattern_heavy_click_desc">मजबूत, स्पष्ट प्रतिसाद</string>
+    <string name="pattern_double_click">दुहेरी</string>
+    <string name="pattern_double_click_desc">एकापाठोपाठ दोन जलद टॅप</string>
+    <string name="pattern_soft_bump">सौम्य धक्का</string>
+    <string name="pattern_soft_bump_desc">मऊ भिंतीवर हलका स्पर्श केल्यासारखा अनुभव</string>
+    <string name="pattern_double_tick">डबल टिक</string>
+    <string name="pattern_double_tick_desc">मजबूत सीमा धक्क्याची जाणीव</string>
+    <string name="pattern_selected">निवडलेले</string>
+    <string name="pattern_not_selected">निवडलेले नाही</string>
+</resources>

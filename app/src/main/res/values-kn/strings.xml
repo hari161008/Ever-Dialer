@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">ತ್ವರಿತ ಮರುಡಯಲ್‌ನೊಂದಿಗೆ ಇತ್ತೀಚಿನ ಕರೆಗಳು</string>
+    <string name="widget_direct_call_title">ನೇರ ಡಯಲ್</string>
+    <string name="widget_direct_call_description">ಒಂದು ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಸಂಪರ್ಕಕ್ಕೆ ಕರೆ ಮಾಡಿ</string>
+    <string name="widget_contact_info_title">ಸಂಪರ್ಕ ಮಾಹಿತಿ</string>
+    <string name="widget_contact_info_description">ಸಂಪರ್ಕದ ವಿವರಗಳಿಗೆ ತ್ವರಿತ ಪ್ರವೇಶ</string>
+    <string name="volume_dnd_accessibility_description">ಅಡಚಣೆ ಮಾಡಬೇಡಿ (DND) ಮೋಡ್ ಅನ್ನು ಟಾಗಲ್ ಮಾಡಲು ವಾಲ್ಯೂಮ್ ಬಟನ್ ಸಂಯೋಜನೆಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಲು Ever Dialer ಗೆ ಅನುಮತಿಸುತ್ತದೆ.</string>
+    <string name="pattern_click">ಕ್ಲಿಕ್</string>
+    <string name="pattern_click_desc">ಸ್ಪಷ್ಟ, ಖಚಿತವಾದ ಟ್ಯಾಪ್</string>
+    <string name="pattern_tick">ಟಿಕ್</string>
+    <string name="pattern_tick_desc">ಸೂಕ್ಷ್ಮ, ಕಡಿಮೆ ಶಕ್ತಿಯ ಕಂಪನ</string>
+    <string name="pattern_heavy_click">ಭಾರೀ</string>
+    <string name="pattern_heavy_click_desc">ಬಲವಾದ, ಸ್ಪಷ್ಟ ಪ್ರತಿಕ್ರಿಯೆ</string>
+    <string name="pattern_double_click">ಎರಡು ಬಾರಿ</string>
+    <string name="pattern_double_click_desc">ಅನುಕ್ರಮವಾಗಿ ಎರಡು ವೇಗದ ಟ್ಯಾಪ್‌ಗಳು</string>
+    <string name="pattern_soft_bump">ಮೃದು ಬಂಪ್</string>
+    <string name="pattern_soft_bump_desc">ಮೃದುವಾದ ಗೋಡೆಗೆ ತಾಗಿದಂತೆ ಹಗುರವಾದ ಟ್ಯಾಪ್</string>
+    <string name="pattern_double_tick">ಡಬಲ್ ಟಿಕ್</string>
+    <string name="pattern_double_tick_desc">ದೃಢವಾದ ಗಡಿ ತಟ್ಟುವ ಅನುಭವ</string>
+    <string name="pattern_selected">ಆಯ್ಕೆಯಾಗಿದೆ</string>
+    <string name="pattern_not_selected">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</string>
+</resources>

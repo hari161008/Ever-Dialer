@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">クイックダイヤル付きの最近の通話</string>
+    <string name="widget_direct_call_title">ダイレクトダイヤル</string>
+    <string name="widget_direct_call_description">1タップで連絡先に発信</string>
+    <string name="widget_contact_info_title">連絡先情報</string>
+    <string name="widget_contact_info_description">連絡先の詳細へ素早くアクセス</string>
+    <string name="volume_dnd_accessibility_description">Ever Dialer が音量ボタンの組み合わせを検出してマナーモード（DND）を切り替えられるようにします。</string>
+    <string name="pattern_click">クリック</string>
+    <string name="pattern_click_desc">歯切れよく確かなタップ</string>
+    <string name="pattern_tick">ティック</string>
+    <string name="pattern_tick_desc">控えめで穏やかなパルス</string>
+    <string name="pattern_heavy_click">強い</string>
+    <string name="pattern_heavy_click_desc">力強く歯切れよいフィードバック</string>
+    <string name="pattern_double_click">ダブル</string>
+    <string name="pattern_double_click_desc">素早い 2 回タップ</string>
+    <string name="pattern_soft_bump">ソフトバンプ</string>
+    <string name="pattern_soft_bump_desc">柔らかい壁に当たるような優しいタップ</string>
+    <string name="pattern_double_tick">ダブルティック</string>
+    <string name="pattern_double_tick_desc">しっかりした境界バンプの感触</string>
+    <string name="pattern_selected">選択済み</string>
+    <string name="pattern_not_selected">未選択</string>
+</resources>

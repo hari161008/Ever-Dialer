@@ -615,7 +615,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                 onClick = {
                                                     BlockedNumbersManager.unblock(context, prefs, number)
                                                     reloadBlockedList()
-                                                    Toast.makeText(context, "Unblocked $number", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Unblocked $number"), Toast.LENGTH_SHORT).show()
                                                 },
                                                 modifier = Modifier.size(36.dp)
                                             ) {
@@ -698,7 +698,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
         fun blockNumber(number: String) {
             BlockedNumbersManager.block(context, prefs, number)
             reloadBlockedList()
-            Toast.makeText(context, "Blocked $number", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Blocked $number"), Toast.LENGTH_SHORT).show()
         }
 
         val maxDialogHeightDp = LocalConfiguration.current.screenHeightDp.dp * 0.85f

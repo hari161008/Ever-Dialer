@@ -459,7 +459,7 @@ fun ContactListItem(
                 contactsVM.moveContact(contact, target) { success ->
                     Toast.makeText(
                         context,
-                        if (success) "Moved to ${target.label}" else "Couldn't move contact",
+                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (success) "Moved to ${target.label}" else "Couldn't move contact"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -522,7 +522,7 @@ fun ContactListItem(
                 if (numToCall.isNotBlank()) {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("phone_number", numToCall))
-                    Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
                 }
             }
             "share", "share_contact" -> {
@@ -541,7 +541,7 @@ fun ContactListItem(
                     BlockedNumbersManager.toggle(context, prefs, number)
                     Toast.makeText(
                         context,
-                        if (isBlocked) "Contact unblocked" else "Contact blocked",
+                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isBlocked) "Contact unblocked" else "Contact blocked"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -551,7 +551,7 @@ fun ContactListItem(
                 if (numToCall.isNotBlank()) {
                     val isLaunched = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, numToCall)
                     if (!isLaunched) {
-                        Toast.makeText(context, "Truecaller is not installed", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -805,7 +805,7 @@ fun ContactListItem(
                             val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
                             val numToCopy = primaryNum ?: contact.phoneNumbers.firstOrNull() ?: ""
                             clipboard.setPrimaryClip(ClipData.newPlainText("Phone number", numToCopy))
-                            Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
                         }
                     )
                     "call_chat_via" -> RivoDropdownMenuItem(
@@ -877,7 +877,7 @@ fun ContactListItem(
                                 BlockedNumbersManager.toggle(context, prefs, number)
                                 Toast.makeText(
                                     context,
-                                    if (contactNumberBlocked) "Contact unblocked" else "Contact blocked",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (contactNumberBlocked) "Contact unblocked" else "Contact blocked"),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }

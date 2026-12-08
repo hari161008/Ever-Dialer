@@ -1001,7 +1001,7 @@ private fun FloatingChatOverlay(
                 }
                 context.startActivity(intent)
             } catch (_: Exception) {
-                Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Cannot open link"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -1203,7 +1203,7 @@ private fun FloatingChatOverlay(
                                                     if (msg.body.isNotBlank()) {
                                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                                         clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", msg.body))
-                                                        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
                                                     }
                                                 },
                                                 onLongClick = {
@@ -1430,7 +1430,7 @@ private fun FloatingChatOverlay(
                                         activeMenuMessage = null
                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                         clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", menuMsg.body))
-                                        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
                                     }
                                 )
                                 RivoDropdownMenuItem(

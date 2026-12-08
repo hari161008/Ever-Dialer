@@ -410,25 +410,25 @@ class SmsReceiver : BroadcastReceiver() {
         // Action buttons for NotificationCompat
         val replyAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_reply,
-            "Reply",
+            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Reply"),
             replyPendingIntent
         ).addRemoteInput(replyRemoteInput).build()
 
         val markReadAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_mark_read,
-            "Mark Read",
+            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Mark Read"),
             markReadPendingIntent
         ).build()
 
         val deleteAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_delete,
-            "Delete",
+            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Delete"),
             deletePendingIntent
         ).build()
 
         // 5. Native Material You MessagingStyle
         val userPerson = Person.Builder()
-            .setName("Me")
+            .setName(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Me"))
             .build()
 
         val senderPersonBuilder = Person.Builder()

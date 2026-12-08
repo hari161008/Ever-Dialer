@@ -99,7 +99,7 @@ fun UssdCodesScreen(
     fun onCopyCode(code: String) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         clipboardManager.setText(AnnotatedString(code))
-        Toast.makeText(context, "Copied $code", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied $code"), Toast.LENGTH_SHORT).show()
     }
 
     fun onExecuteCode(code: String) {
@@ -476,7 +476,7 @@ fun UssdCodesScreen(
                                 selectedCountryCode = country.code
                                 prefs.setSelectedUssdCountry(country.code)
                                 showCountryDialog = false
-                                Toast.makeText(context, "Carrier country set to ${country.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Carrier country set to ${country.name}"), Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier
                                 .fillMaxWidth()

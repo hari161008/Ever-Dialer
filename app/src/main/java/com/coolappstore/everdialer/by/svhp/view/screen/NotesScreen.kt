@@ -211,7 +211,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                 if (note.phoneNumber.isNotBlank()) {
                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone Number", note.phoneNumber))
-                    android.widget.Toast.makeText(context, "Number copied", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }

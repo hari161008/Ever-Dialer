@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">Hızlı aramalı son aramalar</string>
+    <string name="widget_direct_call_title">Doğrudan Arama</string>
+    <string name="widget_direct_call_description">Bir kişiyi tek dokunuşla ara</string>
+    <string name="widget_contact_info_title">Kişi Bilgisi</string>
+    <string name="widget_contact_info_description">Bir kişinin ayrıntılarına hızlı erişim</string>
+    <string name="volume_dnd_accessibility_description">Ever Dialer\'ın Rahatsız Etmeyin (DND) modunu açıp kapatmak için ses düğmesi kombinasyonlarını algılamasına izin verir.</string>
+    <string name="pattern_click">Tıklama</string>
+    <string name="pattern_click_desc">Net, onaylı dokunuş</string>
+    <string name="pattern_tick">Tık</string>
+    <string name="pattern_tick_desc">Hafif, düşük enerjili darbe</string>
+    <string name="pattern_heavy_click">Yoğun</string>
+    <string name="pattern_heavy_click_desc">Güçlü, belirgin geri bildirim</string>
+    <string name="pattern_double_click">Çift</string>
+    <string name="pattern_double_click_desc">Art arda iki hızlı dokunuş</string>
+    <string name="pattern_soft_bump">Yumuşak Dokunuş</string>
+    <string name="pattern_soft_bump_desc">Yumuşak bir duvara çarpmak gibi hafif dokunuş</string>
+    <string name="pattern_double_tick">Çift Tık</string>
+    <string name="pattern_double_tick_desc">Belirgin çift vuruşlu sınır hissi</string>
+    <string name="pattern_selected">Seçildi</string>
+    <string name="pattern_not_selected">Seçili değil</string>
+</resources>

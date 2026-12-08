@@ -566,7 +566,7 @@ fun CallLogTile(
                 }
                 "delete", "delete_call_log" -> {
                     if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
-                        Toast.makeText(context, "Set as Default Phone app to delete call logs", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Set as Default Phone app to delete call logs"), Toast.LENGTH_SHORT).show()
                     } else {
                         try {
                             val allIds = log.callIds.filter { it > 0 }.distinct()
@@ -591,9 +591,9 @@ fun CallLogTile(
                                 )
                             }
                             onDelete?.invoke()
-                            Toast.makeText(context, "Deleted from call log", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Deleted from call log"), Toast.LENGTH_SHORT).show()
                         } catch (_: Exception) {
-                            Toast.makeText(context, "Could not delete", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not delete"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -601,7 +601,7 @@ fun CallLogTile(
                 "copy_number" -> {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("phone_number", log.number))
-                    Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
                 }
                 "view_contact" -> {
                     if (log.isMultiCall && !log.secondNumber.isNullOrBlank()) {
@@ -645,14 +645,14 @@ fun CallLogTile(
                     BlockedNumbersManager.toggle(context, prefs, log.number)
                     Toast.makeText(
                         context,
-                        if (isNumberBlocked) "Number unblocked" else "Number blocked",
+                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isNumberBlocked) "Number unblocked" else "Number blocked"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
                 "search_truecaller" -> {
                     val isLaunched = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, log.number)
                     if (!isLaunched) {
-                        Toast.makeText(context, "Truecaller is not installed", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -947,7 +947,7 @@ fun CallLogTile(
                                 showMenu = false
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                 clipboard.setPrimaryClip(ClipData.newPlainText("Phone number", log.number))
-                                Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
                             }
                         )
                         "add_to_contacts" -> {
@@ -1017,7 +1017,7 @@ fun CallLogTile(
                                         showMenu = false
                                         val isLaunched: Boolean = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, log.number)
                                         if (!isLaunched) {
-                                            Toast.makeText(context, "Truecaller is not installed", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 )
@@ -1061,7 +1061,7 @@ fun CallLogTile(
                                 BlockedNumbersManager.toggle(context, prefs, log.number)
                                 Toast.makeText(
                                     context,
-                                    if (isNumberBlocked) (if (isContact) "Contact unblocked" else "Number unblocked") else (if (isContact) "Contact blocked" else "Number blocked"),
+                                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isNumberBlocked) (if (isContact) "Contact unblocked" else "Number unblocked") else (if (isContact) "Contact blocked" else "Number blocked")),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -1082,7 +1082,7 @@ fun CallLogTile(
                             onClick       = {
                                 showMenu = false
                                 if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
-                                    Toast.makeText(context, "Set as Default Phone app to delete call logs", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Set as Default Phone app to delete call logs"), Toast.LENGTH_SHORT).show()
                                 } else {
                                     try {
                                         val allIds = log.callIds.filter { it > 0 }.distinct()
@@ -1107,9 +1107,9 @@ fun CallLogTile(
                                             )
                                         }
                                         onDelete?.invoke()
-                                        Toast.makeText(context, "Deleted from call log", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Deleted from call log"), Toast.LENGTH_SHORT).show()
                                     } catch (e: Exception) {
-                                        Toast.makeText(context, "Could not delete", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not delete"), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
@@ -1131,7 +1131,7 @@ fun CallLogTile(
                 contactsVM.moveContact(matchedContact, target) { success ->
                     Toast.makeText(
                         context,
-                        if (success) "Moved to ${target.label}" else "Couldn't move contact",
+                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (success) "Moved to ${target.label}" else "Couldn't move contact"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }

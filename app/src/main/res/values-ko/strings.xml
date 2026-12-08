@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">빠른 재다이얼 기능이 있는 최근 통화</string>
+    <string name="widget_direct_call_title">직접 걸기</string>
+    <string name="widget_direct_call_description">한 번 탭하여 연락처에 전화 걸기</string>
+    <string name="widget_contact_info_title">연락처 정보</string>
+    <string name="widget_contact_info_description">연락처 세부 정보에 빠르게 액세스</string>
+    <string name="volume_dnd_accessibility_description">볼륨 버튼 조합을 감지해 방해 금지(DND) 모드를 전환할 수 있도록 허용합니다.</string>
+    <string name="pattern_click">클릭</string>
+    <string name="pattern_click_desc">경쾌하고 명확한 탭</string>
+    <string name="pattern_tick">틱</string>
+    <string name="pattern_tick_desc">은은하고 약한 진동</string>
+    <string name="pattern_heavy_click">강함</string>
+    <string name="pattern_heavy_click_desc">강하고 또렷한 피드백</string>
+    <string name="pattern_double_click">두 번</string>
+    <string name="pattern_double_click_desc">연속으로 빠르게 두 번 탭</string>
+    <string name="pattern_soft_bump">부드러운 진동</string>
+    <string name="pattern_soft_bump_desc">부드러운 벽에 닿는 듯한 가벼운 톡 느낌</string>
+    <string name="pattern_double_tick">두 번 틱</string>
+    <string name="pattern_double_tick_desc">경계에서 묵직하게 걸리는 촉감</string>
+    <string name="pattern_selected">선택됨</string>
+    <string name="pattern_not_selected">선택되지 않음</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">Chamadas recentes com discagem rápida</string>
+    <string name="widget_direct_call_title">Discagem Direta</string>
+    <string name="widget_direct_call_description">Ligar para um contato com um toque</string>
+    <string name="widget_contact_info_title">Info do Contato</string>
+    <string name="widget_contact_info_description">Acesso rápido aos detalhes de um contato</string>
+    <string name="volume_dnd_accessibility_description">Permite que o Ever Dialer detecte combinações de botões de volume para alternar o modo Não Perturbe (DND).</string>
+    <string name="pattern_click">Clique</string>
+    <string name="pattern_click_desc">Toque nítido e confirmado</string>
+    <string name="pattern_tick">Tique</string>
+    <string name="pattern_tick_desc">Pulso sutil e de baixa energia</string>
+    <string name="pattern_heavy_click">Forte</string>
+    <string name="pattern_heavy_click_desc">Retorno forte e marcante</string>
+    <string name="pattern_double_click">Duplo</string>
+    <string name="pattern_double_click_desc">Dois toques rápidos em sequência</string>
+    <string name="pattern_soft_bump">Batida Suave</string>
+    <string name="pattern_soft_bump_desc">Toque suave como bater em uma parede macia</string>
+    <string name="pattern_double_tick">Toque Duplo</string>
+    <string name="pattern_double_tick_desc">Sensação de batida firme nos limites</string>
+    <string name="pattern_selected">Selecionado</string>
+    <string name="pattern_not_selected">Não selecionado</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">สายล่าสุดพร้อมการโทรด่วน</string>
+    <string name="widget_direct_call_title">โทรออกโดยตรง</string>
+    <string name="widget_direct_call_description">โทรหารายชื่อด้วยการแตะครั้งเดียว</string>
+    <string name="widget_contact_info_title">ข้อมูลรายชื่อ</string>
+    <string name="widget_contact_info_description">เข้าถึงรายละเอียดของรายชื่อได้อย่างรวดเร็ว</string>
+    <string name="volume_dnd_accessibility_description">อนุญาตให้ Ever Dialer ตรวจจับชุดปุ่มปรับระดับเสียงเพื่อสลับโหมดห้ามรบกวน (DND)</string>
+    <string name="pattern_click">คลิก</string>
+    <string name="pattern_click_desc">แตะคมชัด หนักแน่น</string>
+    <string name="pattern_tick">ติ๊ก</string>
+    <string name="pattern_tick_desc">จังหวะเบาๆ ประหยัดพลังงาน</string>
+    <string name="pattern_heavy_click">หนัก</string>
+    <string name="pattern_heavy_click_desc">การสั่นตอบสนองที่หนักแน่นชัดเจน</string>
+    <string name="pattern_double_click">สองครั้ง</string>
+    <string name="pattern_double_click_desc">แตะเร็วสองครั้งติดกัน</string>
+    <string name="pattern_soft_bump">กระแทกเบาๆ</string>
+    <string name="pattern_soft_bump_desc">แตะเบาๆ เหมือนชนกำแพงนุ่มๆ</string>
+    <string name="pattern_double_tick">ติ๊กสองครั้ง</string>
+    <string name="pattern_double_tick_desc">ความรู้สึกชนขอบแบบตึกๆ ที่ชัดเจน</string>
+    <string name="pattern_selected">เลือกแล้ว</string>
+    <string name="pattern_not_selected">ไม่ได้เลือก</string>
+</resources>

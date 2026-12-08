@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">Bangên dawî yên bi lêdana bilez</string>
+    <string name="widget_direct_call_title">Lêdana Rasterast</string>
+    <string name="widget_direct_call_description">Bi yek tikandinê bang li têkiliyê bike</string>
+    <string name="widget_contact_info_title">Agahiyên Têkiliyê</string>
+    <string name="widget_contact_info_description">Gihîştina bilez a hûrguliyên têkiliyê</string>
+    <string name="volume_dnd_accessibility_description">Destûrê dide Ever Dialer ku hevgirtinên bişkokên dengî nas bike da ku moda Bêzar Nekin (DND) veke û bigire.</string>
+    <string name="pattern_click">Tik</string>
+    <string name="pattern_click_desc">Tikandina zelal û piştrastkirî</string>
+    <string name="pattern_tick">Tik</string>
+    <string name="pattern_tick_desc">Lerza sivik a kêm-enerjî</string>
+    <string name="pattern_heavy_click">Giran</string>
+    <string name="pattern_heavy_click_desc">Paşragihandina xurt û zelal</string>
+    <string name="pattern_double_click">Ducara</string>
+    <string name="pattern_double_click_desc">Du tikandinên bilez li pey hev</string>
+    <string name="pattern_soft_bump">Lêdana Nerm</string>
+    <string name="pattern_soft_bump_desc">Lêdana nerm mîna lêketina dîwarekî nerm</string>
+    <string name="pattern_double_tick">Tîka Ducara</string>
+    <string name="pattern_double_tick_desc">Hestê sînorê yê xurt û zelal</string>
+    <string name="pattern_selected">Hatin hilbijartin</string>
+    <string name="pattern_not_selected">Nehatiye hilbijartin</string>
+</resources>

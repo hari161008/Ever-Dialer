@@ -700,7 +700,7 @@ fun CustomBackgroundOptionsPopup(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load image", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to load image"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -724,7 +724,7 @@ fun CustomBackgroundOptionsPopup(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load video", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to load video"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -752,12 +752,12 @@ fun CustomBackgroundOptionsPopup(
                         if (tempFile.exists() && tempFile.length() > 0) {
                             onOpenEditor(tempFile, isVideo, if (isVideo) "video" else "picture")
                         } else {
-                            Toast.makeText(context, "Could not open selected file", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not open selected file"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load file: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to load file: ${e.message}"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -862,7 +862,7 @@ fun CustomBackgroundOptionsPopup(
                                         if (wallpaperFile != null) {
                                             onOpenEditor(wallpaperFile, false, "wallpaper")
                                         } else {
-                                            Toast.makeText(context, "Could not extract system wallpaper", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not extract system wallpaper"), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }
@@ -1112,13 +1112,13 @@ fun CustomBackgroundEditorDialog(
 
                 withContext(Dispatchers.Main) {
                     isSaving = false
-                    Toast.makeText(context, if (isPfpEditor) "Contact PFP saved successfully" else "Background saved successfully", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isPfpEditor) "Contact PFP saved successfully" else "Background saved successfully"), Toast.LENGTH_SHORT).show()
                     onSaveSuccess()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     isSaving = false
-                    Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to save: ${e.message}"), Toast.LENGTH_SHORT).show()
                 }
             }
         }

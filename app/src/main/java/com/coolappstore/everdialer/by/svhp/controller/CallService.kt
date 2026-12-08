@@ -1525,7 +1525,7 @@ class CallService : InCallService() {
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_volume_off,
-                    "Mute",
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Mute"),
                     silencePi
                 ).build()
             )
@@ -1536,28 +1536,28 @@ class CallService : InCallService() {
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_note,
-                    "Notes",
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Notes"),
                     notesPi
                 ).build()
             )
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     if (isMuted) R.drawable.ic_notif_mic_on else R.drawable.ic_notif_mic_off,
-                    if (isMuted) "Unmute" else "Mute",
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isMuted) "Unmute" else "Mute"),
                     mutePi
                 ).build()
             )
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_speaker,
-                    if (isSpeaker) "Earpiece" else "Speaker",
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isSpeaker) "Earpiece" else "Speaker"),
                     speakerPi
                 ).build()
             )
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_notif_hold,
-                    if (isOnHold) "Resume" else "Hold",
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isOnHold) "Resume" else "Hold"),
                     holdPi
                 ).build()
             )
@@ -1565,7 +1565,7 @@ class CallService : InCallService() {
                 builder.addAction(
                     NotificationCompat.Action.Builder(
                         R.drawable.ic_notif_bluetooth,
-                        if (isBluetooth) "Speaker" else "Bluetooth",
+                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isBluetooth) "Speaker" else "Bluetooth"),
                         bluetoothPi
                     ).build()
                 )
@@ -1643,7 +1643,9 @@ class CallService : InCallService() {
         isDualSim: Boolean,
         simSlot: Int
     ): CharSequence {
-        val baseText = if (isRinging) "Incoming call" else "Active call"
+        val baseText = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(
+            if (isRinging) "Incoming call" else "Active call"
+        )
         if (!isDualSim || simSlot !in 0..1) return baseText
 
         val simTag = "SIM ${simSlot + 1}"

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">Recente gesprekken met snelkiezen</string>
+    <string name="widget_direct_call_title">Direct bellen</string>
+    <string name="widget_direct_call_description">Een contact bellen met één tik</string>
+    <string name="widget_contact_info_title">Contactinfo</string>
+    <string name="widget_contact_info_description">Snelle toegang tot de gegevens van een contact</string>
+    <string name="volume_dnd_accessibility_description">Hiermee kan Ever Dialer combinaties van volumeknoppen detecteren om de modus Niet storen (DND) in of uit te schakelen.</string>
+    <string name="pattern_click">Klik</string>
+    <string name="pattern_click_desc">Scherpe, bevestigde tik</string>
+    <string name="pattern_tick">Tik</string>
+    <string name="pattern_tick_desc">Subtiele, energiezuinige puls</string>
+    <string name="pattern_heavy_click">Zwaar</string>
+    <string name="pattern_heavy_click_desc">Sterke, krachtige feedback</string>
+    <string name="pattern_double_click">Dubbel</string>
+    <string name="pattern_double_click_desc">Twee snelle tikken achter elkaar</string>
+    <string name="pattern_soft_bump">Zachte stoot</string>
+    <string name="pattern_soft_bump_desc">Zachte tik alsof je tegen een zachte muur tikt</string>
+    <string name="pattern_double_tick">Dubbele tik</string>
+    <string name="pattern_double_tick_desc">Stevig bobbelig randgevoel</string>
+    <string name="pattern_selected">Geselecteerd</string>
+    <string name="pattern_not_selected">Niet geselecteerd</string>
+</resources>

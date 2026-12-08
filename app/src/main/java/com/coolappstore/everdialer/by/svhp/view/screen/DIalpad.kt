@@ -1076,7 +1076,7 @@ fun DialPadContent(
             if (!vmNum.isNullOrBlank()) {
                 initiateCall(vmNum)
             } else {
-                Toast.makeText(context, "No voicemail set", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("No voicemail set"), Toast.LENGTH_SHORT).show()
                 speedDialKeyForDialog = "1"
                 showNoSpeedDialDialog = true
             }
@@ -1086,7 +1086,7 @@ fun DialPadContent(
         if (!speedDialNum.isNullOrBlank()) {
             initiateCall(speedDialNum)
         } else {
-            Toast.makeText(context, "No speed dial set", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("No speed dial set"), Toast.LENGTH_SHORT).show()
             speedDialKeyForDialog = digit
             showNoSpeedDialDialog = true
         }
@@ -1237,9 +1237,9 @@ fun DialPadContent(
                     val phoneToAssign = primaryNum ?: contact.phoneNumbers.firstOrNull { it.isNotBlank() }
                     if (!phoneToAssign.isNullOrBlank()) {
                         prefs.setSpeedDial(assignDigit, phoneToAssign, contact.name)
-                        Toast.makeText(context, "Speed dial for key $assignDigit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Speed dial for key $assignDigit set to ${contact.name}"), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Selected contact has no phone number", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Selected contact has no phone number"), Toast.LENGTH_SHORT).show()
                     }
                     speedDialKeyForDialog = null
                 }
@@ -1267,7 +1267,7 @@ fun DialPadContent(
                             onClick = {
                                 pendingSpeedDialContactForNumberChoice = null
                                 prefs.setSpeedDial(assignDigit, numOption, contact.name)
-                                Toast.makeText(context, "Speed dial for key $assignDigit set to ${contact.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Speed dial for key $assignDigit set to ${contact.name}"), Toast.LENGTH_SHORT).show()
                                 speedDialKeyForDialog = null
                             },
                             modifier = Modifier

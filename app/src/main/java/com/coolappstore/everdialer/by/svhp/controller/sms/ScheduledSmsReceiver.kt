@@ -43,9 +43,9 @@ class ScheduledSmsReceiver : BroadcastReceiver() {
                 ScheduledSmsManager.removeEntry(context, prefs, id)
                 Handler(Looper.getMainLooper()).post {
                     if (success) {
-                        Toast.makeText(context, "Scheduled SMS sent to ${entry.address}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Scheduled SMS sent to ${entry.address}"), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Failed to send scheduled SMS", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to send scheduled SMS"), Toast.LENGTH_SHORT).show()
                     }
                 }
             } finally {

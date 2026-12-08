@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">ଦ୍ରୁତ ରିଡାଏଲ୍ ସହିତ ସାମ୍ପ୍ରତିକ କଲ୍</string>
+    <string name="widget_direct_call_title">ସିଧାସଳଖ ଡାଏଲ୍</string>
+    <string name="widget_direct_call_description">ଗୋଟିଏ ଟାପରେ ସମ୍ପର୍କକୁ କଲ୍ କରନ୍ତୁ</string>
+    <string name="widget_contact_info_title">ସମ୍ପର୍କ ସୂଚନା</string>
+    <string name="widget_contact_info_description">କଣ୍ଟାକ୍ଟ ବିବରଣୀକୁ ଦ୍ରୁତ ଆକ୍ସେସ୍</string>
+    <string name="volume_dnd_accessibility_description">Do Not Disturb (DND) ମୋଡ୍ ଟୋଗଲ୍ କରିବାକୁ ଭଲ୍ୟୁମ୍ ବଟନ୍ ସଂଯୋଜନ ଚିହ୍ନଟ କରିବା ପାଇଁ Ever Dialer କୁ ଅନୁମତି ଦିଏ।</string>
+    <string name="pattern_click">କ୍ଲିକ୍</string>
+    <string name="pattern_click_desc">ସ୍ପଷ୍ଟ, ନିଶ୍ଚିତ ଟ୍ୟାପ୍</string>
+    <string name="pattern_tick">ଟିକ୍</string>
+    <string name="pattern_tick_desc">ସୂକ୍ଷ୍ମ, କମ୍-ଶକ୍ତି ସ୍ପନ୍ଦନ</string>
+    <string name="pattern_heavy_click">ଭାରୀ</string>
+    <string name="pattern_heavy_click_desc">ଦୃଢ଼, ସ୍ପଷ୍ଟ ପ୍ରତିକ୍ରିୟା</string>
+    <string name="pattern_double_click">ଦୁଇଥର</string>
+    <string name="pattern_double_click_desc">କ୍ରମାନ୍ୱୟରେ ଦୁଇଟି ଦ୍ରୁତ ଟ୍ୟାପ୍</string>
+    <string name="pattern_soft_bump">କୋମଳ ଧକ୍କା</string>
+    <string name="pattern_soft_bump_desc">ନରମ କାନ୍ଥରେ ବାଜିବା ପରି ହାଲୁକା ଟ୍ୟାପ୍</string>
+    <string name="pattern_double_tick">ଡବଲ୍ ଟିକ୍</string>
+    <string name="pattern_double_tick_desc">ଦୃଢ଼ ସୀମା ଧକ୍କା ଅନୁଭବ</string>
+    <string name="pattern_selected">ବଛାଯାଇଛି</string>
+    <string name="pattern_not_selected">ମନୋନୀତ ହୋଇନାହିଁ</string>
+</resources>

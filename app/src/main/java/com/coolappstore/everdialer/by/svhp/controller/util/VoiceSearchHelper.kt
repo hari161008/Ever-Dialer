@@ -24,7 +24,7 @@ object VoiceSearchHelper {
         try {
             launcher.launch(createSpeechIntent())
         } catch (_: Exception) {
-            Toast.makeText(context, "Voice search not available on this device", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Voice search not available on this device"), Toast.LENGTH_SHORT).show()
         }
     }
 }

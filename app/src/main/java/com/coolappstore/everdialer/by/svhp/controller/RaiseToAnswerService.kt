@@ -126,8 +126,8 @@ class RaiseToAnswerService : Service(), SensorEventListener {
 
         val notification: Notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Raise to Answer")
-            .setContentText("Listening for gesture…")
+            .setContentTitle(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Raise to Answer"))
+            .setContentText(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Listening for gesture…"))
             .setContentIntent(contentIntent)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MIN)
             .setOngoing(true)

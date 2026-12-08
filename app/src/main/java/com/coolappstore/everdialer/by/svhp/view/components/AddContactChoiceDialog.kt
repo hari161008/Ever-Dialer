@@ -78,7 +78,7 @@ fun AddContactChoiceDialog(
                     try {
                         context.startActivity(intent)
                     } catch (e: Exception) {
-                        Toast.makeText(context, "Could not open contacts", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not open contacts"), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -119,7 +119,7 @@ fun AddContactChoiceDialog(
                         try {
                             context.startActivity(intent)
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Could not open contact editor", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not open contact editor"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -144,7 +144,7 @@ fun AddContactChoiceDialog(
                         try {
                             context.startActivity(intent)
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Could not open contacts", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not open contacts"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

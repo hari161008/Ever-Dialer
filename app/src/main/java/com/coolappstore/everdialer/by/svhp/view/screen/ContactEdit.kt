@@ -283,7 +283,7 @@ fun ContactEditScreen(
                 contactsVM.saveContactToSim(contactToSave, finalTarget.simSlotIndex) { success ->
                     Toast.makeText(
                         context,
-                        if (success) "Saved to ${finalTarget.label}" else "Couldn't save to ${finalTarget.label}",
+                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (success) "Saved to ${finalTarget.label}" else "Couldn't save to ${finalTarget.label}"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }

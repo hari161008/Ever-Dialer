@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">ദ്രുത റീഡയലോടെയുള്ള സമീപകാല കോളുകൾ</string>
+    <string name="widget_direct_call_title">നേരിട്ടുള്ള ഡയൽ</string>
+    <string name="widget_direct_call_description">ഒരു ടാപ്പിൽ ഒരു കോൺടാക്റ്റിനെ വിളിക്കുക</string>
+    <string name="widget_contact_info_title">കോൺടാക്റ്റ് വിവരം</string>
+    <string name="widget_contact_info_description">ഒരു കോൺടാക്റ്റിന്റെ വിശദാംശങ്ങളിലേക്ക് വേഗത്തിലുള്ള ആക്‌സസ്</string>
+    <string name="volume_dnd_accessibility_description">ശല്യപ്പെടുത്തരുത് (DND) മോഡ് മാറ്റാൻ വോളിയം ബട്ടൺ കോമ്പിനേഷനുകൾ കണ്ടെത്താൻ Ever Dialer-നെ അനുവദിക്കുന്നു.</string>
+    <string name="pattern_click">ക്ലിക്ക്</string>
+    <string name="pattern_click_desc">വ്യക്തവും ഉറപ്പുള്ളതുമായ ടാപ്പ്</string>
+    <string name="pattern_tick">ടിക്</string>
+    <string name="pattern_tick_desc">നേരിയതും കുറഞ്ഞ ഊർജ്ജമുള്ളതുമായ സ്പന്ദനം</string>
+    <string name="pattern_heavy_click">ശക്തം</string>
+    <string name="pattern_heavy_click_desc">ശക്തവും വ്യക്തവുമായ പ്രതികരണം</string>
+    <string name="pattern_double_click">ഇരട്ട</string>
+    <string name="pattern_double_click_desc">തുടർച്ചയായി രണ്ട് വേഗത്തിലുള്ള ടാപ്പുകൾ</string>
+    <string name="pattern_soft_bump">മൃദുവായ തട്ടൽ</string>
+    <string name="pattern_soft_bump_desc">മൃദുവായ ഭിത്തിയിൽ തട്ടുന്നത് പോലുള്ള ലഘു സ്പർശം</string>
+    <string name="pattern_double_tick">ഡബിൾ ടിക്ക്</string>
+    <string name="pattern_double_tick_desc">ഉറച്ച അതിർത്തി തട്ടൽ അനുഭവം</string>
+    <string name="pattern_selected">തിരഞ്ഞെടുത്തത്</string>
+    <string name="pattern_not_selected">തിരഞ്ഞെടുത്തിട്ടില്ല</string>
+</resources>

@@ -128,7 +128,7 @@ class PreferenceManager(context: Context) {
     fun getBoolean(key: String, defaultValue: Boolean) = prefs.getBoolean(key, defaultValue)
     fun setBoolean(key: String, value: Boolean)        { prefs.edit().putBoolean(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getString(key: String, defaultValue: String?)  = prefs.getString(key, defaultValue)
-    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_SYSTEM; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
+    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_ENGLISH; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getInt(key: String, defaultValue: Int)         = prefs.getInt(key, defaultValue)
     fun setInt(key: String, value: Int)                { prefs.edit().putInt(key, value).apply(); _settingsChanged.value += 1 }
     fun getFloat(key: String, defaultValue: Float)     = prefs.getFloat(key, defaultValue)
@@ -1235,7 +1235,7 @@ class PreferenceManager(context: Context) {
         setString(KEY_HIDDEN_CONTACT_GROUPS, current.joinToString(","))
     }
 
-    fun getAppLanguage(): String = getString(KEY_APP_LANGUAGE, LANGUAGE_SYSTEM) ?: LANGUAGE_SYSTEM
+    fun getAppLanguage(): String = getString(KEY_APP_LANGUAGE, LANGUAGE_ENGLISH) ?: LANGUAGE_ENGLISH
     fun setAppLanguage(lang: String) = setString(KEY_APP_LANGUAGE, lang)
 
     fun getLiquidGlassDefaultConfig(elementKey: String): LiquidGlassElementConfig {
@@ -1413,9 +1413,30 @@ class PreferenceManager(context: Context) {
         const val KEY_APP_LANGUAGE = "app_language"
         const val LANGUAGE_SYSTEM = "system"
         const val LANGUAGE_ENGLISH = "en"
-        const val LANGUAGE_ARABIC = "ar"
         const val LANGUAGE_HINDI = "hi"
+        const val LANGUAGE_RUSSIAN = "ru"
+        const val LANGUAGE_SPANISH = "es"
+        const val LANGUAGE_CHINESE = "zh-CN"
+        const val LANGUAGE_JAPANESE = "ja"
         const val LANGUAGE_TAMIL = "ta"
+        const val LANGUAGE_ARABIC = "ar"
+        const val LANGUAGE_TURKISH = "tr"
+        const val LANGUAGE_KURDISH = "ku"
+        const val LANGUAGE_FRENCH = "fr"
+        const val LANGUAGE_GERMAN = "de"
+        const val LANGUAGE_DUTCH = "nl"
+        const val LANGUAGE_TELUGU = "te"
+        const val LANGUAGE_MALAYALAM = "ml"
+        const val LANGUAGE_KANNADA = "kn"
+        const val LANGUAGE_MARATHI = "mr"
+        const val LANGUAGE_PORTUGUESE = "pt"
+        const val LANGUAGE_KOREAN = "ko"
+        const val LANGUAGE_VIETNAMESE = "vi"
+        const val LANGUAGE_ITALIAN = "it"
+        const val LANGUAGE_THAI = "th"
+        const val LANGUAGE_BENGALI = "bn"
+        const val LANGUAGE_URDU = "ur"
+        const val LANGUAGE_ODIA = "or"
 
         const val KEY_HIDDEN_CONTACT_GROUPS = "hidden_contact_groups"
         const val KEY_GROUPS_SORT_ORDER = "groups_sort_order"

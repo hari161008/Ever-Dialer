@@ -279,7 +279,7 @@ fun CallChatViaOverlay(
         } else {
             LaunchedEffect(showPicker) {
                 onPickerDismiss()
-                Toast.makeText(context, "No messaging or social apps installed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("No messaging or social apps installed"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -323,7 +323,7 @@ fun CallChatViaOverlay(
                         "whatsapp_business" -> openWhatsAppBusinessChat(context, number)
                         else -> openTelegramChat(context, number)
                     }
-                    if (!opened) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                    if (!opened) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onVoiceCall = {
@@ -334,7 +334,7 @@ fun CallChatViaOverlay(
                     "telegram" -> startTelegramVoiceCall(context, number)
                     else -> startGoogleMeetVoiceCall(context, number)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             },
             onVideoCall = {
                 showAppQuickActions = null
@@ -344,7 +344,7 @@ fun CallChatViaOverlay(
                     "telegram" -> startTelegramVideoCall(context, number)
                     else -> startGoogleMeetVideoCall(context, number)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             },
             onDismiss = { showAppQuickActions = null }
         )

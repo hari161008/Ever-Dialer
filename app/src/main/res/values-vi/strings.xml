@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ever Dialer</string>
+    <string name="widget_description">Cuộc gọi gần đây kèm quay số nhanh</string>
+    <string name="widget_direct_call_title">Quay số trực tiếp</string>
+    <string name="widget_direct_call_description">Gọi một liên hệ chỉ với một chạm</string>
+    <string name="widget_contact_info_title">Thông tin liên hệ</string>
+    <string name="widget_contact_info_description">Truy cập nhanh chi tiết của liên hệ</string>
+    <string name="volume_dnd_accessibility_description">Cho phép Ever Dialer phát hiện tổ hợp phím âm lượng để bật/tắt chế độ Không làm phiền (DND).</string>
+    <string name="pattern_click">Nhấn</string>
+    <string name="pattern_click_desc">Chạm sắc nét, chắc chắn</string>
+    <string name="pattern_tick">Tích</string>
+    <string name="pattern_tick_desc">Xung nhẹ, tiết kiệm năng lượng</string>
+    <string name="pattern_heavy_click">Nặng</string>
+    <string name="pattern_heavy_click_desc">Phản hồi mạnh, rõ nét</string>
+    <string name="pattern_double_click">Kép</string>
+    <string name="pattern_double_click_desc">Hai lần chạm nhanh liên tiếp</string>
+    <string name="pattern_soft_bump">Chạm nhẹ</string>
+    <string name="pattern_soft_bump_desc">Chạm nhẹ như chạm vào bức tường mềm</string>
+    <string name="pattern_double_tick">Tích kép</string>
+    <string name="pattern_double_tick_desc">Cảm giác nảy ranh giới chắc chắn</string>
+    <string name="pattern_selected">Đã chọn</string>
+    <string name="pattern_not_selected">Chưa chọn</string>
+</resources>

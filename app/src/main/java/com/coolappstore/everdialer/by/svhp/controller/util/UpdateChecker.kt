@@ -233,7 +233,7 @@ fun installApkAndScheduleDelete(context: Context, file: File) {
         }
     } catch (e: Exception) {
         try { installApkLegacy(context, file) } catch (_: Exception) {
-            Toast.makeText(context, "Install failed: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Install failed: ${e.message}"), Toast.LENGTH_LONG).show()
         }
     }
 }

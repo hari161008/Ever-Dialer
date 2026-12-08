@@ -7,4 +7,18 @@
     <string name="widget_contact_info_title">தொடர்பு தகவல்</string>
     <string name="widget_contact_info_description">தொடர்பின் விவரங்களுக்கான விரைவு அணுகல்</string>
     <string name="volume_dnd_accessibility_description">டிஎன்டி (DND) பயன்முறையை மாற்ற ஒலி பொத்தான் சேர்க்கைகளைக் கண்டறிய எவர் டயலரை அனுமதிக்கிறது.</string>
+    <string name="pattern_click">கிளிக்</string>
+    <string name="pattern_click_desc">தெளிவான, உறுதியான தட்டல்</string>
+    <string name="pattern_tick">டிக்</string>
+    <string name="pattern_tick_desc">மென்மையான, குறைந்த ஆற்றல் துடிப்பு</string>
+    <string name="pattern_heavy_click">வலுவானது</string>
+    <string name="pattern_heavy_click_desc">வலுவான, அழுத்தமான உணர்வு</string>
+    <string name="pattern_double_click">இரட்டை</string>
+    <string name="pattern_double_click_desc">தொடர்ச்சியாக இரண்டு விரைவுத் தட்டல்கள்</string>
+    <string name="pattern_soft_bump">மென் மோதல்</string>
+    <string name="pattern_soft_bump_desc">மென்மையான சுவரில் தட்டுவது போன்ற மென் உணர்வு</string>
+    <string name="pattern_double_tick">இரட்டை டிக்</string>
+    <string name="pattern_double_tick_desc">இரட்டைத் தட்டல் எல்லை உணர்வு</string>
+    <string name="pattern_selected">தேர்ந்தெடுக்கப்பட்டது</string>
+    <string name="pattern_not_selected">தேர்ந்தெடுக்கப்படவில்லை</string>
 </resources>

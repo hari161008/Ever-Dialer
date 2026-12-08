@@ -216,7 +216,7 @@ fun SmsArchiveListScreen(
                                                 onClick = {
                                                     selectedConvForMenu = null
                                                     prefs.setSmsThreadArchived(conv.threadId, false)
-                                                    Toast.makeText(context, "Unarchived chat", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Unarchived chat"), Toast.LENGTH_SHORT).show()
                                                 }
                                             )
                                             RivoDropdownMenuItem(
@@ -258,10 +258,10 @@ fun SmsArchiveListScreen(
                         prefs.setSmsThreadArchived(tid, false)
                         if (moveToTrash) {
                             prefs.setSmsThreadInTrash(tid, true)
-                            Toast.makeText(context, "Moved to trash", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Moved to trash"), Toast.LENGTH_SHORT).show()
                         } else {
                             smsVM.deleteThread(tid)
-                            Toast.makeText(context, "Deleted", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Deleted"), Toast.LENGTH_SHORT).show()
                         }
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)

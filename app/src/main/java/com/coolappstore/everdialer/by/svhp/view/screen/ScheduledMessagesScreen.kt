@@ -315,7 +315,7 @@ fun ScheduledMessagesScreen(
                                     onClick = {
                                         ScheduledSmsManager.removeEntry(context, prefs, entry.id)
                                         refreshKey++
-                                        Toast.makeText(context, "Scheduled message cancelled", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Scheduled message cancelled"), Toast.LENGTH_SHORT).show()
                                     },
                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                 ) {
@@ -341,9 +341,9 @@ fun ScheduledMessagesScreen(
                                         ScheduledSmsManager.removeEntry(context, prefs, entry.id)
                                         smsVM.sendMessage(entry.address, entry.body, entry.subId) { success ->
                                             if (success) {
-                                                Toast.makeText(context, "Message sent", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Message sent"), Toast.LENGTH_SHORT).show()
                                             } else {
-                                                Toast.makeText(context, "Failed to send message", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to send message"), Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                         refreshKey++
@@ -444,11 +444,11 @@ fun ScheduledMessagesScreen(
                 Button(
                     onClick = {
                         if (editedBody.isBlank()) {
-                            Toast.makeText(context, "Message cannot be empty", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Message cannot be empty"), Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         if (editedTime <= System.currentTimeMillis()) {
-                            Toast.makeText(context, "Scheduled time must be in the future", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Scheduled time must be in the future"), Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         val updated = currentEditing.copy(
@@ -456,7 +456,7 @@ fun ScheduledMessagesScreen(
                             scheduledTime = editedTime
                         )
                         ScheduledSmsManager.updateEntry(context, prefs, updated)
-                        Toast.makeText(context, "Scheduled message updated", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Scheduled message updated"), Toast.LENGTH_SHORT).show()
                         editingEntry = null
                         refreshKey++
                     },

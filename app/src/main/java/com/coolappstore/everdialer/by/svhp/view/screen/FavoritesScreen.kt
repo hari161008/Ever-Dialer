@@ -641,7 +641,7 @@ private fun FavoriteContactCard(
                 if (numToCall.isNotBlank()) {
                     val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("phone_number", numToCall))
-                    Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
                 }
             }
             "share", "share_contact" -> {
@@ -660,7 +660,7 @@ private fun FavoriteContactCard(
                     BlockedNumbersManager.toggle(context, prefs, num)
                     Toast.makeText(
                         context,
-                        if (isBlocked) "Contact unblocked" else "Contact blocked",
+                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isBlocked) "Contact unblocked" else "Contact blocked"),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -670,7 +670,7 @@ private fun FavoriteContactCard(
                 if (numToCall.isNotBlank()) {
                     val isLaunched = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, numToCall)
                     if (!isLaunched) {
-                        Toast.makeText(context, "Truecaller is not installed", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }

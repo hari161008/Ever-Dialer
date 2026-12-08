@@ -109,8 +109,8 @@ class RainModeService : Service(), SensorEventListener {
 
         val notification: Notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Rain Mode")
-            .setContentText("Listening for shake gesture…")
+            .setContentTitle(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Rain Mode"))
+            .setContentText(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Listening for shake gesture…"))
             .setContentIntent(contentIntent)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MIN)
             .setOngoing(true)

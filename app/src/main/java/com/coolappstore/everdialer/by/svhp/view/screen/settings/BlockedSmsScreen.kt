@@ -269,7 +269,7 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                                                     BlockedNumbersManager.unblock(context, prefs, sender)
                                                     reloadBlockedList()
                                                     smsVM.refreshConversations()
-                                                    Toast.makeText(context, "Unblocked $sender", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Unblocked $sender"), Toast.LENGTH_SHORT).show()
                                                 },
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                                 shape = RoundedCornerShape(10.dp)
@@ -316,7 +316,7 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                             BlockedNumbersManager.block(context, prefs, trimmed)
                             reloadBlockedList()
                             smsVM.refreshConversations()
-                            Toast.makeText(context, "Blocked $trimmed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Blocked $trimmed"), Toast.LENGTH_SHORT).show()
                             showAddBlockDialog = false
                         }
                     }
