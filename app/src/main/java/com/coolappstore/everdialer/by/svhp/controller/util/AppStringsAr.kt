@@ -2492,5 +2492,6 @@ internal object AppStringsAr {
         m["Answered from incoming call notification"] = "الرد من إشعار المكالمة الواردة"
         m["Answered from full screen incoming call UI"] = "الرد من واجهة المكالمة الواردة بملء الشاشة"
         m["Answered from the floating popup"] = "الرد من النافذة المنبثقة العائمة"
+        m["Conditions"] = "الشروط"
     }
 }

@@ -2492,5 +2492,6 @@ internal object AppStringsTa {
         m["Answered from incoming call notification"] = "உள்வரும் அழைப்பு அறிவிப்பிலிருந்து பதிலளித்தால்"
         m["Answered from full screen incoming call UI"] = "முழுத்திரை உள்வரும் அழைப்பு UI-இல் பதிலளித்தால்"
         m["Answered from the floating popup"] = "மிதக்கும் பாப்அப்பிலிருந்து பதிலளித்தால்"
+        m["Conditions"] = "நிபந்தனைகள்"
     }
 }

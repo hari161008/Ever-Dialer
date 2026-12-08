@@ -2492,5 +2492,6 @@ internal object AppStringsTh {
         m["Answered from incoming call notification"] = "รับสายจากการแจ้งเตือนสายเรียกเข้า"
         m["Answered from full screen incoming call UI"] = "รับสายจากหน้าจอสายเรียกเข้าแบบเต็มหน้าจอ"
         m["Answered from the floating popup"] = "รับสายจากป๊อปอัปแบบลอย"
+        m["Conditions"] = "เงื่อนไข"
     }
 }

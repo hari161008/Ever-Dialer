@@ -43,7 +43,6 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint
-import com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -111,24 +110,23 @@ fun CustomEmojiScreen(
         }
     }
 
-    ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
-        RivoSettingsScaffold(
-            modifier = Modifier.settingsMotionBlur(),
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                SettingsPillTopAppBar(
-                    title = "Emojis",
-                    onBackClick = { closeWithAnimation() }
-                )
-            },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) { padding ->
-            val navBarBottom = maxOf(
-                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-                padding.calculateBottomPadding()
+    RivoSettingsScaffold(
+        modifier = Modifier.settingsMotionBlur(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            SettingsPillTopAppBar(
+                title = "Emojis",
+                onBackClick = { navigator.navigateUp() }
             )
+        },
+        containerColor = MaterialTheme.colorScheme.surface
+    ) { padding ->
+        val navBarBottom = maxOf(
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            padding.calculateBottomPadding()
+        )
 
-            Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
                 // ── Pinned Live Preview Container (locked from scrolling) ──────────
                 Box(
                     modifier = Modifier
@@ -508,7 +506,6 @@ fun CustomEmojiScreen(
                             }
                         }
                     }
-                }
             }
         }
     }

@@ -2492,5 +2492,6 @@ internal object AppStringsRu {
         m["Answered from incoming call notification"] = "Из уведомления о входящем вызове"
         m["Answered from full screen incoming call UI"] = "С полноэкранного экрана входящего вызова"
         m["Answered from the floating popup"] = "Из плавающего всплывающего окна"
+        m["Conditions"] = "Условия"
     }
 }

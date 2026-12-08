@@ -407,23 +407,14 @@ internal fun resolveSettingsActionButtonColors(
 ): Pair<Color, Color> {
     return when {
         solidIcons && solidIconsDynamic -> {
-            if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-                val primary = MaterialTheme.colorScheme.primary
-                if (isSaturatedActive && isDark) {
-                    primary to Color.Black
-                } else {
-                    val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb()) > 0.45
-                    primary to (if (isBright) Color(0xFF1C1B1F) else Color.White)
-                }
-            } else {
-                val container = if (!isDark && isSaturatedActive) {
-                    androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, 0.30f)
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer
-                }
-                val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
-                container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else MaterialTheme.colorScheme.onPrimaryContainer)
-            }
+            resolveSolidDynamicIconColors(
+                primary = MaterialTheme.colorScheme.primary,
+                primaryContainer = MaterialTheme.colorScheme.primaryContainer,
+                onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer,
+                isDark = isDark,
+                isSaturatedActive = isSaturatedActive,
+                solidStyle = solidStyle
+            )
         }
         isSaturatedActive && isBackgroundTarget -> {
             val primary = MaterialTheme.colorScheme.primary

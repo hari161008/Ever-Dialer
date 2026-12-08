@@ -2492,5 +2492,6 @@ internal object AppStringsVi {
         m["Answered from incoming call notification"] = "Trả lời từ thông báo cuộc gọi đến"
         m["Answered from full screen incoming call UI"] = "Trả lời từ màn hình cuộc gọi đến toàn màn hình"
         m["Answered from the floating popup"] = "Trả lời từ cửa sổ nổi"
+        m["Conditions"] = "Điều kiện"
     }
 }

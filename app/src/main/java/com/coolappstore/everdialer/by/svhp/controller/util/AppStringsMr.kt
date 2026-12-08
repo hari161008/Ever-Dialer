@@ -2492,5 +2492,6 @@ internal object AppStringsMr {
         m["Answered from incoming call notification"] = "इनकमिंग कॉल नोटिफिकेशनमधून उत्तर दिल्यावर"
         m["Answered from full screen incoming call UI"] = "फुल स्क्रीन इनकमिंग कॉल UI मधून उत्तर दिल्यावर"
         m["Answered from the floating popup"] = "फ्लोटिंग पॉपअपमधून उत्तर दिल्यावर"
+        m["Conditions"] = "अटी"
     }
 }

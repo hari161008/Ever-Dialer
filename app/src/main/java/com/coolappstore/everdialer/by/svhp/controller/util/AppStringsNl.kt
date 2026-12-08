@@ -2492,5 +2492,6 @@ internal object AppStringsNl {
         m["Answered from incoming call notification"] = "Beantwoord via melding voor inkomende oproep"
         m["Answered from full screen incoming call UI"] = "Beantwoord via volledig scherm voor inkomende oproep"
         m["Answered from the floating popup"] = "Beantwoord via het zwevende pop-upvenster"
+        m["Conditions"] = "Voorwaarden"
     }
 }

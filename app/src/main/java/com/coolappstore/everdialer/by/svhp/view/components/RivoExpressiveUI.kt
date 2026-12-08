@@ -828,6 +828,56 @@ fun PetalFeatureHero(
 
 // ─── Icon Container Helper ────────────────────────────────────────────────────
 /**
+ * Computes (containerBg, contentFg) for Dynamic Colored Solid Icons.
+ * In dark mode + Dim style, keeps the container background unchanged and blends
+ * the primary dynamic color with white so the inner icon has a light dynamic tint.
+ */
+fun resolveSolidDynamicIconColors(
+    primary: Color,
+    primaryContainer: Color,
+    onPrimaryContainer: Color,
+    isDark: Boolean,
+    isSaturatedActive: Boolean,
+    solidStyle: String
+): Pair<Color, Color> {
+    if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
+        if (isSaturatedActive && isDark) {
+            return primary to Color.Black
+        }
+        val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb()) > 0.45
+        return primary to (if (isBright) Color(0xFF1C1B1F) else Color.White)
+    }
+    val container = if (!isDark && isSaturatedActive) {
+        androidx.compose.ui.graphics.lerp(primaryContainer, primary, 0.30f)
+    } else {
+        primaryContainer
+    }
+    val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
+    val fgColor = when {
+        isBright -> Color(0xFF1C1B1F)
+        isDark -> resolveSolidDynamicDimDarkIconTint(primary, container)
+        else -> onPrimaryContainer
+    }
+    return container to fgColor
+}
+
+/**
+ * Returns a whitish-primary dynamic mix with legible contrast against a dark dim container.
+ */
+fun resolveSolidDynamicDimDarkIconTint(
+    primary: Color,
+    container: Color
+): Color {
+    val primaryLum = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb())
+    val initialWhiteFraction = if (primaryLum < 0.35) 0.72f else 0.58f
+    var tinted = androidx.compose.ui.graphics.lerp(primary, Color.White, initialWhiteFraction)
+    if (androidx.core.graphics.ColorUtils.calculateContrast(tinted.toArgb(), container.toArgb()) < 4.5) {
+        tinted = androidx.compose.ui.graphics.lerp(primary, Color.White, 0.84f)
+    }
+    return tinted
+}
+
+/**
  * Renders a colored square or expressive-shaped icon box with translucent tinted background.
  * iconContainerColor = null → falls back to secondaryContainer theming.
  */
@@ -868,19 +918,14 @@ fun RivoIconBox(
     val themePrimary = MaterialTheme.colorScheme.primary
     val (bgColor, fgColor) = if (solidIcons) {
         if (solidIconsDynamic) {
-            if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-                val primary = MaterialTheme.colorScheme.primary
-                if (isSaturatedActive && isDark) {
-                    primary to Color.Black
-                } else {
-                    val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb()) > 0.45
-                    primary to (if (isBright) Color(0xFF1C1B1F) else Color.White)
-                }
-            } else {
-                val container = if (!isDark && isSaturatedActive) androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, 0.30f) else MaterialTheme.colorScheme.primaryContainer
-                val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
-                container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else MaterialTheme.colorScheme.onPrimaryContainer)
-            }
+            resolveSolidDynamicIconColors(
+                primary = themePrimary,
+                primaryContainer = MaterialTheme.colorScheme.primaryContainer,
+                onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer,
+                isDark = isDark,
+                isSaturatedActive = isSaturatedActive,
+                solidStyle = solidStyle
+            )
         } else {
             val baseColor = iconContainerColor ?: themePrimary
             val adjusted = adjustIconColorForTheme(baseColor, isDark)
@@ -1946,19 +1991,14 @@ fun RivoDropdownMenuItem(
                     }
                     solidMode -> {
                         if (solidIconsDynamic) {
-                            if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-                                val primary = MaterialTheme.colorScheme.primary
-                                if (isSaturatedActive && isDark) {
-                                    primary to Color.Black
-                                } else {
-                                    val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(primary.toArgb()) > 0.45
-                                    primary to (if (isBright) Color(0xFF1C1B1F) else Color.White)
-                                }
-                            } else {
-                                val container = if (!isDark && isSaturatedActive) androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, 0.30f) else MaterialTheme.colorScheme.primaryContainer
-                                val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
-                                container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else MaterialTheme.colorScheme.onPrimaryContainer)
-                            }
+                            resolveSolidDynamicIconColors(
+                                primary = MaterialTheme.colorScheme.primary,
+                                primaryContainer = MaterialTheme.colorScheme.primaryContainer,
+                                onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer,
+                                isDark = isDark,
+                                isSaturatedActive = isSaturatedActive,
+                                solidStyle = solidStyle
+                            )
                         } else {
                             val baseColor = adjustIconColorForTheme(tintColor, isDark)
                             val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(baseColor.toArgb()) > 0.45

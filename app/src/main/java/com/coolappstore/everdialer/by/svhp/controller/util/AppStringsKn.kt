@@ -2492,5 +2492,6 @@ internal object AppStringsKn {
         m["Answered from incoming call notification"] = "ಒಳಬರುವ ಕರೆ ಅಧಿಸೂಚನೆಯಿಂದ ಉತ್ತರಿಸಿದಾಗ"
         m["Answered from full screen incoming call UI"] = "ಪೂರ್ಣ ಪರದೆ ಒಳಬರುವ ಕರೆ UI ನಿಂದ ಉತ್ತರಿಸಿದಾಗ"
         m["Answered from the floating popup"] = "ಫ್ಲೋಟಿಂಗ್ ಪಾಪ್‌ಅಪ್‌ನಿಂದ ಉತ್ತರಿಸಿದಾಗ"
+        m["Conditions"] = "ಷರತ್ತುಗಳು"
     }
 }

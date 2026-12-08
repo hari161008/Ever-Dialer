@@ -2492,5 +2492,6 @@ internal object AppStringsEs {
         m["Answered from incoming call notification"] = "Responder desde la notificación de llamada entrante"
         m["Answered from full screen incoming call UI"] = "Responder desde la pantalla completa de llamada entrante"
         m["Answered from the floating popup"] = "Responder desde la ventana emergente flotante"
+        m["Conditions"] = "Condiciones"
     }
 }

@@ -2492,5 +2492,6 @@ internal object AppStringsKo {
         m["Answered from incoming call notification"] = "수신 전화 알림에서 응답 시"
         m["Answered from full screen incoming call UI"] = "전체 화면 수신 전화 UI에서 응답 시"
         m["Answered from the floating popup"] = "플로팅 팝업에서 응답 시"
+        m["Conditions"] = "조건"
     }
 }

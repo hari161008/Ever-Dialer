@@ -2492,5 +2492,6 @@ internal object AppStringsPt {
         m["Answered from incoming call notification"] = "Atender pela notificação de chamada recebida"
         m["Answered from full screen incoming call UI"] = "Atender pela tela cheia de chamada recebida"
         m["Answered from the floating popup"] = "Atender pelo pop-up flutuante"
+        m["Conditions"] = "Condições"
     }
 }

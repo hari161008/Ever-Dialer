@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +37,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.adjustIconColorForTheme
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
+import com.coolappstore.everdialer.by.svhp.view.components.resolveSolidDynamicIconColors
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
 import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -256,30 +256,14 @@ fun IconShapesScreen(
 
                                     val (bgColor, fgColor) = if (solidIcons) {
                                         if (solidIconsDynamic) {
-                                            if (previewSolidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-                                                val brightFg = if (isSaturatedActive && isDarkPreview) {
-                                                    Color.Black
-                                                } else if (ColorUtils.calculateLuminance(primaryColor.toArgb()) > 0.45) {
-                                                    Color(0xFF1C1B1F)
-                                                } else {
-                                                    Color.White
-                                                }
-                                                primaryColor to brightFg
-                                            } else {
-                                                val container = if (!isDarkPreview && isSaturatedActive) {
-                                                    lerp(primaryContainerColor, primaryColor, 0.30f)
-                                                } else {
-                                                    primaryContainerColor
-                                                }
-                                                val dimFg = if (ColorUtils.calculateLuminance(container.toArgb()) > 0.45) {
-                                                    Color(0xFF1C1B1F)
-                                                } else if (isDarkPreview) {
-                                                    Color.White
-                                                } else {
-                                                    onPrimaryContainerColor
-                                                }
-                                                container to dimFg
-                                            }
+                                            resolveSolidDynamicIconColors(
+                                                primary = primaryColor,
+                                                primaryContainer = primaryContainerColor,
+                                                onPrimaryContainer = onPrimaryContainerColor,
+                                                isDark = isDarkPreview,
+                                                isSaturatedActive = isSaturatedActive,
+                                                solidStyle = previewSolidStyle
+                                            )
                                         } else {
                                             val adjusted = adjustIconColorForTheme(color, isDarkPreview)
                                             val fg = if (ColorUtils.calculateLuminance(adjusted.toArgb()) > 0.45) {

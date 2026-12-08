@@ -2492,5 +2492,6 @@ internal object AppStringsJa {
         m["Answered from incoming call notification"] = "着信通知から応答した場合"
         m["Answered from full screen incoming call UI"] = "全画面の着信UIから応答した場合"
         m["Answered from the floating popup"] = "フローティングポップアップから応答した場合"
+        m["Conditions"] = "条件"
     }
 }

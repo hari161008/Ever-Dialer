@@ -2492,5 +2492,6 @@ internal object AppStringsTe {
         m["Answered from incoming call notification"] = "ఇన్‌కమింగ్ కాల్ నోటిఫికేషన్ నుండి సమాధానం ఇచ్చినప్పుడు"
         m["Answered from full screen incoming call UI"] = "ఫుల్ స్క్రీన్ ఇన్‌కమింగ్ కాల్ UI నుండి సమాధానం ఇచ్చినప్పుడు"
         m["Answered from the floating popup"] = "ఫ్లోటింగ్ పాపప్ నుండి సమాధానం ఇచ్చినప్పుడు"
+        m["Conditions"] = "షరతులు"
     }
 }

@@ -2492,5 +2492,6 @@ internal object AppStringsKu {
         m["Answered from incoming call notification"] = "Bersivdayî ji agahdariya banga hatî"
         m["Answered from full screen incoming call UI"] = "Bersivdayî ji dîmena banga hatî ya dîmendera tijî"
         m["Answered from the floating popup"] = "Bersivdayî ji paceya herikbar"
+        m["Conditions"] = "Şert"
     }
 }

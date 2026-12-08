@@ -2492,5 +2492,6 @@ internal object AppStringsMl {
         m["Answered from incoming call notification"] = "ഇൻകമിംഗ് കോൾ അറിയിപ്പിൽ നിന്ന് മറുപടി നൽകിയാൽ"
         m["Answered from full screen incoming call UI"] = "ഫുൾ സ്ക്രീൻ ഇൻകമിംഗ് കോൾ UI-യിൽ നിന്ന് മറുപടി നൽകിയാൽ"
         m["Answered from the floating popup"] = "ഫ്ലോട്ടിംഗ് പോപ്പ്അപ്പിൽ നിന്ന് മറുപടി നൽകിയാൽ"
+        m["Conditions"] = "നിബന്ധനകൾ"
     }
 }

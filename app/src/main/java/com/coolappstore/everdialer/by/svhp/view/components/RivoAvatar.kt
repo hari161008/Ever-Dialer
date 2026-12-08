@@ -78,18 +78,14 @@ fun rememberAvatarDisplayConfig(
         val isSaturatedActive = prefs.isSaturatedForTheme(isDark)
         val pfpShapeKey = prefs.getString(shapeKeyPref, "circle") ?: "circle"
         val animatePfpShape = prefs.getBoolean(animateShapePref, false)
-        val (solidBgColor, solidContentColor) = if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-            val isPrimaryBright = androidx.core.graphics.ColorUtils.calculateLuminance(primaryColor.toArgb()) > 0.45
-            if (isSaturatedActive && isDark) {
-                primaryColor to Color.Black
-            } else {
-                primaryColor to (if (isPrimaryBright) Color(0xFF1C1B1F) else Color.White)
-            }
-        } else {
-            val container = if (!isDark && isSaturatedActive) androidx.compose.ui.graphics.lerp(primaryContainer, primaryColor, 0.30f) else primaryContainer
-            val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
-            container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else onPrimaryContainer)
-        }
+        val (solidBgColor, solidContentColor) = resolveSolidDynamicIconColors(
+            primary = primaryColor,
+            primaryContainer = primaryContainer,
+            onPrimaryContainer = onPrimaryContainer,
+            isDark = isDark,
+            isSaturatedActive = isSaturatedActive,
+            solidStyle = solidStyle
+        )
 
         AvatarDisplayConfig(
             showPicture = showPicture,
@@ -172,19 +168,14 @@ fun RivoAvatar(
         solidStyle = remember(settingsState, isDark) { prefs.getSolidIconsStyle(isDark) }
 
         isSaturatedActive = remember(settingsState, isDark) { prefs.isSaturatedForTheme(isDark) }
-        val (sBg, sFg) = if (solidStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) {
-            val primaryColor = MaterialTheme.colorScheme.primary
-            val isPrimaryBright = androidx.core.graphics.ColorUtils.calculateLuminance(primaryColor.toArgb()) > 0.45
-            if (isSaturatedActive && isDark) {
-                primaryColor to Color.Black
-            } else {
-                primaryColor to (if (isPrimaryBright) Color(0xFF1C1B1F) else Color.White)
-            }
-        } else {
-            val container = if (!isDark && isSaturatedActive) androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, 0.30f) else MaterialTheme.colorScheme.primaryContainer
-            val isBright = androidx.core.graphics.ColorUtils.calculateLuminance(container.toArgb()) > 0.45
-            container to (if (isBright) Color(0xFF1C1B1F) else if (isDark) Color.White else MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+        val (sBg, sFg) = resolveSolidDynamicIconColors(
+            primary = MaterialTheme.colorScheme.primary,
+            primaryContainer = MaterialTheme.colorScheme.primaryContainer,
+            onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer,
+            isDark = isDark,
+            isSaturatedActive = isSaturatedActive,
+            solidStyle = solidStyle
+        )
         solidBgColor = sBg
         solidContentColor = sFg
     }

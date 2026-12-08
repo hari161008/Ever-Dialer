@@ -2492,5 +2492,6 @@ internal object AppStringsDe {
         m["Answered from incoming call notification"] = "Beantwortet über Benachrichtigung für eingehenden Anruf"
         m["Answered from full screen incoming call UI"] = "Beantwortet über Vollbild-Anrufanzeige"
         m["Answered from the floating popup"] = "Beantwortet über das schwebende Pop-up"
+        m["Conditions"] = "Bedingungen"
     }
 }

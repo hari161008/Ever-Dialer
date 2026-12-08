@@ -2492,5 +2492,6 @@ internal object AppStringsTr {
         m["Answered from incoming call notification"] = "Gelen arama bildiriminden yanıtlandığında"
         m["Answered from full screen incoming call UI"] = "Tam ekran gelen arama arayüzünden yanıtlandığında"
         m["Answered from the floating popup"] = "Kayan açılır pencereden yanıtlandığında"
+        m["Conditions"] = "Koşullar"
     }
 }

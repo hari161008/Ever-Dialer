@@ -2492,5 +2492,6 @@ internal object AppStringsZhCn {
         m["Answered from incoming call notification"] = "从呼入通知接听时"
         m["Answered from full screen incoming call UI"] = "从全屏呼入界面接听时"
         m["Answered from the floating popup"] = "从悬浮弹窗接听时"
+        m["Conditions"] = "条件"
     }
 }
