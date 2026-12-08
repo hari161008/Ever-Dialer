@@ -29,6 +29,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
@@ -1199,8 +1201,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(bottom = 8.dp)
                                     )
+                                    val roundnessRatio = (appRoundness / 28f).coerceIn(0f, 1f)
+                                    val outerCornerDp = (24f * roundnessRatio).dp
+                                    val innerCornerDp = (20f * roundnessRatio).dp
+                                    val outerShape = RoundedCornerShape(outerCornerDp)
+                                    val innerShape = RoundedCornerShape(innerCornerDp)
                                     Surface(
-                                        shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
+                                        shape = outerShape,
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
                                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                         modifier = Modifier.fillMaxWidth()
@@ -1208,8 +1215,8 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 6.dp, vertical = 5.dp),
-                                            horizontalArrangement = Arrangement.SpaceEvenly,
+                                                .padding(4.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             val alignments = listOf(
@@ -1220,34 +1227,42 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             val selectedFg = if (isPrimaryBright) Color(0xFF1C1B1F) else Color.White
                                             alignments.forEach { (label, key) ->
                                                 val isSelected = settingsHeaderAlignment == key
-                                                FilterChip(
-                                                    selected = isSelected,
-                                                    onClick = {
-                                                        if (settingsHeaderAlignment != key) {
-                                                            settingsHeaderAlignment = key
-                                                            prefs.setString(PreferenceManager.KEY_SETTINGS_HEADER_ALIGNMENT, key)
-                                                        }
-                                                    },
+                                                val bgColor by animateColorAsState(
+                                                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                                    animationSpec = tween(220),
+                                                    label = "headerAlignBg"
+                                                )
+                                                val fgColor by animateColorAsState(
+                                                    targetValue = if (isSelected) selectedFg else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    animationSpec = tween(220),
+                                                    label = "headerAlignFg"
+                                                )
+                                                Surface(
+                                                    shape = innerShape,
+                                                    color = bgColor,
                                                     modifier = Modifier
                                                         .weight(1f)
-                                                        .padding(horizontal = 2.dp),
-                                                    label = {
-                                                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                                            Text(
-                                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
-                                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                                            )
+                                                        .height(40.dp)
+                                                        .clip(innerShape)
+                                                        .clickable {
+                                                            if (settingsHeaderAlignment != key) {
+                                                                settingsHeaderAlignment = key
+                                                                prefs.setString(PreferenceManager.KEY_SETTINGS_HEADER_ALIGNMENT, key)
+                                                            }
                                                         }
-                                                    },
-                                                    shape = RoundedCornerShape((appRoundness * (20f / 28f)).dp),
-                                                    border = null,
-                                                    colors = FilterChipDefaults.filterChipColors(
-                                                        containerColor = Color.Transparent,
-                                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        selectedLabelColor = selectedFg
-                                                    )
-                                                )
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier.fillMaxSize(),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Text(
+                                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                                                            style = MaterialTheme.typography.labelLarge,
+                                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                            color = fgColor
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
                                     }

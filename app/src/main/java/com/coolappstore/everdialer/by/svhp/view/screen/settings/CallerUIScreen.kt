@@ -11,7 +11,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -30,6 +29,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
+import com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape
 import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
@@ -481,6 +481,7 @@ private fun OngoingConditionsPillRow(
     activeCount: Int,
     onClick: () -> Unit
 ) {
+    val pillShape = rivoScaledPillShape()
     AnimatedVisibility(
         visible = visible,
         enter = expandVertically(tween(240, easing = FastOutSlowInEasing)) + fadeIn(tween(200)),
@@ -493,11 +494,11 @@ private fun OngoingConditionsPillRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = CircleShape,
+                shape = pillShape,
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier
-                    .clip(CircleShape)
+                    .clip(pillShape)
                     .clickable(onClick = onClick)
             ) {
                 Row(
