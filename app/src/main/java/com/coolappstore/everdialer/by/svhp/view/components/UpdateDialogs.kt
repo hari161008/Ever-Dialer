@@ -121,9 +121,9 @@ fun UpdateCheckingDialog() {
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Checking for Updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Checking for Updates"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Connecting to update repository…",
+                com.coolappstore.everdialer.by.svhp.controller.util.tr("Connecting to update repository…"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -166,7 +166,7 @@ fun UpdateUpToDateDialog(currentVersion: String, onDismiss: () -> Unit) {
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("You're Up to Date", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("You're Up to Date"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "Ever Dialer v$currentVersion is the latest version available.",
                 style = MaterialTheme.typography.bodySmall,
@@ -180,7 +180,7 @@ fun UpdateUpToDateDialog(currentVersion: String, onDismiss: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = successColor)
-        ) { Text("Great!") }
+        ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Great!")) }
     }
 }
 
@@ -224,7 +224,7 @@ fun UpdateAvailableDialog(
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                "Update Available",
+                com.coolappstore.everdialer.by.svhp.controller.util.tr("Update Available"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -291,7 +291,7 @@ fun UpdateAvailableDialog(
                     .height(44.dp),
                 shape = RoundedCornerShape(18.dp)
             ) {
-                Text("Later", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Later"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -358,7 +358,7 @@ fun UpdateDownloadingDialog(latestVersion: String, progress: Float) {
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Downloading Update", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Downloading Update"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("v$latestVersion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
@@ -378,7 +378,7 @@ fun UpdateDownloadingDialog(latestVersion: String, progress: Float) {
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("${(animatedProgress * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                Text("Installing when ready…", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Installing when ready…"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -424,7 +424,7 @@ fun UpdateErrorDialog(message: String = "Could not check for updates. Please try
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Update Check Failed", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Update Check Failed"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
 
@@ -434,7 +434,7 @@ fun UpdateErrorDialog(message: String = "Could not check for updates. Please try
             shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("OK")
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"))
         }
     }
 }

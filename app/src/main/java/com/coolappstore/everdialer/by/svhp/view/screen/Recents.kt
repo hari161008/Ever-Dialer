@@ -626,7 +626,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Select All") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All")) },
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                         onClick = {
                                             showSelectionMenuOuter = false
@@ -634,12 +634,12 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Delete") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete")) },
                                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = { showSelectionMenuOuter = false; if (selectedLogs.isNotEmpty()) showSelectionDeleteConfirm = true }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Share") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Share")) },
                                         leadingIcon = { Icon(Icons.Default.Share, null) },
                                         onClick = {
                                             showSelectionMenuOuter = false
@@ -649,7 +649,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Deselect All") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Deselect All")) },
                                         leadingIcon = { Icon(Icons.Default.Close, null) },
                                         onClick = { showSelectionMenuOuter = false; selectedLogs = emptySet() }
                                     )
@@ -1306,7 +1306,7 @@ fun CallLogFullContent(
                                         shape = filterMenuShape
                                     ) {
                                         DropdownMenuItem(
-                                            text = { Text("Grouped based on date") },
+                                            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grouped based on date")) },
                                             onClick = {
                                                 if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                     performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
@@ -1324,7 +1324,7 @@ fun CallLogFullContent(
                                             }
                                         )
                                         DropdownMenuItem(
-                                            text = { Text("Grouped based on number") },
+                                            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grouped based on number")) },
                                             onClick = {
                                                 if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                     performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
@@ -1504,7 +1504,7 @@ fun CallLogFullContent(
                                                     shape = filterMenuShape
                                                 ) {
                                                     DropdownMenuItem(
-                                                        text = { Text("Grouped based on date") },
+                                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grouped based on date")) },
                                                         onClick = {
                                                             if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                                 performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
@@ -1522,7 +1522,7 @@ fun CallLogFullContent(
                                                         }
                                                     )
                                                     DropdownMenuItem(
-                                                        text = { Text("Grouped based on number") },
+                                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grouped based on number")) },
                                                         onClick = {
                                                             if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                                                                 performAppHaptic(context, prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))

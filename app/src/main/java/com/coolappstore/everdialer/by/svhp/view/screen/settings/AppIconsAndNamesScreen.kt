@@ -239,7 +239,7 @@ fun DialerAppIconsAndNamesScreen(
     if (showAppNameDialog) {
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("App Name")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNamePresets.forEach { entry ->
@@ -279,7 +279,7 @@ fun DialerAppIconsAndNamesScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showAppNameDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
@@ -399,7 +399,7 @@ internal fun ContactsAppDrawerSection(navigator: DestinationsNavigator) {
         val appNameOptions = listOf("Ever Contacts", "Contacts", "Phonebook", "People", "Address Book")
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name in App Drawer") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("App Name in App Drawer")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNameOptions.forEach { nameOption ->
@@ -436,14 +436,14 @@ internal fun ContactsAppDrawerSection(navigator: DestinationsNavigator) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showAppNameDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
 
     Column {
         Text(
-            "App Drawer",
+            com.coolappstore.everdialer.by.svhp.controller.util.tr("App Drawer"),
             style = MaterialTheme.typography.labelLarge,
             color = rivoHeadingColor(),
             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -531,7 +531,7 @@ internal fun SmsAppDrawerIntegrationSection(navigator: DestinationsNavigator) {
     if (showAppNameDialog) {
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
-            title = { Text("App Name in App Drawer") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("App Name in App Drawer")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNameOptions.forEach { nameOption ->
@@ -569,7 +569,7 @@ internal fun SmsAppDrawerIntegrationSection(navigator: DestinationsNavigator) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAppNameDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showAppNameDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }

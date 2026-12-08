@@ -75,7 +75,7 @@ fun CallLogTile(
                         .padding(horizontal = 5.dp, vertical = 1.dp)
                 ) {
                     Text(
-                        text = "Caller ID",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Caller ID"),
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 9.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer

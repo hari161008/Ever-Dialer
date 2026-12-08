@@ -669,7 +669,7 @@ fun SmsChatScreen(
                             )
                         } else {
                             Text(
-                                text = "No messages in this conversation",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No messages in this conversation"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1365,7 +1365,7 @@ fun SmsChatScreen(
                                 )
                             }
                             TextButton(onClick = { cancelPendingSend() }) {
-                                Text("UNDO", fontWeight = FontWeight.Bold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("UNDO"), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1490,7 +1490,7 @@ fun SmsChatScreen(
                                     ) {
                                         if (messageText.isEmpty()) {
                                             Text(
-                                                text = "Text message",
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Text message"),
                                                 style = MaterialTheme.typography.bodyLarge.copy(
                                                     fontSize = 17.sp,
                                                     lineHeight = 23.sp
@@ -1657,8 +1657,8 @@ fun SmsChatScreen(
             onDismissRequest = { showDeleteConfirmDialog = false },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete conversation?") },
-            text = { Text("All messages in this conversation will be permanently deleted.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete conversation?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("All messages in this conversation will be permanently deleted.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1673,12 +1673,12 @@ fun SmsChatScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1689,7 +1689,7 @@ fun SmsChatScreen(
         AlertDialog(
             onDismissRequest = { messageToSelect = null },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
-            title = { Text("Select text") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select text")) },
             text = {
                 SelectionContainer {
                     Text(
@@ -1708,12 +1708,12 @@ fun SmsChatScreen(
                         messageToSelect = null
                     }
                 ) {
-                    Text("Copy all")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Copy all"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { messageToSelect = null }) {
-                    Text("Done")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
                 }
             }
         )
@@ -1725,8 +1725,8 @@ fun SmsChatScreen(
             onDismissRequest = { showDeleteMultipleMessagesDialog = false },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete ${selectedMessageIds.size} messages?") },
-            text = { Text("The selected messages will be permanently deleted.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete ${selectedMessageIds.size} messages?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("The selected messages will be permanently deleted.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1744,12 +1744,12 @@ fun SmsChatScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteMultipleMessagesDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1760,8 +1760,8 @@ fun SmsChatScreen(
         AlertDialog(
             onDismissRequest = { messageToDelete = null },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
-            title = { Text("Delete message?") },
-            text = { Text("This message will be deleted permanently.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete message?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("This message will be deleted permanently.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1776,12 +1776,12 @@ fun SmsChatScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { messageToDelete = null }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1793,8 +1793,8 @@ fun SmsChatScreen(
             onDismissRequest = { showDefaultSmsRequiredDialog = false },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
             icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Default SMS app required") },
-            text = { Text("Android requires Ever Dialer to be set as the default SMS app to delete messages or conversations from your device.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default SMS app required")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Android requires Ever Dialer to be set as the default SMS app to delete messages or conversations from your device.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1802,12 +1802,12 @@ fun SmsChatScreen(
                         DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context)
                     }
                 ) {
-                    Text("Set as default")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Set as default"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDefaultSmsRequiredDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1838,12 +1838,12 @@ fun SmsChatScreen(
                         }
                     }
                 ) {
-                    Text("Next", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Next"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showModernDatePicker = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
@@ -1889,7 +1889,7 @@ fun SmsChatScreen(
                         }
                     }
                 ) {
-                    Text("Schedule", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Schedule"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
@@ -1899,7 +1899,7 @@ fun SmsChatScreen(
                         scheduledDateMillis = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             },
             title = {

@@ -364,7 +364,7 @@ fun ContactPfpPreviewDialog(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Profile Photo",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Profile Photo"),
                         style = MaterialTheme.typography.bodySmall,
                         color = contentColor.copy(alpha = 0.7f)
                     )

@@ -163,7 +163,7 @@ fun SettingsContent(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.SemiBold) },
+                title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Settings"), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
@@ -205,10 +205,10 @@ fun SettingsContent(
         Dialog(onDismissRequest = { showLicensesDialog = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(modifier = Modifier.fillMaxSize().padding(16.dp), shape = recorderScaledShape(appRoundness, 24f), color = MaterialTheme.colorScheme.surface) {
                 Column {
-                    Text(text = stringResource(R.string.general_licenses), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+                    Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_licenses), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
                     val libraries by produceLibraries(R.raw.aboutlibraries)
                     LibrariesContainer(libraries, Modifier.fillMaxSize().weight(1f), showAuthor = true, showLicenseBadges = true, showFundingBadges = false, showVersion = true, showDescription = true)
-                    TextButton(onClick = { showLicensesDialog = false }, modifier = Modifier.align(Alignment.End).padding(8.dp)) { Text(stringResource(R.string.general_close)) }
+                    TextButton(onClick = { showLicensesDialog = false }, modifier = Modifier.align(Alignment.End).padding(8.dp)) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_close)) }
                 }
             }
         }
@@ -217,8 +217,8 @@ fun SettingsContent(
     contactPickerState?.let { picker ->
         ContactSelectionDialog(
             title = when (picker.type) {
-                ContactPickerType.INCOMING -> stringResource(R.string.settings_select_contacts_incoming)
-                ContactPickerType.OUTGOING -> stringResource(R.string.settings_select_contacts_outgoing)
+                ContactPickerType.INCOMING -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_select_contacts_incoming)
+                ContactPickerType.OUTGOING -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_select_contacts_outgoing)
             },
             contacts = picker.contacts,
             initialSelection = picker.selectedNumbers,
@@ -258,20 +258,20 @@ private fun AppearanceSection(preferences: AppPreferences, updateTrigger: Int, a
     // Theme mode, dynamic color, and accent color are no longer configurable here — this
     // module always follows whatever Ever Dialer's own Settings → Interface has set (see
     // AppPreferences.getThemeMode()/isDynamicColorEnabled()), so there's nothing to duplicate.
-    SettingsSection(title = stringResource(R.string.settings_section_appearance), icon = Icons.Outlined.Notifications) {
+    SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_appearance), icon = Icons.Outlined.Notifications) {
         ToggleListItem(
-            label = stringResource(R.string.settings_recording_notifications),
+            label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_recording_notifications),
             checked = isRecordingNotificationsEnabled,
             onCheckedChange = { actions.setRecordingNotificationsEnabled(it) }
         )
         ToggleListItem(
-            label = stringResource(R.string.settings_post_recording_notification),
+            label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_post_recording_notification),
             checked = isPostRecordingNotificationEnabled,
             onCheckedChange = { actions.setPostRecordingFileActionsNotificationEnabled(it) },
-            description = stringResource(R.string.settings_post_recording_notification_desc)
+            description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_post_recording_notification_desc)
         )
-        ToggleListItem(label = stringResource(R.string.settings_show_toasts), checked = isShowToastsEnabled, onCheckedChange = { actions.setShowToastsEnabled(it) })
-        ToggleListItem(label = stringResource(R.string.settings_vibration_enabled), checked = isVibrationEnabled, onCheckedChange = { actions.setVibrationEnabled(it) })
+        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_show_toasts), checked = isShowToastsEnabled, onCheckedChange = { actions.setShowToastsEnabled(it) })
+        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_vibration_enabled), checked = isVibrationEnabled, onCheckedChange = { actions.setVibrationEnabled(it) })
     }
 }
 
@@ -356,7 +356,7 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
             shape = recorderScaledShape(appRoundness, 28f),
             title = {
                 Text(
-                    text = if (isLeft) "Left Swipe Action" else "Right Swipe Action",
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(if (isLeft) "Left Swipe Action" else "Right Swipe Action"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -399,7 +399,7 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    text = opt.label,
+                                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(opt.label),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -420,7 +420,7 @@ private fun RecordingMenuAppearanceSection(preferences: AppPreferences, updateTr
             },
             confirmButton = {
                 TextButton(onClick = { pickerDirection = null }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Cancel"))
                 }
             }
         )
@@ -460,10 +460,10 @@ private fun LanguagesSection(preferences: AppPreferences, updateTrigger: Int, ac
         options.distinctBy { it.key }
     }
 
-    SettingsSection(title = stringResource(R.string.settings_section_language), icon = Icons.Outlined.Language) {
+    SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_language), icon = Icons.Outlined.Language) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             M3DropdownField(
-                label = stringResource(R.string.settings_language),
+                label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_language),
                 selected = languageOptions.find { it.key == currentLanguage } ?: languageOptions.first(),
                 options = languageOptions,
                 onOptionSelected = { actions.setAppLanguage(it.key) }
@@ -478,27 +478,27 @@ private fun LanguagesSection(preferences: AppPreferences, updateTrigger: Int, ac
 private fun AboutSection(versionString: String, onShowLicenses: () -> Unit) {
     val context = LocalContext.current
     val serverVersion = ScrcpyConfig.SCRCPY_VERSION
-    SettingsSection(title = stringResource(R.string.settings_section_about), icon = Icons.Outlined.Info) {
-        SectionListItem(icon = Icons.Outlined.Storage, headline = versionString, supporting = stringResource(R.string.settings_scrcpy_server, serverVersion))
+    SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_about), icon = Icons.Outlined.Info) {
+        SectionListItem(icon = Icons.Outlined.Storage, headline = versionString, supporting = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_scrcpy_server, serverVersion))
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onShowLicenses, modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 12f)) { Text(stringResource(R.string.settings_view_licenses)) }
+            OutlinedButton(onClick = onShowLicenses, modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 12f)) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_view_licenses)) }
         }
         SectionListItem(
             icon = Icons.Outlined.Code,
-            headline = stringResource(R.string.settings_open_github),
-            supporting = stringResource(R.string.settings_open_github_description),
+            headline = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_open_github),
+            supporting = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_open_github_description),
             onClick = { context.openGithub() }
         )
         SectionListItem(
             icon = Icons.Outlined.Forum,
-            headline = stringResource(R.string.settings_telegram_support),
-            supporting = stringResource(R.string.settings_telegram_support_description),
+            headline = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_telegram_support),
+            supporting = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_telegram_support_description),
             onClick = { context.openTelegramSupportGroup() }
         )
         SectionListItem(
             icon = Icons.Outlined.Campaign,
-            headline = stringResource(R.string.settings_telegram_channel),
-            supporting = stringResource(R.string.settings_telegram_channel_description),
+            headline = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_telegram_channel),
+            supporting = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_telegram_channel_description),
             onClick = { context.openTelegramChannel() }
         )
         Spacer(Modifier.height(4.dp))
@@ -540,13 +540,13 @@ private fun RecordingSection(
 
 
     val storageSupportingText = when (storageMode) {
-        AppPreferences.StorageMode.PRIVATE    -> stringResource(R.string.storage_mode_private_label)
-        AppPreferences.StorageMode.SAF_FOLDER -> recordingFolderLabel ?: stringResource(R.string.settings_tap_to_select_folder)
-        null                                   -> stringResource(R.string.settings_tap_to_select_folder)
+        AppPreferences.StorageMode.PRIVATE    -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_mode_private_label)
+        AppPreferences.StorageMode.SAF_FOLDER -> recordingFolderLabel ?: com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_tap_to_select_folder)
+        null                                   -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_tap_to_select_folder)
     }
     val storageIcon = if (storageMode == AppPreferences.StorageMode.PRIVATE) Icons.Outlined.Lock else Icons.Outlined.Folder
 
-    SettingsSection(title = stringResource(R.string.settings_section_recording), icon = Icons.Outlined.FiberManualRecord) {
+    SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_recording), icon = Icons.Outlined.FiberManualRecord) {
         ListItem(
             leadingContent = {
                 Icon(
@@ -556,8 +556,8 @@ private fun RecordingSection(
                     modifier = Modifier.size(20.dp)
                 )
             },
-            headlineContent = { Text(stringResource(R.string.settings_record_on_answer), style = MaterialTheme.typography.bodyMedium) },
-            supportingContent = { Text(stringResource(R.string.settings_record_on_answer_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            headlineContent = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_record_on_answer), style = MaterialTheme.typography.bodyMedium) },
+            supportingContent = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_record_on_answer_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailingContent = {
                 Switch(checked = recordOnAnswer, onCheckedChange = { actions.setRecordOnAnswer(it) })
             },
@@ -583,7 +583,7 @@ private fun RecordingSection(
                     )
                 }
             },
-            headlineContent = { Text("App Lock", style = MaterialTheme.typography.bodyMedium) },
+            headlineContent = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("App Lock"), style = MaterialTheme.typography.bodyMedium) },
             supportingContent = {
                 Text(
                     text = if (appLockEnabled) "Protected with ${appLockMethodLabel(appLockMethod)}" else "Off · tap to set up",
@@ -608,8 +608,8 @@ private fun RecordingSection(
         )
 
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-        SectionListItem(icon = storageIcon, headline = stringResource(R.string.settings_recording_folder_label), supporting = storageSupportingText, supportingColor = MaterialTheme.colorScheme.primary, onClick = onStorageClick)
-        SectionListItem(icon = Icons.Outlined.DriveFileRenameOutline, headline = stringResource(R.string.settings_file_name_template), supporting = fileNameFormat, supportingColor = MaterialTheme.colorScheme.primary, onClick = { showFileNameFormatDialog = true })
+        SectionListItem(icon = storageIcon, headline = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_recording_folder_label), supporting = storageSupportingText, supportingColor = MaterialTheme.colorScheme.primary, onClick = onStorageClick)
+        SectionListItem(icon = Icons.Outlined.DriveFileRenameOutline, headline = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_file_name_template), supporting = fileNameFormat, supportingColor = MaterialTheme.colorScheme.primary, onClick = { showFileNameFormatDialog = true })
     }
 
     // Call detection method
@@ -618,16 +618,16 @@ private fun RecordingSection(
             Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(imageVector = Icons.Outlined.SettingsPhone, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
             }
-            Text(text = stringResource(R.string.settings_call_detection_method), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_method), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
         Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val detectionOptions = listOf(
-                    OptionItem(AppPreferences.CallDetectionMode.PHONE_STATE.key, stringResource(R.string.settings_call_detection_phone_state), description = stringResource(R.string.settings_call_detection_phone_state_desc)),
-                    OptionItem(AppPreferences.CallDetectionMode.IN_CALL_SERVICE.key, stringResource(R.string.settings_call_detection_in_call_service), description = stringResource(R.string.settings_call_detection_in_call_service_desc))
+                    OptionItem(AppPreferences.CallDetectionMode.PHONE_STATE.key, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_phone_state), description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_phone_state_desc)),
+                    OptionItem(AppPreferences.CallDetectionMode.IN_CALL_SERVICE.key, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_in_call_service), description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_in_call_service_desc))
                 )
                 M3DropdownField(
-                    label = stringResource(R.string.settings_call_detection_method),
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_method),
                     selected = detectionOptions.find { it.key == callDetectionMode.key } ?: detectionOptions.first(),
                     options = detectionOptions,
                     onOptionSelected = { actions.setCallDetectionMode(AppPreferences.CallDetectionMode.fromKey(it.key)) }
@@ -655,9 +655,9 @@ private fun RecordingSection(
                         )
                         Text(
                             text = when {
-                                hasManageOngoingCallsPermission -> stringResource(R.string.settings_call_detection_permission_granted)
-                                isGrantingPermission -> stringResource(R.string.settings_call_detection_grant_permission)
-                                else -> stringResource(R.string.settings_call_detection_permission_missing)
+                                hasManageOngoingCallsPermission -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_permission_granted)
+                                isGrantingPermission -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_grant_permission)
+                                else -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_permission_missing)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = if (hasManageOngoingCallsPermission) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
@@ -674,17 +674,17 @@ private fun RecordingSection(
             Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(imageVector = Icons.Rounded.CallReceived, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
             }
-            Text(text = stringResource(R.string.settings_auto_record_incoming), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_auto_record_incoming), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
         Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                ToggleListItem(label = stringResource(R.string.settings_auto_record_incoming), checked = autoRecordIncoming, onCheckedChange = { actions.setAutoRecordIncoming(it) })
+                ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_auto_record_incoming), checked = autoRecordIncoming, onCheckedChange = { actions.setAutoRecordIncoming(it) })
                 AnimatedVisibility(visible = autoRecordIncoming, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
                     Column {
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                        ToggleListItem(label = stringResource(R.string.settings_ignore_anonymous_incoming), checked = ignoreAnonymousIncoming, onCheckedChange = { actions.setIgnoreAnonymousIncoming(it) })
-                        ToggleListItem(label = stringResource(R.string.settings_ignore_cross_country_incoming), checked = ignoreCrossCountryIncoming, onCheckedChange = { actions.setIgnoreCrossCountryIncoming(it) }, enabled = ignoreAnonymousIncoming)
-                        IgnoreContactsOptions(label = stringResource(R.string.settings_ignore_contacts_incoming), selectedEnum = ignoreContactsModeIncoming, selectedCount = ignoredContactsIncomingCount, onSelected = { actions.setIgnoreContactsModeIncoming(it) }, onSelectContacts = onOpenContactsIncoming)
+                        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_anonymous_incoming), checked = ignoreAnonymousIncoming, onCheckedChange = { actions.setIgnoreAnonymousIncoming(it) })
+                        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_cross_country_incoming), checked = ignoreCrossCountryIncoming, onCheckedChange = { actions.setIgnoreCrossCountryIncoming(it) }, enabled = ignoreAnonymousIncoming)
+                        IgnoreContactsOptions(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_contacts_incoming), selectedEnum = ignoreContactsModeIncoming, selectedCount = ignoredContactsIncomingCount, onSelected = { actions.setIgnoreContactsModeIncoming(it) }, onSelectContacts = onOpenContactsIncoming)
                     }
                 }
             }
@@ -697,16 +697,16 @@ private fun RecordingSection(
             Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(imageVector = Icons.Rounded.CallMade, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
             }
-            Text(text = stringResource(R.string.settings_auto_record_outgoing), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_auto_record_outgoing), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
         Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                ToggleListItem(label = stringResource(R.string.settings_auto_record_outgoing), checked = autoRecordOutgoing, onCheckedChange = { actions.setAutoRecordOutgoing(it) })
+                ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_auto_record_outgoing), checked = autoRecordOutgoing, onCheckedChange = { actions.setAutoRecordOutgoing(it) })
                 AnimatedVisibility(visible = autoRecordOutgoing, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
                     Column {
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                        ToggleListItem(label = stringResource(R.string.settings_ignore_cross_country_outgoing), checked = ignoreCrossCountryOutgoing, onCheckedChange = { actions.setIgnoreCrossCountryOutgoing(it) })
-                        IgnoreContactsOptions(label = stringResource(R.string.settings_ignore_contacts_outgoing), selectedEnum = ignoreContactsModeOutgoing, selectedCount = ignoredContactsOutgoingCount, onSelected = { actions.setIgnoreContactsModeOutgoing(it) }, onSelectContacts = onOpenContactsOutgoing)
+                        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_cross_country_outgoing), checked = ignoreCrossCountryOutgoing, onCheckedChange = { actions.setIgnoreCrossCountryOutgoing(it) })
+                        IgnoreContactsOptions(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_contacts_outgoing), selectedEnum = ignoreContactsModeOutgoing, selectedCount = ignoredContactsOutgoingCount, onSelected = { actions.setIgnoreContactsModeOutgoing(it) }, onSelectContacts = onOpenContactsOutgoing)
                     }
                 }
             }
@@ -771,7 +771,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                     modifier = Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Outlined.Timer, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(13.dp)) }
-                Text("Auto Delete With Respect To Time", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Auto Delete With Respect To Time"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                 Switch(
                     checked = timeEnabled,
                     onCheckedChange = { timeEnabled = it; actions.setAutoDeleteByTimeEnabled(it) },
@@ -784,7 +784,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                 exit  = shrinkVertically(tween(180)) + fadeOut(tween(140))
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp, bottom = 4.dp)) {
-                    Text("Delete recordings older than:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Delete recordings older than:"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = timeValue,
@@ -797,7 +797,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             shape = recorderScaledShape(appRoundness, 14f),
-                            label = { Text("Amount", style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Amount"), style = MaterialTheme.typography.labelSmall) }
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("hours", "days").forEach { opt ->
@@ -810,14 +810,14 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                                     modifier = Modifier.height(40.dp)
                                 ) {
                                     Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), Alignment.Center) {
-                                        Text(opt.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(opt.replaceFirstChar { it.uppercase() }), style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
                         }
                     }
                     if (timeValue.toIntOrNull() != null && timeValue.isNotBlank()) {
-                        Text("Recordings older than $timeValue ${timeUnit} will be deleted on next app open", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Recordings older than $timeValue ${timeUnit} will be deleted on next app open"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -836,7 +836,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                     modifier = Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Outlined.Storage, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(13.dp)) }
-                Text("Auto Delete With Respect To Space", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Auto Delete With Respect To Space"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                 Switch(
                     checked = spaceEnabled,
                     onCheckedChange = { spaceEnabled = it; actions.setAutoDeleteBySpaceEnabled(it) },
@@ -849,7 +849,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                 exit  = shrinkVertically(tween(180)) + fadeOut(tween(140))
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp, bottom = 4.dp)) {
-                    Text("Delete oldest recordings when folder exceeds:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Delete oldest recordings when folder exceeds:"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = spaceValue,
@@ -862,7 +862,7 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             shape = recorderScaledShape(appRoundness, 14f),
-                            label = { Text("Size", style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Size"), style = MaterialTheme.typography.labelSmall) }
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("mb", "gb").forEach { opt ->
@@ -875,14 +875,14 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
                                     modifier = Modifier.height(40.dp)
                                 ) {
                                     Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), Alignment.Center) {
-                                        Text(opt.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(opt.uppercase()), style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
                         }
                     }
                     if (spaceValue.toIntOrNull() != null && spaceValue.isNotBlank()) {
-                        Text("Oldest recordings deleted when folder exceeds $spaceValue ${spaceUnit.uppercase()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Oldest recordings deleted when folder exceeds $spaceValue ${spaceUnit.uppercase()}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -899,22 +899,22 @@ private fun AudioSection(preferences: AppPreferences, updateTrigger: Int, action
     val audioSource    = remember(updateTrigger) { preferences.getAudioSource() }
     val audioCodec     = remember(updateTrigger) { preferences.getAudioCodec() }
     val savedBitRate   = remember(updateTrigger) { preferences.getAudioBitRate() }
-    SettingsSection(title = stringResource(R.string.settings_section_audio), icon = Icons.Outlined.Equalizer) {
+    SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_audio), icon = Icons.Outlined.Equalizer) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val currentSdk = Build.VERSION.SDK_INT
             val audioSourceOptions = ScrcpyAudioSource.entries.filter { !it.isDebugOnly || isDebugEnabled }.map { source ->
-                OptionItem(key = source.cliKey, label = stringResource(source.titleResId), description = stringResource(source.descriptionResId), enabled = currentSdk >= source.minApi && (source.maxApi == null || currentSdk <= source.maxApi))
+                OptionItem(key = source.cliKey, label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(source.titleResId), description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(source.descriptionResId), enabled = currentSdk >= source.minApi && (source.maxApi == null || currentSdk <= source.maxApi))
             }
             val selectedAudio = audioSourceOptions.find { it.key == audioSource } ?: audioSourceOptions.first()
-            M3DropdownField(label = stringResource(R.string.settings_audio_source), selected = selectedAudio, options = audioSourceOptions, onOptionSelected = { actions.setAudioSource(it.key) })
+            M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_source), selected = selectedAudio, options = audioSourceOptions, onOptionSelected = { actions.setAudioSource(it.key) })
             selectedAudio.description?.let { desc -> Text(text = desc, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) }
-            val codecOptions = ScrcpyAudioCodec.entries.map { OptionItem(it.cliKey, stringResource(it.titleResId)) }
-            M3DropdownField(label = stringResource(R.string.settings_audio_codec), selected = codecOptions.find { it.key == audioCodec } ?: codecOptions.first(), options = codecOptions, onOptionSelected = { actions.setAudioCodec(it.key) })
+            val codecOptions = ScrcpyAudioCodec.entries.map { OptionItem(it.cliKey, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(it.titleResId)) }
+            M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_codec), selected = codecOptions.find { it.key == audioCodec } ?: codecOptions.first(), options = codecOptions, onOptionSelected = { actions.setAudioCodec(it.key) })
             if (!LocalInspectionMode.current && audioCodec != ScrcpyAudioCodec.AAC.cliKey) {
-                Text(text = stringResource(R.string.settings_audio_bitrate_recommendation), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
+                Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_bitrate_recommendation), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
             }
-            val bitrateOptions = listOf(8000, 16000, 32000, 64000, 128000).map { OptionItem(it.toString(), stringResource(R.string.audio_bitrate_kbps, it / 1000)) }
-            M3DropdownField(label = stringResource(R.string.settings_audio_bitrate), selected = bitrateOptions.find { it.key == savedBitRate.toString() } ?: bitrateOptions.first(), options = bitrateOptions, onOptionSelected = { actions.setAudioBitRate(it.key.toInt()) })
+            val bitrateOptions = listOf(8000, 16000, 32000, 64000, 128000).map { OptionItem(it.toString(), com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.audio_bitrate_kbps, it / 1000)) }
+            M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_bitrate), selected = bitrateOptions.find { it.key == savedBitRate.toString() } ?: bitrateOptions.first(), options = bitrateOptions, onOptionSelected = { actions.setAudioBitRate(it.key.toInt()) })
         }
     }
 }
@@ -927,8 +927,8 @@ private fun SecuritySection(preferences: AppPreferences, updateTrigger: Int, act
     val shizukuStartOnRecord = remember(updateTrigger) { preferences.isShizukuStartOnRecordEnabled() }
     val shizukuKeepAlive     = remember(updateTrigger) { preferences.isShizukuKeepAliveEnabled() }
     val shizukuAuthKey       = remember(updateTrigger) { preferences.getShizukuAuthKey() }
-    SettingsSection(title = stringResource(R.string.settings_section_security), icon = Icons.Outlined.Shield) {
-        ToggleListItem(label = stringResource(R.string.settings_shizuku_auto_manage), checked = autoManageShizuku, onCheckedChange = { actions.setShizukuAutoManageEnabled(it) }, description = stringResource(R.string.settings_shizuku_auto_manage_desc))
+    SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_security), icon = Icons.Outlined.Shield) {
+        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auto_manage), checked = autoManageShizuku, onCheckedChange = { actions.setShizukuAutoManageEnabled(it) }, description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auto_manage_desc))
         AnimatedVisibility(visible = autoManageShizuku, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Column {
                 var textState by remember(shizukuAuthKey) { mutableStateOf(shizukuAuthKey) }
@@ -937,15 +937,15 @@ private fun SecuritySection(preferences: AppPreferences, updateTrigger: Int, act
                 OutlinedTextField(
                     value = textState,
                     onValueChange = { textState = it },
-                    label = { Text(stringResource(R.string.settings_shizuku_auth_key)) },
+                    label = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auth_key)) },
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).onFocusChanged { isFocused = it.isFocused },
                     singleLine = true,
                     visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = KeyboardType.Password, showKeyboardOnFocus = true),
                     keyboardActions = KeyboardActions(onDone = { actions.setShizukuAuthKey(textState); keyboardController?.hide() })
                 )
-                ToggleListItem(label = stringResource(R.string.settings_shizuku_start_on_record), checked = shizukuStartOnRecord, onCheckedChange = { actions.setShizukuStartOnRecordEnabled(it) }, description = stringResource(R.string.settings_shizuku_start_on_record_desc))
-                ToggleListItem(label = stringResource(R.string.settings_shizuku_keep_alive), checked = shizukuKeepAlive, onCheckedChange = { actions.setShizukuKeepAliveEnabled(it) }, description = stringResource(R.string.settings_shizuku_keep_alive_desc))
+                ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_start_on_record), checked = shizukuStartOnRecord, onCheckedChange = { actions.setShizukuStartOnRecordEnabled(it) }, description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_start_on_record_desc))
+                ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_keep_alive), checked = shizukuKeepAlive, onCheckedChange = { actions.setShizukuKeepAliveEnabled(it) }, description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_keep_alive_desc))
             }
         }
     }
@@ -959,25 +959,25 @@ private fun DebugSection(preferences: AppPreferences, updateTrigger: Int, action
     val debugCallerNumber = remember(updateTrigger) { preferences.getDebugCallerNumber() }
     val isLoggingEnabled  = remember(updateTrigger) { preferences.isLoggingEnabled() }
     val context = LocalContext.current
-    SettingsSection(title = stringResource(R.string.settings_section_debug), icon = Icons.Outlined.BugReport) {
-        ToggleListItem(label = stringResource(R.string.settings_debug_logging_enabled), checked = isLoggingEnabled, onCheckedChange = { actions.setLoggingEnabled(it) }, description = if (!isLoggingEnabled) stringResource(R.string.settings_debug_logging_enabled_description) else null)
+    SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_debug), icon = Icons.Outlined.BugReport) {
+        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_enabled), checked = isLoggingEnabled, onCheckedChange = { actions.setLoggingEnabled(it) }, description = if (!isLoggingEnabled) com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_enabled_description) else null)
         if (isLoggingEnabled) {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text(text = stringResource(R.string.settings_debug_logging_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))
-                Text(text = stringResource(R.string.settings_debug_logging_steps), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))
+                Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_steps), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = stringResource(R.string.settings_debug_logging_step_warning), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
-                if (isDebugEnabled) { Spacer(modifier = Modifier.height(5.dp)); Text(text = stringResource(R.string.settings_debug_logging_step_warning_no_redaction), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) }
+                Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_step_warning), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                if (isDebugEnabled) { Spacer(modifier = Modifier.height(5.dp)); Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_step_warning_no_redaction), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) }
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val btnShape = recorderScaledShape(rememberRecorderAppRoundness(), 20f)
-                    Button(onClick = onExportLogs, modifier = Modifier.weight(1f), shape = btnShape) { Text(stringResource(R.string.settings_debug_logging_generate_report)) }
-                    OutlinedButton(onClick = { context.openGithubReportIssue() }, modifier = Modifier.weight(1f), shape = btnShape) { Text(stringResource(R.string.settings_debug_logging_report_on_github)) }
+                    Button(onClick = onExportLogs, modifier = Modifier.weight(1f), shape = btnShape) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_generate_report)) }
+                    OutlinedButton(onClick = { context.openGithubReportIssue() }, modifier = Modifier.weight(1f), shape = btnShape) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_logging_report_on_github)) }
                 }
             }
         }
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), thickness = 0.5.dp)
-        ToggleListItem(label = stringResource(R.string.settings_debug_mode), checked = isDebugEnabled, onCheckedChange = { actions.setDebugEnabled(it) }, description = stringResource(R.string.settings_debug_mode_description))
+        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_mode), checked = isDebugEnabled, onCheckedChange = { actions.setDebugEnabled(it) }, description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_mode_description))
         if (isDebugEnabled) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 var textState by remember(debugCallerNumber) { mutableStateOf(debugCallerNumber) }
@@ -986,7 +986,7 @@ private fun DebugSection(preferences: AppPreferences, updateTrigger: Int, action
                 OutlinedTextField(
                     value = textState,
                     onValueChange = { newValue -> if (newValue.matches(allowedChars)) { textState = newValue; actions.setDebugCallerNumber(newValue) } },
-                    label = { Text(stringResource(R.string.settings_debug_caller_number)) },
+                    label = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_caller_number)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = KeyboardType.Phone, showKeyboardOnFocus = true),
@@ -1007,7 +1007,7 @@ private fun SettingsSection(title: String, icon: ImageVector, content: @Composab
             Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
             }
-            Text(text = title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
         Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)).padding(vertical = 4.dp)) { content() }
@@ -1018,7 +1018,7 @@ private fun SettingsSection(title: String, icon: ImageVector, content: @Composab
 @Composable
 private fun SectionListItem(icon: ImageVector, headline: String, supporting: String? = null, supportingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant, onClick: (() -> Unit)? = null) {
     val mod = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
-    ListItem(modifier = mod, leadingContent = { Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }, headlineContent = { Text(headline, style = MaterialTheme.typography.bodyMedium) }, supportingContent = supporting?.let { { Text(it, color = supportingColor, style = MaterialTheme.typography.bodySmall) } }, colors = ListItemDefaults.colors(containerColor = Color.Transparent))
+    ListItem(modifier = mod, leadingContent = { Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }, headlineContent = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(headline), style = MaterialTheme.typography.bodyMedium) }, supportingContent = supporting?.let { { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(it), color = supportingColor, style = MaterialTheme.typography.bodySmall) } }, colors = ListItemDefaults.colors(containerColor = Color.Transparent))
 }
 
 @Composable
@@ -1029,9 +1029,9 @@ private fun IgnoreContactsOptions(label: String, selectedEnum: AppPreferences.Ig
             AppPreferences.IgnoreContactsMode.entries.forEach { mode ->
                 val selected = selectedEnum == mode
                 val chipLabel = when (mode) {
-                    AppPreferences.IgnoreContactsMode.NONE     -> stringResource(R.string.settings_ignore_contacts_none)
-                    AppPreferences.IgnoreContactsMode.ALL      -> stringResource(R.string.settings_ignore_contacts_all)
-                    AppPreferences.IgnoreContactsMode.SELECTED -> stringResource(R.string.settings_ignore_contacts_selected)
+                    AppPreferences.IgnoreContactsMode.NONE     -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_contacts_none)
+                    AppPreferences.IgnoreContactsMode.ALL      -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_contacts_all)
+                    AppPreferences.IgnoreContactsMode.SELECTED -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_contacts_selected)
                 }
                 Surface(
                     onClick = { onSelected(mode) },
@@ -1054,7 +1054,7 @@ private fun IgnoreContactsOptions(label: String, selectedEnum: AppPreferences.Ig
         }
         if (selectedEnum == AppPreferences.IgnoreContactsMode.SELECTED) {
             Button(onClick = onSelectContacts, modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 12f)) {
-                Text(stringResource(R.string.settings_select_contacts, selectedCount))
+                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_select_contacts, selectedCount))
             }
         }
     }
@@ -1062,7 +1062,7 @@ private fun IgnoreContactsOptions(label: String, selectedEnum: AppPreferences.Ig
 
 @Composable
 private fun DebugActionGrid(actions: SettingsActions) {
-    val items = listOf(DebugAction.RINGING to stringResource(R.string.settings_debug_action_ringing), DebugAction.OFFHOOK to stringResource(R.string.settings_debug_action_offhook), DebugAction.IDLE to stringResource(R.string.settings_debug_action_idle))
+    val items = listOf(DebugAction.RINGING to com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_action_ringing), DebugAction.OFFHOOK to com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_action_offhook), DebugAction.IDLE to com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_debug_action_idle))
     val pillShape = recorderScaledShape(rememberRecorderAppRoundness(), 20f)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         items.forEach { (action, label) -> FilledTonalButton(onClick = { actions.triggerDebugAction(action) }, modifier = Modifier.weight(1f), shape = pillShape, contentPadding = PaddingValues(horizontal = 4.dp)) { Text(label, style = MaterialTheme.typography.labelSmall) } }

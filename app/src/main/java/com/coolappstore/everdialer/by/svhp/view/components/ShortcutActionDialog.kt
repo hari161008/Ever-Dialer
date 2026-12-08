@@ -35,7 +35,7 @@ fun ShortcutActionDialog(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Add to Home Screen",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Add to Home Screen"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
@@ -56,7 +56,7 @@ fun ShortcutActionDialog(
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                 }
             }
         }
@@ -80,8 +80,8 @@ private fun ShortcutActionRow(
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(16.dp))
         Column {
-            Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(subLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(subLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -147,4 +147,14 @@ object AppFeatures {
     fun rememberRecordings(): State<List<RecordingItem>> {
         return remember { mutableStateOf(emptyList()) }
     }
+
+    @Composable
+    fun NetworkSwitchHost(
+        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
+    ) {}
+
+    @Composable
+    fun NetworkSwitchSettingsHost(
+        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
+    ) {}
 }

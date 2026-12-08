@@ -100,11 +100,11 @@ fun AppCallRecordingDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = recorderScaledShape(appRoundness, 28f),
-        title = { Text(stringResource(R.string.settings_app_call_recording_dialog_title), fontWeight = FontWeight.SemiBold) },
+        title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_app_call_recording_dialog_title), fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = stringResource(R.string.settings_app_call_recording_dialog_description),
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_app_call_recording_dialog_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -122,7 +122,7 @@ fun AppCallRecordingDialog(
                         ) {
                             Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                             Text(
-                                text = stringResource(R.string.settings_app_call_recording_access_granted),
+                                text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_app_call_recording_access_granted),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -138,14 +138,14 @@ fun AppCallRecordingDialog(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
                                 Text(
-                                    text = stringResource(R.string.settings_app_call_recording_permission_title),
+                                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_app_call_recording_permission_title),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             }
                             Text(
-                                text = stringResource(R.string.settings_app_call_recording_permission_description),
+                                text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_app_call_recording_permission_description),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -154,7 +154,7 @@ fun AppCallRecordingDialog(
                                     onClick = { context.openNotificationListenerSettings() },
                                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
                                 ) {
-                                    Text(stringResource(R.string.settings_app_call_recording_grant_access))
+                                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_app_call_recording_grant_access))
                                 }
                             }
                         }
@@ -164,19 +164,19 @@ fun AppCallRecordingDialog(
                 Spacer(Modifier.height(2.dp))
 
                 AppCallTargetCheckboxRow(
-                    label = stringResource(R.string.app_call_target_whatsapp),
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.app_call_target_whatsapp),
                     checked = whatsAppEnabled,
                     onCheckedChange = onWhatsAppToggle
                 )
                 AppCallTargetCheckboxRow(
-                    label = stringResource(R.string.app_call_target_telegram),
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.app_call_target_telegram),
                     checked = telegramEnabled,
                     onCheckedChange = onTelegramToggle
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.general_close)) }
+            TextButton(onClick = onDismiss) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_close)) }
         }
     )
 }

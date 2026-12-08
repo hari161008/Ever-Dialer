@@ -205,7 +205,7 @@ fun ContactsToDisplaySheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "Contacts & Groups",
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts & Groups"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -228,14 +228,14 @@ fun ContactsToDisplaySheet(
             ) {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
-                        "MANAGE CONTACT GROUPS",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("MANAGE CONTACT GROUPS"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                         letterSpacing = 0.8.sp
                     )
                     Text(
-                        "Drag slider handle to reorder groups",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Drag slider handle to reorder groups"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -253,13 +253,13 @@ fun ContactsToDisplaySheet(
                             tint = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Clean up", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clean up"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     }
                     if (showCleanConfirm) {
                         AlertDialog(
                             onDismissRequest = { showCleanConfirm = false },
-                            title = { Text("Clean Up Groups") },
-                            text = { Text("Remove auto-imported system groups and keep only your groups, or clear all groups?") },
+                            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clean Up Groups")) },
+                            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove auto-imported system groups and keep only your groups, or clear all groups?")) },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
@@ -267,7 +267,7 @@ fun ContactsToDisplaySheet(
                                         showCleanConfirm = false
                                     }
                                 ) {
-                                    Text("Remove Imported")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove Imported"))
                                 }
                             },
                             dismissButton = {
@@ -278,10 +278,10 @@ fun ContactsToDisplaySheet(
                                             showCleanConfirm = false
                                         }
                                     ) {
-                                        Text("Clear All", color = MaterialTheme.colorScheme.error)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear All"), color = MaterialTheme.colorScheme.error)
                                     }
                                     TextButton(onClick = { showCleanConfirm = false }) {
-                                        Text("Cancel")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                                     }
                                 }
                             }
@@ -311,7 +311,7 @@ fun ContactsToDisplaySheet(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            "No contact groups created yet. Tap Add to create one.",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("No contact groups created yet. Tap Add to create one."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -528,7 +528,7 @@ fun ContactsToDisplaySheet(
                 ) {
                     Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Delete")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"))
                 }
 
                 Button(
@@ -538,7 +538,7 @@ fun ContactsToDisplaySheet(
                 ) {
                     Icon(Icons.Outlined.GroupAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Add Group")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add Group"))
                 }
             }
 
@@ -557,14 +557,14 @@ fun ContactsToDisplaySheet(
             ) {
                 Column {
                     Text(
-                        "CONTACTS TO DISPLAY",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("CONTACTS TO DISPLAY"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                         letterSpacing = 0.8.sp
                     )
                     Text(
-                        "Select accounts to filter displayed contacts",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Select accounts to filter displayed contacts"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -608,7 +608,7 @@ fun ContactsToDisplaySheet(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "All Contacts",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("All Contacts"),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isAllChecked) FontWeight.Bold else FontWeight.Medium,
                             color = if (isAllChecked) MaterialTheme.colorScheme.primary
@@ -811,12 +811,12 @@ fun AddContactGroupDialog(
                         )
                         Column {
                             Text(
-                                "Create Contact Group",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Create Contact Group"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Organize contacts into custom groups",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Organize contacts into custom groups"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -833,8 +833,8 @@ fun AddContactGroupDialog(
                 OutlinedTextField(
                     value = groupName,
                     onValueChange = { groupName = it },
-                    label = { Text("Group Name") },
-                    placeholder = { Text("e.g. Family, Work, Friends") },
+                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Group Name")) },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. Family, Work, Friends")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Label, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
@@ -890,7 +890,7 @@ fun AddContactGroupDialog(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Save group to",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Save group to"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -913,7 +913,7 @@ fun AddContactGroupDialog(
                             shape = RoundedCornerShape(18.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
                         ) {
-                            Text("Change", style = MaterialTheme.typography.labelSmall)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change"), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -924,7 +924,7 @@ fun AddContactGroupDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contacts by name or number…") },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts by name or number…")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     },
@@ -974,12 +974,12 @@ fun AddContactGroupDialog(
                                     selectedContactIds = filteredContacts.map { it.id }.toSet()
                                 }
                             ) {
-                                Text("Select All", style = MaterialTheme.typography.labelMedium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All"), style = MaterialTheme.typography.labelMedium)
                             }
                             TextButton(
                                 onClick = { selectedContactIds = emptySet() }
                             ) {
-                                Text("Clear", style = MaterialTheme.typography.labelMedium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -1069,7 +1069,7 @@ fun AddContactGroupDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                     Button(
                         onClick = {
@@ -1096,7 +1096,7 @@ fun AddContactGroupDialog(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Create Group")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Create Group"))
                     }
                 }
             }
@@ -1165,12 +1165,12 @@ fun EditContactGroupDialog(
                         )
                         Column {
                             Text(
-                                "Edit Contact Group",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit Contact Group"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Update group name and member contacts",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Update group name and member contacts"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1187,8 +1187,8 @@ fun EditContactGroupDialog(
                 OutlinedTextField(
                     value = groupName,
                     onValueChange = { groupName = it },
-                    label = { Text("Group Name") },
-                    placeholder = { Text("e.g. Family, Work, Friends") },
+                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Group Name")) },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. Family, Work, Friends")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Label, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
@@ -1210,7 +1210,7 @@ fun EditContactGroupDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contacts by name or number…") },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts by name or number…")) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     },
@@ -1260,12 +1260,12 @@ fun EditContactGroupDialog(
                                     selectedContactIds = filteredContacts.map { it.id }.toSet()
                                 }
                             ) {
-                                Text("Select All", style = MaterialTheme.typography.labelMedium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All"), style = MaterialTheme.typography.labelMedium)
                             }
                             TextButton(
                                 onClick = { selectedContactIds = emptySet() }
                             ) {
-                                Text("Clear", style = MaterialTheme.typography.labelMedium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -1355,7 +1355,7 @@ fun EditContactGroupDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                     Button(
                         onClick = {
@@ -1377,7 +1377,7 @@ fun EditContactGroupDialog(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Save Changes")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save Changes"))
                     }
                 }
             }
@@ -1398,15 +1398,15 @@ fun DeleteContactGroupDialog(
 
     if (showConfirmDialog) {
         val count = selectedGroupIds.size
-        val firstGroupName = groups.find { it.id in selectedGroupIds }?.name ?: "Group"
+        val firstGroupName = groups.find { it.id in selectedGroupIds }?.name ?: com.coolappstore.everdialer.by.svhp.controller.util.tr("Group")
         val titleText = if (count == 1) "Delete \"$firstGroupName\"?" else "Delete $count Contact Groups?"
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity(prefs = prefs) {
             AlertDialog(
                 onDismissRequest = { showConfirmDialog = false },
-                title = { Text(titleText, fontWeight = FontWeight.Bold) },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(titleText), fontWeight = FontWeight.Bold) },
                 text = {
                     Text(
-                        "Are you sure you want to delete the selected contact group(s)? The contacts inside these groups will not be deleted."
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Are you sure you want to delete the selected contact group(s)? The contacts inside these groups will not be deleted.")
                     )
                 },
                 confirmButton = {
@@ -1419,12 +1419,12 @@ fun DeleteContactGroupDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("Delete")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showConfirmDialog = false }) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                 }
             )
@@ -1467,12 +1467,12 @@ fun DeleteContactGroupDialog(
                         )
                         Column {
                             Text(
-                                "Delete Contact Groups",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete Contact Groups"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Select groups to remove",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Select groups to remove"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1493,7 +1493,7 @@ fun DeleteContactGroupDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "No contact groups to delete.",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("No contact groups to delete."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1525,12 +1525,12 @@ fun DeleteContactGroupDialog(
                                         selectedGroupIds = groups.map { it.id }.toSet()
                                     }
                                 ) {
-                                    Text("Select All", style = MaterialTheme.typography.labelMedium)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All"), style = MaterialTheme.typography.labelMedium)
                                 }
                                 TextButton(
                                     onClick = { selectedGroupIds = emptySet() }
                                 ) {
-                                    Text("Clear", style = MaterialTheme.typography.labelMedium)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear"), style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
@@ -1626,7 +1626,7 @@ fun DeleteContactGroupDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
 
                     Button(
@@ -1682,7 +1682,7 @@ fun SelectGroupSaveTargetDialog(
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(
-                                "Save Group To",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Save Group To"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -1723,8 +1723,8 @@ fun SelectGroupSaveTargetDialog(
                             }
                             Spacer(Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Device", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                Text("This phone only", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Device"), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("This phone only"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     } else {
@@ -1769,10 +1769,10 @@ fun SelectGroupSaveTargetDialog(
                                         }
                                         else -> target.label to target.subLabel
                                     }
-                                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                                     if (sub != null) {
                                         Text(
-                                            sub,
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(sub),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1789,7 +1789,7 @@ fun SelectGroupSaveTargetDialog(
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        TextButton(onClick = onDismiss) { Text("Cancel") }
+                        TextButton(onClick = onDismiss) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                     }
                 }
             }

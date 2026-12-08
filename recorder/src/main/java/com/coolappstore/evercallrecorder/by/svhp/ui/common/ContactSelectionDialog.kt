@@ -152,7 +152,7 @@ fun ContactSelectionContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 8.dp),
-                placeholder = { Text(stringResource(R.string.contact_search_hint)) },
+                placeholder = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.contact_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 shape = recorderScaledShape(appRoundness, 28f),
                 singleLine = true,
@@ -209,7 +209,7 @@ fun ContactSelectionContent(
                     }
                 ) {
                     Text(
-                        stringResource(
+                        com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(
                             if (isAllSelected) R.string.contact_unselect_all
                             else R.string.contact_select_all
                         )
@@ -226,7 +226,7 @@ fun ContactSelectionContent(
                             contentColor = MaterialTheme.colorScheme.onError
                         )
                     ) {
-                        Text(stringResource(R.string.general_cancel))
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_cancel))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -235,7 +235,7 @@ fun ContactSelectionContent(
                             onConfirm(selectedNumbers.toSet())
                         }
                     ) {
-                        Text(stringResource(R.string.general_ok))
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_ok))
                     }
                 }
             }
@@ -354,7 +354,7 @@ fun PreviewContactSelectionDialog() {
 
     ShizucallrecorderTheme(darkTheme = false) {
         ContactSelectionContent(
-            title = stringResource(R.string.settings_select_contacts, selectedContacts.count()),
+            title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_select_contacts, selectedContacts.count()),
             contacts = dummyContacts,
             initialSelection = selectedContacts,
             onConfirm = {},

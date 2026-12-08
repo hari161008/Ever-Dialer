@@ -207,7 +207,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Preview",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -319,7 +319,7 @@ fun IconShapesScreen(
                                             }
                                         }
                                         Text(
-                                            text = label,
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -336,7 +336,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 20L) {
                     Column {
                         Text(
-                            "Icon Size",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Icon Size"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -369,7 +369,7 @@ fun IconShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Icon Size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Icon Size"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -429,7 +429,7 @@ fun IconShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Icon Background Shape",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Icon Background Shape"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -469,7 +469,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 25L) {
                     Column {
                         Text(
-                            "Shape Options",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Shape Options"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -599,7 +599,7 @@ fun IconShapesScreen(
                 RivoAnimatedSection(delayMs = 28L) {
                     Column {
                         Text(
-                            "Dialpad & PFP Shapes",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad & PFP Shapes"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -749,7 +749,7 @@ fun IconShapesScreen(
                                 }
                             }
                             Text(
-                                text = item.label,
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(item.label),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 maxLines = 1,
@@ -769,11 +769,11 @@ fun IconShapesScreen(
         if (showSolidIconsLightDialog) {
             AlertDialog(
                 onDismissRequest = { showSolidIconsLightDialog = false },
-                title = { Text("Solid Icons (Light Mode)") },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Solid Icons (Light Mode)")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "Choose how Dynamic Colored Solid Icons appear in light theme:",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose how Dynamic Colored Solid Icons appear in light theme:"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 4.dp)
@@ -802,8 +802,8 @@ fun IconShapesScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
-                                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -811,7 +811,7 @@ fun IconShapesScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { showSolidIconsLightDialog = false }) {
-                        Text("Close")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"))
                     }
                 }
             )
@@ -820,11 +820,11 @@ fun IconShapesScreen(
         if (showSolidIconsDarkDialog) {
             AlertDialog(
                 onDismissRequest = { showSolidIconsDarkDialog = false },
-                title = { Text("Solid Icons (Dark Mode)") },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Solid Icons (Dark Mode)")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "Choose how Dynamic Colored Solid Icons appear in dark theme:",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose how Dynamic Colored Solid Icons appear in dark theme:"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 4.dp)
@@ -853,8 +853,8 @@ fun IconShapesScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
-                                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -862,7 +862,7 @@ fun IconShapesScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { showSolidIconsDarkDialog = false }) {
-                        Text("Close")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"))
                     }
                 }
             )

@@ -143,7 +143,7 @@ fun CustomHapticEditorScreen(
                     ) {
                         Icon(if (isPlaying) PetalIcons.Vibration else Icons.Rounded.PlayArrow, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(4.dp))
-                        Text(if (isPlaying) "Playing…" else "Preview")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isPlaying) "Playing…" else "Preview"))
                     }
                     PetalButton(
                         onClick = onSaveAndExit,
@@ -152,7 +152,7 @@ fun CustomHapticEditorScreen(
                     ) {
                         Icon(Icons.Rounded.Save, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(4.dp))
-                        Text("Save")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"))
                     }
                 }
             }
@@ -244,7 +244,7 @@ fun CustomHapticEditorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text("Beats (${beats.size})", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                        Text("Tap to edit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap to edit"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
 
@@ -287,7 +287,7 @@ fun CustomHapticEditorScreen(
                     ) {
                         Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("Add beat at end")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add beat at end"))
                     }
                 }
             }
@@ -305,24 +305,25 @@ private fun TimelineVisualizer(
     onTapToAdd: (fractionX: Float) -> Unit,
 ) {
     val totalMs = maxOf(elapsedMs, beats.maxOfOrNull { it.offsetMs }?.plus(500L) ?: 3000L)
+    val appRoundness = petalAppRoundness()
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = PetalContainmentDefaults.shape,
+        shape = petalContainerShape(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(PetalIcons.Timeline, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                    Text("Timeline", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Timeline"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 }
-                Text("${(totalMs / 1000f).let { "%.1f".format(it) }}s · tap to add", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("${(totalMs / 1000f).let { "%.1f".format(it) }}s · tap to add"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(80.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape((appRoundness * (12f / 28f)).dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     .pointerInput(totalMs) {
                         detectTapGestures { offset ->
@@ -333,7 +334,7 @@ private fun TimelineVisualizer(
             ) {
                 if (beats.isEmpty()) {
                     Text(
-                        "Tap here to add beats, or use the recorder below",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap here to add beats, or use the recorder below"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -351,7 +352,7 @@ private fun TimelineVisualizer(
                                 .offset(x = totalWidthDp * xFraction)
                                 .width(6.dp)
                                 .fillMaxHeight(heightFraction)
-                                .clip(RoundedCornerShape(3.dp))
+                                .clip(RoundedCornerShape((appRoundness * (3f / 28f)).dp))
                                 .background(barColor)
                                 .align(Alignment.CenterStart)
                         )
@@ -374,9 +375,10 @@ private fun RecordingControls(
     onStartStop: () -> Unit,
     onClear: () -> Unit,
 ) {
+    val appRoundness = petalAppRoundness()
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = PetalContainmentDefaults.shape,
+        shape = petalContainerShape(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -391,7 +393,7 @@ private fun RecordingControls(
                         },
                         modifier = Modifier.size(16.dp),
                     )
-                    Text("Recorder", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Recorder"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 }
                 AnimatedContent(
                     targetState = when {
@@ -402,10 +404,10 @@ private fun RecordingControls(
                     label = "rec_badge",
                 ) { state ->
                     when (state) {
-                        "recording" -> Surface(color = MaterialTheme.colorScheme.errorContainer, shape = CircleShape) {
+                        "recording" -> Surface(color = MaterialTheme.colorScheme.errorContainer, shape = petalContainerShape(16f / 28f)) {
                             Text("REC  ${"%.1f".format(elapsedMs / 1000f)}s", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontWeight = FontWeight.Bold)
                         }
-                        "countdown" -> Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = CircleShape) {
+                        "countdown" -> Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = petalContainerShape(16f / 28f)) {
                             Text("Starting in  $countdownValue", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontWeight = FontWeight.Bold)
                         }
                         else -> Spacer(Modifier.size(0.dp))
@@ -421,7 +423,7 @@ private fun RecordingControls(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape((appRoundness * (16f / 28f)).dp))
                         .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f))
                         .padding(vertical = 20.dp),
                     contentAlignment = Alignment.Center,
@@ -434,7 +436,7 @@ private fun RecordingControls(
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            "Get ready to tap beats…",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Get ready to tap beats…"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
@@ -444,7 +446,7 @@ private fun RecordingControls(
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(PetalIcons.Vibration, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-                Text("Strength", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(56.dp))
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Strength"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(56.dp))
                 PetalSlider(
                     value = strength,
                     onValueChange = onStrengthChange,
@@ -457,7 +459,7 @@ private fun RecordingControls(
                         inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     ),
                 )
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = petalContainerShape(16f / 28f)) {
                     Text("${(strength * 100f).roundToInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                 }
             }
@@ -479,12 +481,12 @@ private fun RecordingControls(
                 ) {
                     Icon(Icons.Rounded.TouchApp, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text(if (isRecording) "TAP BEAT" else "Tap beat", style = MaterialTheme.typography.labelLarge)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isRecording) "TAP BEAT" else "Tap beat"), style = MaterialTheme.typography.labelLarge)
                 }
 
                 IconButton(
                     onClick = onStartStop,
-                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(
+                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape((appRoundness * (14f / 28f)).dp)).background(
                         when {
                             isRecording -> MaterialTheme.colorScheme.errorContainer
                             isCountingDown -> MaterialTheme.colorScheme.tertiaryContainer
@@ -513,7 +515,7 @@ private fun RecordingControls(
 
                 IconButton(
                     onClick = onClear,
-                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)),
+                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape((appRoundness * (14f / 28f)).dp)).background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)),
                 ) {
                     Icon(Icons.Rounded.DeleteSweep, "Clear all", tint = MaterialTheme.colorScheme.error)
                 }
@@ -539,15 +541,16 @@ private fun BeatEditorRow(
     val ctx = LocalContext.current
     val containerColor by animateColorAsState(if (isExpanded) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainerHigh, spring(stiffness = 300f), label = "bc")
     val barColor = amplitudeToColor(beat.amplitude, MaterialTheme.colorScheme)
+    val appRoundness = petalAppRoundness()
 
-    Surface(color = containerColor, shape = PetalContainmentDefaults.shape, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = containerColor, shape = petalContainerShape(), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(modifier = Modifier.size(36.dp).background(barColor.copy(alpha = 0.15f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.size(36.dp).background(barColor.copy(alpha = 0.15f), RoundedCornerShape((appRoundness * (10f / 28f)).dp)), contentAlignment = Alignment.Center) {
                     Text("${index + 1}", style = MaterialTheme.typography.labelLarge, color = barColor, fontWeight = FontWeight.Bold)
                 }
                 Column(Modifier.weight(1f)) {
@@ -568,8 +571,8 @@ private fun BeatEditorRow(
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Time offset", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape) {
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Time offset"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = petalContainerShape(16f / 28f)) {
                                 Text("${offsetDraft}ms", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
                             }
                         }
@@ -594,8 +597,8 @@ private fun BeatEditorRow(
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Strength", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                            Surface(color = amplitudeToColor(ampDraft, MaterialTheme.colorScheme).copy(alpha = 0.15f), shape = CircleShape) {
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Strength"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Surface(color = amplitudeToColor(ampDraft, MaterialTheme.colorScheme).copy(alpha = 0.15f), shape = petalContainerShape(16f / 28f)) {
                                 Text("${(ampDraft / 255f * 100f).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = amplitudeToColor(ampDraft, MaterialTheme.colorScheme), modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp), fontWeight = FontWeight.Bold)
                             }
                         }

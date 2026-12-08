@@ -69,7 +69,7 @@ fun DefaultMessageAppScreen(navigator: DestinationsNavigator) {
                 RivoAnimatedSection(delayMs = 0L) {
                     Column {
                         Text(
-                            "Message App",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Message App"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -98,8 +98,8 @@ fun DefaultMessageAppScreen(navigator: DestinationsNavigator) {
                                         }
                                         Spacer(Modifier.width(16.dp))
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(option.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                            Text(option.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         RadioButton(
                                             selected = selected == option.key,

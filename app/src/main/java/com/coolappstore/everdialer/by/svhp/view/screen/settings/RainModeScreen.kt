@@ -157,14 +157,14 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             ) {
                                 Icon(Icons.Outlined.WarningAmber, null, tint = MaterialTheme.colorScheme.error)
                                 Text(
-                                    "Accelerometer Sensor Missing",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Accelerometer Sensor Missing"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.error
                                 )
                             }
                             Text(
-                                "Rain Mode requires an accelerometer hardware sensor to detect shake gestures, but none was detected on this device.",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Rain Mode requires an accelerometer hardware sensor to detect shake gestures, but none was detected on this device."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -216,7 +216,7 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     ) {
                                         Column {
                                             Text(
-                                                text = "Shake Intensity",
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Shake Intensity"),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.SemiBold
                                             )
@@ -243,7 +243,7 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                                 )
                                             }
                                         ) {
-                                            Text("Reset")
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"))
                                         }
                                     }
 
@@ -263,8 +263,8 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Firm (Strong)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text("Gentle (Light)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Firm (Strong)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Gentle (Light)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
 
                                     // Live Interactive Test Card
@@ -379,7 +379,7 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             },
             title = {
                 Text(
-                    text = "Incoming Call Action",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming Call Action"),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -417,7 +417,7 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     }
                                 )
                                 Text(
-                                    text = label,
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (incomingAction == key) FontWeight.Bold else FontWeight.Normal,
                                     color = if (incomingAction == key) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -430,7 +430,7 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showActionDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )

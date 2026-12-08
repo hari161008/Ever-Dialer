@@ -214,10 +214,10 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                         )
                     }
                     Spacer(Modifier.height(20.dp))
-                    Text("No Fake Calls", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("No Fake Calls"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Tap + to schedule a fake incoming call",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap + to schedule a fake incoming call"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -332,7 +332,7 @@ private fun FabMiniItem(
             modifier = Modifier.clickable(onClick = onClick)
         ) {
             Text(
-                label,
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
@@ -380,7 +380,7 @@ private fun TimeModeTab(
         ) {
             Icon(icon, null, tint = contentColor, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = contentColor)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = contentColor)
         }
     }
 }
@@ -411,7 +411,7 @@ private fun TimerUnitButton(
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = contentColor)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = contentColor)
         }
     }
 }
@@ -752,7 +752,7 @@ fun FakeCallAddSheet(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Schedule a realistic fake call",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Schedule a realistic fake call"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -823,7 +823,7 @@ fun FakeCallAddSheet(
                         ) {
                             Icon(Icons.Outlined.Person, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Pick a Contact")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Pick a Contact"))
                         }
                     }
                 } else {
@@ -834,7 +834,7 @@ fun FakeCallAddSheet(
                             phoneNumber = it.text
                             if (displayName.isBlank()) displayName = it.text
                         },
-                        label = { Text("Phone Number") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Phone Number")) },
                         leadingIcon = { Icon(Icons.Outlined.Dialpad, null) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -845,7 +845,7 @@ fun FakeCallAddSheet(
                         AnimatedTypingOutlinedTextField(
                             value = displayName,
                             onValueChange = { displayName = it },
-                            label = { Text("Display Name (optional)") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Display Name (optional)")) },
                             leadingIcon = { Icon(Icons.Outlined.Person, null) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -858,7 +858,7 @@ fun FakeCallAddSheet(
 
                 // ── Pick Time ──
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Pick Time", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Pick Time"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
 
                     // Set Clock / Set Timer toggle
                     Surface(
@@ -972,13 +972,13 @@ fun FakeCallAddSheet(
                 if (timePickMode == TimePickMode.Clock) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Repeat Days", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Repeat Days"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                             Surface(
                                 shape = RoundedCornerShape(50),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
-                                    "Optional",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Optional"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -1024,7 +1024,7 @@ fun FakeCallAddSheet(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            label,
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                             color = if (selected) MaterialTheme.colorScheme.onPrimary
@@ -1043,7 +1043,7 @@ fun FakeCallAddSheet(
                                     selectedDays = if (weekdays.all { it in selectedDays })
                                         selectedDays - weekdays else selectedDays + weekdays
                                 },
-                                label = { Text("Weekdays", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Weekdays"), style = MaterialTheme.typography.labelSmall) },
                                 modifier = Modifier.height(30.dp)
                             )
                             FilterChip(
@@ -1053,14 +1053,14 @@ fun FakeCallAddSheet(
                                     selectedDays = if (weekend.all { it in selectedDays })
                                         selectedDays - weekend else selectedDays + weekend
                                 },
-                                label = { Text("Weekend", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Weekend"), style = MaterialTheme.typography.labelSmall) },
                                 modifier = Modifier.height(30.dp)
                             )
                             if (selectedDays.isNotEmpty()) {
                                 FilterChip(
                                     selected = false,
                                     onClick = { selectedDays = emptySet() },
-                                    label = { Text("Clear", style = MaterialTheme.typography.labelSmall) },
+                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear"), style = MaterialTheme.typography.labelSmall) },
                                     modifier = Modifier.height(30.dp)
                                 )
                             }
@@ -1116,11 +1116,11 @@ fun FakeCallAddSheet(
                 ) {
                     Icon(Icons.Default.Save, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Save Fake Call", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save Fake Call"), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
                 }
 
                 TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

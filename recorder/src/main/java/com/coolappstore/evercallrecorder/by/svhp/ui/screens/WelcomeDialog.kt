@@ -147,8 +147,8 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
                             Icon(Icons.Outlined.Celebration, null, tint = onPrimaryCont, modifier = Modifier.size(26.dp))
                         }
                         Spacer(Modifier.height(10.dp))
-                        Text("Welcome!", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = onPrimaryCont, letterSpacing = (-0.4).sp)
-                        Text("Ever Call Recorder", style = MaterialTheme.typography.labelSmall, color = onPrimaryCont.copy(alpha = 0.70f), letterSpacing = 0.8.sp)
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Welcome!"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = onPrimaryCont, letterSpacing = (-0.4).sp)
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Ever Call Recorder"), style = MaterialTheme.typography.labelSmall, color = onPrimaryCont.copy(alpha = 0.70f), letterSpacing = 0.8.sp)
                     }
                 }
 
@@ -162,7 +162,7 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
                         Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                             Icon(Icons.Outlined.Groups, null, tint = primary, modifier = Modifier.size(20.dp).padding(top = 1.dp))
                             Text(
-                                text = "You can support me only by joining my Telegram Channel and the App Support Group by navigating to Settings > About",
+                                text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("You can support me only by joining my Telegram Channel and the App Support Group by navigating to Settings > About"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = onSurface,
                                 lineHeight = 20.sp
@@ -172,7 +172,7 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
 
                     Surface(shape = recorderScaledShape(appRoundness, 10f), color = secondaryCont.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Announcements · Updates · Feature Requests · Bug Fixes · Support",
+                            text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Announcements · Updates · Feature Requests · Bug Fixes · Support"),
                             style = MaterialTheme.typography.labelMedium,
                             color = onSecondaryCont,
                             textAlign = TextAlign.Center,
@@ -186,7 +186,7 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = CircleShape) {
-                            Text("Continue", style = MaterialTheme.typography.labelLarge, color = onSurfaceVar)
+                            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Continue"), style = MaterialTheme.typography.labelLarge, color = onSurfaceVar)
                         }
                         Button(
                             onClick = {
@@ -200,7 +200,7 @@ fun WelcomeDialog(onDismiss: () -> Unit) {
                         ) {
                             Icon(Icons.Outlined.Send, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Join", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Join"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

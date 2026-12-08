@@ -111,7 +111,7 @@ fun BackgroundsSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Call Screens",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Screens"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -144,7 +144,7 @@ fun BackgroundsSettingsScreen(
             RivoAnimatedSection(delayMs = 25L) {
                 Column {
                     Text(
-                        "Contact Info",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact Info"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -193,7 +193,7 @@ fun BackgroundsSettingsScreen(
             RivoAnimatedSection(delayMs = 45L) {
                 Column {
                     Text(
-                        "Dialpad",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -216,7 +216,7 @@ fun BackgroundsSettingsScreen(
             RivoAnimatedSection(delayMs = 65L) {
                 Column {
                     Text(
-                        "Messages",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Messages"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -251,7 +251,7 @@ fun BackgroundsSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_TYPE, "none")
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default header restored", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default header restored"), Toast.LENGTH_SHORT).show()
                 showHeaderOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -259,7 +259,7 @@ fun BackgroundsSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_TYPE, "wallpaper")
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showHeaderOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -293,7 +293,7 @@ fun BackgroundsSettingsScreen(
                 headerBgType = type
                 headerEditorMediaState = null
                 BackgroundMediaManager.autoCleanInBackground(context, prefs)
-                Toast.makeText(context, "Custom header saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Custom header saved"), Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -312,7 +312,7 @@ fun BackgroundsSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_TYPE, "none")
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default background restored", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default background restored"), Toast.LENGTH_SHORT).show()
                 showInfoBgOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -320,7 +320,7 @@ fun BackgroundsSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_TYPE, "wallpaper")
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showInfoBgOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -354,7 +354,7 @@ fun BackgroundsSettingsScreen(
                 infoBgType = type
                 infoEditorMediaState = null
                 BackgroundMediaManager.autoCleanInBackground(context, prefs)
-                Toast.makeText(context, "Contact Info background saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Contact Info background saved"), Toast.LENGTH_SHORT).show()
             }
         )
     }

@@ -75,7 +75,7 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
     fun handleSave() {
         val trimmedName = categoryName.trim()
         if (trimmedName.isBlank()) {
-            Toast.makeText(context, "Please enter a category name", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Please enter a category name"), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -92,7 +92,7 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
             contactPhones = selectedPhones
         )
         prefs.saveCustomSmsCategory(category)
-        Toast.makeText(context, if (categoryId != null) "Category '$trimmedName' updated" else "Category '$trimmedName' created", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (categoryId != null) "Category '$trimmedName' updated" else "Category '$trimmedName' created"), Toast.LENGTH_SHORT).show()
         navigator.navigateUp()
     }
 
@@ -109,7 +109,7 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
             ExtendedFloatingActionButton(
                 onClick = { handleSave() },
                 icon = { Icon(Icons.Default.Check, contentDescription = null) },
-                text = { Text(if (existingCategory != null) "Update Category" else "Save Category") },
+                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (existingCategory != null) "Update Category" else "Save Category")) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             )
@@ -142,8 +142,8 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
                         OutlinedTextField(
                             value = categoryName,
                             onValueChange = { categoryName = it },
-                            label = { Text("Category Name") },
-                            placeholder = { Text("e.g. Work, Family, Banking") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Category Name")) },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. Work, Family, Banking")) },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -162,7 +162,7 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contacts...") },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts...")) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {

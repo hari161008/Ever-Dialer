@@ -120,7 +120,7 @@ fun PcSyncSettingsScreen(navigator: DestinationsNavigator, highlightKey: String?
             // Permission Banner if missing
             if (!hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(16f),
                     color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -138,13 +138,13 @@ fun PcSyncSettingsScreen(navigator: DestinationsNavigator, highlightKey: String?
                                 tint = MaterialTheme.colorScheme.onErrorContainer
                             )
                             Text(
-                                text = "Nearby Devices Permission Needed",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Nearby Devices Permission Needed"),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
                         }
                         Text(
-                            text = "Ever Dialer requires Bluetooth connect permission to link and sync data with Ever Dialer PC.",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer requires Bluetooth connect permission to link and sync data with Ever Dialer PC."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -160,9 +160,9 @@ fun PcSyncSettingsScreen(navigator: DestinationsNavigator, highlightKey: String?
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error
                             ),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(10f)
                         ) {
-                            Text("Grant Permission")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grant Permission"))
                         }
                     }
                 }
@@ -178,7 +178,7 @@ fun PcSyncSettingsScreen(navigator: DestinationsNavigator, highlightKey: String?
                             )
                             context.startActivity(intent)
                         } catch (_: Throwable) {
-                            Toast.makeText(context, "Could not open browser", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not open browser"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 )
@@ -247,13 +247,16 @@ private fun PcDownloadLinuxWindowsCard(onClick: () -> Unit) {
     val badgeBg = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.20f else 0.12f)
     val badgeFg = MaterialTheme.colorScheme.primary
 
+    val cardShape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(30f)
+    val pillShape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape()
+
     Surface(
-        shape = RoundedCornerShape(30.dp),
+        shape = cardShape,
         color = Color.Transparent,
         shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(30.dp))
+            .clip(cardShape)
             .clickable { onClick() }
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -272,7 +275,7 @@ private fun PcDownloadLinuxWindowsCard(onClick: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .size(52.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(18f))
                         .background(
                             Brush.linearGradient(
                                 colors = listOf(
@@ -294,7 +297,7 @@ private fun PcDownloadLinuxWindowsCard(onClick: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(50),
+                        shape = pillShape,
                         color = badgeBg
                     ) {
                         Row(
@@ -309,7 +312,7 @@ private fun PcDownloadLinuxWindowsCard(onClick: () -> Unit) {
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "EVER DIALER PC",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("EVER DIALER PC"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.9.sp,
@@ -319,21 +322,21 @@ private fun PcDownloadLinuxWindowsCard(onClick: () -> Unit) {
                     }
 
                     Text(
-                        text = "Download for Linux And Windows",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Download for Linux And Windows"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = titleColor
                     )
 
                     Text(
-                        text = "Unlock more of Ever Dialer",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Unlock more of Ever Dialer"),
                         style = MaterialTheme.typography.bodySmall,
                         color = subtitleColor
                     )
                 }
 
                 Surface(
-                    shape = CircleShape,
+                    shape = pillShape,
                     color = badgeBg,
                     modifier = Modifier.size(36.dp)
                 ) {

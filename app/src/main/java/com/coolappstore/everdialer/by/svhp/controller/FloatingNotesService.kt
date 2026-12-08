@@ -237,7 +237,7 @@ private fun FloatingNoteOverlay(
                             modifier      = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 90.dp, max = 240.dp),
-                            placeholder   = { Text("Type your note here…") },
+                            placeholder   = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Type your note here…")) },
                             shape         = RoundedCornerShape((appRoundness * (14f / 28f)).dp),
                             minLines      = 3,
                             maxLines      = 9
@@ -262,7 +262,7 @@ private fun FloatingNoteOverlay(
                                 interactionSource = btnSrc,
                                 modifier          = Modifier.graphicsLayer(scaleX = btnScale, scaleY = btnScale),
                                 shape             = RoundedCornerShape((appRoundness * (12f / 28f)).dp)
-                            ) { Text("Save & Close") }
+                            ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save & Close")) }
                         }
                     }
                 }

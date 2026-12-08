@@ -57,10 +57,14 @@ import org.koin.compose.viewmodel.koinActivityViewModel
 fun SpeedDialScreen(
     navigator: DestinationsNavigator
 ) {
-    SpeedDialScreenContent(
-        onBackClick = { navigator.navigateUp() },
-        navigator = navigator
-    )
+    com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer(
+        onClose = { navigator.navigateUp() }
+    ) { closeWithAnimation ->
+        SpeedDialScreenContent(
+            onBackClick = closeWithAnimation,
+            navigator = navigator
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,7 +111,7 @@ fun SpeedDialScreenContent(
                             shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Clear all") },
+                                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear all")) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Rounded.Delete,
@@ -142,7 +146,7 @@ fun SpeedDialScreenContent(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        text = "Speed Dial (Keys 1–9)",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Speed Dial (Keys 1–9)"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -171,14 +175,14 @@ fun SpeedDialScreenContent(
                             Spacer(modifier = Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "3x3 Speed Dial Grid",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("3x3 Speed Dial Grid"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Long press any key on the dialpad to quickly call. Key 1 is dedicated to Voicemail.",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Long press any key on the dialpad to quickly call. Key 1 is dedicated to Voicemail."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -365,7 +369,7 @@ fun SpeedDialScreenContent(
                         selectedKeyToAssign = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -444,7 +448,7 @@ fun SpeedDialScreenContent(
                     ) {
                         Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Reassign / Replace")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reassign / Replace"))
                     }
 
                     TextButton(
@@ -458,14 +462,14 @@ fun SpeedDialScreenContent(
                     ) {
                         Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Remove Speed Dial")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove Speed Dial"))
                     }
                 }
             },
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { assignedActionKey = null }) {
-                    Text("Close")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"))
                 }
             }
         )
@@ -508,15 +512,15 @@ fun SpeedDialScreenContent(
                 if (isEditing) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = "Set the voicemail phone number to dial when holding Key 1 on the dialpad.",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Set the voicemail phone number to dial when holding Key 1 on the dialpad."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedTextField(
                             value = inputNumber,
                             onValueChange = { inputNumber = it },
-                            label = { Text("Voicemail Number") },
-                            placeholder = { Text("e.g. *86 or phone number") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Voicemail Number")) },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. *86 or phone number")) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             modifier = Modifier.fillMaxWidth(),
@@ -560,7 +564,7 @@ fun SpeedDialScreenContent(
                             ) {
                                 Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Call Voicemail")
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Voicemail"))
                             }
                         }
 
@@ -571,7 +575,7 @@ fun SpeedDialScreenContent(
                         ) {
                             Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Change Voicemail Number")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change Voicemail Number"))
                         }
 
                         if (isCustomSet) {
@@ -579,14 +583,14 @@ fun SpeedDialScreenContent(
                                 onClick = {
                                     prefs.removeSpeedDial("1")
                                     showVoicemailDialog = false
-                                    Toast.makeText(context, "Voicemail reset to carrier default", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Voicemail reset to carrier default"), Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                             ) {
                                 Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Reset to Carrier Default")
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset to Carrier Default"))
                             }
                         }
                     }
@@ -598,7 +602,7 @@ fun SpeedDialScreenContent(
                         onClick = {
                             if (inputNumber.isNotBlank()) {
                                 prefs.setSpeedDial("1", inputNumber.trim(), "Voicemail")
-                                Toast.makeText(context, "Voicemail number saved", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Voicemail number saved"), Toast.LENGTH_SHORT).show()
                             } else {
                                 prefs.removeSpeedDial("1")
                             }
@@ -606,7 +610,7 @@ fun SpeedDialScreenContent(
                             isEditing = false
                         }
                     ) {
-                        Text("Save")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"))
                     }
                 }
             },
@@ -620,7 +624,7 @@ fun SpeedDialScreenContent(
                         }
                     }
                 ) {
-                    Text(if (isEditing && !currentVm.isNullOrBlank()) "Back" else "Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isEditing && !currentVm.isNullOrBlank()) "Back" else "Cancel"))
                 }
             }
         )
@@ -640,14 +644,14 @@ fun SpeedDialScreenContent(
             },
             title = {
                 Text(
-                    text = "Clear All Speed Dials?",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear All Speed Dials?"),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "This will remove all assigned contacts and custom voicemail configurations (Keys 1–9).",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("This will remove all assigned contacts and custom voicemail configurations (Keys 1–9)."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -657,16 +661,16 @@ fun SpeedDialScreenContent(
                     onClick = {
                         prefs.clearAllSpeedDials()
                         showClearAllConfirm = false
-                        Toast.makeText(context, "All speed dials cleared", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("All speed dials cleared"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Clear All")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear All"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearAllConfirm = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )

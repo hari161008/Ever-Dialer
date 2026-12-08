@@ -59,6 +59,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.RainModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RaiseToAnswerScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.NetworkSwitchScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.VolumeDndScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
@@ -200,9 +201,9 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         AlertDialog(
             onDismissRequest = { showOverlayPermissionDialog = false },
             icon = { Icon(Icons.AutoMirrored.Filled.CallMissed, null, tint = ColorAmber) },
-            title = { Text("Display Over Other Apps") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Display Over Other Apps")) },
             text = {
-                Text("To display the missed call popup over other apps when an incoming call is missed, Ever Dialer requires the 'Display over other apps' permission.")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("To display the missed call popup over other apps when an incoming call is missed, Ever Dialer requires the 'Display over other apps' permission."))
             },
             confirmButton = {
                 Button(
@@ -221,12 +222,12 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                         }
                     }
                 ) {
-                    Text("Grant Permission")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grant Permission"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showOverlayPermissionDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -281,7 +282,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Slant sensitivity",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Slant sensitivity"),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -291,7 +292,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                             prefs.setFloat(PreferenceManager.KEY_PROXIMITY_ORIENTATION_SLANT_THRESHOLD, slantThreshold)
                                         }
                                     ) {
-                                        Text("Reset")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"))
                                     }
                                 }
                                 RivoSlider(
@@ -479,7 +480,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.width(6.dp))
-                                        Text(if (isTestActive) "Stop Test" else "Test", fontSize = 12.sp)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isTestActive) "Stop Test" else "Test"), fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -587,12 +588,12 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    text = "Custom Quick Responses",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Quick Responses"),
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = "Customize the 3 quick reply messages shown in the missed call popup. Leave a box empty to hide that response.",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Customize the 3 quick reply messages shown in the missed call popup. Leave a box empty to hide that response."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -603,7 +604,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                         quickReply1 = it
                                         prefs.setString(PreferenceManager.KEY_MISSED_CALL_QUICK_REPLY_1, it)
                                     },
-                                    label = { Text("Response 1") },
+                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Response 1")) },
                                     placeholder = { Text(PreferenceManager.DEFAULT_MISSED_CALL_REPLY_1) },
                                     singleLine = true,
                                     shape = RoundedCornerShape(16.dp),
@@ -616,7 +617,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                         quickReply2 = it
                                         prefs.setString(PreferenceManager.KEY_MISSED_CALL_QUICK_REPLY_2, it)
                                     },
-                                    label = { Text("Response 2") },
+                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Response 2")) },
                                     placeholder = { Text(PreferenceManager.DEFAULT_MISSED_CALL_REPLY_2) },
                                     singleLine = true,
                                     shape = RoundedCornerShape(16.dp),
@@ -629,7 +630,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                         quickReply3 = it
                                         prefs.setString(PreferenceManager.KEY_MISSED_CALL_QUICK_REPLY_3, it)
                                     },
-                                    label = { Text("Response 3") },
+                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Response 3")) },
                                     placeholder = { Text(PreferenceManager.DEFAULT_MISSED_CALL_REPLY_3) },
                                     singleLine = true,
                                     shape = RoundedCornerShape(16.dp),
@@ -657,12 +658,12 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column {
                                         Text(
-                                            text = "Put \"Type custom\" first",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Put \"Type custom\" first"),
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Show the custom message button first in the response list",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Show the custom message button first in the response list"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -690,12 +691,12 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column {
                                         Text(
-                                            text = "Always show missed call popup after every call ends",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Always show missed call popup after every call ends"),
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Show popup after every call ends with only the custom response option",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Show popup after every call ends with only the custom response option"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -715,7 +716,7 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     ) {
                                         Icon(Icons.Outlined.Visibility, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Preview Popup", fontSize = 12.sp)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview Popup"), fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -801,8 +802,8 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
             RivoAnimatedSection(delayMs = 100L) {
                 Column {
                     AppSettingsSectionLabel("Network & System")
-                    RivoExpressiveCard {
-                        if (AppFeatures.isNetworkSwitchAvailable) {
+                    if (AppFeatures.isNetworkSwitchAvailable) {
+                        RivoExpressiveCard {
                             RivoListItem(
                                 headline = "4G/5G Switcher",
                                 supporting = "Quickly toggle your network mode",
@@ -811,11 +812,13 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 trailingIcon = Icons.Default.ChevronRight,
                                 modifier = Modifier.settingsSearchHighlight("network_switcher", highlightedKey) { highlightedKey = null },
                                 onClick = {
-                                    AppFeatures.openNetworkSwitch(context)
+                                    navigator.navigate(NetworkSwitchScreenDestination())
                                 }
                             )
-                            CardDivider()
                         }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                    RivoExpressiveCard {
                         RivoListItem(
                             headline = "USSD & Secret Codes",
                             supporting = "Carrier codes, network settings, and hardware diagnostics",
@@ -881,12 +884,12 @@ private fun UnboundedLiftSlider(
                         showValueDialog = false
                     }
                 ) {
-                    Text("Apply")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Apply"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showValueDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -901,7 +904,7 @@ private fun UnboundedLiftSlider(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = label,
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -933,7 +936,7 @@ private fun UnboundedLiftSlider(
                         onValueCommit(defaultValue)
                     }
                 ) {
-                    Text("Reset")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"))
                 }
             }
         }

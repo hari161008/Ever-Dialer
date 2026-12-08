@@ -390,7 +390,7 @@ fun AppLockPasswordField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
-        label = { Text(label) },
+        label = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(label)) },
         singleLine = true,
         isError = isError,
         visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),

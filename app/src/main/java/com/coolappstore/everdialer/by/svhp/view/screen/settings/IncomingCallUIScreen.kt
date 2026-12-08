@@ -45,6 +45,12 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
     var showIncomingMuteButton by remember {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_MUTE_BUTTON, false))
     }
+    var showIncomingStatusBar by remember(settingsVersion) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_STATUS_BAR, true))
+    }
+    var showIncomingNavBar by remember(settingsVersion) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_NAV_BAR, true))
+    }
 
     val incomingBgType = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_INCOMING_BG_TYPE, "none") ?: "none"
@@ -104,7 +110,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Full Screen Display",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Full Screen Display"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -138,6 +144,38 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                             },
                             modifier = Modifier.settingsSearchHighlight("incoming_show_mute_button", highlightedKey) { highlightedKey = null }
                         )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Show Status Bar",
+                            supporting = "Display the system status bar on the incoming call screen",
+                            leadingIcon = Icons.Outlined.Visibility,
+                            iconContainerColor = Color(0xFF009688),
+                            checked = showIncomingStatusBar,
+                            onCheckedChange = {
+                                showIncomingStatusBar = it
+                                prefs.setBoolean(PreferenceManager.KEY_INCOMING_SHOW_STATUS_BAR, it)
+                            },
+                            modifier = Modifier.settingsSearchHighlight("incoming_show_status_bar", highlightedKey) { highlightedKey = null }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Show Navigation Bar",
+                            supporting = "Display the system navigation bar on the incoming call screen",
+                            leadingIcon = Icons.Outlined.Menu,
+                            iconContainerColor = Color(0xFF3F51B5),
+                            checked = showIncomingNavBar,
+                            onCheckedChange = {
+                                showIncomingNavBar = it
+                                prefs.setBoolean(PreferenceManager.KEY_INCOMING_SHOW_NAV_BAR, it)
+                            },
+                            modifier = Modifier.settingsSearchHighlight("incoming_show_nav_bar", highlightedKey) { highlightedKey = null }
+                        )
                     }
                 }
             }
@@ -146,7 +184,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
             RivoAnimatedSection(delayMs = 25L) {
                 Column {
                     Text(
-                        "Appearance & Background",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Appearance & Background"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -256,7 +294,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
             RivoAnimatedSection(delayMs = 40L) {
                     Column {
                         Text(
-                            "Quick Actions",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Quick Actions"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

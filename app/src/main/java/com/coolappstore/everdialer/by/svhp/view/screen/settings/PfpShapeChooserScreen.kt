@@ -184,7 +184,7 @@ fun PfpShapeChooserScreen(
                 RivoAnimatedSection(delayMs = 10L) {
                     Column {
                         Text(
-                            "Preview",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -259,7 +259,7 @@ fun PfpShapeChooserScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Avatar & Container Size",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Avatar & Container Size"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -292,7 +292,7 @@ fun PfpShapeChooserScreen(
                                             }
                                         }
                                         Text(
-                                            "PFP Size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -352,7 +352,7 @@ fun PfpShapeChooserScreen(
                                             }
                                         }
                                         Text(
-                                            "PFP Background Shape",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Background Shape"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -393,7 +393,7 @@ fun PfpShapeChooserScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Shape Options",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Shape Options"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

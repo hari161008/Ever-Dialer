@@ -122,12 +122,12 @@ fun SmsArchiveListScreen(
                             }
                         }
                         Text(
-                            text = "No archived chats",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No archived chats"),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Conversations you archive will appear here",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Conversations you archive will appear here"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -271,7 +271,7 @@ fun SmsArchiveListScreen(
             },
             dismissButton = {
                 TextButton(onClick = { threadToDelete = null }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )

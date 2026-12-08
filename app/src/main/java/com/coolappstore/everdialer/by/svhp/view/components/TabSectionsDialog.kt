@@ -141,11 +141,11 @@ fun TabSectionsDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         icon = { Icon(Icons.Default.ViewWeek, null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text("Tab Sections") },
+        title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Tab Sections")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Choose which tabs are visible, and drag the handle to reorder them in the navigation bar.",
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which tabs are visible, and drag the handle to reorder them in the navigation bar."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -198,7 +198,7 @@ fun TabSectionsDialog(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(Modifier.width(10.dp))
-                                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(
                                             checked = tabChecked(tabKey),
                                             onCheckedChange = { setTabChecked(tabKey, it) },
@@ -290,12 +290,12 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Scroll Indication",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Scroll Indication"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Show line indicator when tabs are scrollable",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Show line indicator when tabs are scrollable"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -335,12 +335,12 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Pill Style Navigation",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Pill Style Navigation"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Show a floating pill-style nav bar instead of the standard bottom bar",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Show a floating pill-style nav bar instead of the standard bottom bar"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -380,12 +380,12 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Slide to Open",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Slide to Open"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Drag the highlighted pill to slide across tabs and switch on release",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Drag the highlighted pill to slide across tabs and switch on release"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -424,7 +424,7 @@ fun TabSectionsDialog(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Default Tab Section",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Tab Section"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
@@ -457,10 +457,10 @@ fun TabSectionsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) { Text("Done") }
+            TextButton(onClick = onDismissRequest) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
         },
         dismissButton = {
-            TextButton(onClick = { resetTabSectionsToDefault() }) { Text("Default") }
+            TextButton(onClick = { resetTabSectionsToDefault() }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default")) }
         }
     )
 
@@ -580,11 +580,11 @@ fun DefaultTabSectionDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         icon = { Icon(Icons.Default.Tab, null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text("Default Tab Section") },
+        title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Tab Section")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Choose which tab opens when the app starts.",
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which tab opens when the app starts."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -639,7 +639,7 @@ fun DefaultTabSectionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) { Text("Done") }
+            TextButton(onClick = onDismissRequest) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
         }
     )
 }

@@ -74,7 +74,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Hidden Contacts", fontWeight = FontWeight.Bold) },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Hidden Contacts"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     val iconShape = remember(settingsVersion) { prefs.getIconShape() }
                     val iconAnimate = remember(settingsVersion) { prefs.getIconShapeAnimate() }
@@ -126,7 +126,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                             shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Contacts Hider Settings") },
+                                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts Hider Settings")) },
                                 leadingIcon = { Icon(Icons.Default.Settings, null) },
                                 onClick = {
                                     showMenu = false
@@ -159,12 +159,12 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                         modifier = Modifier.size(56.dp)
                     )
                     Text(
-                        "No hidden contacts",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("No hidden contacts"),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Add contacts in Settings → Contacts Hider",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Add contacts in Settings → Contacts Hider"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )

@@ -158,7 +158,7 @@ fun UssdCodesScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Carrier Country",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Carrier Country"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -180,7 +180,7 @@ fun UssdCodesScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Change")
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change"))
                             }
                         }
 
@@ -188,7 +188,7 @@ fun UssdCodesScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search by name, code, or brand...") },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search by name, code, or brand...")) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Outlined.Search,
@@ -241,7 +241,7 @@ fun UssdCodesScreen(
                             ) {
                                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Add Code")
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add Code"))
                             }
                         }
 
@@ -254,14 +254,14 @@ fun UssdCodesScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        text = "No custom codes saved yet",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No custom codes saved yet"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Tap '+ Add Code' to save your own helplines, bank services, or USSD shortcuts.",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap '+ Add Code' to save your own helplines, bank services, or USSD shortcuts."),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.outline
                                     )
@@ -305,7 +305,7 @@ fun UssdCodesScreen(
                             modifier = Modifier.padding(start = 12.dp, bottom = 4.dp)
                         )
                         Text(
-                            text = "Carrier codes change from time to time. Tap to dial, long-press to copy.",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Carrier codes change from time to time. Tap to dial, long-press to copy."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -349,7 +349,7 @@ fun UssdCodesScreen(
                 RivoAnimatedSection(delayMs = 45L) {
                     Column {
                         Text(
-                            text = "Standard Network Codes (All Carriers)",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Standard Network Codes (All Carriers)"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -381,7 +381,7 @@ fun UssdCodesScreen(
                 RivoAnimatedSection(delayMs = 60L) {
                     Column {
                         Text(
-                            text = "Android System & Diagnostics",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Android System & Diagnostics"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -413,7 +413,7 @@ fun UssdCodesScreen(
                 RivoAnimatedSection(delayMs = 75L) {
                     Column {
                         Text(
-                            text = "Brand Hardware Test Menus",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Brand Hardware Test Menus"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -458,7 +458,7 @@ fun UssdCodesScreen(
             onDismissRequest = { showCountryDialog = false },
             title = {
                 Text(
-                    text = "Select Country for Carrier Codes",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Select Country for Carrier Codes"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -518,7 +518,7 @@ fun UssdCodesScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showCountryDialog = false }) {
-                    Text("Close")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"))
                 }
             }
         )
@@ -548,8 +548,8 @@ fun UssdCodesScreen(
                     OutlinedTextField(
                         value = inputTitle,
                         onValueChange = { inputTitle = it },
-                        label = { Text("Title / Name *") },
-                        placeholder = { Text("e.g. Main Balance, Bank Care") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Title / Name *")) },
+                        placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. Main Balance, Bank Care")) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -558,8 +558,8 @@ fun UssdCodesScreen(
                     OutlinedTextField(
                         value = inputCode,
                         onValueChange = { inputCode = it },
-                        label = { Text("Code or Number *") },
-                        placeholder = { Text("e.g. *123#, 1800123456") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Code or Number *")) },
+                        placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. *123#, 1800123456")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         shape = RoundedCornerShape(12.dp),
@@ -569,8 +569,8 @@ fun UssdCodesScreen(
                     OutlinedTextField(
                         value = inputDesc,
                         onValueChange = { inputDesc = it },
-                        label = { Text("Description / Note (Optional)") },
-                        placeholder = { Text("e.g. Primary SIM pack check") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Description / Note (Optional)")) },
+                        placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. Primary SIM pack check")) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -586,19 +586,19 @@ fun UssdCodesScreen(
                         if (t.isNotBlank() && c.isNotBlank()) {
                             if (isEditing && itemToEdit != null) {
                                 prefs.updateCustomUssdCode(itemToEdit!!.id, t, c, d)
-                                Toast.makeText(context, "Code updated", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Code updated"), Toast.LENGTH_SHORT).show()
                             } else {
                                 prefs.addCustomUssdCode(t, c, d)
-                                Toast.makeText(context, "Code saved", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Code saved"), Toast.LENGTH_SHORT).show()
                             }
                             showAddEditDialog = false
                             itemToEdit = null
                         } else {
-                            Toast.makeText(context, "Title and Code cannot be empty", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Title and Code cannot be empty"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {
-                    Text(if (isEditing) "Update" else "Save")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isEditing) "Update" else "Save"))
                 }
             },
             dismissButton = {
@@ -608,7 +608,7 @@ fun UssdCodesScreen(
                         itemToEdit = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -627,23 +627,23 @@ fun UssdCodesScreen(
                     modifier = Modifier.size(32.dp)
                 )
             },
-            title = { Text("Delete Custom Code?") },
-            text = { Text("Are you sure you want to remove '${item.title}' (${item.code})?") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete Custom Code?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Are you sure you want to remove '${item.title}' (${item.code})?")) },
             confirmButton = {
                 Button(
                     onClick = {
                         prefs.deleteCustomUssdCode(item.id)
                         itemToDelete = null
-                        Toast.makeText(context, "Code deleted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Code deleted"), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { itemToDelete = null }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )

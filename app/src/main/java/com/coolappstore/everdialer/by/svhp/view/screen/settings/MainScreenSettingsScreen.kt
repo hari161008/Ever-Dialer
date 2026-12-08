@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Dialpad
@@ -104,6 +105,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.CallLogsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactInfoSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ContactsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialpadSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.FavouritesSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NavigationSettingsScreenDestination
@@ -117,6 +119,7 @@ private val ColorOrange = Color(0xFFFF9800)
 private val ColorPurple = Color(0xFF9C27B0)
 private val ColorIndigo = Color(0xFF3F51B5)
 private val ColorPink   = Color(0xFFE91E63)
+private val ColorTeal   = Color(0xFF009688)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
@@ -261,11 +264,11 @@ fun MainScreenSettingsScreen(
         AlertDialog(
             onDismissRequest = { showContextMenuDialog = false },
             icon = { Icon(Icons.Default.ViewWeek, null, tint = ColorOrange) },
-            title = { Text("Context Menu Elements") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Context Menu Elements")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose a section to view and customize its long-press context menu.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose a section to view and customize its long-press context menu."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -301,7 +304,7 @@ fun MainScreenSettingsScreen(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Spacer(Modifier.width(10.dp))
-                                    Text(section.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(section.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                     Icon(
                                         imageVector = Icons.Default.ChevronRight,
                                         contentDescription = null,
@@ -314,7 +317,7 @@ fun MainScreenSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showContextMenuDialog = false }) { Text("Done") }
+                TextButton(onClick = { showContextMenuDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }
@@ -323,11 +326,11 @@ fun MainScreenSettingsScreen(
         AlertDialog(
             onDismissRequest = { showSmsContextMenuDialog = false },
             icon = { Icon(Icons.AutoMirrored.Filled.Chat, null, tint = ColorOrange) },
-            title = { Text("SMS Context Menu") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("SMS Context Menu")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which SMS context menu you want to customize.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which SMS context menu you want to customize."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -357,7 +360,7 @@ fun MainScreenSettingsScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text("SMS section", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("SMS section"), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
                                     contentDescription = null,
@@ -389,7 +392,7 @@ fun MainScreenSettingsScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text("SMS Chat", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("SMS Chat"), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
                                     contentDescription = null,
@@ -401,13 +404,13 @@ fun MainScreenSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSmsContextMenuDialog = false }) { Text("Done") }
+                TextButton(onClick = { showSmsContextMenuDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showSmsContextMenuDialog = false
                     showContextMenuDialog = true
-                }) { Text("Back") }
+                }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Back")) }
             }
         )
     }
@@ -446,7 +449,7 @@ fun MainScreenSettingsScreen(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            "Choose which entries are visible, and drag the handle to reorder them in the context menu.",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which entries are visible, and drag the handle to reorder them in the context menu."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -488,7 +491,7 @@ fun MainScreenSettingsScreen(
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             Spacer(Modifier.width(10.dp))
-                                            Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                             Checkbox(
                                                 checked = itemChecked(itemKey),
                                                 onCheckedChange = { setItemChecked(itemKey, it) },
@@ -549,7 +552,7 @@ fun MainScreenSettingsScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { activeContextMenuSection = null }) { Text("Done") }
+                    TextButton(onClick = { activeContextMenuSection = null }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
                 },
                 dismissButton = {
                     TextButton(onClick = {
@@ -560,7 +563,7 @@ fun MainScreenSettingsScreen(
                         } else {
                             showContextMenuDialog = true
                         }
-                    }) { Text("Back") }
+                    }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Back")) }
                 }
             )
         }
@@ -622,6 +625,19 @@ fun MainScreenSettingsScreen(
                                     trailingIcon = Icons.Default.ChevronRight,
                                     modifier = Modifier.settingsSearchHighlight("dialpad_settings_link", highlightedKey) { highlightedKey = null },
                                     onClick = { navigator.navigate(DialpadSettingsScreenDestination()) }
+                                )
+                                HorizontalDivider(
+                                    Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                RivoListItem(
+                                    headline = "Contacts",
+                                    supporting = "Customize contacts to display and profile picture shape",
+                                    leadingIcon = Icons.Outlined.Contacts,
+                                    iconContainerColor = ColorTeal,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("contacts_settings_link", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(ContactsSettingsScreenDestination()) }
                                 )
                                 HorizontalDivider(
                                     Modifier.padding(horizontal = 16.dp),

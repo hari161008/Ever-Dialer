@@ -390,7 +390,7 @@ fun CustomBackgroundPickerScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load image", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to load image"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -414,7 +414,7 @@ fun CustomBackgroundPickerScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Failed to load video", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to load video"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -442,7 +442,7 @@ fun CustomBackgroundPickerScreen(
                         if (tempFile.exists() && tempFile.length() > 0) {
                             editorMediaState = Triple(tempFile, isVideo, if (isVideo) "video" else "picture")
                         } else {
-                            Toast.makeText(context, "Could not open selected file", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not open selected file"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 } catch (e: Exception) {
@@ -652,7 +652,7 @@ fun CustomBackgroundPickerScreen(
                                 fontSizeScale = defaultFontSizeScale
 
                                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                Toast.makeText(context, "Reset to global settings configuration", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Reset to global settings configuration"), Toast.LENGTH_SHORT).show()
                             }
                         ) {
                             Icon(
@@ -669,7 +669,7 @@ fun CustomBackgroundPickerScreen(
                                 bgType = "none"
                                 bgPath = ""
                                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                Toast.makeText(context, "Background reset to default", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Background reset to default"), Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     Icons.Default.DeleteOutline,
@@ -684,7 +684,7 @@ fun CustomBackgroundPickerScreen(
                                 prefs.setString("${prefix}_custom_pfp_type", "none")
                                 prefs.setString("${prefix}_custom_pfp_path", "")
                                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                Toast.makeText(context, "Contact PFP reset to default", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Contact PFP reset to default"), Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     Icons.Default.DeleteOutline,
@@ -790,14 +790,14 @@ fun CustomBackgroundPickerScreen(
                                                     )
                                                     Spacer(modifier = Modifier.height(8.dp))
                                                     Text(
-                                                        text = "Current Device Wallpaper",
+                                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Current Device Wallpaper"),
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
                                                         textAlign = TextAlign.Center
                                                     )
                                                     Text(
-                                                        text = "(Rendered live by Android behind dialpad)",
+                                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("(Rendered live by Android behind dialpad)"),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                                         textAlign = TextAlign.Center
@@ -999,7 +999,7 @@ fun CustomBackgroundPickerScreen(
                                                                     if (isPfpCircle) Spacer(Modifier.width(4.dp))
                                                                 }
                                                                 Text(
-                                                                    "Incoming",
+                                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming"),
                                                                     color = effectiveSubtleColor,
                                                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = (10 * fontSizeScale).sp, shadow = textShadow)
                                                                 )
@@ -1054,7 +1054,7 @@ fun CustomBackgroundPickerScreen(
                                                         }
                                                     }
                                                     Text(
-                                                        "Incoming",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming"),
                                                         color = effectiveSubtleColor,
                                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = (10 * fontSizeScale).sp, shadow = textShadow)
                                                     )
@@ -1081,7 +1081,7 @@ fun CustomBackgroundPickerScreen(
                                                     ) {
                                                         Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
                                                         Spacer(Modifier.width(4.dp))
-                                                        Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
                                                     }
                                                 }
 
@@ -1093,7 +1093,7 @@ fun CustomBackgroundPickerScreen(
                                                     // Swipe up hint
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                         Icon(Icons.Default.KeyboardArrowUp, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
-                                                        Text("Swipe up to answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe up to answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                                     }
 
                                                     // Center Puck
@@ -1110,7 +1110,7 @@ fun CustomBackgroundPickerScreen(
 
                                                     // Swipe down hint
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                        Text("Swipe down to decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe down to decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                                         Icon(Icons.Default.KeyboardArrowDown, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
                                                     }
                                                 }
@@ -1133,7 +1133,7 @@ fun CustomBackgroundPickerScreen(
                                                     ) {
                                                         Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(11.dp))
                                                         Spacer(Modifier.width(4.dp))
-                                                        Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
                                                     }
                                                 }
 
@@ -1151,8 +1151,8 @@ fun CustomBackgroundPickerScreen(
                                                         horizontalArrangement = Arrangement.SpaceBetween,
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        Text("Decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
-                                                        Text("Answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
                                                     }
 
                                                     // Draggable Phone Handle in Center
@@ -1565,7 +1565,7 @@ fun CustomBackgroundPickerScreen(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = "Contact PFP Customisation",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact PFP Customisation"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isPfpSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isPfpSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1587,7 +1587,7 @@ fun CustomBackgroundPickerScreen(
                         RivoAnimatedSection(delayMs = 10L) {
                             Column {
                                 Text(
-                                    "Incoming UI Elements Theme",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming UI Elements Theme"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -1655,7 +1655,7 @@ fun CustomBackgroundPickerScreen(
                                         ) {
                                             Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
-                                            Text("Change Elements Theme", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change Elements Theme"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -1669,7 +1669,7 @@ fun CustomBackgroundPickerScreen(
                     RivoAnimatedSection(delayMs = 15L) {
                         Column {
                             Text(
-                                "Background Source",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Background Source"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -1742,7 +1742,7 @@ fun CustomBackgroundPickerScreen(
                                     ) {
                                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text("Choose Background", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose Background"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                     }
 
                                     if (bgType == "wallpaper") {
@@ -1777,12 +1777,12 @@ fun CustomBackgroundPickerScreen(
                                                 }
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(
-                                                        "Live System Wallpaper Active",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Live System Wallpaper Active"),
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
                                                     Text(
-                                                        "Ever Dialer uses native Android window wallpaper rendering so your active device wallpaper (including live/dynamic wallpapers) is displayed in real-time.",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer uses native Android window wallpaper rendering so your active device wallpaper (including live/dynamic wallpapers) is displayed in real-time."),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
@@ -1815,7 +1815,7 @@ fun CustomBackgroundPickerScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    "Caller Info Font Color",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Caller Info Font Color"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -1853,7 +1853,7 @@ fun CustomBackgroundPickerScreen(
                                                 )
                                                 Spacer(Modifier.width(8.dp))
                                                 Text(
-                                                    "Default (Adaptive)",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Default (Adaptive)"),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = if (fontColorMode == "default") FontWeight.Bold else FontWeight.Medium,
                                                     color = if (fontColorMode == "default") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -1887,7 +1887,7 @@ fun CustomBackgroundPickerScreen(
                                                 ) {}
                                                 Spacer(Modifier.width(8.dp))
                                                 Text(
-                                                    "Custom Color",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Color"),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = if (fontColorMode == "custom") FontWeight.Bold else FontWeight.Medium,
                                                     color = if (fontColorMode == "custom") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -1948,13 +1948,13 @@ fun CustomBackgroundPickerScreen(
                                             )
                                             Column {
                                                 Text(
-                                                    "Text Shadow",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Text Shadow"),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "Add shadow behind caller text for better readability",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Add shadow behind caller text for better readability"),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -1990,7 +1990,7 @@ fun CustomBackgroundPickerScreen(
                                                     modifier = Modifier.size(20.dp)
                                                 )
                                                 Text(
-                                                    "Text Size",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Text Size"),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.onSurface
@@ -2032,7 +2032,7 @@ fun CustomBackgroundPickerScreen(
                     RivoAnimatedSection(delayMs = 15L) {
                         Column {
                             Text(
-                                "Contact PFP Customisation",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact PFP Customisation"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -2129,12 +2129,12 @@ fun CustomBackgroundPickerScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                "PFP Size",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size"),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Text(
-                                                "Adjust display size (50% is standard, 100% touches screen edges)",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust display size (50% is standard, 100% touches screen edges)"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -2212,7 +2212,7 @@ fun CustomBackgroundPickerScreen(
                                     modifier = Modifier.size(22.dp)
                                 )
                                 Text(
-                                    "When Contact PFP is set to None, contacts and numbers without a profile picture will show the default face vector icon.",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("When Contact PFP is set to None, contacts and numbers without a profile picture will show the default face vector icon."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -2234,14 +2234,14 @@ fun CustomBackgroundPickerScreen(
                 prefs.setString("${prefix}_bg_type", "none")
                 prefs.setString("${prefix}_bg_path", "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default background applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default background applied"), Toast.LENGTH_SHORT).show()
             },
             onSelectWallpaper = {
                 bgType = "wallpaper"
                 prefs.setString("${prefix}_bg_type", "wallpaper")
                 prefs.setString("${prefix}_bg_path", "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
             },
             onOpenEditor = { file, isVideo, type ->
                 isEditingPfp = false
@@ -2265,7 +2265,7 @@ fun CustomBackgroundPickerScreen(
                 prefs.setString("${prefix}_custom_pfp_type", "none")
                 prefs.setString("${prefix}_custom_pfp_path", "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default face icon applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default face icon applied"), Toast.LENGTH_SHORT).show()
             },
             onOpenEditor = { file, isVideo, type ->
                 isEditingPfp = true
@@ -2322,12 +2322,12 @@ fun CustomBackgroundPickerScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Incoming UI Elements",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming UI Elements"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Slider & quick reply theme",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Slider & quick reply theme"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -2388,7 +2388,7 @@ fun CustomBackgroundPickerScreen(
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { showElementsThemePopup = false }) {
-                                Text("Cancel", fontWeight = FontWeight.Medium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -2424,7 +2424,7 @@ private fun MiniOngoingButton(
         }
         Spacer(Modifier.height(2.dp))
         Text(
-            label,
+            com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
             color = labelColor
         )
@@ -2529,7 +2529,7 @@ internal fun InteractiveColorPicker(
 
         // Rainbow Hue Slider
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Hue Spectrum", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Hue Spectrum"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2578,11 +2578,11 @@ internal fun InteractiveColorPicker(
                 )
             }
 
-            Text("Selected Color", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Selected Color"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         // Preset Color Swatches
-        Text("Quick Swatches", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Quick Swatches"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val swatches = listOf(
             Color(0xFFFFFFFF), // Pure White
             Color(0xFFFFD54F), // Amber
@@ -2659,12 +2659,12 @@ private fun BackgroundChoiceCard(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    title,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
                 )
                 Text(
-                    subtitle,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

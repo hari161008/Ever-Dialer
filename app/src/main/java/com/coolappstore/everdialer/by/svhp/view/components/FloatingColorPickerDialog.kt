@@ -98,7 +98,7 @@ fun FloatingColorPickerDialog(
 
                 // 2D Saturation-Value Panel with Pointer Reticle
                 Text(
-                    text = "Shade & Brightness",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Shade & Brightness"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -174,7 +174,7 @@ fun FloatingColorPickerDialog(
 
                 // Hue Slider with pointer
                 Text(
-                    text = "Hue Spectrum",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hue Spectrum"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -250,7 +250,7 @@ fun FloatingColorPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Hex Code",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hex Code"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -271,14 +271,14 @@ fun FloatingColorPickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                     Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = { onColorSelected(currentColor) },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Select Color")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select Color"))
                     }
                 }
             }

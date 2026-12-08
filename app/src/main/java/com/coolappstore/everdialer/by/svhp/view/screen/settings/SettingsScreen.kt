@@ -252,7 +252,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             pendingBackupRecordings,
                             pendingBackupContacts,
                             pendingBackupCallLogs,
-                            pendingBackupSms
+                            pendingBackupSms,
+                            backupLiquidGlass = pendingBackupSettings
                         )
                     } ?: false
                     withContext(Dispatchers.Main) {
@@ -333,10 +334,12 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             mutableFloatStateOf(prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
         }
 
+        val hapticsAppRoundness = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f)
         AlertDialog(
             onDismissRequest = { showHapticsDialog = false },
+            shape = RoundedCornerShape(hapticsAppRoundness.dp),
             icon = { Icon(Icons.Outlined.Vibration, null, tint = ColorPurple) },
-            title = { Text("Tap Haptics") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap Haptics")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(
@@ -344,7 +347,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Enable Tap Haptics", style = MaterialTheme.typography.bodyLarge)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Enable Tap Haptics"), style = MaterialTheme.typography.bodyLarge)
                         com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                             checked = tapHapticsEnabled,
                             onCheckedChange = {
@@ -363,8 +366,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text("Trigger only by just touching screen", style = MaterialTheme.typography.bodyLarge)
-                                Text("Haptics trigger directly on touching anywhere on screen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Trigger only by just touching screen"), style = MaterialTheme.typography.bodyLarge)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Haptics trigger directly on touching anywhere on screen"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                 checked = triggerOnlyByTouching,
@@ -377,13 +380,14 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
 
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(0.4f))
 
-                        Text("Strength", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Strength"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
                         // Three-way segmented control: Light / Strong / Custom
+                        val hapticsSegmentShape = RoundedCornerShape((hapticsAppRoundness * (24f / 28f)).dp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(50))
+                                .clip(hapticsSegmentShape)
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                             horizontalArrangement = Arrangement.spacedBy(0.dp)
                         ) {
@@ -410,13 +414,13 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                             } catch (_: Exception) {}
                                         }
                                     },
-                                    shape = RoundedCornerShape(50),
+                                    shape = hapticsSegmentShape,
                                     color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                     modifier = Modifier.weight(1f).height(42.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            label,
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                             color = if (selected) MaterialTheme.colorScheme.onPrimary
@@ -436,7 +440,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             var lastVibratedSegment by remember { mutableIntStateOf(-1) }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "Custom Intensity",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Intensity"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -492,8 +496,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Softer", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("Stronger", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Softer"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Stronger"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -518,17 +522,17 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(50)
+                            shape = RoundedCornerShape((hapticsAppRoundness * (26f / 28f)).dp)
                         ) {
                             Icon(Icons.Default.Vibration, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Preview Haptic")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview Haptic"))
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showHapticsDialog = false }) { Text("Done") }
+                TextButton(onClick = { showHapticsDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }
@@ -550,7 +554,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         backupRecordings,
                         backupContacts,
                         backupCallLogs,
-                        backupSms
+                        backupSms,
+                        backupLiquidGlass = backupSettings
                     )
                     withContext(Dispatchers.Main) {
                         if (file != null) {
@@ -614,7 +619,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             restoreRecordings,
                             restoreContacts,
                             restoreCallLogs,
-                            restoreSms
+                            restoreSms,
+                            restoreLiquidGlass = restoreSettings
                         )
                         restoreFile.delete()
                         withContext(Dispatchers.Main) {
@@ -640,7 +646,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator()
-                    Text("Creating backup…", style = MaterialTheme.typography.bodyLarge)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Creating backup…"), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
@@ -648,13 +654,13 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator()
-                    Text("Restoring backup…", style = MaterialTheme.typography.bodyLarge)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Restoring backup…"), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
-        is BackupDialogState.BackupSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text("Backup created") }, text = { Text("Backup saved to:\n${state.path}") }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text("OK") } })
-        is BackupDialogState.RestoreSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text("Restore complete") }, text = { Text("Your data has been restored successfully. Please restart the app.") }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text("OK") } })
-        is BackupDialogState.Error -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.Error, null, tint = ColorRed) }, title = { Text("Operation failed") }, text = { Text(state.message) }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text("OK") } })
+        is BackupDialogState.BackupSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Backup created")) }, text = { Text("Backup saved to:\n${state.path}") }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK")) } })
+        is BackupDialogState.RestoreSuccess -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.CheckCircle, null, tint = ColorGreen) }, title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Restore complete")) }, text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Your data has been restored successfully. Please restart the app.")) }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK")) } })
+        is BackupDialogState.Error -> AlertDialog(onDismissRequest = { backupState = BackupDialogState.Idle }, icon = { Icon(Icons.Default.Error, null, tint = ColorRed) }, title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Operation failed")) }, text = { Text(state.message) }, confirmButton = { TextButton(onClick = { backupState = BackupDialogState.Idle }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK")) } })
         else -> {}
     }
 
@@ -677,12 +683,17 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         saveSettingsSearchQuery(spokenText)
     }
     val settingsSearchEntries = globalSettingsSearchEntries
-    val filteredSettingsResults = remember(settingsSearchQuery) {
+    val currentAppLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+    val filteredSettingsResults = remember(settingsSearchQuery, currentAppLang) {
         val q = settingsSearchQuery.trim()
         if (q.isBlank()) emptyList()
         else settingsSearchEntries.filter {
+            val trTitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.title, currentAppLang)
+            val trSubtitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.subtitle, currentAppLang)
             com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.title, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.subtitle, q)
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.subtitle, q) ||
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trTitle, q) ||
+                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trSubtitle, q)
         }
     }
     // The key of the setting row that should scroll into view and flash, most recently
@@ -1002,8 +1013,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             ) {
                                 Icon(Icons.Default.Error, null, tint = Color.White, modifier = Modifier.size(24.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Set as Default Dialer", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-                                    Text("Required for calls and call log access", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Set as Default Dialer"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Required for calls and call log access"), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
                                 }
                                 Icon(Icons.Default.ChevronRight, null, tint = Color.White)
                             }
@@ -1193,7 +1204,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "Haptic Interval",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Haptic Interval"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1229,7 +1240,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "Haptic Strength",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Haptic Strength"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1625,13 +1636,13 @@ private fun CreateBackupDialog(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Create Backup",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Create Backup"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Select items to include in your backup",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Select items to include in your backup"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1648,7 +1659,7 @@ private fun CreateBackupDialog(
                         ) {
                             RivoSwitchListItem(
                                 headline = "Backup settings",
-                                supporting = "Preferences, app lock, PFP shapes, PC sync, widgets & customizations",
+                                supporting = "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, speed dial, ring haptics, PC sync & widgets",
                                 leadingIcon = Icons.Outlined.Settings,
                                 iconContainerColor = Color(0xFF4CAF50),
                                 checked = backupSettings,
@@ -1741,7 +1752,7 @@ private fun CreateBackupDialog(
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Share", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Share"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
 
                         Button(
@@ -1759,7 +1770,7 @@ private fun CreateBackupDialog(
                         ) {
                             Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Save", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
 
@@ -1768,7 +1779,7 @@ private fun CreateBackupDialog(
                     TextButton(
                         onClick = onDismiss
                     ) {
-                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -1782,7 +1793,7 @@ private fun RestoreBackupDialog(
     onDismiss: () -> Unit,
     onRestore: (restoreSettings: Boolean, restoreCallingCards: Boolean, restoreNotes: Boolean, restoreContactGroups: Boolean, restoreRecordings: Boolean, restoreContacts: Boolean, restoreCallLogs: Boolean, restoreSms: Boolean) -> Unit
 ) {
-    var restoreSettings by remember { mutableStateOf(contents.hasSettings) }
+    var restoreSettings by remember { mutableStateOf(contents.hasSettings || contents.hasLiquidGlass) }
     var restoreCallingCards by remember { mutableStateOf(contents.hasCallingCards) }
     var restoreNotes by remember { mutableStateOf(contents.hasNotes) }
     var restoreContactGroups by remember { mutableStateOf(contents.hasContactGroups) }
@@ -1791,7 +1802,7 @@ private fun RestoreBackupDialog(
     var restoreCallLogs by remember { mutableStateOf(contents.hasCallLogs) }
     var restoreSms by remember { mutableStateOf(contents.hasSms) }
 
-    val hasAnySelected = (restoreSettings && contents.hasSettings) ||
+    val hasAnySelected = (restoreSettings && (contents.hasSettings || contents.hasLiquidGlass)) ||
             (restoreCallingCards && contents.hasCallingCards) ||
             (restoreNotes && contents.hasNotes) ||
             (restoreContactGroups && contents.hasContactGroups) ||
@@ -1838,13 +1849,13 @@ private fun RestoreBackupDialog(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Restore Backup",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Restore Backup"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Select items to restore from this backup",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Select items to restore from this backup"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1861,12 +1872,12 @@ private fun RestoreBackupDialog(
                         ) {
                             RivoSwitchListItem(
                                 headline = "Restore settings",
-                                supporting = if (contents.hasSettings) "Preferences, app lock, PFP shapes, PC sync, widgets & customizations" else "Not present in this backup",
+                                supporting = if (contents.hasSettings || contents.hasLiquidGlass) "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, speed dial, ring haptics, PC sync & widgets" else "Not present in this backup",
                                 leadingIcon = Icons.Outlined.Settings,
                                 iconContainerColor = Color(0xFF4CAF50),
                                 checked = restoreSettings,
                                 onCheckedChange = { restoreSettings = it },
-                                enabled = contents.hasSettings
+                                enabled = contents.hasSettings || contents.hasLiquidGlass
                             )
                             CardDivider()
                             RivoSwitchListItem(
@@ -1973,7 +1984,7 @@ private fun RestoreBackupDialog(
                         ) {
                             Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Restore", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Restore"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
 
@@ -1982,7 +1993,7 @@ private fun RestoreBackupDialog(
                     TextButton(
                         onClick = onDismiss
                     ) {
-                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

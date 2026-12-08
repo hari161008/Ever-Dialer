@@ -724,7 +724,7 @@ fun DialPadContent(
             text = { Text(response, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { UssdRepository.clear() }) {
-                    Text("OK")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"))
                 }
             },
             shape = androidx.compose.foundation.shape.RoundedCornerShape((appRoundness * (24f / 28f)).dp)
@@ -1198,8 +1198,8 @@ fun DialPadContent(
                 showNoSpeedDialDialog = false
                 speedDialKeyForDialog = null
             },
-            title = { Text(if (isVoicemail) "Voicemail" else "Speed Dial") },
-            text = { Text(if (isVoicemail) "No voicemail number configured for key 1." else "No speed dial set for key $digit.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isVoicemail) "Voicemail" else "Speed Dial")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isVoicemail) "No voicemail number configured for key 1." else "No speed dial set for key $digit.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1207,7 +1207,7 @@ fun DialPadContent(
                         showSpeedDialAssignDialog = true
                     }
                 ) {
-                    Text(if (isVoicemail) "Assign Number" else "Assign Contact")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isVoicemail) "Assign Number" else "Assign Contact"))
                 }
             },
             dismissButton = {
@@ -1217,7 +1217,7 @@ fun DialPadContent(
                         speedDialKeyForDialog = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1259,7 +1259,7 @@ fun DialPadContent(
                 pendingSpeedDialContactForNumberChoice = null
                 speedDialKeyForDialog = null
             },
-            title = { Text("Choose Number for ${contact.name}") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose Number for ${contact.name}")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     contact.phoneNumbers.forEach { numOption ->
@@ -1293,7 +1293,7 @@ fun DialPadContent(
                         speedDialKeyForDialog = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1374,7 +1374,7 @@ fun DialPadContent(
                             .focusProperties { canFocus = !closing },
                         placeholder = {
                             Text(
-                                text = "Search contacts...",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts..."),
                                 color = dialpadSearchBarPlaceholder,
                                 maxLines = 1,
                                 softWrap = false,
@@ -1641,7 +1641,7 @@ fun DialPadContent(
                                 ) {
                                     Icon(Icons.Default.PersonAdd, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Create contact", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Create contact"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
                             }
                             Surface(
@@ -1660,7 +1660,7 @@ fun DialPadContent(
                                 ) {
                                     Icon(Icons.Default.Person, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Add to contact", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add to contact"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
                                 }
                             }
                         }
@@ -1974,7 +1974,7 @@ fun DialPadContent(
                         .onFocusChanged { focusState -> searchFieldFocused = focusState.isFocused },
                     placeholder = {
                         Text(
-                            text = "Search contacts...",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts..."),
                             color = if (hasCustomBg) (if (isBrightBg) Color.Black.copy(alpha = 0.60f) else Color.White.copy(alpha = 0.70f)) else dialpadSearchBarPlaceholder,
                             maxLines = 1,
                             softWrap = false,
@@ -2282,7 +2282,7 @@ fun DialPadContent(
                     ) {
                         Icon(Icons.Default.PersonAdd, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Create contact", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Create contact"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
                 Surface(
@@ -2301,7 +2301,7 @@ fun DialPadContent(
                     ) {
                         Icon(Icons.Default.Person, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Add to contact", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add to contact"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
             }
@@ -2326,7 +2326,7 @@ fun DialPadContent(
                     Icon(Icons.Default.ContentPaste, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
                     Text(text = clipText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.weight(1f))
                     TextButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); replaceNumber(clipText); showClipboardBanner = false }) {
-                        Text("Use", color = MaterialTheme.colorScheme.primary)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Use"), color = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = { showClipboardBanner = false }, modifier = Modifier.size(28.dp)) {
                         Icon(Icons.Default.Close, null, modifier = Modifier.size(16.dp))

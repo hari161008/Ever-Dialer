@@ -247,7 +247,7 @@ fun SmsSendingReceivingSettingsScreen(
         val options = listOf(0 to "No delay", 3 to "3 seconds", 5 to "5 seconds", 10 to "10 seconds")
         AlertDialog(
             onDismissRequest = { showSendDelayDialog = false },
-            title = { Text("Delayed Sending") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delayed Sending")) },
             text = {
                 Column {
                     options.forEach { (sec, label) ->
@@ -269,13 +269,13 @@ fun SmsSendingReceivingSettingsScreen(
                                 }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSendDelayDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showSendDelayDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
@@ -286,7 +286,7 @@ fun SmsSendingReceivingSettingsScreen(
 
         AlertDialog(
             onDismissRequest = { showSignatureDialog = false },
-            title = { Text("Message Signature") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message Signature")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
@@ -294,14 +294,14 @@ fun SmsSendingReceivingSettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Enable signature", style = MaterialTheme.typography.bodyLarge)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Enable signature"), style = MaterialTheme.typography.bodyLarge)
                         com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(checked = tempEnabled, onCheckedChange = { tempEnabled = it })
                     }
                     if (tempEnabled) {
                         AnimatedTypingOutlinedTextField(
                             value = tempSignature,
                             onValueChange = { tempSignature = it },
-                            placeholder = { Text("e.g. Sent via Ever Dialer") },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. Sent via Ever Dialer")) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -313,10 +313,10 @@ fun SmsSendingReceivingSettingsScreen(
                     prefs.setBoolean(PreferenceManager.KEY_SMS_SIGNATURE_ENABLED, tempEnabled)
                     prefs.setString(PreferenceManager.KEY_SMS_SIGNATURE, tempSignature)
                     showSignatureDialog = false
-                }) { Text("Save") }
+                }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save")) }
             },
             dismissButton = {
-                TextButton(onClick = { showSignatureDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showSignatureDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
@@ -325,7 +325,7 @@ fun SmsSendingReceivingSettingsScreen(
         val options = listOf("100KB", "200KB", "300KB", "600KB", "1MB", "2MB")
         AlertDialog(
             onDismissRequest = { showMmsSizeDialog = false },
-            title = { Text("Maximum MMS Size") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Maximum MMS Size")) },
             text = {
                 Column {
                     options.forEach { opt ->
@@ -347,13 +347,13 @@ fun SmsSendingReceivingSettingsScreen(
                                 }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(opt, style = MaterialTheme.typography.bodyLarge)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(opt), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showMmsSizeDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showMmsSizeDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }

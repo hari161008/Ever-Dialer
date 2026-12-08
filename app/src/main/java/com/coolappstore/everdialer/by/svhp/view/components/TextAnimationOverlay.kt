@@ -71,6 +71,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.PlatformTextStyle
@@ -79,6 +80,10 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontSynthesis
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
@@ -116,6 +121,81 @@ fun rememberTextAnimationConfig(overrideConfig: TextAnimationConfig? = null): Te
     }
     val config by prefs.textAnimationConfig.collectAsState()
     return config
+}
+
+internal data class ResolvedTextVisuals(
+    val style: TextStyle,
+    val typeface: Typeface,
+    val textScaleX: Float = 1f,
+    val textSkewX: Float = 0f
+)
+
+@Composable
+internal fun rememberResolvedTextVisuals(textStyle: TextStyle): ResolvedTextVisuals {
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        runCatching { GlobalContext.getOrNull()?.get<PreferenceManager>() }.getOrNull()
+            ?: PreferenceManager(context)
+    }
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val customFontKey = remember(settingsVer) {
+        prefs.getString(PreferenceManager.KEY_CUSTOM_FONT_PATH, null)
+    }
+    val customPrefFontFamily = remember(customFontKey) {
+        com.coolappstore.everdialer.by.svhp.view.theme.AppFontHelper.resolveFontFamily(customFontKey)
+    }
+
+    val localStyle = LocalTextStyle.current
+    val themeBodyStyle = MaterialTheme.typography.bodyLarge
+    val hasExplicitCustomKey = !customFontKey.isNullOrEmpty() &&
+        customFontKey != com.coolappstore.everdialer.by.svhp.view.theme.AppFontConstants.FONT_ID_SYSTEM
+
+    val chosenFamily = when {
+        textStyle.fontFamily != null && (textStyle.fontFamily != FontFamily.Default || !hasExplicitCustomKey) -> textStyle.fontFamily
+        localStyle.fontFamily != null && (localStyle.fontFamily != FontFamily.Default || !hasExplicitCustomKey) -> localStyle.fontFamily
+        themeBodyStyle.fontFamily != null && (themeBodyStyle.fontFamily != FontFamily.Default || !hasExplicitCustomKey) -> themeBodyStyle.fontFamily
+        hasExplicitCustomKey -> customPrefFontFamily
+        else -> textStyle.fontFamily ?: localStyle.fontFamily ?: themeBodyStyle.fontFamily
+    }
+    val effectiveTransform = textStyle.textGeometricTransform
+        ?: localStyle.textGeometricTransform
+        ?: themeBodyStyle.textGeometricTransform
+    val effectiveStyle = remember(textStyle, chosenFamily, effectiveTransform) {
+        textStyle.copy(
+            fontFamily = chosenFamily,
+            textGeometricTransform = effectiveTransform
+        )
+    }
+
+    val resolver = LocalFontFamilyResolver.current
+    val fontWeight = effectiveStyle.fontWeight ?: localStyle.fontWeight ?: FontWeight.Normal
+    val fontStyle = effectiveStyle.fontStyle ?: localStyle.fontStyle ?: FontStyle.Normal
+    val fontSynthesis = effectiveStyle.fontSynthesis ?: localStyle.fontSynthesis ?: FontSynthesis.All
+    val resolvedState = remember(resolver, chosenFamily, fontWeight, fontStyle, fontSynthesis) {
+        runCatching {
+            resolver.resolve(
+                fontFamily = chosenFamily,
+                fontWeight = fontWeight,
+                fontStyle = fontStyle,
+                fontSynthesis = fontSynthesis
+            )
+        }.getOrNull()
+    }
+    val resolvedTypeface = (resolvedState?.value as? Typeface)
+        ?: remember(customFontKey) {
+            if (!customFontKey.isNullOrEmpty()) {
+                val file = java.io.File(customFontKey)
+                if (file.exists()) runCatching { Typeface.createFromFile(file) }.getOrNull() else null
+            } else null
+        }
+        ?: Typeface.DEFAULT
+
+    return ResolvedTextVisuals(
+        style = effectiveStyle,
+        typeface = resolvedTypeface,
+        textScaleX = effectiveTransform?.scaleX ?: 1f,
+        textSkewX = effectiveTransform?.skewX ?: 0f
+    )
 }
 
 fun textAnimEasing(curve: String): Easing = when (curve) {
@@ -252,6 +332,7 @@ fun Modifier.drawSendBurstOverlay(controller: SendButtonBurstController?): Modif
     if (controller == null) return this
     val config = rememberTextAnimationConfig()
     if (!config.enabled) return this
+    val textVisuals = rememberResolvedTextVisuals(LocalTextStyle.current)
     var frameNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(controller.burstParticles.size, controller.burstEpoch) {
         if (controller.burstParticles.isEmpty()) return@LaunchedEffect
@@ -274,7 +355,10 @@ fun Modifier.drawSendBurstOverlay(controller: SendButtonBurstController?): Modif
                     particles = controller.burstParticles,
                     nowMs = frameNow,
                     offsetX = -origin.x,
-                    offsetY = -origin.y
+                    offsetY = -origin.y,
+                    typeface = textVisuals.typeface,
+                    textScaleX = textVisuals.textScaleX,
+                    textSkewX = textVisuals.textSkewX
                 )
             }
         }
@@ -484,7 +568,10 @@ internal fun DrawScope.drawDeletionParticles(
     particles: List<AnimParticle>,
     nowMs: Long,
     offsetX: Float = 0f,
-    offsetY: Float = 0f
+    offsetY: Float = 0f,
+    typeface: Typeface = Typeface.DEFAULT,
+    textScaleX: Float = 1f,
+    textSkewX: Float = 0f
 ) {
     if (particles.isEmpty()) return
     val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -560,7 +647,9 @@ internal fun DrawScope.drawDeletionParticles(
                 drawIntoCanvas { canvas ->
                     textPaint.color = drawCol.toArgb()
                     textPaint.textSize = (p.sizePx * scale).coerceAtLeast(10f)
-                    textPaint.typeface = Typeface.DEFAULT
+                    textPaint.typeface = typeface
+                    textPaint.textScaleX = textScaleX
+                    textPaint.textSkewX = textSkewX
                     canvas.nativeCanvas.save()
                     canvas.nativeCanvas.rotate(rot, posX, posY)
                     canvas.nativeCanvas.drawText(p.char.toString(), posX, posY, textPaint)
@@ -585,13 +674,18 @@ internal fun DrawScope.drawEnteringGlyphs(
     textColor: Color,
     fontSizePx: Float,
     config: TextAnimationConfig,
-    nowMs: Long
+    nowMs: Long,
+    typeface: Typeface = Typeface.DEFAULT,
+    textScaleX: Float = 1f,
+    textSkewX: Float = 0f
 ) {
     if (entering.isEmpty() || text.isEmpty()) return
     val easing = textAnimEasing(config.curve)
     val duration = config.characterDurationMs.toFloat().coerceAtLeast(60f)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.DEFAULT
+        this.typeface = typeface
+        this.textScaleX = textScaleX
+        this.textSkewX = textSkewX
     }
 
     for (item in entering) {
@@ -640,10 +734,17 @@ internal fun DrawScope.drawEnteringGlyphs(
 
 internal fun DrawScope.drawDeletedGhostGlyphs(
     ghosts: List<DeletedGhostGlyph>,
-    nowMs: Long
+    nowMs: Long,
+    typeface: Typeface = Typeface.DEFAULT,
+    textScaleX: Float = 1f,
+    textSkewX: Float = 0f
 ) {
     if (ghosts.isEmpty()) return
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        this.typeface = typeface
+        this.textScaleX = textScaleX
+        this.textSkewX = textSkewX
+    }
     for (g in ghosts) {
         val elapsed = nowMs - g.startMs
         if (elapsed < 0L || elapsed >= g.durationMs) continue
@@ -1163,6 +1264,9 @@ private fun AnimatedBasicFieldInnerBox(
     isFocused: Boolean,
     singleLine: Boolean,
     textStyle: TextStyle,
+    typeface: Typeface,
+    textScaleX: Float,
+    textSkewX: Float,
     rawInner: @Composable () -> Unit
 ) {
     val density = LocalDensity.current
@@ -1182,13 +1286,13 @@ private fun AnimatedBasicFieldInnerBox(
                 drawContent()
                 driver.latestLayout?.let { layout ->
                     if (driver.enteringGlyphs.isNotEmpty()) {
-                        drawEnteringGlyphs(driver.enteringGlyphs, layout, text, resolvedTextColor, fontSizePx, driver.config, driver.nowMs)
+                        drawEnteringGlyphs(driver.enteringGlyphs, layout, text, resolvedTextColor, fontSizePx, driver.config, driver.nowMs, typeface, textScaleX, textSkewX)
                     }
                     if (driver.deletedGhosts.isNotEmpty()) {
-                        drawDeletedGhostGlyphs(driver.deletedGhosts, driver.nowMs)
+                        drawDeletedGhostGlyphs(driver.deletedGhosts, driver.nowMs, typeface, textScaleX, textSkewX)
                     }
                     if (driver.particles.isNotEmpty()) {
-                        drawDeletionParticles(driver.particles, driver.nowMs)
+                        drawDeletionParticles(driver.particles, driver.nowMs, typeface = typeface, textScaleX = textScaleX, textSkewX = textSkewX)
                     }
                     if (isFocused) {
                         val safeIdx = selection.start.coerceIn(0, layout.layoutInput.text.length)
@@ -1338,6 +1442,8 @@ fun AnimatedTypingBasicTextField(
     decorationBox: @Composable (innerTextField: @Composable () -> Unit) -> Unit = { it() }
 ) {
     val config = rememberTextAnimationConfig(animConfigOverride)
+    val textVisuals = rememberResolvedTextVisuals(textStyle)
+    val effectiveTextStyle = textVisuals.style
     if (!config.enabled) {
         val resolvedBrush = if (cursorBrush == SolidColor(Color.Unspecified)) {
             SolidColor(MaterialTheme.colorScheme.primary)
@@ -1350,7 +1456,7 @@ fun AnimatedTypingBasicTextField(
             modifier = modifier,
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = effectiveTextStyle,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             singleLine = singleLine,
@@ -1372,7 +1478,7 @@ fun AnimatedTypingBasicTextField(
         text = value.text,
         selection = value.selection,
         isFocused = isFocused,
-        textStyle = textStyle,
+        textStyle = effectiveTextStyle,
         visualTransformation = visualTransformation,
         sendBurstController = sendBurstController,
         animConfigOverride = animConfigOverride
@@ -1400,7 +1506,7 @@ fun AnimatedTypingBasicTextField(
         modifier = modifier,
         enabled = enabled,
         readOnly = readOnly,
-        textStyle = textStyle,
+        textStyle = effectiveTextStyle,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         singleLine = singleLine,
@@ -1422,7 +1528,10 @@ fun AnimatedTypingBasicTextField(
                     selection = value.selection,
                     isFocused = isFocused,
                     singleLine = singleLine,
-                    textStyle = textStyle,
+                    textStyle = effectiveTextStyle,
+                    typeface = textVisuals.typeface,
+                    textScaleX = textVisuals.textScaleX,
+                    textSkewX = textVisuals.textSkewX,
                     rawInner = rawInner
                 )
             }
@@ -1462,6 +1571,7 @@ fun AnimatedTypingTextField(
     colors: TextFieldColors = TextFieldDefaults.colors()
 ) {
     val config = rememberTextAnimationConfig()
+    val effectiveTextStyle = rememberResolvedTextVisuals(textStyle).style
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
     if (!config.enabled) {
         TextField(
@@ -1470,7 +1580,7 @@ fun AnimatedTypingTextField(
             modifier = modifier,
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = effectiveTextStyle,
             label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
@@ -1496,7 +1606,7 @@ fun AnimatedTypingTextField(
     AnimatedTypingFieldOverlay(
         text = value,
         isFocused = isFocused,
-        textStyle = textStyle,
+        textStyle = effectiveTextStyle,
         hasLeadingIcon = leadingIcon != null,
         hasLabel = label != null
     ) { animMod ->
@@ -1506,7 +1616,7 @@ fun AnimatedTypingTextField(
             modifier = modifier.then(animMod),
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = effectiveTextStyle,
             label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
@@ -1559,6 +1669,7 @@ fun AnimatedTypingOutlinedTextField(
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors()
 ) {
     val config = rememberTextAnimationConfig()
+    val effectiveTextStyle = rememberResolvedTextVisuals(textStyle).style
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
     if (!config.enabled) {
         OutlinedTextField(
@@ -1567,7 +1678,7 @@ fun AnimatedTypingOutlinedTextField(
             modifier = modifier,
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = effectiveTextStyle,
             label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
@@ -1593,7 +1704,7 @@ fun AnimatedTypingOutlinedTextField(
     AnimatedTypingFieldOverlay(
         text = value,
         isFocused = isFocused,
-        textStyle = textStyle,
+        textStyle = effectiveTextStyle,
         hasLeadingIcon = leadingIcon != null,
         hasLabel = label != null
     ) { animMod ->
@@ -1603,7 +1714,7 @@ fun AnimatedTypingOutlinedTextField(
             modifier = modifier.then(animMod),
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = effectiveTextStyle,
             label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
@@ -1655,6 +1766,7 @@ fun AnimatedTypingOutlinedTextField(
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors()
 ) {
     val config = rememberTextAnimationConfig()
+    val effectiveTextStyle = rememberResolvedTextVisuals(textStyle).style
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
     if (!config.enabled) {
         OutlinedTextField(
@@ -1663,7 +1775,7 @@ fun AnimatedTypingOutlinedTextField(
             modifier = modifier,
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = effectiveTextStyle,
             label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
@@ -1689,7 +1801,7 @@ fun AnimatedTypingOutlinedTextField(
     AnimatedTypingFieldOverlay(
         text = value.text,
         isFocused = isFocused,
-        textStyle = textStyle,
+        textStyle = effectiveTextStyle,
         hasLeadingIcon = leadingIcon != null,
         hasLabel = label != null
     ) { animMod ->
@@ -1699,7 +1811,7 @@ fun AnimatedTypingOutlinedTextField(
             modifier = modifier.then(animMod),
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = effectiveTextStyle,
             label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
@@ -1733,9 +1845,11 @@ private fun AnimatedTypingFieldOverlay(
     val config = rememberTextAnimationConfig()
     val haptic = LocalHapticFeedback.current
     val textMeasurer = rememberTextMeasurer()
+    val textVisuals = rememberResolvedTextVisuals(textStyle)
+    val effectiveStyle = textVisuals.style
     val primaryColor = MaterialTheme.colorScheme.primary
     val accentColor = MaterialTheme.colorScheme.tertiary
-    val inkColor = if (textStyle.color != Color.Unspecified) textStyle.color else MaterialTheme.colorScheme.onSurface
+    val inkColor = if (effectiveStyle.color != Color.Unspecified) effectiveStyle.color else MaterialTheme.colorScheme.onSurface
 
     var prevText by remember { mutableStateOf(text) }
     var nextId by remember { mutableLongStateOf(1L) }
@@ -1767,7 +1881,7 @@ private fun AnimatedTypingFieldOverlay(
 
         val lastLine = text.substringAfterLast('\n')
         val measured = runCatching {
-            textMeasurer.measure(AnnotatedString(lastLine.ifEmpty { " " }), style = textStyle)
+            textMeasurer.measure(AnnotatedString(lastLine.ifEmpty { " " }), style = effectiveStyle)
         }.getOrNull()
         val densityScale = 3f
         val startOffsetPx = (if (hasLeadingIcon) 48f else 16f) * densityScale
@@ -1826,7 +1940,13 @@ private fun AnimatedTypingFieldOverlay(
                     )
                 }
                 if (particles.isNotEmpty()) {
-                    drawDeletionParticles(particles, nowMs)
+                    drawDeletionParticles(
+                        particles,
+                        nowMs,
+                        typeface = textVisuals.typeface,
+                        textScaleX = textVisuals.textScaleX,
+                        textSkewX = textVisuals.textSkewX
+                    )
                 }
             }
     )
@@ -1850,7 +1970,9 @@ fun AnimatedTypingPreviewCanvas(
 ) {
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val fontSizePx = with(density) { (if (textStyle.fontSize.value > 0f) textStyle.fontSize else 18.sp).toPx() }
+    val textVisuals = rememberResolvedTextVisuals(textStyle)
+    val effectiveStyle = textVisuals.style
+    val fontSizePx = with(density) { (if (effectiveStyle.fontSize.value > 0f) effectiveStyle.fontSize else 18.sp).toPx() }
 
     BoxWithConstraints(
         modifier = modifier
@@ -1858,10 +1980,10 @@ fun AnimatedTypingPreviewCanvas(
             .heightIn(min = 68.dp)
     ) {
         val maxWidthPx = with(density) { maxWidth.roundToPx() }.coerceAtLeast(120)
-        val layoutResult = remember(text, textStyle, maxWidthPx, textMeasurer) {
+        val layoutResult = remember(text, effectiveStyle, maxWidthPx, textMeasurer) {
             textMeasurer.measure(
                 text = AnnotatedString(text),
-                style = textStyle,
+                style = effectiveStyle,
                 constraints = Constraints(maxWidth = maxWidthPx)
             )
         }
@@ -2102,7 +2224,9 @@ fun AnimatedTypingPreviewCanvas(
                     paint.color = textColor.toArgb()
                     paint.textSize = fontSizePx
                     paint.maskFilter = null
-                    paint.typeface = Typeface.DEFAULT
+                    paint.typeface = textVisuals.typeface
+                    paint.textScaleX = textVisuals.textScaleX
+                    paint.textSkewX = textVisuals.textSkewX
                     for (i in text.indices) {
                         val ch = text[i]
                         if (ch == '\n' || ch.isWhitespace()) continue
@@ -2141,7 +2265,9 @@ fun AnimatedTypingPreviewCanvas(
                 paint.color = textColor.toArgb()
                 paint.textSize = fontSizePx
                 paint.maskFilter = null
-                paint.typeface = Typeface.DEFAULT
+                paint.typeface = textVisuals.typeface
+                paint.textScaleX = textVisuals.textScaleX
+                paint.textSkewX = textVisuals.textSkewX
                 for (i in text.indices) {
                     if (i in activeSet) continue
                     val ch = text[i]
@@ -2153,9 +2279,9 @@ fun AnimatedTypingPreviewCanvas(
                 }
             }
 
-            drawEnteringGlyphs(enteringGlyphs, layoutResult, text, textColor, fontSizePx, config, nowMs)
-            drawDeletedGhostGlyphs(deletedGhosts, nowMs)
-            drawDeletionParticles(particles, nowMs)
+            drawEnteringGlyphs(enteringGlyphs, layoutResult, text, textColor, fontSizePx, config, nowMs, textVisuals.typeface, textVisuals.textScaleX, textVisuals.textSkewX)
+            drawDeletedGhostGlyphs(deletedGhosts, nowMs, textVisuals.typeface, textVisuals.textScaleX, textVisuals.textSkewX)
+            drawDeletionParticles(particles, nowMs, typeface = textVisuals.typeface, textScaleX = textVisuals.textScaleX, textSkewX = textVisuals.textSkewX)
 
             val safeIdx = selection.start.coerceIn(0, layoutResult.layoutInput.text.length)
             val targetRect = runCatching { layoutResult.getCursorRect(safeIdx) }.getOrNull()
@@ -2216,16 +2342,16 @@ fun AlternatingSearchPlaceholderText(
         return
     }
 
-    var showBtw by remember { mutableStateOf(false) }
+    var showBtw by remember { mutableStateOf(kotlin.random.Random.nextBoolean()) }
     LaunchedEffect(btwEnabled) {
-        showBtw = false
         while (true) {
             delay(2500L)
             showBtw = !showBtw
         }
     }
 
-    val targetText = if (showBtw) btwText else baseText
+    val resolvedBtwText = com.coolappstore.everdialer.by.svhp.controller.util.tr(btwText)
+    val targetText = if (showBtw) resolvedBtwText else baseText
     val config = rememberTextAnimationConfig()
     val slowConfig = remember(config) {
         config.copy(speed = PreferenceManager.TEXT_ANIM_SPEED_SLOW)
@@ -2256,10 +2382,11 @@ fun AlternatingSearchPlaceholderText(
 
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val resolvedStyle = remember(style, color) {
-        style.copy(
+    val resolvedVisuals = rememberResolvedTextVisuals(style)
+    val resolvedStyle = remember(resolvedVisuals.style, color) {
+        resolvedVisuals.style.copy(
             color = color,
-            fontSize = if (style.fontSize.value > 0f) style.fontSize else 16.sp,
+            fontSize = if (resolvedVisuals.style.fontSize.value > 0f) resolvedVisuals.style.fontSize else 16.sp,
             platformStyle = PlatformTextStyle(includeFontPadding = false)
         )
     }
@@ -2377,7 +2504,9 @@ fun AlternatingSearchPlaceholderText(
                 paint.color = color.toArgb()
                 paint.textSize = fontSizePx
                 paint.maskFilter = null
-                paint.typeface = Typeface.DEFAULT
+                paint.typeface = resolvedVisuals.typeface
+                paint.textScaleX = resolvedVisuals.textScaleX
+                paint.textSkewX = resolvedVisuals.textSkewX
                 for (i in 0 until visibleEnd) {
                     if (i in activeSet) continue
                     val ch = targetText[i]
@@ -2394,9 +2523,9 @@ fun AlternatingSearchPlaceholderText(
                 val box = runCatching { layoutResult.getBoundingBox(item.index) }.getOrNull() ?: return@filter false
                 box.width > 0f && box.right <= maxWidthPx + 2f
             }
-            drawEnteringGlyphs(visibleEntering, layoutResult, targetText, color, fontSizePx, slowConfig, nowMs)
-            drawDeletedGhostGlyphs(deletedGhosts, nowMs)
-            drawDeletionParticles(particles, nowMs)
+            drawEnteringGlyphs(visibleEntering, layoutResult, targetText, color, fontSizePx, slowConfig, nowMs, resolvedVisuals.typeface, resolvedVisuals.textScaleX, resolvedVisuals.textSkewX)
+            drawDeletedGhostGlyphs(deletedGhosts, nowMs, resolvedVisuals.typeface, resolvedVisuals.textScaleX, resolvedVisuals.textSkewX)
+            drawDeletionParticles(particles, nowMs, typeface = resolvedVisuals.typeface, textScaleX = resolvedVisuals.textScaleX, textSkewX = resolvedVisuals.textSkewX)
         }
     }
 }

@@ -30,6 +30,10 @@ import com.supernova.networkswitch.presentation.theme.NetworkSwitchTheme
 import com.supernova.networkswitch.presentation.viewmodel.SettingsViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.supernova.networkswitch.presentation.ui.components.nsCardShape
+import com.supernova.networkswitch.presentation.ui.components.nsPillShape
+import com.supernova.networkswitch.presentation.ui.components.nsScaledShape
+import com.supernova.networkswitch.presentation.ui.components.nsTr
 
 class SettingsActivity : ComponentActivity() {
     
@@ -83,13 +87,11 @@ private fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBackClick: () -> Unit
 ) {
-    val controlMethod by viewModel.controlMethod.collectAsState()
-    
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.Bold) },
+                title = { Text(nsTr("Settings"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -114,18 +116,42 @@ private fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Control Method Selection
-            ControlMethodCard(
-                selectedMethod = controlMethod,
-                onMethodSelected = { viewModel.updateControlMethod(it) },
-                rootCompatibility = viewModel.rootCompatibility,
-                shizukuCompatibility = viewModel.shizukuCompatibility,
-                onRetryClick = { viewModel.retryCompatibilityCheck() }
-            )
-            
-            // About Section
-            AboutCard()
+            NetworkSwitchSettingsContent(viewModel = viewModel)
         }
+    }
+}
+
+@Composable
+fun NetworkSwitchSettingsContent(
+    viewModel: SettingsViewModel,
+    sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit = { _, content -> content() }
+) {
+    val controlMethod by viewModel.controlMethod.collectAsState()
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshCompatibility()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Control Method Selection
+    sectionWrapper(0L) {
+        ControlMethodCard(
+            selectedMethod = controlMethod,
+            onMethodSelected = { viewModel.updateControlMethod(it) },
+            rootCompatibility = viewModel.rootCompatibility,
+            shizukuCompatibility = viewModel.shizukuCompatibility,
+            onRetryClick = { viewModel.retryCompatibilityCheck() }
+        )
+    }
+
+    // About Section
+    sectionWrapper(50L) {
+        AboutCard()
     }
 }
 
@@ -139,7 +165,7 @@ private fun ControlMethodCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = com.supernova.networkswitch.presentation.ui.components.NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -154,12 +180,15 @@ private fun ControlMethodCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Control Method",
+                    text = nsTr("Control Method"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 
-                FilledTonalIconButton(onClick = onRetryClick) {
+                FilledTonalIconButton(
+                    onClick = onRetryClick,
+                    shape = nsPillShape()
+                ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Refresh compatibility"
@@ -170,7 +199,7 @@ private fun ControlMethodCard(
             Spacer(modifier = Modifier.height(8.dp))
             
             Text(
-                text = "Choose how the app should control network settings. Root method requires a rooted device, while Shizuku method works with non-rooted devices that have Shizuku installed.",
+                text = nsTr("Choose how the app should control network settings. Root method requires a rooted device, while Shizuku method works with non-rooted devices that have Shizuku installed."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -179,7 +208,7 @@ private fun ControlMethodCard(
             
             // Root Method Option
             Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                shape = nsScaledShape(18f),
                 color = if (selectedMethod == ControlMethod.ROOT)
                             MaterialTheme.colorScheme.primaryContainer
                         else
@@ -204,12 +233,12 @@ private fun ControlMethodCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Root Method",
+                        text = nsTr("Root Method"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Requires rooted device with root access granted",
+                        text = nsTr("Requires rooted device with root access granted"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -255,7 +284,7 @@ private fun ControlMethodCard(
             
             // Shizuku Method Option
             Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                shape = nsScaledShape(18f),
                 color = if (selectedMethod == ControlMethod.SHIZUKU)
                             MaterialTheme.colorScheme.primaryContainer
                         else
@@ -280,12 +309,12 @@ private fun ControlMethodCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Shizuku Method",
+                        text = nsTr("Shizuku Method"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Works with non-rooted devices using Shizuku service",
+                        text = nsTr("Works with non-rooted devices using Shizuku service"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -334,7 +363,7 @@ private fun ControlMethodCard(
 private fun AboutCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = com.supernova.networkswitch.presentation.ui.components.NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -344,7 +373,7 @@ private fun AboutCard() {
                 .padding(20.dp)
         ) {
             Text(
-                text = "About",
+                text = nsTr("About"),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -352,7 +381,7 @@ private fun AboutCard() {
             Spacer(modifier = Modifier.height(16.dp))
             
             Text(
-                text = "Source Code",
+                text = nsTr("Source Code"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -369,7 +398,7 @@ private fun AboutCard() {
             Spacer(modifier = Modifier.height(20.dp))
             
             Text(
-                text = "Open Source Licenses",
+                text = nsTr("Open Source Licenses"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -413,7 +442,7 @@ private fun LinkItem(
     val context = LocalContext.current
     
     Surface(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+        shape = nsScaledShape(14f),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier
             .fillMaxWidth()

@@ -106,16 +106,16 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = stringResource(R.string.disclaimer_title),
+                        text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.disclaimer_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = onPrimaryCont,
                         letterSpacing = (-0.3).sp
                     )
                     Spacer(Modifier.height(4.dp))
-                    val links = mapOf(stringResource(R.string.disclaimer_wiki_link_KEYWORD) to AppUrls.GITHUB_WIKI)
+                    val links = mapOf(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.disclaimer_wiki_link_KEYWORD) to AppUrls.GITHUB_WIKI)
                     HyperlinkText(
-                        fullText = stringResource(R.string.disclaimer_introduction),
+                        fullText = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.disclaimer_introduction),
                         links = links,
                         baseColor = onPrimaryCont.copy(alpha = 0.80f),
                         linkColor = onPrimaryCont
@@ -135,7 +135,7 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
             ) {
                 SelectionContainer {
                     Text(
-                        text = stringResource(R.string.disclaimer_body),
+                        text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.disclaimer_body),
                         modifier = Modifier
                             .verticalScroll(scrollState)
                             .padding(18.dp),
@@ -181,7 +181,7 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                                 enabled = hasScrolledToBottom
                             )
                             Text(
-                                text = stringResource(R.string.disclaimer_checkbox_label),
+                                text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.disclaimer_checkbox_label),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (hasScrolledToBottom) MaterialTheme.colorScheme.onSurface
                                         else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
@@ -210,8 +210,8 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (!hasScrolledToBottom) stringResource(R.string.disclaimer_must_read)
-                                   else stringResource(R.string.general_continue),
+                            text = if (!hasScrolledToBottom) com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.disclaimer_must_read)
+                                   else com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_continue),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )

@@ -124,7 +124,7 @@ fun SmsChatCustomizationScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Chat customisation",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Chat customisation"),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 18.sp
@@ -153,7 +153,7 @@ fun SmsChatCustomizationScreen(
                             outgoingColorInt = null
                             incomingColorInt = null
                             textSizeSp = PreferenceManager.DEFAULT_SMS_CHAT_TEXT_SIZE
-                            Toast.makeText(context, "Customisation reset to default", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Customisation reset to default"), Toast.LENGTH_SHORT).show()
                         }
                     ) {
                         Icon(
@@ -278,7 +278,7 @@ fun SmsChatCustomizationScreen(
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(6.dp))
-                                                Text("Edit / Adjust")
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit / Adjust"))
                                             }
                                         }
 
@@ -286,7 +286,7 @@ fun SmsChatCustomizationScreen(
                                             onClick = {
                                                 SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
                                                 bgSpec = ChatBackgroundSpec()
-                                                Toast.makeText(context, "Default background restored", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default background restored"), Toast.LENGTH_SHORT).show()
                                             },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -300,7 +300,7 @@ fun SmsChatCustomizationScreen(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Remove")
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove"))
                                         }
                                     }
                                 }
@@ -317,7 +317,7 @@ fun SmsChatCustomizationScreen(
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Text(
-                                        text = "Solid background color",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Solid background color"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -478,13 +478,13 @@ fun SmsChatCustomizationScreen(
                                             )
                                             Column {
                                                 Text(
-                                                    text = "Text Size",
+                                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Text Size"),
                                                     style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = FontWeight.Medium,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    text = "Adjust font size inside chat bubbles",
+                                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust font size inside chat bubbles"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -520,9 +520,9 @@ fun SmsChatCustomizationScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("12 sp (Small)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text("16 sp (Default)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text("26 sp (Large)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("12 sp (Small)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("16 sp (Default)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("26 sp (Large)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -566,14 +566,14 @@ fun SmsChatCustomizationScreen(
             onSelectNone = {
                 SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
                 bgSpec = ChatBackgroundSpec()
-                Toast.makeText(context, "Default background applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default background applied"), Toast.LENGTH_SHORT).show()
                 showBgOptionsPopup = false
             },
             onSelectWallpaper = {
                 SmsChatCustomizationManager.setWallpaperBackground(context, prefs, effectiveAddress)
                 bgColorInt = null
                 bgSpec = SmsChatCustomizationManager.getBackgroundSpecForScope(prefs, effectiveAddress)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showBgOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -698,7 +698,7 @@ private fun RivoPillSegmentedTabs(
                     Icon(icon, contentDescription = null, tint = fgAnim, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = label,
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = fgAnim,
@@ -870,7 +870,7 @@ private fun LiveChatPreviewCard(
                                 )
                             ) {
                                 Text(
-                                    text = "Hey! How does this look?",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hey! How does this look?"),
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontSize = textSizeSp.coerceAtMost(21f).sp
                                     ),
@@ -878,7 +878,7 @@ private fun LiveChatPreviewCard(
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = "10:30 AM",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("10:30 AM"),
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                     color = inTextColor.copy(alpha = 0.68f),
                                     modifier = Modifier.align(Alignment.End)
@@ -906,7 +906,7 @@ private fun LiveChatPreviewCard(
                                 )
                             ) {
                                 Text(
-                                    text = "Clean, crisp & matches Ever Dialer!",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Clean, crisp & matches Ever Dialer!"),
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontSize = textSizeSp.coerceAtMost(21f).sp
                                     ),
@@ -914,7 +914,7 @@ private fun LiveChatPreviewCard(
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = "10:31 AM",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("10:31 AM"),
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                     color = outTextColor.copy(alpha = 0.68f),
                                     modifier = Modifier.align(Alignment.End)
@@ -1004,7 +1004,7 @@ private fun LiveChatPreviewCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Text message",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Text message"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )

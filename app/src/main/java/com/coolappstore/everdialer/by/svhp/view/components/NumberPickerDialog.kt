@@ -39,7 +39,7 @@ fun NumberPickerDialog(
                         .padding(20.dp)
                 ) {
                     Text(
-                        text = "Select Number",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Select Number"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 16.dp, start = 4.dp)
@@ -93,7 +93,7 @@ fun NumberPickerDialog(
                         onClick = onDismissRequest,
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                 }
             }

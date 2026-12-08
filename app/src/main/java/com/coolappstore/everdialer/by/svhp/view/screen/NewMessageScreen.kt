@@ -141,7 +141,7 @@ fun NewMessageScreen(
                 AnimatedTypingOutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Type a name or phone number", fontSize = 14.sp) },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Type a name or phone number"), fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
@@ -202,7 +202,7 @@ fun NewMessageScreen(
                                 color = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                "Start new SMS conversation",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Start new SMS conversation"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                             )

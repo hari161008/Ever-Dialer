@@ -731,7 +731,7 @@ fun MissedCallPopupContent(
                                 Spacer(modifier = Modifier.height(10.dp))
 
                                 Text(
-                                    text = if (isMissedCall) "Missed call $relativeTime, $ringText" else relativeTime,
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isMissedCall) "Missed call $relativeTime, $ringText" else relativeTime),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 12.sp
@@ -810,7 +810,7 @@ fun MissedCallPopupContent(
                                     )
                                     Spacer(modifier = Modifier.width(7.dp))
                                     Text(
-                                        text = "View call logs",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("View call logs"),
                                         style = MaterialTheme.typography.labelLarge.copy(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.5.sp,
@@ -882,7 +882,7 @@ fun MissedCallPopupContent(
                                     verticalArrangement = Arrangement.Center
                                 ) {
                                     Text(
-                                        text = if (isMissedCall) "Missed call $relativeTime, $ringText" else relativeTime,
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isMissedCall) "Missed call $relativeTime, $ringText" else relativeTime),
                                         style = MaterialTheme.typography.labelMedium.copy(
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 12.sp
@@ -975,7 +975,7 @@ fun MissedCallPopupContent(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "View call logs",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("View call logs"),
                                             style = MaterialTheme.typography.labelLarge.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 0.3.sp
@@ -1029,7 +1029,7 @@ fun MissedCallPopupContent(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "RESPOND WITH MESSAGE",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("RESPOND WITH MESSAGE"),
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 0.8.sp,
@@ -1093,7 +1093,7 @@ fun MissedCallPopupContent(
                                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                                                 ) {
                                                     Text(
-                                                        text = formatQuickReplyDisplay(text),
+                                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(formatQuickReplyDisplay(text)),
                                                         style = MaterialTheme.typography.bodyMedium.copy(
                                                             fontWeight = FontWeight.SemiBold,
                                                             fontSize = if (isLand) 13.sp else 13.sp
@@ -1275,7 +1275,7 @@ fun MissedCallPopupContent(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Custom Response",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Response"),
                                             style = MaterialTheme.typography.titleMedium.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 15.sp
@@ -1283,7 +1283,7 @@ fun MissedCallPopupContent(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Reply to ${contactName.ifBlank { phoneNumber }}",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Reply to ${contactName.ifBlank { phoneNumber }}"),
                                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -1313,7 +1313,7 @@ fun MissedCallPopupContent(
                                 OutlinedTextField(
                                     value = customMessageText,
                                     onValueChange = { customMessageText = it },
-                                    placeholder = { Text("Type a message...", fontSize = 14.sp) },
+                                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Type a message..."), fontSize = 14.sp) },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .focusRequester(customFocusRequester),
@@ -1362,7 +1362,7 @@ fun MissedCallPopupContent(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Send", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Send"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
 
@@ -1400,7 +1400,7 @@ fun MissedCallPopupContent(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Send response via",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Send response via"),
                                             style = MaterialTheme.typography.titleMedium.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 15.sp
@@ -1408,7 +1408,7 @@ fun MissedCallPopupContent(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = if (!chosenMsg.isNullOrBlank() && chosenMsg != "Type custom...") "\"${formatQuickReplyDisplay(chosenMsg)}\"" else "Custom message",
+                                            text = if (!chosenMsg.isNullOrBlank() && chosenMsg != "Type custom...") "\"${formatQuickReplyDisplay(chosenMsg)}\"" else com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom message"),
                                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                             color = MaterialTheme.colorScheme.primary,
                                             maxLines = 1,
@@ -1692,7 +1692,7 @@ fun MissedCallPopupContent(
                                     }
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Select SIM Card",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Select SIM Card"),
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 15.sp
@@ -1911,7 +1911,7 @@ fun MissedCallPopupContent(
                 }
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(
-                    text = title,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
@@ -1970,7 +1970,7 @@ fun MissedCallPopupContent(
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = label,
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
                     fontSize = if (isLandscape) 11.5.sp else 11.sp

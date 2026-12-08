@@ -191,7 +191,7 @@ fun SelectExistingContactDialog(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search contacts…") },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts…")) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Default.Search,
@@ -237,7 +237,7 @@ fun SelectExistingContactDialog(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                 )
                                 Text(
-                                    "No contacts found",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("No contacts found"),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyLarge
                                 )

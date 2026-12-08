@@ -74,7 +74,7 @@ fun CallCategoriesDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Category",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Category"),
                     style = MaterialTheme.typography.headlineSmall
                 )
                 IconButton(
@@ -94,7 +94,7 @@ fun CallCategoriesDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Choose which category pills are visible, and drag the handle to reorder them in the call logs section.",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which category pills are visible, and drag the handle to reorder them in the call logs section."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -233,12 +233,12 @@ fun CallCategoriesDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismissRequest) {
-                Text("Done")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
             }
         },
         dismissButton = {
             TextButton(onClick = { resetToDefault() }) {
-                Text("Default")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default"))
             }
         }
     )

@@ -656,7 +656,7 @@ class FloatingCallService : Service() {
                 }
             }
             Text(
-                text      = label,
+                text      = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                 style     = MaterialTheme.typography.labelSmall.copy(fontSize = if (isLandscape) 10.sp else 11.sp),
                 color     = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -710,7 +710,7 @@ class FloatingCallService : Service() {
                 }
             }
             Text(
-                text      = "Hangup",
+                text      = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hangup"),
                 style     = MaterialTheme.typography.labelSmall.copy(fontSize = if (isLandscape) 10.sp else 11.sp),
                 color     = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,

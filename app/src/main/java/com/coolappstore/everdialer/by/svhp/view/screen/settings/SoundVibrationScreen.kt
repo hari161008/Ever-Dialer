@@ -141,11 +141,11 @@ fun SoundVibrationScreen(navigator: DestinationsNavigator, highlightKey: String?
         AlertDialog(
             onDismissRequest = { showToneStyleDialog = false },
             icon = { Icon(Icons.Outlined.Audiotrack, null, tint = ColorPurple) },
-            title = { Text("Dial Pad Tone") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Dial Pad Tone")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose the sound that plays when you tap a dialpad key. Tap an option to preview it.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose the sound that plays when you tap a dialpad key. Tap an option to preview it."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -209,7 +209,7 @@ fun SoundVibrationScreen(navigator: DestinationsNavigator, highlightKey: String?
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showToneStyleDialog = false }) { Text("Done") }
+                TextButton(onClick = { showToneStyleDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }

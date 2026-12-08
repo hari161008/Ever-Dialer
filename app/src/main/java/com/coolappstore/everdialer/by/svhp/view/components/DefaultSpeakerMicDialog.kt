@@ -134,13 +134,13 @@ fun DefaultSpeakerMicDialog(
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Default speaker",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Default speaker"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Configure default call audio behavior",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Configure default call audio behavior"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -156,7 +156,7 @@ fun DefaultSpeakerMicDialog(
                     ) {
                         // Section: Speaker
                         Text(
-                            text = "Default Speaker",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Speaker"),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
@@ -232,12 +232,12 @@ fun DefaultSpeakerMicDialog(
                                 Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Use previously used configuration",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Use previously used configuration"),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = if (usePreviousConfig) FontWeight.Bold else FontWeight.Medium
                                     )
                                     Text(
-                                        "Automatically restore the speaker route used in your previous call",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Automatically restore the speaker route used in your previous call"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -260,7 +260,7 @@ fun DefaultSpeakerMicDialog(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Done")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
                     }
                     Spacer(Modifier.height(4.dp))
                 }

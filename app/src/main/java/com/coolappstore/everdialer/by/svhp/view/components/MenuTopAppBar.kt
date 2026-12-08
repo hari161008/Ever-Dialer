@@ -13,7 +13,7 @@ import androidx.navigation.NavController
 @Composable
 fun MenuTopAppBar(text: String, navController: NavController) {
     TopAppBar(
-        title = { Text(text, fontWeight = FontWeight.Bold) },
+        title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(text), fontWeight = FontWeight.Bold) },
         navigationIcon = {
             IconButton(onClick = { navController.popBackStack() }) {
                 Icon(Icons.Default.ArrowBack, contentDescription = null)

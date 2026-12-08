@@ -272,7 +272,7 @@ fun LiquidGlassElementsScreen(
                                     Icon(icon, contentDescription = null, tint = fgAnim, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = label,
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = fgAnim,
                                         maxLines = 1,
@@ -574,7 +574,7 @@ private fun EffectElementPreview(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "EVER DIALER • 123 456 7890",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("EVER DIALER • 123 456 7890"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
                     color = Color.White
@@ -591,7 +591,7 @@ private fun EffectElementPreview(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Real-time Live Preview",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Real-time Live Preview"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = Color.White.copy(alpha = 0.85f)
@@ -632,7 +632,7 @@ private fun EffectElementPreview(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "JKL",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("JKL"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
@@ -739,7 +739,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Blur Radius", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Blur Radius"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", blurRadius)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -766,7 +766,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Refraction Height", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Refraction Height"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", refractionHeight)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -793,7 +793,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Refraction Amount", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Refraction Amount"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", refractionAmount)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -820,7 +820,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Color Saturation", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Color Saturation"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.2f", saturation)}x",
                             style = MaterialTheme.typography.labelMedium,
@@ -847,7 +847,7 @@ private fun LiquidGlassConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Brightness", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Brightness"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             String.format("%.2f", brightness),
                             style = MaterialTheme.typography.labelMedium,
@@ -876,8 +876,8 @@ private fun LiquidGlassConfigDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Chromatic Aberration", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("Color dispersion on refraction edges", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Chromatic Aberration"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Color dispersion on refraction edges"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                         checked = chromaticAberration,
@@ -895,8 +895,8 @@ private fun LiquidGlassConfigDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Depth Effect", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("Simulates 3D curved lens refraction", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Depth Effect"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Simulates 3D curved lens refraction"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                         checked = depthEffect,
@@ -910,7 +910,7 @@ private fun LiquidGlassConfigDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
             }
         },
         dismissButton = {
@@ -927,7 +927,7 @@ private fun LiquidGlassConfigDialog(
                     depthEffect = def.depthEffect
                 }
             ) {
-                Text("Reset")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"))
             }
         }
     )
@@ -993,7 +993,7 @@ private fun BlurConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Blur Radius", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Blur Radius"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.1f", blurRadius)} dp",
                             style = MaterialTheme.typography.labelMedium,
@@ -1020,7 +1020,7 @@ private fun BlurConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Color Saturation", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Color Saturation"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "${String.format("%.2f", saturation)}x",
                             style = MaterialTheme.typography.labelMedium,
@@ -1043,7 +1043,7 @@ private fun BlurConfigDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
             }
         },
         dismissButton = {
@@ -1055,7 +1055,7 @@ private fun BlurConfigDialog(
                     saturation = def.saturation
                 }
             ) {
-                Text("Reset")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"))
             }
         }
     )

@@ -43,6 +43,12 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
     var showOngoingCallUIOnLockscreenWhenAnswered by remember {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, true))
     }
+    var showOngoingStatusBar by remember(settingsVersion) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_STATUS_BAR, true))
+    }
+    var showOngoingNavBar by remember(settingsVersion) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_NAV_BAR, true))
+    }
 
     val ongoingBgType = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_ONGOING_BG_TYPE, "none") ?: "none"
@@ -98,7 +104,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoAnimatedSection(delayMs = 0L) {
                         Column {
                             Text(
-                                "Full Screen Display",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Full Screen Display"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -132,6 +138,38 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                         prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, it)
                                     }
                                 )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                RivoSwitchListItem(
+                                    headline = "Show Status Bar",
+                                    supporting = "Display the system status bar on the ongoing call screen",
+                                    leadingIcon = Icons.Outlined.Visibility,
+                                    iconContainerColor = Color(0xFF009688),
+                                    checked = showOngoingStatusBar,
+                                    modifier = Modifier.settingsSearchHighlight("ongoing_show_status_bar", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = {
+                                        showOngoingStatusBar = it
+                                        prefs.setBoolean(PreferenceManager.KEY_ONGOING_SHOW_STATUS_BAR, it)
+                                    }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                RivoSwitchListItem(
+                                    headline = "Show Navigation Bar",
+                                    supporting = "Display the system navigation bar on the ongoing call screen",
+                                    leadingIcon = Icons.Outlined.Menu,
+                                    iconContainerColor = Color(0xFF3F51B5),
+                                    checked = showOngoingNavBar,
+                                    modifier = Modifier.settingsSearchHighlight("ongoing_show_nav_bar", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = {
+                                        showOngoingNavBar = it
+                                        prefs.setBoolean(PreferenceManager.KEY_ONGOING_SHOW_NAV_BAR, it)
+                                    }
+                                )
                             }
                         }
                     }
@@ -142,7 +180,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoAnimatedSection(delayMs = 20L) {
                         Column {
                             Text(
-                                "Appearance & Background",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Appearance & Background"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -236,7 +274,7 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoAnimatedSection(delayMs = 40L) {
                         Column {
                             Text(
-                                "Action Buttons",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Action Buttons"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

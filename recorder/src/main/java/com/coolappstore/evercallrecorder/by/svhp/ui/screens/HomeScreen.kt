@@ -125,7 +125,7 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Ever Call Recorder", fontWeight = FontWeight.Bold) },
+                title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Ever Call Recorder"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     if (onBackClick != null && !isSelectionMode) {
                         IconButton(onClick = onBackClick) {
@@ -298,15 +298,15 @@ fun HomeScreen(
             onDismissRequest = { showBulkDeleteConfirm = false },
             shape = recorderScaledShape(rememberRecorderAppRoundness(), 28f),
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete $count Recording${if (count != 1) "s" else ""}?") },
-            text  = { Text("This will permanently delete the selected recording${if (count != 1) "s" else ""}. This action cannot be undone.") },
+            title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Delete $count Recording${if (count != 1) "s" else ""}?")) },
+            text  = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("This will permanently delete the selected recording${if (count != 1) "s" else ""}. This action cannot be undone.")) },
             confirmButton = {
                 Button(
                     onClick = { showBulkDeleteConfirm = false; vm.deleteSelected(context) },
                     colors  = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Delete") }
+                ) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Delete")) }
             },
-            dismissButton = { TextButton(onClick = { showBulkDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showBulkDeleteConfirm = false }) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Cancel")) } }
         )
     }
 
@@ -343,7 +343,7 @@ private fun SelectionBar(
                 Icon(Icons.Rounded.Close, contentDescription = "Cancel selection", tint = MaterialTheme.colorScheme.onSurface)
             }
             Text(
-                text  = "$count selected",
+                text  = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("$count selected"),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -362,7 +362,7 @@ private fun SelectionBar(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.SelectAll, contentDescription = null, modifier = Modifier.size(14.dp))
-                        Text("Select All", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Select All"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -426,7 +426,7 @@ fun GlobalSearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 tint = searchBarFg
             )
             Text(
-                text = "Search in Ever Dialer",
+                text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Search in Ever Dialer"),
                 style = MaterialTheme.typography.bodyLarge,
                 color = searchBarFg,
                 maxLines = 1,
@@ -468,7 +468,7 @@ private fun FilterPillRow(
                 SortOption.entries.forEach { opt ->
                     val selected = sortConfig.field == opt.field && sortConfig.order == opt.order
                     DropdownMenuItem(
-                        text = { Text(opt.label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
+                        text = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(opt.label), fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
                         leadingIcon = { Icon(opt.icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
                         trailingIcon = if (selected) {{ Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp)) }} else null,
                         onClick = { onSortChange(SortConfig(opt.field, opt.order)); showSortMenu = false }
@@ -486,7 +486,7 @@ private fun FilterPill(label: String, selected: Boolean, icon: ImageVector, trai
     Surface(onClick = onClick, shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), color = containerColor, contentColor = contentColor, tonalElevation = 0.dp) {
         Row(modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(label), style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
             if (trailingIcon != null) Icon(trailingIcon, contentDescription = null, modifier = Modifier.size(14.dp))
         }
     }
@@ -505,7 +505,7 @@ private enum class SortOption(val label: String, val field: SortField, val order
 
 @Composable
 private fun DateGroupHeader(label: String, modifier: Modifier = Modifier) {
-    Text(text = label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.padding(horizontal = 20.dp, vertical = 6.dp))
+    Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.padding(horizontal = 20.dp, vertical = 6.dp))
 }
 
 // ── Recording group card ──────────────────────────────────────────────────────
@@ -663,7 +663,7 @@ private fun RecordingRow(
     val isIncoming = item.direction == "in"
     val accentColor = if (isIncoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
     val directionIcon  = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade
-    val directionLabel = if (isIncoming) "Incoming" else "Outgoing"
+    val directionLabel = if (isIncoming) com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Incoming") else com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Outgoing")
     val timeStr    = item.date?.let { java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(it) } ?: ""
     val displayName = when {
         item.isMergedCall || item.isMultiCall -> {
@@ -877,11 +877,11 @@ private fun RecordingRow(
                         Icon(imageVector = directionIcon, contentDescription = null, tint = accentColor, modifier = Modifier.size(11.dp))
                         Text(text = directionLabel, style = MaterialTheme.typography.labelSmall, color = accentColor)
                         if (timeStr.isNotBlank()) {
-                            Text("\u00b7", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("\u00b7"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(timeStr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (item.sizeBytes > 0) {
-                            Text("\u00b7", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("\u00b7"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(formatSize(item.sizeBytes), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -935,7 +935,7 @@ private fun RecordingRow(
             shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f)
         ) {
             DropdownMenuItem(
-                text = { Text("Select") },
+                text = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Select")) },
                 leadingIcon = { Icon(Icons.Outlined.CheckCircle, contentDescription = null) },
                 onClick = { showMenu = false; onEnterSelectionMode() }
             )
@@ -950,7 +950,7 @@ private fun RecordingRow(
                 )
             }
             DropdownMenuItem(
-                text = { Text("Share") },
+                text = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Share")) },
                 leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
                 onClick = {
                     showMenu = false
@@ -963,7 +963,7 @@ private fun RecordingRow(
                 }
             )
             DropdownMenuItem(
-                text = { Text("View Info") },
+                text = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("View Info")) },
                 leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
                 onClick = { showMenu = false; showInfoDialog = true }
             )
@@ -974,7 +974,7 @@ private fun RecordingRow(
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             DropdownMenuItem(
-                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                text = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Delete"), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                 onClick = { showMenu = false; showDeleteConfirm = true }
             )
@@ -987,12 +987,12 @@ private fun RecordingRow(
             onDismissRequest = { showDeleteConfirm = false },
             shape = recorderScaledShape(rememberRecorderAppRoundness(), 28f),
             icon  = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete Recording?") },
+            title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Delete Recording?")) },
             text  = { Text("This will permanently delete the recording of ${item.contactName ?: item.phoneNumber}. This action cannot be undone.") },
             confirmButton = {
-                Button(onClick = { showDeleteConfirm = false; vm.deleteRecording(context, item) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Delete") }
+                Button(onClick = { showDeleteConfirm = false; vm.deleteRecording(context, item) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Delete")) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Cancel")) } }
         )
     }
 
@@ -1013,7 +1013,7 @@ private fun RecordingInfoDialog(item: com.coolappstore.evercallrecorder.by.svhp.
                 Icon(imageVector = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade, contentDescription = null, tint = accentColor, modifier = Modifier.size(24.dp))
             }
         },
-        title = { Text("Recording Info", fontWeight = FontWeight.SemiBold) },
+        title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Recording Info"), fontWeight = FontWeight.SemiBold) },
         text  = {
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 if (item.isMultiCall) {
@@ -1035,21 +1035,21 @@ private fun RecordingInfoDialog(item: com.coolappstore.evercallrecorder.by.svhp.
                 InfoRow("Favourite", if (item.isFavourite) "Yes" else "No")
                 if (item.noteText.isNotBlank()) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("Note", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Note"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Text(item.noteText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Close")) } }
     )
 }
 
 @Composable
 private fun InfoRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f))
-        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(0.6f), textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f))
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(value), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(0.6f), textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1077,13 +1077,13 @@ private fun CallRecordingDisabledBanner(onClick: () -> Unit, modifier: Modifier 
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Call recording is turned off",
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Call recording is turned off"),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White
                 )
                 Text(
-                    text = "Calls aren't being monitored or recorded. Tap to turn it on in Settings.",
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Calls aren't being monitored or recorded. Tap to turn it on in Settings."),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.9f)
                 )
@@ -1113,8 +1113,8 @@ private fun EmptyState(isFavourites: Boolean, hasQuery: Boolean) {
             Box(modifier = Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
                 Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
             }
-            Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-            Text(text = body,  style = MaterialTheme.typography.bodySmall,  color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(body),  style = MaterialTheme.typography.bodySmall,  color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

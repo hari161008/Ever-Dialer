@@ -261,7 +261,7 @@ fun DialpadCustomisationScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Preview",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor()
                     )
@@ -376,7 +376,7 @@ fun DialpadCustomisationScreen(
                                                         )
                                                         Spacer(modifier = Modifier.height(12.dp))
                                                         Text(
-                                                            text = "Device Wallpaper",
+                                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Device Wallpaper"),
                                                             style = MaterialTheme.typography.titleMedium,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -482,7 +482,7 @@ fun DialpadCustomisationScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(10.dp))
                                                 Text(
-                                                    "Search contacts...",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts..."),
                                                     fontSize = 15.sp,
                                                     color = previewTextSecondary,
                                                     maxLines = 1,
@@ -543,7 +543,7 @@ fun DialpadCustomisationScreen(
                                                 Spacer(modifier = Modifier.width(12.dp))
                                                 Column {
                                                     Text(
-                                                        "Account Info",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Account Info"),
                                                         fontSize = 15.sp,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = previewTextPrimary,
@@ -575,7 +575,7 @@ fun DialpadCustomisationScreen(
                                                 Spacer(modifier = Modifier.width(12.dp))
                                                 Column {
                                                     Text(
-                                                        "Sim Rupees",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Sim Rupees"),
                                                         fontSize = 15.sp,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = previewTextPrimary,
@@ -1073,7 +1073,7 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "Number Pad Height",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Number Pad Height"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -1106,12 +1106,12 @@ fun DialpadCustomisationScreen(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
                                         Text(
-                                            "Dialpad Container Height",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad Container Height"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Medium
                                         )
                                         Text(
-                                            "Scale dialpad buttons and container",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Scale dialpad buttons and container"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1210,7 +1210,7 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 50L) {
                 Column {
                     Text(
-                        "Button Spacing & Size",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Button Spacing & Size"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -1259,7 +1259,7 @@ fun DialpadCustomisationScreen(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
                                         Text(
-                                            "Spacing & Button Dimensions",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Spacing & Button Dimensions"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -1431,7 +1431,7 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 60L) {
                 Column {
                     Text(
-                        "Buttons Style",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Buttons Style"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -1481,7 +1481,7 @@ fun DialpadCustomisationScreen(
             RivoAnimatedSection(delayMs = 80L) {
                 Column {
                     Text(
-                        "Custom Background",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Background"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -1530,7 +1530,7 @@ fun DialpadCustomisationScreen(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Edit / Adjust")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit / Adjust"))
                                     }
                                 }
 
@@ -1540,7 +1540,7 @@ fun DialpadCustomisationScreen(
                                         prefs.setString(PreferenceManager.KEY_DIALPAD_BG_TYPE, "none")
                                         prefs.setString(PreferenceManager.KEY_DIALPAD_BG_PATH, "")
                                         BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                                        Toast.makeText(context, "Default background restored", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default background restored"), Toast.LENGTH_SHORT).show()
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -1554,7 +1554,7 @@ fun DialpadCustomisationScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Remove")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove"))
                                 }
                             }
                         }
@@ -1619,7 +1619,7 @@ fun DialpadCustomisationScreen(
                 prefs.setString(PreferenceManager.KEY_DIALPAD_BG_PATH, "")
                 prefs.setFloat(PreferenceManager.KEY_DIALPAD_BG_LUMINANCE, -1f)
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default background applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default background applied"), Toast.LENGTH_SHORT).show()
                 showOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -1629,7 +1629,7 @@ fun DialpadCustomisationScreen(
                 prefs.setString(PreferenceManager.KEY_DIALPAD_BG_PATH, "")
                 prefs.setFloat(PreferenceManager.KEY_DIALPAD_BG_LUMINANCE, -1f)
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -1678,7 +1678,7 @@ fun DialpadCustomisationScreen(
         AlertDialog(
             onDismissRequest = { showButtonStyleDialog = false },
             icon = { Icon(Icons.Outlined.GridView, null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Button Style") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Button Style")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(
@@ -1717,14 +1717,14 @@ fun DialpadCustomisationScreen(
                                 Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        label,
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                                 else MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        desc,
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(desc),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                                 else MaterialTheme.colorScheme.onSurfaceVariant
@@ -1740,7 +1740,7 @@ fun DialpadCustomisationScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showButtonStyleDialog = false }) { Text("Done") }
+                TextButton(onClick = { showButtonStyleDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }
@@ -1761,7 +1761,7 @@ private fun DialpadPercentSliderRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = label,
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface

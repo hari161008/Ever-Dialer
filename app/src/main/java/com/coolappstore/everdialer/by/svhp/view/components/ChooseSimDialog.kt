@@ -74,7 +74,7 @@ private fun RivoChoiceDialogHeader(title: String, icon: ImageVector) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -121,13 +121,13 @@ private fun RivoChoiceRow(
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    label,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                 )
                 if (subLabel != null) {
                     Text(
-                        subLabel,
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(subLabel),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -186,7 +186,7 @@ fun ChooseSimDialog(
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End)
-                    ) { Text("Cancel") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                 }
             }
         }
@@ -240,7 +240,7 @@ fun ChooseDefaultNumberDialog(
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End)
-                    ) { Text("Cancel") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                 }
             }
         }

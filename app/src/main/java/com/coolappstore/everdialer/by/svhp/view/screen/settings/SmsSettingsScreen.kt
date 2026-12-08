@@ -357,12 +357,12 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Not Default SMS App",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Not Default SMS App"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        "Tap to set as default to send and receive messages",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap to set as default to send and receive messages"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -371,7 +371,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     onClick = { DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context) },
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Set Default")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Set Default"))
                                 }
                             }
                         }
@@ -553,7 +553,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         val options = listOf("call" to "Direct Call", "read" to "Mark as Read / Unread", "delete" to "Delete Conversation", "none" to "None")
         AlertDialog(
             onDismissRequest = { showSwipeRightDialog = false },
-            title = { Text("Swipe Right Action") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe Right Action")) },
             text = {
                 Column {
                     options.forEach { (action, label) ->
@@ -575,13 +575,13 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSwipeRightDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showSwipeRightDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
@@ -590,7 +590,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         val options = listOf("call" to "Direct Call", "read" to "Mark as Read / Unread", "delete" to "Delete Conversation", "none" to "None")
         AlertDialog(
             onDismissRequest = { showSwipeLeftDialog = false },
-            title = { Text("Swipe Left Action") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe Left Action")) },
             text = {
                 Column {
                     options.forEach { (action, label) ->
@@ -612,13 +612,13 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSwipeLeftDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showSwipeLeftDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }

@@ -276,7 +276,7 @@ fun SmsScreen(
     val groupConversations: (List<SmsConversation>) -> Map<String, List<SmsConversation>> = remember {
         { convList ->
             convList.groupBy { conv ->
-                if (conv.date <= 0) "Older" else formatDateHeader(conv.date)
+                if (conv.date <= 0) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Older") else formatDateHeader(conv.date)
             }
         }
     }
@@ -472,7 +472,7 @@ fun SmsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Messages",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Messages"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -599,7 +599,7 @@ fun SmsScreen(
                                             chipRowState.animateScrollToItem(index)
                                         }
                                     },
-                                    label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelMedium) },
                                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (50f / 28f)).dp),
                                     border = null,
                                     colors = FilterChipDefaults.filterChipColors(
@@ -927,14 +927,14 @@ fun SmsScreen(
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Set as Default SMS App",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Set as Default SMS App"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     Spacer(Modifier.height(2.dp))
                                     Text(
-                                        "Allow Ever Dialer to send, receive, and manage your text messages seamlessly.",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Allow Ever Dialer to send, receive, and manage your text messages seamlessly."),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                     )
@@ -981,13 +981,13 @@ fun SmsScreen(
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "SMS Permission Required",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("SMS Permission Required"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onErrorContainer
                                     )
                                     Text(
-                                        "Tap to grant SMS permissions so Ever Dialer can display your conversations.",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap to grant SMS permissions so Ever Dialer can display your conversations."),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onErrorContainer
                                     )
@@ -1024,13 +1024,13 @@ fun SmsScreen(
                                     }
                                 }
                                 Text(
-                                    "SMS is disabled",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("SMS is disabled"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    "Turn on SMS in settings to view and send messages",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Turn on SMS in settings to view and send messages"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -1042,7 +1042,7 @@ fun SmsScreen(
                                     },
                                     shape = RoundedCornerShape(LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp)
                                 ) {
-                                    Text("Open SMS Settings")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Open SMS Settings"))
                                 }
                             }
                         }
@@ -1081,13 +1081,13 @@ fun SmsScreen(
                                             }
                                         }
                                         Text(
-                                            "No starred messages",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("No starred messages"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            "Star important messages by long pressing them in any chat",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Star important messages by long pressing them in any chat"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1292,13 +1292,13 @@ fun SmsScreen(
                                         }
                                     }
                                     Text(
-                                        "No scheduled messages",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("No scheduled messages"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        "Scheduled messages from all chats will appear here",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Scheduled messages from all chats will appear here"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1441,7 +1441,7 @@ fun SmsScreen(
                                                     },
                                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                                 ) {
-                                                    Text("Cancel", style = MaterialTheme.typography.labelMedium)
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), style = MaterialTheme.typography.labelMedium)
                                                 }
                                                 Spacer(Modifier.width(8.dp))
                                                 Button(
@@ -1457,7 +1457,7 @@ fun SmsScreen(
                                                     },
                                                     shape = RoundedCornerShape(LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp)
                                                 ) {
-                                                    Text("Send now", style = MaterialTheme.typography.labelMedium)
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Send now"), style = MaterialTheme.typography.labelMedium)
                                                 }
                                             }
                                         }
@@ -1512,7 +1512,7 @@ fun SmsScreen(
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        "Start a conversation by tapping the button below",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Start a conversation by tapping the button below"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1848,8 +1848,8 @@ fun SmsScreen(
         AlertDialog(
             onDismissRequest = { threadToDelete = null },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text(if (moveToTrash) "Move to trash?" else "Delete conversation?") },
-            text = { Text(if (moveToTrash) "Move conversation with ${conv.contactName ?: conv.address} to trash?" else "Delete conversation with ${conv.contactName ?: conv.address}?") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Move to trash?" else "Delete conversation?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Move conversation with ${conv.contactName ?: conv.address} to trash?" else "Delete conversation with ${conv.contactName ?: conv.address}?")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1869,12 +1869,12 @@ fun SmsScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (moveToTrash) "Move to trash" else "Delete")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Move to trash" else "Delete"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { threadToDelete = null }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1886,8 +1886,8 @@ fun SmsScreen(
         AlertDialog(
             onDismissRequest = { showDeleteMultipleDialog = false },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text(if (moveToTrash) "Move ${selectedThreadIds.size} conversations to trash?" else "Delete ${selectedThreadIds.size} conversations?") },
-            text = { Text(if (moveToTrash) "Selected conversations will be moved to trash." else "All messages in the selected conversations will be permanently deleted.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Move ${selectedThreadIds.size} conversations to trash?" else "Delete ${selectedThreadIds.size} conversations?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Selected conversations will be moved to trash." else "All messages in the selected conversations will be permanently deleted.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1908,12 +1908,12 @@ fun SmsScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (moveToTrash) "Move to trash" else "Delete All")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Move to trash" else "Delete All"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteMultipleDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1924,8 +1924,8 @@ fun SmsScreen(
         AlertDialog(
             onDismissRequest = { showDefaultSmsRequiredDialog = false },
             icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Default SMS app required") },
-            text = { Text("Android requires Ever Dialer to be set as the default SMS app to delete messages or conversations from your device.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default SMS app required")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Android requires Ever Dialer to be set as the default SMS app to delete messages or conversations from your device.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1933,12 +1933,12 @@ fun SmsScreen(
                         DefaultSmsManager.requestDefaultSms(defaultSmsLauncher, context)
                     }
                 ) {
-                    Text("Set as default")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Set as default"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDefaultSmsRequiredDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1949,8 +1949,8 @@ fun SmsScreen(
         AlertDialog(
             onDismissRequest = { showBlockMultipleDialog = false },
             icon = { Icon(Icons.Outlined.Block, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Block ${selectedThreadIds.size} conversations?") },
-            text = { Text("Calls and messages from the selected numbers will be blocked.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block ${selectedThreadIds.size} conversations?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Calls and messages from the selected numbers will be blocked.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1966,12 +1966,12 @@ fun SmsScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Block")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showBlockMultipleDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -2004,7 +2004,7 @@ private fun SelectionActionButton(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = label,
+            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
             color = if (enabled) tint else tint.copy(alpha = 0.38f),
             maxLines = 1,
@@ -2308,7 +2308,7 @@ private fun SmsLoadingView() {
             }
 
             Text(
-                text = "Loading messages…",
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Loading messages…"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = pulseAlpha)
             )

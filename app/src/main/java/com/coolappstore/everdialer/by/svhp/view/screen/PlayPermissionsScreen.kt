@@ -454,7 +454,7 @@ fun PlayPermissionsScreen(
                         contentColor = onPrimaryCont
                     ) {
                         Text(
-                            text = "Skip",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Skip"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -485,7 +485,7 @@ fun PlayPermissionsScreen(
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            text = "App Permissions",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("App Permissions"),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = onPrimaryCont,
@@ -493,7 +493,7 @@ fun PlayPermissionsScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Ever Dialer requires the following permissions to handle phone calls, contacts, floating heads, and messages.",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer requires the following permissions to handle phone calls, contacts, floating heads, and messages."),
                             style = MaterialTheme.typography.bodySmall,
                             color = onPrimaryCont.copy(alpha = 0.78f),
                             lineHeight = 16.sp
@@ -515,7 +515,7 @@ fun PlayPermissionsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Setup Progress",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Setup Progress"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium
@@ -657,13 +657,13 @@ private fun PermissionRow(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = label,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = onSurface
                 )
                 Text(
-                    text = description,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(description),
                     style = MaterialTheme.typography.bodySmall,
                     color = onSurfaceVar,
                     lineHeight = 15.sp

@@ -315,7 +315,7 @@ fun BackupSettingsScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = label,
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
                                         color = fgAnim
@@ -353,7 +353,7 @@ fun BackupSettingsScreen(
                     RivoAnimatedSection(delayMs = 60L) {
                         Column {
                             Text(
-                                text = "Select data to include in your backup file",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Select data to include in your backup file"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -381,7 +381,7 @@ fun BackupSettingsScreen(
                                     ) {
                                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text("Save Backup", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save Backup"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     }
 
                                     Button(
@@ -399,13 +399,13 @@ fun BackupSettingsScreen(
                                     ) {
                                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text("Share Backup", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Share Backup"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     }
                                 }
                                 CardDivider()
                                 RivoSwitchListItem(
                                     headline = "Backup settings",
-                                    supporting = "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, app lock, PC sync & widgets",
+                                    supporting = "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, speed dial, ring haptics, app lock, PC sync & widgets",
                                     leadingIcon = Icons.Outlined.Settings,
                                     iconContainerColor = Color(0xFF4CAF50),
                                     checked = backupSettings,
@@ -488,7 +488,7 @@ fun BackupSettingsScreen(
                     RivoAnimatedSection(delayMs = 50L) {
                         Column {
                             Text(
-                                text = "Select an .everdialer backup file from your storage",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Select an .everdialer backup file from your storage"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -534,7 +534,7 @@ fun BackupSettingsScreen(
                                     ) {
                                         Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text(if (selectedRestoreFile != null) "Choose Another File" else "Browse Backup File")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (selectedRestoreFile != null) "Choose Another File" else "Browse Backup File"))
                                     }
                                 }
                             }
@@ -548,7 +548,7 @@ fun BackupSettingsScreen(
                         RivoAnimatedSection(delayMs = 100L) {
                             Column {
                                 Text(
-                                    text = "Select items to restore from this file",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Select items to restore from this file"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -556,7 +556,7 @@ fun BackupSettingsScreen(
                                 RivoExpressiveCard {
                                     RivoSwitchListItem(
                                         headline = "Restore settings",
-                                        supporting = if (contents.hasSettings || contents.hasLiquidGlass) "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, app lock, PC sync & widgets" else "Not present in this backup",
+                                        supporting = if (contents.hasSettings || contents.hasLiquidGlass) "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, speed dial, ring haptics, app lock, PC sync & widgets" else "Not present in this backup",
                                         leadingIcon = Icons.Outlined.Settings,
                                         iconContainerColor = Color(0xFF4CAF50),
                                         checked = restoreSettings,
@@ -656,7 +656,7 @@ fun BackupSettingsScreen(
                             ) {
                                 Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Restore Selected", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Restore Selected"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                             }
                         }
                     }
@@ -674,8 +674,8 @@ fun BackupSettingsScreen(
                 onDismissRequest = {},
                 confirmButton = {},
                 icon = { CircularProgressIndicator(modifier = Modifier.size(36.dp)) },
-                title = { Text("Creating Backup…", fontWeight = FontWeight.Bold) },
-                text = { Text("Please wait while your backup archive is being created.") }
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Creating Backup…"), fontWeight = FontWeight.Bold) },
+                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Please wait while your backup archive is being created.")) }
             )
         }
         is BackupScreenState.Restoring -> {
@@ -683,19 +683,19 @@ fun BackupSettingsScreen(
                 onDismissRequest = {},
                 confirmButton = {},
                 icon = { CircularProgressIndicator(modifier = Modifier.size(36.dp)) },
-                title = { Text("Restoring Backup…", fontWeight = FontWeight.Bold) },
-                text = { Text("Please wait while your selected data is restored.") }
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Restoring Backup…"), fontWeight = FontWeight.Bold) },
+                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Please wait while your selected data is restored.")) }
             )
         }
         is BackupScreenState.BackupSuccess -> {
             AlertDialog(
                 onDismissRequest = { screenState = BackupScreenState.Idle },
                 icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = ColorGreen, modifier = Modifier.size(36.dp)) },
-                title = { Text("Backup Created", fontWeight = FontWeight.Bold) },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Backup Created"), fontWeight = FontWeight.Bold) },
                 text = { Text("Your backup file has been created successfully:\n${state.path}") },
                 confirmButton = {
                     TextButton(onClick = { screenState = BackupScreenState.Idle }) {
-                        Text("OK")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"))
                     }
                 }
             )
@@ -704,11 +704,11 @@ fun BackupSettingsScreen(
             AlertDialog(
                 onDismissRequest = { screenState = BackupScreenState.Idle },
                 icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = ColorGreen, modifier = Modifier.size(36.dp)) },
-                title = { Text("Restore Complete", fontWeight = FontWeight.Bold) },
-                text = { Text("Your data and settings have been restored successfully. It is recommended to restart the app to apply all visual changes.") },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Restore Complete"), fontWeight = FontWeight.Bold) },
+                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Your data and settings have been restored successfully. It is recommended to restart the app to apply all visual changes.")) },
                 confirmButton = {
                     TextButton(onClick = { screenState = BackupScreenState.Idle }) {
-                        Text("OK")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"))
                     }
                 }
             )
@@ -717,11 +717,11 @@ fun BackupSettingsScreen(
             AlertDialog(
                 onDismissRequest = { screenState = BackupScreenState.Idle },
                 icon = { Icon(Icons.Default.Error, contentDescription = null, tint = ColorRed, modifier = Modifier.size(36.dp)) },
-                title = { Text("Operation Failed", fontWeight = FontWeight.Bold) },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Operation Failed"), fontWeight = FontWeight.Bold) },
                 text = { Text(state.message) },
                 confirmButton = {
                     TextButton(onClick = { screenState = BackupScreenState.Idle }) {
-                        Text("OK")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"))
                     }
                 }
             )

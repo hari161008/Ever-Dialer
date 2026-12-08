@@ -41,8 +41,9 @@ fun PetalButton(
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
+    val roundScale = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f) / 28f
     val corner by animateDpAsState(
-        targetValue = if (pressed) 14.dp else height / 2,
+        targetValue = ((if (pressed) 14f else height.value / 2f) * roundScale).dp,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "petalButtonCorner",
     )

@@ -138,7 +138,7 @@ fun SearchFilterButton(modifier: Modifier = Modifier, size: androidx.compose.ui.
             modifier = Modifier.widthIn(min = 280.dp, max = 330.dp)
         ) {
             Text(
-                "Filter results",
+                com.coolappstore.everdialer.by.svhp.controller.util.tr("Filter results"),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)

@@ -81,7 +81,7 @@ fun PermissionDeniedView(
         ) {
             Icon(icon, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(buttonLabel, fontWeight = FontWeight.SemiBold)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(buttonLabel), fontWeight = FontWeight.SemiBold)
         }
     }
 }

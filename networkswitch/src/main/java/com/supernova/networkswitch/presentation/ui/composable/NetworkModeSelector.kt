@@ -1,13 +1,14 @@
 package com.supernova.networkswitch.presentation.ui.composable
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.supernova.networkswitch.domain.model.NetworkMode
+import com.supernova.networkswitch.presentation.ui.components.nsScaledShape
+import com.supernova.networkswitch.presentation.ui.components.nsTr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -22,7 +23,7 @@ fun NetworkModeSelector(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = label,
+            text = nsTr(label),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -35,10 +36,10 @@ fun NetworkModeSelector(
             onExpandedChange = { expanded = !expanded }
         ) {
             OutlinedTextField(
-                value = selectedMode.displayName,
+                value = nsTr(selectedMode.displayName),
                 onValueChange = { },
                 readOnly = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = nsScaledShape(16f),
                 trailingIcon = {
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                 },
@@ -56,13 +57,14 @@ fun NetworkModeSelector(
 
             ExposedDropdownMenu(
                 expanded = expanded,
-                onDismissRequest = { expanded = false }
+                onDismissRequest = { expanded = false },
+                shape = nsScaledShape(16f)
             ) {
                 availableModes.forEach { mode ->
                     DropdownMenuItem(
                         text = {
                             Text(
-                                text = mode.displayName,
+                                text = nsTr(mode.displayName),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (mode == selectedMode) FontWeight.Bold else FontWeight.Normal,
                                 color = if (mode == selectedMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface

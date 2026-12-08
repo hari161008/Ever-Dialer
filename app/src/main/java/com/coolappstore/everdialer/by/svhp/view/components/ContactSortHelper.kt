@@ -235,7 +235,7 @@ fun ContactSortButton(
             modifier = Modifier.widthIn(min = 230.dp)
         ) {
             Text(
-                text = "Sort contacts by",
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Sort contacts by"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -251,7 +251,7 @@ fun ContactSortButton(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = option.label,
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,

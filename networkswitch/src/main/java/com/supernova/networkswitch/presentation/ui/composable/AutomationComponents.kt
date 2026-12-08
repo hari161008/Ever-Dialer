@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -34,11 +33,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.supernova.networkswitch.domain.model.AppAutomationMode
 import com.supernova.networkswitch.domain.model.AutomationMode
-import com.supernova.networkswitch.presentation.ui.components.NetworkSwitchCardShape
+import com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchCornerRadius
+import com.supernova.networkswitch.presentation.ui.components.nsCardShape
+import com.supernova.networkswitch.presentation.ui.components.nsPillShape
+import com.supernova.networkswitch.presentation.ui.components.nsScaledShape
+import com.supernova.networkswitch.presentation.ui.components.nsTr
 import com.supernova.networkswitch.util.LaunchableAppInfo
 
 /**
- * A pair of circular radio buttons for choosing between "Mode A" and "Mode B", used by every
+ * A pair of radio buttons for choosing between "Mode A" and "Mode B", used by every
  * automation rule below.
  */
 @Composable
@@ -48,9 +51,10 @@ fun ModeABSelector(
     onSelected: (AutomationMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val pillShape = nsPillShape()
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = label,
+            text = nsTr(label),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -60,7 +64,7 @@ fun ModeABSelector(
             val modeAInteractionSource = remember { MutableInteractionSource() }
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
+                    .clip(pillShape)
                     .clickable(
                         interactionSource = modeAInteractionSource,
                         indication = null,
@@ -72,13 +76,13 @@ fun ModeABSelector(
                     selected = selected == AutomationMode.MODE_A,
                     onClick = { onSelected(AutomationMode.MODE_A) }
                 )
-                Text(text = "Mode A", style = MaterialTheme.typography.bodyMedium)
+                Text(text = nsTr("Mode A"), style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(modifier = Modifier.width(16.dp))
             val modeBInteractionSource = remember { MutableInteractionSource() }
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
+                    .clip(pillShape)
                     .clickable(
                         interactionSource = modeBInteractionSource,
                         indication = null,
@@ -90,7 +94,7 @@ fun ModeABSelector(
                     selected = selected == AutomationMode.MODE_B,
                     onClick = { onSelected(AutomationMode.MODE_B) }
                 )
-                Text(text = "Mode B", style = MaterialTheme.typography.bodyMedium)
+                Text(text = nsTr("Mode B"), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -109,7 +113,7 @@ private fun AutomationCardHeader(
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                .background(MaterialTheme.colorScheme.secondaryContainer, nsPillShape()),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -121,9 +125,9 @@ private fun AutomationCardHeader(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(text = nsTr(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                text = subtitle,
+                text = nsTr(subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -149,7 +153,7 @@ fun ScreenStateAutomationCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -165,7 +169,7 @@ fun ScreenStateAutomationCard(
             if (enabled) {
                 Spacer(modifier = Modifier.height(18.dp))
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = nsScaledShape(16f),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -204,7 +208,7 @@ fun BatterySaverAutomationCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -220,7 +224,7 @@ fun BatterySaverAutomationCard(
             if (enabled) {
                 Spacer(modifier = Modifier.height(18.dp))
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = nsScaledShape(16f),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -260,7 +264,7 @@ fun AppLaunchAutomationCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -278,7 +282,7 @@ fun AppLaunchAutomationCard(
 
                 if (!hasUsageAccess) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = nsScaledShape(16f),
                         color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -292,7 +296,7 @@ fun AppLaunchAutomationCard(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Usage Access required",
+                                    text = nsTr("Usage Access required"),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -300,13 +304,13 @@ fun AppLaunchAutomationCard(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "This app needs Usage Access permission to detect which app is currently open.",
+                                text = nsTr("This app needs Usage Access permission to detect which app is currently open."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
                             Spacer(modifier = Modifier.height(10.dp))
-                            FilledTonalButton(onClick = onGrantUsageAccessClick, shape = RoundedCornerShape(14.dp)) {
-                                Text("Grant Usage Access")
+                            FilledTonalButton(onClick = onGrantUsageAccessClick, shape = nsScaledShape(14f)) {
+                                Text(nsTr("Grant Usage Access"))
                             }
                         }
                     }
@@ -314,7 +318,7 @@ fun AppLaunchAutomationCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = nsScaledShape(16f),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth().clickable {
                         showPicker = true
@@ -327,14 +331,16 @@ fun AppLaunchAutomationCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Select Apps",
+                                text = nsTr("Select Apps"),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = if (isLoadingApps) "Loading apps…"
-                                       else if (configuredCount == 0) "No apps configured yet"
-                                       else "$configuredCount app${if (configuredCount == 1) "" else "s"} configured",
+                                text = nsTr(
+                                    if (isLoadingApps) "Loading apps…"
+                                    else if (configuredCount == 0) "No apps configured yet"
+                                    else "$configuredCount app${if (configuredCount == 1) "" else "s"} configured"
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -384,7 +390,7 @@ private fun AppPickerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = nsScaledShape(24f),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 6.dp,
             modifier = Modifier
@@ -397,7 +403,7 @@ private fun AppPickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Select Apps",
+                        text = nsTr("Select Apps"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
@@ -411,7 +417,7 @@ private fun AppPickerDialog(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    placeholder = { Text("Search apps") },
+                    placeholder = { Text(nsTr("Search apps")) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
@@ -421,7 +427,7 @@ private fun AppPickerDialog(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = nsScaledShape(16f)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -435,7 +441,7 @@ private fun AppPickerDialog(
                     apps.isEmpty() -> {
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                             Text(
-                                text = "No apps found on this device",
+                                text = nsTr("No apps found on this device"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -447,7 +453,7 @@ private fun AppPickerDialog(
                         // loaded yet" case, so this never fires just from opening the picker.
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                             Text(
-                                text = "No apps match \"$query\"",
+                                text = nsTr("No apps match \"$query\""),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -480,6 +486,11 @@ private fun AppModeRow(
     mode: AppAutomationMode,
     onModeChange: (AppAutomationMode) -> Unit
 ) {
+    val iconShape = nsScaledShape(10f)
+    val appRoundness = LocalNetworkSwitchCornerRadius.current.value.coerceAtLeast(0f)
+    val outerCorner = (appRoundness * (20f / 28f)).dp
+    val innerCorner = (appRoundness * (4f / 28f)).dp
+
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (app.icon != null) {
@@ -488,13 +499,13 @@ private fun AppModeRow(
                     contentDescription = null,
                     modifier = Modifier
                         .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(iconShape)
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, iconShape)
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -513,11 +524,26 @@ private fun AppModeRow(
                 AppAutomationMode.MODE_B to "Mode B"
             )
             options.forEachIndexed { index, (optionMode, optionLabel) ->
+                val segShape = when (index) {
+                    0 -> RoundedCornerShape(
+                        topStart = outerCorner,
+                        bottomStart = outerCorner,
+                        topEnd = innerCorner,
+                        bottomEnd = innerCorner
+                    )
+                    options.lastIndex -> RoundedCornerShape(
+                        topStart = innerCorner,
+                        bottomStart = innerCorner,
+                        topEnd = outerCorner,
+                        bottomEnd = outerCorner
+                    )
+                    else -> RoundedCornerShape(innerCorner)
+                }
                 SegmentedButton(
                     selected = mode == optionMode,
                     onClick = { onModeChange(optionMode) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                    label = { Text(optionLabel, style = MaterialTheme.typography.labelMedium) }
+                    shape = segShape,
+                    label = { Text(nsTr(optionLabel), style = MaterialTheme.typography.labelMedium) }
                 )
             }
         }
@@ -535,7 +561,7 @@ fun AutomationNotificationsCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {

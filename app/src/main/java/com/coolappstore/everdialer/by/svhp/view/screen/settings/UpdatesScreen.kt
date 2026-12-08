@@ -299,15 +299,15 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                         }
                     }
                 },
-                title = { Text("Download Failed", fontWeight = FontWeight.Bold) },
-                text = { Text("Something went wrong while downloading the update. Please check your internet connection and try again.") },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Download Failed"), fontWeight = FontWeight.Bold) },
+                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Something went wrong while downloading the update. Please check your internet connection and try again.")) },
                 confirmButton = {
                     Button(
                         onClick = { downloadState = DownloadState.Idle },
                         shape = RoundedCornerShape(updatesScaledRadius(16f)),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("OK")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"))
                     }
                 }
             )
@@ -520,7 +520,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                     }
                                 },
                                 shape = RoundedCornerShape(updatesScaledRadius(10f)),
-                                label = { Text("Hours") }
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Hours")) }
                             )
                             FilterChip(
                                 selected = notifyUpdatesUnit == "days",
@@ -532,7 +532,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                     }
                                 },
                                 shape = RoundedCornerShape(updatesScaledRadius(10f)),
-                                label = { Text("Days") }
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Days")) }
                             )
                         }
                     }
@@ -648,7 +648,7 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "EVER DIALER",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("EVER DIALER"),
                     style = MaterialTheme.typography.labelSmall,
                     color = tagColor,
                     fontWeight = FontWeight.Bold,
@@ -677,13 +677,13 @@ private fun ExpressiveUpdateHeroCard(checkState: CheckState) {
 
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            text = title,
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = titleColor
                         )
                         Text(
-                            text = subtitle,
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = subtitleColor
                         )
@@ -887,7 +887,7 @@ private fun ExpressiveStatCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = label,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                     style = MaterialTheme.typography.labelSmall,
                     color = subtextColor,
                     maxLines = 1
@@ -954,7 +954,7 @@ private fun ExpressiveActionArea(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Try Again", fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Try Again"), fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -977,7 +977,7 @@ private fun ExpressiveActionArea(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.width(12.dp))
-                    Text("Checking for updates…", fontWeight = FontWeight.Medium)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Checking for updates…"), fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -995,7 +995,7 @@ private fun ExpressiveActionArea(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Check for Updates", fontWeight = FontWeight.SemiBold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Check for Updates"), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1062,7 +1062,7 @@ private fun ExpressiveReleaseNotesCard(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            "New Release",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("New Release"),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.SemiBold
@@ -1139,14 +1139,14 @@ private fun ExpressiveReleaseNotesCard(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    "You're on the latest build",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("You're on the latest build"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
 
                                 Text(
-                                    "There are no pending updates. You're enjoying the most recent version of Ever Dialer.",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("There are no pending updates. You're enjoying the most recent version of Ever Dialer."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1170,7 +1170,7 @@ private fun ExpressiveReleaseNotesCard(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Text(
-                                                "View Installed Version Notes",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("View Installed Version Notes"),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onPrimary,
                                                 fontWeight = FontWeight.SemiBold
@@ -1214,13 +1214,13 @@ private fun ExpressiveReleaseNotesCard(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                "Couldn't check for updates",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Couldn't check for updates"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                "Unable to reach the GitHub releases repository. Please verify your connection.",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Unable to reach the GitHub releases repository. Please verify your connection."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1267,7 +1267,7 @@ private fun NotesShimmerPlaceholder() {
 private fun ReleaseNotesText(rawNotes: String?) {
     if (rawNotes.isNullOrBlank()) {
         Text(
-            "No release notes were provided for this version.",
+            com.coolappstore.everdialer.by.svhp.controller.util.tr("No release notes were provided for this version."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1590,16 +1590,18 @@ private fun PermissionToDownloadDialog(
         },
         title = {
             Text(
-                if (readyToInstall) "Install Update?" else "Download Update?",
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(if (readyToInstall) "Install Update?" else "Download Update?"),
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
-                if (readyToInstall)
-                    "Ever Dialer v$latestVersion has already been downloaded. Would you like to install it now?"
-                else
-                    "Ever Dialer v$latestVersion is available (you have v$currentVersion). The APK will be downloaded to your Downloads folder."
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                    if (readyToInstall)
+                        "Ever Dialer v$latestVersion has already been downloaded. Would you like to install it now?"
+                    else
+                        "Ever Dialer v$latestVersion is available (you have v$currentVersion). The APK will be downloaded to your Downloads folder."
+                )
             )
         },
         confirmButton = {
@@ -1608,7 +1610,7 @@ private fun PermissionToDownloadDialog(
                 shape = RoundedCornerShape(updatesScaledRadius(16f)),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text(if (readyToInstall) "Install Now" else "Download")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (readyToInstall) "Install Now" else "Download"))
             }
         },
         dismissButton = {
@@ -1616,7 +1618,7 @@ private fun PermissionToDownloadDialog(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(updatesScaledRadius(16f))
             ) {
-                Text("Not Now")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Not Now"))
             }
         }
     )
@@ -1679,7 +1681,7 @@ private fun DownloadingDialog(latestVersion: String, progress: Float) {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "Installing when ready…",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Installing when ready…"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1734,7 +1736,7 @@ private fun CompareReleaseNotesSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Compare Release Notes",
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Compare Release Notes"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -1760,7 +1762,7 @@ private fun CompareReleaseNotesSheet(
                 )
             } else {
                 Text(
-                    "Showing release notes for your installed version.",
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Showing release notes for your installed version."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1805,7 +1807,7 @@ private fun CompareReleaseNotesSheet(
                 shape = RoundedCornerShape(updatesScaledRadius(16f)),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Close", fontWeight = FontWeight.Bold)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1846,7 +1848,7 @@ private fun ExpressiveSegmentedTab(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    label,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = fg,

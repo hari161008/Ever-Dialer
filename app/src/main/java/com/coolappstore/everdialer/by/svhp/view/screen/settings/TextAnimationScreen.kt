@@ -242,7 +242,7 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Preview",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp)
@@ -714,7 +714,7 @@ private fun TextAnimChoiceDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 options.forEach { option ->
@@ -737,14 +737,14 @@ private fun TextAnimChoiceDialog(
                                 onClick = { onSelect(option.key) }
                             )
                             Spacer(Modifier.width(12.dp))
-                            Text(option.label, style = MaterialTheme.typography.bodyLarge)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
         }
     )
 }

@@ -65,32 +65,32 @@ fun StorageLocationDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = recorderScaledShape(rememberRecorderAppRoundness(), 28f),
-        title = { Text(stringResource(R.string.storage_choice_title), fontWeight = FontWeight.SemiBold) },
+        title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_title), fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = stringResource(R.string.storage_choice_description),
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(4.dp))
                 StorageOptionCard(
                     icon = Icons.Outlined.Folder,
-                    title = stringResource(R.string.storage_choice_folder_title),
-                    description = stringResource(R.string.storage_choice_folder_description),
+                    title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_title),
+                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_description),
                     onClick = onChooseFolder
                 )
                 StorageOptionCard(
                     icon = Icons.Outlined.Lock,
-                    title = stringResource(R.string.storage_choice_private_title),
-                    description = stringResource(R.string.storage_choice_private_description),
+                    title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_title),
+                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_description),
                     onClick = onChoosePrivate
                 )
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.general_cancel)) }
+            TextButton(onClick = onDismiss) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_cancel)) }
         }
     )
 }

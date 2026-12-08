@@ -176,11 +176,11 @@ fun CallLogsSettingsScreen(
         AlertDialog(
             onDismissRequest = { showCallUIDialog = false },
             icon = { Icon(Icons.Default.Dashboard, null, tint = ColorOrange) },
-            title = { Text("Calls Section Elements") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Calls Section Elements")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Toggle which stat cards appear in the Calls home screen, and drag the handle to reorder them.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Toggle which stat cards appear in the Calls home screen, and drag the handle to reorder them."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -222,7 +222,7 @@ fun CallLogsSettingsScreen(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(Modifier.width(10.dp))
-                                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(
                                             checked = callUIChecked(itemKey),
                                             onCheckedChange = { setCallUIChecked(itemKey, it) },
@@ -283,10 +283,10 @@ fun CallLogsSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showCallUIDialog = false }) { Text("Done") }
+                TextButton(onClick = { showCallUIDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             },
             dismissButton = {
-                TextButton(onClick = { resetCallUIToDefault() }) { Text("Default") }
+                TextButton(onClick = { resetCallUIToDefault() }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default")) }
             }
         )
     }
@@ -314,11 +314,11 @@ fun CallLogsSettingsScreen(
         AlertDialog(
             onDismissRequest = { showDefaultCategoryDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorPurple) },
-            title = { Text("Default Category") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Category")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which category opens when the call logs screen starts.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which category opens when the call logs screen starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -373,7 +373,7 @@ fun CallLogsSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }
@@ -401,7 +401,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Calls Screen Elements",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Calls Screen Elements"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -480,7 +480,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "Grouping & History",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Grouping & History"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -524,7 +524,7 @@ fun CallLogsSettingsScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "In call logs, long pressing the all button will show a menu to choose grouped based on number or by date.",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("In call logs, long pressing the all button will show a menu to choose grouped based on number or by date."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -569,7 +569,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 55L) {
                 Column {
                     Text(
-                        "Caller & Entry Display",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Caller & Entry Display"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -626,7 +626,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 70L) {
                 Column {
                     Text(
-                        "Time & Duration",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Time & Duration"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -707,7 +707,7 @@ fun CallLogsSettingsScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Reset missed call duration every",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset missed call duration every"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -743,7 +743,7 @@ fun CallLogsSettingsScreen(
                                     prefs.setString(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_UNIT, "hours")
                                 },
                                 enabled = autoResetMissedCallDurationEnabled,
-                                label = { Text("Hours") }
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Hours")) }
                             )
                             FilterChip(
                                 selected = autoResetMissedCallDurationUnit == "days",
@@ -752,7 +752,7 @@ fun CallLogsSettingsScreen(
                                     prefs.setString(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_UNIT, "days")
                                 },
                                 enabled = autoResetMissedCallDurationEnabled,
-                                label = { Text("Days") }
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Days")) }
                             )
                         }
                         Row(
@@ -765,7 +765,7 @@ fun CallLogsSettingsScreen(
                                     MissedCallDurationStore.clear(context)
                                     prefs.setLong(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_LAST_RESET, System.currentTimeMillis())
                                     prefs.notifyChanged()
-                                    Toast.makeText(context, "Missed call duration reset", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Missed call duration reset"), Toast.LENGTH_SHORT).show()
                                 },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
@@ -779,7 +779,7 @@ fun CallLogsSettingsScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Reset right now")
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset right now"))
                             }
                         }
                     }
@@ -789,7 +789,7 @@ fun CallLogsSettingsScreen(
             RivoAnimatedSection(delayMs = 85L) {
                 Column {
                     Text(
-                        "Auto Cleanup",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Auto Cleanup"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -843,7 +843,7 @@ fun CallLogsSettingsScreen(
                                     autoDeleteUnknownUnit = "days"
                                     prefs.setString(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_UNIT, "days")
                                 },
-                                label = { Text("Days") }
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Days")) }
                             )
                             FilterChip(
                                 selected = autoDeleteUnknownUnit == "hours",
@@ -851,7 +851,7 @@ fun CallLogsSettingsScreen(
                                     autoDeleteUnknownUnit = "hours"
                                     prefs.setString(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_UNIT, "hours")
                                 },
-                                label = { Text("Hours") }
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Hours")) }
                             )
                         }
                     }

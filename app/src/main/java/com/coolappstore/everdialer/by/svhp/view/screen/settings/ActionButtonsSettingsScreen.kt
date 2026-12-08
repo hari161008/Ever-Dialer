@@ -187,7 +187,7 @@ fun ActionButtonsSettingsScreen(
                 RivoAnimatedSection(delayMs = 0L) {
                     Column {
                         Text(
-                            "Layout & Behavior",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Layout & Behavior"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -224,7 +224,7 @@ fun ActionButtonsSettingsScreen(
                 RivoAnimatedSection(delayMs = 20L) {
                     Column {
                         Text(
-                            "Sizing",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Sizing"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -245,12 +245,12 @@ fun ActionButtonsSettingsScreen(
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Container Height",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Container Height"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Adjust the height of the container in the ongoing call screen",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust the height of the container in the ongoing call screen"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -282,9 +282,9 @@ fun ActionButtonsSettingsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Compact", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Compact"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("${(containerHeight * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                                    Text("Tall", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Tall"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
 
                                 HorizontalDivider(
@@ -306,12 +306,12 @@ fun ActionButtonsSettingsScreen(
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Icon Size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Icon Size"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Adjust the size of the ongoing call icons",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust the size of the ongoing call icons"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -343,9 +343,9 @@ fun ActionButtonsSettingsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Small", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Small"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("${(elementSize * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                                    Text("Large", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Large"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
 
                                 HorizontalDivider(
@@ -367,12 +367,12 @@ fun ActionButtonsSettingsScreen(
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Hang Up Button Width",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Hang Up Button Width"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Adjust the width of the hang up button",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust the width of the hang up button"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -406,7 +406,7 @@ fun ActionButtonsSettingsScreen(
                                                 )
                                                 if (hangupWidth > 0.5f) {
                                                     Text(
-                                                        "End Call",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("End Call"),
                                                         color = Color.White,
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold
@@ -447,9 +447,9 @@ fun ActionButtonsSettingsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Narrow", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Narrow"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("${(hangupWidth * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                                    Text("Full Width", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Full Width"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -499,7 +499,7 @@ private fun FeatureButtonsPreview(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "Preview",
+            com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview"),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
@@ -528,7 +528,7 @@ private fun FeatureButtonsPreview(
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        "Reset Layout",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset Layout"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -569,7 +569,7 @@ private fun FeatureButtonsPreview(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    spec.label,
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(spec.label),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (itemEnabled) FontWeight.Medium else FontWeight.Normal
                                 )
@@ -716,7 +716,7 @@ private fun FeatureButtonsPreview(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(22.dp))
                                 if (hangupWidth > 0.5f) {
-                                    Text("End Call", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("End Call"), color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }

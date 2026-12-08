@@ -60,10 +60,10 @@ fun M3DropdownField(
         modifier         = modifier.padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         OutlinedTextField(
-            value         = selected.label,
+            value         = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(selected.label),
             onValueChange = {},
             readOnly      = true,
-            label         = { Text(label) },
+            label         = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(label)) },
             trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             colors        = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
             shape         = recorderScaledShape(appRoundness, 14f),
@@ -78,10 +78,10 @@ fun M3DropdownField(
                 DropdownMenuItem(
                     text = {
                         Column {
-                            Text(option.label)
+                            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(option.label))
                             option.description?.let { desc ->
                                 Text(
-                                    text = desc,
+                                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(desc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = LocalContentColor.current.copy(alpha = 0.7f)
                                 )

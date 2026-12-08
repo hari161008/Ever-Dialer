@@ -277,17 +277,19 @@ fun CallLogTileSimple(
         else                        -> Icons.Default.Call
     }
     val showMissedCallDuration = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SHOW_MISSED_CALL_DURATION, false) }
-    val ringDurationText = if (isBlocked && log.duration > 0) "${log.duration}s rang" else if (isMissed && showMissedCallDuration && log.duration > 0) "${log.duration}s rang" else null
+    val ringDurationText = if ((isBlocked || (isMissed && showMissedCallDuration)) && log.duration > 0) com.coolappstore.everdialer.by.svhp.controller.util.tr("${log.duration}s rang") else null
     val durationText = if (isMissed || isBlocked) ringDurationText else if (log.duration > 0) android.text.format.DateUtils.formatElapsedTime(log.duration) else null
 
     val count = if (log.count > 1) log.count else if (log.callIds.size > 1) log.callIds.size else if (log.types.size > 1) log.types.size else 1
-    val baseHeadline = when (log.type) {
-        CallLog.Calls.INCOMING_TYPE -> "Incoming"
-        CallLog.Calls.OUTGOING_TYPE -> "Outgoing"
-        CallLog.Calls.MISSED_TYPE   -> "Missed"
-        CallLog.Calls.BLOCKED_TYPE  -> "Blocked"
-        else                        -> "Call"
-    }
+    val baseHeadline = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+        when (log.type) {
+            CallLog.Calls.INCOMING_TYPE -> "Incoming"
+            CallLog.Calls.OUTGOING_TYPE -> "Outgoing"
+            CallLog.Calls.MISSED_TYPE   -> "Missed"
+            CallLog.Calls.BLOCKED_TYPE  -> "Blocked"
+            else                        -> "Call"
+        }
+    )
 
     RivoListItem(
         headline = if (count > 1) "$baseHeadline ($count)" else baseHeadline,

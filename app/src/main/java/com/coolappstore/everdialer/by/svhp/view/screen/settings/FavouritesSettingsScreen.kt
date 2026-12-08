@@ -72,7 +72,7 @@ fun FavouritesSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Layout Style",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Layout Style"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -97,7 +97,7 @@ fun FavouritesSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Profile Picture",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

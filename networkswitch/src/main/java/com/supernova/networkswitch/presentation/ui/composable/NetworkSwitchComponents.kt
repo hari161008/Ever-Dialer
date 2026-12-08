@@ -2,8 +2,6 @@ package com.supernova.networkswitch.presentation.ui.composable
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
@@ -20,7 +18,10 @@ import androidx.compose.ui.unit.dp
 import com.supernova.networkswitch.domain.model.CompatibilityState
 import com.supernova.networkswitch.domain.model.ControlMethod
 import com.supernova.networkswitch.domain.model.NetworkMode
-import com.supernova.networkswitch.presentation.ui.components.NetworkSwitchCardShape
+import com.supernova.networkswitch.presentation.ui.components.nsCardShape
+import com.supernova.networkswitch.presentation.ui.components.nsPillShape
+import com.supernova.networkswitch.presentation.ui.components.nsScaledShape
+import com.supernova.networkswitch.presentation.ui.components.nsTr
 
 private fun ControlMethod.displayName() = if (this == ControlMethod.SHIZUKU) "Shizuku" else "Root"
 
@@ -32,7 +33,7 @@ private fun ControlMethod.displayName() = if (this == ControlMethod.SHIZUKU) "Sh
 fun MasterSwitchOffBanner(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = nsScaledShape(14f),
         color = MaterialTheme.colorScheme.error
     ) {
         Row(
@@ -49,7 +50,7 @@ fun MasterSwitchOffBanner(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
-                text = "4G/5G Switcher is turned off",
+                text = nsTr("4G/5G Switcher is turned off"),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onError
@@ -71,7 +72,7 @@ fun MasterSwitchCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -83,16 +84,18 @@ fun MasterSwitchCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Enable 4G/5G Switcher",
+                    text = nsTr("Enable 4G/5G Switcher"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = if (enabled)
-                        "The feature is active. Turn off to fully disable it, including in the background."
-                    else
-                        "Off by default. Turn on to allow this feature to check compatibility and switch network modes.",
+                    text = nsTr(
+                        if (enabled)
+                            "The feature is active. Turn off to fully disable it, including in the background."
+                        else
+                            "Off by default. Turn on to allow this feature to check compatibility and switch network modes."
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -115,7 +118,7 @@ private fun StatusIconBadge(
     Box(
         modifier = Modifier
             .size(64.dp)
-            .background(containerColor, CircleShape),
+            .background(containerColor, nsPillShape()),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -136,7 +139,7 @@ fun CompatibilityCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -151,7 +154,7 @@ fun CompatibilityCard(
                     CircularProgressIndicator(modifier = Modifier.size(40.dp))
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Checking compatibility…",
+                        text = nsTr("Checking compatibility…"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -166,7 +169,7 @@ fun CompatibilityCard(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Device Compatible",
+                        text = nsTr("Device Compatible"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -174,10 +177,10 @@ fun CompatibilityCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(50),
+                        shape = nsPillShape(),
                     ) {
                         Text(
-                            text = "Using ${currentControlMethod.displayName()}",
+                            text = nsTr("Using ${currentControlMethod.displayName()}"),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.Medium,
@@ -194,17 +197,19 @@ fun CompatibilityCard(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "${compatibilityState.method.displayName()} Access Denied",
+                        text = nsTr("${compatibilityState.method.displayName()} Access Denied"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (compatibilityState.method == ControlMethod.ROOT)
-                            "Please grant root access to use this app"
-                        else
-                            "Please grant Shizuku permission or install Shizuku",
+                        text = nsTr(
+                            if (compatibilityState.method == ControlMethod.ROOT)
+                                "Please grant root access to use this app"
+                            else
+                                "Please grant Shizuku permission or install Shizuku"
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -212,8 +217,8 @@ fun CompatibilityCard(
                     Spacer(modifier = Modifier.height(20.dp))
                     FilledTonalButton(
                         onClick = onRetryClick,
-                        shape = RoundedCornerShape(16.dp)
-                    ) { Text("Retry", fontWeight = FontWeight.SemiBold) }
+                        shape = nsScaledShape(16f)
+                    ) { Text(nsTr("Retry"), fontWeight = FontWeight.SemiBold) }
                 }
                 
                 is CompatibilityState.Incompatible -> {
@@ -224,14 +229,14 @@ fun CompatibilityCard(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Device Not Compatible",
+                        text = nsTr("Device Not Compatible"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = compatibilityState.reason,
+                        text = nsTr(compatibilityState.reason),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -239,8 +244,8 @@ fun CompatibilityCard(
                     Spacer(modifier = Modifier.height(20.dp))
                     FilledTonalButton(
                         onClick = onRetryClick,
-                        shape = RoundedCornerShape(16.dp)
-                    ) { Text("Retry", fontWeight = FontWeight.SemiBold) }
+                        shape = nsScaledShape(16f)
+                    ) { Text(nsTr("Retry"), fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -257,7 +262,7 @@ fun NetworkToggleCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -270,7 +275,7 @@ fun NetworkToggleCard(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                        .background(MaterialTheme.colorScheme.primaryContainer, nsPillShape()),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -282,7 +287,7 @@ fun NetworkToggleCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "Network Mode",
+                    text = nsTr("Network Mode"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -291,24 +296,26 @@ fun NetworkToggleCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = nsScaledShape(18f),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = if (currentMode != null) currentMode.displayName else "Network mode unavailable",
+                        text = if (currentMode != null) nsTr(currentMode.displayName) else nsTr("Network mode unavailable"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (currentMode != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (currentMode != null) {
-                            "Tap below to switch to the configured alternate mode"
-                        } else {
-                            "Unable to detect current network mode"
-                        },
+                        text = nsTr(
+                            if (currentMode != null) {
+                                "Tap below to switch to the configured alternate mode"
+                            } else {
+                                "Unable to detect current network mode"
+                            }
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -320,7 +327,7 @@ fun NetworkToggleCard(
             Button(
                 onClick = onToggleClick,
                 enabled = !isLoading && currentMode != null,
-                shape = RoundedCornerShape(18.dp),
+                shape = nsScaledShape(18f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
@@ -333,7 +340,7 @@ fun NetworkToggleCard(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                 }
-                Text(text = toggleButtonText, fontWeight = FontWeight.SemiBold)
+                Text(text = nsTr(toggleButtonText), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -343,7 +350,7 @@ fun NetworkToggleCard(
 fun QuickSettingsHintCard(modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer
         ),
@@ -358,7 +365,7 @@ fun QuickSettingsHintCard(modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .background(MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.12f), CircleShape),
+                    .background(MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.12f), nsPillShape()),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -371,14 +378,14 @@ fun QuickSettingsHintCard(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Pro Tip",
+                    text = nsTr("Pro Tip"),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Add the \"Network Switch Toggle\" tile to your Quick Settings for instant network switching. Pull down your notification panel, tap the pencil icon, and add the tile.",
+                    text = nsTr("Add the \"Network Switch Toggle\" tile to your Quick Settings for instant network switching. Pull down your notification panel, tap the pencil icon, and add the tile."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )

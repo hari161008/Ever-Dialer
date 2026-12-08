@@ -46,7 +46,7 @@ fun MoveContactDialog(
                     )
                     if (targets.isEmpty()) {
                         Text(
-                            "No other storage destinations found on this device.",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("No other storage destinations found on this device."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
@@ -69,10 +69,10 @@ fun MoveContactDialog(
                             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(16.dp))
                             Column {
-                                Text(target.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(target.label), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 if (target.subLabel != null) {
                                     Text(
-                                        target.subLabel,
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(target.subLabel),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -84,7 +84,7 @@ fun MoveContactDialog(
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                 }
             }
         }

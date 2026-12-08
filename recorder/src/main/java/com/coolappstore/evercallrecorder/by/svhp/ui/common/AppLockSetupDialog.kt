@@ -340,10 +340,10 @@ private fun MethodChooserStep(
             Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(28.dp))
         }
         Spacer(modifier = Modifier.height(20.dp))
-        Text("Set Up App Lock", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Set Up App Lock"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            "Choose how you'd like to confirm it's really you before Ever Call Recorder opens.",
+            com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Choose how you'd like to confirm it's really you before Ever Call Recorder opens."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -381,7 +381,7 @@ private fun MethodChooserStep(
                              else Settings.ACTION_FINGERPRINT_ENROLL
                 context.startActivity(Intent(action))
             }) {
-                Text("Set up a fingerprint or face in system settings")
+                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Set up a fingerprint or face in system settings"))
             }
         }
     }
@@ -419,8 +419,8 @@ private fun MethodOptionCard(
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
+                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
             }
         }
     }
@@ -443,9 +443,9 @@ private fun PinEntryStep(
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val pinInfoContent: @Composable () -> Unit = {
-        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(8.dp))
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(36.dp))
         PinDotsRow(
             length = pinSlotCount ?: pinValue.length.coerceAtLeast(1),
@@ -528,10 +528,10 @@ private fun PasswordStep(
                 .verticalScroll(scrollState)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Create a Password", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Create a Password"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                "Use at least $APP_LOCK_PASSWORD_MIN_LENGTH characters.",
+                com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Use at least $APP_LOCK_PASSWORD_MIN_LENGTH characters."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -552,7 +552,7 @@ private fun PasswordStep(
             }
             AnimatedVisibility(visible = errorText != null) {
                 Text(
-                    text = errorText.orEmpty(),
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(errorText.orEmpty()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 10.dp)
@@ -568,7 +568,7 @@ private fun PasswordStep(
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("Set Password", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Set Password"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.height(24.dp))
     }
@@ -603,7 +603,7 @@ private fun BiometricStep(
     }
 
     val textContent: @Composable () -> Unit = {
-        Text("Confirm It's You", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Confirm It's You"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = errorText ?: "Follow the system prompt to enable biometric unlock.",
@@ -614,9 +614,9 @@ private fun BiometricStep(
         Spacer(modifier = Modifier.height(28.dp))
         AnimatedVisibility(visible = errorText != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Button(onClick = onRetry, shape = CircleShape) { Text("Try Again") }
+                Button(onClick = onRetry, shape = CircleShape) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Try Again")) }
                 Spacer(modifier = Modifier.height(8.dp))
-                TextButton(onClick = onUseAnotherMethod) { Text("Use PIN or Password instead") }
+                TextButton(onClick = onUseAnotherMethod) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Use PIN or Password instead")) }
             }
         }
     }
@@ -669,7 +669,7 @@ private fun SuccessStep(method: AppPreferences.AppLockMethod) {
             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
         }
         Spacer(modifier = Modifier.height(20.dp))
-        Text("App Lock Enabled", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("App Lock Enabled"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             "Protected with ${appLockMethodLabel(method)}",

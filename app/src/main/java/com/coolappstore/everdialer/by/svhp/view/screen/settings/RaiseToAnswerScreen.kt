@@ -96,7 +96,7 @@ fun RaiseToAnswerScreen(navigator: DestinationsNavigator, highlightKey: String? 
                                 Icon(Icons.Outlined.ErrorOutline, null, tint = MaterialTheme.colorScheme.error)
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    "This device is missing the proximity or motion sensor required for Raise to Answer.",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("This device is missing the proximity or motion sensor required for Raise to Answer."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

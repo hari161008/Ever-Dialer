@@ -265,7 +265,7 @@ fun PermissionsContent(
                         contentColor = onPrimaryCont
                     ) {
                         Text(
-                            text = stringResource(R.string.permissions_skip),
+                            text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_skip),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -292,7 +292,7 @@ fun PermissionsContent(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = stringResource(R.string.permissions_title),
+                        text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = onPrimaryCont,
@@ -300,7 +300,7 @@ fun PermissionsContent(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.permissions_intro),
+                        text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_intro),
                         style = MaterialTheme.typography.bodySmall,
                         color = onPrimaryCont.copy(alpha = 0.78f),
                         lineHeight = 16.sp
@@ -321,7 +321,7 @@ fun PermissionsContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Setup Progress", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Setup Progress"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
                     Text("$grantedCount / $totalCount", style = MaterialTheme.typography.labelMedium, color = primary, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(
@@ -342,21 +342,21 @@ fun PermissionsContent(
             ) {
                 PermissionRow(
                     icon = Icons.Outlined.DeveloperMode,
-                    label = stringResource(R.string.permission_shizuku_label),
-                    description = stringResource(R.string.permission_shizuku_description),
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_label),
+                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_description),
                     granted = status.shizukuRunning && status.shizukuPermissionGranted,
                     statusOverride = when {
-                        !status.shizukuRunning           -> stringResource(R.string.permission_shizuku_not_running)
-                        !status.shizukuPermissionGranted -> stringResource(R.string.permissions_status_required)
+                        !status.shizukuRunning           -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_not_running)
+                        !status.shizukuPermissionGranted -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_status_required)
                         else                             -> null
                     }
                 )
-                PermissionRow(Icons.Outlined.Notifications,       stringResource(R.string.permission_notifications_label), stringResource(R.string.permission_notifications_description), status.notificationsGranted)
-                PermissionRow(Icons.Outlined.Contacts,            stringResource(R.string.permission_contacts_label),      stringResource(R.string.permission_contacts_description),      status.contactsGranted)
-                PermissionRow(Icons.Outlined.Phone,               stringResource(R.string.permission_phone_state_label),   stringResource(R.string.permission_phone_state_description),   status.phoneStateGranted)
-                PermissionRow(Icons.Outlined.History,             stringResource(R.string.permission_call_log_label),      stringResource(R.string.permission_call_log_description),      status.callLogGranted)
-                PermissionRow(Icons.Outlined.BatteryChargingFull, stringResource(R.string.permission_battery_label),       stringResource(R.string.permission_battery_description),       status.batteryExempted)
-                PermissionRow(Icons.Outlined.FolderOpen,          stringResource(R.string.settings_recording_folder_label), stringResource(R.string.permission_storage_description),     status.storageSelected)
+                PermissionRow(Icons.Outlined.Notifications,       com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_notifications_label), com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_notifications_description), status.notificationsGranted)
+                PermissionRow(Icons.Outlined.Contacts,            com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_contacts_label),      com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_contacts_description),      status.contactsGranted)
+                PermissionRow(Icons.Outlined.Phone,               com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_phone_state_label),   com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_phone_state_description),   status.phoneStateGranted)
+                PermissionRow(Icons.Outlined.History,             com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_call_log_label),      com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_call_log_description),      status.callLogGranted)
+                PermissionRow(Icons.Outlined.BatteryChargingFull, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_battery_label),       com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_battery_description),       status.batteryExempted)
+                PermissionRow(Icons.Outlined.FolderOpen,          com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_recording_folder_label), com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_storage_description),     status.storageSelected)
             }
 
             // ── Action button ──────────────────────────────────────────────────
@@ -377,9 +377,9 @@ fun PermissionsContent(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = when {
-                                status.isComplete()    -> stringResource(R.string.general_continue)
-                                !status.shizukuRunning -> stringResource(R.string.permission_shizuku_open)
-                                else                   -> stringResource(R.string.permissions_grant_access)
+                                status.isComplete()    -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_continue)
+                                !status.shizukuRunning -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_open)
+                                else                   -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_grant_access)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold

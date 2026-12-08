@@ -126,7 +126,7 @@ fun NavigationSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Navigation Options",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Navigation Options"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -228,11 +228,11 @@ fun NavigationSettingsScreen(
         AlertDialog(
             onDismissRequest = { showDefaultTabDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorIndigo) },
-            title = { Text("Default Tab Section") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Tab Section")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which tab opens when the app starts.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which tab opens when the app starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -287,7 +287,7 @@ fun NavigationSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultTabDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultTabDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }

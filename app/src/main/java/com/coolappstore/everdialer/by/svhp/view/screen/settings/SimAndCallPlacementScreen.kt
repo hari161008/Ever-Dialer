@@ -138,7 +138,7 @@ fun SimAndCallPlacementScreen(
         }
         AlertDialog(
             onDismissRequest = { showSimDialog = false },
-            title = { Text("Default SIM") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default SIM")) },
             text = {
                 Column {
                     simOptions.forEach { (index, label) ->
@@ -161,7 +161,7 @@ fun SimAndCallPlacementScreen(
                                 onClick = selectOption
                             )
                             Text(
-                                text = label,
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.padding(start = 8.dp)
                             )
@@ -171,7 +171,7 @@ fun SimAndCallPlacementScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showSimDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -431,7 +431,7 @@ internal fun openSystemAdditionalSettings(context: Context) {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         } catch (_: Exception) {
-            Toast.makeText(context, "Couldn't open system settings", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Couldn't open system settings"), Toast.LENGTH_SHORT).show()
         }
     }
 }

@@ -81,7 +81,7 @@ fun AutoHapticsSettingsScreen(
             // Hero
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = petalContainerShape(),
                 color = featureColor.copy(alpha = 0.12f),
             ) {
                 Row(
@@ -99,7 +99,7 @@ fun AutoHapticsSettingsScreen(
                         Icon(Icons.Rounded.GraphicEq, null, tint = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.size(32.dp))
                     }
                     Text(
-                        text = "Vibrates in sync with your ringtone beats in real time — even on silent or vibrate-only mode.",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Vibrates in sync with your ringtone beats in real time — even on silent or vibrate-only mode."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -144,8 +144,8 @@ fun AutoHapticsSettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Text("Beat Sensitivity", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                                Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = CircleShape) {
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Beat Sensitivity"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = petalContainerShape(20f / 28f)) {
                                     Text(
                                         "${(sensitivityDraft * 100f).roundToInt()}%",
                                         style = MaterialTheme.typography.labelMedium,
@@ -155,7 +155,7 @@ fun AutoHapticsSettingsScreen(
                                     )
                                 }
                             }
-                            Text("How aggressively beats are detected from ringtone", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("How aggressively beats are detected from ringtone"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             PetalSlider(
                                 value = sensitivityDraft,
                                 onValueChange = { v ->
@@ -190,8 +190,8 @@ fun AutoHapticsSettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Text("Haptic Strength", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                                Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = CircleShape) {
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Haptic Strength"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = petalContainerShape(20f / 28f)) {
                                     Text(
                                         "${(strengthDraft * 100f).roundToInt()}%",
                                         style = MaterialTheme.typography.labelMedium,
@@ -201,7 +201,7 @@ fun AutoHapticsSettingsScreen(
                                     )
                                 }
                             }
-                            Text("Intensity of each vibration pulse", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Intensity of each vibration pulse"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             PetalSlider(
                                 value = strengthDraft,
                                 onValueChange = { v ->
@@ -226,15 +226,15 @@ fun AutoHapticsSettingsScreen(
             // Info
             Surface(
                 color = featureColor.copy(alpha = 0.12f),
-                shape = PetalContainmentDefaults.shape,
+                shape = petalContainerShape(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                     Icon(PetalIcons.Info, null, tint = featureColor, modifier = Modifier.size(20.dp).padding(top = 2.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("How Auto Beat Haptics works", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("How Auto Beat Haptics works"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Uses Android's audio Visualizer API to analyze real-time audio output and detect beat patterns. Vibrations trigger on each beat — even when your phone is on silent or vibrate-only mode.",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Uses Android's audio Visualizer API to analyze real-time audio output and detect beat patterns. Vibrations trigger on each beat — even when your phone is on silent or vibrate-only mode."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

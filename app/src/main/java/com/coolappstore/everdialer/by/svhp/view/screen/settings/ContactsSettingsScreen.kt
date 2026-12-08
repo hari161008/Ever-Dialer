@@ -118,7 +118,7 @@ fun ContactsSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Display",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Display"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -156,7 +156,7 @@ fun ContactsSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Profile Picture",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

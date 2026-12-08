@@ -136,8 +136,8 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
         } else {
             AlertDialog(
                 onDismissRequest = { showDeleteConfirm = false },
-                title = { Text("Delete ${selectedContacts.size} contacts?") },
-                text = { Text("This will permanently delete the selected contacts from everywhere.") },
+                title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete ${selectedContacts.size} contacts?")) },
+                text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("This will permanently delete the selected contacts from everywhere.")) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -147,9 +147,9 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
                             selectionMode = false
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                    ) { Text("Delete everywhere") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete everywhere")) }
                 },
-                dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+                dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) } }
             )
         }
     }
@@ -343,7 +343,7 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
                     IconButton(onClick = { selectionMode = false; selectedContacts = emptySet() }) {
                         Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
-                    Text("${selectedContacts.size} selected", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("${selectedContacts.size} selected"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
                     Box {
                         IconButton(onClick = { showSelectionMenu = true }) {
                             Icon(Icons.Default.MoreVert, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -353,18 +353,18 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
                             onDismissRequest = { showSelectionMenu = false },
                             shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                         ) {
-                            DropdownMenuItem(text = { Text("Delete") }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            DropdownMenuItem(text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete")) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                 onClick = { showSelectionMenu = false; if (selectedContacts.isNotEmpty()) showDeleteConfirm = true })
-                            DropdownMenuItem(text = { Text("Share") }, leadingIcon = { Icon(Icons.Default.Share, null) },
+                            DropdownMenuItem(text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Share")) }, leadingIcon = { Icon(Icons.Default.Share, null) },
                                 onClick = {
                                     showSelectionMenu = false
                                     val text = displayedContacts2.filter { selectedContacts.contains(it.id) }.joinToString("\n") { "${it.name}: ${it.phoneNumbers.firstOrNull() ?: ""}" }
                                     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, text) }
                                     context.startActivity(android.content.Intent.createChooser(intent, "Share contacts"))
                                 })
-                            DropdownMenuItem(text = { Text("Select All") }, leadingIcon = { Icon(Icons.Default.SelectAll, null) },
+                            DropdownMenuItem(text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All")) }, leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                 onClick = { showSelectionMenu = false; selectedContacts = displayedContacts2.map { it.id }.toSet() })
-                            DropdownMenuItem(text = { Text("Deselect All") }, leadingIcon = { Icon(Icons.Default.Close, null) },
+                            DropdownMenuItem(text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Deselect All")) }, leadingIcon = { Icon(Icons.Default.Close, null) },
                                 onClick = { showSelectionMenu = false; selectedContacts = emptySet() })
                         }
                     }
@@ -507,7 +507,7 @@ fun ContactContent(
                             FilterChip(
                                 selected = selectedGroupId == null,
                                 onClick = { contactsVM.clearFilters() },
-                                label = { Text("All") },
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("All")) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.People,
@@ -549,7 +549,7 @@ fun ContactContent(
                                     if (isSelected) contactsVM.clearFilters()
                                     else contactsVM.setGroupFilter(ContactsViewModel.GROUP_ID_UNGROUPED)
                                 },
-                                label = { Text("Ungrouped") },
+                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Ungrouped")) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.People,
@@ -702,7 +702,7 @@ fun ContactContent(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            "No contacts here",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("No contacts here"),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -209,7 +209,7 @@ fun AutoBackupSettingsScreen(
                     RivoAnimatedSection(delayMs = 30L) {
                         Column {
                             Text(
-                                text = "BACKUP LOCATION",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("BACKUP LOCATION"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isFolderMissing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -247,7 +247,7 @@ fun AutoBackupSettingsScreen(
                         RivoAnimatedSection(delayMs = 60L) {
                             Column {
                                 Text(
-                                    text = "DATA SELECTION",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("DATA SELECTION"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -274,7 +274,7 @@ fun AutoBackupSettingsScreen(
                     RivoAnimatedSection(delayMs = 90L) {
                         Column {
                             Text(
-                                text = "BACKUP FREQUENCY",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("BACKUP FREQUENCY"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -288,7 +288,7 @@ fun AutoBackupSettingsScreen(
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Text(
-                                        text = "Backup every:",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Backup every:"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -317,7 +317,7 @@ fun AutoBackupSettingsScreen(
                                             enabled = lowerFeaturesEnabled,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             shape = RoundedCornerShape(14.dp),
-                                            label = { Text("Value", style = MaterialTheme.typography.labelSmall) }
+                                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Value"), style = MaterialTheme.typography.labelSmall) }
                                         )
 
                                         // 3 Buttons: Minutes, Hours, Days (only one chosen)
@@ -379,7 +379,7 @@ fun AutoBackupSettingsScreen(
                     RivoAnimatedSection(delayMs = 120L) {
                         Column {
                             Text(
-                                text = "AUTO DELETE BACKUPS",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("AUTO DELETE BACKUPS"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -414,7 +414,7 @@ fun AutoBackupSettingsScreen(
                                                 )
                                             }
                                             Text(
-                                                "Auto Delete With Respect To Time",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Auto Delete With Respect To Time"),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onSurface,
@@ -440,7 +440,7 @@ fun AutoBackupSettingsScreen(
                                                 modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp, bottom = 4.dp)
                                             ) {
                                                 Text(
-                                                    "Delete backups older than:",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete backups older than:"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -462,7 +462,7 @@ fun AutoBackupSettingsScreen(
                                                         enabled = lowerFeaturesEnabled,
                                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                         shape = RoundedCornerShape(14.dp),
-                                                        label = { Text("Amount", style = MaterialTheme.typography.labelSmall) }
+                                                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Amount"), style = MaterialTheme.typography.labelSmall) }
                                                     )
                                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                                         listOf("hours", "days").forEach { opt ->
@@ -537,7 +537,7 @@ fun AutoBackupSettingsScreen(
                                                 )
                                             }
                                             Text(
-                                                "Auto Delete With Respect To Backup Count",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Auto Delete With Respect To Backup Count"),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onSurface,
@@ -563,7 +563,7 @@ fun AutoBackupSettingsScreen(
                                                 modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp, bottom = 4.dp)
                                             ) {
                                                 Text(
-                                                    "Maximum number of backups to keep:",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Maximum number of backups to keep:"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -585,10 +585,10 @@ fun AutoBackupSettingsScreen(
                                                         enabled = lowerFeaturesEnabled,
                                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                         shape = RoundedCornerShape(14.dp),
-                                                        label = { Text("Count", style = MaterialTheme.typography.labelSmall) }
+                                                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Count"), style = MaterialTheme.typography.labelSmall) }
                                                     )
                                                     Text(
-                                                        "backups",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("backups"),
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
@@ -618,7 +618,7 @@ fun AutoBackupSettingsScreen(
         AlertDialog(
             onDismissRequest = { showItemsDialog = false },
             title = {
-                Text("What to Backup Automatically", style = MaterialTheme.typography.titleLarge)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("What to Backup Automatically"), style = MaterialTheme.typography.titleLarge)
             },
             text = {
                 Column(
@@ -677,13 +677,13 @@ fun AutoBackupSettingsScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = title,
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = subtitle,
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -698,7 +698,7 @@ fun AutoBackupSettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showItemsDialog = false }) {
-                    Text("Done")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
                 }
             }
         )

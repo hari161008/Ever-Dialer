@@ -80,7 +80,7 @@ fun FileNameFormatDialog(
     }
 
     val placeholders = RecordingFileNameFormatter.FileNamePlaceholder.entries
-    val descriptionsTexts = placeholders.map { stringResource(it.descriptionResId) }
+    val descriptionsTexts = placeholders.map { com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(it.descriptionResId) }
 
     val descriptions = buildAnnotatedString {
         placeholders.forEachIndexed { index, placeholder ->
@@ -98,7 +98,7 @@ fun FileNameFormatDialog(
     val appRoundness = rememberRecorderAppRoundness()
     AlertDialog(
         shape = recorderScaledShape(appRoundness, 28f),
-        title = { Text(stringResource(R.string.settings_file_name_template)) },
+        title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_file_name_template)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -111,7 +111,7 @@ fun FileNameFormatDialog(
                 )
 
                 Text(
-                    text = stringResource(R.string.settings_file_name_template_placeholders),
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_file_name_template_placeholders),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -123,7 +123,7 @@ fun FileNameFormatDialog(
 
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = stringResource(R.string.settings_file_name_template_placeholders_preview, previewState),
+                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_file_name_template_placeholders_preview, previewState),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -135,7 +135,7 @@ fun FileNameFormatDialog(
                 TextButton(
                     onClick = { text = AppPreferences.DefaultsValue.FILE_NAME_TEMPLATE }
                 ) {
-                    Text(stringResource(R.string.general_reset))
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_reset))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -145,13 +145,13 @@ fun FileNameFormatDialog(
                             contentColor = MaterialTheme.colorScheme.onError
                         )
                     ) {
-                        Text(stringResource(R.string.general_cancel))
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_cancel))
                     }
                     Button(
                         onClick = { onConfirm(text) },
                         enabled = text.isNotBlank()
                     ) {
-                        Text(stringResource(R.string.general_ok))
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_ok))
                     }
                 }
             }

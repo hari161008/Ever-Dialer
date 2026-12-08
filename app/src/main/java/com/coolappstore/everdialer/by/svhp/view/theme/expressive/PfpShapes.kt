@@ -925,12 +925,12 @@ fun PfpShapeChooserDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
-                                "Animate Shape Rotation",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Animate Shape Rotation"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "Smooth 360° rotating mask while contact photo stays upright",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Smooth 360° rotating mask while contact photo stays upright"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -964,12 +964,12 @@ fun PfpShapeChooserDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
-                                "Choose Multiple Shapes",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose Multiple Shapes"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "Select multiple designs (randomizes per contact)",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Select multiple designs (randomizes per contact)"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1087,11 +1087,11 @@ fun PfpShapeChooserDialog(
                     onDismiss()
                 }
             ) {
-                Text("Done", fontWeight = FontWeight.Bold)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
         }
     )
 }

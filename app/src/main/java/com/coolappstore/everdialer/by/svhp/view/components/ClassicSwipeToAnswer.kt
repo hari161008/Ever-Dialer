@@ -97,7 +97,7 @@ fun ClassicSwipeToAnswer(
                 ) {
                     Icon(Icons.Default.ChatBubble, null, tint = labelColor, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Message", color = labelColor, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = labelColor, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -116,7 +116,7 @@ fun ClassicSwipeToAnswer(
                     ) {
                         Icon(Icons.Default.VolumeOff, null, tint = labelColor, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Mute", color = labelColor, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Mute"), color = labelColor, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -186,7 +186,7 @@ fun ClassicSwipeToAnswer(
                     modifier = Modifier.size(22.dp)
                 )
                 Text(
-                    text = "Swipe up to answer",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe up to answer"),
                     color = labelColor,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 )
@@ -202,7 +202,7 @@ fun ClassicSwipeToAnswer(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Swipe down to decline",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe down to decline"),
                     color = labelColor,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 )

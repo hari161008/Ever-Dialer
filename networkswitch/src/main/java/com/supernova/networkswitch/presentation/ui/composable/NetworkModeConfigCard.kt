@@ -2,8 +2,6 @@ package com.supernova.networkswitch.presentation.ui.composable
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WarningAmber
@@ -14,7 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.supernova.networkswitch.domain.model.NetworkMode
-import com.supernova.networkswitch.presentation.ui.components.NetworkSwitchCardShape
+import com.supernova.networkswitch.presentation.ui.components.nsCardShape
+import com.supernova.networkswitch.presentation.ui.components.nsPillShape
+import com.supernova.networkswitch.presentation.ui.components.nsScaledShape
+import com.supernova.networkswitch.presentation.ui.components.nsTr
 
 /**
  * Lets the user pick the two network modes the main toggle switches between, and save the
@@ -33,7 +34,7 @@ fun NetworkModeConfigCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = NetworkSwitchCardShape,
+        shape = nsCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -46,7 +47,7 @@ fun NetworkModeConfigCard(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                        .background(MaterialTheme.colorScheme.secondaryContainer, nsPillShape()),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -59,12 +60,12 @@ fun NetworkModeConfigCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "Network Mode Configuration",
+                        text = nsTr("Network Mode Configuration"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Choose which two modes to toggle between",
+                        text = nsTr("Choose which two modes to toggle between"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -90,25 +91,25 @@ fun NetworkModeConfigCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = nsScaledShape(16f),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Toggle will switch between",
+                        text = nsTr("Toggle will switch between"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "• ${modeA.displayName}",
+                        text = "• ${nsTr(modeA.displayName)}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "• ${modeB.displayName}",
+                        text = "• ${nsTr(modeB.displayName)}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary
@@ -119,7 +120,7 @@ fun NetworkModeConfigCard(
             if (modeA == modeB) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = nsScaledShape(16f),
                     color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -135,7 +136,7 @@ fun NetworkModeConfigCard(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Mode A and Mode B must be different",
+                            text = nsTr("Mode A and Mode B must be different"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -148,7 +149,7 @@ fun NetworkModeConfigCard(
             Button(
                 onClick = onSaveClick,
                 enabled = !isSaving && modeA != modeB,
-                shape = RoundedCornerShape(16.dp),
+                shape = nsScaledShape(16f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
@@ -161,7 +162,7 @@ fun NetworkModeConfigCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
-                Text("Save Configuration", fontWeight = FontWeight.SemiBold)
+                Text(nsTr("Save Configuration"), fontWeight = FontWeight.SemiBold)
             }
         }
     }

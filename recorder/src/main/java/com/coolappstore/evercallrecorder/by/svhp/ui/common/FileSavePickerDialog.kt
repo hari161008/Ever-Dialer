@@ -245,12 +245,12 @@ fun FileSavePickerDialog(
                                     Spacer(Modifier.width(14.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "Save Recordings",
+                                            com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Save Recordings"),
                                             style      = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            "Choose a storage location",
+                                            com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Choose a storage location"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -427,7 +427,7 @@ private fun BottomFabBar(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Close",
+                    com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Close"),
                     style  = MaterialTheme.typography.labelSmall,
                     color  = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -593,8 +593,8 @@ private fun EmptyFolderHint() {
             ) {
                 Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
             }
-            Text("No sub-folders here", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            Text("You can still save to this location.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("No sub-folders here"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("You can still save to this location."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -307,8 +307,6 @@ class CallActivity : FragmentActivity() {
         }
         super.onCreate(savedInstanceState)
         showWhenLockedAndTurnScreenOn()
-        // Prevent notification shade from being pulled down during a call
-        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         enableEdgeToEdge()
 
         val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -2123,9 +2121,33 @@ fun ExpressiveCallScreen(
         c as? Activity
     }
 
+    val showStatusBar = if (isIncomingMode) {
+        remember(settingsVersion) { prefs?.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_STATUS_BAR, true) ?: true }
+    } else {
+        remember(settingsVersion) { prefs?.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_STATUS_BAR, true) ?: true }
+    }
+    val showNavBar = if (isIncomingMode) {
+        remember(settingsVersion) { prefs?.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_NAV_BAR, true) ?: true }
+    } else {
+        remember(settingsVersion) { prefs?.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_NAV_BAR, true) ?: true }
+    }
+
     SideEffect {
         val win = callActivity?.window ?: return@SideEffect
         val controller = WindowCompat.getInsetsController(win, win.decorView)
+        controller.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (showStatusBar) {
+            win.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            controller.show(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+        } else {
+            win.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            controller.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+        }
+        if (showNavBar) {
+            controller.show(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+        } else {
+            controller.hide(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+        }
         if (hasCustomBg) {
             controller.isAppearanceLightStatusBars = isStatusBgBright
             controller.isAppearanceLightNavigationBars = isStatusBgBright
@@ -2322,7 +2344,7 @@ fun ExpressiveCallScreen(
         AlertDialog(
             onDismissRequest = { showMergeConfirm = false },
             icon = { Icon(Icons.Default.CallMerge, null, tint = Color(0xFF4CAF50)) },
-            title = { Text("Merge Calls") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Merge Calls")) },
             text = {
                 Text(
                     "This will merge your current call with ${heldCallName.ifBlank { "the held call" }} into a conference call.",
@@ -2333,10 +2355,10 @@ fun ExpressiveCallScreen(
                 Button(onClick = {
                     showMergeConfirm = false
                     CallService.mergeCalls()
-                }) { Text("Merge") }
+                }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Merge")) }
             },
             dismissButton = {
-                TextButton(onClick = { showMergeConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showMergeConfirm = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
@@ -2460,7 +2482,7 @@ fun ExpressiveCallScreen(
                 }
             }
 
-            if (hasCustomBg) {
+            if (hasCustomBg && showStatusBar) {
                 val scrimColor = if (isStatusBgBright) Color.White.copy(alpha = 0.28f) else Color.Black.copy(alpha = 0.38f)
                 Box(
                     modifier = Modifier
@@ -2481,11 +2503,16 @@ fun ExpressiveCallScreen(
                 // ── LANDSCAPE: two-panel layout ─────────────────────────────
                 val lsStatusBarHeight = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
                 val lsNavBarHeight = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
-                val frozenLsTop = remember { lsStatusBarHeight }
-                val frozenLsBottom = remember { lsNavBarHeight }
+                var cachedLsTop by remember { mutableStateOf(lsStatusBarHeight) }
+                var cachedLsBottom by remember { mutableStateOf(lsNavBarHeight) }
+                if (lsStatusBarHeight > 0.dp && cachedLsTop == 0.dp) cachedLsTop = lsStatusBarHeight
+                if (lsNavBarHeight > 0.dp && cachedLsBottom == 0.dp) cachedLsBottom = lsNavBarHeight
                 Row(
                     modifier = Modifier.fillMaxSize()
-                        .padding(top = frozenLsTop, bottom = frozenLsBottom)
+                        .padding(
+                            top = if (showStatusBar) cachedLsTop else 0.dp,
+                            bottom = if (showNavBar) cachedLsBottom else 0.dp
+                        )
                         .scale(acceptScale).alpha(acceptAlpha)
                 ) {
                     // Left panel: avatar + caller info
@@ -2746,12 +2773,17 @@ fun ExpressiveCallScreen(
                 val navBarHeight = with(LocalDensity.current) {
                     WindowInsets.navigationBars.getBottom(this).toDp()
                 }
-                val frozenStatusBarHeight = remember { statusBarHeight }
-                val frozenNavBarHeight = remember { navBarHeight }
+                var cachedStatusBarHeight by remember { mutableStateOf(statusBarHeight) }
+                var cachedNavBarHeight by remember { mutableStateOf(navBarHeight) }
+                if (statusBarHeight > 0.dp && cachedStatusBarHeight == 0.dp) cachedStatusBarHeight = statusBarHeight
+                if (navBarHeight > 0.dp && cachedNavBarHeight == 0.dp) cachedNavBarHeight = navBarHeight
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = frozenStatusBarHeight, bottom = frozenNavBarHeight)
+                        .padding(
+                            top = if (showStatusBar) cachedStatusBarHeight else 0.dp,
+                            bottom = if (showNavBar) cachedNavBarHeight else 0.dp
+                        )
                         .scale(acceptScale)
                         .alpha(acceptAlpha)
                 ) {
@@ -3226,10 +3258,10 @@ fun ExpressiveCallScreen(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                         Column(Modifier.weight(1f)) {
-                            Text("Redialing in ${redialCountdown}s", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("${redialRemaining} attempt${if (redialRemaining != 1) "s" else ""} remaining", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Redialing in ${redialCountdown}s"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("${redialRemaining} attempt${if (redialRemaining != 1) "s" else ""} remaining"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextButton(onClick = { redialJobActive = false; CallActivity.keepAliveForRedial.value = false }) { Text("Cancel") }
+                        TextButton(onClick = { redialJobActive = false; CallActivity.keepAliveForRedial.value = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                     }
                 }
             }
@@ -3259,7 +3291,7 @@ fun ExpressiveCallScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Dialpad", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                             IconButton(onClick = { showDialpad = false }) { Icon(Icons.Default.Close, null) }
                         }
                         if (dtmfInput.isNotEmpty()) {
@@ -3308,7 +3340,7 @@ fun ExpressiveCallScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 12.dp)) {
                     Text(
-                        "Reply with",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Reply with"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
@@ -3339,7 +3371,7 @@ fun ExpressiveCallScreen(
                                 }
                             }
                             Spacer(Modifier.width(16.dp))
-                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                     Spacer(Modifier.height(4.dp))
@@ -3372,7 +3404,7 @@ fun ExpressiveCallScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            "Audio Output",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Audio Output"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -3738,7 +3770,7 @@ private fun AddPersonSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Add Person", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add Person"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, null) }
             }
 
@@ -3783,7 +3815,7 @@ private fun AddPersonSheet(
                             Icon(icon, null, modifier = Modifier.size(16.dp),
                                 tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.width(4.dp))
-                            Text(label, style = MaterialTheme.typography.labelMedium, fontSize = 11.sp,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelMedium, fontSize = 11.sp,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
@@ -4088,12 +4120,12 @@ private fun PopupSwitcherOptionRow(
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    title,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                 )
                 Text(
-                    subtitle,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -4446,7 +4478,7 @@ private fun AutoRedialDialog(
                         }
                     }
                     Column {
-                        Text("Auto Redial?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Auto Redial?"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -4459,7 +4491,7 @@ private fun AutoRedialDialog(
 
                 // Count picker
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Redial attempts", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Redial attempts"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     ExposedDropdownMenuBox(
                         expanded = expanded,
                         onExpandedChange = { expanded = !expanded }
@@ -4494,7 +4526,7 @@ private fun AutoRedialDialog(
                 // Buttons
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                     Button(
                         onClick = { onConfirm(selectedCount) },
@@ -4504,7 +4536,7 @@ private fun AutoRedialDialog(
                     ) {
                         Icon(Icons.Default.Replay, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Redial")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Redial"))
                     }
                 }
             }
@@ -4561,7 +4593,7 @@ private fun FloatingCallNoteBox(
                     }
                     Column {
                         Text(
-                            text = "Call Note",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Note"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -4598,7 +4630,7 @@ private fun FloatingCallNoteBox(
                     .heightIn(min = 140.dp, max = 260.dp),
                 placeholder = {
                     Text(
-                        "Add a note for this call...",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Add a note for this call..."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
@@ -4669,7 +4701,7 @@ private fun MaterialYouCallActionButton(
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = label,
+            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -4752,7 +4784,7 @@ fun CallWaitingCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Incoming Call Waiting",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming Call Waiting"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer

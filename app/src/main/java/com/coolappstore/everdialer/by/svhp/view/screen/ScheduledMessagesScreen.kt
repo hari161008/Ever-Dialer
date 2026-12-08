@@ -186,7 +186,7 @@ fun ScheduledMessagesScreen(
                         }
                     }
                     Text(
-                        text = "No scheduled messages",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No scheduled messages"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -321,7 +321,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Cancel")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                                 }
 
                                 Spacer(Modifier.width(4.dp))
@@ -331,7 +331,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Edit")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit"))
                                 }
 
                                 Spacer(Modifier.width(8.dp))
@@ -352,7 +352,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Send now")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Send now"))
                                 }
                             }
                         }
@@ -369,7 +369,7 @@ fun ScheduledMessagesScreen(
             shape = RoundedCornerShape(28.dp),
             title = {
                 Text(
-                    text = "Edit Scheduled Message",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit Scheduled Message"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -382,7 +382,7 @@ fun ScheduledMessagesScreen(
                     OutlinedTextField(
                         value = editedBody,
                         onValueChange = { editedBody = it },
-                        label = { Text("Message") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message")) },
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 6,
                         shape = RoundedCornerShape(16.dp)
@@ -398,7 +398,7 @@ fun ScheduledMessagesScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Scheduled for",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Scheduled for"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -423,7 +423,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Change date", style = MaterialTheme.typography.labelMedium)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change date"), style = MaterialTheme.typography.labelMedium)
                                 }
                                 OutlinedButton(
                                     onClick = { showEditTimePicker = true },
@@ -433,7 +433,7 @@ fun ScheduledMessagesScreen(
                                 ) {
                                     Icon(Icons.Default.AccessTime, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Change time", style = MaterialTheme.typography.labelMedium)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change time"), style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
@@ -462,12 +462,12 @@ fun ScheduledMessagesScreen(
                     },
                     shape = RoundedCornerShape(50)
                 ) {
-                    Text("Save")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingEntry = null }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -501,12 +501,12 @@ fun ScheduledMessagesScreen(
                         showEditDatePicker = false
                     }
                 ) {
-                    Text("OK", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEditDatePicker = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             },
             shape = RoundedCornerShape(28.dp),
@@ -543,12 +543,12 @@ fun ScheduledMessagesScreen(
                         showEditTimePicker = false
                     }
                 ) {
-                    Text("OK", fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEditTimePicker = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             },
             text = {

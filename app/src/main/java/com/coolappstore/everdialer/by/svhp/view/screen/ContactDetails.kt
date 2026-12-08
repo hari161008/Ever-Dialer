@@ -498,7 +498,7 @@ fun ContactDetailsScreen(
     fun launchSocialApp(app: String, number: String) {
         if (app == "truecaller") {
             val opened = openTruecaller(context, number)
-            if (!opened) android.widget.Toast.makeText(context, "Truecaller isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+            if (!opened) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
         } else {
             socialSelectedNumber = number
             showAppQuickActions = app
@@ -539,11 +539,11 @@ fun ContactDetailsScreen(
             }
             "whatsapp" -> {
                 val opened = openWhatsAppChat(context, number)
-                if (!opened) android.widget.Toast.makeText(context, "WhatsApp isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!opened) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("WhatsApp isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             }
             "whatsapp_business" -> {
                 val opened = openWhatsAppBusinessChat(context, number)
-                if (!opened) android.widget.Toast.makeText(context, "WhatsApp Business isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!opened) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("WhatsApp Business isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -685,7 +685,7 @@ fun ContactDetailsScreen(
                         "whatsapp_business" -> openWhatsAppBusinessChat(context, socialPhone)
                         else -> openTelegramChat(context, socialPhone)
                     }
-                    if (!opened) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                    if (!opened) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onVoiceCall = {
@@ -696,7 +696,7 @@ fun ContactDetailsScreen(
                     "telegram" -> startTelegramVoiceCall(context, socialPhone)
                     else -> startGoogleMeetVoiceCall(context, socialPhone)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             },
             onVideoCall = {
                 showAppQuickActions = null
@@ -706,7 +706,7 @@ fun ContactDetailsScreen(
                     "telegram" -> startTelegramVideoCall(context, socialPhone)
                     else -> startGoogleMeetVideoCall(context, socialPhone)
                 }
-                if (!started) android.widget.Toast.makeText(context, "$appLabel isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                if (!started) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             },
             onDismiss = { showAppQuickActions = null }
         )
@@ -740,7 +740,7 @@ fun ContactDetailsScreen(
                         context, contact.id, displayName, contact.photoUri
                     )
                 } else {
-                    android.widget.Toast.makeText(context, "Save this number as a contact first", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Save this number as a contact first"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onCallDirectly = {
@@ -793,7 +793,7 @@ fun ContactDetailsScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Visibility",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Visibility"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
@@ -818,12 +818,12 @@ fun ContactDetailsScreen(
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "All locations (${distinctVisibilityAccounts.size})",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("All locations (${distinctVisibilityAccounts.size})"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Show across all accounts by default (Recommended)",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Show across all accounts by default (Recommended)"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -894,7 +894,7 @@ fun ContactDetailsScreen(
                 contactsViewModel.moveContact(contact, target) { success ->
                     android.widget.Toast.makeText(
                         context,
-                        if (success) "Moved to ${target.label}" else "Couldn't move contact",
+                        if (success) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Moved to ${target.label}") else com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Couldn't move contact"),
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -938,7 +938,7 @@ fun ContactDetailsScreen(
                 },
                 title = {
                     Text(
-                        text = if (isContactBlocked) "Unblock $displayName?" else "Block $displayName?",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isContactBlocked) "Unblock $displayName?" else "Block $displayName?"),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -946,8 +946,10 @@ fun ContactDetailsScreen(
                 },
                 text = {
                     Text(
-                        text = if (isContactBlocked) "You will start receiving incoming calls and messages from this contact again."
-                        else "You will no longer receive incoming calls or messages from this contact. Calls from blocked numbers will be declined automatically.",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                            if (isContactBlocked) "You will start receiving incoming calls and messages from this contact again."
+                            else "You will no longer receive incoming calls or messages from this contact. Calls from blocked numbers will be declined automatically."
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -972,7 +974,7 @@ fun ContactDetailsScreen(
                             contentColor = if (isContactBlocked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
                         )
                     ) {
-                        Text(if (isContactBlocked) "Unblock" else "Block", fontWeight = FontWeight.SemiBold)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isContactBlocked) "Unblock" else "Block"), fontWeight = FontWeight.SemiBold)
                     }
                 },
                 dismissButton = {
@@ -984,7 +986,7 @@ fun ContactDetailsScreen(
                             contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                 }
             )
@@ -1015,7 +1017,7 @@ fun ContactDetailsScreen(
                 },
                 title = {
                     Text(
-                        "Background & PFP",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Background & PFP"),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -1027,7 +1029,7 @@ fun ContactDetailsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            "Choose which call screen to customize for this contact:",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which call screen to customize for this contact:"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -1066,8 +1068,8 @@ fun ContactDetailsScreen(
                                 }
                                 Spacer(Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Incoming Call", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                    Text("Background & Contact PFP", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming Call"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Background & Contact PFP"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -1105,8 +1107,8 @@ fun ContactDetailsScreen(
                                 }
                                 Spacer(Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Ongoing Call", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                    Text("Background & Contact PFP", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Ongoing Call"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Background & Contact PFP"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -1119,7 +1121,7 @@ fun ContactDetailsScreen(
                         onClick = { showBackgroundPfpChoiceDialog = false },
                         shape = RoundedCornerShape(100)
                     ) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                 }
             )
@@ -1294,7 +1296,7 @@ fun ContactDetailsScreen(
                                 CompositionLocalProvider(LocalContentColor provides topFloatingContentColor) {
                                     IconButton(onClick = {
                                         if (shortcutNumbers.isEmpty()) {
-                                            android.widget.Toast.makeText(context, "No phone number to add", android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("No phone number to add"), android.widget.Toast.LENGTH_SHORT).show()
                                         } else if (shortcutNumbers.size > 1) {
                                             showShortcutNumberPicker = true
                                         } else {
@@ -1407,7 +1409,7 @@ fun ContactDetailsScreen(
                                 MaterialTheme.colorScheme.onSurface
                             }
                             Text(
-                                text = displayName,
+                                text = if (displayName == "Unknown") com.coolappstore.everdialer.by.svhp.controller.util.tr("Unknown") else displayName,
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = contactNameColor
@@ -1460,7 +1462,7 @@ fun ContactDetailsScreen(
                                             ) {
                                                 Icon(painter = painterResource(callIconRes), contentDescription = "Call", modifier = Modifier.size(26.dp))
                                                 Spacer(modifier = Modifier.width(10.dp))
-                                                Text("Call", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Call"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                                             }
                                         }
 
@@ -1491,7 +1493,7 @@ fun ContactDetailsScreen(
                                                     ) {
                                                         Icon(Icons.Default.SimCard, contentDescription = "SIM 1", modifier = Modifier.size(20.dp))
                                                         Spacer(modifier = Modifier.width(6.dp))
-                                                        Text("SIM 1", fontWeight = FontWeight.SemiBold)
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("SIM 1"), fontWeight = FontWeight.SemiBold)
                                                     }
                                                 }
                                                 if (hasTwoSims) {
@@ -1512,7 +1514,7 @@ fun ContactDetailsScreen(
                                                         ) {
                                                             Icon(Icons.Default.SimCard, contentDescription = "SIM 2", modifier = Modifier.size(20.dp))
                                                             Spacer(modifier = Modifier.width(6.dp))
-                                                            Text("SIM 2", fontWeight = FontWeight.SemiBold)
+                                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("SIM 2"), fontWeight = FontWeight.SemiBold)
                                                         }
                                                     }
                                                 }
@@ -1586,7 +1588,7 @@ fun ContactDetailsScreen(
                                             ) {
                                                 Icon(Icons.AutoMirrored.Filled.Message, contentDescription = "Text", modifier = Modifier.size(26.dp))
                                                 Spacer(modifier = Modifier.width(10.dp))
-                                                Text("Text", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Text"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                                             }
                                         }
 
@@ -1649,7 +1651,7 @@ fun ContactDetailsScreen(
                                             val typeLabel = if (phoneEntry != null) getPhoneTypeLabel(phoneEntry.type, phoneEntry.label) else "Mobile"
                                             RivoListItem(
                                                 headline = number,
-                                                supporting = if (isPrimary) "$typeLabel • Primary" else typeLabel,
+                                                supporting = if (isPrimary) com.coolappstore.everdialer.by.svhp.controller.util.tr("$typeLabel • Primary") else com.coolappstore.everdialer.by.svhp.controller.util.tr(typeLabel),
                                                 leadingIcon = Icons.Default.Phone,
                                                 compact = contactPhoneNumbers.size > 1,
                                                 onClick = { initiateCall(number) },
@@ -1762,7 +1764,7 @@ fun ContactDetailsScreen(
                                                 selectedNumberForMenu = null
                                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone number", menuNum))
-                                                android.widget.Toast.makeText(context, "Number copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         if (contact != null) {
@@ -1812,7 +1814,7 @@ fun ContactDetailsScreen(
                                                     type = "text/plain"
                                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                                 }
-                                                context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
                                             }
                                         )
                                         if (contact != null) {
@@ -1828,7 +1830,7 @@ fun ContactDetailsScreen(
                                                     onClick = {
                                                         selectedNumberForMenu = null
                                                         prefs.setContactDefaultNumber(contactSimKey, null)
-                                                        android.widget.Toast.makeText(context, "Unset as primary number", android.widget.Toast.LENGTH_SHORT).show()
+                                                        android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Unset as primary number"), android.widget.Toast.LENGTH_SHORT).show()
                                                     }
                                                 )
                                             } else {
@@ -1839,7 +1841,7 @@ fun ContactDetailsScreen(
                                                     onClick = {
                                                         selectedNumberForMenu = null
                                                         prefs.setContactDefaultNumber(contactSimKey, menuNum)
-                                                        android.widget.Toast.makeText(context, "Set as primary number", android.widget.Toast.LENGTH_SHORT).show()
+                                                        android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Set as primary number"), android.widget.Toast.LENGTH_SHORT).show()
                                                     }
                                                 )
                                             }
@@ -1858,9 +1860,9 @@ fun ContactDetailsScreen(
                                                     }
                                                     contactsViewModel.deletePhoneNumber(contact.id, menuNum) { success ->
                                                         if (success) {
-                                                            android.widget.Toast.makeText(context, "Number deleted", android.widget.Toast.LENGTH_SHORT).show()
+                                                            android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number deleted"), android.widget.Toast.LENGTH_SHORT).show()
                                                         } else {
-                                                            android.widget.Toast.makeText(context, "Failed to delete number", android.widget.Toast.LENGTH_SHORT).show()
+                                                            android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Failed to delete number"), android.widget.Toast.LENGTH_SHORT).show()
                                                         }
                                                     }
                                                 }
@@ -1895,7 +1897,7 @@ fun ContactDetailsScreen(
                                                 selectedEmailForMenu = null
                                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Email", menuEmail))
-                                                android.widget.Toast.makeText(context, "Email copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Email copied"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         RivoDropdownMenuItem(
@@ -1935,7 +1937,7 @@ fun ContactDetailsScreen(
                                                     type = "text/plain"
                                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                                 }
-                                                context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
                                             }
                                         )
                                     }
@@ -1967,7 +1969,7 @@ fun ContactDetailsScreen(
                                                 selectedAddressForMenu = null
                                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Address", menuAddress))
-                                                android.widget.Toast.makeText(context, "Address copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Address copied"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         )
                                         RivoDropdownMenuItem(
@@ -2007,7 +2009,7 @@ fun ContactDetailsScreen(
                                                     type = "text/plain"
                                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                                 }
-                                                context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
                                             }
                                         )
                                     }
@@ -2020,12 +2022,12 @@ fun ContactDetailsScreen(
                                                 originalNumberValue = null
                                             },
                                             shape = RoundedCornerShape(28.dp),
-                                            title = { Text("Edit number") },
+                                            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit number")) },
                                             text = {
                                                 OutlinedTextField(
                                                     value = editedNumber,
                                                     onValueChange = { editedNumber = it },
-                                                    label = { Text("Phone number") },
+                                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Phone number")) },
                                                     singleLine = true,
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                                     modifier = Modifier.fillMaxWidth()
@@ -2064,14 +2066,14 @@ fun ContactDetailsScreen(
                                                                 if (contactDefaultNumber == oldNum) {
                                                                     prefs.setContactDefaultNumber(contactSimKey, newNum)
                                                                 }
-                                                                android.widget.Toast.makeText(context, "Number updated", android.widget.Toast.LENGTH_SHORT).show()
+                                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number updated"), android.widget.Toast.LENGTH_SHORT).show()
                                                             } else {
                                                                 navigator.navigate(ContactEditScreenDestination(initialPhone = newNum))
                                                             }
                                                         }
                                                     }
                                                 ) {
-                                                    Text("Save")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"))
                                                 }
                                             },
                                             dismissButton = {
@@ -2081,7 +2083,7 @@ fun ContactDetailsScreen(
                                                         originalNumberValue = null
                                                     }
                                                 ) {
-                                                    Text("Cancel")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                                                 }
                                             }
                                         )
@@ -2095,12 +2097,12 @@ fun ContactDetailsScreen(
                                                 originalEmailValue = null
                                             },
                                             shape = RoundedCornerShape(28.dp),
-                                            title = { Text("Edit email") },
+                                            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit email")) },
                                             text = {
                                                 OutlinedTextField(
                                                     value = editedEmail,
                                                     onValueChange = { editedEmail = it },
-                                                    label = { Text("Email") },
+                                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Email")) },
                                                     singleLine = true,
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                                                     modifier = Modifier.fillMaxWidth()
@@ -2124,12 +2126,12 @@ fun ContactDetailsScreen(
                                                                     originalContact = contact,
                                                                     updateAllAccounts = true
                                                                 )
-                                                                android.widget.Toast.makeText(context, "Email updated", android.widget.Toast.LENGTH_SHORT).show()
+                                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Email updated"), android.widget.Toast.LENGTH_SHORT).show()
                                                             }
                                                         }
                                                     }
                                                 ) {
-                                                    Text("Save")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"))
                                                 }
                                             },
                                             dismissButton = {
@@ -2139,7 +2141,7 @@ fun ContactDetailsScreen(
                                                         originalEmailValue = null
                                                     }
                                                 ) {
-                                                    Text("Cancel")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                                                 }
                                             }
                                         )
@@ -2153,12 +2155,12 @@ fun ContactDetailsScreen(
                                                 originalAddressValue = null
                                             },
                                             shape = RoundedCornerShape(28.dp),
-                                            title = { Text("Edit location") },
+                                            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit location")) },
                                             text = {
                                                 OutlinedTextField(
                                                     value = editedAddress,
                                                     onValueChange = { editedAddress = it },
-                                                    label = { Text("Location") },
+                                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Location")) },
                                                     singleLine = false,
                                                     maxLines = 3,
                                                     modifier = Modifier.fillMaxWidth()
@@ -2182,12 +2184,12 @@ fun ContactDetailsScreen(
                                                                     originalContact = contact,
                                                                     updateAllAccounts = true
                                                                 )
-                                                                android.widget.Toast.makeText(context, "Location updated", android.widget.Toast.LENGTH_SHORT).show()
+                                                                android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Location updated"), android.widget.Toast.LENGTH_SHORT).show()
                                                             }
                                                         }
                                                     }
                                                 ) {
-                                                    Text("Save")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"))
                                                 }
                                             },
                                             dismissButton = {
@@ -2197,7 +2199,7 @@ fun ContactDetailsScreen(
                                                         originalAddressValue = null
                                                     }
                                                 ) {
-                                                    Text("Cancel")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                                                 }
                                             }
                                         )
@@ -2226,7 +2228,7 @@ fun ContactDetailsScreen(
                                                             val number = contact.phoneNumbers.firstOrNull() ?: displayPhone
                                                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                             clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone number", number))
-                                                            android.widget.Toast.makeText(context, "Number copied", android.widget.Toast.LENGTH_SHORT).show()
+                                                            android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                                                         }
                                                     )
                                                     "share_contact" -> RivoExpressiveButton(
@@ -2242,7 +2244,7 @@ fun ContactDetailsScreen(
                                                                 type = "text/plain"
                                                                 putExtra(Intent.EXTRA_TEXT, "$displayName\n${numbersToShare.joinToString(", ")}")
                                                             }
-                                                            context.startActivity(Intent.createChooser(shareIntent, "Share contact"))
+                                                            context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
                                                         }
                                                     )
                                                     "move_contact" -> RivoExpressiveButton(
@@ -2430,7 +2432,7 @@ fun ContactDetailsScreen(
                                                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                                                 ) {
                                                     DropdownMenuItem(
-                                                        text = { Text("Visibility") },
+                                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Visibility")) },
                                                         leadingIcon = {
                                                             Icon(
                                                                 Icons.Default.Visibility,
@@ -2467,7 +2469,7 @@ fun ContactDetailsScreen(
                                             )
                                             Spacer(Modifier.width(6.dp))
                                             Text(
-                                                text = "Visibility: ${selectedVisibilityAccount!!.displayName}",
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Visibility: ${selectedVisibilityAccount!!.displayName}"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.weight(1f)
@@ -2548,7 +2550,7 @@ fun ContactDetailsScreen(
                                                         modifier = Modifier.size(16.dp)
                                                     )
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text(if (isExpanded) "Show less" else "Show more")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isExpanded) "Show less" else "Show more"))
                                                 }
                                             }
 
@@ -2565,9 +2567,9 @@ fun ContactDetailsScreen(
                                                     Spacer(Modifier.width(6.dp))
                                                     val editLabel = if (uniqueDescriptions.size > 1) {
                                                         val names = item.accounts.map { it.displayName }.distinct().joinToString(", ")
-                                                        "Edit description ($names)"
+                                                        "${com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit description")} ($names)"
                                                     } else {
-                                                        "Edit description"
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit description")
                                                     }
                                                     Text(editLabel)
                                                 }
@@ -2598,7 +2600,7 @@ fun ContactDetailsScreen(
                                                 ) {
                                                     Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text("Add description for another location...")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add description for another location..."))
                                                 }
                                             }
                                         }
@@ -2606,7 +2608,7 @@ fun ContactDetailsScreen(
                                         if (contact != null) {
                                             if (selectedVisibilityAccount != null) {
                                                 Text(
-                                                    text = "No description in ${selectedVisibilityAccount!!.displayName}",
+                                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No description in ${selectedVisibilityAccount!!.displayName}"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -2623,13 +2625,15 @@ fun ContactDetailsScreen(
                                                 Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                                                 Spacer(Modifier.width(6.dp))
                                                 Text(
-                                                    if (selectedVisibilityAccount != null) "Add description for ${selectedVisibilityAccount!!.displayName}..."
-                                                    else "Add description..."
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                                        if (selectedVisibilityAccount != null) "Add description for ${selectedVisibilityAccount!!.displayName}..."
+                                                        else "Add description..."
+                                                    )
                                                 )
                                             }
                                         } else {
                                             Text(
-                                                text = "Save contact to sync description with Google & Exchange",
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Save contact to sync description with Google & Exchange"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -2685,7 +2689,7 @@ fun ContactDetailsScreen(
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                                 Spacer(Modifier.width(6.dp))
-                                                Text(if (isNoteExpanded) "Show less" else "Show more")
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isNoteExpanded) "Show less" else "Show more"))
                                             }
                                         }
                                         HorizontalDivider(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -2696,7 +2700,7 @@ fun ContactDetailsScreen(
                                     ) {
                                         Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text(if (currentNote.isBlank()) "Add note..." else "Edit note")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (currentNote.isBlank()) "Add note..." else "Edit note"))
                                     }
 
                                     // When "Integrate Notes Section" is turned OFF in Settings → Calls & System,
@@ -2714,14 +2718,14 @@ fun ContactDetailsScreen(
                                                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                                                     AppFeatures.openRecorderMainActivity(context)
                                                 } else {
-                                                    android.widget.Toast.makeText(context, "Call Recording requires Android 11 or newer", android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Call Recording requires Android 11 or newer"), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
                                             },
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Icon(Icons.Default.FiberManualRecord, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
                                             Spacer(Modifier.width(6.dp))
-                                            Text("View call recording notes for this contact")
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("View call recording notes for this contact"))
                                         }
                                     }
                                 }
@@ -2812,7 +2816,7 @@ fun ContactDetailsScreen(
                                         }
                                         if (contactLogs.size > 3) {
                                             TextButton(onClick = { navController.navigate("call_log_detail_screen?contactId=${contactId ?: "null"}&phoneNumber=${phoneNumber ?: "null"}") }, modifier = Modifier.fillMaxWidth()) {
-                                                Text("Show full history")
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Show full history"))
                                             }
                                         }
                                     }
@@ -2995,7 +2999,7 @@ fun QrCodeDialog(name: String, phone: String?, email: String?, onDismiss: () -> 
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
             Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Contact QR", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact QR"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(16.dp))
                     qrBitmap?.let {
                         Image(bitmap = it.asImageBitmap(), contentDescription = "QR Code", modifier = Modifier.size(240.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(12.dp))
@@ -3004,7 +3008,7 @@ fun QrCodeDialog(name: String, phone: String?, email: String?, onDismiss: () -> 
                     Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
                     Text(phone ?: "", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(24.dp))
-                    Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("Close") }
+                    Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close")) }
                 }
             }
         }
@@ -3083,12 +3087,12 @@ fun DescriptionEditorDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Description (Synced Notes)",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Description (Synced Notes)"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Syncs with Gmail & Microsoft Exchange",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Syncs with Gmail & Microsoft Exchange"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -3107,7 +3111,7 @@ fun DescriptionEditorDialog(
                         Button(
                             onClick = { onSave(text.trim(), selectedTarget, updateAllLinkedAccounts) },
                             shape = RoundedCornerShape(12.dp)
-                        ) { Text("Save") }
+                        ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save")) }
                     }
                 }
 
@@ -3151,12 +3155,12 @@ fun DescriptionEditorDialog(
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = storageTitle,
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(storageTitle),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = storageSubtitle,
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(storageSubtitle),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 2,
@@ -3168,7 +3172,7 @@ fun DescriptionEditorDialog(
                                 shape = RoundedCornerShape(20.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                             ) {
-                                Text("Change")
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change"))
                             }
                         }
                     }
@@ -3181,7 +3185,7 @@ fun DescriptionEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 180.dp),
-                    placeholder = { Text("Enter contact description / notes...") },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Enter contact description / notes...")) },
                     shape = RoundedCornerShape(16.dp),
                     minLines = 6
                 )
@@ -3199,7 +3203,7 @@ fun DescriptionEditorDialog(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Edit location",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit location"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
@@ -3225,12 +3229,12 @@ fun DescriptionEditorDialog(
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "All locations (${distinctWritableAccounts.size})",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("All locations (${distinctWritableAccounts.size})"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Edit across all accounts by default (Recommended)",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit across all accounts by default (Recommended)"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

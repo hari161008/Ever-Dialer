@@ -55,7 +55,8 @@ import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PcSyncStatus
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
-import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
+import com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape
+import com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
@@ -205,7 +206,7 @@ fun PcConnectScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             // ── Unified Connected Hero Card & Sync Action Area (Above "To sync") ──
             RivoAnimatedSection(delayMs = 0L) {
                 Surface(
-                    shape = RoundedCornerShape(32.dp),
+                    shape = pcScaledShape(32f),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     shadowElevation = 0.dp,
                     modifier = Modifier
@@ -453,7 +454,7 @@ private fun ExpressivePcConnectionHeroCard(
                 if (!bluetoothSyncEnabled) Modifier.clickable { onCardClick() }
                 else Modifier
             ),
-        shape = RoundedCornerShape(24.dp),
+        shape = pcScaledShape(24f),
         color = animatedContainerColor,
         shadowElevation = 0.dp
     ) {
@@ -478,34 +479,34 @@ private fun ExpressivePcConnectionHeroCard(
                 ) { (status, enabled) ->
                     when {
                         !enabled || status == PcSyncStatus.DISABLED -> ExpressiveStatusChip(
-                            text = "Disabled",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Disabled"),
                             containerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         status == PcSyncStatus.SYNCING -> ExpressiveStatusChip(
-                            text = "Syncing…",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Syncing…"),
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             pulsing = true
                         )
                         status == PcSyncStatus.CONNECTING -> ExpressiveStatusChip(
-                            text = "Connecting…",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Connecting…"),
                             containerColor = MaterialTheme.colorScheme.secondary,
                             contentColor = MaterialTheme.colorScheme.onSecondary,
                             pulsing = true
                         )
                         status == PcSyncStatus.CONNECTED -> ExpressiveStatusChip(
-                            text = "Connected",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Connected"),
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                         status == PcSyncStatus.ERROR -> ExpressiveStatusChip(
-                            text = "Error",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Error"),
                             containerColor = MaterialTheme.colorScheme.error,
                             contentColor = MaterialTheme.colorScheme.onError
                         )
                         else -> ExpressiveStatusChip(
-                            text = "Disconnected",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Disconnected"),
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -519,7 +520,7 @@ private fun ExpressivePcConnectionHeroCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "EVER DIALER PC",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("EVER DIALER PC"),
                     style = MaterialTheme.typography.labelSmall,
                     color = tagColor,
                     fontWeight = FontWeight.Bold,
@@ -551,13 +552,13 @@ private fun ExpressivePcConnectionHeroCard(
 
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            text = title,
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = titleColor
                         )
                         Text(
-                            text = subtitle,
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = subtitleColor
                         )
@@ -618,7 +619,7 @@ private fun HeroPcStatusIcon(syncStatus: PcSyncStatus, bluetoothSyncEnabled: Boo
     }
 
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = pcScaledShape(22f),
         color = iconBgColor,
         modifier = Modifier
             .size(64.dp)
@@ -665,12 +666,12 @@ private fun ExpressiveStatusChip(
     )
 
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = pcPillShape(),
         color = containerColor,
         modifier = Modifier.alpha(if (pulsing) alphaAnim else 1f)
     ) {
         Text(
-            text = text,
+            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(text),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = contentColor,
@@ -691,11 +692,11 @@ private fun PcConnectionStatsRow(
     val isConnected = bluetoothSyncEnabled && (syncStatus == PcSyncStatus.CONNECTED || syncStatus == PcSyncStatus.SYNCING)
 
     val deviceText = when {
-        !bluetoothSyncEnabled || syncStatus == PcSyncStatus.DISABLED -> "Disabled"
+        !bluetoothSyncEnabled || syncStatus == PcSyncStatus.DISABLED -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Disabled")
         !connectedDevice.isNullOrBlank() -> connectedDevice
-        syncStatus == PcSyncStatus.CONNECTING -> "Connecting…"
-        syncStatus == PcSyncStatus.ERROR -> "Error"
-        else -> "None"
+        syncStatus == PcSyncStatus.CONNECTING -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Connecting…")
+        syncStatus == PcSyncStatus.ERROR -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Error")
+        else -> com.coolappstore.everdialer.by.svhp.controller.util.tr("None")
     }
 
     val lastSyncFormatted = formatSyncTime(lastSyncTime)
@@ -742,7 +743,7 @@ private fun ExpressivePcStatCard(
     val subtextColor = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.80f) else MaterialTheme.colorScheme.onSurfaceVariant
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = pcScaledShape(20f),
         color = containerBgColor,
         shadowElevation = 0.dp,
         modifier = modifier
@@ -752,7 +753,7 @@ private fun ExpressivePcStatCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = pcScaledShape(12f),
                 color = iconTint.copy(alpha = 0.16f),
                 modifier = Modifier.size(38.dp)
             ) {
@@ -776,7 +777,7 @@ private fun ExpressivePcStatCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = label,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                     style = MaterialTheme.typography.labelSmall,
                     color = subtextColor,
                     maxLines = 1
@@ -809,7 +810,7 @@ private fun ExpressivePcSyncActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = pcScaledShape(20f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -818,7 +819,7 @@ private fun ExpressivePcSyncActionArea(
                     Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Configure in PC Settings",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Configure in PC Settings"),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -832,7 +833,7 @@ private fun ExpressivePcSyncActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = pcScaledShape(20f),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -844,7 +845,7 @@ private fun ExpressivePcSyncActionArea(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.width(12.dp))
-                    Text("Syncing with PC…", fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Syncing with PC…"), fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -855,7 +856,7 @@ private fun ExpressivePcSyncActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = pcScaledShape(20f),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -867,7 +868,7 @@ private fun ExpressivePcSyncActionArea(
                         color = MaterialTheme.colorScheme.secondary
                     )
                     Spacer(Modifier.width(12.dp))
-                    Text("Connecting…", fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Connecting…"), fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -877,7 +878,7 @@ private fun ExpressivePcSyncActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = pcScaledShape(20f),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -885,7 +886,7 @@ private fun ExpressivePcSyncActionArea(
                 ) {
                     Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Retry Sync", fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Retry Sync"), fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -895,7 +896,7 @@ private fun ExpressivePcSyncActionArea(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = pcScaledShape(20f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -904,7 +905,7 @@ private fun ExpressivePcSyncActionArea(
                     Icon(Icons.Outlined.Sync, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Sync Now",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Sync Now"),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -915,10 +916,16 @@ private fun ExpressivePcSyncActionArea(
 }
 
 private fun formatSyncTime(timestamp: Long?): String {
-    if (timestamp == null || timestamp <= 0L) return "Never"
+    if (timestamp == null || timestamp <= 0L) return com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Never")
     val sdf = SimpleDateFormat("h:mm a", Locale.getDefault())
     return sdf.format(Date(timestamp))
 }
+
+@Composable
+private fun pcScaledShape(baseDp: Float): RoundedCornerShape = rivoScaledShape(baseDp)
+
+@Composable
+private fun pcPillShape(): RoundedCornerShape = rivoScaledPillShape()
 
 @Composable
 private fun PcDownloadPromoCard(
@@ -932,14 +939,16 @@ private fun PcDownloadPromoCard(
     val chipFg = MaterialTheme.colorScheme.primary
     val closeBg = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.40f else 0.65f)
     val closeFg = MaterialTheme.colorScheme.onSurface
+    val promoShape = pcScaledShape(30f)
+    val pillShape = pcPillShape()
 
     Surface(
-        shape = RoundedCornerShape(30.dp),
+        shape = promoShape,
         color = Color.Transparent,
         shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(30.dp))
+            .clip(promoShape)
             .clickable { onActionClick() }
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -954,7 +963,7 @@ private fun PcDownloadPromoCard(
                     .align(Alignment.TopEnd)
                     .padding(10.dp)
                     .size(32.dp)
-                    .clip(CircleShape)
+                    .clip(pillShape)
                     .background(closeBg)
             ) {
                 Icon(
@@ -972,7 +981,7 @@ private fun PcDownloadPromoCard(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(50),
+                    shape = pillShape,
                     color = chipBg
                 ) {
                     Row(
@@ -987,7 +996,7 @@ private fun PcDownloadPromoCard(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "LINUX & WINDOWS",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("LINUX & WINDOWS"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp,
@@ -997,14 +1006,14 @@ private fun PcDownloadPromoCard(
                 }
 
                 Text(
-                    text = "Get the Ever Dialer PC App",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Get the Ever Dialer PC App"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = titleColor
                 )
 
                 Text(
-                    text = "To use this feature, you must download the Ever Dialer PC app, which unlocks a ton of features available for Linux and Windows.",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("To use this feature, you must download the Ever Dialer PC app, which unlocks a ton of features available for Linux and Windows."),
                     style = MaterialTheme.typography.bodySmall,
                     color = bodyColor,
                     lineHeight = 18.sp
@@ -1014,7 +1023,7 @@ private fun PcDownloadPromoCard(
 
                 Button(
                     onClick = onActionClick,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = pcScaledShape(16f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -1027,7 +1036,7 @@ private fun PcDownloadPromoCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Open PC Connect Settings",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Open PC Connect Settings"),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )

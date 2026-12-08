@@ -63,7 +63,7 @@ private fun downloadFile(context: Context, url: String, userAgent: String?, cont
         downloadManager.enqueue(request)
         Toast.makeText(context, "Downloading $fileName…", Toast.LENGTH_SHORT).show()
     } catch (_: Exception) {
-        Toast.makeText(context, "Couldn't start the download", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Couldn't start the download"), Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -105,11 +105,11 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     }
                 }
             },
-            title = { Text("Permissions Required", fontWeight = FontWeight.Bold) },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Permissions Required"), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "To detect volume button sequences and toggle Do Not Disturb (DND), please grant the following permissions:",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("To detect volume button sequences and toggle Do Not Disturb (DND), please grant the following permissions:"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     if (!isAccessibilityGranted) {
@@ -127,15 +127,15 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             ) {
                                 Icon(Icons.Outlined.Accessibility, null, tint = MaterialTheme.colorScheme.primary)
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Accessibility Service", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Text("Required to capture volume key combinations", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Accessibility Service"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Required to capture volume key combinations"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Button(
                                     onClick = { VolumeDndAccessibilityService.openAccessibilitySettings(context) },
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
-                                    Text("Enable", fontSize = 12.sp)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Enable"), fontSize = 12.sp)
                                 }
                             }
                         }
@@ -155,15 +155,15 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             ) {
                                 Icon(Icons.Outlined.DoNotDisturbOn, null, tint = MaterialTheme.colorScheme.primary)
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Do Not Disturb Access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Text("Required to toggle system DND state", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Do Not Disturb Access"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Required to toggle system DND state"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Button(
                                     onClick = { VolumeDndAccessibilityService.openDndAccessSettings(context) },
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
-                                    Text("Grant", fontSize = 12.sp)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grant"), fontSize = 12.sp)
                                 }
                             }
                         }
@@ -174,7 +174,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 TextButton(
                     onClick = { showPermissionCardDialog = false }
                 ) {
-                    Text("Done")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
                 }
             }
         )
@@ -250,14 +250,14 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             modifier = Modifier.size(22.dp)
                                         )
                                         Text(
-                                            "Permissions Required",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Permissions Required"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onErrorContainer
                                         )
                                     }
                                     Text(
-                                        "Volume DND requires Accessibility Service to capture volume button presses and Do Not Disturb permission to toggle DND.",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Volume DND requires Accessibility Service to capture volume button presses and Do Not Disturb permission to toggle DND."),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onErrorContainer
                                     )
@@ -276,7 +276,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                 modifier = Modifier.weight(1f),
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                                             ) {
-                                                Text("Accessibility", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Accessibility"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                         if (!isDndGranted) {
@@ -290,7 +290,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                 modifier = Modifier.weight(1f),
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                                             ) {
-                                                Text("DND Access", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("DND Access"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }
@@ -316,7 +316,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Volume button combination",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Volume button combination"),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Bold
@@ -329,7 +329,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                                         ) {
-                                            Text("Reset (UUDD)", style = MaterialTheme.typography.labelSmall)
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset (UUDD)"), style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                 }
@@ -356,7 +356,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     ) {
                                         if (volumeDndSequence.isEmpty()) {
                                             Text(
-                                                "No keys added (tap below to add)",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("No keys added (tap below to add)"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -412,7 +412,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     ) {
                                         Icon(Icons.Outlined.ArrowUpward, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Vol Up", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Vol Up"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
 
                                     Button(
@@ -432,7 +432,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     ) {
                                         Icon(Icons.Outlined.ArrowDownward, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Vol Down", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Vol Down"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
 
                                     FilledTonalButton(
@@ -454,7 +454,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     ) {
                                         Icon(Icons.AutoMirrored.Outlined.Backspace, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Delete", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -494,7 +494,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             )
                                         }
                                         Text(
-                                            text = "Trigger Delay Timeout",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Trigger Delay Timeout"),
                                             style = MaterialTheme.typography.titleMedium,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             fontWeight = FontWeight.Bold
@@ -516,7 +516,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 }
 
                                 Text(
-                                    text = "Maximum delay in milliseconds between button clicks. Smaller numbers require faster clicks.",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Maximum delay in milliseconds between button clicks. Smaller numbers require faster clicks."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -548,7 +548,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             prefs.setInt(PreferenceManager.KEY_VOLUME_DND_TIMEOUT_MS, num)
                                         }
                                     },
-                                    label = { Text("Delay (milliseconds)") },
+                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delay (milliseconds)")) },
                                     singleLine = true,
                                     shape = RoundedCornerShape(16.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
@@ -562,7 +562,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         Icon(Icons.Outlined.Speed, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                     },
                                     trailingIcon = {
-                                        Text("ms", modifier = Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("ms"), modifier = Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 )
 
@@ -588,7 +588,7 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                 prefs.setInt(PreferenceManager.KEY_VOLUME_DND_TIMEOUT_MS, presetMs)
                                             },
                                             label = {
-                                                Text(label, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
                                             },
                                             leadingIcon = if (isSelected) {
                                                 {
@@ -648,12 +648,12 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Enable only in lock screen & screen off",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Enable only in lock screen & screen off"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        "Only triggers when screen is off or on lock screen; ignored on home screen",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Only triggers when screen is off or on lock screen; ignored on home screen"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

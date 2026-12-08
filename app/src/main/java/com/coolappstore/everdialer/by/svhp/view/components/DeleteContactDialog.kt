@@ -87,7 +87,7 @@ fun DeleteContactDialog(
                         }
                         Spacer(Modifier.width(16.dp))
                         Text(
-                            "Delete Contact",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete Contact"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -223,13 +223,13 @@ fun DeleteContactDialog(
                             Spacer(Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Everywhere",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Everywhere"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.error
                                 )
                                 Text(
-                                    text = "Delete from all accounts and device",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete from all accounts and device"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -249,7 +249,7 @@ fun DeleteContactDialog(
                             onClick = onDismiss,
                             enabled = !isDeleting
                         ) {
-                            Text("Cancel")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                         }
                     }
                 }

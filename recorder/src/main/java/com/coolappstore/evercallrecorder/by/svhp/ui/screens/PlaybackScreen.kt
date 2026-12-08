@@ -113,7 +113,7 @@ fun PlaybackScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Recording", fontWeight = FontWeight.SemiBold) },
+                title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Recording"), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
@@ -206,7 +206,7 @@ fun PlaybackScreen(
                     Surface(shape = recorderScaledShape(appRoundness, 8f), color = accentColor.copy(alpha = 0.12f)) {
                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Icon(imageVector = if (isIncoming) Icons.Rounded.CallReceived else Icons.Rounded.CallMade, contentDescription = null, tint = accentColor, modifier = Modifier.size(14.dp))
-                            Text(text = if (isIncoming) "Incoming" else "Outgoing", style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium)
+                            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(if (isIncoming) "Incoming" else "Outgoing"), style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -343,12 +343,12 @@ fun PlaybackScreen(
                 Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(imageVector = Icons.Rounded.Notes, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                        Text(text = "Notes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Notes"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         if (highlightQuery.isNotBlank() && note.lowercase().contains(highlightQuery.lowercase())) {
                             Spacer(Modifier.width(4.dp))
                             Surface(shape = recorderScaledShape(appRoundness, 4f), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)) {
                                 Text(
-                                    text = "match",
+                                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("match"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold,
@@ -364,7 +364,7 @@ fun PlaybackScreen(
                             homeVm.updateNote(recording.uri, it)
                         },
                         placeholder = {
-                            Text("Add notes about this call…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Add notes about this call…"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
                         shape = recorderScaledShape(appRoundness, 16f),
@@ -382,7 +382,7 @@ fun PlaybackScreen(
                         val highlighted = remember(note, highlightQuery) { buildHighlightedText(note, highlightQuery, primary, onSurface) }
                         if (highlighted != null) {
                             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                            Text(text = "Preview with highlights:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Preview with highlights:"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(text = highlighted, style = MaterialTheme.typography.bodySmall)
                         }
                     }

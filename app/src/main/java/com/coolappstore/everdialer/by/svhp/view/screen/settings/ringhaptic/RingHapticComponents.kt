@@ -70,13 +70,26 @@ object PetalContainmentDefaults {
     val groupedMiddleShape = RoundedCornerShape(8.dp)
 }
 
+@Composable
+fun petalAppRoundness(): Float =
+    com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+
+@Composable
+fun petalContainerShape(scale: Float = 1f): RoundedCornerShape =
+    RoundedCornerShape((petalAppRoundness() * scale).dp)
+
 enum class PetalGroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 
-fun petalGroupShape(position: PetalGroupPosition): RoundedCornerShape = when (position) {
-    PetalGroupPosition.SINGLE -> RoundedCornerShape(28.dp)
-    PetalGroupPosition.TOP -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-    PetalGroupPosition.MIDDLE -> RoundedCornerShape(6.dp)
-    PetalGroupPosition.BOTTOM -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 28.dp, bottomEnd = 28.dp)
+@Composable
+fun petalGroupShape(position: PetalGroupPosition): RoundedCornerShape {
+    val outer = petalAppRoundness()
+    val inner = outer * (6f / 28f)
+    return when (position) {
+        PetalGroupPosition.SINGLE -> RoundedCornerShape(outer.dp)
+        PetalGroupPosition.TOP -> RoundedCornerShape(topStart = outer.dp, topEnd = outer.dp, bottomStart = inner.dp, bottomEnd = inner.dp)
+        PetalGroupPosition.MIDDLE -> RoundedCornerShape(inner.dp)
+        PetalGroupPosition.BOTTOM -> RoundedCornerShape(topStart = inner.dp, topEnd = inner.dp, bottomStart = outer.dp, bottomEnd = outer.dp)
+    }
 }
 
 @Composable
@@ -158,8 +171,8 @@ fun PetalGroupToggleRow(
                 Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
         }
@@ -205,7 +218,7 @@ fun PetalTestRow(
             ) {
                 Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -263,7 +276,7 @@ fun PermissionCard(
 
     Surface(
         color = bg,
-        shape = PetalContainmentDefaults.shape,
+        shape = petalContainerShape(),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
@@ -273,14 +286,14 @@ fun PermissionCard(
         ) {
             Icon(icon, null, tint = fg, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, color = fg, fontWeight = FontWeight.Bold)
-                Text(body, style = MaterialTheme.typography.bodySmall, color = fg)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title), style = MaterialTheme.typography.titleSmall, color = fg, fontWeight = FontWeight.Bold)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(body), style = MaterialTheme.typography.bodySmall, color = fg)
             }
             PetalButton(
                 onClick = onClick,
                 colors = ButtonDefaults.buttonColors(containerColor = btnBg),
             ) {
-                Text(buttonLabel, color = btnFg)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(buttonLabel), color = btnFg)
             }
         }
     }
@@ -313,7 +326,7 @@ fun SystemHapticsNoticeCard(modifier: Modifier = Modifier) {
 
     Surface(
         color = if (isWorkaroundActive) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
-        shape = PetalContainmentDefaults.shape,
+        shape = petalContainerShape(),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -358,7 +371,7 @@ fun SystemHapticsNoticeCard(modifier: Modifier = Modifier) {
             ) {
                 Icon(PetalIcons.Vibration, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(8.dp))
-                Text(if (isWorkaroundActive) "System Sound Settings" else "Open Vibration Settings", style = MaterialTheme.typography.labelLarge)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isWorkaroundActive) "System Sound Settings" else "Open Vibration Settings"), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -435,7 +448,8 @@ private fun PatternCard(
     val descColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant
     val stateDesc = stringResource(if (isSelected) R.string.pattern_selected else R.string.pattern_not_selected)
     val interactionSource = remember { MutableInteractionSource() }
-    val corner by animateDpAsState(if (isSelected) 32.dp else 20.dp, spring(dampingRatio = 0.6f, stiffness = 380f), label = "pattern_corner")
+    val appRoundness = petalAppRoundness()
+    val corner by animateDpAsState((if (isSelected) appRoundness * (32f / 28f) else appRoundness * (20f / 28f)).dp, spring(dampingRatio = 0.6f, stiffness = 380f), label = "pattern_corner")
 
     Surface(
         modifier = modifier
@@ -475,8 +489,8 @@ private fun PatternCard(
                 SelectionDot(isSelected)
             }
             Spacer(Modifier.height(2.dp))
-            Text(stringResource(pattern.labelRes), style = MaterialTheme.typography.titleMedium, color = titleColor)
-            Text(stringResource(pattern.descriptionRes), style = MaterialTheme.typography.bodySmall, color = descColor)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(stringResource(pattern.labelRes)), style = MaterialTheme.typography.titleMedium, color = titleColor)
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(stringResource(pattern.descriptionRes)), style = MaterialTheme.typography.bodySmall, color = descColor)
         }
     }
 }
@@ -489,7 +503,8 @@ private fun AutoPatternCard(isSelected: Boolean, onClick: () -> Unit, modifier: 
         label = "ac"
     )
     val interactionSource = remember { MutableInteractionSource() }
-    val corner by animateDpAsState(if (isSelected) 32.dp else 20.dp, spring(dampingRatio = 0.6f, stiffness = 380f), label = "pattern_corner")
+    val appRoundness = petalAppRoundness()
+    val corner by animateDpAsState((if (isSelected) appRoundness * (32f / 28f) else appRoundness * (20f / 28f)).dp, spring(dampingRatio = 0.6f, stiffness = 380f), label = "pattern_corner")
 
     Surface(
         modifier = modifier.selectable(
@@ -520,8 +535,8 @@ private fun AutoPatternCard(isSelected: Boolean, onClick: () -> Unit, modifier: 
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Auto", style = MaterialTheme.typography.titleMedium, color = if (isSelected) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                Text("Vibrate in sync with ringtone audio beats in real time", style = MaterialTheme.typography.bodySmall, color = if (isSelected) MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Auto"), style = MaterialTheme.typography.titleMedium, color = if (isSelected) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Vibrate in sync with ringtone audio beats in real time"), style = MaterialTheme.typography.bodySmall, color = if (isSelected) MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Rounded.ChevronRight, null, tint = if (isSelected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
@@ -536,7 +551,8 @@ private fun CustomPatternCard(isSelected: Boolean, beatCount: Int, durationMs: L
         label = "cc"
     )
     val interactionSource = remember { MutableInteractionSource() }
-    val corner by animateDpAsState(if (isSelected) 32.dp else 20.dp, spring(dampingRatio = 0.6f, stiffness = 380f), label = "pattern_corner")
+    val appRoundness = petalAppRoundness()
+    val corner by animateDpAsState((if (isSelected) appRoundness * (32f / 28f) else appRoundness * (20f / 28f)).dp, spring(dampingRatio = 0.6f, stiffness = 380f), label = "pattern_corner")
 
     Surface(
         modifier = modifier.selectable(
@@ -567,8 +583,8 @@ private fun CustomPatternCard(isSelected: Boolean, beatCount: Int, durationMs: L
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Custom", style = MaterialTheme.typography.titleMedium, color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
-                Text(if (isSelected && beatCount > 0) "$beatCount beats · ${durationMs}ms" else "Record your own haptic rhythm", style = MaterialTheme.typography.bodySmall, color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom"), style = MaterialTheme.typography.titleMedium, color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isSelected && beatCount > 0) "$beatCount beats · ${durationMs}ms" else "Record your own haptic rhythm"), style = MaterialTheme.typography.bodySmall, color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Rounded.ChevronRight, null, tint = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
@@ -601,8 +617,8 @@ private fun IntensitySlider(intensity: Float, onIntensityCommit: (Float) -> Unit
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("Intensity", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape) {
+            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Intensity"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = petalContainerShape(20f / 28f)) {
                 Text(
                     "${(draft * 100f).roundToInt()}%",
                     style = MaterialTheme.typography.labelLarge,

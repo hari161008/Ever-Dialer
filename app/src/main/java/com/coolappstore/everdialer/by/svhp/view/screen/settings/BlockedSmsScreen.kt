@@ -137,7 +137,7 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search blocked numbers or senders") },
+                        placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search blocked numbers or senders")) },
                         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
@@ -194,13 +194,13 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                                             }
                                         }
                                         Text(
-                                            "No blocked SMS senders",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("No blocked SMS senders"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            "Messages and notifications from blocked numbers will be suppressed.",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Messages and notifications from blocked numbers will be suppressed."),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -214,7 +214,7 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                                         ) {
                                             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
-                                            Text("Block a number or sender")
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block a number or sender"))
                                         }
                                     }
                                 }
@@ -226,7 +226,7 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        "No matching senders found",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("No matching senders found"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -259,7 +259,7 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                                 Text(
-                                                    text = "Messages and notifications blocked",
+                                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Messages and notifications blocked"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -274,7 +274,7 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                                 shape = RoundedCornerShape(10.dp)
                                             ) {
-                                                Text("Unblock", style = MaterialTheme.typography.labelMedium)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Unblock"), style = MaterialTheme.typography.labelMedium)
                                             }
                                         }
                                     }
@@ -290,19 +290,19 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
     if (showAddBlockDialog) {
         AlertDialog(
             onDismissRequest = { showAddBlockDialog = false },
-            title = { Text("Block a number or sender") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block a number or sender")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Enter the phone number or sender ID (e.g. alphanumeric SMS header) to block.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Enter the phone number or sender ID (e.g. alphanumeric SMS header) to block."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         value = newNumberToBlock,
                         onValueChange = { newNumberToBlock = it },
-                        label = { Text("Number or Sender ID") },
-                        placeholder = { Text("e.g. +1234567890 or VM-ALERTS") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Number or Sender ID")) },
+                        placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("e.g. +1234567890 or VM-ALERTS")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -321,12 +321,12 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
                         }
                     }
                 ) {
-                    Text("Block")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddBlockDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )

@@ -469,7 +469,7 @@ fun ContactSearchContent(
                         keyboardController?.hide()
                         navigator.navigate(DialPadScreenDestination(initialNumber = query))
                     }) {
-                        Text("Open Dialpad", color = MaterialTheme.colorScheme.primary)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Open Dialpad"), color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -530,7 +530,7 @@ fun ContactSearchContent(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                 )
                                 Text(
-                                    "Universal Search",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Universal Search"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 
@@ -444,9 +445,15 @@ fun NetworkSwitchTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val cornerRadius = prefs.getFloat("card_corner_radius", 28f)
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchCornerRadius provides cornerRadius.dp
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

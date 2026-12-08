@@ -33,6 +33,9 @@ object AppFeatures {
             AppLogger.init(application.applicationContext)
             OnboardingSession.skipped = false
             CallRecordingComponentGuard.sync(application.applicationContext)
+            com.supernova.networkswitch.presentation.ui.components.NetworkSwitchBridge.translator = { key ->
+                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(key)
+            }
         } catch (_: Throwable) {}
     }
 
@@ -183,6 +186,100 @@ object AppFeatures {
                 )
             }
             androidx.compose.runtime.mutableStateOf(list)
+        }
+    }
+
+    @Composable
+    fun NetworkSwitchHost(
+        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
+    ) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val appContext = context.applicationContext
+        val lang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        androidx.compose.runtime.LaunchedEffect(appContext) {
+            com.supernova.networkswitch.di.NetworkSwitchGraph.init(appContext)
+            com.supernova.networkswitch.service.AutomationServiceController.sync(appContext)
+        }
+        val factory = androidx.compose.runtime.remember(appContext) {
+            object : androidx.lifecycle.ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    com.supernova.networkswitch.di.NetworkSwitchGraph.init(appContext)
+                    return com.supernova.networkswitch.presentation.viewmodel.MainViewModel(
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.checkCompatibilityUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.requestShizukuPermissionUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.getCurrentNetworkModeUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.toggleNetworkModeUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.updateControlMethodUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.getToggleModeConfigUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.updateToggleModeConfigUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.preferencesRepository
+                    ) as T
+                }
+            }
+        }
+        val vm: com.supernova.networkswitch.presentation.viewmodel.MainViewModel = viewModel(factory = factory)
+        androidx.compose.runtime.DisposableEffect(vm) {
+            com.supernova.networkswitch.data.source.ShizukuNetworkControlDataSource.onPermissionResult = {
+                vm.refreshAllData()
+            }
+            onDispose {
+                com.supernova.networkswitch.data.source.ShizukuNetworkControlDataSource.onPermissionResult = null
+            }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchCornerRadius provides cornerRadius,
+            com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchTranslator provides { key ->
+                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(key, lang)
+            }
+        ) {
+            com.supernova.networkswitch.presentation.ui.activity.NetworkSwitchMainContent(
+                viewModel = vm,
+                sectionWrapper = sectionWrapper
+            )
+        }
+    }
+
+    @Composable
+    fun NetworkSwitchSettingsHost(
+        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
+    ) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val appContext = context.applicationContext
+        val lang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        val factory = androidx.compose.runtime.remember(appContext) {
+            object : androidx.lifecycle.ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    com.supernova.networkswitch.di.NetworkSwitchGraph.init(appContext)
+                    return com.supernova.networkswitch.presentation.viewmodel.SettingsViewModel(
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.preferencesRepository,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.networkControlRepository
+                    ) as T
+                }
+            }
+        }
+        val vm: com.supernova.networkswitch.presentation.viewmodel.SettingsViewModel = viewModel(factory = factory)
+        androidx.compose.runtime.DisposableEffect(vm) {
+            com.supernova.networkswitch.data.source.ShizukuNetworkControlDataSource.onPermissionResult = {
+                vm.refreshCompatibility()
+            }
+            onDispose {
+                com.supernova.networkswitch.data.source.ShizukuNetworkControlDataSource.onPermissionResult = null
+            }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchCornerRadius provides cornerRadius,
+            com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchTranslator provides { key ->
+                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(key, lang)
+            }
+        ) {
+            com.supernova.networkswitch.presentation.ui.activity.NetworkSwitchSettingsContent(
+                viewModel = vm,
+                sectionWrapper = sectionWrapper
+            )
         }
     }
 }

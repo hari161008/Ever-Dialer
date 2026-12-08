@@ -387,7 +387,7 @@ class FloatingSmsService : Service() {
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
-                        text = "Dismiss",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Dismiss"),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
@@ -1167,7 +1167,7 @@ private fun FloatingChatOverlay(
                                         tonalElevation = 1.dp
                                     ) {
                                         Text(
-                                            text = item.title,
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(item.title),
                                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -1292,7 +1292,7 @@ private fun FloatingChatOverlay(
                             value = inputText,
                             onValueChange = { inputText = it },
                             textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp, color = MaterialTheme.colorScheme.onSurface),
-                            placeholder = { Text("Text message", style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp)) },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Text message"), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp)) },
                             modifier = Modifier.weight(1f),
                             maxLines = 3,
                             colors = TextFieldDefaults.colors(

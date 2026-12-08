@@ -78,13 +78,13 @@ fun SimColorsCustomizationDialog(
                     }
                     Column {
                         Text(
-                            text = "Customize SIM Colors",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Customize SIM Colors"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Tap a SIM card to change its color",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap a SIM card to change its color"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -129,7 +129,7 @@ fun SimColorsCustomizationDialog(
                             }
                             Column {
                                 Text(
-                                    text = "SIM 1",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("SIM 1"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -146,7 +146,7 @@ fun SimColorsCustomizationDialog(
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                         ) {
-                            Text("Change")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change"))
                         }
                     }
                 }
@@ -189,7 +189,7 @@ fun SimColorsCustomizationDialog(
                             }
                             Column {
                                 Text(
-                                    text = "SIM 2",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("SIM 2"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -206,7 +206,7 @@ fun SimColorsCustomizationDialog(
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                         ) {
-                            Text("Change")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change"))
                         }
                     }
                 }
@@ -229,13 +229,13 @@ fun SimColorsCustomizationDialog(
                     ) {
                         Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Reset")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"))
                     }
                     Button(
                         onClick = onDismissRequest,
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Done")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
                     }
                 }
             }

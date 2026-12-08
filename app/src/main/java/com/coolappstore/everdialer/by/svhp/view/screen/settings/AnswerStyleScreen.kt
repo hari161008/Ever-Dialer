@@ -258,7 +258,7 @@ fun AnswerStyleScreen(
                                     }
 
                                     Text(
-                                        "Jane Doe",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Jane Doe"),
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             fontWeight = FontWeight.Bold,
                                             shadow = textShadow,
@@ -282,7 +282,7 @@ fun AnswerStyleScreen(
                                     }
 
                                     Text(
-                                        "Incoming call",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming call"),
                                         color = effectiveTextColor.copy(alpha = 0.65f),
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, shadow = textShadow)
                                     )
@@ -308,7 +308,7 @@ fun AnswerStyleScreen(
                                             ) {
                                                 Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
                                                 Spacer(Modifier.width(4.dp))
-                                                Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
                                             }
                                         }
 
@@ -323,7 +323,7 @@ fun AnswerStyleScreen(
                                                 modifier = Modifier.graphicsLayer { translationY = previewBounceY }
                                             ) {
                                                 Icon(Icons.Default.KeyboardArrowUp, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
-                                                Text("Swipe up to answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe up to answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                             }
 
                                             // Center Puck
@@ -340,7 +340,7 @@ fun AnswerStyleScreen(
 
                                             // Swipe down hint
                                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                Text("Swipe down to decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe down to decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold))
                                                 Icon(Icons.Default.KeyboardArrowDown, null, tint = previewElemFg, modifier = Modifier.size(13.dp))
                                             }
                                         }
@@ -364,7 +364,7 @@ fun AnswerStyleScreen(
                                             ) {
                                                 Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(11.dp))
                                                 Spacer(Modifier.width(4.dp))
-                                                Text("Message", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
                                             }
                                         }
 
@@ -382,8 +382,8 @@ fun AnswerStyleScreen(
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                Text("Decline", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
-                                                Text("Answer", color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Decline"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Answer"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
                                             }
 
                                             // Draggable Phone Handle in Center
@@ -410,7 +410,7 @@ fun AnswerStyleScreen(
             RivoAnimatedSection(delayMs = 25L) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "Answer Styles",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Answer Styles"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -452,7 +452,7 @@ fun AnswerStyleScreen(
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Default • Swipe horizontally to answer or decline",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Default • Swipe horizontally to answer or decline"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

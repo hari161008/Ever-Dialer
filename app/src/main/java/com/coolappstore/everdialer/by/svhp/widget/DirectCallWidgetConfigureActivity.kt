@@ -159,7 +159,7 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
                 confirmButton = {},
                 dismissButton = {
                     TextButton(onClick = { pendingContactForNumberChoice = null }) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                 }
             )
@@ -168,7 +168,7 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Direct Dial Shortcut") },
+                    title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Direct Dial Shortcut")) },
                     navigationIcon = {
                         IconButton(onClick = onCancel) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -186,7 +186,7 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search contact…") },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contact…")) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -208,7 +208,7 @@ class DirectCallWidgetConfigureActivity : ComponentActivity() {
                     }
                 } else if (filteredContacts.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No contacts with phone numbers found", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("No contacts with phone numbers found"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {

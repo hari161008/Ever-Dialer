@@ -181,7 +181,7 @@ fun CustomFontScreen(
                     }
                     prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, fontFile.absolutePath)
                     selectedFontId = fontFile.absolutePath
-                    Toast.makeText(context, "Custom font loaded", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Custom font loaded"), Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
                     Toast.makeText(context, "Failed to load font file: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
                 }
@@ -264,7 +264,7 @@ fun CustomFontScreen(
                             }
                             Spacer(Modifier.weight(1f))
                             Text(
-                                text = "Live Preview",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Live Preview"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -272,7 +272,7 @@ fun CustomFontScreen(
 
                         // Preview Heading
                         Text(
-                            text = "The quick brown fox jumps over the lazy dog.",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("The quick brown fox jumps over the lazy dog."),
                             fontFamily = activePreviewFamily,
                             fontSize = (19 * fontSizeScale * fontHeightScale).sp,
                             fontWeight = previewHeadingWeight,
@@ -290,7 +290,7 @@ fun CustomFontScreen(
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = "Sphinx of black quartz, judge my vow. Ever Dialer pairs Material You expressive typography with dynamic color theming across all screens.",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Sphinx of black quartz, judge my vow. Ever Dialer pairs Material You expressive typography with dynamic color theming across all screens."),
                                     fontFamily = activePreviewFamily,
                                     fontSize = (14 * fontSizeScale * fontHeightScale).sp,
                                     fontWeight = previewBodyWeight,
@@ -358,7 +358,7 @@ fun CustomFontScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Font Adjustments",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Font Adjustments"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -428,7 +428,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Height",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Height"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -459,7 +459,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Width",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Width"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -501,7 +501,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Weight",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Weight"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -539,7 +539,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Orientation",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Orientation"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -577,13 +577,13 @@ fun CustomFontScreen(
                                     ) {
                                         Column {
                                             Text(
-                                                "Font Corner Rounding",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Font Corner Rounding"),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Medium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Text(
-                                                "Round sharp corners in font letters",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Round sharp corners in font letters"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -624,7 +624,7 @@ fun CustomFontScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "Display & Font Size",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Display & Font Size"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -688,7 +688,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Display Scaling",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Display Scaling"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -719,7 +719,7 @@ fun CustomFontScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Font Size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Font Size"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -994,7 +994,7 @@ fun FontInfoLicenseDialog(
                 // Designer info
                 Column {
                     Text(
-                        text = "DESIGNER",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("DESIGNER"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -1009,7 +1009,7 @@ fun FontInfoLicenseDialog(
                 // About section
                 Column {
                     Text(
-                        text = "ABOUT",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("ABOUT"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -1036,7 +1036,7 @@ fun FontInfoLicenseDialog(
                     ) {
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("View on Google Fonts / Project")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("View on Google Fonts / Project"))
                     }
                 }
 
@@ -1048,7 +1048,7 @@ fun FontInfoLicenseDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "LICENSE",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("LICENSE"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -1097,14 +1097,14 @@ fun FontInfoLicenseDialog(
                                         onClick = {
                                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                             clipboard.setPrimaryClip(ClipData.newPlainText("Font License", fontItem.licenseText))
-                                            Toast.makeText(context, "License copied to clipboard", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("License copied to clipboard"), Toast.LENGTH_SHORT).show()
                                         },
                                         shape = CircleShape,
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                                     ) {
                                         Icon(Icons.Outlined.ContentCopy, null, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Copy", style = MaterialTheme.typography.labelSmall)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Copy"), style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                                 Text(
@@ -1127,7 +1127,7 @@ fun FontInfoLicenseDialog(
                 onClick = onDismiss,
                 shape = CircleShape
             ) {
-                Text("Close")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"))
             }
         }
     )

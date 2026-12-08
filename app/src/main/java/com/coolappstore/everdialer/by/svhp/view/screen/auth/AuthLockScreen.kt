@@ -209,7 +209,7 @@ fun AuthLockScreen(
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Use Biometrics", fontWeight = FontWeight.SemiBold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Use Biometrics"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -241,7 +241,7 @@ fun AuthLockScreen(
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Use Biometrics", fontWeight = FontWeight.SemiBold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Use Biometrics"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -273,7 +273,7 @@ fun AuthLockScreen(
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Use Biometrics", fontWeight = FontWeight.SemiBold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Use Biometrics"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -350,7 +350,7 @@ fun AuthLockScreen(
                                 ) {
                                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Retry Biometrics")
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Retry Biometrics"))
                                 }
                             }
                         }
@@ -401,7 +401,7 @@ fun AuthLockScreen(
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text(
-                                        text = "Cancel",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.labelLarge
                                     )

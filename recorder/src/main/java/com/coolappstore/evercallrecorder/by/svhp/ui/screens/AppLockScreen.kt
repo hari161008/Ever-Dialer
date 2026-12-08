@@ -133,7 +133,7 @@ fun AppLockScreen(
                     ) {
                         Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
                     }
-                    Text("Ever Call Recorder", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Ever Call Recorder"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
 
                 when (method) {
@@ -183,7 +183,7 @@ internal fun ColumnScope.PinUnlockContent(onVerifySecret: (String) -> Boolean, o
     }
 
     val pinInfo: @Composable () -> Unit = {
-        Text("Enter your PIN", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Enter your PIN"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = if (isError) "Incorrect PIN, try again." else "Enter your PIN to continue.",
@@ -255,7 +255,7 @@ internal fun ColumnScope.PasswordUnlockContent(onVerifySecret: (String) -> Boole
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(32.dp))
-            Text("Enter your Password", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Enter your Password"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = if (isError) "Incorrect password, try again." else "Enter your password to continue.",
@@ -283,7 +283,7 @@ internal fun ColumnScope.PasswordUnlockContent(onVerifySecret: (String) -> Boole
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("Unlock", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Unlock"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.height(24.dp))
     }
@@ -333,7 +333,7 @@ internal fun ColumnScope.BiometricUnlockContent(onUnlocked: () -> Unit) {
     }
 
     val biometricText: @Composable () -> Unit = {
-        Text("Unlock with Biometrics", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Unlock with Biometrics"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = errorText ?: "Use your fingerprint or face to continue.",
@@ -344,7 +344,7 @@ internal fun ColumnScope.BiometricUnlockContent(onUnlocked: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(onClick = { attempt++ }, shape = CircleShape) {
-            Text("Unlock with Biometrics")
+            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Unlock with Biometrics"))
         }
     }
 

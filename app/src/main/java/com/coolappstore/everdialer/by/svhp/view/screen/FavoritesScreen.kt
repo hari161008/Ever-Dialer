@@ -223,7 +223,7 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
     if (showFavDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showFavDeleteConfirm = false },
-            title = { Text("Remove ${selectedFavorites.size} from Favourites?") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove ${selectedFavorites.size} from Favourites?")) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -232,9 +232,9 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                         selectedFavorites = emptySet(); selectionMode = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Remove") }
+                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove")) }
             },
-            dismissButton = { TextButton(onClick = { showFavDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showFavDeleteConfirm = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) } }
         )
     }
 
@@ -526,12 +526,12 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Remove from Favourites") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove from Favourites")) },
                                         leadingIcon = { Icon(Icons.Default.Favorite, null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = { showFavSelectionMenu = false; if (selectedFavorites.isNotEmpty()) showFavDeleteConfirm = true }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Select All") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All")) },
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                         onClick = { showFavSelectionMenu = false; selectedFavorites = favorites.map { it.id }.toSet() }
                                     )

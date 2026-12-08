@@ -190,7 +190,7 @@ fun SwipeActionConfigSection(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "This feature can only be used when the favourites section is in list style.",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("This feature can only be used when the favourites section is in list style."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -201,7 +201,7 @@ fun SwipeActionConfigSection(
                                 modifier = Modifier.align(Alignment.End),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                             ) {
-                                Text("Show Favourites in list", style = MaterialTheme.typography.labelMedium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Show Favourites in list"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -366,7 +366,7 @@ private fun SwipeActionFloatingDialog(
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "Choose swipe gesture to configure",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose swipe gesture to configure"),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -402,7 +402,7 @@ private fun SwipeActionFloatingDialog(
                                     horizontalArrangement = Arrangement.End
                                 ) {
                                     TextButton(onClick = onDismiss) {
-                                        Text("Close")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"))
                                     }
                                 }
                             }
@@ -478,10 +478,10 @@ private fun SwipeActionFloatingDialog(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     TextButton(onClick = { selectedDirection = null }) {
-                                        Text("Back")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Back"))
                                     }
                                     TextButton(onClick = onDismiss) {
-                                        Text("Done")
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
                                     }
                                 }
                             }
@@ -524,9 +524,9 @@ private fun SwipeDirectionChoiceRow(
             }
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = currentChoice,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(currentChoice),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
                 )

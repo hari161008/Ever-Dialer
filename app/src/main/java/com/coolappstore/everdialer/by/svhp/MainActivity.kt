@@ -699,7 +699,7 @@ class MainActivity : FragmentActivity() {
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = "Call is Ongoing — Tap to return",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Call is Ongoing — Tap to return"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = Color.White,
                                     fontWeight = FontWeight.SemiBold
@@ -866,13 +866,14 @@ class MainActivity : FragmentActivity() {
                                             PreferenceManager.parseTabOrder(prefs2.getString(PreferenceManager.KEY_TAB_ORDER, null))
                                         }
 
+                                        val railAppLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
                                         railTabOrder.forEach { tabKey ->
                                             key(tabKey) {
                                                 when (tabKey) {
                                                     "favorites" -> if (showFavoritesRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == FavoritesScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Favourites", modifier = Modifier.size(24.dp)) },
-                                                        label = "Favourites",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Favourites", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(FavoritesScreenDestination.route) },
@@ -884,7 +885,7 @@ class MainActivity : FragmentActivity() {
                                                     "calls" -> if (showCallsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == RecentScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.History else Icons.Outlined.History, "Calls", modifier = Modifier.size(24.dp)) },
-                                                        label = "Calls",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Calls", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(RecentScreenDestination.route) },
@@ -896,7 +897,7 @@ class MainActivity : FragmentActivity() {
                                                     "contacts" -> if (showContactsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == ContactScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.Person else Icons.Outlined.Person, "Contacts", modifier = Modifier.size(24.dp)) },
-                                                        label = "Contacts",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Contacts", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(ContactScreenDestination.route) },
@@ -908,7 +909,7 @@ class MainActivity : FragmentActivity() {
                                                     "sms" -> if (showSmsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == SmsScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.Chat else Icons.Outlined.Chat, "SMS", modifier = Modifier.size(24.dp)) },
-                                                        label = "SMS",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("SMS", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(SmsScreenDestination.route) },
@@ -920,7 +921,7 @@ class MainActivity : FragmentActivity() {
                                                     "groups" -> if (showGroupsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == GroupsScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.Group else Icons.Outlined.Group, "Groups", modifier = Modifier.size(24.dp)) },
-                                                        label = "Groups",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Groups", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(GroupsScreenDestination.route) },
@@ -932,7 +933,7 @@ class MainActivity : FragmentActivity() {
                                                     "recordings" -> if (showRecordingsRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == RecordingsScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.FiberManualRecord else Icons.Outlined.FiberManualRecord, "Recordings", modifier = Modifier.size(24.dp)) },
-                                                        label = "Recordings",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Recordings", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(RecordingsScreenDestination.route) },
@@ -944,7 +945,7 @@ class MainActivity : FragmentActivity() {
                                                     "notes" -> if (showNotesRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == NotesScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.Note else Icons.Outlined.Note, "Notes", modifier = Modifier.size(24.dp)) },
-                                                        label = "Notes",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Notes", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(NotesScreenDestination.route) },
@@ -956,7 +957,7 @@ class MainActivity : FragmentActivity() {
                                                     "dialpad" -> if (showDialpadRail) RailItem(
                                                         selected = currentDest?.hierarchy?.any { it.route == DialPadScreenDestination.route } == true,
                                                         icon = { sel -> Icon(if (sel) Icons.Filled.Dialpad else Icons.Outlined.Dialpad, "Dialpad", modifier = Modifier.size(24.dp)) },
-                                                        label = "Dialpad",
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Dialpad", railAppLang),
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = {
@@ -985,7 +986,7 @@ class MainActivity : FragmentActivity() {
                                                 it.route?.substringBefore("?")?.contains("settings", ignoreCase = true) == true
                                             } == true,
                                             icon = { _ -> Icon(Icons.Default.Tune, "Settings", modifier = Modifier.size(24.dp)) },
-                                            label = "Settings",
+                                            label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Settings", railAppLang),
                                             paddingStart = railPaddingStart,
                                             paddingEnd = railPaddingEnd,
                                             onClick = { navTo(com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination().route) },

@@ -137,7 +137,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
 
             // ── DIRECT UNLOCK METHODS LIST (Flattened hierarchy) ──────────────
             Text(
-                text = "Unlock Methods",
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Unlock Methods"),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
@@ -161,7 +161,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             val hasPattern = (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "").isNotEmpty()
                             val hasPassword = (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "").isNotEmpty()
                             if (!hasPin && !hasPattern && !hasPassword) {
-                                Toast.makeText(context, "Please set a PIN, Password, or Pattern first.", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Please set a PIN, Password, or Pattern first."), Toast.LENGTH_SHORT).show()
                             } else {
                                 biometricsType = "system"
                                 prefs.setString(PreferenceManager.KEY_BIOMETRICS_TYPE, "system")
@@ -427,7 +427,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(
-                        text = "Protection Scope",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Protection Scope"),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
@@ -486,7 +486,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(
-                                text = "Lock Scope",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Lock Scope"),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
@@ -502,7 +502,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
                                     icon = { SegmentedButtonDefaults.ActiveIcon() }
-                                ) { Text("All Calls", maxLines = 1) }
+                                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("All Calls"), maxLines = 1) }
                                 SegmentedButton(
                                     selected = callLockMode == "specified",
                                     onClick = {
@@ -512,7 +512,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
                                     icon = { SegmentedButtonDefaults.ActiveIcon() }
-                                ) { Text("Specified", maxLines = 1) }
+                                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Specified"), maxLines = 1) }
                                 SegmentedButton(
                                     selected = callLockMode == "skip_specified",
                                     onClick = {
@@ -522,7 +522,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
                                     icon = { SegmentedButtonDefaults.ActiveIcon() }
-                                ) { Text("Exclude", maxLines = 1) }
+                                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Exclude"), maxLines = 1) }
                             }
 
                             // Description card
@@ -601,7 +601,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     if (showBackupChoiceDialog) {
         AlertDialog(
             onDismissRequest = { showBackupChoiceDialog = false },
-            title = { Text("Choose Backup Credential", fontWeight = FontWeight.Bold) },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose Backup Credential"), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
@@ -657,7 +657,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { showBackupChoiceDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showBackupChoiceDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
@@ -789,7 +789,7 @@ private fun ContactPickerDialog(
                             onBackClick = onDismiss,
                             actions = {
                                 TextButton(onClick = ::selectAll) {
-                                    Text("Select All", fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All"), fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         )
@@ -797,7 +797,7 @@ private fun ContactPickerDialog(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search contacts…") },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts…")) },
                             leadingIcon = {
                                 Icon(Icons.Default.Search, contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -836,7 +836,7 @@ private fun ContactPickerDialog(
                                 Icon(Icons.Default.SearchOff, contentDescription = null,
                                     modifier = Modifier.size(48.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
-                                Text("No contacts found", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("No contacts found"), color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyLarge)
                             }
                         }

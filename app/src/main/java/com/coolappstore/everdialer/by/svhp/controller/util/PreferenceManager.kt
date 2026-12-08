@@ -120,6 +120,7 @@ class PreferenceManager(context: Context) {
 
     init {
         currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
+        AppStrings.currentLanguage = getAppLanguage()
         prefs.registerOnSharedPreferenceChangeListener(listener)
         syncTextAnimationFlows()
     }
@@ -127,7 +128,7 @@ class PreferenceManager(context: Context) {
     fun getBoolean(key: String, defaultValue: Boolean) = prefs.getBoolean(key, defaultValue)
     fun setBoolean(key: String, value: Boolean)        { prefs.edit().putBoolean(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getString(key: String, defaultValue: String?)  = prefs.getString(key, defaultValue)
-    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
+    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_SYSTEM; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getInt(key: String, defaultValue: Int)         = prefs.getInt(key, defaultValue)
     fun setInt(key: String, value: Int)                { prefs.edit().putInt(key, value).apply(); _settingsChanged.value += 1 }
     fun getFloat(key: String, defaultValue: Float)     = prefs.getFloat(key, defaultValue)
@@ -139,6 +140,7 @@ class PreferenceManager(context: Context) {
     fun getAllKeys(): Set<String>                      = prefs.all.keys
     fun notifyChanged() {
         currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
+        AppStrings.currentLanguage = getAppLanguage()
         syncTextAnimationFlows()
         _settingsChanged.value += 1
     }
@@ -1934,6 +1936,8 @@ class PreferenceManager(context: Context) {
         const val KEY_INCOMING_BG_VIDEO_SPEED   = "incoming_bg_video_speed"
         const val KEY_INCOMING_SHOW_CONTACT_PFP = "incoming_show_contact_pfp"
         const val KEY_INCOMING_SHOW_PHONE_NUMBER = "incoming_show_phone_number"
+        const val KEY_INCOMING_SHOW_STATUS_BAR = "incoming_show_status_bar"
+        const val KEY_INCOMING_SHOW_NAV_BAR    = "incoming_show_nav_bar"
         const val KEY_INCOMING_FONT_COLOR_MODE  = "incoming_font_color_mode" // "default" | "custom"
         const val KEY_INCOMING_FONT_COLOR       = "incoming_font_color"      // Int ARGB
         const val KEY_INCOMING_FONT_SHADOW      = "incoming_font_shadow"     // Boolean, default false
@@ -2011,6 +2015,8 @@ class PreferenceManager(context: Context) {
         const val KEY_ONGOING_BG_VIDEO_SPEED    = "ongoing_bg_video_speed"
         const val KEY_ONGOING_SHOW_CONTACT_PFP  = "ongoing_show_contact_pfp"
         const val KEY_ONGOING_SHOW_PHONE_NUMBER = "ongoing_show_phone_number"
+        const val KEY_ONGOING_SHOW_STATUS_BAR   = "ongoing_show_status_bar"
+        const val KEY_ONGOING_SHOW_NAV_BAR      = "ongoing_show_nav_bar"
         const val KEY_ONGOING_FONT_COLOR_MODE   = "ongoing_font_color_mode"  // "default" | "custom"
         const val KEY_ONGOING_FONT_COLOR        = "ongoing_font_color"       // Int ARGB
         const val KEY_ONGOING_FONT_SHADOW       = "ongoing_font_shadow"      // Boolean, default false

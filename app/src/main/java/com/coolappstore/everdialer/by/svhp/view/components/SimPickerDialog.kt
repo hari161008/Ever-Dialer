@@ -104,7 +104,7 @@ fun SimPickerDialog(
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            text = "Choose SIM",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose SIM"),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -283,7 +283,7 @@ fun SimPickerDialog(
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text(
-                                        text = "Cancel",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold
                                     )

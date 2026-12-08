@@ -134,7 +134,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
         AlertDialog(
             onDismissRequest = { showNotesDeleteConfirm = false },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
-            title = { Text("Delete ${selectedNotes.size} notes?") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete ${selectedNotes.size} notes?")) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -144,9 +144,9 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                         notes = NoteManager.getAllNotes(context)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Delete") }
+                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete")) }
             },
-            dismissButton = { TextButton(onClick = { showNotesDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showNotesDeleteConfirm = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) } }
         )
     }
     var selectedNote by remember { mutableStateOf<NoteEntry?>(null) }
@@ -230,17 +230,17 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             shape = RoundedCornerShape(LocalCardCornerRadius.current),
-            title = { Text("Delete Note") },
-            text = { Text("Delete note for ${noteToDelete!!.contactName}?") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete Note")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete note for ${noteToDelete!!.contactName}?")) },
             confirmButton = {
                 TextButton(onClick = {
                     NoteManager.deleteNoteFile(noteToDelete!!.file)
                     showDeleteConfirm = false
                     refreshNotes()
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
             }
         )
     }
@@ -315,13 +315,13 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        "No Notes Yet",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("No Notes Yet"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Notes taken during calls appear here",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Notes taken during calls appear here"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.padding(top = 4.dp)
@@ -487,12 +487,12 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Delete") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete")) },
                                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = { showNotesSelectionMenu = false; if (selectedNotes.isNotEmpty()) showNotesDeleteConfirm = true }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Share") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Share")) },
                                         leadingIcon = { Icon(Icons.Default.Share, null) },
                                         onClick = {
                                             showNotesSelectionMenu = false
@@ -502,7 +502,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Select All") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All")) },
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                         onClick = { showNotesSelectionMenu = false; selectedNotes = notes.map { it.file.absolutePath }.toSet() }
                                     )
@@ -744,7 +744,7 @@ fun NoteEditorDialog(
                             onDismiss()
                         },
                         shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (12f / 28f)).dp)
-                    ) { Text("Save") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save")) }
                 }
                 Spacer(Modifier.height(12.dp))
                 AnimatedTypingOutlinedTextField(
@@ -753,7 +753,7 @@ fun NoteEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 200.dp),
-                    placeholder = { Text("Type your note here...") },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Type your note here...")) },
                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp),
                     minLines = 8,
                     visualTransformation = if (!highlightQuery.isNullOrBlank())

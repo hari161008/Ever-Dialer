@@ -4,7 +4,6 @@ import com.ramcosta.composedestinations.generated.destinations.CustomFontScreenD
 import com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.ramcosta.composedestinations.generated.destinations.MainScreenSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ContactsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AvatarsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PfpShapesSettingsScreenDestination
@@ -300,11 +299,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         AlertDialog(
             onDismissRequest = { showAnimationStyleDialog = false },
             icon = { Icon(Icons.Outlined.Animation, null, tint = ColorTeal) },
-            title = { Text("Animation Style") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Animation Style")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose the page transition animation style used when navigating between screens.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose the page transition animation style used when navigating between screens."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -332,7 +331,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    label,
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.weight(1f),
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -355,7 +354,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAnimationStyleDialog = false }) { Text("Done") }
+                TextButton(onClick = { showAnimationStyleDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }
@@ -365,11 +364,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         AlertDialog(
             onDismissRequest = { showDefaultTabDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorIndigo) },
-            title = { Text("Default Tab Section") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Tab Section")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which tab opens when the app starts.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which tab opens when the app starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -424,7 +423,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultTabDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultTabDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }
@@ -465,12 +464,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── App Theme ────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 0L) {
                         Column {
-                            Text("App Theme", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("App Theme"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text("Color Mode", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Color Mode"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                                     Spacer(Modifier.height(12.dp))
                                     themeOptions.chunked(3).forEach { rowItems ->
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -497,7 +496,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     val isPillBright = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.primary.toArgb()) > 0.40
                                                     val selectedTextColor = if (isPillBright) Color(0xFF1C1B1F) else Color.White
                                                     Box(contentAlignment = Alignment.Center) {
-                                                        Text(option.label, style = MaterialTheme.typography.labelMedium,
+                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.labelMedium,
                                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                                             color = if (selected) selectedTextColor
                                                                     else MaterialTheme.colorScheme.onSurface)
@@ -517,7 +516,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Display & Font Size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Display & Font Size"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -552,7 +551,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Display Scaling",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Display Scaling"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -583,7 +582,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            "Font Size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Font Size"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -612,7 +611,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Theme Colors ──────────────────────────────────────
                     RivoAnimatedSection(delayMs = 60L) {
                         Column {
-                            Text("Theme Colors", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Theme Colors"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -643,7 +642,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                         )
                                         Column(modifier = Modifier.padding(16.dp)) {
-                                            Text("Primary Color", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Primary Color"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                             Spacer(Modifier.height(12.dp))
                                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                                 items(presetColors) { color ->
@@ -683,7 +682,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                                 Spacer(Modifier.width(8.dp))
-                                                Text("Pick Custom Color (Interactive)")
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Pick Custom Color (Interactive)"))
                                                 Spacer(Modifier.weight(1f))
                                                 Box(
                                                     modifier = Modifier
@@ -711,7 +710,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         hexInput = v.trimStart('#').uppercase().take(6)
                                                         hexError = false
                                                     },
-                                                    label = { Text("Hex Color") },
+                                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Hex Color")) },
                                                     prefix = { Text("#") },
                                                     isError = hexError,
                                                     singleLine = true,
@@ -722,13 +721,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         keyboardController?.hide()
                                                     }),
                                                     shape = RoundedCornerShape(12.dp),
-                                                    supportingText = if (hexError) {{ Text("Enter a valid 6-digit hex code") }} else null
+                                                    supportingText = if (hexError) {{ Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Enter a valid 6-digit hex code")) }} else null
                                                 )
                                                 Button(onClick = {
                                                     applyHexColor(hexInput)
                                                     keyboardController?.hide()
                                                 }, shape = RoundedCornerShape(12.dp)) {
-                                                    Text("Apply")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Apply"))
                                                 }
                                             }
                                         }
@@ -800,7 +799,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         label = {
                                                             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                                 Text(
-                                                                    label,
+                                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                                 )
                                                             }
@@ -852,7 +851,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         },
                                                         label = {
                                                             Text(
-                                                                label,
+                                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                                                 style = MaterialTheme.typography.bodyMedium,
                                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                             )
@@ -895,7 +894,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         modifier = Modifier.size(18.dp)
                                                     )
                                                     Text(
-                                                        "Light Mode Intensity",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Light Mode Intensity"),
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -941,7 +940,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                         modifier = Modifier.size(18.dp)
                                                     )
                                                     Text(
-                                                        "Dark Mode Intensity",
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Dark Mode Intensity"),
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -986,7 +985,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     )
                                                     Spacer(modifier = Modifier.width(6.dp))
                                                     Text(
-                                                        text = "Icon Theme",
+                                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Icon Theme"),
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -1031,7 +1030,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Fonts ───────────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 70L) {
                         Column {
-                            Text("Fonts", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Fonts"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1090,7 +1089,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Roundness & Layout ──────────────────────────────────
                     RivoAnimatedSection(delayMs = 75L) {
                         Column {
-                            Text("Roundness & Layout", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Roundness & Layout"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1110,13 +1109,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             Spacer(Modifier.width(16.dp))
                                             Column {
                                                 Text(
-                                                    "App Roundness",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("App Roundness"),
                                                     style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = FontWeight.Medium,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "Adjust sharpness or roundness across the whole app",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust sharpness or roundness across the whole app"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -1218,7 +1217,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                                     label = {
                                                         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                             Text(
-                                                                label,
+                                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                             )
                                                         }
@@ -1243,7 +1242,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Liquid Glass ─────────────────────────────────────
                     RivoAnimatedSection(delayMs = 80L) {
                         Column {
-                            Text("Visual Effects", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Visual Effects"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -1261,12 +1260,12 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         )
                                         Column {
                                             Text(
-                                                "Not supported on this device",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Not supported on this device"),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             Text(
-                                                "Blur and Liquid Glass require Android 12 or higher",
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Blur and Liquid Glass require Android 12 or higher"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                             )
@@ -1341,13 +1340,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             )
                                             Column {
                                                 Text(
-                                                    "App Animations",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("App Animations"),
                                                     style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = FontWeight.Medium,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    "Adjust animation speed across the whole app",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust animation speed across the whole app"),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -1413,7 +1412,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Call UI ───────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 100L) {
                         Column {
-                            Text("Call UI", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Call UI"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1447,13 +1446,13 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── UI Element Visibility ────────────────────────────
                     RivoAnimatedSection(delayMs = 130L) {
                         Column {
-                            Text("UI Elements", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("UI Elements"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
                                 RivoListItem(
                                     headline = "Main Screen",
-                                    supporting = "Call logs, dialpad, contact info, favourites, notes, navigation, and context menu",
+                                    supporting = "Call logs, dialpad, contacts, contact info, favourites, notes, navigation, and context menu",
                                     leadingIcon = Icons.Outlined.Dashboard,
                                     iconContainerColor = ColorIndigo,
                                     trailingIcon = Icons.Default.ChevronRight,
@@ -1470,17 +1469,6 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     trailingIcon = Icons.Default.ChevronRight,
                                     modifier = Modifier.settingsSearchHighlight("backgrounds_settings_link", highlightedKey) { highlightedKey = null },
                                     onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.BackgroundsSettingsScreenDestination()) }
-                                )
-                                HorizontalDivider(Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                RivoListItem(
-                                    headline = "Contacts",
-                                    supporting = "Customize contacts to display and profile picture shape",
-                                    leadingIcon = Icons.Outlined.Contacts,
-                                    iconContainerColor = ColorTeal,
-                                    trailingIcon = Icons.Default.ChevronRight,
-                                    modifier = Modifier.settingsSearchHighlight("contacts_settings_link", highlightedKey) { highlightedKey = null },
-                                    onClick = { navigator.navigate(ContactsSettingsScreenDestination()) }
                                 )
                                 HorizontalDivider(Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -1527,7 +1515,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── Avatars ──────────────────────────────────────────
                     RivoAnimatedSection(delayMs = 160L) {
                         Column {
-                            Text("Avatars", style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Avatars"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1549,7 +1537,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 // ── App ─────────────────────────────────────────
                     Column {
                         Text(
-                            "App",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("App"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -1635,7 +1623,7 @@ private fun FloatingColorPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Color Picker",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Color Picker"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1655,7 +1643,7 @@ private fun FloatingColorPickerDialog(
 
                 // 2D Saturation-Value Panel with Pointer Reticle
                 Text(
-                    text = "Shade & Brightness",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Shade & Brightness"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1731,7 +1719,7 @@ private fun FloatingColorPickerDialog(
 
                 // Hue Slider with pointer
                 Text(
-                    text = "Hue Spectrum",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hue Spectrum"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1807,7 +1795,7 @@ private fun FloatingColorPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Hex Code",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hex Code"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1828,14 +1816,14 @@ private fun FloatingColorPickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                     Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = { onColorSelected(currentColor) },
                         shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp)
                     ) {
-                        Text("Select Color")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select Color"))
                     }
                 }
             }

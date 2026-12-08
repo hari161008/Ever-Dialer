@@ -380,7 +380,7 @@ fun ContactEditScreen(
                     ) {
                         Icon(Icons.Default.Check, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Save")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -516,7 +516,7 @@ fun ContactEditScreen(
                                 shape = RoundedCornerShape(20.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                             ) {
-                                Text("Change", style = MaterialTheme.typography.labelMedium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
 
@@ -585,7 +585,7 @@ fun ContactEditScreen(
                         AnimatedTypingOutlinedTextField(
                             value = prefix,
                             onValueChange = { prefix = it },
-                            label = { Text("Prefix (optional)") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Prefix (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -598,7 +598,7 @@ fun ContactEditScreen(
                         AnimatedTypingOutlinedTextField(
                             value = firstName,
                             onValueChange = { firstName = it },
-                            label = { Text("First Name") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("First Name")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -611,7 +611,7 @@ fun ContactEditScreen(
                         AnimatedTypingOutlinedTextField(
                             value = middleName,
                             onValueChange = { middleName = it },
-                            label = { Text("Middle Name (optional)") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Middle Name (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -624,7 +624,7 @@ fun ContactEditScreen(
                         AnimatedTypingOutlinedTextField(
                             value = lastName,
                             onValueChange = { lastName = it },
-                            label = { Text("Last Name (optional)") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Last Name (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -637,7 +637,7 @@ fun ContactEditScreen(
                         AnimatedTypingOutlinedTextField(
                             value = suffix,
                             onValueChange = { suffix = it },
-                            label = { Text("Suffix (optional)") },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Suffix (optional)")) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             leadingIcon = { Icon(Icons.Default.Person, null) },
@@ -698,7 +698,7 @@ fun ContactEditScreen(
                         ) {
                             Icon(Icons.Default.Add, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Add Phone")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add Phone"))
                         }
                     }
                 }
@@ -728,7 +728,7 @@ fun ContactEditScreen(
                         ) {
                             Icon(Icons.Default.Add, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Add Email")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add Email"))
                         }
                     }
                 }
@@ -758,7 +758,7 @@ fun ContactEditScreen(
                         ) {
                             Icon(Icons.Default.Add, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Add Address")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add Address"))
                         }
                     }
                 }
@@ -770,8 +770,8 @@ fun ContactEditScreen(
                     AnimatedTypingOutlinedTextField(
                         value = birthday,
                         onValueChange = { birthday = it },
-                        label = { Text("Birthday") },
-                        placeholder = { Text("YYYY-MM-DD or tap calendar") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Birthday")) },
+                        placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("YYYY-MM-DD or tap calendar")) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         leadingIcon = {
@@ -819,8 +819,8 @@ fun ContactEditScreen(
                     AnimatedTypingOutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text("Description") },
-                        placeholder = { Text("Notes synced with Google / Exchange") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Description")) },
+                        placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Notes synced with Google / Exchange")) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
                         shape = RoundedCornerShape(16.dp),
                         leadingIcon = { Icon(Icons.Default.Description, null) },
@@ -876,7 +876,7 @@ fun ContactEditScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "Edit across all accounts by default (Recommended)",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Edit across all accounts by default (Recommended)"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -931,10 +931,10 @@ fun ContactEditScreen(
                             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(target.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(target.label), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 if (target.subLabel != null) {
                                     Text(
-                                        target.subLabel,
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(target.subLabel),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -953,7 +953,7 @@ fun ContactEditScreen(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                         )
                         Text(
-                            "Synced app accounts (auto-updated):",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Synced app accounts (auto-updated):"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
@@ -990,7 +990,7 @@ fun ContactEditScreen(
                     TextButton(
                         onClick = { showAccountPickerDialog = false },
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                 }
             }
         }
@@ -1007,13 +1007,13 @@ fun ContactEditScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        "Save contact changes",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Save contact changes"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
                     )
                     Text(
-                        "This contact is linked across multiple accounts. Choose how to save your changes:",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("This contact is linked across multiple accounts. Choose how to save your changes:"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
@@ -1039,7 +1039,7 @@ fun ContactEditScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Keep unified across all accounts (Recommended)",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Keep unified across all accounts (Recommended)"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1074,9 +1074,9 @@ fun ContactEditScreen(
                             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(16.dp))
                             Column {
-                                Text(target.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(target.label), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 if (target.subLabel != null) {
-                                    Text(target.subLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(target.subLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -1086,7 +1086,7 @@ fun ContactEditScreen(
                     TextButton(
                         onClick = { showMultiAccountConfirmDialog = false },
                         modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text("Cancel") }
+                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                 }
             }
         }
@@ -1108,7 +1108,7 @@ fun ContactEditScreen(
                 onDismissRequest = { phoneTypePickerIndex = null },
                 title = {
                     Text(
-                        text = "Phone",
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Phone"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -1165,7 +1165,7 @@ fun ContactEditScreen(
                 confirmButton = {},
                 dismissButton = {
                     TextButton(onClick = { phoneTypePickerIndex = null }) {
-                        Text("Cancel")
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                 }
             )
@@ -1178,7 +1178,7 @@ fun ContactEditScreen(
             onDismissRequest = { showCustomPhoneLabelDialog = false },
             title = {
                 Text(
-                    text = "Custom label",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom label"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -1187,7 +1187,7 @@ fun ContactEditScreen(
                 AnimatedTypingOutlinedTextField(
                     value = customPhoneLabelInput,
                     onValueChange = { customPhoneLabelInput = it },
-                    label = { Text("Label name") },
+                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Label name")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1208,12 +1208,12 @@ fun ContactEditScreen(
                         showCustomPhoneLabelDialog = false
                     }
                 ) {
-                    Text("OK")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("OK"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCustomPhoneLabelDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -1235,7 +1235,7 @@ fun EditField(
         AnimatedTypingOutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text(label) },
+            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label)) },
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(

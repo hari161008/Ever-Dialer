@@ -500,7 +500,7 @@ fun PatternCredentialView(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Reset Pattern", fontWeight = FontWeight.SemiBold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset Pattern"), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1098,7 +1098,7 @@ fun PasswordCredentialView(
                             }
                         }
                     },
-                    label = { Text(if (isVerify) "Password" else "New Password") },
+                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isVerify) "Password" else "New Password")) },
                     singleLine = true,
                     colors = textFieldColors,
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
@@ -1123,7 +1123,7 @@ fun PasswordCredentialView(
                     AnimatedTypingOutlinedTextField(
                         value = confirmPassword,
                         onValueChange = { confirmPassword = it; errorText = "" },
-                        label = { Text("Confirm Password") },
+                        label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Confirm Password")) },
                         singleLine = true,
                         colors = textFieldColors,
                         visualTransformation = if (showConfirm) VisualTransformation.None else PasswordVisualTransformation(),
@@ -1145,7 +1145,7 @@ fun PasswordCredentialView(
 
                 AnimatedVisibility(visible = errorText.isNotEmpty()) {
                     Text(
-                        text = errorText,
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(errorText),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                         textAlign = TextAlign.Center
@@ -1166,7 +1166,7 @@ fun PasswordCredentialView(
                                 modifier = Modifier.weight(1f).height(50.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
-                                Text("Cancel", color = textPrimary)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), color = textPrimary)
                             }
                         }
                         if (!hideConfirmButton) {
@@ -1177,7 +1177,7 @@ fun PasswordCredentialView(
                             ) {
                                 Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (isVerify) "Unlock" else "Confirm", fontWeight = FontWeight.SemiBold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isVerify) "Unlock" else "Confirm"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

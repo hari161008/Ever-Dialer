@@ -46,8 +46,8 @@ private fun isTimestampInCurrentYear(timestamp: Long): Boolean {
 
 private fun getRelativeDay(timestamp: Long): String? {
     return when {
-        DateUtils.isToday(timestamp) -> "Today"
-        isYesterday(timestamp) -> "Yesterday"
+        DateUtils.isToday(timestamp) -> AppStrings.t("Today")
+        isYesterday(timestamp) -> AppStrings.t("Yesterday")
         else -> null
     }
 }

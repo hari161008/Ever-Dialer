@@ -98,7 +98,7 @@ fun SmsTrashListScreen(
                                 onClick = { showEmptyTrashDialog = true },
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                             ) {
-                                Text("Empty")
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Empty"))
                             }
                         }
                     }
@@ -132,12 +132,12 @@ fun SmsTrashListScreen(
                             }
                         }
                         Text(
-                            text = "Trash is empty",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Trash is empty"),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Deleted conversations moved here can be restored or permanently removed",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Deleted conversations moved here can be restored or permanently removed"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -247,7 +247,7 @@ fun SmsTrashListScreen(
         AlertDialog(
             onDismissRequest = { threadToDeletePermanently = null },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete permanently?") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete permanently?")) },
             text = { Text("This will permanently delete the conversation with ${conv.contactName ?: conv.address}. This action cannot be undone.") },
             confirmButton = {
                 TextButton(
@@ -260,12 +260,12 @@ fun SmsTrashListScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete permanently")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete permanently"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { threadToDeletePermanently = null }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )
@@ -275,8 +275,8 @@ fun SmsTrashListScreen(
         AlertDialog(
             onDismissRequest = { showEmptyTrashDialog = false },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Empty trash?") },
-            text = { Text("All conversations in trash will be permanently deleted. This cannot be undone.") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Empty trash?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("All conversations in trash will be permanently deleted. This cannot be undone.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -290,12 +290,12 @@ fun SmsTrashListScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Empty trash")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Empty trash"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEmptyTrashDialog = false }) {
-                    Text("Cancel")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                 }
             }
         )

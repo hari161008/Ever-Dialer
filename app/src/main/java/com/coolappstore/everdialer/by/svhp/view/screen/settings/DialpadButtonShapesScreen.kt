@@ -162,7 +162,7 @@ fun DialpadButtonShapesScreen(
                 RivoAnimatedSection(delayMs = 15L) {
                     Column {
                         Text(
-                            "Preview",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Preview"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -272,7 +272,7 @@ fun DialpadButtonShapesScreen(
                 RivoAnimatedSection(delayMs = 20L) {
                     Column {
                         Text(
-                            "Letter Size",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Letter Size"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -305,7 +305,7 @@ fun DialpadButtonShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Letter Size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Letter Size"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -364,7 +364,7 @@ fun DialpadButtonShapesScreen(
                                             }
                                         }
                                         Text(
-                                            "Button Background Shape",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Button Background Shape"),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -404,7 +404,7 @@ fun DialpadButtonShapesScreen(
                 RivoAnimatedSection(delayMs = 25L) {
                     Column {
                         Text(
-                            "Shape Options",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Shape Options"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

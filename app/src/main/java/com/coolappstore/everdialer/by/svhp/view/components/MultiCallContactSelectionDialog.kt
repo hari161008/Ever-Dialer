@@ -72,7 +72,7 @@ fun MultiCallContactSelectionDialog(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Select contact to view details",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Select contact to view details"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -117,7 +117,7 @@ fun MultiCallContactSelectionDialog(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
             }
         }
     )

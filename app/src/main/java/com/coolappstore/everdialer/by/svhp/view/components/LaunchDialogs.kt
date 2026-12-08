@@ -125,13 +125,13 @@ private fun DialogBanner(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                title,
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Text(
-                subtitle,
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
             )
@@ -173,7 +173,7 @@ fun Android14WelcomeDialog(
                         modifier = Modifier.size(20.dp).padding(top = 1.dp)
                     )
                     Text(
-                        "Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Android 14+ requires \"Allow restricted settings\" to set this as default dialer when installed outside Play Store."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         lineHeight = 18.sp
@@ -196,13 +196,13 @@ fun Android14WelcomeDialog(
                     onClick = onAppInfo,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("App Info") }
+                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("App Info")) }
 
                 Button(
                     onClick = onContinue,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("Continue") }
+                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Continue")) }
             }
         }
     }
@@ -240,7 +240,7 @@ fun FullScreenIntentDialog(
                         modifier = Modifier.size(20.dp).padding(top = 1.dp)
                     )
                     Text(
-                        "Android disables full-screen notifications for new apps by default. Without it, the incoming call screen won't show when your phone is locked.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Android disables full-screen notifications for new apps by default. Without it, the incoming call screen won't show when your phone is locked."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         lineHeight = 18.sp
@@ -262,13 +262,13 @@ fun FullScreenIntentDialog(
                     onClick = onSkip,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("Later") }
+                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Later")) }
 
                 Button(
                     onClick = onEnable,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50)
-                ) { Text("Enable") }
+                ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Enable")) }
             }
         }
     }
@@ -367,7 +367,7 @@ private fun TelegramPromptDialog(
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
                     ) {
                         Text(
-                            label,
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -394,13 +394,13 @@ private fun TelegramPromptDialog(
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    title,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    subtitle,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                 )
@@ -414,7 +414,7 @@ private fun TelegramPromptDialog(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                body,
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -444,7 +444,7 @@ private fun TelegramPromptDialog(
                 ) {
                     Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                     Text(
-                        "Links also available in Settings → About",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Links also available in Settings → About"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -467,7 +467,7 @@ private fun TelegramPromptDialog(
                 onClick = onSkip,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Maybe Later", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Maybe Later"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -492,7 +492,7 @@ private fun FeatureChip(icon: ImageVector, label: String) {
                 modifier = Modifier.size(14.dp)
             )
             Text(
-                label,
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -549,7 +549,7 @@ fun DonateDialog(
                         modifier = Modifier.size(24.dp)
                     )
                     Text(
-                        "Donate to this open source project using \"UPI, Buy me a coffee or GitHub Sponsor\"",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Donate to this open source project using \"UPI, Buy me a coffee or GitHub Sponsor\""),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -559,7 +559,7 @@ fun DonateDialog(
             }
 
             Text(
-                "Your contribution helps keep Ever Dialer completely free, privacy-friendly, and actively maintained.",
+                com.coolappstore.everdialer.by.svhp.controller.util.tr("Your contribution helps keep Ever Dialer completely free, privacy-friendly, and actively maintained."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -595,7 +595,7 @@ fun DonateDialog(
                 ) {
                     Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Donate", fontWeight = FontWeight.Bold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Donate"), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -635,7 +635,7 @@ fun DonateOptionDialog(
             },
             title = {
                 Text(
-                    text = title,
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -646,7 +646,7 @@ fun DonateOptionDialog(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = description,
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -684,7 +684,7 @@ fun DonateOptionDialog(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel", fontWeight = FontWeight.SemiBold)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), fontWeight = FontWeight.SemiBold)
                 }
             }
         )

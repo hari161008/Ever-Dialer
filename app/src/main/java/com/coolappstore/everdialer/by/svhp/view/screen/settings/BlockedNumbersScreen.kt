@@ -197,7 +197,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        "Ever Dialer Blocker",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer Blocker"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -207,7 +207,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                         color = MaterialTheme.colorScheme.primaryContainer
                                     ) {
                                         Text(
-                                            "Default",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Default"),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -217,7 +217,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 }
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Direct blocking in Ever Dialer • Takes and syncs numbers with system blocker",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Direct blocking in Ever Dialer • Takes and syncs numbers with system blocker"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -268,13 +268,13 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "System Blocker",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("System Blocker"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Android system blocker • May not work on some phones",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Android system blocker • May not work on some phones"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -347,14 +347,14 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                     Spacer(modifier = Modifier.width(14.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "System Blocker Unavailable",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("System Blocker Unavailable"),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onErrorContainer
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = "Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking.",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
                                         )
@@ -422,7 +422,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 onValueChange = { listSearchQuery = it },
                                 placeholder = {
                                     Text(
-                                        "Search blocked list…",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Search blocked list…"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                     )
@@ -474,7 +474,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    "Blocked Numbers",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Blocked Numbers"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -541,7 +541,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                         }
                                     }
                                     Text(
-                                        "No numbers blocked",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("No numbers blocked"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -552,7 +552,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                     ) {
                                         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Block a number", fontWeight = FontWeight.SemiBold)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block a number"), fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -564,7 +564,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    "No matching blocked numbers",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("No matching blocked numbers"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -740,7 +740,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 }
                             }
                             Text(
-                                "Block a Number",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Block a Number"),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -766,7 +766,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                     onValueChange = { addSearchQuery = it },
                                     placeholder = {
                                         Text(
-                                            "Search name or number…",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Search name or number…"),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                         )
@@ -852,7 +852,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                             )
                                             Spacer(Modifier.width(6.dp))
                                             Text(
-                                                label,
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                                 color = contentColor
@@ -891,7 +891,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                             color = MaterialTheme.colorScheme.primary
                                                         )
                                                         Text(
-                                                            "Loading call logs…",
+                                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Loading call logs…"),
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -960,7 +960,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                                         ) {
                                                                             Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
-                                                                            Text("Blocked", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Blocked"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                                                                         }
                                                                     }
                                                                 } else {
@@ -972,7 +972,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                     ) {
                                                                         Icon(Icons.Outlined.Block, null, modifier = Modifier.size(14.dp))
                                                                         Spacer(Modifier.width(4.dp))
-                                                                        Text("Block", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                                                                     }
                                                                 }
                                                             }
@@ -996,7 +996,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                             color = MaterialTheme.colorScheme.primary
                                                         )
                                                         Text(
-                                                            "Loading contacts…",
+                                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Loading contacts…"),
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -1065,7 +1065,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                                         ) {
                                                                             Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
-                                                                            Text("Blocked", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Blocked"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                                                                         }
                                                                     }
                                                                 } else {
@@ -1077,7 +1077,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                                                     ) {
                                                                         Icon(Icons.Outlined.Block, null, modifier = Modifier.size(14.dp))
                                                                         Spacer(Modifier.width(4.dp))
-                                                                        Text("Block", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                                                                     }
                                                                 }
                                                             }
@@ -1097,7 +1097,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                             OutlinedTextField(
                                                 value = blockedNumberInput,
                                                 onValueChange = { blockedNumberInput = it },
-                                                label = { Text("Phone number to block") },
+                                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Phone number to block")) },
                                                 placeholder = { Text("+1 234 567 8900") },
                                                 leadingIcon = {
                                                     Icon(Icons.Outlined.Dialpad, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -1139,7 +1139,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                             ) {
                                                 Icon(Icons.Outlined.Block, contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(Modifier.width(8.dp))
-                                                Text("Block Number", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Block Number"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }
@@ -1156,7 +1156,7 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
                                 onClick = { showAddBlockDialog = false },
                                 shape = RoundedCornerShape(50)
                             ) {
-                                Text("Done", fontWeight = FontWeight.SemiBold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

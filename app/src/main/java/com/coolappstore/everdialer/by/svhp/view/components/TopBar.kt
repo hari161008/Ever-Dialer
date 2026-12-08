@@ -801,7 +801,7 @@ fun SettingsPillTopAppBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = com.coolappstore.everdialer.by.svhp.controller.util.tr("Back"),
                         modifier = Modifier
                             .size((22.dp * iconSizeScale).coerceIn(16.dp, 26.dp))
                             .then(if (shouldAnimateBack) Modifier.graphicsLayer {
@@ -957,7 +957,7 @@ fun SettingsPillTopAppBar(
     SettingsPillTopAppBar(
         title = {
             Text(
-                text = title,
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 20.sp,
                 color = rivoHeadingColor(),

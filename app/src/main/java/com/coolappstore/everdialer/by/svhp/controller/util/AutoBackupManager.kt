@@ -129,7 +129,7 @@ object AutoBackupManager {
                         backupContacts = prefs.isAutoBackupItemContacts(),
                         backupCallLogs = prefs.isAutoBackupItemCallLogs(),
                         backupSms = prefs.isAutoBackupItemSms(),
-                        backupLiquidGlass = prefs.isAutoBackupItemLiquidGlass()
+                        backupLiquidGlass = prefs.isAutoBackupItemSettings() || prefs.isAutoBackupItemLiquidGlass()
                     )
                 }
 

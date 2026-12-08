@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lens
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,6 +33,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.DialpadCustomisationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PfpShapeChooserScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SpeedDialScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
@@ -83,7 +85,7 @@ fun DialpadSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Customise",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Customise"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -110,6 +112,19 @@ fun DialpadSettingsScreen(
                             trailingIcon = Icons.Default.ChevronRight,
                             onClick = { navigator.navigate(UssdCodesScreenDestination()) }
                         )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoListItem(
+                            headline = "Speed Dial",
+                            supporting = "Configure 3x3 speed dial grid (Keys 1–9) and voicemail",
+                            leadingIcon = Icons.Outlined.Speed,
+                            iconContainerColor = ColorTeal,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("speed_dial", highlightedKey) { highlightedKey = null },
+                            onClick = { navigator.navigate(SpeedDialScreenDestination) }
+                        )
                     }
                 }
             }
@@ -117,7 +132,7 @@ fun DialpadSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Profile Picture",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -147,7 +162,7 @@ fun DialpadSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "Dialpad Options",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad Options"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

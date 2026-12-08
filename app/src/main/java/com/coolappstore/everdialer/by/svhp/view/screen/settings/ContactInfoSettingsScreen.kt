@@ -212,14 +212,14 @@ fun ContactInfoSettingsScreen(
         AlertDialog(
             onDismissRequest = { showContactInfoElementsDialog = false },
             icon = { Icon(Icons.Default.Contacts, null, tint = ColorIndigo) },
-            title = { Text("Contact Info Elements") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact Info Elements")) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        "Choose which elements are visible, and drag the handle to reorder them in contact details.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which elements are visible, and drag the handle to reorder them in contact details."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -255,7 +255,7 @@ fun ContactInfoSettingsScreen(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(Modifier.width(10.dp))
-                                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(
                                             checked = contactInfoChecked(itemKey),
                                             onCheckedChange = { setContactInfoChecked(itemKey, it) },
@@ -316,10 +316,10 @@ fun ContactInfoSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showContactInfoElementsDialog = false }) { Text("Done") }
+                TextButton(onClick = { showContactInfoElementsDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             },
             dismissButton = {
-                TextButton(onClick = { resetContactInfoElementsToDefault() }) { Text("Default") }
+                TextButton(onClick = { resetContactInfoElementsToDefault() }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default")) }
             }
         )
     }
@@ -347,7 +347,7 @@ fun ContactInfoSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Contact Display",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact Display"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -382,7 +382,7 @@ fun ContactInfoSettingsScreen(
             RivoAnimatedSection(delayMs = 20L) {
                 Column {
                     Text(
-                        "Contact Profile Picture",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact Profile Picture"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -418,7 +418,7 @@ fun ContactInfoSettingsScreen(
                                         }
                                     }
                                     Text(
-                                        "PFP Size",
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size"),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -536,7 +536,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_TYPE, "none")
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default header restored", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default header restored"), Toast.LENGTH_SHORT).show()
                 showHeaderOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -544,7 +544,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_TYPE, "wallpaper")
                 prefs.setString(PreferenceManager.KEY_CONTACT_HEADER_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showHeaderOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -585,7 +585,7 @@ fun ContactInfoSettingsScreen(
                 headerBgType = type
                 headerEditorMediaState = null
                 BackgroundMediaManager.autoCleanInBackground(context, prefs)
-                Toast.makeText(context, "Custom header saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Custom header saved"), Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -604,7 +604,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_TYPE, "none")
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Default background restored", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default background restored"), Toast.LENGTH_SHORT).show()
                 showInfoBgOptionsPopup = false
             },
             onSelectWallpaper = {
@@ -612,7 +612,7 @@ fun ContactInfoSettingsScreen(
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_TYPE, "wallpaper")
                 prefs.setString(PreferenceManager.KEY_CONTACT_INFO_BG_PATH, "")
                 BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
-                Toast.makeText(context, "Current device wallpaper applied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showInfoBgOptionsPopup = false
             },
             onOpenEditor = { file, isVideo, type ->
@@ -653,7 +653,7 @@ fun ContactInfoSettingsScreen(
                 infoBgType = type
                 infoEditorMediaState = null
                 BackgroundMediaManager.autoCleanInBackground(context, prefs)
-                Toast.makeText(context, "Contact Info background saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Contact Info background saved"), Toast.LENGTH_SHORT).show()
             }
         )
     }

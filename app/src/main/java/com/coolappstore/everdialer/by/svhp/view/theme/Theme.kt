@@ -393,6 +393,9 @@ fun Rivo4Theme(
     val context = LocalContext.current
 
     val appLanguage = prefs.getAppLanguage()
+    SideEffect {
+        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.currentLanguage = appLanguage
+    }
     val isRtl = remember(appLanguage, settingsState) {
         AppLanguageManager.isRtl(context, appLanguage)
     }

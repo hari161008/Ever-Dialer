@@ -42,9 +42,9 @@ fun ToggleListItem(
     val contentAlpha = if (enabled) 1f else 0.38f
     ListItem(
         modifier        = modifier.clickable(enabled = enabled) { onCheckedChange(!checked) },
-        headlineContent = { Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)) },
+        headlineContent = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(label), color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)) },
         supportingContent = if (description != null) {
-            { Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)) }
+            { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr(description), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)) }
         } else null,
         trailingContent = { Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled) },
         colors          = ListItemDefaults.colors(containerColor = Color.Transparent)

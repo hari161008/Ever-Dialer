@@ -82,7 +82,7 @@ object BackupManager {
     }
 
     fun isCallingCardKey(key: String): Boolean {
-        return key.startsWith("contact_") ||
+        return (key.startsWith("contact_") && !key.startsWith("contact_sim_choice_") && !key.startsWith("contact_default_number_")) ||
                 key.startsWith("incoming_") ||
                 key.startsWith("ongoing_") ||
                 key.startsWith("call_ui_") ||
@@ -93,9 +93,16 @@ object BackupManager {
                 key.startsWith("show_fullscreen_") ||
                 key.startsWith("dialpad_bg_") ||
                 key.startsWith("dialpad_button_") ||
+                key.startsWith("dialpad_custom_") ||
                 key.startsWith("sms_custom_") ||
                 key.startsWith("sms_chat_") ||
                 key.startsWith("pfp_") ||
+                key.startsWith("show_avatars_") ||
+                key == PreferenceManager.KEY_SHOW_FIRST_LETTER ||
+                key == PreferenceManager.KEY_COLORFUL_AVATARS ||
+                key == PreferenceManager.KEY_SHOW_PICTURE ||
+                key == PreferenceManager.KEY_SMS_SHOW_AVATAR ||
+                key == PreferenceManager.KEY_SMS_AUTO_COLOR_AVATARS ||
                 key.endsWith("_pfp_shape") ||
                 key.endsWith("_pfp_shape_animate") ||
                 key.endsWith("_pfp_shape_size") ||
@@ -1272,27 +1279,33 @@ object BackupManager {
 
                 if (restoreSettings) {
                     // Re-apply Ever Dialer launcher icon and app name preset
-                    val selectedIcon = prefMgr?.getString("selected_app_icon", "default") ?: "default"
-                    val appNamePreset = prefMgr?.getString(PreferenceManager.KEY_APP_NAME_PRESET, "default") ?: "default"
-                    val dialerAlias = com.coolappstore.everdialer.by.svhp.view.screen.settings.aliasNameFor(selectedIcon, appNamePreset)
-                    com.coolappstore.everdialer.by.svhp.view.screen.settings.applyLauncherAlias(context, dialerAlias)
+                    runCatching {
+                        val selectedIcon = prefMgr?.getString("selected_app_icon", "default") ?: "default"
+                        val appNamePreset = prefMgr?.getString(PreferenceManager.KEY_APP_NAME_PRESET, "default") ?: "default"
+                        val dialerAlias = com.coolappstore.everdialer.by.svhp.view.screen.settings.aliasNameFor(selectedIcon, appNamePreset)
+                        com.coolappstore.everdialer.by.svhp.view.screen.settings.applyLauncherAlias(context, dialerAlias)
+                    }
 
                     // Re-apply SMS launcher alias
-                    val smsIconEnabled = prefMgr?.getBoolean(PreferenceManager.KEY_SMS_LAUNCHER_ICON_ENABLED, true) ?: true
-                    val smsAppName = prefMgr?.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
-                    val smsIcon = prefMgr?.getString(PreferenceManager.KEY_SMS_SELECTED_APP_ICON, "default") ?: "default"
-                    com.coolappstore.everdialer.by.svhp.view.screen.settings.updateSmsLauncherAliasFull(context, smsIconEnabled, smsAppName, smsIcon)
+                    runCatching {
+                        val smsIconEnabled = prefMgr?.getBoolean(PreferenceManager.KEY_SMS_LAUNCHER_ICON_ENABLED, true) ?: true
+                        val smsAppName = prefMgr?.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
+                        val smsIcon = prefMgr?.getString(PreferenceManager.KEY_SMS_SELECTED_APP_ICON, "default") ?: "default"
+                        com.coolappstore.everdialer.by.svhp.view.screen.settings.updateSmsLauncherAliasFull(context, smsIconEnabled, smsAppName, smsIcon)
+                    }
 
                     // Re-apply Contacts launcher alias
-                    val contactsIconEnabled = prefMgr?.getBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, true) ?: true
-                    val contactsAppName = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
-                    val contactsIcon = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
-                    com.coolappstore.everdialer.by.svhp.view.screen.settings.updateContactsLauncherAliasFull(context, contactsIconEnabled, contactsAppName, contactsIcon)
+                    runCatching {
+                        val contactsIconEnabled = prefMgr?.getBoolean(PreferenceManager.KEY_CONTACTS_LAUNCHER_ICON_ENABLED, true) ?: true
+                        val contactsAppName = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
+                        val contactsIcon = prefMgr?.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
+                        com.coolappstore.everdialer.by.svhp.view.screen.settings.updateContactsLauncherAliasFull(context, contactsIconEnabled, contactsAppName, contactsIcon)
+                    }
 
                     // Re-schedule Auto Backup if configured
-                    try {
+                    runCatching {
                         AutoBackupManager.scheduleAutoBackup(context)
-                    } catch (_: Throwable) {}
+                    }
                 }
             } catch (_: Throwable) {}
 

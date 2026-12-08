@@ -402,7 +402,7 @@ fun SmsAppearanceSettingsScreen(
                                             .padding(horizontal = 16.dp, vertical = 12.dp)
                                     ) {
                                         Text(
-                                            text = "Show popup from",
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Show popup from"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(bottom = 8.dp)
@@ -429,7 +429,7 @@ fun SmsAppearanceSettingsScreen(
                                                 onClick = {
                                                     prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_UNKNOWN, !floatingShowUnknown)
                                                 },
-                                                label = { Text("Unknown") },
+                                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Unknown")) },
                                                 leadingIcon = if (unknownSelected) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -445,7 +445,7 @@ fun SmsAppearanceSettingsScreen(
                                                 onClick = {
                                                     prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_CONTACTS, !floatingShowContacts)
                                                 },
-                                                label = { Text("Contacts") },
+                                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts")) },
                                                 leadingIcon = if (contactsSelected) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -461,7 +461,7 @@ fun SmsAppearanceSettingsScreen(
                                                 onClick = {
                                                     prefs.setBoolean(PreferenceManager.KEY_SMS_FLOATING_SHOW_FAVOURITES, !floatingShowFavourites)
                                                 },
-                                                label = { Text("Favourites") },
+                                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Favourites")) },
                                                 leadingIcon = if (favouritesSelected) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -480,7 +480,7 @@ fun SmsAppearanceSettingsScreen(
                                                         showSpecificContactPicker = true
                                                     }
                                                 },
-                                                label = { Text("Choose specific contacts") },
+                                                label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose specific contacts")) },
                                                 leadingIcon = if (floatingUseSpecific) {
                                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                                 } else null,
@@ -588,11 +588,11 @@ fun SmsAppearanceSettingsScreen(
         AlertDialog(
             onDismissRequest = { showDefaultCategoryDialog = false },
             icon = { Icon(Icons.Default.Tab, null, tint = ColorPurple) },
-            title = { Text("Default Category") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Category")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Choose which category opens when SMS starts.",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose which category opens when SMS starts."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -643,7 +643,7 @@ fun SmsAppearanceSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text("Done") }
+                TextButton(onClick = { showDefaultCategoryDialog = false }) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done")) }
             }
         )
     }
@@ -703,7 +703,7 @@ private fun FloatingSmsContactPickerDialog(
                             onBackClick = onDismiss,
                             actions = {
                                 TextButton(onClick = ::selectAll) {
-                                    Text("Select All", fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All"), fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         )
@@ -711,7 +711,7 @@ private fun FloatingSmsContactPickerDialog(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search contacts…") },
+                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search contacts…")) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Default.Search,
@@ -762,7 +762,7 @@ private fun FloatingSmsContactPickerDialog(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                 )
                                 Text(
-                                    "No contacts found",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("No contacts found"),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyLarge
                                 )

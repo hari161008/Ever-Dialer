@@ -198,11 +198,11 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
         AlertDialog(
             onDismissRequest = { showAutoUpdateDialog = false },
             icon  = { Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Update Available") },
+            title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Update Available")) },
             text  = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Version v$autoUpdateVersion is available.")
-                    Text("Would you like to download and install it now?",
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Would you like to download and install it now?"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -219,10 +219,10 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                             showAutoDownloadProgress = true
                         }
                     }
-                }) { Text("Download") }
+                }) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Download")) }
             },
             dismissButton = {
-                TextButton(onClick = { showAutoUpdateDialog = false }) { Text("Not Now") }
+                TextButton(onClick = { showAutoUpdateDialog = false }) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Not Now")) }
             }
         )
     }
@@ -237,7 +237,7 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                 ) {
                     Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(36.dp))
-                    Text("Downloading Update", style = MaterialTheme.typography.titleMedium)
+                    Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Downloading Update"), style = MaterialTheme.typography.titleMedium)
                     Text("v$autoUpdateVersion", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -251,7 +251,7 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                             Text("${(autoDownloadProgress * 100).toInt()}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Please wait…",
+                            Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Please wait…"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -352,11 +352,11 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
             AlertDialog(
                 onDismissRequest = { showAutoUpdateDialog = false },
                 icon  = { Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary) },
-                title = { Text("Update Available") },
+                title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Update Available")) },
                 text  = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Version v$autoUpdateVersion is available.")
-                        Text("Would you like to download and install it now?",
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Would you like to download and install it now?"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -373,10 +373,10 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                                 showAutoDownloadProgress = true
                             }
                         }
-                    }) { Text("Download") }
+                    }) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Download")) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showAutoUpdateDialog = false }) { Text("Not Now") }
+                    TextButton(onClick = { showAutoUpdateDialog = false }) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Not Now")) }
                 }
             )
         }
@@ -391,7 +391,7 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                     ) {
                         Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(36.dp))
-                        Text("Downloading Update", style = MaterialTheme.typography.titleMedium)
+                        Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Downloading Update"), style = MaterialTheme.typography.titleMedium)
                         Text("v$autoUpdateVersion", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -405,7 +405,7 @@ fun AppNavigationScreen(openSettingsDirectly: Boolean = false) {
                                 Text("${(autoDownloadProgress * 100).toInt()}%",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("Please wait…",
+                                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Please wait…"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }

@@ -201,6 +201,13 @@ private fun ConfirmCallDialogUi(
     val sim2Color = remember { Color(prefs.getInt(PreferenceManager.KEY_SIM2_COLOR, PreferenceManager.DEFAULT_SIM2_COLOR)) }
     val hasTwoSims = accounts.size >= 2
 
+    val appRoundness = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val dialogShape = RoundedCornerShape((appRoundness * (32f / 28f)).dp)
+    val badgeShape = RoundedCornerShape((appRoundness * (24f / 28f)).dp)
+    val avatarShape = RoundedCornerShape((appRoundness * (26f / 28f)).dp)
+    val simChipShape = RoundedCornerShape((appRoundness * (14f / 28f)).dp)
+    val actionButtonShape = RoundedCornerShape((appRoundness * (26f / 28f)).dp)
+
     BackHandler { onDismiss() }
 
     Box(
@@ -221,7 +228,7 @@ private fun ConfirmCallDialogUi(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }
                 ) {},
-            shape = RoundedCornerShape(32.dp),
+            shape = dialogShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
             tonalElevation = 6.dp,
@@ -230,12 +237,12 @@ private fun ConfirmCallDialogUi(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                    .padding(horizontal = 22.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Header badge
                 Surface(
-                    shape = RoundedCornerShape(100),
+                    shape = badgeShape,
                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
                 ) {
                     Row(
@@ -250,7 +257,7 @@ private fun ConfirmCallDialogUi(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Confirm placing call",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Confirm placing call"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -260,163 +267,156 @@ private fun ConfirmCallDialogUi(
 
                 Spacer(Modifier.height(20.dp))
 
-                // Contact Avatar with Material You expressive squircle shape
-                Surface(
-                    modifier = Modifier.size(84.dp),
-                    shape = RoundedCornerShape(26.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
-                    tonalElevation = 2.dp,
-                    shadowElevation = 4.dp
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (!photoUri.isNullOrEmpty()) {
-                            AsyncImage(
-                                model = photoUri,
-                                contentDescription = contactName,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(26.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else if (!contactName.isNullOrEmpty()) {
-                            Text(
-                                text = contactName!!.trim().take(1).uppercase(),
-                                style = MaterialTheme.typography.headlineLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = null,
-                                modifier = Modifier.size(42.dp),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(18.dp))
-
-                Text(
-                    text = contactName ?: number,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                if (!contactName.isNullOrEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = number,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                if (hasTwoSims) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // SIM 1 Selector
-                        Surface(
-                            onClick = { selectedSimSlot = 1 },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (selectedSimSlot == 1) sim1Color else MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = if (selectedSimSlot == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            border = if (selectedSimSlot == 1) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                            tonalElevation = if (selectedSimSlot == 1) 4.dp else 0.dp,
-                            modifier = Modifier.height(38.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                SimCardIconWithNumber(
-                                    simSlotNumber = "1",
-                                    tint = if (selectedSimSlot == 1) Color.White else sim1Color,
-                                    isLarge = false
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = "SIM 1",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-
-                        // SIM 2 Selector
-                        Surface(
-                            onClick = { selectedSimSlot = 2 },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (selectedSimSlot == 2) sim2Color else MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = if (selectedSimSlot == 2) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            border = if (selectedSimSlot == 2) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                            tonalElevation = if (selectedSimSlot == 2) 4.dp else 0.dp,
-                            modifier = Modifier.height(38.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                SimCardIconWithNumber(
-                                    simSlotNumber = "2",
-                                    tint = if (selectedSimSlot == 2) Color.White else sim2Color,
-                                    isLarge = false
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = "SIM 2",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    val activeColor = if (selectedSimSlot == 2) sim2Color else sim1Color
-                    val slotNumber = if (selectedSimSlot == 2) "2" else "1"
+                    // Contact Avatar on the left side
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = activeColor.copy(alpha = 0.15f),
-                        border = BorderStroke(1.5.dp, activeColor.copy(alpha = 0.45f)),
-                        modifier = Modifier.height(38.dp)
+                        modifier = Modifier.size(80.dp),
+                        shape = avatarShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
+                        tonalElevation = 2.dp,
+                        shadowElevation = 4.dp
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            SimCardIconWithNumber(
-                                simSlotNumber = slotNumber,
-                                tint = activeColor,
-                                isLarge = false
-                            )
-                            Spacer(Modifier.width(8.dp))
+                            if (!photoUri.isNullOrEmpty()) {
+                                AsyncImage(
+                                    model = photoUri,
+                                    contentDescription = contactName,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(avatarShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else if (!contactName.isNullOrEmpty()) {
+                                Text(
+                                    text = contactName!!.trim().take(1).uppercase(),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(40.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+
+                    // Name, Number, and SIM icon(s) on the right side
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            text = contactName ?: number,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Start,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        if (!contactName.isNullOrEmpty()) {
+                            Spacer(Modifier.height(3.dp))
                             Text(
-                                text = "SIM $slotNumber",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = activeColor,
-                                fontWeight = FontWeight.Bold
+                                text = number,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Start,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
+                        }
+
+                        Spacer(Modifier.height(10.dp))
+
+                        if (hasTwoSims) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                // SIM 1 icon-only selector
+                                Surface(
+                                    onClick = { selectedSimSlot = 1 },
+                                    shape = simChipShape,
+                                    color = if (selectedSimSlot == 1) sim1Color else MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = if (selectedSimSlot == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    border = if (selectedSimSlot == 1) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                    tonalElevation = if (selectedSimSlot == 1) 4.dp else 0.dp,
+                                    modifier = Modifier.height(38.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 12.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        SimCardIconWithNumber(
+                                            simSlotNumber = "1",
+                                            tint = if (selectedSimSlot == 1) Color.White else sim1Color,
+                                            isLarge = false
+                                        )
+                                    }
+                                }
+
+                                // SIM 2 icon-only selector
+                                Surface(
+                                    onClick = { selectedSimSlot = 2 },
+                                    shape = simChipShape,
+                                    color = if (selectedSimSlot == 2) sim2Color else MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = if (selectedSimSlot == 2) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    border = if (selectedSimSlot == 2) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                    tonalElevation = if (selectedSimSlot == 2) 4.dp else 0.dp,
+                                    modifier = Modifier.height(38.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 12.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        SimCardIconWithNumber(
+                                            simSlotNumber = "2",
+                                            tint = if (selectedSimSlot == 2) Color.White else sim2Color,
+                                            isLarge = false
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            val activeColor = if (selectedSimSlot == 2) sim2Color else sim1Color
+                            val slotNumber = if (selectedSimSlot == 2) "2" else "1"
+                            Surface(
+                                shape = simChipShape,
+                                color = activeColor.copy(alpha = 0.15f),
+                                border = BorderStroke(1.5.dp, activeColor.copy(alpha = 0.45f)),
+                                modifier = Modifier.height(34.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(horizontal = 10.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    SimCardIconWithNumber(
+                                        simSlotNumber = slotNumber,
+                                        tint = activeColor,
+                                        isLarge = false
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
-                Spacer(Modifier.height(26.dp))
+                Spacer(Modifier.height(24.dp))
 
-                // Action Buttons using Material You dynamic colors & pill shapes
+                // Action Buttons obeying app roundness
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -426,14 +426,14 @@ private fun ConfirmCallDialogUi(
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp),
-                        shape = RoundedCornerShape(26.dp),
+                        shape = actionButtonShape,
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
                         Text(
-                            text = "Cancel",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -451,7 +451,7 @@ private fun ConfirmCallDialogUi(
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp),
-                        shape = RoundedCornerShape(26.dp),
+                        shape = actionButtonShape,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -465,7 +465,7 @@ private fun ConfirmCallDialogUi(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Call",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Call"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )

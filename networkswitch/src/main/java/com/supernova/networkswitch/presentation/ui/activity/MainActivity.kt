@@ -41,6 +41,9 @@ import com.supernova.networkswitch.presentation.ui.composable.NetworkToggleCard
 import com.supernova.networkswitch.presentation.ui.composable.QuickSettingsHintCard
 import com.supernova.networkswitch.presentation.ui.composable.ScreenStateAutomationCard
 
+import com.supernova.networkswitch.presentation.ui.components.nsTr
+import com.supernova.networkswitch.presentation.ui.components.nsTranslate
+
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels {
@@ -102,41 +105,11 @@ private fun MainScreen(
     viewModel: MainViewModel,
     onSettingsClick: () -> Unit
 ) {
-    val context = LocalContext.current
-    val compatibilityState = viewModel.compatibilityState
-
-    LaunchedEffect(viewModel.configSaved) {
-        if (viewModel.configSaved) {
-            Toast.makeText(context, context.getString(R.string.configuration_saved), Toast.LENGTH_SHORT).show()
-            viewModel.resetConfigSavedFlag()
-        }
-    }
-
-    // Re-check Usage Access whenever the screen resumes (e.g. coming back from Settings after
-    // granting it), and load the app list once if "Switch Based On App Launched" is on.
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshUsageAccessStatus(context)
-                if (viewModel.appLaunchConfig.enabled && viewModel.installedApps.isEmpty()) {
-                    viewModel.loadInstalledApps(context)
-                }
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    if (viewModel.showFloatingHintPopup) {
-        NetworkSwitchFloatingHint(onDismiss = { viewModel.dismissFloatingHintPopup() })
-    }
-    
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.ns_app_name), fontWeight = FontWeight.Bold) },
+                title = { Text(nsTr("4G/5G Switcher"), fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = onSettingsClick) {
                         Icon(
@@ -161,85 +134,142 @@ private fun MainScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Red banner shown whenever the feature is turned off
-            if (!viewModel.masterEnabled) {
-                MasterSwitchOffBanner()
-            }
+            NetworkSwitchMainContent(viewModel = viewModel)
+        }
+    }
+}
 
-            // Universal toggle for the whole feature — off by default
-            MasterSwitchCard(
-                enabled = viewModel.masterEnabled,
-                onEnabledChange = { viewModel.setMasterEnabled(context, it) }
-            )
+@Composable
+fun NetworkSwitchMainContent(
+    viewModel: MainViewModel,
+    sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit = { _, content -> content() }
+) {
+    val context = LocalContext.current
+    val compatibilityState = viewModel.compatibilityState
 
-            if (viewModel.masterEnabled) {
-                // Compatibility Status Card
-                CompatibilityCard(
-                    compatibilityState = compatibilityState,
-                    currentControlMethod = viewModel.selectedMethod,
-                    onRetryClick = { viewModel.retryCompatibilityCheck() }
-                )
+    LaunchedEffect(viewModel.configSaved) {
+        if (viewModel.configSaved) {
+            Toast.makeText(context, nsTranslate("Configuration saved"), Toast.LENGTH_SHORT).show()
+            viewModel.resetConfigSavedFlag()
+        }
+    }
 
-                // Network Toggle Card (show if compatible)
-                if (compatibilityState is CompatibilityState.Compatible) {
-                    NetworkToggleCard(
-                        currentMode = viewModel.currentNetworkMode,
-                        toggleButtonText = viewModel.getToggleButtonText(),
-                        isLoading = viewModel.isLoading,
-                        onToggleClick = { viewModel.toggleNetworkMode() }
-                    )
+    // Re-check Usage Access whenever the screen resumes (e.g. coming back from Settings after
+    // granting it), and load the app list once if "Switch Based On App Launched" is on.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshAllData()
+                viewModel.refreshUsageAccessStatus(context)
+                if (viewModel.appLaunchConfig.enabled && viewModel.installedApps.isEmpty()) {
+                    viewModel.loadInstalledApps(context)
                 }
-
-                // Network Mode Configuration — inlined below the Network Mode container
-                NetworkModeConfigCard(
-                    modeA = viewModel.configModeA,
-                    modeB = viewModel.configModeB,
-                    isSaving = viewModel.isSavingConfig,
-                    onModeASelected = { viewModel.updateConfigModeA(it) },
-                    onModeBSelected = { viewModel.updateConfigModeB(it) },
-                    onSaveClick = { viewModel.saveNetworkModeConfig() }
-                )
-
-                // Option to toggle automation service notification
-                AutomationNotificationsCard(
-                    enabled = viewModel.notificationsEnabled,
-                    onEnabledChange = { viewModel.setNotificationsEnabled(context, it) }
-                )
-
-                // "Switch Based On Screen State" — off by default
-                ScreenStateAutomationCard(
-                    enabled = viewModel.screenStateConfig.enabled,
-                    screenOffMode = viewModel.screenStateConfig.screenOffMode,
-                    screenOnMode = viewModel.screenStateConfig.screenOnMode,
-                    onEnabledChange = { viewModel.setScreenStateEnabled(context, it) },
-                    onScreenOffModeChange = { viewModel.setScreenOffMode(it) },
-                    onScreenOnModeChange = { viewModel.setScreenOnMode(it) }
-                )
-
-                // "Switch based on Battery Saver state" — off by default
-                BatterySaverAutomationCard(
-                    enabled = viewModel.batterySaverConfig.enabled,
-                    mode = viewModel.batterySaverConfig.mode,
-                    onEnabledChange = { viewModel.setBatterySaverEnabled(context, it) },
-                    onModeChange = { viewModel.setBatterySaverMode(it) }
-                )
-
-                // "Switch Based On App Launched" — off by default
-                AppLaunchAutomationCard(
-                    enabled = viewModel.appLaunchConfig.enabled,
-                    hasUsageAccess = viewModel.hasUsageAccess,
-                    isLoadingApps = viewModel.isLoadingInstalledApps,
-                    apps = viewModel.installedApps,
-                    appModes = viewModel.appLaunchConfig.appModes,
-                    onEnabledChange = { viewModel.setAppLaunchEnabled(context, it) },
-                    onGrantUsageAccessClick = { viewModel.requestUsageAccess(context) },
-                    onAppModeChange = { packageName, mode -> viewModel.setAppMode(packageName, mode) },
-                    onPickerOpen = { viewModel.loadInstalledApps(context, force = true) }
-                )
-
-                // Quick Settings Tip Card
-                QuickSettingsHintCard()
             }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    if (viewModel.showFloatingHintPopup) {
+        NetworkSwitchFloatingHint(onDismiss = { viewModel.dismissFloatingHintPopup() })
+    }
+
+    // Red banner shown whenever the feature is turned off
+    if (!viewModel.masterEnabled) {
+        sectionWrapper(0L) { MasterSwitchOffBanner() }
+    }
+
+    // Universal toggle for the whole feature — off by default
+    sectionWrapper(0L) {
+        MasterSwitchCard(
+            enabled = viewModel.masterEnabled,
+            onEnabledChange = { viewModel.setMasterEnabled(context, it) }
+        )
+    }
+
+    if (viewModel.masterEnabled) {
+        // Compatibility Status Card
+        sectionWrapper(25L) {
+            CompatibilityCard(
+                compatibilityState = compatibilityState,
+                currentControlMethod = viewModel.selectedMethod,
+                onRetryClick = { viewModel.retryCompatibilityCheck() }
+            )
+        }
+
+        // Network Toggle Card (show if compatible)
+        if (compatibilityState is CompatibilityState.Compatible) {
+            sectionWrapper(50L) {
+                NetworkToggleCard(
+                    currentMode = viewModel.currentNetworkMode,
+                    toggleButtonText = viewModel.getToggleButtonText(),
+                    isLoading = viewModel.isLoading,
+                    onToggleClick = { viewModel.toggleNetworkMode() }
+                )
+            }
+        }
+
+        // Network Mode Configuration — inlined below the Network Mode container
+        sectionWrapper(75L) {
+            NetworkModeConfigCard(
+                modeA = viewModel.configModeA,
+                modeB = viewModel.configModeB,
+                isSaving = viewModel.isSavingConfig,
+                onModeASelected = { viewModel.updateConfigModeA(it) },
+                onModeBSelected = { viewModel.updateConfigModeB(it) },
+                onSaveClick = { viewModel.saveNetworkModeConfig() }
+            )
+        }
+
+        // Option to toggle automation service notification
+        sectionWrapper(100L) {
+            AutomationNotificationsCard(
+                enabled = viewModel.notificationsEnabled,
+                onEnabledChange = { viewModel.setNotificationsEnabled(context, it) }
+            )
+        }
+
+        // "Switch Based On Screen State" — off by default
+        sectionWrapper(125L) {
+            ScreenStateAutomationCard(
+                enabled = viewModel.screenStateConfig.enabled,
+                screenOffMode = viewModel.screenStateConfig.screenOffMode,
+                screenOnMode = viewModel.screenStateConfig.screenOnMode,
+                onEnabledChange = { viewModel.setScreenStateEnabled(context, it) },
+                onScreenOffModeChange = { viewModel.setScreenOffMode(it) },
+                onScreenOnModeChange = { viewModel.setScreenOnMode(it) }
+            )
+        }
+
+        // "Switch based on Battery Saver state" — off by default
+        sectionWrapper(150L) {
+            BatterySaverAutomationCard(
+                enabled = viewModel.batterySaverConfig.enabled,
+                mode = viewModel.batterySaverConfig.mode,
+                onEnabledChange = { viewModel.setBatterySaverEnabled(context, it) },
+                onModeChange = { viewModel.setBatterySaverMode(it) }
+            )
+        }
+
+        // "Switch Based On App Launched" — off by default
+        sectionWrapper(175L) {
+            AppLaunchAutomationCard(
+                enabled = viewModel.appLaunchConfig.enabled,
+                hasUsageAccess = viewModel.hasUsageAccess,
+                isLoadingApps = viewModel.isLoadingInstalledApps,
+                apps = viewModel.installedApps,
+                appModes = viewModel.appLaunchConfig.appModes,
+                onEnabledChange = { viewModel.setAppLaunchEnabled(context, it) },
+                onGrantUsageAccessClick = { viewModel.requestUsageAccess(context) },
+                onAppModeChange = { packageName, mode -> viewModel.setAppMode(packageName, mode) },
+                onPickerOpen = { viewModel.loadInstalledApps(context, force = true) }
+            )
+        }
+
+        // Quick Settings Tip Card
+        sectionWrapper(200L) {
+            QuickSettingsHintCard()
         }
     }
 }

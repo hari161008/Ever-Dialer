@@ -200,7 +200,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 )
 
                                 Text(
-                                    text = "Modern. Fast. Reliable.",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Modern. Fast. Reliable."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -254,7 +254,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                                 tint = MaterialTheme.colorScheme.onSecondaryContainer
                                             )
                                             Text(
-                                                text = "GPL-3.0",
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("GPL-3.0"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -599,7 +599,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Ever Dialer • Material You • Built with ♥",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer • Material You • Built with ♥"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -1036,7 +1036,7 @@ private fun DonateContainer(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "SUPPORT DEVELOPMENT",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("SUPPORT DEVELOPMENT"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onErrorContainer,
@@ -1046,14 +1046,14 @@ private fun DonateContainer(
                 }
 
                 Text(
-                    text = "Donate",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Donate"),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
-                    text = "Support this open-source project and future updates. Every contribution matters!",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Support this open-source project and future updates. Every contribution matters!"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth(0.68f)
@@ -1082,7 +1082,7 @@ private fun DonateContainer(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Contribute",
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Contribute"),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -1207,7 +1207,7 @@ fun BuyMeACoffeeButton(
                 )
 
                 Text(
-                    text = "Buy Me A Coffee",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Buy Me A Coffee"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF231600),
@@ -1322,7 +1322,7 @@ fun GitHubSponsorButton(
                 )
 
                 Text(
-                    text = "GitHub Sponsor",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("GitHub Sponsor"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -1430,7 +1430,7 @@ fun UpiButton(
                 )
 
                 Text(
-                    text = "UPI",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("UPI"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,

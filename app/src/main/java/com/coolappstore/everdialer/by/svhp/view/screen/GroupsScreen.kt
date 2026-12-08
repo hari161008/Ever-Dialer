@@ -182,7 +182,7 @@ fun GroupsScreen(
                                 Spacer(Modifier.width(8.dp))
                             }
                             Text(
-                                text = "Groups",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Groups"),
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -204,7 +204,7 @@ fun GroupsScreen(
                                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Default") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default")) },
                                         onClick = {
                                             groupSortOrder = "default"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "default")
@@ -215,7 +215,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Name (A to Z)") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Name (A to Z)")) },
                                         onClick = {
                                             groupSortOrder = "name_asc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "name_asc")
@@ -226,7 +226,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Name (Z to A)") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Name (Z to A)")) },
                                         onClick = {
                                             groupSortOrder = "name_desc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "name_desc")
@@ -237,7 +237,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Most Contacts") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Most Contacts")) },
                                         onClick = {
                                             groupSortOrder = "count_desc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "count_desc")
@@ -248,7 +248,7 @@ fun GroupsScreen(
                                         } else null
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Least Contacts") },
+                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Least Contacts")) },
                                         onClick = {
                                             groupSortOrder = "count_asc"
                                             prefs.setString(PreferenceManager.KEY_GROUPS_SORT_ORDER, "count_asc")
@@ -273,8 +273,8 @@ fun GroupsScreen(
                             if (showCleanDialog) {
                                 AlertDialog(
                                     onDismissRequest = { showCleanDialog = false },
-                                    title = { Text("Clean Up Groups") },
-                                    text = { Text("Do you want to remove all auto-imported system groups and keep only your groups, or clear all groups?") },
+                                    title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clean Up Groups")) },
+                                    text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Do you want to remove all auto-imported system groups and keep only your groups, or clear all groups?")) },
                                     confirmButton = {
                                         TextButton(
                                             onClick = {
@@ -282,7 +282,7 @@ fun GroupsScreen(
                                                 showCleanDialog = false
                                             }
                                         ) {
-                                            Text("Remove Imported")
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Remove Imported"))
                                         }
                                     },
                                     dismissButton = {
@@ -293,10 +293,10 @@ fun GroupsScreen(
                                                     showCleanDialog = false
                                                 }
                                             ) {
-                                                Text("Clear All", color = MaterialTheme.colorScheme.error)
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear All"), color = MaterialTheme.colorScheme.error)
                                             }
                                             TextButton(onClick = { showCleanDialog = false }) {
-                                                Text("Cancel")
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                                             }
                                         }
                                     }
@@ -356,7 +356,7 @@ fun GroupsScreen(
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "All Contacts",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("All Contacts"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -380,7 +380,7 @@ fun GroupsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "No contact groups found",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("No contact groups found"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -479,7 +479,7 @@ fun GroupsScreen(
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Ungrouped",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Ungrouped"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface

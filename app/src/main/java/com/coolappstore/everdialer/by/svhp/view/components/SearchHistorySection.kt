@@ -43,7 +43,7 @@ fun SearchHistorySection(
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = "Clear all",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Clear all"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )

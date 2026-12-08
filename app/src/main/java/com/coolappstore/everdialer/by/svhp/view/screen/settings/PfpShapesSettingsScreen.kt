@@ -154,7 +154,7 @@ fun PfpShapesSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Global Action",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Global Action"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -186,7 +186,7 @@ fun PfpShapesSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "App Sections",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("App Sections"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -252,7 +252,7 @@ fun PfpShapesSettingsScreen(
             RivoAnimatedSection(delayMs = 80L) {
                 Column {
                     Text(
-                        "Call UI Screens",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Call UI Screens"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

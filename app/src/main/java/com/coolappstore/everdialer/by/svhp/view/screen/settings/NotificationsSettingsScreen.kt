@@ -112,7 +112,7 @@ fun NotificationsSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 Column {
                     Text(
-                        "Missed Calls",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Missed Calls"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -161,7 +161,7 @@ fun NotificationsSettingsScreen(
                                         .padding(horizontal = 16.dp, vertical = 12.dp)
                                 ) {
                                     Text(
-                                        text = "Notification Provider",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Notification Provider"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(bottom = 8.dp)
@@ -183,7 +183,7 @@ fun NotificationsSettingsScreen(
                                                 )
                                                 prefs.setInt("active_ever_dialer_missed_count", 0)
                                             },
-                                            label = { Text("System") },
+                                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("System")) },
                                             leadingIcon = if (missedCallProvider == PreferenceManager.MISSED_CALL_PROVIDER_SYSTEM) {
                                                 { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                             } else null,
@@ -200,7 +200,7 @@ fun NotificationsSettingsScreen(
                                                 MissedCallBadgeManager.cancelSystemMissedCallNotification(context)
                                                 MissedCallBadgeManager.updateBadge(context)
                                             },
-                                            label = { Text("Ever Dialer") },
+                                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer")) },
                                             leadingIcon = if (missedCallProvider == PreferenceManager.MISSED_CALL_PROVIDER_EVER_DIALER) {
                                                 { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                             } else null,
@@ -218,7 +218,7 @@ fun NotificationsSettingsScreen(
             RivoAnimatedSection(delayMs = 40L) {
                 Column {
                     Text(
-                        "PC Connect",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("PC Connect"),
                         style = MaterialTheme.typography.labelLarge,
                         color = rivoHeadingColor(),
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -246,7 +246,7 @@ fun NotificationsSettingsScreen(
                 RivoAnimatedSection(delayMs = 40L) {
                     Column {
                         Text(
-                            "Call Recording",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Recording"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
@@ -306,7 +306,7 @@ fun NotificationsSettingsScreen(
                 RivoAnimatedSection(delayMs = 80L) {
                     Column {
                         Text(
-                            "4G/5G Switcher",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("4G/5G Switcher"),
                             style = MaterialTheme.typography.labelLarge,
                             color = rivoHeadingColor(),
                             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

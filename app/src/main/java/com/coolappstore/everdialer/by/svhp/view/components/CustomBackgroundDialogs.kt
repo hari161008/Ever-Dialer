@@ -925,7 +925,7 @@ fun CustomBackgroundOptionsPopup(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Cancel", fontWeight = FontWeight.Medium)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -971,12 +971,12 @@ internal fun BackgroundOptionItem(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    title,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
                 )
                 Text(
-                    subtitle,
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1321,7 +1321,7 @@ fun CustomBackgroundEditorDialog(
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Reset", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -1765,7 +1765,7 @@ fun CustomBackgroundEditorDialog(
                         }
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            "Save",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Save"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
