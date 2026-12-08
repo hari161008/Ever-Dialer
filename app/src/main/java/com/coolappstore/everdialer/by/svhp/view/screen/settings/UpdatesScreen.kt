@@ -1655,7 +1655,7 @@ private fun DownloadingDialog(latestVersion: String, progress: Float) {
                 }
             }
         },
-        title = { Text("Downloading v$latestVersion", fontWeight = FontWeight.Bold) },
+        title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Downloading v$latestVersion"), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),

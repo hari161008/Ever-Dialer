@@ -1027,6 +1027,35 @@ object AppStrings {
                 else -> null
             }
         }
+        Regex("""^Checking every (.*) (hour\(s\)|day\(s\)) in the background$""").matchEntire(key)?.let { m ->
+            val n = m.groupValues[1]
+            val unitRaw = m.groupValues[2]
+            val isHours = unitRaw.startsWith("hour")
+            return when (lang) {
+                "ar" -> "يتم التحقق كل $n ${if (isHours) "ساعة" else "يوم"} في الخلفية"
+                "hi" -> "पृष्ठभूमि में हर $n ${if (isHours) "घंटे" else "दिन"} जाँच हो रही है"
+                "ta" -> "பின்னணியில் ஒவ்வொரு $n ${if (isHours) "மணிநேரமும்" else "நாளும்"} சரிபார்க்கிறது"
+                else -> null
+            }
+        }
+        Regex("""^Installed · v(.+)$""").matchEntire(key)?.let { m ->
+            val v = m.groupValues[1]
+            return when (lang) {
+                "ar" -> "المثبّت · v$v"
+                "hi" -> "इंस्टॉल · v$v"
+                "ta" -> "நிறுவப்பட்டது · v$v"
+                else -> null
+            }
+        }
+        Regex("""^Latest · v(.+)$""").matchEntire(key)?.let { m ->
+            val v = m.groupValues[1]
+            return when (lang) {
+                "ar" -> "الأحدث · v$v"
+                "hi" -> "नवीनतम · v$v"
+                "ta" -> "சமீபத்தியது · v$v"
+                else -> null
+            }
+        }
         Regex("""^Ever Dialer v(.+) is available \(you have v(.+)\)\. The APK will be downloaded to your Downloads folder\.$""").matchEntire(key)?.let { m ->
             val latest = m.groupValues[1]
             val current = m.groupValues[2]

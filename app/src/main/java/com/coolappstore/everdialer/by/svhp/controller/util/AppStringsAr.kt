@@ -2386,5 +2386,6 @@ internal object AppStringsAr {
         m["When screen is on"] = "عند تشغيل الشاشة"
         m["Works with non-rooted devices using Shizuku service"] = "يعمل على الأجهزة غير المروتة باستخدام خدمة Shizuku"
         m["ms"] = "مللي ثانية"
+        m["Periodically check for new releases in background and notify when an update is available"] = "التحقق دوريًا من الإصدارات الجديدة في الخلفية وإشعارك عند توفر تحديث"
     }
 }

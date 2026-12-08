@@ -2386,5 +2386,6 @@ internal object AppStringsTa {
         m["When screen is on"] = "திரை இயங்கும் போது"
         m["Works with non-rooted devices using Shizuku service"] = "ரூட் இல்லாத சாதனங்களில் Shizuku சேவையைப் பயன்படுத்தி வேலை செய்யும்"
         m["ms"] = "மி.வி."
+        m["Periodically check for new releases in background and notify when an update is available"] = "பின்னணியில் புதிய வெளியீடுகளை அவ்வப்போது சரிபார்த்து, புதுப்பிப்பு கிடைக்கும்போது அறிவிக்கும்"
     }
 }

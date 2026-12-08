@@ -2386,5 +2386,6 @@ internal object AppStringsHi {
         m["When screen is on"] = "जब स्क्रीन चालू हो"
         m["Works with non-rooted devices using Shizuku service"] = "बिना रूट वाले डिवाइस पर Shizuku सेवा के साथ काम करता है"
         m["ms"] = "मि.से."
+        m["Periodically check for new releases in background and notify when an update is available"] = "पृष्ठभूमि में समय-समय पर नए रिलीज़ की जाँच करें और अपडेट उपलब्ध होने पर सूचित करें"
     }
 }
