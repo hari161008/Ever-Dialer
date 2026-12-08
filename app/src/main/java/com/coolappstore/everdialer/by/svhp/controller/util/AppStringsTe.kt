@@ -2476,5 +2476,21 @@ internal object AppStringsTe {
         m["Use custom emoji pack"] = "కస్టమ్ ఎమోజీ ప్యాక్ ఉపయోగించండి"
 
         m["Container size"] = "కంటైనర్ పరిమాణం"
+        m["Emojis"] = "ఎమోజీలు"
+        m["Fonts & Emojis"] = "ఫాంట్‌లు & ఎమోజీలు"
+        m["Fonts & Text Animation"] = "ఫాంట్‌లు & టెక్స్ట్ యానిమేషన్"
+        m["System Default"] = "సిస్టమ్ డిఫాల్ట్"
+        m["Device system emojis"] = "పరికర సిస్టమ్ ఎమోజీలు"
+        m["Custom Emoji File"] = "కస్టమ్ ఎమోజీ ఫైల్"
+        m["Pick external emoji file"] = "బాహ్య ఎమోజీ ఫైల్‌ను ఎంచుకోండి"
+        m["Imported Emoji Pack"] = "దిగుమతి చేసిన ఎమోజీ ప్యాక్"
+        m["Tap to replace or load a different emoji pack"] = "మార్చడానికి లేదా మరో ప్యాక్ లోడ్ చేయడానికి నొక్కండి"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "పరికర నిల్వ నుండి .ttf, .otf, .ttc ఫాంట్ లేదా .zip, .json, .txt ప్యాక్ లోడ్ చేయండి"
+        m["emojis loaded"] = "ఎమోజీలు లోడ్ అయ్యాయి"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "హలో! 👋 ఈరోజు ఎలా ఉన్నారు? 😊🌟"
+        m["Show ongoing call UI when:"] = "కొనసాగుతున్న కాల్ UI ఎప్పుడు చూపించాలి:"
+        m["Answered from incoming call notification"] = "ఇన్‌కమింగ్ కాల్ నోటిఫికేషన్ నుండి సమాధానం ఇచ్చినప్పుడు"
+        m["Answered from full screen incoming call UI"] = "ఫుల్ స్క్రీన్ ఇన్‌కమింగ్ కాల్ UI నుండి సమాధానం ఇచ్చినప్పుడు"
+        m["Answered from the floating popup"] = "ఫ్లోటింగ్ పాపప్ నుండి సమాధానం ఇచ్చినప్పుడు"
     }
 }

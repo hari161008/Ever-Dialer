@@ -355,6 +355,12 @@ class CallService : InCallService() {
 
     
 
+    enum class AnswerSource {
+        NOTIFICATION,
+        FULLSCREEN_INCOMING_UI,
+        FLOATING_POPUP
+    }
+
     companion object {
         private const val CHANNEL_ID = "call_channel"
         private const val CHANNEL_INCOMING_ID = "call_incoming_channel_v3"
@@ -454,19 +460,61 @@ class CallService : InCallService() {
             }
         }
 
-        private fun shouldLaunchOngoingCallUi(context: Context): Boolean {
-            val pm = PreferenceManager(context)
+        fun shouldLaunchOngoingCallUi(
+            context: Context,
+            source: AnswerSource? = null,
+            prefsOverride: PreferenceManager? = null
+        ): Boolean {
+            val pm = prefsOverride ?: PreferenceManager(context)
             val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
             val isLocked = km?.isKeyguardLocked == true
             val showOnLock = pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, true)
             val showUiUnlocked = pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, true)
-            return if (isLocked) showOnLock else showUiUnlocked
+            val lockGatePassed = if (isLocked) showOnLock else showUiUnlocked
+            if (!lockGatePassed) return false
+            if (source == null) return true
+            return if (isLocked) {
+                when (source) {
+                    AnswerSource.NOTIFICATION -> pm.getBoolean(
+                        PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_NOTIFICATION,
+                        pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_NOTIFICATION, true)
+                    )
+                    AnswerSource.FULLSCREEN_INCOMING_UI -> pm.getBoolean(
+                        PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FULLSCREEN,
+                        pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FULLSCREEN, true)
+                    )
+                    AnswerSource.FLOATING_POPUP -> pm.getBoolean(
+                        PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FLOATING,
+                        pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FLOATING, true)
+                    )
+                }
+            } else {
+                when (source) {
+                    AnswerSource.NOTIFICATION -> pm.getBoolean(
+                        PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_NOTIFICATION,
+                        pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_NOTIFICATION, true)
+                    )
+                    AnswerSource.FULLSCREEN_INCOMING_UI -> pm.getBoolean(
+                        PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FULLSCREEN,
+                        pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FULLSCREEN, true)
+                    )
+                    AnswerSource.FLOATING_POPUP -> pm.getBoolean(
+                        PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FLOATING,
+                        pm.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FLOATING, true)
+                    )
+                }
+            }
         }
 
-        fun answerCall() {
+        fun answerCall(source: AnswerSource? = null) {
+            val effectiveSource = source ?: if (CallActivity.isInForeground.value) {
+                AnswerSource.FULLSCREEN_INCOMING_UI
+            } else {
+                AnswerSource.NOTIFICATION
+            }
             val incoming = _incomingCallSession.value?.call
             if (incoming != null) {
-                answerCallHoldingCurrent()
+                answerCallHoldingCurrent(effectiveSource)
                 return
             }
             val serviceCalls = instance?.let { managedCalls(it) }.orEmpty()
@@ -479,8 +527,11 @@ class CallService : InCallService() {
             } catch (_: Exception) {}
             try {
                 instance?.let { s ->
-                    if (shouldLaunchOngoingCallUi(s)) {
-                        s.launchCallActivity(answeredFromNotification = true)
+                    if (shouldLaunchOngoingCallUi(s, effectiveSource)) {
+                        s.launchCallActivity(
+                            answeredFromNotification = (effectiveSource == AnswerSource.NOTIFICATION),
+                            answeredSource = effectiveSource
+                        )
                     }
                 }
             } catch (_: Exception) {}
@@ -505,7 +556,12 @@ class CallService : InCallService() {
             } catch (_: Exception) {}
         }
 
-        fun answerCallHoldingCurrent() {
+        fun answerCallHoldingCurrent(source: AnswerSource? = null) {
+            val effectiveSource = source ?: if (CallActivity.isInForeground.value) {
+                AnswerSource.FULLSCREEN_INCOMING_UI
+            } else {
+                AnswerSource.NOTIFICATION
+            }
             val incoming = _incomingCallSession.value?.call ?: return
             val current = _currentCallSession.value?.call
             val service = instance ?: return
@@ -528,13 +584,21 @@ class CallService : InCallService() {
 
             try {
                 service.updateNotification(incoming)
-                if (shouldLaunchOngoingCallUi(service)) {
-                    service.launchCallActivity(answeredFromNotification = true)
+                if (shouldLaunchOngoingCallUi(service, effectiveSource)) {
+                    service.launchCallActivity(
+                        answeredFromNotification = (effectiveSource == AnswerSource.NOTIFICATION),
+                        answeredSource = effectiveSource
+                    )
                 }
             } catch (_: Exception) {}
         }
 
-        fun answerCallEndingCurrent() {
+        fun answerCallEndingCurrent(source: AnswerSource? = null) {
+            val effectiveSource = source ?: if (CallActivity.isInForeground.value) {
+                AnswerSource.FULLSCREEN_INCOMING_UI
+            } else {
+                AnswerSource.NOTIFICATION
+            }
             val incoming = _incomingCallSession.value?.call ?: return
             val current = _currentCallSession.value?.call
             val service = instance ?: return
@@ -552,8 +616,11 @@ class CallService : InCallService() {
 
             try {
                 service.updateNotification(incoming)
-                if (shouldLaunchOngoingCallUi(service)) {
-                    service.launchCallActivity(answeredFromNotification = true)
+                if (shouldLaunchOngoingCallUi(service, effectiveSource)) {
+                    service.launchCallActivity(
+                        answeredFromNotification = (effectiveSource == AnswerSource.NOTIFICATION),
+                        answeredSource = effectiveSource
+                    )
                 }
             } catch (_: Exception) {}
         }
@@ -1097,10 +1164,14 @@ class CallService : InCallService() {
     private fun isNumberBlocked(number: String): Boolean =
         com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.isBlocked(this, prefs, number)
 
-    private fun launchCallActivity(answeredFromNotification: Boolean = false) {
+    private fun launchCallActivity(
+        answeredFromNotification: Boolean = false,
+        answeredSource: AnswerSource? = null
+    ) {
         val intent = Intent(this, CallActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             if (answeredFromNotification) putExtra("ANSWERED_FROM_NOTIFICATION", true)
+            if (answeredSource != null) putExtra("ANSWERED_SOURCE", answeredSource.name)
         }
         startActivity(intent)
     }
@@ -1351,7 +1422,7 @@ class CallService : InCallService() {
                 if (prefs.shouldGateCallWithBiometric(ringingNumber)) {
                     launchBiometricCallActivity("ANSWER")
                 } else {
-                    answerCall()
+                    answerCall(AnswerSource.NOTIFICATION)
                 }
             }
             "DECLINE_CALL" -> {

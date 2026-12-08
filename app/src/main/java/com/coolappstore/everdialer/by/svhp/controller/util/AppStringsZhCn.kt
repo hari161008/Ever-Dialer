@@ -2476,5 +2476,21 @@ internal object AppStringsZhCn {
         m["Use custom emoji pack"] = "使用自定义表情包"
 
         m["Container size"] = "容器大小"
+        m["Emojis"] = "表情符号"
+        m["Fonts & Emojis"] = "字体与表情符号"
+        m["Fonts & Text Animation"] = "字体与文字动画"
+        m["System Default"] = "系统默认"
+        m["Device system emojis"] = "设备系统表情符号"
+        m["Custom Emoji File"] = "自定义表情包文件"
+        m["Pick external emoji file"] = "选择外部表情文件"
+        m["Imported Emoji Pack"] = "已导入的表情包"
+        m["Tap to replace or load a different emoji pack"] = "轻触以替换或加载其他表情包"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "从设备存储加载 .ttf、.otf、.ttc 字体或 .zip、.json、.txt 表情包"
+        m["emojis loaded"] = "个表情已加载"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "你好！👋 今天过得怎么样？😊🌟"
+        m["Show ongoing call UI when:"] = "在以下情况下显示通话中界面："
+        m["Answered from incoming call notification"] = "从呼入通知接听时"
+        m["Answered from full screen incoming call UI"] = "从全屏呼入界面接听时"
+        m["Answered from the floating popup"] = "从悬浮弹窗接听时"
     }
 }

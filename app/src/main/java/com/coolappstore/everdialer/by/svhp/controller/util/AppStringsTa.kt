@@ -2476,5 +2476,21 @@ internal object AppStringsTa {
         m["Use custom emoji pack"] = "தனிப்பயன் எமோஜி தொகுப்பைப் பயன்படுத்து"
 
         m["Container size"] = "கொள்கலன் அளவு"
+        m["Emojis"] = "எமோஜிகள்"
+        m["Fonts & Emojis"] = "எழுத்துருக்கள் & எமோஜிகள்"
+        m["Fonts & Text Animation"] = "எழுத்துருக்கள் & உரை அசைவூட்டம்"
+        m["System Default"] = "சிஸ்டம் இயல்புநிலை"
+        m["Device system emojis"] = "சாதன சிஸ்டம் எமோஜிகள்"
+        m["Custom Emoji File"] = "தனிப்பயன் எமோஜி கோப்பு"
+        m["Pick external emoji file"] = "வெளி எமோஜி கோப்பைத் தேர்ந்தெடுக்கவும்"
+        m["Imported Emoji Pack"] = "இறக்குமதி செய்யப்பட்ட எமோஜி தொகுப்பு"
+        m["Tap to replace or load a different emoji pack"] = "மாற்ற அல்லது வேறு தொகுப்பை ஏற்ற தட்டவும்"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "சாதன சேமிப்பிலிருந்து .ttf, .otf, .ttc எழுத்துரு அல்லது .zip, .json, .txt தொகுப்பை ஏற்றவும்"
+        m["emojis loaded"] = "எமோஜிகள் ஏற்றப்பட்டன"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "வணக்கம்! 👋 இன்று எப்படி இருக்கிறீர்கள்? 😊🌟"
+        m["Show ongoing call UI when:"] = "நடப்பு அழைப்பு UI காட்டப்பட வேண்டியது:"
+        m["Answered from incoming call notification"] = "உள்வரும் அழைப்பு அறிவிப்பிலிருந்து பதிலளித்தால்"
+        m["Answered from full screen incoming call UI"] = "முழுத்திரை உள்வரும் அழைப்பு UI-இல் பதிலளித்தால்"
+        m["Answered from the floating popup"] = "மிதக்கும் பாப்அப்பிலிருந்து பதிலளித்தால்"
     }
 }

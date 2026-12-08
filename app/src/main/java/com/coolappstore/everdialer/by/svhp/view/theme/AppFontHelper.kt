@@ -1,9 +1,14 @@
 package com.coolappstore.everdialer.by.svhp.view.theme
 
+import android.content.Context
 import android.graphics.Typeface
+import android.os.Build
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontListFontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.ResourceFont
 import com.coolappstore.everdialer.by.svhp.R
 import java.io.File
 
@@ -657,6 +662,93 @@ object AppFontHelper {
             }
         }
         return FontFamily.Default
+    }
+
+    fun resolveFontFamilyWithEmojiFallback(
+        context: Context,
+        fontKeyOrPath: String?,
+        emojiFontFile: File?
+    ): FontFamily {
+        val base = resolveFontFamily(fontKeyOrPath)
+        if (emojiFontFile == null || !emojiFontFile.exists() || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return base
+        }
+        return try {
+            val emojiFont = android.graphics.fonts.Font.Builder(emojiFontFile).build()
+            val emojiFamily = android.graphics.fonts.FontFamily.Builder(emojiFont).build()
+
+            val primaryBuilder: android.graphics.fonts.FontFamily.Builder? = when {
+                fontKeyOrPath.isNullOrEmpty() || fontKeyOrPath == AppFontConstants.FONT_ID_SYSTEM -> {
+                    val sysFonts = android.graphics.fonts.SystemFonts.getAvailableFonts()
+                        .filter { font ->
+                            val name = font.file?.nameWithoutExtension ?: ""
+                            name.startsWith("Roboto") &&
+                                !name.contains("Condensed", ignoreCase = true) &&
+                                !name.contains("Mono", ignoreCase = true) &&
+                                !name.contains("Serif", ignoreCase = true) &&
+                                font.style.slant == android.graphics.fonts.FontStyle.FONT_SLANT_UPRIGHT
+                        }
+                        .distinctBy { it.style.weight }
+                    if (sysFonts.isNotEmpty()) {
+                        var b: android.graphics.fonts.FontFamily.Builder? = null
+                        for (sf in sysFonts) {
+                            val file = sf.file ?: continue
+                            val built = android.graphics.fonts.Font.Builder(file)
+                                .setWeight(sf.style.weight)
+                                .setSlant(sf.style.slant)
+                                .build()
+                            b = if (b == null) android.graphics.fonts.FontFamily.Builder(built) else b.addFont(built)
+                        }
+                        b
+                    } else {
+                        val fallbackRoboto = File("/system/fonts/Roboto-Regular.ttf")
+                        if (fallbackRoboto.exists()) {
+                            android.graphics.fonts.FontFamily.Builder(
+                                android.graphics.fonts.Font.Builder(fallbackRoboto).build()
+                            )
+                        } else null
+                    }
+                }
+                fontsById[fontKeyOrPath] != null -> {
+                    val itemFamily = fontsById[fontKeyOrPath]?.fontFamily
+                    val resFonts = (itemFamily as? FontListFontFamily)?.fonts?.filterIsInstance<ResourceFont>().orEmpty()
+                    var b: android.graphics.fonts.FontFamily.Builder? = null
+                    for (rf in resFonts) {
+                        val slant = if (rf.style == FontStyle.Italic) {
+                            android.graphics.fonts.FontStyle.FONT_SLANT_ITALIC
+                        } else {
+                            android.graphics.fonts.FontStyle.FONT_SLANT_UPRIGHT
+                        }
+                        val built = android.graphics.fonts.Font.Builder(context.resources, rf.resId)
+                            .setWeight(rf.weight.weight)
+                            .setSlant(slant)
+                            .build()
+                        b = if (b == null) android.graphics.fonts.FontFamily.Builder(built) else b.addFont(built)
+                    }
+                    b
+                }
+                else -> {
+                    val customFile = File(fontKeyOrPath)
+                    if (customFile.exists()) {
+                        android.graphics.fonts.FontFamily.Builder(
+                            android.graphics.fonts.Font.Builder(customFile).build()
+                        )
+                    } else null
+                }
+            }
+
+            if (primaryBuilder != null) {
+                val combinedTypeface = Typeface.CustomFallbackBuilder(primaryBuilder.build())
+                    .addCustomFallback(emojiFamily)
+                    .setSystemFallback("sans-serif")
+                    .build()
+                FontFamily(combinedTypeface)
+            } else {
+                base
+            }
+        } catch (_: Throwable) {
+            base
+        }
     }
 
     fun getFontDisplayName(fontKeyOrPath: String?): String {

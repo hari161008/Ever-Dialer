@@ -2476,5 +2476,21 @@ internal object AppStringsAr {
         m["Use custom emoji pack"] = "استخدام حزمة رموز تعبيرية مخصصة"
 
         m["Container size"] = "حجم الحاوية"
+        m["Emojis"] = "الرموز التعبيرية"
+        m["Fonts & Emojis"] = "الخطوط والرموز التعبيرية"
+        m["Fonts & Text Animation"] = "الخطوط ورسوم النص المتحركة"
+        m["System Default"] = "افتراضي النظام"
+        m["Device system emojis"] = "رموز النظام التعبيرية للجهاز"
+        m["Custom Emoji File"] = "ملف رموز تعبيرية مخصص"
+        m["Pick external emoji file"] = "اختر ملف رموز تعبيرية خارجيًا"
+        m["Imported Emoji Pack"] = "حزمة رموز تعبيرية مستوردة"
+        m["Tap to replace or load a different emoji pack"] = "اضغط للاستبدال أو تحميل حزمة رموز مختلفة"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "حمّل خط ‎.ttf أو ‎.otf أو ‎.ttc أو حزمة ‎.zip أو ‎.json أو ‎.txt من تخزين الجهاز"
+        m["emojis loaded"] = "رموز تعبيرية محمّلة"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "مرحبًا! 👋 كيف حالك اليوم؟ 😊🌟"
+        m["Show ongoing call UI when:"] = "إظهار واجهة المكالمة الجارية عند:"
+        m["Answered from incoming call notification"] = "الرد من إشعار المكالمة الواردة"
+        m["Answered from full screen incoming call UI"] = "الرد من واجهة المكالمة الواردة بملء الشاشة"
+        m["Answered from the floating popup"] = "الرد من النافذة المنبثقة العائمة"
     }
 }

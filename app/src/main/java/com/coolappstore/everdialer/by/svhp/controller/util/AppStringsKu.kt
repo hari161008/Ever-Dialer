@@ -2476,5 +2476,21 @@ internal object AppStringsKu {
         m["Use custom emoji pack"] = "Pakêta emojî ya taybet bi kar bîne"
 
         m["Container size"] = "Mezinahiya konteynirê"
+        m["Emojis"] = "Emojî"
+        m["Fonts & Emojis"] = "Font û Emojî"
+        m["Fonts & Text Animation"] = "Font û Anîmasyona Nivîsê"
+        m["System Default"] = "Standarda Sîstemê"
+        m["Device system emojis"] = "Emojîyên sîstemê yên cîhazê"
+        m["Custom Emoji File"] = "Pelê Emojîya Taybet"
+        m["Pick external emoji file"] = "Pelê emojî yê derve hilbijêre"
+        m["Imported Emoji Pack"] = "Pakêta Emojî ya Împortkirî"
+        m["Tap to replace or load a different emoji pack"] = "Ji bo guherandinê an barkirina pakêteke din bitikîne"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "Fonta .ttf, .otf, .ttc an pakêta .zip, .json, .txt ji hilanîna cîhazê bar bike"
+        m["emojis loaded"] = "emojî hatin barkirin"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "Silav! 👋 Îro tu çawa yî? 😊🌟"
+        m["Show ongoing call UI when:"] = "Dîmena banga berdewam nîşan bide dema:"
+        m["Answered from incoming call notification"] = "Bersivdayî ji agahdariya banga hatî"
+        m["Answered from full screen incoming call UI"] = "Bersivdayî ji dîmena banga hatî ya dîmendera tijî"
+        m["Answered from the floating popup"] = "Bersivdayî ji paceya herikbar"
     }
 }

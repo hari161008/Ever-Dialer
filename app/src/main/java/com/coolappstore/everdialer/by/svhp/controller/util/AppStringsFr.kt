@@ -2476,5 +2476,21 @@ internal object AppStringsFr {
         m["Use custom emoji pack"] = "Utiliser un pack d'émojis personnalisé"
 
         m["Container size"] = "Taille du conteneur"
+        m["Emojis"] = "Émojis"
+        m["Fonts & Emojis"] = "Polices et émojis"
+        m["Fonts & Text Animation"] = "Polices et animation du texte"
+        m["System Default"] = "Par défaut du système"
+        m["Device system emojis"] = "Émojis système de l'appareil"
+        m["Custom Emoji File"] = "Fichier d'émojis personnalisé"
+        m["Pick external emoji file"] = "Choisir un fichier d'émojis externe"
+        m["Imported Emoji Pack"] = "Pack d'émojis importé"
+        m["Tap to replace or load a different emoji pack"] = "Appuyez pour remplacer ou charger un autre pack"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "Charger une police .ttf, .otf, .ttc ou un pack .zip, .json, .txt depuis l'appareil"
+        m["emojis loaded"] = "émojis chargés"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "Bonjour ! 👋 Comment allez-vous aujourd'hui ? 😊🌟"
+        m["Show ongoing call UI when:"] = "Afficher l'écran d'appel en cours lors de :"
+        m["Answered from incoming call notification"] = "Réponse depuis la notification d'appel entrant"
+        m["Answered from full screen incoming call UI"] = "Réponse depuis l'écran d'appel entrant en plein écran"
+        m["Answered from the floating popup"] = "Réponse depuis la fenêtre contextuelle flottante"
     }
 }

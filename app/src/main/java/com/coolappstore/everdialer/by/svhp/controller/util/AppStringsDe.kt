@@ -2476,5 +2476,21 @@ internal object AppStringsDe {
         m["Use custom emoji pack"] = "Eigenes Emoji-Paket verwenden"
 
         m["Container size"] = "Containergröße"
+        m["Emojis"] = "Emojis"
+        m["Fonts & Emojis"] = "Schriftarten & Emojis"
+        m["Fonts & Text Animation"] = "Schriftarten & Textanimation"
+        m["System Default"] = "Systemstandard"
+        m["Device system emojis"] = "System-Emojis des Geräts"
+        m["Custom Emoji File"] = "Benutzerdefinierte Emoji-Datei"
+        m["Pick external emoji file"] = "Externe Emoji-Datei auswählen"
+        m["Imported Emoji Pack"] = "Importiertes Emoji-Paket"
+        m["Tap to replace or load a different emoji pack"] = "Tippen zum Ersetzen oder Laden eines anderen Emoji-Pakets"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = ".ttf-, .otf-, .ttc-Schriftart oder .zip-, .json-, .txt-Paket vom Gerätespeicher laden"
+        m["emojis loaded"] = "Emojis geladen"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "Hallo! 👋 Wie geht es dir heute? 😊🌟"
+        m["Show ongoing call UI when:"] = "Oberfläche für laufenden Anruf anzeigen bei:"
+        m["Answered from incoming call notification"] = "Beantwortet über Benachrichtigung für eingehenden Anruf"
+        m["Answered from full screen incoming call UI"] = "Beantwortet über Vollbild-Anrufanzeige"
+        m["Answered from the floating popup"] = "Beantwortet über das schwebende Pop-up"
     }
 }

@@ -2476,5 +2476,21 @@ internal object AppStringsNl {
         m["Use custom emoji pack"] = "Aangepast emojipakket gebruiken"
 
         m["Container size"] = "Containergrootte"
+        m["Emojis"] = "Emoji's"
+        m["Fonts & Emojis"] = "Lettertypen & emoji's"
+        m["Fonts & Text Animation"] = "Lettertypen & tekstanimatie"
+        m["System Default"] = "Systeemstandaard"
+        m["Device system emojis"] = "Systeem-emoji's van apparaat"
+        m["Custom Emoji File"] = "Aangepast emoji-bestand"
+        m["Pick external emoji file"] = "Extern emoji-bestand kiezen"
+        m["Imported Emoji Pack"] = "Geïmporteerd emoji-pakket"
+        m["Tap to replace or load a different emoji pack"] = "Tik om te vervangen of een ander emoji-pakket te laden"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "Laad een .ttf-, .otf-, .ttc-lettertype of .zip-, .json-, .txt-pakket vanaf opslag"
+        m["emojis loaded"] = "emoji's geladen"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "Hallo! 👋 Hoe gaat het vandaag? 😊🌟"
+        m["Show ongoing call UI when:"] = "Scherm voor lopend gesprek tonen bij:"
+        m["Answered from incoming call notification"] = "Beantwoord via melding voor inkomende oproep"
+        m["Answered from full screen incoming call UI"] = "Beantwoord via volledig scherm voor inkomende oproep"
+        m["Answered from the floating popup"] = "Beantwoord via het zwevende pop-upvenster"
     }
 }

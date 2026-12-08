@@ -2476,5 +2476,21 @@ internal object AppStringsKn {
         m["Use custom emoji pack"] = "ಕಸ್ಟಮ್ ಎಮೋಜಿ ಪ್ಯಾಕ್ ಬಳಸಿ"
 
         m["Container size"] = "ಕಂಟೇನರ್ ಗಾತ್ರ"
+        m["Emojis"] = "ಎಮೋಜಿಗಳು"
+        m["Fonts & Emojis"] = "ಫಾಂಟ್‌ಗಳು ಮತ್ತು ಎಮೋಜಿಗಳು"
+        m["Fonts & Text Animation"] = "ಫಾಂಟ್‌ಗಳು ಮತ್ತು ಪಠ್ಯ ಅನಿಮೇಷನ್"
+        m["System Default"] = "ಸಿಸ್ಟಮ್ ಡೀಫಾಲ್ಟ್"
+        m["Device system emojis"] = "ಸಾಧನದ ಸಿಸ್ಟಮ್ ಎಮೋಜಿಗಳು"
+        m["Custom Emoji File"] = "ಕಸ್ಟಮ್ ಎಮೋಜಿ ಫೈಲ್"
+        m["Pick external emoji file"] = "ಬಾಹ್ಯ ಎಮೋಜಿ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ"
+        m["Imported Emoji Pack"] = "ಆಮದು ಮಾಡಿದ ಎಮೋಜಿ ಪ್ಯಾಕ್"
+        m["Tap to replace or load a different emoji pack"] = "ಬದಲಾಯಿಸಲು ಅಥವಾ ಬೇರೆ ಪ್ಯಾಕ್ ಲೋಡ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "ಸಾಧನದಿಂದ .ttf, .otf, .ttc ಫಾಂಟ್ ಅಥವಾ .zip, .json, .txt ಪ್ಯಾಕ್ ಲೋಡ್ ಮಾಡಿ"
+        m["emojis loaded"] = "ಎಮೋಜಿಗಳು ಲೋಡ್ ಆಗಿವೆ"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "ನಮಸ್ಕಾರ! 👋 ಇಂದು ಹೇಗಿದ್ದೀರಿ? 😊🌟"
+        m["Show ongoing call UI when:"] = "ನಡೆಯುತ್ತಿರುವ ಕರೆ UI ತೋರಿಸು ಯಾವಾಗ:"
+        m["Answered from incoming call notification"] = "ಒಳಬರುವ ಕರೆ ಅಧಿಸೂಚನೆಯಿಂದ ಉತ್ತರಿಸಿದಾಗ"
+        m["Answered from full screen incoming call UI"] = "ಪೂರ್ಣ ಪರದೆ ಒಳಬರುವ ಕರೆ UI ನಿಂದ ಉತ್ತರಿಸಿದಾಗ"
+        m["Answered from the floating popup"] = "ಫ್ಲೋಟಿಂಗ್ ಪಾಪ್‌ಅಪ್‌ನಿಂದ ಉತ್ತರಿಸಿದಾಗ"
     }
 }

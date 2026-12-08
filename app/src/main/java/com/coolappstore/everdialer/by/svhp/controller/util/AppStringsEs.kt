@@ -2476,5 +2476,21 @@ internal object AppStringsEs {
         m["Use custom emoji pack"] = "Usar paquete de emojis personalizado"
 
         m["Container size"] = "Tamaño del contenedor"
+        m["Emojis"] = "Emojis"
+        m["Fonts & Emojis"] = "Fuentes y emojis"
+        m["Fonts & Text Animation"] = "Fuentes y animación de texto"
+        m["System Default"] = "Predeterminado del sistema"
+        m["Device system emojis"] = "Emojis del sistema del dispositivo"
+        m["Custom Emoji File"] = "Archivo de emojis personalizado"
+        m["Pick external emoji file"] = "Seleccionar archivo de emojis externo"
+        m["Imported Emoji Pack"] = "Paquete de emojis importado"
+        m["Tap to replace or load a different emoji pack"] = "Toca para reemplazar o cargar otro paquete de emojis"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "Carga una fuente .ttf, .otf, .ttc o paquete .zip, .json, .txt desde el almacenamiento"
+        m["emojis loaded"] = "emojis cargados"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "¡Hola! 👋 ¿Cómo estás hoy? 😊🌟"
+        m["Show ongoing call UI when:"] = "Mostrar interfaz de llamada en curso al:"
+        m["Answered from incoming call notification"] = "Responder desde la notificación de llamada entrante"
+        m["Answered from full screen incoming call UI"] = "Responder desde la pantalla completa de llamada entrante"
+        m["Answered from the floating popup"] = "Responder desde la ventana emergente flotante"
     }
 }

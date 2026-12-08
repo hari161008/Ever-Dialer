@@ -2476,5 +2476,21 @@ internal object AppStringsKo {
         m["Use custom emoji pack"] = "사용자 지정 이모지 팩 사용"
 
         m["Container size"] = "컨테이너 크기"
+        m["Emojis"] = "이모지"
+        m["Fonts & Emojis"] = "글꼴 및 이모지"
+        m["Fonts & Text Animation"] = "글꼴 및 텍스트 애니메이션"
+        m["System Default"] = "시스템 기본값"
+        m["Device system emojis"] = "기기 시스템 이모지"
+        m["Custom Emoji File"] = "사용자 지정 이모지 파일"
+        m["Pick external emoji file"] = "외부 이모지 파일 선택"
+        m["Imported Emoji Pack"] = "가져온 이모지 팩"
+        m["Tap to replace or load a different emoji pack"] = "탭하여 다른 이모지 팩으로 교체"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "기기 저장소에서 .ttf, .otf, .ttc 글꼴 또는 .zip, .json, .txt 팩 불러오기"
+        m["emojis loaded"] = "개 이모지 로드됨"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "안녕하세요! 👋 오늘 기분 어떠세요? 😊🌟"
+        m["Show ongoing call UI when:"] = "통화 중 UI 표시 조건:"
+        m["Answered from incoming call notification"] = "수신 전화 알림에서 응답 시"
+        m["Answered from full screen incoming call UI"] = "전체 화면 수신 전화 UI에서 응답 시"
+        m["Answered from the floating popup"] = "플로팅 팝업에서 응답 시"
     }
 }

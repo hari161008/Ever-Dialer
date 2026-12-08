@@ -44,10 +44,13 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.screen.WindowsPhoneBubbleShape
+import com.coolappstore.everdialer.by.svhp.view.theme.AppFontHelper
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.CustomEmojiScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.CustomFontScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TextAnimationScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Dispatchers
@@ -123,35 +126,6 @@ fun SmsChatCustomizationScreen(
         CustomEmojiPackManager.getImageEmojiMap(prefs)
     }
     var showEmojiPickerPreview by remember { mutableStateOf(false) }
-
-    val emojiPackPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            scope.launch(Dispatchers.IO) {
-                val res = CustomEmojiPackManager.importEmojiPack(context, prefs, uri)
-                withContext(Dispatchers.Main) {
-                    when (res) {
-                        is CustomEmojiPackManager.ImportResult.Success -> {
-                            customEmojiPackName = res.displayName
-                            Toast.makeText(
-                                context,
-                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Custom emoji pack loaded"),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        is CustomEmojiPackManager.ImportResult.Failure -> {
-                            Toast.makeText(
-                                context,
-                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Unsupported or invalid emoji pack file"),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                }
-            }
-        }
-    }
 
     val smsAvatarConfig = rememberAvatarDisplayConfig(
         prefs,
@@ -584,24 +558,41 @@ fun SmsChatCustomizationScreen(
                     }
                 }
 
-                // ── Section 4: Text Animation ─────────────────────────────────
+                // ── Section 4: Fonts & Text Animation ─────────────────────────
                 item {
                     RivoAnimatedSection(delayMs = 100L) {
                         Column {
-                            RivoSectionHeader("Text Animation")
+                            RivoSectionHeader("Fonts & Text Animation")
                             RivoExpressiveCard {
-                                RivoListItem(
-                                    headline = "Text animation",
-                                    supporting = if (textAnimEnabled) {
-                                        "Active · Typing, deletion particles & cursor effects"
-                                    } else {
-                                        "Off · Tap to enable typing & cursor effects"
-                                    },
-                                    leadingIcon = Icons.Outlined.TextFields,
-                                    iconContainerColor = Color(0xFFE91E63),
-                                    trailingIcon = Icons.Default.ChevronRight,
-                                    onClick = { navigator.navigate(TextAnimationScreenDestination()) }
-                                )
+                                Column {
+                                    val currentFontName = remember(settingsVer) {
+                                        AppFontHelper.getFontDisplayName(prefs.getString(PreferenceManager.KEY_CUSTOM_FONT_PATH, null))
+                                    }
+                                    RivoListItem(
+                                        headline = "Fonts",
+                                        supporting = currentFontName,
+                                        leadingIcon = Icons.Outlined.TextFormat,
+                                        iconContainerColor = ColorPurple,
+                                        trailingIcon = Icons.Default.ChevronRight,
+                                        onClick = { navigator.navigate(CustomFontScreenDestination()) }
+                                    )
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                    )
+                                    RivoListItem(
+                                        headline = "Text animation",
+                                        supporting = if (textAnimEnabled) {
+                                            "Active · Typing, deletion particles & cursor effects"
+                                        } else {
+                                            "Off · Tap to enable typing & cursor effects"
+                                        },
+                                        leadingIcon = Icons.Outlined.TextFields,
+                                        iconContainerColor = Color(0xFFE91E63),
+                                        trailingIcon = Icons.Default.ChevronRight,
+                                        onClick = { navigator.navigate(TextAnimationScreenDestination()) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -644,7 +635,7 @@ fun SmsChatCustomizationScreen(
                                         trailingIcon = Icons.Default.ChevronRight,
                                         modifier = Modifier.settingsSearchHighlight("sms_custom_emoji_pack", highlightedKey) { highlightedKey = null },
                                         onClick = {
-                                            emojiPackPickerLauncher.launch(arrayOf("*/*"))
+                                            navigator.navigate(CustomEmojiScreenDestination())
                                         }
                                     )
 

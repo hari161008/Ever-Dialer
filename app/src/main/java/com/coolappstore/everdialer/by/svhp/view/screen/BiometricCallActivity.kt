@@ -52,7 +52,7 @@ class BiometricCallActivity : FragmentActivity() {
         if (!prefs.shouldGateCallWithBiometric(callPhoneNumber) || biometricType.isEmpty()) {
             // Lock scope excludes this number — perform action directly
             when (action) {
-                "ANSWER" -> CallService.answerCall()
+                "ANSWER" -> CallService.answerCall(CallService.AnswerSource.NOTIFICATION)
                 "DECLINE" -> CallService.declineCall()
             }
             finish()
@@ -66,7 +66,7 @@ class BiometricCallActivity : FragmentActivity() {
                     subtitle = "Verify your identity to access this call",
                     onSuccess = {
                         when (action) {
-                            "ANSWER" -> CallService.answerCall()
+                            "ANSWER" -> CallService.answerCall(CallService.AnswerSource.NOTIFICATION)
                             "DECLINE" -> CallService.declineCall()
                         }
                         finish()

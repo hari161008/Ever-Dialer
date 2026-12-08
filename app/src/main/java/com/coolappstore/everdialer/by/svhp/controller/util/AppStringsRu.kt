@@ -2476,5 +2476,21 @@ internal object AppStringsRu {
         m["Use custom emoji pack"] = "Использовать свой набор эмодзи"
 
         m["Container size"] = "Размер контейнера"
+        m["Emojis"] = "Эмодзи"
+        m["Fonts & Emojis"] = "Шрифты и эмодзи"
+        m["Fonts & Text Animation"] = "Шрифты и анимация текста"
+        m["System Default"] = "По умолчанию системы"
+        m["Device system emojis"] = "Системные эмодзи устройства"
+        m["Custom Emoji File"] = "Пользовательский файл эмодзи"
+        m["Pick external emoji file"] = "Выбрать внешний файл эмодзи"
+        m["Imported Emoji Pack"] = "Импортированный набор эмодзи"
+        m["Tap to replace or load a different emoji pack"] = "Нажмите, чтобы заменить или загрузить другой набор"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "Загрузите шрифт .ttf, .otf, .ttc или пакет .zip, .json, .txt из памяти устройства"
+        m["emojis loaded"] = "эмодзи загружено"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "Привет! 👋 Как твои дела сегодня? 😊🌟"
+        m["Show ongoing call UI when:"] = "Показывать экран активного вызова при ответе:"
+        m["Answered from incoming call notification"] = "Из уведомления о входящем вызове"
+        m["Answered from full screen incoming call UI"] = "С полноэкранного экрана входящего вызова"
+        m["Answered from the floating popup"] = "Из плавающего всплывающего окна"
     }
 }

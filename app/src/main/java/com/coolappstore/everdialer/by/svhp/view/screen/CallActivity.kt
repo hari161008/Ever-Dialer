@@ -330,19 +330,26 @@ class CallActivity : FragmentActivity() {
         } catch (_: Throwable) {}
 
         val answeredFromNotif = intent?.getBooleanExtra("ANSWERED_FROM_NOTIFICATION", false) ?: false
+        val answeredSource = intent?.getStringExtra("ANSWERED_SOURCE")?.let {
+            runCatching { CallService.AnswerSource.valueOf(it) }.getOrNull()
+        } ?: if (answeredFromNotif) CallService.AnswerSource.NOTIFICATION else null
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         val isLocked = km?.isKeyguardLocked == true
         val showOnLock = prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, true)
         val showOngoing = prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, true)
-        val shouldShow = if (isLocked) showOnLock else showOngoing
-        if (answeredFromNotif && !shouldShow) {
+        val shouldShow = if (answeredSource != null) {
+            CallService.shouldLaunchOngoingCallUi(this, answeredSource, prefs)
+        } else {
+            if (isLocked) showOnLock else showOngoing
+        }
+        if (answeredSource != null && !shouldShow) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
                 setShowWhenLocked(false)
             }
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
             finishAndRemoveTask()
             return
-        } else if (answeredFromNotif && !showOnLock) {
+        } else if (answeredSource != null && !showOnLock) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
                 setShowWhenLocked(false)
             }
@@ -812,13 +819,14 @@ class CallActivity : FragmentActivity() {
 
 private fun sanitizedPhoneForChatApps(number: String): String = number.filter { it.isDigit() || it == '+' }
 
-private fun handleOngoingUiAfterAnswer(context: Context, prefs: PreferenceManager?) {
-    val showOngoingUI = prefs?.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, true) ?: true
-    val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-    val isLocked = km?.isKeyguardLocked == true
+private fun handleOngoingUiAfterAnswer(
+    context: Context,
+    prefs: PreferenceManager?,
+    source: CallService.AnswerSource = CallService.AnswerSource.FULLSCREEN_INCOMING_UI
+) {
     val showOnLock = prefs?.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, true) ?: true
     val act = context as? Activity
-    val shouldShow = if (isLocked) showOnLock else showOngoingUI
+    val shouldShow = CallService.shouldLaunchOngoingCallUi(context, source, prefs)
     if (!shouldShow) {
         act?.let {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {

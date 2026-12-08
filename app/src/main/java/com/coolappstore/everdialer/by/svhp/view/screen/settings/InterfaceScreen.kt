@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import com.ramcosta.composedestinations.generated.destinations.CustomEmojiScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CustomFontScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.IconShapesScreenDestination
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
@@ -1027,10 +1028,10 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         }
                     }
 
-                // ── Fonts ───────────────────────────────────────────────
+                // ── Fonts & Emojis ──────────────────────────────────────
                     RivoAnimatedSection(delayMs = 70L) {
                         Column {
-                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Fonts"), style = MaterialTheme.typography.labelLarge,
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Fonts & Emojis"), style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
                             RivoExpressiveCard {
@@ -1042,6 +1043,22 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     iconContainerColor = ColorPurple,
                                     trailingIcon = Icons.Default.ChevronRight,
                                     onClick = { navigator.navigate(CustomFontScreenDestination()) }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                val activeEmojiName = remember(settingsVer) {
+                                    com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager.getActivePackName(prefs)
+                                }
+                                RivoListItem(
+                                    headline = "Emojis",
+                                    supporting = activeEmojiName ?: "System Default",
+                                    leadingIcon = Icons.Outlined.EmojiEmotions,
+                                    iconContainerColor = ColorTeal,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("emojis_link", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(CustomEmojiScreenDestination()) }
                                 )
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),

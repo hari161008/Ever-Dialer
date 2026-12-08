@@ -2337,6 +2337,11 @@ internal fun ConversationItemRow(
             }
 
             Column(modifier = Modifier.weight(1f)) {
+                val customEmojiFont = com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiFontFamily.current
+                val customEmojiMap = com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiImageMap.current
+                val customInlineEmoji = remember(customEmojiMap) {
+                    com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager.buildEmojiInlineContent(customEmojiMap)
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -2346,8 +2351,15 @@ internal fun ConversationItemRow(
                         modifier = Modifier.weight(1f, fill = false),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val rawTitle = conversation.contactName ?: conversation.address
+                        val titleAnnotated = remember(rawTitle, customEmojiFont, customEmojiMap) {
+                            androidx.compose.ui.text.buildAnnotatedString {
+                                com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager.appendTextWithCustomEmojis(this, rawTitle, customEmojiFont, customEmojiMap)
+                            }
+                        }
                         Text(
-                            text = conversation.contactName ?: conversation.address,
+                            text = titleAnnotated,
+                            inlineContent = customInlineEmoji,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = if (!conversation.isRead) FontWeight.Bold else FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -2394,21 +2406,33 @@ internal fun ConversationItemRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (draft.isNotBlank()) {
-                        Text(
-                            text = buildAnnotatedString {
-                                withStyle(SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)) {
+                        val draftColor = MaterialTheme.colorScheme.error
+                        val draftAnnotated = remember(draft, draftColor, customEmojiFont, customEmojiMap) {
+                            androidx.compose.ui.text.buildAnnotatedString {
+                                withStyle(SpanStyle(color = draftColor, fontWeight = FontWeight.SemiBold)) {
                                     append("Draft: ")
                                 }
-                                append(draft)
-                            },
+                                com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager.appendTextWithCustomEmojis(this, draft, customEmojiFont, customEmojiMap)
+                            }
+                        }
+                        Text(
+                            text = draftAnnotated,
+                            inlineContent = customInlineEmoji,
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
                     } else {
+                        val snippetRaw = conversation.snippet.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("No message text") }
+                        val snippetAnnotated = remember(snippetRaw, customEmojiFont, customEmojiMap) {
+                            androidx.compose.ui.text.buildAnnotatedString {
+                                com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager.appendTextWithCustomEmojis(this, snippetRaw, customEmojiFont, customEmojiMap)
+                            }
+                        }
                         Text(
-                            text = conversation.snippet.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("No message text") },
+                            text = snippetAnnotated,
+                            inlineContent = customInlineEmoji,
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (!conversation.isRead) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (!conversation.isRead) FontWeight.Medium else FontWeight.Normal,

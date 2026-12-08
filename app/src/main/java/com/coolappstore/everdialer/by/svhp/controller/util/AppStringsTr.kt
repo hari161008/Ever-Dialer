@@ -2476,5 +2476,21 @@ internal object AppStringsTr {
         m["Use custom emoji pack"] = "Özel emoji paketi kullan"
 
         m["Container size"] = "Kapsayıcı boyutu"
+        m["Emojis"] = "Emojiler"
+        m["Fonts & Emojis"] = "Yazı Tipleri ve Emojiler"
+        m["Fonts & Text Animation"] = "Yazı Tipleri ve Metin Animasyonu"
+        m["System Default"] = "Sistem Varsayılanı"
+        m["Device system emojis"] = "Cihaz sistem emojileri"
+        m["Custom Emoji File"] = "Özel Emoji Dosyası"
+        m["Pick external emoji file"] = "Harici emoji dosyası seç"
+        m["Imported Emoji Pack"] = "İçe Aktarılan Emoji Paketi"
+        m["Tap to replace or load a different emoji pack"] = "Değiştirmek veya farklı bir paket yüklemek için dokunun"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "Cihaz depolamasından .ttf, .otf, .ttc yazı tipi veya .zip, .json, .txt paketi yükleyin"
+        m["emojis loaded"] = "emoji yüklendi"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "Merhaba! 👋 Bugün nasılsın? 😊🌟"
+        m["Show ongoing call UI when:"] = "Devam eden arama arayüzünü şu durumda göster:"
+        m["Answered from incoming call notification"] = "Gelen arama bildiriminden yanıtlandığında"
+        m["Answered from full screen incoming call UI"] = "Tam ekran gelen arama arayüzünden yanıtlandığında"
+        m["Answered from the floating popup"] = "Kayan açılır pencereden yanıtlandığında"
     }
 }

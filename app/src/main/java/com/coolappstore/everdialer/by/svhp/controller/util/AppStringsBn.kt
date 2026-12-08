@@ -2476,5 +2476,21 @@ internal object AppStringsBn {
         m["Use custom emoji pack"] = "কাস্টম ইমোজি প্যাক ব্যবহার করুন"
 
         m["Container size"] = "কন্টেইনারের আকার"
+        m["Emojis"] = "ইমোজি"
+        m["Fonts & Emojis"] = "ফন্ট ও ইমোজি"
+        m["Fonts & Text Animation"] = "ফন্ট ও টেক্সট অ্যানিমেশন"
+        m["System Default"] = "সিস্টেম ডিফল্ট"
+        m["Device system emojis"] = "ডিভাইসের সিস্টেম ইমোজি"
+        m["Custom Emoji File"] = "কাস্টম ইমোজি ফাইল"
+        m["Pick external emoji file"] = "বাহ্যিক ইমোজি ফাইল নির্বাচন করুন"
+        m["Imported Emoji Pack"] = "আমদানিকৃত ইমোজি প্যাক"
+        m["Tap to replace or load a different emoji pack"] = "প্রতিস্থাপন বা অন্য ইমোজি প্যাক লোড করতে ট্যাপ করুন"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "ডিভাইস স্টোরেজ থেকে .ttf, .otf, .ttc ফন্ট বা .zip, .json, .txt প্যাক লোড করুন"
+        m["emojis loaded"] = "টি ইমোজি লোড হয়েছে"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "হ্যালো! 👋 আজ কেমন আছেন? 😊🌟"
+        m["Show ongoing call UI when:"] = "চলমান কল UI দেখান যখন:"
+        m["Answered from incoming call notification"] = "ইনকামিং কল বিজ্ঞপ্তি থেকে উত্তর দেওয়া হলে"
+        m["Answered from full screen incoming call UI"] = "পূর্ণ স্ক্রিন ইনকামিং কল UI থেকে উত্তর দেওয়া হলে"
+        m["Answered from the floating popup"] = "ফ্লোটিং পপআপ থেকে উত্তর দেওয়া হলে"
     }
 }

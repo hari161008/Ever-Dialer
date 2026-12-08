@@ -112,6 +112,15 @@ object BackupManager {
                 key == PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS ||
                 key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED ||
                 key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_NOTIFICATION ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FULLSCREEN ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FLOATING ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_NOTIFICATION ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FULLSCREEN ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FLOATING ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_NOTIFICATION ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FULLSCREEN ||
+                key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FLOATING ||
                 key == PreferenceManager.KEY_CALL_UI_ORDER
     }
 

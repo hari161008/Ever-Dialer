@@ -2476,5 +2476,21 @@ internal object AppStringsTh {
         m["Use custom emoji pack"] = "ใช้ชุดอีโมจิแบบกำหนดเอง"
 
         m["Container size"] = "ขนาดคอนเทนเนอร์"
+        m["Emojis"] = "อีโมจิ"
+        m["Fonts & Emojis"] = "ฟอนต์และอีโมจิ"
+        m["Fonts & Text Animation"] = "ฟอนต์และแอนิเมชันข้อความ"
+        m["System Default"] = "ค่าเริ่มต้นของระบบ"
+        m["Device system emojis"] = "อีโมจิระบบของอุปกรณ์"
+        m["Custom Emoji File"] = "ไฟล์อีโมจิแบบกำหนดเอง"
+        m["Pick external emoji file"] = "เลือกไฟล์อีโมจิจากภายนอก"
+        m["Imported Emoji Pack"] = "ชุดอีโมจิที่นำเข้า"
+        m["Tap to replace or load a different emoji pack"] = "แตะเพื่อเปลี่ยนหรือโหลดชุดอีโมจิอื่น"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "โหลดฟอนต์ .ttf, .otf, .ttc หรือชุด .zip, .json, .txt จากที่จัดเก็บอุปกรณ์"
+        m["emojis loaded"] = "อีโมจิที่โหลด"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "สวัสดี! 👋 วันนี้เป็นอย่างไรบ้าง? 😊🌟"
+        m["Show ongoing call UI when:"] = "แสดงหน้าจอระหว่างสนทนาเมื่อ:"
+        m["Answered from incoming call notification"] = "รับสายจากการแจ้งเตือนสายเรียกเข้า"
+        m["Answered from full screen incoming call UI"] = "รับสายจากหน้าจอสายเรียกเข้าแบบเต็มหน้าจอ"
+        m["Answered from the floating popup"] = "รับสายจากป๊อปอัปแบบลอย"
     }
 }

@@ -2476,5 +2476,21 @@ internal object AppStringsMr {
         m["Use custom emoji pack"] = "कस्टम इमोजी पॅक वापरा"
 
         m["Container size"] = "कंटेनर आकार"
+        m["Emojis"] = "इमोजी"
+        m["Fonts & Emojis"] = "फॉन्ट्स आणि इमोजी"
+        m["Fonts & Text Animation"] = "फॉन्ट्स आणि मजकूर अ‍ॅनिमेशन"
+        m["System Default"] = "सिस्टम डीफॉल्ट"
+        m["Device system emojis"] = "डिव्हाइसचे सिस्टम इमोजी"
+        m["Custom Emoji File"] = "कस्टम इमोजी फाइल"
+        m["Pick external emoji file"] = "बाह्य इमोजी फाइल निवडा"
+        m["Imported Emoji Pack"] = "आयात केलेला इमोजी पॅक"
+        m["Tap to replace or load a different emoji pack"] = "बदलण्यासाठी किंवा वेगळा इमोजी पॅक लोड करण्यासाठी टॅप करा"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "डिव्हाइस स्टोरेजमधून .ttf, .otf, .ttc फॉन्ट किंवा .zip, .json, .txt पॅक लोड करा"
+        m["emojis loaded"] = "इमोजी लोड केले"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "नमस्कार! 👋 आज तुम्ही कसे आहात? 😊🌟"
+        m["Show ongoing call UI when:"] = "सुरू असलेला कॉल UI दाखवा जेव्हा:"
+        m["Answered from incoming call notification"] = "इनकमिंग कॉल नोटिफिकेशनमधून उत्तर दिल्यावर"
+        m["Answered from full screen incoming call UI"] = "फुल स्क्रीन इनकमिंग कॉल UI मधून उत्तर दिल्यावर"
+        m["Answered from the floating popup"] = "फ्लोटिंग पॉपअपमधून उत्तर दिल्यावर"
     }
 }

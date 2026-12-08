@@ -369,7 +369,7 @@ class FloatingCallService : Service() {
                     }
                 )
                 is MenuAction.AnswerCall -> {
-                    CallService.answerCall()
+                    CallService.answerCall(CallService.AnswerSource.FLOATING_POPUP)
                 }
 
                 MenuAction.Close -> { delay(150); removeBubble(); stopSelf() }

@@ -2476,5 +2476,21 @@ internal object AppStringsVi {
         m["Use custom emoji pack"] = "Dùng gói biểu tượng cảm xúc tùy chỉnh"
 
         m["Container size"] = "Kích thước khung chứa"
+        m["Emojis"] = "Biểu tượng cảm xúc"
+        m["Fonts & Emojis"] = "Phông chữ & Biểu tượng cảm xúc"
+        m["Fonts & Text Animation"] = "Phông chữ & Hoạt ảnh văn bản"
+        m["System Default"] = "Mặc định hệ thống"
+        m["Device system emojis"] = "Biểu tượng cảm xúc hệ thống của thiết bị"
+        m["Custom Emoji File"] = "Tệp biểu tượng cảm xúc tùy chỉnh"
+        m["Pick external emoji file"] = "Chọn tệp biểu tượng cảm xúc ngoài"
+        m["Imported Emoji Pack"] = "Gói biểu tượng cảm xúc đã nhập"
+        m["Tap to replace or load a different emoji pack"] = "Nhấn để thay thế hoặc tải gói khác"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "Tải phông .ttf, .otf, .ttc hoặc gói .zip, .json, .txt từ bộ nhớ thiết bị"
+        m["emojis loaded"] = "biểu tượng đã tải"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "Xin chào! 👋 Hôm nay bạn thế nào? 😊🌟"
+        m["Show ongoing call UI when:"] = "Hiển thị giao diện cuộc gọi đang diễn ra khi:"
+        m["Answered from incoming call notification"] = "Trả lời từ thông báo cuộc gọi đến"
+        m["Answered from full screen incoming call UI"] = "Trả lời từ màn hình cuộc gọi đến toàn màn hình"
+        m["Answered from the floating popup"] = "Trả lời từ cửa sổ nổi"
     }
 }

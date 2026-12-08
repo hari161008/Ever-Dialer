@@ -25,6 +25,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiFontFamily
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiImageMap
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import org.koin.compose.koinInject
@@ -476,8 +479,17 @@ fun Rivo4Theme(
         }
     }
 
-    val customFontFamily: FontFamily = remember(customFontPath, settingsState) {
-        AppFontHelper.resolveFontFamily(customFontPath)
+    val customEmojiFontFile = remember(settingsState) {
+        CustomEmojiPackManager.getActiveEmojiFontFile(prefs)
+    }
+    val customEmojiFontFamily = remember(settingsState) {
+        CustomEmojiPackManager.getCustomEmojiFontFamily(prefs)
+    }
+    val customEmojiImageMap = remember(settingsState) {
+        CustomEmojiPackManager.getImageEmojiMap(prefs)
+    }
+    val customFontFamily: FontFamily = remember(customFontPath, customEmojiFontFile, settingsState) {
+        AppFontHelper.resolveFontFamilyWithEmojiFallback(context, customFontPath, customEmojiFontFile)
     }
 
     val weightOffset = remember(fontWeightOverride) { (fontWeightOverride - 400f).roundToInt() }
@@ -500,6 +512,8 @@ fun Rivo4Theme(
         LocalLayoutDirection provides layoutDirection,
         LocalCardCornerRadius provides cornerRadius.dp,
         LocalMaterialThemeStyle provides materialThemeStyle,
+        LocalCustomEmojiFontFamily provides customEmojiFontFamily,
+        LocalCustomEmojiImageMap provides customEmojiImageMap,
         com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage provides appLanguage
     ) {
         MaterialTheme(

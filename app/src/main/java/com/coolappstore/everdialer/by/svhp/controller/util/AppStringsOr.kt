@@ -2476,5 +2476,21 @@ internal object AppStringsOr {
         m["Use custom emoji pack"] = "କଷ୍ଟମ୍ ଇମୋജി ପ୍ୟାକ୍ ବ୍ୟବହାର କରନ୍ତୁ"
 
         m["Container size"] = "କଣ୍ଟେନର ଆକାର"
+        m["Emojis"] = "ଇମୋଜି"
+        m["Fonts & Emojis"] = "ଫଣ୍ଟ ଏବଂ ଇମୋଜି"
+        m["Fonts & Text Animation"] = "ଫଣ୍ଟ ଏବଂ ଟେକ୍ସଟ୍ ଆନିମେସନ୍"
+        m["System Default"] = "ସିଷ୍ଟମ୍ ଡିଫଲ୍ଟ"
+        m["Device system emojis"] = "ଡିଭାଇସର ସିଷ୍ଟମ୍ ଇମୋଜି"
+        m["Custom Emoji File"] = "କଷ୍ଟମ୍ ଇମୋଜି ଫାଇଲ୍"
+        m["Pick external emoji file"] = "ବାହ୍ୟ ଇମୋଜି ଫାଇଲ୍ ବାଛନ୍ତୁ"
+        m["Imported Emoji Pack"] = "ଆମଦାନୀ ହୋଇଥିବା ଇମୋଜି ପ୍ୟାକ୍"
+        m["Tap to replace or load a different emoji pack"] = "ବଦଳାଇବା କିମ୍ବା ଅନ୍ୟ ପ୍ୟାକ୍ ଲୋଡ୍ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "ଡିଭାଇସ୍ ଷ୍ଟୋରେଜରୁ .ttf, .otf, .ttc ଫଣ୍ଟ କିମ୍ବା .zip, .json, .txt ପ୍ୟାକ୍ ଲୋଡ୍ କରନ୍ତୁ"
+        m["emojis loaded"] = "ଇମୋଜି ଲୋଡ୍ ହୋଇଛି"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "ନମସ୍କାର! 👋 ଆଜି କେମିତି ଅଛନ୍ତି? 😊🌟"
+        m["Show ongoing call UI when:"] = "ଚାଲୁଥିବା କଲ୍ UI ଦେଖାନ୍ତୁ ଯେତେବେଳେ:"
+        m["Answered from incoming call notification"] = "ଇନକମିଂ କଲ୍ ବିଜ୍ଞପ୍ତିରୁ ଉତ୍ତର ଦିଆଗଲେ"
+        m["Answered from full screen incoming call UI"] = "ଫୁଲ୍ ସ୍କ୍ରିନ୍ ଇନକମିଂ କଲ୍ UI ରୁ ଉତ୍ତର ଦିଆଗଲେ"
+        m["Answered from the floating popup"] = "ଫ୍ଲୋଟିଂ ପପ୍ଅପ୍ ରୁ ଉତ୍ତର ଦିଆଗଲେ"
     }
 }

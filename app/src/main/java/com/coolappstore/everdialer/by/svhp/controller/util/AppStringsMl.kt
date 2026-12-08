@@ -2476,5 +2476,21 @@ internal object AppStringsMl {
         m["Use custom emoji pack"] = "കസ്റ്റം ഇമോജി പാക്ക് ഉപയോഗിക്കുക"
 
         m["Container size"] = "കണ്ടെയ്നർ വലുപ്പം"
+        m["Emojis"] = "ഇമോജികൾ"
+        m["Fonts & Emojis"] = "ഫോണ്ടുകളും ഇമോജികളും"
+        m["Fonts & Text Animation"] = "ഫോണ്ടുകളും ടെക്സ്റ്റ് ആനിമേഷനും"
+        m["System Default"] = "സിസ്റ്റം ഡിഫോൾട്ട്"
+        m["Device system emojis"] = "ഉപകരണത്തിലെ സിസ്റ്റം ഇമോജികൾ"
+        m["Custom Emoji File"] = "കസ്റ്റം ഇമോജി ഫയൽ"
+        m["Pick external emoji file"] = "ബാഹ്യ ഇമോജി ഫയൽ തിരഞ്ഞെടുക്കുക"
+        m["Imported Emoji Pack"] = "ഇംപോർട്ട് ചെയ്ത ഇമോജി പാക്ക്"
+        m["Tap to replace or load a different emoji pack"] = "മാറ്റാനോ മറ്റൊരു പാക്ക് ലോഡ് ചെയ്യാനോ ടാപ്പ് ചെയ്യുക"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "ഉപകരണത്തിൽ നിന്ന് .ttf, .otf, .ttc ഫോണ്ട് അല്ലെങ്കിൽ .zip, .json, .txt പാക്ക് ലോഡ് ചെയ്യുക"
+        m["emojis loaded"] = "ഇമോജികൾ ലോഡ് ചെയ്തു"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "ഹലോ! 👋 ഇന്ന് സുഖമാണോ? 😊🌟"
+        m["Show ongoing call UI when:"] = "നടന്നുകൊണ്ടിരിക്കുന്ന കോൾ UI കാണിക്കേണ്ടത്:"
+        m["Answered from incoming call notification"] = "ഇൻകമിംഗ് കോൾ അറിയിപ്പിൽ നിന്ന് മറുപടി നൽകിയാൽ"
+        m["Answered from full screen incoming call UI"] = "ഫുൾ സ്ക്രീൻ ഇൻകമിംഗ് കോൾ UI-യിൽ നിന്ന് മറുപടി നൽകിയാൽ"
+        m["Answered from the floating popup"] = "ഫ്ലോട്ടിംഗ് പോപ്പ്അപ്പിൽ നിന്ന് മറുപടി നൽകിയാൽ"
     }
 }

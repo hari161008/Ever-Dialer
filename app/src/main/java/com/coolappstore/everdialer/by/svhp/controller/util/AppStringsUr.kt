@@ -2476,5 +2476,21 @@ internal object AppStringsUr {
         m["Use custom emoji pack"] = "کسٹم ایموجی پیک استعمال کریں"
 
         m["Container size"] = "کنٹینر کا سائز"
+        m["Emojis"] = "ایموجیز"
+        m["Fonts & Emojis"] = "فونٹس اور ایموجیز"
+        m["Fonts & Text Animation"] = "فونٹس اور ٹیکسٹ اینیمیشن"
+        m["System Default"] = "سسٹم ڈیفالٹ"
+        m["Device system emojis"] = "ڈیوائس کے سسٹم ایموجیز"
+        m["Custom Emoji File"] = "کسٹم ایموجی فائل"
+        m["Pick external emoji file"] = "بیرونی ایموجی فائل منتخب کریں"
+        m["Imported Emoji Pack"] = "درآمد شدہ ایموجی پیک"
+        m["Tap to replace or load a different emoji pack"] = "تبدیل کرنے یا دوسرا ایموجی پیک لوڈ کرنے کے لیے ٹیپ کریں"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "ڈیوائس اسٹوریج سے .ttf، .otf، .ttc فونٹ یا .zip، .json، .txt پیک لوڈ کریں"
+        m["emojis loaded"] = "ایموجیز لوڈ ہوگئے"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "ہیلو! 👋 آج آپ کیسے ہیں؟ 😊🌟"
+        m["Show ongoing call UI when:"] = "جاری کال کا UI اس وقت دکھائیں:"
+        m["Answered from incoming call notification"] = "آنے والی کال کے نوٹیفکیشن سے جواب دینے پر"
+        m["Answered from full screen incoming call UI"] = "فل اسکرین آنے والی کال UI سے جواب دینے پر"
+        m["Answered from the floating popup"] = "فلوٹنگ پاپ اپ سے جواب دینے پر"
     }
 }

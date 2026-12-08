@@ -1,15 +1,27 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
@@ -29,7 +41,7 @@ import com.ramcosta.composedestinations.generated.destinations.PfpShapeChooserSc
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = null) {
@@ -37,11 +49,59 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
     val settingsVersion by prefs.settingsChanged.collectAsState()
     var highlightedKey by remember { mutableStateOf(highlightKey) }
 
-    var showOngoingCallUIWhenAnswered by remember {
+    var showOngoingCallUIWhenAnswered by remember(settingsVersion) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, true))
     }
-    var showOngoingCallUIOnLockscreenWhenAnswered by remember {
+    var showOngoingCallUIOnLockscreenWhenAnswered by remember(settingsVersion) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, true))
+    }
+    var unlockedAnsweredNotification by remember(settingsVersion) {
+        mutableStateOf(
+            prefs.getBoolean(
+                PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_NOTIFICATION,
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_NOTIFICATION, true)
+            )
+        )
+    }
+    var unlockedAnsweredFullscreen by remember(settingsVersion) {
+        mutableStateOf(
+            prefs.getBoolean(
+                PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FULLSCREEN,
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FULLSCREEN, true)
+            )
+        )
+    }
+    var unlockedAnsweredFloating by remember(settingsVersion) {
+        mutableStateOf(
+            prefs.getBoolean(
+                PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FLOATING,
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FLOATING, true)
+            )
+        )
+    }
+    var lockedAnsweredNotification by remember(settingsVersion) {
+        mutableStateOf(
+            prefs.getBoolean(
+                PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_NOTIFICATION,
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_NOTIFICATION, true)
+            )
+        )
+    }
+    var lockedAnsweredFullscreen by remember(settingsVersion) {
+        mutableStateOf(
+            prefs.getBoolean(
+                PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FULLSCREEN,
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FULLSCREEN, true)
+            )
+        )
+    }
+    var lockedAnsweredFloating by remember(settingsVersion) {
+        mutableStateOf(
+            prefs.getBoolean(
+                PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FLOATING,
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ANSWERED_FLOATING, true)
+            )
+        )
     }
     var showOngoingStatusBar by remember(settingsVersion) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_STATUS_BAR, true))
@@ -120,6 +180,44 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     onCheckedChange = {
                                         showOngoingCallUIWhenAnswered = it
                                         prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, it)
+                                        if (it && !unlockedAnsweredNotification && !unlockedAnsweredFullscreen && !unlockedAnsweredFloating) {
+                                            unlockedAnsweredNotification = true
+                                            unlockedAnsweredFullscreen = true
+                                            unlockedAnsweredFloating = true
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_NOTIFICATION, true)
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FULLSCREEN, true)
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FLOATING, true)
+                                        }
+                                    }
+                                )
+                                OngoingAnswerSourcePillsSection(
+                                    visible = showOngoingCallUIWhenAnswered,
+                                    answeredNotification = unlockedAnsweredNotification,
+                                    answeredFullscreen = unlockedAnsweredFullscreen,
+                                    answeredFloating = unlockedAnsweredFloating,
+                                    onToggleNotification = { next ->
+                                        unlockedAnsweredNotification = next
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_NOTIFICATION, next)
+                                        if (!next && !unlockedAnsweredFullscreen && !unlockedAnsweredFloating) {
+                                            showOngoingCallUIWhenAnswered = false
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, false)
+                                        }
+                                    },
+                                    onToggleFullscreen = { next ->
+                                        unlockedAnsweredFullscreen = next
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FULLSCREEN, next)
+                                        if (!unlockedAnsweredNotification && !next && !unlockedAnsweredFloating) {
+                                            showOngoingCallUIWhenAnswered = false
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, false)
+                                        }
+                                    },
+                                    onToggleFloating = { next ->
+                                        unlockedAnsweredFloating = next
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_UNLOCKED_ANSWERED_FLOATING, next)
+                                        if (!unlockedAnsweredNotification && !unlockedAnsweredFullscreen && !next) {
+                                            showOngoingCallUIWhenAnswered = false
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_WHEN_ANSWERED, false)
+                                        }
                                     }
                                 )
                                 HorizontalDivider(
@@ -136,6 +234,44 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     onCheckedChange = {
                                         showOngoingCallUIOnLockscreenWhenAnswered = it
                                         prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, it)
+                                        if (it && !lockedAnsweredNotification && !lockedAnsweredFullscreen && !lockedAnsweredFloating) {
+                                            lockedAnsweredNotification = true
+                                            lockedAnsweredFullscreen = true
+                                            lockedAnsweredFloating = true
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_NOTIFICATION, true)
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FULLSCREEN, true)
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FLOATING, true)
+                                        }
+                                    }
+                                )
+                                OngoingAnswerSourcePillsSection(
+                                    visible = showOngoingCallUIOnLockscreenWhenAnswered,
+                                    answeredNotification = lockedAnsweredNotification,
+                                    answeredFullscreen = lockedAnsweredFullscreen,
+                                    answeredFloating = lockedAnsweredFloating,
+                                    onToggleNotification = { next ->
+                                        lockedAnsweredNotification = next
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_NOTIFICATION, next)
+                                        if (!next && !lockedAnsweredFullscreen && !lockedAnsweredFloating) {
+                                            showOngoingCallUIOnLockscreenWhenAnswered = false
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, false)
+                                        }
+                                    },
+                                    onToggleFullscreen = { next ->
+                                        lockedAnsweredFullscreen = next
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FULLSCREEN, next)
+                                        if (!lockedAnsweredNotification && !next && !lockedAnsweredFloating) {
+                                            showOngoingCallUIOnLockscreenWhenAnswered = false
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, false)
+                                        }
+                                    },
+                                    onToggleFloating = { next ->
+                                        lockedAnsweredFloating = next
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FLOATING, next)
+                                        if (!lockedAnsweredNotification && !lockedAnsweredFullscreen && !next) {
+                                            showOngoingCallUIOnLockscreenWhenAnswered = false
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_ON_LOCKSCREEN_WHEN_ANSWERED, false)
+                                        }
                                     }
                                 )
                                 HorizontalDivider(
@@ -296,6 +432,111 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OngoingAnswerSourcePillsSection(
+    visible: Boolean,
+    answeredNotification: Boolean,
+    answeredFullscreen: Boolean,
+    answeredFloating: Boolean,
+    onToggleNotification: (Boolean) -> Unit,
+    onToggleFullscreen: (Boolean) -> Unit,
+    onToggleFloating: (Boolean) -> Unit
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandVertically(tween(240, easing = FastOutSlowInEasing)) + fadeIn(tween(200)),
+        exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing)) + fadeOut(tween(160))
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Show ongoing call UI when:"),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OngoingAnswerSourcePill(
+                        label = com.coolappstore.everdialer.by.svhp.controller.util.tr("Answered from incoming call notification"),
+                        selected = answeredNotification,
+                        onClick = { onToggleNotification(!answeredNotification) }
+                    )
+                    OngoingAnswerSourcePill(
+                        label = com.coolappstore.everdialer.by.svhp.controller.util.tr("Answered from full screen incoming call UI"),
+                        selected = answeredFullscreen,
+                        onClick = { onToggleFullscreen(!answeredFullscreen) }
+                    )
+                    OngoingAnswerSourcePill(
+                        label = com.coolappstore.everdialer.by.svhp.controller.util.tr("Answered from the floating popup"),
+                        selected = answeredFloating,
+                        onClick = { onToggleFloating(!answeredFloating) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OngoingAnswerSourcePill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+        label = "answerSourcePillBg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+        label = "answerSourcePillFg"
+    )
+
+    Surface(
+        shape = CircleShape,
+        color = bgColor,
+        contentColor = contentColor,
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            AnimatedVisibility(visible = selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            )
         }
     }
 }

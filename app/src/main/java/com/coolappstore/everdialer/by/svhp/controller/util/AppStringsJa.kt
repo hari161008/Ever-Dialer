@@ -2476,5 +2476,21 @@ internal object AppStringsJa {
         m["Use custom emoji pack"] = "カスタム絵文字パックを使用"
 
         m["Container size"] = "コンテナサイズ"
+        m["Emojis"] = "絵文字"
+        m["Fonts & Emojis"] = "フォントと絵文字"
+        m["Fonts & Text Animation"] = "フォントとテキストアニメーション"
+        m["System Default"] = "システムのデフォルト"
+        m["Device system emojis"] = "デバイスのシステム絵文字"
+        m["Custom Emoji File"] = "カスタム絵文字ファイル"
+        m["Pick external emoji file"] = "外部の絵文字ファイルを選択"
+        m["Imported Emoji Pack"] = "インポート済みの絵文字パック"
+        m["Tap to replace or load a different emoji pack"] = "タップして別の絵文字パックに置き換える"
+        m["Load .ttf, .otf, .ttc font or .zip, .json, .txt pack from device storage"] = "端末から .ttf / .otf / .ttc フォントや .zip / .json / .txt パックを読み込む"
+        m["emojis loaded"] = "件の絵文字を読み込みました"
+        m["Hello! 👋 How are you doing today? 😊🌟"] = "こんにちは！👋 今日の調子はいかがですか？ 😊🌟"
+        m["Show ongoing call UI when:"] = "通話中UIを表示する条件:"
+        m["Answered from incoming call notification"] = "着信通知から応答した場合"
+        m["Answered from full screen incoming call UI"] = "全画面の着信UIから応答した場合"
+        m["Answered from the floating popup"] = "フローティングポップアップから応答した場合"
     }
 }

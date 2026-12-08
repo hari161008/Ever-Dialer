@@ -349,6 +349,11 @@ fun FastConversationRow(
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
+                    val customEmojiFont = LocalCustomEmojiFontFamily.current
+                    val customEmojiMap = LocalCustomEmojiImageMap.current
+                    val customInlineEmoji = remember(customEmojiMap) {
+                        CustomEmojiPackManager.buildEmojiInlineContent(customEmojiMap)
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -358,8 +363,14 @@ fun FastConversationRow(
                             modifier = Modifier.weight(1f, fill = false),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            val titleAnnotated = remember(row.displayName, customEmojiFont, customEmojiMap) {
+                                buildAnnotatedString {
+                                    CustomEmojiPackManager.appendTextWithCustomEmojis(this, row.displayName, customEmojiFont, customEmojiMap)
+                                }
+                            }
                             Text(
-                                text = row.displayName,
+                                text = titleAnnotated,
+                                inlineContent = customInlineEmoji,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = if (!conv.isRead) FontWeight.Bold else FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -406,21 +417,33 @@ fun FastConversationRow(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (row.draft.isNotBlank()) {
-                            Text(
-                                text = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)) {
+                            val draftColor = MaterialTheme.colorScheme.error
+                            val draftAnnotated = remember(row.draft, draftColor, customEmojiFont, customEmojiMap) {
+                                buildAnnotatedString {
+                                    withStyle(SpanStyle(color = draftColor, fontWeight = FontWeight.SemiBold)) {
                                         append("Draft: ")
                                     }
-                                    append(row.draft)
-                                },
+                                    CustomEmojiPackManager.appendTextWithCustomEmojis(this, row.draft, customEmojiFont, customEmojiMap)
+                                }
+                            }
+                            Text(
+                                text = draftAnnotated,
+                                inlineContent = customInlineEmoji,
                                 style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
                         } else {
+                            val snippetRaw = conv.snippet.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("No message text") }
+                            val snippetAnnotated = remember(snippetRaw, customEmojiFont, customEmojiMap) {
+                                buildAnnotatedString {
+                                    CustomEmojiPackManager.appendTextWithCustomEmojis(this, snippetRaw, customEmojiFont, customEmojiMap)
+                                }
+                            }
                             Text(
-                                text = conv.snippet.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("No message text") },
+                                text = snippetAnnotated,
+                                inlineContent = customInlineEmoji,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (!conv.isRead) MaterialTheme.colorScheme.onSurface
                                 else MaterialTheme.colorScheme.onSurfaceVariant,

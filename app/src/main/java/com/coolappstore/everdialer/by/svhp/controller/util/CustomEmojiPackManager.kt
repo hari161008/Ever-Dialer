@@ -101,6 +101,14 @@ object CustomEmojiPackManager {
         return prefs.getString(PreferenceManager.KEY_SMS_CUSTOM_EMOJI_PACK_TYPE, "") ?: ""
     }
 
+    fun getActiveEmojiFontFile(prefs: PreferenceManager): File? {
+        if (getActivePackType(prefs) != "font") return null
+        val path = prefs.getString(PreferenceManager.KEY_SMS_CUSTOM_EMOJI_PACK_PATH, null)
+            ?.takeIf { it.isNotBlank() } ?: return null
+        val file = File(path)
+        return if (file.exists() && file.length() > 0L) file else null
+    }
+
     fun getCustomEmojiFontFamily(prefs: PreferenceManager): FontFamily? {
         if (getActivePackType(prefs) != "font") return null
         val path = prefs.getString(PreferenceManager.KEY_SMS_CUSTOM_EMOJI_PACK_PATH, null)

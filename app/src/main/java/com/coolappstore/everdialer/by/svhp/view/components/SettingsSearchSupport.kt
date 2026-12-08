@@ -133,6 +133,7 @@ import com.ramcosta.composedestinations.generated.destinations.CallLogsSettingsS
 import com.ramcosta.composedestinations.generated.destinations.CallerUIScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactInfoSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactsSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.CustomEmojiScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CustomFontScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialpadSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.FavouritesSettingsScreenDestination
@@ -479,6 +480,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show call logs in the dialpad search list", "UI Elements: Show recent call logs in the search list when nothing is typed or searched", "show_call_logs_in_dialpad_search_list", Icons.Outlined.History, GsColorTeal) { it.navigate(DialpadSettingsScreenDestination(highlightKey = "show_call_logs_in_dialpad_search_list")) },
         GlobalSettingsSearchEntry("Show numbers in call logs", "UI Elements: Show phone numbers below contact names in call logs", "show_numbers_in_call_logs", Icons.Outlined.Numbers, GsColorBlue) { it.navigate(CallLogsSettingsScreenDestination(highlightKey = "show_numbers_in_call_logs")) },
         GlobalSettingsSearchEntry("Fonts", "23 categorized typography styles (Rounded, Script, Futuristic, Display, Pixel, Gothic) & font scaling", "fonts", Icons.Outlined.TextFormat, GsColorPurple) { it.navigate(CustomFontScreenDestination()) },
+        GlobalSettingsSearchEntry("Emojis", "Appearance: Pick a custom emoji font or pack to use across the app", "emojis_link", Icons.Outlined.EmojiEmotions, GsColorTeal, searchKeywords = "emoji custom emoji pack font ttf zip") { it.navigate(CustomEmojiScreenDestination()) },
 
         // ── Incoming Call UI screen ──────────────────────────────────────────────
         GlobalSettingsSearchEntry("Show Full screen call UI on any apps", "Open full screen incoming call UI over any app", "show_fullscreen_call_ui_on_any_apps", Icons.Outlined.Call, GsColorGreen) { it.navigate(IncomingCallUIScreenDestination(highlightKey = "show_fullscreen_call_ui_on_any_apps")) },
@@ -568,7 +570,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("SMS Chat Text Animation", "SMS Chat Customisation: Configure character typing, particles & cursor effects", "sms_chat_text_animation", Icons.Outlined.TextFields, GsColorPink) { it.navigate(TextAnimationScreenDestination()) },
         GlobalSettingsSearchEntry("Message Text Size", "SMS Chat Customisation: Customize message font size in chats", "sms_text_size", Icons.Outlined.FormatSize, GsColorPurple) { it.navigate(SmsChatCustomizationScreenDestination()) },
         GlobalSettingsSearchEntry("Replace voice button with emoji picker", "SMS Chat Customisation: Replace voice button with emoji picker", "sms_replace_voice_with_emoji", Icons.Outlined.EmojiEmotions, GsColorIndigo, searchKeywords = "emoji picker voice mic chat customisation") { it.navigate(SmsChatCustomizationScreenDestination(highlightKey = "sms_replace_voice_with_emoji")) },
-        GlobalSettingsSearchEntry("Use custom emoji pack", "SMS Chat Customisation: Import a custom emoji font or pack", "sms_custom_emoji_pack", Icons.Outlined.FolderOpen, GsColorTeal, searchKeywords = "custom emoji pack font zip file picker") { it.navigate(SmsChatCustomizationScreenDestination(highlightKey = "sms_custom_emoji_pack")) },
+        GlobalSettingsSearchEntry("Use custom emoji pack", "SMS Chat Customisation: Import a custom emoji font or pack", "sms_custom_emoji_pack", Icons.Outlined.FolderOpen, GsColorTeal, searchKeywords = "custom emoji pack font zip file picker") { it.navigate(CustomEmojiScreenDestination()) },
         GlobalSettingsSearchEntry("Automatic Avatar Colors", "SMS: Generate distinct avatar colors for contacts", "sms_auto_color_avatars", Icons.Outlined.Palette, GsColorGreen) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_auto_color_avatars")) },
         GlobalSettingsSearchEntry("Show Avatar in SMS", "SMS: Show contact avatars in message logs", "sms_show_avatar", Icons.Outlined.AccountCircle, GsColorPurple) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_show_avatar")) },
         GlobalSettingsSearchEntry("Show Speech-to-Text Button", "SMS: Display microphone button in message composer", "sms_show_stt", Icons.Outlined.Mic, GsColorAmber) { it.navigate(SmsSettingsScreenDestination(highlightKey = "sms_show_stt")) },
