@@ -234,6 +234,9 @@ data class GlobalSettingsSearchEntry(
     val iconContainerColor: Color,
     val titleLower: String = title.lowercase(),
     val subtitleLower: String = subtitle.lowercase(),
+    val searchKeywords: String = "",
+    val translateTitle: Boolean = true,
+    val translateSubtitle: Boolean = true,
     val navigateTo: ((DestinationsNavigator) -> Unit)? = null
 )
 
@@ -497,7 +500,29 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show Phone Number in Ongoing Call", "Display phone number on ongoing call screen", "ongoing_show_phone_number", Icons.Outlined.Call, GsColorGreen) { it.navigate(CallerUIScreenDestination(highlightKey = "ongoing_show_phone_number")) },
 
         // ── Languages ────────────────────────────────────────────────────────
-        GlobalSettingsSearchEntry("Languages", "Change app language (System, English, Arabic, Hindi, Tamil)", "app_language", Icons.Outlined.Translate, GsColorTeal) { it.navigate(LanguageSettingsScreenDestination()) },
+        GlobalSettingsSearchEntry(
+            title = "Languages",
+            subtitle = "System default, English, Hindi, Spanish, Russian, Chinese & 20 more",
+            key = "app_language",
+            icon = Icons.Outlined.Translate,
+            iconContainerColor = GsColorTeal,
+            searchKeywords = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.SUPPORTED_LANGUAGES.joinToString(" ") {
+                "${it.title} ${it.nativeTitle} ${it.subtitle} ${it.countries.joinToString(" ")}"
+            },
+            translateSubtitle = false
+        ) { it.navigate(LanguageSettingsScreenDestination()) },
+        *com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.SUPPORTED_LANGUAGES.map { lang ->
+            GlobalSettingsSearchEntry(
+                title = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.formatDisplayName(lang),
+                subtitle = "Languages · ${lang.subtitle}",
+                key = "app_language_${lang.code}",
+                icon = Icons.Outlined.Translate,
+                iconContainerColor = GsColorTeal,
+                searchKeywords = "${lang.title} ${lang.nativeTitle} ${lang.code} ${lang.category.title} ${lang.countries.joinToString(" ")} language languages",
+                translateTitle = false,
+                translateSubtitle = false
+            ) { it.navigate(LanguageSettingsScreenDestination(highlightKey = lang.code)) }
+        }.toTypedArray(),
 
         // ── About screen ──────────────────────────────────────────────────────────
         GlobalSettingsSearchEntry("Made By Hari", "Developer info", "made_by_hari", Icons.Outlined.Info, GsColorBluGrey) { it.navigate(AboutAppScreenDestination(highlightKey = "made_by_hari")) },
@@ -575,13 +600,14 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
         val q = query.trim()
         if (q.isBlank()) emptyList()
         else entries.filter {
-            val trTitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.title, appLang)
-            val trSubtitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.subtitle, appLang)
+            val trTitle = if (it.translateTitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.title, appLang) else it.title
+            val trSubtitle = if (it.translateSubtitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.subtitle, appLang) else it.subtitle
             com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.title, q) ||
                     com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.subtitle, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trTitle, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trSubtitle, q)
-        }.take(8)
+                    (it.searchKeywords.isNotEmpty() && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.searchKeywords, q)) ||
+                    (it.translateTitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trTitle, q)) ||
+                    (it.translateSubtitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trSubtitle, q))
+        }.take(16)
     }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -735,6 +761,8 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
                             leadingIcon = entry.icon,
                             iconContainerColor = entry.iconContainerColor,
                             trailingIcon = Icons.Default.ChevronRight,
+                            translateHeadline = entry.translateTitle,
+                            translateSupporting = entry.translateSubtitle,
                             onClick = {
                                 saveQuery()
                                 keyboardController?.hide()

@@ -4,6 +4,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,20 +16,25 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguage
 import com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LanguageCategory
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
+import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
+import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -39,26 +46,58 @@ import org.koin.compose.koinInject
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun LanguageSettingsScreen(
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
+    highlightKey: String? = null
 ) {
     val context = LocalContext.current
     val prefs: PreferenceManager = koinInject()
     val settingsVer by prefs.settingsChanged.collectAsState()
+    var highlightedKey by remember { mutableStateOf(highlightKey) }
+    var selectedCountry by rememberSaveable { mutableStateOf(AppLanguageManager.COUNTRY_ALL) }
+
+    LaunchedEffect(highlightKey) {
+        if (highlightKey != null) {
+            selectedCountry = AppLanguageManager.COUNTRY_ALL
+        }
+    }
 
     val currentLangCode = remember(settingsVer) {
         prefs.getAppLanguage()
     }
 
-    val languages = remember {
-        AppLanguageManager.SUPPORTED_LANGUAGES
+    val pinnedLanguages = remember {
+        AppLanguageManager.SUPPORTED_LANGUAGES.filter {
+            it.code == PreferenceManager.LANGUAGE_SYSTEM || it.code == PreferenceManager.LANGUAGE_ENGLISH
+        }
     }
+
+    val countryFilters = remember {
+        AppLanguageManager.COUNTRY_FILTERS
+    }
+
+    val categorizedLanguages = remember(selectedCountry) {
+        AppLanguageManager.languagesForCountry(selectedCountry)
+            .groupBy { it.category }
+            .entries
+            .sortedBy { it.key.ordinal }
+    }
+
+    val onSelectLanguage: (String) -> Unit = { code ->
+        if (!currentLangCode.equals(code, ignoreCase = true)) {
+            prefs.setAppLanguage(code)
+            AppLanguageManager.applyLocale(context, code, recreateActivity = false)
+        }
+    }
+
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val chipShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             SettingsPillTopAppBar(
-                title = com.coolappstore.everdialer.by.svhp.controller.util.tr("Languages"),
+                title = tr("Languages"),
                 onBackClick = { navigator.navigateUp() }
             )
         },
@@ -76,42 +115,85 @@ fun LanguageSettingsScreen(
         ) {
             com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
 
-            // ── Language Options ─────────────────────────────────────────────
+            // ── Pinned Default Languages (System default & English on top) ──
             RivoAnimatedSection(delayMs = 0L) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    SectionLabel(com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose App Language"))
+                    ImmutableSectionLabel(LanguageCategory.DEFAULT.title)
                     RivoExpressiveCard {
-                        languages.forEachIndexed { index, lang ->
-                            val isSelected = currentLangCode.equals(lang.code, ignoreCase = true)
-                            val itemHeadline = if (lang.code == PreferenceManager.LANGUAGE_SYSTEM || lang.code == PreferenceManager.LANGUAGE_ENGLISH) {
-                                lang.nativeTitle
-                            } else {
-                                "${lang.nativeTitle} (${lang.title})"
-                            }
-                            val itemSupporting = when (lang.code) {
-                                PreferenceManager.LANGUAGE_SYSTEM -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Follow System")
-                                PreferenceManager.LANGUAGE_ENGLISH -> com.coolappstore.everdialer.by.svhp.controller.util.tr(lang.subtitle)
-                                else -> lang.subtitle
-                            }
-
-                            RivoListItem(
-                                headline = itemHeadline,
-                                supporting = itemSupporting,
-                                leadingIcon = Icons.Default.Translate,
-                                iconContainerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                trailingIcon = if (isSelected) Icons.Default.Check else null,
-                                trailingIconTint = MaterialTheme.colorScheme.primary,
-                                trailingIconContainerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else null,
-                                onClick = {
-                                    if (!isSelected) {
-                                        prefs.setAppLanguage(lang.code)
-                                        AppLanguageManager.applyLocale(context, lang.code, recreateActivity = false)
-                                    }
-                                }
+                        pinnedLanguages.forEachIndexed { index, lang ->
+                            LanguageRow(
+                                lang = lang,
+                                isSelected = currentLangCode.equals(lang.code, ignoreCase = true),
+                                highlightedKey = highlightedKey,
+                                onHighlightConsumed = { highlightedKey = null },
+                                onClick = { onSelectLanguage(lang.code) }
                             )
-
-                            if (index < languages.lastIndex) {
+                            if (index < pinnedLanguages.lastIndex) {
                                 CardDivider()
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ── Horizontally Scrollable Country Pills ───────────────────────
+            RivoAnimatedSection(delayMs = 40L) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SectionLabel(tr("Choose App Language"))
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(countryFilters, key = { it }) { country ->
+                            val isChipSelected = selectedCountry == country
+                            FilterChip(
+                                selected = isChipSelected,
+                                onClick = {
+                                    selectedCountry = if (isChipSelected && country != AppLanguageManager.COUNTRY_ALL) {
+                                        AppLanguageManager.COUNTRY_ALL
+                                    } else {
+                                        country
+                                    }
+                                },
+                                // Keep country names untranslated so users can always navigate filters safely.
+                                label = { Text(country) },
+                                shape = chipShape,
+                                border = null,
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ── Categorised Languages List ──────────────────────────────────
+            categorizedLanguages.forEachIndexed { sectionIndex, (category, categoryLanguages) ->
+                RivoAnimatedSection(delayMs = (60L + sectionIndex * 25L).coerceAtMost(160L)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        ImmutableSectionLabel(category.title)
+                        RivoExpressiveCard {
+                            categoryLanguages.forEachIndexed { index, lang ->
+                                val highlightModifierKey = if (selectedCountry == AppLanguageManager.COUNTRY_ALL || lang.category != LanguageCategory.DEFAULT) {
+                                    lang.code
+                                } else {
+                                    "${lang.code}_filtered"
+                                }
+                                LanguageRow(
+                                    lang = lang,
+                                    isSelected = currentLangCode.equals(lang.code, ignoreCase = true),
+                                    highlightKeyName = highlightModifierKey,
+                                    highlightedKey = highlightedKey,
+                                    onHighlightConsumed = { highlightedKey = null },
+                                    onClick = { onSelectLanguage(lang.code) }
+                                )
+                                if (index < categoryLanguages.lastIndex) {
+                                    CardDivider()
+                                }
                             }
                         }
                     }
@@ -150,14 +232,14 @@ fun LanguageSettingsScreen(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Right-to-Left (RTL)"),
+                                text = tr("Right-to-Left (RTL)"),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Selecting Arabic or Urdu activates Right-to-Left layout throughout the app, mirroring navigation and swipes while preserving standard dialpad keys."),
+                                text = tr("Selecting Arabic or Urdu activates Right-to-Left layout throughout the app, mirroring navigation and swipes while preserving standard dialpad keys."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 18.sp
@@ -168,5 +250,40 @@ fun LanguageSettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ImmutableSectionLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
+        color = rivoHeadingColor()
+    )
+}
+
+@Composable
+private fun LanguageRow(
+    lang: AppLanguage,
+    isSelected: Boolean,
+    highlightKeyName: String = lang.code,
+    highlightedKey: String?,
+    onHighlightConsumed: () -> Unit,
+    onClick: () -> Unit
+) {
+    RivoListItem(
+        headline = AppLanguageManager.formatDisplayName(lang),
+        supporting = lang.subtitle,
+        leadingIcon = Icons.Default.Translate,
+        iconContainerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+        trailingIcon = if (isSelected) Icons.Default.Check else null,
+        trailingIconTint = MaterialTheme.colorScheme.primary,
+        trailingIconContainerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else null,
+        // Never translate language titles/subtitles so accidental changes remain easy to undo.
+        translateHeadline = false,
+        translateSupporting = false,
+        modifier = Modifier.settingsSearchHighlight(highlightKeyName, highlightedKey, onHighlightConsumed),
+        onClick = onClick
+    )
 }
 

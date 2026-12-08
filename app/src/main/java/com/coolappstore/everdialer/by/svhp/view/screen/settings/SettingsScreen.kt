@@ -688,12 +688,13 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         val q = settingsSearchQuery.trim()
         if (q.isBlank()) emptyList()
         else settingsSearchEntries.filter {
-            val trTitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.title, currentAppLang)
-            val trSubtitle = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.subtitle, currentAppLang)
+            val trTitle = if (it.translateTitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.title, currentAppLang) else it.title
+            val trSubtitle = if (it.translateSubtitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.subtitle, currentAppLang) else it.subtitle
             com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.title, q) ||
                     com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.subtitle, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trTitle, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trSubtitle, q)
+                    (it.searchKeywords.isNotEmpty() && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.searchKeywords, q)) ||
+                    (it.translateTitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trTitle, q)) ||
+                    (it.translateSubtitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trSubtitle, q))
         }
     }
     // The key of the setting row that should scroll into view and flash, most recently
@@ -940,6 +941,8 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     leadingIcon = entry.icon,
                                     iconContainerColor = entry.iconContainerColor,
                                     trailingIcon = Icons.Default.ChevronRight,
+                                    translateHeadline = entry.translateTitle,
+                                    translateSupporting = entry.translateSubtitle,
                                     onClick = {
                                         keyboardController?.hide()
                                         focusManager.clearFocus(force = true)
@@ -1499,11 +1502,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
             item {
                 val currentLangCode = prefs.getAppLanguage()
                 val currentLang = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.getLanguageByCode(currentLangCode)
-                val langSupporting = if (currentLang.code == PreferenceManager.LANGUAGE_SYSTEM || currentLang.code == PreferenceManager.LANGUAGE_ENGLISH) {
-                    currentLang.nativeTitle
-                } else {
-                    "${currentLang.nativeTitle} (${currentLang.title})"
-                }
+                val langSupporting = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.formatDisplayName(currentLang)
                 RivoAnimatedSection(delayMs = 280L) {
                     Column {
                         SectionLabel("Languages")
@@ -1514,6 +1513,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 leadingIcon = Icons.Default.Translate,
                                 iconContainerColor = ColorTeal,
                                 trailingIcon = Icons.Default.ChevronRight,
+                                translateSupporting = false,
                                 modifier = Modifier.settingsSearchHighlight("app_language", highlightedSettingKey) { highlightedSettingKey = null },
                                 onClick = { navigator.navigate(LanguageSettingsScreenDestination()) }
                             )

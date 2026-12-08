@@ -980,6 +980,8 @@ fun RivoListItem(
     /** Tighter vertical padding for lists of many short, similar rows (e.g. a contact's several
      *  phone numbers) where the default spacing wastes space. */
     compact: Boolean = false,
+    translateHeadline: Boolean = true,
+    translateSupporting: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -1121,12 +1123,14 @@ fun RivoListItem(
                 Spacer(modifier = Modifier.width(16.dp))
             }
 
-            val displayHeadline = if (avatarName == null || headline == "Unknown" || headline == "Private" || headline == "Private Number" || headline == "Hidden Number" || headline == "Voicemail") {
+            val displayHeadline = if (translateHeadline && (avatarName == null || headline == "Unknown" || headline == "Private" || headline == "Private Number" || headline == "Hidden Number" || headline == "Voicemail")) {
                 com.coolappstore.everdialer.by.svhp.controller.util.tr(headline)
             } else {
                 headline
             }
-            val displaySupporting = supporting?.let { com.coolappstore.everdialer.by.svhp.controller.util.tr(it) }
+            val displaySupporting = supporting?.let {
+                if (translateSupporting) com.coolappstore.everdialer.by.svhp.controller.util.tr(it) else it
+            }
 
             Column(modifier = Modifier.weight(1f)) {
                 if (headlineStartContent != null || headlineEndContent != null) {
