@@ -186,7 +186,7 @@ fun SimSlotBadge(
  * numbers are 10 digits long (true for India, the US/Canada, and many other countries) and
  * treats anything beyond the last 10 digits as the country code.
  */
-private fun nationalNumberDigits(number: String): String {
+internal fun nationalNumberDigits(number: String): String {
     val digits = number.filter { it.isDigit() }
     return if (digits.length > 10) digits.takeLast(10) else digits
 }
@@ -769,354 +769,26 @@ fun CallLogTile(
         }
 
         if (showMenu) {
-            val prefs = koinInject<PreferenceManager>()
-            val settingsVer by prefs.settingsChanged.collectAsState()
-            val isNumberBlocked = remember(settingsVer, log.number) { BlockedNumbersManager.isBlocked(context, prefs, log.number) }
-            val hasWhatsApp = remember(context) { isAnyPackageInstalled(context, WHATSAPP_PACKAGES) }
-            val hasTelegram = remember(context) { isTelegramInstalled(context) }
-            val hasGoogleMeet = remember(context) { isGoogleMeetInstalled(context) }
-            val hasTruecaller = remember(context) { isTruecallerInstalled(context) }
-            val hasAnySocialApp = hasWhatsApp || hasTelegram || hasGoogleMeet || hasTruecaller
-
-            // Respect Settings → Appearance → "Context Menu Elements" customization (show/hide + order)
-            val defaultCallLogOrder = listOf(
-                "select", "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts",
-                "share", "call_chat_via", "send_text", "search_truecaller", "move_contact", "toggle_favorite",
-                "block_number", "fake_call", "delete_call_log"
+            CallLogContextMenuDropdown(
+                expanded = showMenu,
+                onDismiss = { showMenu = false },
+                log = log,
+                matchedContact = matchedContact,
+                isContact = isContact,
+                displayName = displayName,
+                fakeCallInContextMenu = fakeCallInContextMenu,
+                navigator = navigator,
+                contactsVM = contactsVM,
+                onTileClick = onTileClick,
+                onButtonClick = onButtonClick,
+                onSelectMode = onSelectMode,
+                onDelete = onDelete,
+                onShowMultiCallPicker = { showMultiCallPicker = true },
+                onShowAddContactChoiceDialog = { showAddContactChoiceDialog = true },
+                onShowMoveDialog = { showMoveDialog = true },
+                onShowFakeCallSheet = { showFakeCallSheet = true },
+                onShowCallChatViaPicker = { showCallChatViaPicker = true }
             )
-            val callLogContextMenuKeys = remember(settingsVer, isContact, matchedContact, fakeCallInContextMenu, hasAnySocialApp, hasTruecaller) {
-                com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
-                    prefs,
-                    com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CALL_LOGS,
-                    defaultCallLogOrder
-                ).filter { key ->
-                    when (key) {
-                        "view_contact"      -> isContact
-                        "edit_contact"      -> isContact
-                        "add_to_contacts"   -> !isContact
-                        "search_truecaller" -> !isContact && log.number.isNotBlank() && hasTruecaller
-                        "move_contact"      -> isContact && matchedContact != null
-                        "toggle_favorite"   -> isContact && matchedContact != null
-                        "fake_call"         -> fakeCallInContextMenu
-                        "call_chat_via"     -> log.number.isNotBlank() && hasAnySocialApp
-                        "send_text"         -> log.number.isNotBlank()
-                        else -> true
-                    }
-                }
-            }
-
-            RivoDropdownMenu(
-                expanded          = showMenu,
-                onDismissRequest  = { showMenu = false }
-            ) {
-                fun groupOf(key: String) = when (key) {
-                    "select" -> 0
-                    "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts", "share", "call_chat_via", "send_text", "search_truecaller" -> 1
-                    "move_contact", "toggle_favorite", "block_number", "fake_call" -> 2
-                    "delete_call_log" -> 3
-                    else -> 1
-                }
-                var previousGroup: Int? = null
-                callLogContextMenuKeys.forEach { key ->
-                    val group = groupOf(key)
-                    if (previousGroup != null && group != previousGroup) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                            color    = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
-                    previousGroup = group
-                    when (key) {
-                        "select" -> RivoDropdownMenuItem(
-                            text     = "Select",
-                            icon     = Icons.Default.CheckBox,
-                            iconTint = Color(0xFF9C27B0),
-                            onClick  = {
-                                showMenu = false
-                                onSelectMode?.invoke(log)
-                            }
-                        )
-                        "call_back" -> {
-                            val hasTwoSims = remember(settingsVer) {
-                                prefs.getActiveSimCount() >= 2 || run {
-                                    val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-                                    try { (tm?.callCapablePhoneAccounts?.size ?: 0) >= 2 } catch (_: Throwable) { false }
-                                }
-                            }
-                            val sim1Color = remember(settingsVer) { Color(prefs.getInt(PreferenceManager.KEY_SIM1_COLOR, PreferenceManager.DEFAULT_SIM1_COLOR)) }
-                            val sim2Color = remember(settingsVer) { Color(prefs.getInt(PreferenceManager.KEY_SIM2_COLOR, PreferenceManager.DEFAULT_SIM2_COLOR)) }
-                            val tm = remember(context) { context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager }
-                            val accounts: List<PhoneAccountHandle> = try { tm?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
-                            val account1 = getPhoneAccountForSimSlot(context, accounts, 0)
-                            val account2 = getPhoneAccountForSimSlot(context, accounts, 1)
-
-                            RivoDropdownMenuItem(
-                                text     = "Call back",
-                                icon     = Icons.Default.Call,
-                                iconTint = Color(0xFF4CAF50),
-                                onClick  = { showMenu = false; onButtonClick(log) },
-                                trailingContent = if (hasTwoSims && log.number.isNotBlank()) {
-                                    {
-                                        Row(
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Surface(
-                                                onClick = {
-                                                    showMenu = false
-                                                    makeCall(context, log.number, account1)
-                                                },
-                                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                modifier = Modifier.size(width = 36.dp, height = 32.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    SimSlotBadge(slot = 0)
-                                                }
-                                            }
-                                            Surface(
-                                                onClick = {
-                                                    showMenu = false
-                                                    makeCall(context, log.number, account2)
-                                                },
-                                                shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                modifier = Modifier.size(width = 36.dp, height = 32.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    SimSlotBadge(slot = 1)
-                                                }
-                                            }
-                                        }
-                                    }
-                                } else null
-                            )
-                        }
-                        "view_contact" -> {
-                            if (isContact || log.isMultiCall) {
-                                RivoDropdownMenuItem(
-                                    text     = if (log.isMultiCall) "View contacts" else "View contact",
-                                    icon     = if (log.isMultiCall) Icons.Default.Group else Icons.Default.Person,
-                                    iconTint = Color(0xFF2196F3),
-                                    onClick  = {
-                                        showMenu = false
-                                        if (log.isMultiCall && !log.secondNumber.isNullOrBlank()) {
-                                            showMultiCallPicker = true
-                                        } else if (navigator != null) {
-                                            navigator.navigate(
-                                                ContactDetailsScreenDestination(
-                                                    contactId = matchedContact?.id ?: log.contactId ?: "null",
-                                                    phoneNumber = log.number
-                                                )
-                                            )
-                                        } else {
-                                            onTileClick(log)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                        "edit_contact" -> {
-                            if (isContact) {
-                                RivoDropdownMenuItem(
-                                    text     = "Edit contact",
-                                    icon     = Icons.Default.Edit,
-                                    iconTint = Color(0xFF9C27B0),
-                                    onClick  = {
-                                        showMenu = false
-                                        val targetId = matchedContact?.id ?: log.contactId
-                                        if (targetId != null && targetId.isNotBlank() && targetId != "null" && navigator != null) {
-                                            navigator.navigate(ContactEditScreenDestination(contactId = targetId))
-                                        } else if (targetId != null && targetId.isNotBlank() && targetId != "null") {
-                                            val intent = Intent(Intent.ACTION_EDIT).apply {
-                                                data = ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, targetId.toLongOrNull() ?: 0L)
-                                            }
-                                            try { context.startActivity(intent) } catch (_: Exception) {}
-                                        } else if (navigator != null) {
-                                            navigator.navigate(ContactEditScreenDestination(initialPhone = log.number))
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                        "copy_number" -> RivoDropdownMenuItem(
-                            text     = "Copy number",
-                            icon     = Icons.Default.ContentCopy,
-                            iconTint = Color(0xFF009688),
-                            onClick  = {
-                                showMenu = false
-                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(ClipData.newPlainText("Phone number", log.number))
-                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                        "add_to_contacts" -> {
-                            if (!isContact) {
-                                RivoDropdownMenuItem(
-                                    text     = "Add contact",
-                                    icon     = Icons.Default.PersonAdd,
-                                    iconTint = Color(0xFF9C27B0),
-                                    onClick  = {
-                                        showMenu = false
-                                        showAddContactChoiceDialog = true
-                                    }
-                                )
-                            }
-                        }
-                        "share" -> RivoDropdownMenuItem(
-                            text     = if (isContact) "Share contact" else "Share",
-                            icon     = Icons.Default.Share,
-                            iconTint = Color(0xFFFF9800),
-                            onClick  = {
-                                showMenu = false
-                                val primaryNum = log.contactId?.let { prefs.getContactDefaultNumber(it) } ?: log.number
-                                val shareText = if (isContact && !displayName.isNullOrBlank() && displayName != log.number) {
-                                    "$displayName\n$primaryNum"
-                                } else {
-                                    primaryNum
-                                }
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                }
-                                context.startActivity(Intent.createChooser(intent, "Share contact"))
-                            }
-                        )
-                        "call_chat_via" -> {
-                            if (hasAnySocialApp) {
-                                RivoDropdownMenuItem(
-                                    text     = "Call/Chat Via",
-                                    icon     = Icons.AutoMirrored.Filled.Chat,
-                                    iconTint = Color(0xFF00BFA5),
-                                    onClick  = {
-                                        showMenu = false
-                                        showCallChatViaPicker = true
-                                    }
-                                )
-                            }
-                        }
-                        "send_text" -> RivoDropdownMenuItem(
-                            text     = "Send text",
-                            icon     = Icons.AutoMirrored.Filled.Message,
-                            iconTint = Color(0xFF009688),
-                            onClick  = {
-                                showMenu = false
-                                if (log.number.isNotBlank()) {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("sms:${log.number}"))
-                                    try { context.startActivity(intent) } catch (_: Exception) {}
-                                }
-                            }
-                        )
-                        "search_truecaller" -> {
-                            if (hasTruecaller) {
-                                RivoDropdownMenuItem(
-                                    text     = "Search Truecaller",
-                                    icon     = Icons.Default.Search,
-                                    iconTint = Color(0xFF0084FF),
-                                    onClick  = {
-                                        showMenu = false
-                                        val isLaunched: Boolean = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, log.number)
-                                        if (!isLaunched) {
-                                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                        "move_contact" -> {
-                            if (matchedContact != null) {
-                                RivoDropdownMenuItem(
-                                    text     = "Move contact",
-                                    icon     = Icons.Default.DriveFileMove,
-                                    iconTint = Color(0xFF00897B),
-                                    onClick  = {
-                                        showMenu = false
-                                        showMoveDialog = true
-                                    }
-                                )
-                            }
-                        }
-                        "toggle_favorite" -> {
-                            if (matchedContact != null) {
-                                val isFav = matchedContact.isFavorite
-                                RivoDropdownMenuItem(
-                                    text     = if (isFav) "Remove from Favourites" else "Add to Favourites",
-                                    icon     = Icons.Default.Favorite,
-                                    iconTint = if (isFav) Color(0xFFF44336) else Color(0xFFE91E63),
-                                    isDestructive = isFav,
-                                    onClick  = {
-                                        showMenu = false
-                                        contactsVM.toggleFavorite(matchedContact)
-                                    }
-                                )
-                            }
-                        }
-                        "block_number" -> RivoDropdownMenuItem(
-                            text     = if (isNumberBlocked) (if (isContact) "Unblock contact" else "Unblock number") else (if (isContact) "Block contact" else "Block number"),
-                            icon     = if (isNumberBlocked) Icons.Default.RemoveCircleOutline else Icons.Default.Block,
-                            iconTint = if (isNumberBlocked) Color(0xFF4CAF50) else Color(0xFFFF9800),
-                            onClick  = {
-                                showMenu = false
-                                if (log.number.isBlank()) return@RivoDropdownMenuItem
-                                BlockedNumbersManager.toggle(context, prefs, log.number)
-                                Toast.makeText(
-                                    context,
-                                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isNumberBlocked) (if (isContact) "Contact unblocked" else "Number unblocked") else (if (isContact) "Contact blocked" else "Number blocked")),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        )
-                        "fake_call" -> RivoDropdownMenuItem(
-                            text     = "Fake Call",
-                            icon     = Icons.Outlined.PhoneCallback,
-                            iconTint = MaterialTheme.colorScheme.primary,
-                            onClick  = {
-                                showMenu = false
-                                showFakeCallSheet = true
-                            }
-                        )
-                        "delete_call_log" -> RivoDropdownMenuItem(
-                            text          = "Delete from call log",
-                            icon          = Icons.Default.Delete,
-                            isDestructive = true,
-                            onClick       = {
-                                showMenu = false
-                                if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
-                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Set as Default Phone app to delete call logs"), Toast.LENGTH_SHORT).show()
-                                } else {
-                                    try {
-                                        val allIds = log.callIds.filter { it > 0 }.distinct()
-                                        if (allIds.isNotEmpty()) {
-                                            allIds.chunked(500).forEach { chunk ->
-                                                val inClause = chunk.joinToString(",")
-                                                context.contentResolver.delete(
-                                                    CallLog.Calls.CONTENT_URI,
-                                                    "${CallLog.Calls._ID} IN ($inClause)",
-                                                    null
-                                                )
-                                            }
-                                        }
-                                        val targetDates = (log.dates + log.date).distinct()
-                                        targetDates.chunked(100).forEach { dateChunk ->
-                                            val placeholders = dateChunk.map { "?" }.joinToString(",")
-                                            val args = (listOf(log.number) + dateChunk.map { it.toString() }).toTypedArray()
-                                            context.contentResolver.delete(
-                                                CallLog.Calls.CONTENT_URI,
-                                                "${CallLog.Calls.NUMBER} = ? AND ${CallLog.Calls.DATE} IN ($placeholders)",
-                                                args
-                                            )
-                                        }
-                                        onDelete?.invoke()
-                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Deleted from call log"), Toast.LENGTH_SHORT).show()
-                                    } catch (e: Exception) {
-                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not delete"), Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            }
-                        )
-                    }
-                }
-            }
         }
         }
     }
@@ -1202,5 +874,377 @@ fun CallLogTile(
             },
             onDismiss = { showMultiCallPicker = false }
         )
+    }
+}
+
+@Composable
+internal fun CallLogContextMenuDropdown(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    log: CallLogEntry,
+    matchedContact: Contact?,
+    isContact: Boolean,
+    displayName: String,
+    fakeCallInContextMenu: Boolean,
+    navigator: DestinationsNavigator?,
+    contactsVM: ContactsViewModel,
+    onTileClick: (CallLogEntry) -> Unit,
+    onButtonClick: (CallLogEntry) -> Unit,
+    onSelectMode: ((CallLogEntry) -> Unit)?,
+    onDelete: (() -> Unit)?,
+    onShowMultiCallPicker: () -> Unit,
+    onShowAddContactChoiceDialog: () -> Unit,
+    onShowMoveDialog: () -> Unit,
+    onShowFakeCallSheet: () -> Unit,
+    onShowCallChatViaPicker: () -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isNumberBlocked = remember(settingsVer, log.number) { BlockedNumbersManager.isBlocked(context, prefs, log.number) }
+    val hasWhatsApp = remember(context) { isAnyPackageInstalled(context, WHATSAPP_PACKAGES) }
+    val hasTelegram = remember(context) { isTelegramInstalled(context) }
+    val hasGoogleMeet = remember(context) { isGoogleMeetInstalled(context) }
+    val hasTruecaller = remember(context) { isTruecallerInstalled(context) }
+    val hasAnySocialApp = hasWhatsApp || hasTelegram || hasGoogleMeet || hasTruecaller
+
+    val defaultCallLogOrder = listOf(
+        "select", "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts",
+        "share", "call_chat_via", "send_text", "search_truecaller", "move_contact", "toggle_favorite",
+        "block_number", "fake_call", "delete_call_log"
+    )
+    val callLogContextMenuKeys = remember(settingsVer, isContact, matchedContact, fakeCallInContextMenu, hasAnySocialApp, hasTruecaller) {
+        com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+            prefs,
+            com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CALL_LOGS,
+            defaultCallLogOrder
+        ).filter { key ->
+            when (key) {
+                "view_contact"      -> isContact
+                "edit_contact"      -> isContact
+                "add_to_contacts"   -> !isContact
+                "search_truecaller" -> !isContact && log.number.isNotBlank() && hasTruecaller
+                "move_contact"      -> isContact && matchedContact != null
+                "toggle_favorite"   -> isContact && matchedContact != null
+                "fake_call"         -> fakeCallInContextMenu
+                "call_chat_via"     -> log.number.isNotBlank() && hasAnySocialApp
+                "send_text"         -> log.number.isNotBlank()
+                else -> true
+            }
+        }
+    }
+
+    RivoDropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss
+    ) {
+        fun groupOf(key: String) = when (key) {
+            "select" -> 0
+            "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts", "share", "call_chat_via", "send_text", "search_truecaller" -> 1
+            "move_contact", "toggle_favorite", "block_number", "fake_call" -> 2
+            "delete_call_log" -> 3
+            else -> 1
+        }
+        var previousGroup: Int? = null
+        callLogContextMenuKeys.forEach { key ->
+            val group = groupOf(key)
+            if (previousGroup != null && group != previousGroup) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+            }
+            previousGroup = group
+            when (key) {
+                "select" -> RivoDropdownMenuItem(
+                    text = "Select",
+                    icon = Icons.Default.CheckBox,
+                    iconTint = Color(0xFF9C27B0),
+                    onClick = {
+                        onDismiss()
+                        onSelectMode?.invoke(log)
+                    }
+                )
+                "call_back" -> {
+                    val hasTwoSims = remember(settingsVer) {
+                        prefs.getActiveSimCount() >= 2 || run {
+                            val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+                            try { (tm?.callCapablePhoneAccounts?.size ?: 0) >= 2 } catch (_: Throwable) { false }
+                        }
+                    }
+                    val tm = remember(context) { context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager }
+                    val accounts: List<PhoneAccountHandle> = try { tm?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
+                    val account1 = getPhoneAccountForSimSlot(context, accounts, 0)
+                    val account2 = getPhoneAccountForSimSlot(context, accounts, 1)
+
+                    RivoDropdownMenuItem(
+                        text = "Call back",
+                        icon = Icons.Default.Call,
+                        iconTint = Color(0xFF4CAF50),
+                        onClick = { onDismiss(); onButtonClick(log) },
+                        trailingContent = if (hasTwoSims && log.number.isNotBlank()) {
+                            {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        onClick = {
+                                            onDismiss()
+                                            makeCall(context, log.number, account1)
+                                        },
+                                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier.size(width = 36.dp, height = 32.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            SimSlotBadge(slot = 0)
+                                        }
+                                    }
+                                    Surface(
+                                        onClick = {
+                                            onDismiss()
+                                            makeCall(context, log.number, account2)
+                                        },
+                                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier.size(width = 36.dp, height = 32.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            SimSlotBadge(slot = 1)
+                                        }
+                                    }
+                                }
+                            }
+                        } else null
+                    )
+                }
+                "view_contact" -> {
+                    if (isContact || log.isMultiCall) {
+                        RivoDropdownMenuItem(
+                            text = if (log.isMultiCall) "View contacts" else "View contact",
+                            icon = if (log.isMultiCall) Icons.Default.Group else Icons.Default.Person,
+                            iconTint = Color(0xFF2196F3),
+                            onClick = {
+                                onDismiss()
+                                if (log.isMultiCall && !log.secondNumber.isNullOrBlank()) {
+                                    onShowMultiCallPicker()
+                                } else if (navigator != null) {
+                                    navigator.navigate(
+                                        ContactDetailsScreenDestination(
+                                            contactId = matchedContact?.id ?: log.contactId ?: "null",
+                                            phoneNumber = log.number
+                                        )
+                                    )
+                                } else {
+                                    onTileClick(log)
+                                }
+                            }
+                        )
+                    }
+                }
+                "edit_contact" -> {
+                    if (isContact) {
+                        RivoDropdownMenuItem(
+                            text = "Edit contact",
+                            icon = Icons.Default.Edit,
+                            iconTint = Color(0xFF9C27B0),
+                            onClick = {
+                                onDismiss()
+                                val targetId = matchedContact?.id ?: log.contactId
+                                if (targetId != null && targetId.isNotBlank() && targetId != "null" && navigator != null) {
+                                    navigator.navigate(ContactEditScreenDestination(contactId = targetId))
+                                } else if (targetId != null && targetId.isNotBlank() && targetId != "null") {
+                                    val intent = Intent(Intent.ACTION_EDIT).apply {
+                                        data = ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, targetId.toLongOrNull() ?: 0L)
+                                    }
+                                    try { context.startActivity(intent) } catch (_: Exception) {}
+                                } else if (navigator != null) {
+                                    navigator.navigate(ContactEditScreenDestination(initialPhone = log.number))
+                                }
+                            }
+                        )
+                    }
+                }
+                "copy_number" -> RivoDropdownMenuItem(
+                    text = "Copy number",
+                    icon = Icons.Default.ContentCopy,
+                    iconTint = Color(0xFF009688),
+                    onClick = {
+                        onDismiss()
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Phone number", log.number))
+                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
+                    }
+                )
+                "add_to_contacts" -> {
+                    if (!isContact) {
+                        RivoDropdownMenuItem(
+                            text = "Add contact",
+                            icon = Icons.Default.PersonAdd,
+                            iconTint = Color(0xFF9C27B0),
+                            onClick = {
+                                onDismiss()
+                                onShowAddContactChoiceDialog()
+                            }
+                        )
+                    }
+                }
+                "share" -> RivoDropdownMenuItem(
+                    text = if (isContact) "Share contact" else "Share",
+                    icon = Icons.Default.Share,
+                    iconTint = Color(0xFFFF9800),
+                    onClick = {
+                        onDismiss()
+                        val primaryNum = log.contactId?.let { prefs.getContactDefaultNumber(it) } ?: log.number
+                        val shareText = if (isContact && displayName.isNotBlank() && displayName != log.number) {
+                            "$displayName\n$primaryNum"
+                        } else {
+                            primaryNum
+                        }
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(intent, "Share contact"))
+                    }
+                )
+                "call_chat_via" -> {
+                    if (hasAnySocialApp) {
+                        RivoDropdownMenuItem(
+                            text = "Call/Chat Via",
+                            icon = Icons.AutoMirrored.Filled.Chat,
+                            iconTint = Color(0xFF00BFA5),
+                            onClick = {
+                                onDismiss()
+                                onShowCallChatViaPicker()
+                            }
+                        )
+                    }
+                }
+                "send_text" -> RivoDropdownMenuItem(
+                    text = "Send text",
+                    icon = Icons.AutoMirrored.Filled.Message,
+                    iconTint = Color(0xFF009688),
+                    onClick = {
+                        onDismiss()
+                        if (log.number.isNotBlank()) {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("sms:${log.number}"))
+                            try { context.startActivity(intent) } catch (_: Exception) {}
+                        }
+                    }
+                )
+                "search_truecaller" -> {
+                    if (hasTruecaller) {
+                        RivoDropdownMenuItem(
+                            text = "Search Truecaller",
+                            icon = Icons.Default.Search,
+                            iconTint = Color(0xFF0084FF),
+                            onClick = {
+                                onDismiss()
+                                val isLaunched: Boolean = com.coolappstore.everdialer.by.svhp.controller.util.openTruecaller(context, log.number)
+                                if (!isLaunched) {
+                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller is not installed"), Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        )
+                    }
+                }
+                "move_contact" -> {
+                    if (matchedContact != null) {
+                        RivoDropdownMenuItem(
+                            text = "Move contact",
+                            icon = Icons.Default.DriveFileMove,
+                            iconTint = Color(0xFF00897B),
+                            onClick = {
+                                onDismiss()
+                                onShowMoveDialog()
+                            }
+                        )
+                    }
+                }
+                "toggle_favorite" -> {
+                    if (matchedContact != null) {
+                        val isFav = matchedContact.isFavorite
+                        RivoDropdownMenuItem(
+                            text = if (isFav) "Remove from Favourites" else "Add to Favourites",
+                            icon = Icons.Default.Favorite,
+                            iconTint = if (isFav) Color(0xFFF44336) else Color(0xFFE91E63),
+                            isDestructive = isFav,
+                            onClick = {
+                                onDismiss()
+                                contactsVM.toggleFavorite(matchedContact)
+                            }
+                        )
+                    }
+                }
+                "block_number" -> RivoDropdownMenuItem(
+                    text = if (isNumberBlocked) (if (isContact) "Unblock contact" else "Unblock number") else (if (isContact) "Block contact" else "Block number"),
+                    icon = if (isNumberBlocked) Icons.Default.RemoveCircleOutline else Icons.Default.Block,
+                    iconTint = if (isNumberBlocked) Color(0xFF4CAF50) else Color(0xFFFF9800),
+                    onClick = {
+                        onDismiss()
+                        if (log.number.isBlank()) return@RivoDropdownMenuItem
+                        BlockedNumbersManager.toggle(context, prefs, log.number)
+                        Toast.makeText(
+                            context,
+                            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(
+                                if (isNumberBlocked) (if (isContact) "Contact unblocked" else "Number unblocked")
+                                else (if (isContact) "Contact blocked" else "Number blocked")
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                )
+                "fake_call" -> RivoDropdownMenuItem(
+                    text = "Fake Call",
+                    icon = Icons.Outlined.PhoneCallback,
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    onClick = {
+                        onDismiss()
+                        onShowFakeCallSheet()
+                    }
+                )
+                "delete_call_log" -> RivoDropdownMenuItem(
+                    text = "Delete from call log",
+                    icon = Icons.Default.Delete,
+                    isDestructive = true,
+                    onClick = {
+                        onDismiss()
+                        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
+                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Set as Default Phone app to delete call logs"), Toast.LENGTH_SHORT).show()
+                        } else {
+                            try {
+                                val allIds = log.callIds.filter { it > 0 }.distinct()
+                                if (allIds.isNotEmpty()) {
+                                    allIds.chunked(500).forEach { chunk ->
+                                        val inClause = chunk.joinToString(",")
+                                        context.contentResolver.delete(
+                                            CallLog.Calls.CONTENT_URI,
+                                            "${CallLog.Calls._ID} IN ($inClause)",
+                                            null
+                                        )
+                                    }
+                                }
+                                val targetDates = (log.dates + log.date).distinct()
+                                targetDates.chunked(100).forEach { dateChunk ->
+                                    val placeholders = dateChunk.map { "?" }.joinToString(",")
+                                    val args = (listOf(log.number) + dateChunk.map { it.toString() }).toTypedArray()
+                                    context.contentResolver.delete(
+                                        CallLog.Calls.CONTENT_URI,
+                                        "${CallLog.Calls.NUMBER} = ? AND ${CallLog.Calls.DATE} IN ($placeholders)",
+                                        args
+                                    )
+                                }
+                                onDelete?.invoke()
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Deleted from call log"), Toast.LENGTH_SHORT).show()
+                            } catch (e: Exception) {
+                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not delete"), Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                )
+            }
+        }
     }
 }

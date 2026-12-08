@@ -149,7 +149,20 @@ class CallLogRepository(
                 context, android.Manifest.permission.READ_CALL_LOG
             ) == android.content.pm.PackageManager.PERMISSION_GRANTED
         if (!hasPermission) null
-        else {
+        else if (prefs.isFastLogsSmsEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val queryArgs = android.os.Bundle().apply {
+                putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${CallLog.Calls.DATE} DESC")
+                putInt(ContentResolver.QUERY_ARG_LIMIT, 1)
+            }
+            contentResolver.query(
+                android.provider.CallLog.Calls.CONTENT_URI,
+                arrayOf(android.provider.CallLog.Calls.DATE),
+                queryArgs,
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getLong(0) else null
+            }
+        } else {
             contentResolver.query(
                 android.provider.CallLog.Calls.CONTENT_URI,
                 arrayOf(android.provider.CallLog.Calls.DATE),
@@ -364,57 +377,124 @@ class CallLogRepository(
             CallLog.Calls.PHONE_ACCOUNT_ID
         )
 
+        val fastEngine = prefs.isFastLogsSmsEnabled()
         val blockedList = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.getBlockedList(context, prefs)
         val blockedNormalized = blockedList.map { it.replace(" ", "").replace("-", "").trim() }.filter { it.isNotEmpty() }
+        val blockedSet = if (fastEngine) blockedNormalized.toHashSet() else emptySet()
+        val missedDurationSnapshot = if (fastEngine) {
+            com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getAllSnapshot(context)
+        } else emptyMap<String, Any>()
+        val autoResetIntervalMs = if (fastEngine && prefs.getBoolean(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_ENABLED, false)) {
+            val value = prefs.getInt(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_VALUE, 24).coerceAtLeast(1)
+            val unit = prefs.getString(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_UNIT, "hours") ?: "hours"
+            if (unit == "days") value * 86400000L else value * 3600000L
+        } else null
+        val nowMs = if (fastEngine) System.currentTimeMillis() else 0L
 
-        contentResolver.query(
-            CallLog.Calls.CONTENT_URI,
-            projection,
-            null,
-            null,
-            "${CallLog.Calls.DATE} DESC"
-        )?.use { cursor ->
-            val idIdx = cursor.getColumnIndex(CallLog.Calls._ID)
-            val numberIdx = cursor.getColumnIndex(CallLog.Calls.NUMBER)
-            val cachedNameIdx = cursor.getColumnIndex(CallLog.Calls.CACHED_NAME)
-            val typeIdx = cursor.getColumnIndex(CallLog.Calls.TYPE)
-            val dateIdx = cursor.getColumnIndex(CallLog.Calls.DATE)
-            val durationIdx = cursor.getColumnIndex(CallLog.Calls.DURATION)
-            val phoneAccountIdIdx = cursor.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
+        val cursor = if (fastEngine && limit != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val queryArgs = android.os.Bundle().apply {
+                    putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${CallLog.Calls.DATE} DESC")
+                    putInt(ContentResolver.QUERY_ARG_LIMIT, (limit * 2).coerceAtLeast(100))
+                }
+                contentResolver.query(
+                    CallLog.Calls.CONTENT_URI,
+                    projection,
+                    queryArgs,
+                    null
+                )
+            } catch (_: Throwable) {
+                contentResolver.query(
+                    CallLog.Calls.CONTENT_URI,
+                    projection,
+                    null,
+                    null,
+                    "${CallLog.Calls.DATE} DESC"
+                )
+            }
+        } else {
+            contentResolver.query(
+                CallLog.Calls.CONTENT_URI,
+                projection,
+                null,
+                null,
+                "${CallLog.Calls.DATE} DESC"
+            )
+        }
 
-            while (cursor.moveToNext()) {
+        cursor?.use { c ->
+            val idIdx = c.getColumnIndex(CallLog.Calls._ID)
+            val numberIdx = c.getColumnIndex(CallLog.Calls.NUMBER)
+            val cachedNameIdx = c.getColumnIndex(CallLog.Calls.CACHED_NAME)
+            val typeIdx = c.getColumnIndex(CallLog.Calls.TYPE)
+            val dateIdx = c.getColumnIndex(CallLog.Calls.DATE)
+            val durationIdx = c.getColumnIndex(CallLog.Calls.DURATION)
+            val phoneAccountIdIdx = c.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
+
+            while (c.moveToNext()) {
                 if (limit != null && rows.size >= limit) {
                     break
                 }
-                val id = if (idIdx >= 0) cursor.getLong(idIdx) else 0L
-                val number = cursor.getString(numberIdx) ?: "Unknown"
-                val phoneAccountId = if (phoneAccountIdIdx >= 0) cursor.getString(phoneAccountIdIdx) else null
+                val id = if (idIdx >= 0) c.getLong(idIdx) else 0L
+                val number = c.getString(numberIdx) ?: "Unknown"
+                val phoneAccountId = if (phoneAccountIdIdx >= 0) c.getString(phoneAccountIdIdx) else null
                 val simSlot = if (phoneAccountId.isNullOrBlank()) -1 else
                     simSlotCache.getOrPut(phoneAccountId) { getSimSlotForPhoneAccountId(phoneAccountId) }
-                val type = cursor.getInt(typeIdx)
-                val date = cursor.getLong(dateIdx)
-                var duration = cursor.getLong(durationIdx)
+                val type = c.getInt(typeIdx)
+                val date = c.getLong(dateIdx)
+                var duration = c.getLong(durationIdx)
 
-                val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
+                val digits = number.filter { it.isDigit() }
                 val effectiveType: Int
-                if (isNewLogic) {
-                    effectiveType = type
-                    if (type == CallLog.Calls.MISSED_TYPE && duration <= 0L) {
-                        duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDuration(context, number, date)
-                    }
-                } else {
-                    val targetNum = number.replace(" ", "").replace("-", "").trim()
-                    val isBlockedNumber = targetNum.isNotEmpty() && blockedNormalized.any { blocked ->
-                        targetNum.endsWith(blocked) || blocked.endsWith(targetNum)
+                if (fastEngine) {
+                    val isBlockedNumber = if (blockedNormalized.isEmpty() || number.isBlank()) {
+                        false
+                    } else {
+                        val targetNum = buildString(number.length) {
+                            for (ch in number) {
+                                if (ch != ' ' && ch != '-' && !ch.isWhitespace()) append(ch)
+                            }
+                        }
+                        targetNum.isNotEmpty() && (
+                            targetNum in blockedSet ||
+                            blockedNormalized.any { blocked -> targetNum.endsWith(blocked) || blocked.endsWith(targetNum) }
+                        )
                     }
                     effectiveType = if (type == CallLog.Calls.BLOCKED_TYPE || ((type == CallLog.Calls.MISSED_TYPE || type == 5 /* REJECTED */) && isBlockedNumber)) {
                         CallLog.Calls.BLOCKED_TYPE
                     } else {
                         type
                     }
-
                     if ((effectiveType == CallLog.Calls.MISSED_TYPE || effectiveType == CallLog.Calls.BLOCKED_TYPE) && duration <= 0L) {
-                        duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDuration(context, number, date)
+                        duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDurationFast(
+                            snapshot = missedDurationSnapshot,
+                            digits10 = if (digits.length > 10) digits.substring(digits.length - 10) else digits,
+                            dateMillis = date,
+                            autoResetIntervalMs = autoResetIntervalMs,
+                            nowMs = nowMs
+                        )
+                    }
+                } else {
+                    val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
+                    if (isNewLogic) {
+                        effectiveType = type
+                        if (type == CallLog.Calls.MISSED_TYPE && duration <= 0L) {
+                            duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDuration(context, number, date)
+                        }
+                    } else {
+                        val targetNum = number.replace(" ", "").replace("-", "").trim()
+                        val isBlockedNumber = targetNum.isNotEmpty() && blockedNormalized.any { blocked ->
+                            targetNum.endsWith(blocked) || blocked.endsWith(targetNum)
+                        }
+                        effectiveType = if (type == CallLog.Calls.BLOCKED_TYPE || ((type == CallLog.Calls.MISSED_TYPE || type == 5 /* REJECTED */) && isBlockedNumber)) {
+                            CallLog.Calls.BLOCKED_TYPE
+                        } else {
+                            type
+                        }
+
+                        if ((effectiveType == CallLog.Calls.MISSED_TYPE || effectiveType == CallLog.Calls.BLOCKED_TYPE) && duration <= 0L) {
+                            duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDuration(context, number, date)
+                        }
                     }
                 }
 
@@ -422,8 +502,8 @@ class CallLogRepository(
                     RawCall(
                         id = id,
                         number = number,
-                        digits = number.filter { it.isDigit() },
-                        cachedName = cursor.getString(cachedNameIdx)?.takeIf { it.isNotBlank() },
+                        digits = digits,
+                        cachedName = c.getString(cachedNameIdx)?.takeIf { it.isNotBlank() },
                         type = effectiveType,
                         date = date,
                         duration = duration,

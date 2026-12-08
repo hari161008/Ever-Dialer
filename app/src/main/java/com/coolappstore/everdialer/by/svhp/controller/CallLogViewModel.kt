@@ -148,8 +148,9 @@ class CallLogViewModel(
                 }
             }
             // Step 2: refresh from provider in background if needed
+            val isFastEngine = prefs.isFastLogsSmsEnabled()
             val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-            if (isNewLogic && diskCache.isNotEmpty()) {
+            if ((isFastEngine || isNewLogic) && diskCache.isNotEmpty()) {
                 val latestDate = callLogRepo.getLatestCallDate()
                 if (latestDate != null && diskCache.firstOrNull()?.date == latestDate) {
                     // Cache is up to date with latest call log; skip heavy reload on launch
@@ -245,8 +246,9 @@ class CallLogViewModel(
     }
 
     fun refreshIfStale() {
+        val isFastEngine = prefs.isFastLogsSmsEnabled()
         val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-        if (!isNewLogic) {
+        if (!isFastEngine && !isNewLogic) {
             refreshLogs()
             return
         }
@@ -315,12 +317,14 @@ class CallLogViewModel(
 
     fun loadOlderHistory() {
         if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication())) return
+        val isFastEngine = prefs.isFastLogsSmsEnabled()
         val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-        if (isNewLogic || _isFullHistoryLoaded.value || _isLoadingMore.value) return
+        if ((!isFastEngine && isNewLogic) || _isFullHistoryLoaded.value || _isLoadingMore.value) return
         viewModelScope.launch(Dispatchers.IO) {
             _isLoadingMore.value = true
             try {
-                val nextLimit = currentLoadedLimit + 100
+                val step = if (isFastEngine) 150 else 100
+                val nextLimit = currentLoadedLimit + step
                 val logs = callLogRepo.getCallLogs(limit = nextLimit)
                 val prevCount = _allCallLogs.value.size
                 currentLoadedLimit = nextLimit
@@ -358,12 +362,38 @@ class CallLogViewModel(
         try {
             do {
                 pendingRefresh = false
+                val isFastEngine = prefs.getBoolean(PreferenceManager.KEY_DEBUG_FAST_LOGS_SMS, false)
                 val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-                val limit = if (!isNewLogic && !_isFullHistoryLoaded.value) currentLoadedLimit else null
+                val limit = if (isFastEngine) {
+                    if (_isFullHistoryLoaded.value) null else currentLoadedLimit
+                } else {
+                    if (!isNewLogic && !_isFullHistoryLoaded.value) currentLoadedLimit else null
+                }
                 val result = callLogRepo.getCallLogs(limit = limit)
                 val prevCached = cachedLogs
                 cachedLogs = result
-                if (isNewLogic) {
+                if (isFastEngine) {
+                    val changed = result.size != prevCached.size ||
+                        result.indices.any { idx ->
+                            val a = result[idx]
+                            val b = prevCached[idx]
+                            a.number != b.number || a.date != b.date || a.type != b.type ||
+                                a.name != b.name || a.photoUri != b.photoUri || a.count != b.count ||
+                                a.callIds != b.callIds || a.isMultiCall != b.isMultiCall ||
+                                a.isMergedCall != b.isMergedCall || a.secondNumber != b.secondNumber
+                        }
+                    if (changed || _allCallLogs.value.isEmpty()) {
+                        CallLogsCache.write(getApplication(), result)
+                        withContext(Dispatchers.Main) {
+                            _allCallLogs.value = result
+                        }
+                    }
+                    if (limit == null || result.isEmpty()) {
+                        withContext(Dispatchers.Main) {
+                            _isFullHistoryLoaded.value = true
+                        }
+                    }
+                } else if (isNewLogic) {
                     val changed = result.size != prevCached.size ||
                         result.zip(prevCached).any { (a, b) ->
                             a.number != b.number || a.date != b.date || a.type != b.type ||

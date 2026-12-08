@@ -116,7 +116,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.formatTimeOnly
 import com.coolappstore.everdialer.by.svhp.controller.util.numbersLikelyMatch
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
 
-private val OTP_REGEX = Regex(
+internal val OTP_REGEX = Regex(
     """\b(otp|passcode|one[- ]time (?:password|passcode|code)|(?:verification|authentication|auth|security|secret|login|access|confirmation)[- ](?:code|pin|password)|your\s+(?:\w+\s+)?code\s+is|is\s+your\s+(?:\w+\s+)?(?:code|pin)|\d{4,8}\s+is\s+your|use\s+code\s+\d{4,8}|enter\s+(?:this\s+)?otp)\b|(?:\b(?:code|pin|otp)\s*[:=]\s*\d{4,8}\b)""",
     RegexOption.IGNORE_CASE
 )
@@ -137,6 +137,19 @@ fun SmsScreen(
     val settingsVer by prefs.settingsChanged.collectAsState()
     val isSmsEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_ENABLED, false)
+    }
+    val fastEngine = remember(settingsVer) { prefs.isFastLogsSmsEnabled() }
+    val fastTelecomSims = remember(fastEngine, context) {
+        if (!fastEngine) Triple(false, null, null)
+        else {
+            val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+            val accounts = try { tm?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
+            Triple(
+                accounts.size >= 2,
+                getPhoneAccountForSimSlot(context, accounts, 0),
+                getPhoneAccountForSimSlot(context, accounts, 1)
+            )
+        }
     }
 
     var isDefaultSms by remember { mutableStateOf(DefaultSmsManager.isDefaultSms(context)) }
@@ -865,22 +878,59 @@ fun SmsScreen(
             }
             listStates[currentFilter] = currentListState
             ScrollHapticsEffect(currentListState)
-            val currentConversations = remember(activeRawConversations, currentFilter, favoriteNumbers, favoriteNames, customCategories) {
-                filterConversations(currentFilter)
+            val currentConversations = remember(activeRawConversations, currentFilter, favoriteNumbers, favoriteNames, customCategories, fastEngine) {
+                if (fastEngine) emptyList() else filterConversations(currentFilter)
             }
-            val (pinnedConvs, unpinnedConvs) = remember(currentConversations, pinnedThreads) {
-                currentConversations.partition { pinnedThreads.contains(it.threadId) }
+            val (pinnedConvs, unpinnedConvs) = remember(currentConversations, pinnedThreads, fastEngine) {
+                if (fastEngine) emptyList<SmsConversation>() to emptyList()
+                else currentConversations.partition { pinnedThreads.contains(it.threadId) }
             }
-            val (unreadConvs, remainingUnpinnedConvs) = remember(unpinnedConvs, showAllUnreadOnTop) {
-                if (showAllUnreadOnTop) {
+            val (unreadConvs, remainingUnpinnedConvs) = remember(unpinnedConvs, showAllUnreadOnTop, fastEngine) {
+                if (fastEngine) emptyList<SmsConversation>() to emptyList()
+                else if (showAllUnreadOnTop) {
                     unpinnedConvs.partition { !it.isRead || it.unreadCount > 0 }
                 } else {
                     emptyList<SmsConversation>() to unpinnedConvs
                 }
             }
-            val currentGrouped = remember(remainingUnpinnedConvs) {
-                groupConversations(remainingUnpinnedConvs)
+            val currentGrouped = remember(remainingUnpinnedConvs, fastEngine) {
+                if (fastEngine) emptyMap() else groupConversations(remainingUnpinnedConvs)
             }
+            val fastSmsSnapshotState = remember(currentFilter) {
+                mutableStateOf(com.coolappstore.everdialer.by.svhp.view.components.FastSmsInboxSnapshot())
+            }
+            if (fastEngine && currentFilter != "starred" && currentFilter != "scheduled") {
+                LaunchedEffect(
+                    activeRawConversations,
+                    currentFilter,
+                    favoriteNumbers,
+                    favoriteNames,
+                    customCategories,
+                    pinnedThreads,
+                    showAllUnreadOnTop,
+                    use24HourTime,
+                    settingsVer
+                ) {
+                    fastSmsSnapshotState.value = com.coolappstore.everdialer.by.svhp.view.components.buildFastSmsInboxSnapshot(
+                        activeRawConversations = activeRawConversations,
+                        currentFilter = currentFilter,
+                        favoriteNumbers = favoriteNumbers,
+                        favoriteNames = favoriteNames,
+                        customCategories = customCategories,
+                        pinnedThreads = pinnedThreads,
+                        showAllUnreadOnTop = showAllUnreadOnTop,
+                        use24HourTime = use24HourTime,
+                        prefs = prefs
+                    )
+                }
+            }
+            val fastSmsSnapshot = fastSmsSnapshotState.value
+            var activeFastMenuKey by remember { mutableStateOf<String?>(null) }
+            val fastCornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
+            val topCardShape = remember(fastCornerRadius) { RoundedCornerShape(topStart = fastCornerRadius, topEnd = fastCornerRadius) }
+            val bottomCardShape = remember(fastCornerRadius) { RoundedCornerShape(bottomStart = fastCornerRadius, bottomEnd = fastCornerRadius) }
+            val singleCardShape = remember(fastCornerRadius) { RoundedCornerShape(fastCornerRadius) }
+            val middleCardShape = androidx.compose.ui.graphics.RectangleShape
             val allScheduled = remember(settingsVer, currentFilter) {
                 if (currentFilter == "scheduled") {
                     ScheduledSmsManager.loadEntries(prefs).sortedBy { it.scheduledTime }
@@ -1468,6 +1518,166 @@ fun SmsScreen(
                         }
                     }
                 } else {
+                    if (fastEngine) {
+                        if (fastSmsSnapshot.totalFilteredCount == 0) {
+                            if (isLoading || !hasInitialLoaded) {
+                                item(key = "loading_state_$currentFilter") {
+                                    SmsLoadingView()
+                                }
+                            } else {
+                                item(key = "empty_state_$currentFilter") {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 60.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                modifier = Modifier.size(72.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        Icons.AutoMirrored.Outlined.Chat,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.size(36.dp)
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                if (searchQuery.isNotBlank()) "No conversations match '$searchQuery'" else "No messages yet",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Start a conversation by tapping the button below"),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            val (fastHasTwoSims, fastAccount1, fastAccount2) = fastTelecomSims
+
+                            fastSmsSnapshot.sections.forEach { section ->
+                                if (section.title.isNotBlank()) {
+                                    item(key = "fast_header_${currentFilter}_${section.keyPrefix}", contentType = "sectionHeader") {
+                                        Box(modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+                                            RivoSectionHeader(title = section.title)
+                                        }
+                                    }
+                                }
+                                itemsIndexed(
+                                    items = section.items,
+                                    key = { _, row -> row.key },
+                                    contentType = { _, _ -> "conversationItemFast" }
+                                ) { index, row ->
+                                    val conv = row.conversation
+                                    val isFirst = index == 0
+                                    val isLast = index == section.items.size - 1
+                                    val itemShape = when {
+                                        isFirst && isLast -> singleCardShape
+                                        isFirst -> topCardShape
+                                        isLast -> bottomCardShape
+                                        else -> middleCardShape
+                                    }
+                                    val isSelected = selectedThreadIds.contains(conv.threadId)
+
+                                    Surface(
+                                        shape = itemShape,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column {
+                                            if (!isFirst) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                                    thickness = 0.5.dp
+                                                )
+                                            }
+                                            com.coolappstore.everdialer.by.svhp.view.components.FastConversationRow(
+                                                row = row,
+                                                isSelected = isSelected,
+                                                isSelectionMode = isSelectionMode,
+                                                isMenuOpen = activeFastMenuKey == row.key && !isSelectionMode,
+                                                autoColor = autoColor,
+                                                showAvatar = showAvatar,
+                                                itemShape = itemShape,
+                                                leftAction = leftSwipeActionItem,
+                                                rightAction = rightSwipeActionItem,
+                                                swipeLeftKey = swipeLeftAction,
+                                                swipeRightKey = swipeRightAction,
+                                                onSwipeAction = { actionKey ->
+                                                    when (actionKey) {
+                                                        "call" -> makeCall(context, conv.address, null)
+                                                        "read" -> smsVM.markThreadAsRead(conv.threadId)
+                                                        "delete" -> threadToDelete = conv
+                                                    }
+                                                },
+                                                onClick = {
+                                                    if (isSelectionMode) {
+                                                        if (isSelected) selectedThreadIds.remove(conv.threadId)
+                                                        else selectedThreadIds.add(conv.threadId)
+                                                    } else {
+                                                        if (conv.threadId > 0) {
+                                                            smsVM.loadThreadMessages(conv.threadId)
+                                                        }
+                                                        navigator.navigate(
+                                                            SmsChatScreenDestination(
+                                                                threadId = conv.threadId,
+                                                                address = conv.address,
+                                                                contactName = conv.contactName,
+                                                                photoUri = conv.photoUri
+                                                            )
+                                                        )
+                                                    }
+                                                },
+                                                onLongClick = {
+                                                    if (isSelectionMode) {
+                                                        if (isSelected) selectedThreadIds.remove(conv.threadId)
+                                                        else selectedThreadIds.add(conv.threadId)
+                                                    } else {
+                                                        activeFastMenuKey = row.key
+                                                    }
+                                                },
+                                                onAvatarClick = {
+                                                    if (!isSelectionMode) {
+                                                        navigator.navigate(
+                                                            ContactDetailsScreenDestination(
+                                                                phoneNumber = conv.address
+                                                            )
+                                                        )
+                                                    }
+                                                },
+                                                onDismissMenu = {
+                                                    if (activeFastMenuKey == row.key) activeFastMenuKey = null
+                                                },
+                                                context = context,
+                                                prefs = prefs,
+                                                smsVM = smsVM,
+                                                hasTwoSims = fastHasTwoSims,
+                                                account1 = fastAccount1,
+                                                account2 = fastAccount2,
+                                                selectedThreadIds = selectedThreadIds,
+                                                onDeleteRequest = { threadToDelete = conv }
+                                            )
+                                        }
+                                    }
+                                    if (isLast) Spacer(modifier = Modifier.height(12.dp))
+                                }
+                            }
+                        }
+                    } else {
                     // Empty or loading state for conversations
                     if (currentConversations.isEmpty()) {
                         if (isLoading || !hasInitialLoaded) {
@@ -1836,6 +2046,7 @@ fun SmsScreen(
                             }
                             if (isLast) Spacer(modifier = Modifier.height(12.dp))
                         }
+                    }
                     }
                 }
             }
@@ -2317,7 +2528,7 @@ private fun SmsLoadingView() {
 }
 
 @Composable
-private fun SmsConversationContextMenuItems(
+internal fun SmsConversationContextMenuItems(
     context: android.content.Context,
     prefs: com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager,
     smsVM: com.coolappstore.everdialer.by.svhp.controller.SmsViewModel,

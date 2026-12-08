@@ -196,12 +196,36 @@ class SmsViewModel(
             _isLoading.value = true
         }
         try {
-            val list = smsRepository.getConversations()
-            if (list.isNotEmpty() || _conversations.value.isEmpty()) {
-                if (_conversations.value != list) {
-                    _conversations.value = list
+            if (prefs.isFastLogsSmsEnabled()) {
+                if (_conversations.value.isEmpty()) {
+                    val quickList = smsRepository.getConversationsPaged(limit = 50)
+                    if (quickList.isNotEmpty()) {
+                        _conversations.value = quickList
+                        _hasInitialLoaded.value = true
+                        _isLoading.value = false
+                    }
+                    if (quickList.size < 50) {
+                        if (quickList.isNotEmpty()) {
+                            SmsCache.write(getApplication(), quickList)
+                        }
+                        return
+                    }
                 }
-                SmsCache.write(getApplication(), list)
+                val fullList = smsRepository.getConversationsPaged(limit = null)
+                if (fullList.isNotEmpty() || _conversations.value.isEmpty()) {
+                    if (_conversations.value != fullList) {
+                        _conversations.value = fullList
+                    }
+                    SmsCache.write(getApplication(), fullList)
+                }
+            } else {
+                val list = smsRepository.getConversations()
+                if (list.isNotEmpty() || _conversations.value.isEmpty()) {
+                    if (_conversations.value != list) {
+                        _conversations.value = list
+                    }
+                    SmsCache.write(getApplication(), list)
+                }
             }
         } finally {
             _hasInitialLoaded.value = true

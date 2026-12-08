@@ -250,14 +250,42 @@ fun CallLogFullScreen(
                         }
                     }
 
-                    val groupedLogs = remember(finalLogs) { finalLogs.groupBy { formatDateHeader(it.date) } }
+                    val fastEngine = remember(settingsVersion) { prefs.isFastLogsSmsEnabled() }
                     val use24HourTime = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_CALL_TIME_FORMAT_24H, false) }
+                    val groupedLogs = remember(finalLogs, fastEngine) {
+                        if (fastEngine) emptyMap() else finalLogs.groupBy { formatDateHeader(it.date) }
+                    }
+                    val fastSectionsState = remember { mutableStateOf<List<FastSimpleCallLogSection>>(emptyList()) }
+                    if (fastEngine) {
+                        val showMissedCallDuration = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_SHOW_MISSED_CALL_DURATION, false) }
+                        val contactNumbers = remember(matchedContact) { matchedContact?.phoneNumbers ?: emptyList() }
+                        LaunchedEffect(finalLogs, allRecordings, contactNumbers, use24HourTime, showMissedCallDuration) {
+                            fastSectionsState.value = buildFastSimpleCallLogSections(
+                                logs = finalLogs,
+                                recordings = allRecordings,
+                                contactPhoneNumbers = contactNumbers,
+                                use24HourTime = use24HourTime,
+                                showMissedCallDuration = showMissedCallDuration
+                            )
+                        }
+                    }
                     val avatarConfig = com.coolappstore.everdialer.by.svhp.view.components.rememberAvatarDisplayConfig(
                         prefs,
                         settingsVersion,
                         PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE,
                         PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE_ANIMATE
                     )
+
+                    val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+                    val isSaturatedActive = remember(settingsVersion, isDark) { prefs.isSaturatedForTheme(isDark) }
+                    val iconShape = remember(settingsVersion) { prefs.getIconShape() }
+                    val actionButtonShape = remember(iconShape) { IconShapeRegistry.resolveShape(iconShape, CircleShape, 0.dp) }
+                    val cardRadiusDp = (LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp
+                    val topCardShape = RoundedCornerShape(topStart = cardRadiusDp, topEnd = cardRadiusDp)
+                    val bottomCardShape = RoundedCornerShape(bottomStart = cardRadiusDp, bottomEnd = cardRadiusDp)
+                    val singleCardShape = RoundedCornerShape(cardRadiusDp)
+                    val middleCardShape = androidx.compose.ui.graphics.RectangleShape
+                    val badgeShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp)
 
                     ScrollHapticsEffect(listState = listState)
                     CompositionLocalProvider(com.coolappstore.everdialer.by.svhp.view.components.LocalAvatarDisplayConfig provides avatarConfig) {
@@ -267,6 +295,74 @@ fun CallLogFullScreen(
                         contentPadding = PaddingValues(bottom = 100.dp),
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
+                        if (fastEngine) {
+
+                            fastSectionsState.value.forEach { section ->
+                                if (section.header.isNotBlank()) {
+                                    item(key = "fast_header_${section.header}", contentType = "sectionHeader") {
+                                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                            RivoSectionHeader(title = section.header)
+                                        }
+                                    }
+                                }
+                                itemsIndexed(
+                                    items = section.items,
+                                    key = { _, row -> row.key },
+                                    contentType = { _, _ -> "callLogEntryFast" }
+                                ) { index, row ->
+                                    val isFirst = index == 0
+                                    val isLast = index == section.items.size - 1
+                                    val cardShape = when {
+                                        isFirst && isLast -> singleCardShape
+                                        isFirst -> topCardShape
+                                        isLast -> bottomCardShape
+                                        else -> middleCardShape
+                                    }
+                                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                        Surface(
+                                            shape = cardShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Column {
+                                                if (!isFirst) {
+                                                    HorizontalDivider(
+                                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                                        thickness = 0.5.dp
+                                                    )
+                                                }
+                                                FastCallLogSimpleRow(
+                                                    row = row,
+                                                    isSaturatedActive = isSaturatedActive,
+                                                    actionButtonShape = actionButtonShape,
+                                                    badgeShape = badgeShape,
+                                                    onRecordingClick = { rec ->
+                                                        NavBarVisibilityState.hideForSettingsEntry = true
+                                                        navigator.navigate(
+                                                            RecordingsScreenDestination(
+                                                                openedFromSettings = true,
+                                                                openedRecordingUri = rec.uri.toString()
+                                                            )
+                                                        )
+                                                    },
+                                                    onCallClick = { entry ->
+                                                        val targetNumber = entry.number
+                                                        if (targetNumber.isNotBlank()) {
+                                                            placeCallWithSimPreference(context, targetNumber, simPref) {
+                                                                pendingNumber = targetNumber
+                                                                showSimPicker = true
+                                                            }
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (isLast) Spacer(modifier = Modifier.height(12.dp))
+                                }
+                            }
+                        } else {
                         groupedLogs.forEach { (header, logsInGroup) ->
                             if (header.isNotBlank()) {
                                 item(key = "header_$header", contentType = "sectionHeader") {
@@ -337,6 +433,7 @@ fun CallLogFullScreen(
                                 }
                                 if (isLast) Spacer(modifier = Modifier.height(12.dp))
                             }
+                        }
                         }
                     }
                     }

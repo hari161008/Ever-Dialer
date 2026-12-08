@@ -134,6 +134,61 @@ object MissedCallDurationStore {
         return 0L
     }
 
+    /**
+     * Fast-path lookup used when the experimental fast engine is enabled.
+     * Takes a preloaded SharedPreferences map snapshot and pre-resolved auto-reset interval
+     * so scanning hundreds of call log rows avoids repeated Koin lookups and `prefs.all` copies.
+     */
+    fun getAllSnapshot(context: Context): Map<String, *> = try {
+        getPrefs(context).all
+    } catch (_: Throwable) {
+        emptyMap<String, Any>()
+    }
+
+    fun getDurationFast(
+        snapshot: Map<String, *>,
+        digits10: String,
+        dateMillis: Long,
+        autoResetIntervalMs: Long?,
+        nowMs: Long
+    ): Long {
+        if (digits10.isBlank() || snapshot.isEmpty()) return 0L
+        if (autoResetIntervalMs != null && nowMs - dateMillis > autoResetIntervalMs) return 0L
+
+        val keyExact = "${digits10}_$dateMillis"
+        memoryCache[keyExact]?.let { if (it > 0) return it }
+        (snapshot[keyExact] as? Long)?.takeIf { it > 0L }?.let {
+            memoryCache[keyExact] = it
+            return it
+        }
+
+        val minute = dateMillis / 60000L
+        val keyMinute = "${digits10}_$minute"
+        memoryCache[keyMinute]?.let { if (it > 0) return it }
+        (snapshot[keyMinute] as? Long)?.takeIf { it > 0L }?.let {
+            memoryCache[keyMinute] = it
+            return it
+        }
+
+        (memoryCache["${digits10}_${minute - 1}"] ?: (snapshot["${digits10}_${minute - 1}"] as? Long))
+            ?.takeIf { it > 0L }?.let { return it }
+        (memoryCache["${digits10}_${minute + 1}"] ?: (snapshot["${digits10}_${minute + 1}"] as? Long))
+            ?.takeIf { it > 0L }?.let { return it }
+
+        val latestStr = snapshot["${digits10}_latest"] as? String
+        if (!latestStr.isNullOrBlank()) {
+            val colonIdx = latestStr.indexOf(':')
+            if (colonIdx > 0 && colonIdx < latestStr.length - 1) {
+                val savedDate = latestStr.substring(0, colonIdx).toLongOrNull() ?: 0L
+                val savedDur = latestStr.substring(colonIdx + 1).toLongOrNull() ?: 0L
+                if (savedDur > 0 && kotlin.math.abs(savedDate - dateMillis) <= 180000L) {
+                    return savedDur
+                }
+            }
+        }
+        return 0L
+    }
+
     fun updateProviderDuration(context: Context, number: String, durationSec: Long) {
         if (durationSec <= 0 || !DefaultDialerManager.isCallLogAccessAllowed(context)) return
         val handler = Handler(Looper.getMainLooper())

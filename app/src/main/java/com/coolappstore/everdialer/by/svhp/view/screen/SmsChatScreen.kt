@@ -220,6 +220,7 @@ fun SmsChatScreen(
     }
 
     val settingsVer by prefs.settingsChanged.collectAsState()
+    val fastEngine = remember(settingsVer) { prefs.isFastLogsSmsEnabled() }
     val chatFontSize = remember(settingsVer, address) {
         SmsChatCustomizationManager.getTextSize(prefs, address)
     }
@@ -678,6 +679,109 @@ fun SmsChatScreen(
                 } else {
                     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                    if (fastEngine) {
+                        val pinnedMsgIds = remember(settingsVer) { prefs.getPinnedSmsMessages() }
+                        val starredMsgIds = remember(settingsVer) { prefs.getStarredSmsMessages() }
+                        val showSimInChat = remember(settingsVer) { prefs.isShowSimInChat(context) }
+                        val appCornerRadius = remember(settingsVer) { prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f) }
+                        val bubbleCornerRadius = remember(appCornerRadius) {
+                            if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
+                        }
+                        val outgoingShape = remember(bubbleCornerRadius) {
+                            WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
+                        }
+                        val incomingShape = remember(bubbleCornerRadius) {
+                            WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+                        }
+                        val rowShape = remember(appCornerRadius) {
+                            RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (16f / 28f)).dp)
+                        }
+                        val mmsImageShape = remember(appCornerRadius) {
+                            RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (8f / 28f)).dp)
+                        }
+                        val messageTimes = remember(messages) {
+                            val map = HashMap<Long, String>(messages.size)
+                            for (m in messages) {
+                                map[m.id] = timeFormat.format(Date(m.date))
+                            }
+                            map
+                        }
+                        val reversedItems = remember(chatListItems) { chatListItems.asReversed() }
+                        var activeFastMsgMenuId by remember { mutableStateOf<Long?>(null) }
+
+                        LazyColumn(
+                            state = listState,
+                            reverseLayout = true,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
+                            contentPadding = PaddingValues(
+                                top = statusBarTop + 80.dp + (if (pinnedMessages.isNotEmpty()) 58.dp else 0.dp),
+                                bottom = 108.dp + navBarBottom + (if (pendingCountdown > 0) 64.dp else 0.dp)
+                            )
+                        ) {
+                            items(
+                                items = reversedItems,
+                                key = { item ->
+                                    when (item) {
+                                        is ChatListItem.DateHeader -> "date_${item.dayKey}"
+                                        is ChatListItem.Message -> if (item.message.isMms) "mms_${item.message.id}" else "sms_${item.message.id}"
+                                    }
+                                },
+                                contentType = { item ->
+                                    when (item) {
+                                        is ChatListItem.DateHeader -> "chatDateHeader"
+                                        is ChatListItem.Message -> "chatBubbleFast"
+                                    }
+                                }
+                            ) { item ->
+                                when (item) {
+                                    is ChatListItem.DateHeader -> ChatDateHeader(text = item.title)
+                                    is ChatListItem.Message -> {
+                                        val message = item.message
+                                        com.coolappstore.everdialer.by.svhp.view.components.FastChatBubble(
+                                            message = message,
+                                            timeStr = messageTimes[message.id] ?: timeFormat.format(Date(message.date)),
+                                            fontSize = chatFontSize.sp,
+                                            outgoingCustomColor = customOutgoingColorInt?.let { Color(it) },
+                                            incomingCustomColor = customIncomingColorInt?.let { Color(it) },
+                                            isSelected = selectedMessageIds.contains(message.id),
+                                            isSelectionMode = isSelectionMode,
+                                            isPinned = message.id in pinnedMsgIds,
+                                            isStarred = message.id in starredMsgIds,
+                                            showSimInChat = showSimInChat,
+                                            sortedSims = sortedSims,
+                                            bubbleShape = if (message.isOutgoing) outgoingShape else incomingShape,
+                                            rowShape = rowShape,
+                                            mmsImageShape = mmsImageShape,
+                                            isMenuOpen = activeFastMsgMenuId == message.id && !isSelectionMode,
+                                            onOpenMenu = { activeFastMsgMenuId = message.id },
+                                            onDismissMenu = { if (activeFastMsgMenuId == message.id) activeFastMsgMenuId = null },
+                                            onBubbleClick = {
+                                                if (isSelectionMode) {
+                                                    if (selectedMessageIds.contains(message.id)) {
+                                                        selectedMessageIds.remove(message.id)
+                                                    } else {
+                                                        selectedMessageIds.add(message.id)
+                                                    }
+                                                }
+                                            },
+                                            onSelectClick = {
+                                                if (!selectedMessageIds.contains(message.id)) {
+                                                    selectedMessageIds.add(message.id)
+                                                }
+                                            },
+                                            onCopyClick = { messageToSelect = message },
+                                            onDeleteClick = { messageToDelete = message },
+                                            prefs = prefs,
+                                            smsVM = smsVM
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
                     LazyColumn(
                         state = listState,
                         reverseLayout = true,
@@ -748,6 +852,7 @@ fun SmsChatScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }
@@ -1967,7 +2072,7 @@ private fun formatChatDateHeader(timestamp: Long): String {
 }
 
 @Composable
-private fun ChatDateHeader(text: String, modifier: Modifier = Modifier) {
+internal fun ChatDateHeader(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -1989,7 +2094,7 @@ private fun ChatDateHeader(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-private fun buildClickableMessageText(text: String, linkColor: Color): AnnotatedString {
+internal fun buildClickableMessageText(text: String, linkColor: Color): AnnotatedString {
     val urlPattern = android.util.Patterns.WEB_URL
     return buildAnnotatedString {
         var lastIdx = 0

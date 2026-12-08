@@ -127,6 +127,8 @@ class PreferenceManager(context: Context) {
 
     fun getBoolean(key: String, defaultValue: Boolean) = prefs.getBoolean(key, defaultValue)
     fun setBoolean(key: String, value: Boolean)        { prefs.edit().putBoolean(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
+    fun setBooleanCommit(key: String, value: Boolean)  { prefs.edit().putBoolean(key, value).commit(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
+    fun isFastLogsSmsEnabled(): Boolean                = prefs.getBoolean(KEY_DEBUG_FAST_LOGS_SMS, false)
     fun getString(key: String, defaultValue: String?)  = prefs.getString(key, defaultValue)
     fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_ENGLISH; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getInt(key: String, defaultValue: Int)         = prefs.getInt(key, defaultValue)
@@ -2259,6 +2261,8 @@ class PreferenceManager(context: Context) {
 
         // "I use Ever Dialer btw" alternating search bar placeholder (default true)
         const val KEY_I_USE_EVER_DIALER_BTW        = "i_use_ever_dialer_btw"
+        // Debug: experimental fast Call Logs & SMS engine (default false)
+        const val KEY_DEBUG_FAST_LOGS_SMS          = "debug_fast_logs_sms"
     }
 }
 

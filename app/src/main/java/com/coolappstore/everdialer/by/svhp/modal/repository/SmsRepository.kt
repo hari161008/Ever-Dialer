@@ -34,6 +34,7 @@ class SmsRepository(
         private val MMS_PART_URI = Uri.parse("content://mms/part")
         private const val PDU_HEADER_FROM = 137
         private const val PDU_HEADER_TO = 151
+        private val NON_DIGIT_PLUS_REGEX = Regex("[^0-9+]")
     }
 
     // In-memory cache for contact resolution: phone number -> (displayName, photoUri)
@@ -227,6 +228,289 @@ class SmsRepository(
         }
 
         result
+    }
+
+    override suspend fun getConversationsPaged(limit: Int?): List<SmsConversation> = withContext(Dispatchers.IO) {
+        if (!hasReadSmsPermission()) return@withContext emptyList()
+        ensureContactCacheFast()
+
+        val canonicalMap = getCanonicalAddresses()
+        val result = ArrayList<SmsConversation>(limit ?: 64)
+        val unresolvedIndices = ArrayList<Int>()
+        val unresolvedThreadIds = ArrayList<Long>()
+
+        try {
+            val projection = arrayOf(
+                Telephony.Threads._ID,
+                Telephony.Threads.DATE,
+                Telephony.Threads.MESSAGE_COUNT,
+                Telephony.Threads.RECIPIENT_IDS,
+                Telephony.Threads.SNIPPET,
+                Telephony.Threads.READ,
+                Telephony.Threads.TYPE
+            )
+
+            val cursor = if (limit != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                try {
+                    val args = android.os.Bundle().apply {
+                        putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${Telephony.Threads.DATE} DESC")
+                        putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
+                    }
+                    contentResolver.query(CONVERSATIONS_URI, projection, args, null)
+                } catch (_: Throwable) {
+                    contentResolver.query(CONVERSATIONS_URI, projection, null, null, "${Telephony.Threads.DATE} DESC")
+                }
+            } else {
+                contentResolver.query(CONVERSATIONS_URI, projection, null, null, "${Telephony.Threads.DATE} DESC")
+            }
+
+            cursor?.use { c ->
+                val idCol = c.getColumnIndex(Telephony.Threads._ID)
+                val dateCol = c.getColumnIndex(Telephony.Threads.DATE)
+                val recipientIdsCol = c.getColumnIndex(Telephony.Threads.RECIPIENT_IDS)
+                val snippetCol = c.getColumnIndex(Telephony.Threads.SNIPPET)
+                val readCol = c.getColumnIndex(Telephony.Threads.READ)
+
+                while (c.moveToNext()) {
+                    if (limit != null && result.size >= limit) break
+                    val threadId = if (idCol >= 0) c.getLong(idCol) else continue
+                    var date = if (dateCol >= 0) c.getLong(dateCol) else 0L
+                    if (date > 0 && date < 1000000000000L) {
+                        date *= 1000L
+                    }
+
+                    val rawRecipientIds = if (recipientIdsCol >= 0) c.getString(recipientIdsCol) ?: "" else ""
+                    val recipientIds = if (rawRecipientIds.isBlank()) emptyList() else {
+                        rawRecipientIds.split(" ").mapNotNull { it.trim().toLongOrNull() }
+                    }
+
+                    val addresses = recipientIds.mapNotNull { canonicalMap[it] }.filter { it.isNotBlank() }
+                    val primaryAddress = addresses.firstOrNull() ?: ""
+                    val isRead = if (readCol >= 0) c.getInt(readCol) == 1 else true
+                    val snippet = if (snippetCol >= 0) c.getString(snippetCol) ?: "" else ""
+
+                    if (primaryAddress.isBlank()) {
+                        val cachedAddr = threadAddressCache[threadId]
+                        if (!cachedAddr.isNullOrBlank()) {
+                            val contactInfo = resolveContactFast(cachedAddr)
+                            result.add(
+                                SmsConversation(
+                                    threadId = threadId,
+                                    address = cachedAddr,
+                                    contactName = contactInfo?.first,
+                                    photoUri = contactInfo?.second,
+                                    snippet = snippet,
+                                    date = date,
+                                    unreadCount = if (!isRead) 1 else 0,
+                                    isRead = isRead,
+                                    recipientIds = recipientIds,
+                                    allAddresses = listOf(cachedAddr)
+                                )
+                            )
+                        } else {
+                            unresolvedIndices.add(result.size)
+                            unresolvedThreadIds.add(threadId)
+                            result.add(
+                                SmsConversation(
+                                    threadId = threadId,
+                                    address = "",
+                                    contactName = null,
+                                    photoUri = null,
+                                    snippet = snippet,
+                                    date = date,
+                                    unreadCount = if (!isRead) 1 else 0,
+                                    isRead = isRead,
+                                    recipientIds = recipientIds,
+                                    allAddresses = emptyList()
+                                )
+                            )
+                        }
+                    } else {
+                        threadAddressCache[threadId] = primaryAddress
+                        val contactInfo = resolveContactFast(primaryAddress)
+                        result.add(
+                            SmsConversation(
+                                threadId = threadId,
+                                address = primaryAddress,
+                                contactName = contactInfo?.first,
+                                photoUri = contactInfo?.second,
+                                snippet = snippet,
+                                date = date,
+                                unreadCount = if (!isRead) 1 else 0,
+                                isRead = isRead,
+                                recipientIds = recipientIds,
+                                allAddresses = addresses
+                            )
+                        )
+                    }
+                }
+            }
+
+            if (unresolvedThreadIds.isNotEmpty()) {
+                val batchAddresses = resolveAddressesBatch(unresolvedThreadIds)
+                for (i in unresolvedIndices.indices) {
+                    val idx = unresolvedIndices[i]
+                    val tid = unresolvedThreadIds[i]
+                    val addr = batchAddresses[tid] ?: continue
+                    val contactInfo = resolveContactFast(addr)
+                    result[idx] = result[idx].copy(
+                        address = addr,
+                        contactName = contactInfo?.first,
+                        photoUri = contactInfo?.second,
+                        allAddresses = listOf(addr)
+                    )
+                }
+            }
+        } catch (_: Throwable) {
+            return@withContext fallbackGetConversationsPaged(limit)
+        }
+
+        if (result.isEmpty()) {
+            return@withContext fallbackGetConversationsPaged(limit)
+        }
+
+        result
+    }
+
+    private fun ensureContactCacheFast() {
+        ensureContactObserver()
+        if (contactLookupCache.isNotEmpty()) return
+        try {
+            val projection = arrayOf(
+                ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.PHOTO_URI
+            )
+            contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                projection,
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                val numCol = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                val nameCol = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                val photoCol = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
+                while (cursor.moveToNext()) {
+                    val rawNum = if (numCol >= 0) cursor.getString(numCol) else null
+                    val name = if (nameCol >= 0) cursor.getString(nameCol) else null
+                    val photo = if (photoCol >= 0) cursor.getString(photoCol) else null
+                    if (!rawNum.isNullOrBlank() && !name.isNullOrBlank()) {
+                        val pair = Pair<String?, String?>(name, photo)
+                        contactLookupCache[rawNum] = pair
+                        val normalized = NON_DIGIT_PLUS_REGEX.replace(rawNum, "")
+                        if (normalized.isNotBlank()) {
+                            contactLookupCache[normalized] = pair
+                            if (normalized.length >= 7) {
+                                contactLookupCache[normalized.takeLast(7)] = pair
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (_: Throwable) {}
+    }
+
+    private fun resolveContactFast(phoneNumber: String): Pair<String, String?>? {
+        if (phoneNumber.isBlank()) return null
+        contactLookupCache[phoneNumber]?.let {
+            return if (it.first != null) Pair(it.first!!, it.second) else null
+        }
+        if (phoneNumber.any { it.isLetter() }) {
+            contactLookupCache[phoneNumber] = NO_CONTACT
+            return null
+        }
+        val normalized = NON_DIGIT_PLUS_REGEX.replace(phoneNumber, "")
+        if (normalized.isNotBlank()) {
+            contactLookupCache[normalized]?.let {
+                return if (it.first != null) Pair(it.first!!, it.second) else null
+            }
+            if (normalized.length >= 7) {
+                contactLookupCache[normalized.takeLast(7)]?.let {
+                    return if (it.first != null) Pair(it.first!!, it.second) else null
+                }
+            }
+        }
+        return resolveContact(phoneNumber)
+    }
+
+    private fun resolveAddressesBatch(threadIds: List<Long>): Map<Long, String> {
+        val resolved = HashMap<Long, String>(threadIds.size)
+        for (chunk in threadIds.chunked(200)) {
+            try {
+                val inClause = chunk.joinToString(",")
+                contentResolver.query(
+                    Telephony.Sms.CONTENT_URI,
+                    arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms.ADDRESS),
+                    "${Telephony.Sms.THREAD_ID} IN ($inClause)",
+                    null,
+                    "${Telephony.Sms.DATE} DESC"
+                )?.use { cursor ->
+                    val tidIdx = cursor.getColumnIndex(Telephony.Sms.THREAD_ID)
+                    val addrIdx = cursor.getColumnIndex(Telephony.Sms.ADDRESS)
+                    while (cursor.moveToNext()) {
+                        val tid = cursor.getLong(tidIdx)
+                        if (!resolved.containsKey(tid)) {
+                            val addr = cursor.getString(addrIdx) ?: ""
+                            if (addr.isNotBlank()) {
+                                resolved[tid] = addr
+                                threadAddressCache[tid] = addr
+                            }
+                        }
+                    }
+                }
+            } catch (_: Throwable) {}
+        }
+        return resolved
+    }
+
+    private fun fallbackGetConversationsPaged(limit: Int?): List<SmsConversation> {
+        val conversationsMap = LinkedHashMap<Long, SmsConversation>()
+        try {
+            val projection = arrayOf(
+                Telephony.Sms._ID,
+                Telephony.Sms.THREAD_ID,
+                Telephony.Sms.ADDRESS,
+                Telephony.Sms.BODY,
+                Telephony.Sms.DATE,
+                Telephony.Sms.READ
+            )
+            contentResolver.query(
+                Telephony.Sms.CONTENT_URI,
+                projection,
+                null,
+                null,
+                "${Telephony.Sms.DATE} DESC"
+            )?.use { cursor ->
+                val threadIdCol = cursor.getColumnIndex(Telephony.Sms.THREAD_ID)
+                val addressCol = cursor.getColumnIndex(Telephony.Sms.ADDRESS)
+                val bodyCol = cursor.getColumnIndex(Telephony.Sms.BODY)
+                val dateCol = cursor.getColumnIndex(Telephony.Sms.DATE)
+                val readCol = cursor.getColumnIndex(Telephony.Sms.READ)
+                while (cursor.moveToNext()) {
+                    val threadId = cursor.getLong(threadIdCol)
+                    if (!conversationsMap.containsKey(threadId)) {
+                        if (limit != null && conversationsMap.size >= limit) break
+                        val address = cursor.getString(addressCol) ?: ""
+                        val body = cursor.getString(bodyCol) ?: ""
+                        val date = cursor.getLong(dateCol)
+                        val read = cursor.getInt(readCol)
+                        val contact = resolveContactFast(address)
+                        conversationsMap[threadId] = SmsConversation(
+                            threadId = threadId,
+                            address = address,
+                            contactName = contact?.first,
+                            photoUri = contact?.second,
+                            snippet = body,
+                            date = date,
+                            unreadCount = if (read == 0) 1 else 0,
+                            isRead = read == 1
+                        )
+                    }
+                }
+            }
+        } catch (_: Throwable) {}
+        return conversationsMap.values.sortedByDescending { it.date }
     }
 
     /**

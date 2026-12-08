@@ -107,8 +107,10 @@ import androidx.compose.material.icons.outlined.CallReceived
 import androidx.compose.material.icons.outlined.CallMade
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.filled.Favorite
 import com.ramcosta.composedestinations.generated.destinations.AboutAppScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.DebugSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AutoBackupSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AutoHapticsSettingsScreenDestination
@@ -282,6 +284,8 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Backup And Restore", "Save or restore app configuration, preferences, calling cards, notes, contacts, call logs & recordings", "backup_and_restore", Icons.Default.Backup, GsColorGreen) { it.navigate(BackupSettingsScreenDestination(initialTab = 0)) },
         GlobalSettingsSearchEntry("Auto Backup", "Schedule automatic local or folder backups and auto-cleanup", "auto_backup", Icons.Outlined.CloudSync, Color(0xFF673AB7)) { it.navigate(AutoBackupSettingsScreenDestination) },
         GlobalSettingsSearchEntry("About Ever Dialer", "Version $APP_VERSION · Developer info", "about_app", Icons.Outlined.Info, GsColorBluGrey),
+        GlobalSettingsSearchEntry("Debug", "Fast Call Logs & SMS Engine & experimental options", "debug_settings", Icons.Outlined.BugReport, GsColorOrange) { it.navigate(DebugSettingsScreenDestination()) },
+        GlobalSettingsSearchEntry("Fast Call Logs & SMS Engine", "Debug: Precompute list models off main thread, batch queries & use lightweight rows", "debug_fast_logs_sms", Icons.Outlined.Speed, GsColorOrange, searchKeywords = "debug fast call logs sms lag smooth scroll performance") { it.navigate(DebugSettingsScreenDestination(highlightKey = "debug_fast_logs_sms")) },
 
         // ── App Settings screen ──────────────────────────────────────────────────
         GlobalSettingsSearchEntry("Interesting Settings !", "Call features, Volume DND, network switcher, notes", "app_settings", Icons.Outlined.Tune, GsColorTeal) { it.navigate(AppSettingsScreenDestination()) },

@@ -5,6 +5,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 
 interface ISmsRepository {
     suspend fun getConversations(): List<SmsConversation>
+    suspend fun getConversationsPaged(limit: Int? = null): List<SmsConversation> = getConversations()
     suspend fun getMessagesForThread(threadId: Long): List<SmsMessage>
     suspend fun getOrCreateThreadId(address: String): Long
     suspend fun sendSms(address: String, body: String, subId: Int? = null): Boolean
