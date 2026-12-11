@@ -636,6 +636,7 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 ┈➤ [Raise To Answer](https://github.com/TheLastProject/RaiseToAnswer) — MIT License (Copyright 2020 Sylvia van Os)  
 ┈➤ [Wallpaper Export](https://github.com/cvzi/WallpaperExport) — GNU GPLv3  
 ┈➤ [LineageOS Dialer & Messaging](https://github.com/LineageOS) — Apache License 2.0  
+┈➤ [AukDialer](https://github.com/Victor-root/AukDialer) — GNU GPLv3  
 
 # Fonts Used And Their Licenses Available In Their Respective Website
 

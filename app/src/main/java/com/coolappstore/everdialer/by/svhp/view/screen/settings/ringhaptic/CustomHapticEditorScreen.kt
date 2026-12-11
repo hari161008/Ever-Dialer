@@ -170,6 +170,7 @@ fun CustomHapticEditorScreen(
             }
 
             item("timeline") {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 TimelineVisualizer(
                     beats = beats,
                     elapsedMs = elapsedMs,
@@ -182,9 +183,11 @@ fun CustomHapticEditorScreen(
                         vibrator.vibrate(VibrationEffect.createOneShot(40, amp))
                     },
                 )
+                }
             }
 
             item("rec_controls") {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 RecordingControls(
                     isRecording = isRecording,
                     isCountingDown = isCountingDown,
@@ -234,6 +237,7 @@ fun CustomHapticEditorScreen(
                         expandedIndex = -1
                     },
                 )
+                }
             }
 
             if (beats.isNotEmpty()) {
@@ -249,6 +253,7 @@ fun CustomHapticEditorScreen(
                 }
 
                 itemsIndexed(beats, key = { idx, _ -> idx }) { index, beat ->
+                    com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                     BeatEditorRow(
                         index = index,
                         beat = beat,
@@ -272,9 +277,11 @@ fun CustomHapticEditorScreen(
                             vibrator.vibrate(VibrationEffect.createOneShot(80, beat.amplitude.coerceIn(1, 255)))
                         },
                     )
+                    }
                 }
 
                 item("add_beat") {
+                    com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                     PetalButton(
                         onClick = {
                             val lastOffset = beats.lastOrNull()?.offsetMs ?: 0L
@@ -288,6 +295,7 @@ fun CustomHapticEditorScreen(
                         Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(6.dp))
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Add beat at end"))
+                    }
                     }
                 }
             }

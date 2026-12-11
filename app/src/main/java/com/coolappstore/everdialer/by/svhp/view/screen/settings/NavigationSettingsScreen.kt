@@ -66,6 +66,7 @@ fun NavigationSettingsScreen(
             add(TabOption("calls",      "Calls",      Icons.Outlined.History))
             add(TabOption("contacts",   "Contacts",   Icons.Outlined.Person))
             add(TabOption("sms",        "SMS",        Icons.Outlined.Chat))
+            add(TabOption("voicemail",  "Voicemail",  Icons.Outlined.Voicemail))
             add(TabOption("groups",     "Groups",     Icons.Outlined.Group))
             if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
                 add(TabOption("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
@@ -81,6 +82,7 @@ fun NavigationSettingsScreen(
             "calls"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS, true)
             "contacts"   -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS, true)
             "sms"        -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS, true)
+            "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
             "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
             "recordings" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
             "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)
@@ -114,10 +116,12 @@ fun NavigationSettingsScreen(
         }
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
+        val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
@@ -221,6 +225,7 @@ fun NavigationSettingsScreen(
                     }
                 }
             }
+        }
         }
     }
 

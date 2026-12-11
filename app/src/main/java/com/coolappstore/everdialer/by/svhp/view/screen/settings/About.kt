@@ -130,10 +130,12 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         }
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
+        val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -587,6 +589,19 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
                             onClick = { openLink(context, "https://github.com/LineageOS/android_packages_apps_Messaging") }
                         )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                        )
+                        // 13. AukDialer
+                        RivoListItem(
+                            headline = "AukDialer",
+                            supporting = "Visual Voicemail (OMTP/IMAP) & Voicemail settings · By Victor-root (GPL-3.0)",
+                            leadingIcon = Icons.Outlined.Code,
+                            iconContainerColor = Color(0xFF00897B),
+                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                            onClick = { openLink(context, "https://github.com/Victor-root/AukDialer") }
+                        )
                     }
                 }
             }
@@ -604,6 +619,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
             }
+        }
         }
 
         if (showDonateDialog) {

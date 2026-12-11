@@ -1212,6 +1212,9 @@ fun ContactDetailsScreen(
             }
 
             val cardBg = if (hasCustomPageBg) (if (isDark) Color.Black.copy(alpha = 0.50f) else Color.White.copy(alpha = 0.70f)) else null
+            val isScrollAnimEnabled = remember(settingsVer) {
+                prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
+            }
 
             LazyColumn(
                 state = listState,
@@ -1338,6 +1341,7 @@ fun ContactDetailsScreen(
                         val avatarGlowColor = remember(displayName) {
                             com.coolappstore.everdialer.by.svhp.view.components.avatarColors[kotlin.math.abs(displayName.hashCode()) % com.coolappstore.everdialer.by.svhp.view.components.avatarColors.size]
                         }
+                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                         Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(
                                 modifier = if (isFullWidthSquare) {
@@ -1415,6 +1419,7 @@ fun ContactDetailsScreen(
                                 color = contactNameColor
                             )
                         }
+                        }
                     }
                 }
 
@@ -1423,6 +1428,7 @@ fun ContactDetailsScreen(
                     "quick_actions" -> {
                         if (showQuickActions) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                                 val callTextButtonShape = RoundedCornerShape((appRoundness * (32f / 28f)).dp)
                                 val simPickerButtonShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
@@ -1635,6 +1641,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -1643,6 +1650,7 @@ fun ContactDetailsScreen(
                     "contact_info" -> {
                         if (showContactInfo) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(title = "Contact Info", icon = Icons.Default.Info, containerColor = cardBg) {
                                     if (contact != null) {
                                         contactPhoneNumbers.forEachIndexed { index, number ->
@@ -2270,6 +2278,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -2279,6 +2288,7 @@ fun ContactDetailsScreen(
                     "social" -> {
                         if (showSocial && hasAnySocialApp) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(title = "Social", icon = Icons.Default.Share, containerColor = cardBg) {
                                     val socialScrollState = rememberScrollState()
                                     val isScrollable = socialScrollState.maxValue > 0
@@ -2354,6 +2364,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -2362,6 +2373,7 @@ fun ContactDetailsScreen(
                     "description" -> {
                         if (showDescription) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 val accountsForDescription = remember(contactAccounts, selectedVisibilityAccount) {
                                     val sel = selectedVisibilityAccount
                                     if (sel != null) {
@@ -2641,6 +2653,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -2649,6 +2662,7 @@ fun ContactDetailsScreen(
                     "notes" -> {
                         if (showNotes) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 var currentNote by remember(displayName, displayPhone) {
                                     mutableStateOf(NoteManager.readNote(context, displayName, displayPhone))
                                 }
@@ -2729,6 +2743,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -2737,6 +2752,7 @@ fun ContactDetailsScreen(
                     "events" -> {
                         if (showEvents && contact != null && (contact.events.isNotEmpty() || contact.addresses.isNotEmpty())) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(title = "Events & More", icon = Icons.Default.Event, containerColor = cardBg) {
                                     contact.events.forEachIndexed { index, event ->
                                         val isBirthday = event.type == ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY
@@ -2754,6 +2770,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -2762,6 +2779,7 @@ fun ContactDetailsScreen(
                     "recent_activity" -> {
                         if (showRecentActivity && contactLogs.isNotEmpty()) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(
                                     title = "Recent Activity",
                                     icon = Icons.Default.History,
@@ -2821,6 +2839,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -2832,6 +2851,7 @@ fun ContactDetailsScreen(
                     "choose_sim" -> {
                         if (showChooseSim) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(title = "Choose Sim", icon = Icons.Default.SimCard, containerColor = cardBg) {
                                     RivoListItem(
                                         headline = simChoiceLabel(contactSimChoice),
@@ -2841,6 +2861,7 @@ fun ContactDetailsScreen(
                                         onClick = { showChooseSimDialog = true }
                                     )
                                 }
+                                }
                             }
                         }
                     }
@@ -2849,6 +2870,7 @@ fun ContactDetailsScreen(
                     "calling_backgrounds" -> {
                         if (showCallingBackgrounds) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 val incomingContactBgType = remember(settingsVer, contactSimKey) {
                                     prefs.getString("contact_${contactSimKey}_incoming_bg_type", null)
                                 }
@@ -2876,6 +2898,7 @@ fun ContactDetailsScreen(
                                         onClick = { showBackgroundPfpChoiceDialog = true }
                                     )
                                 }
+                                }
                             }
                         }
                     }
@@ -2885,6 +2908,7 @@ fun ContactDetailsScreen(
                     "ringtone" -> {
                         if (showRingtone && contact != null) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(title = "Ringtone", icon = Icons.Default.MusicNote, containerColor = cardBg) {
                                     RivoListItem(
                                         headline = contactRingtoneLabel,
@@ -2893,6 +2917,7 @@ fun ContactDetailsScreen(
                                         trailingIcon = Icons.Default.ChevronRight,
                                         onClick = { openRingtonePicker() }
                                     )
+                                }
                                 }
                             }
                         }
@@ -2903,6 +2928,7 @@ fun ContactDetailsScreen(
                     "choose_default_number" -> {
                         if (showChooseDefaultNumber && contact != null && contactPhoneNumbers.size > 1) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(title = "Choose Default Number", icon = Icons.Default.Numbers, containerColor = cardBg) {
                                     RivoListItem(
                                         headline = contactDefaultNumber ?: "Ask Every Time",
@@ -2911,6 +2937,7 @@ fun ContactDetailsScreen(
                                         trailingIcon = Icons.Default.ChevronRight,
                                         onClick = { showChooseDefaultNumberDialog = true }
                                     )
+                                }
                                 }
                             }
                         }
@@ -2927,6 +2954,7 @@ fun ContactDetailsScreen(
                         }
                         if (showSavedIn && contact != null && displaySourceAccounts.isNotEmpty()) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(title = "Saved In", icon = Icons.Default.Storage, containerColor = cardBg) {
                                     displaySourceAccounts.forEachIndexed { index, source ->
                                         val icon = when {
@@ -2941,6 +2969,7 @@ fun ContactDetailsScreen(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -2949,6 +2978,7 @@ fun ContactDetailsScreen(
                     "contact_info_settings" -> {
                         if (showContactInfoSettings) {
                             item {
+                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 RivoExpressiveCard(containerColor = cardBg) {
                                     RivoListItem(
                                         headline = "Contact Info Settings",
@@ -2960,6 +2990,7 @@ fun ContactDetailsScreen(
                                             navigator.navigate(ContactInfoSettingsScreenDestination())
                                         }
                                     )
+                                }
                                 }
                             }
                         }

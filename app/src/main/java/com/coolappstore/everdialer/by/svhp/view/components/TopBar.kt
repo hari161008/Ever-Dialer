@@ -598,10 +598,12 @@ fun RivoSettingsScaffold(
     val topBarBackdrop = rememberLayerBackdrop()
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val layoutDir = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val screenEntryTimeMs = remember { android.os.SystemClock.elapsedRealtime() }
 
     CompositionLocalProvider(
         LocalSettingsTopBarBackdrop provides if (needTopBarBackdrop) topBarBackdrop else null,
-        LocalSettingsPillAtBottom provides settingsAtBottom
+        LocalSettingsPillAtBottom provides settingsAtBottom,
+        LocalRivoScreenEntryTimeMs provides screenEntryTimeMs
     ) {
         Scaffold(
             modifier = modifier,

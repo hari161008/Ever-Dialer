@@ -220,6 +220,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var tabShowCalls      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS,      true)) }
     var tabShowContacts   by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS,   true)) }
     var tabShowSms        by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS,        true)) }
+    var tabShowVoicemail  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)) }
     var tabShowGroups     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)) }
     var tabShowRecordings by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)) }
     var tabShowNotes      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)) }
@@ -230,6 +231,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         add(TabOption("calls",      "Calls",      Icons.Outlined.History))
         add(TabOption("contacts",   "Contacts",   Icons.Outlined.Person))
         add(TabOption("sms",        "SMS",        Icons.Outlined.Chat))
+        add(TabOption("voicemail",  "Voicemail",  Icons.Outlined.Voicemail))
         add(TabOption("groups",     "Groups",     Icons.Outlined.Group))
         if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
             add(TabOption("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
@@ -246,7 +248,16 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             val savedKeys = saved?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList()
             val validKeys = tabOptions.map { it.key }
             addAll(savedKeys.filter { it in validKeys })
-            validKeys.forEach { key -> if (key !in this) add(key) }
+            validKeys.forEach { key ->
+                if (key !in this) {
+                    if (key == "voicemail") {
+                        val smsIdx = indexOf("sms")
+                        if (smsIdx >= 0) add(smsIdx + 1, key) else add(key)
+                    } else {
+                        add(key)
+                    }
+                }
+            }
         }
     }
     fun persistTabOrder() {
@@ -261,6 +272,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         tabShowCalls      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS,      true)
         tabShowContacts   = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS,   true)
         tabShowSms        = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SMS,        true)
+        tabShowVoicemail  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)
         tabShowGroups     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)
         tabShowRecordings = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
         tabShowNotes      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)
@@ -453,10 +465,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
         val scrollState = rememberScrollState()
         Box(modifier = Modifier.fillMaxSize()) {
+            com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState)
+                    .then(scrollModifier)
                     .padding(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
@@ -1567,6 +1580,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     }
 
                 // ── App ─────────────────────────────────────────
+                    RivoAnimatedSection(delayMs = 180L) {
                     Column {
                         Text(
                             com.coolappstore.everdialer.by.svhp.controller.util.tr("App"),
@@ -1588,8 +1602,10 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             )
                         }
                     }
+                    }
 
                 Spacer(modifier = Modifier.height(100.dp))
+            }
             }
 
             if (showFloatingColorPicker) {

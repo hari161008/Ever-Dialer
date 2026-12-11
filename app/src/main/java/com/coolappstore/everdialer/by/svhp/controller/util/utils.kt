@@ -905,3 +905,43 @@ fun matchesFuzzySearch(target: String, query: String): Boolean {
     return false
 }
 
+inline fun <T> List<T>.groupedByDay(crossinline dateOf: (T) -> Long): Map<String, List<T>> {
+    val zone = java.util.TimeZone.getDefault()
+    val days = LinkedHashMap<Long, MutableList<T>>()
+    for (item in this) {
+        val date = dateOf(item)
+        val dayBucket = Math.floorDiv(date + zone.getOffset(date), DateUtils.DAY_IN_MILLIS)
+        days.getOrPut(dayBucket) { mutableListOf() } += item
+    }
+    val grouped = LinkedHashMap<String, MutableList<T>>()
+    for (items in days.values) {
+        val header = formatDateHeader(dateOf(items.first()))
+        grouped.getOrPut(header) { mutableListOf() } += items
+    }
+    return grouped
+}
+
+fun getSystemVoicemailNumber(context: Context): String? {
+    val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+        try {
+            val accounts = telecomManager?.callCapablePhoneAccounts.orEmpty()
+            val defaultHandle = telecomManager?.getDefaultOutgoingPhoneAccount(Uri.fromParts("tel", "123", null).scheme)
+            val handle = defaultHandle ?: accounts.firstOrNull()
+            if (handle != null) {
+                val num = telecomManager?.getVoiceMailNumber(handle)
+                if (!num.isNullOrEmpty()) return num
+            }
+        } catch (_: SecurityException) {
+        } catch (_: Exception) {}
+
+        try {
+            val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
+            val num = tm?.voiceMailNumber
+            if (!num.isNullOrEmpty()) return num
+        } catch (_: SecurityException) {
+        } catch (_: Exception) {}
+    }
+    return null
+}
+

@@ -43,6 +43,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManage
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
 import com.coolappstore.everdialer.by.svhp.view.components.*
+import com.coolappstore.everdialer.by.svhp.view.screen.ModernSpeechBubbleShape
 import com.coolappstore.everdialer.by.svhp.view.screen.WindowsPhoneBubbleShape
 import com.coolappstore.everdialer.by.svhp.view.theme.AppFontHelper
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -103,11 +104,15 @@ fun SmsChatCustomizationScreen(
     var textSizeSp by remember(settingsVer, effectiveAddress) {
         mutableFloatStateOf(SmsChatCustomizationManager.getTextSize(prefs, effectiveAddress))
     }
+    var containerStyle by remember(settingsVer, effectiveAddress) {
+        mutableStateOf(SmsChatCustomizationManager.getContainerStyle(prefs, effectiveAddress))
+    }
 
     var showBgOptionsPopup by remember { mutableStateOf(false) }
     var bgEditorMediaState by remember { mutableStateOf<Triple<File, Boolean, String>?>(null) }
     var showBgColorPicker by remember { mutableStateOf(false) }
     var showBubbleColorPicker by remember { mutableStateOf(false) }
+    var showContainerStylePopup by remember { mutableStateOf(false) }
     var bubbleTab by remember { mutableIntStateOf(0) } // 0 = Outgoing, 1 = Incoming
 
     val textAnimEnabled = remember(settingsVer) {
@@ -177,6 +182,7 @@ fun SmsChatCustomizationScreen(
                             outgoingColorInt = null
                             incomingColorInt = null
                             textSizeSp = PreferenceManager.DEFAULT_SMS_CHAT_TEXT_SIZE
+                            containerStyle = SmsChatCustomizationManager.CONTAINER_STYLE_DEFAULT
                             Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Customisation reset to default"), Toast.LENGTH_SHORT).show()
                         }
                     ) {
@@ -242,6 +248,7 @@ fun SmsChatCustomizationScreen(
                                 bgColorInt = bgColorInt,
                                 outgoingColorInt = outgoingColorInt,
                                 incomingColorInt = incomingColorInt,
+                                containerStyle = containerStyle,
                                 textSizeSp = textSizeSp,
                                 contactName = if (isChatSpecific) (contactName ?: address) else "Alex Rivera",
                                 appCornerRadius = appCornerRadius,
@@ -393,12 +400,29 @@ fun SmsChatCustomizationScreen(
                     }
                 }
 
-                // ── Section 2: Bubble Colors ────────────────────────────────────
+                // ── Section 2: Message Container ────────────────────────────────
                 item {
                     RivoAnimatedSection(delayMs = 60L) {
                         Column {
-                            RivoSectionHeader("Bubble Colors")
+                            RivoSectionHeader("Message Container")
                             RivoExpressiveCard {
+                                val styleLabel = if (containerStyle == SmsChatCustomizationManager.CONTAINER_STYLE_BUBBLE) {
+                                    "Bubble"
+                                } else {
+                                    "Default"
+                                }
+                                RivoListItem(
+                                    headline = "Message container style",
+                                    supporting = "Currently: $styleLabel",
+                                    leadingIcon = Icons.Outlined.ChatBubbleOutline,
+                                    iconContainerColor = ColorBlue,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    onClick = { showContainerStylePopup = true }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -782,6 +806,26 @@ fun SmsChatCustomizationScreen(
         )
     }
 
+    if (showContainerStylePopup) {
+        ContainerStylePickerDialog(
+            currentStyle = containerStyle,
+            outgoingColor = outgoingColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.primaryContainer,
+            incomingColor = incomingColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceVariant,
+            appCornerRadius = appCornerRadius,
+            onSelect = { selected ->
+                performAppHaptic(
+                    context,
+                    prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                    prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                )
+                containerStyle = selected
+                SmsChatCustomizationManager.setContainerStyle(prefs, effectiveAddress, selected)
+                showContainerStylePopup = false
+            },
+            onDismiss = { showContainerStylePopup = false }
+        )
+    }
+
     if (showEmojiPickerPreview) {
         ModalBottomSheet(
             onDismissRequest = { showEmojiPickerPreview = false },
@@ -870,6 +914,7 @@ private fun LiveChatPreviewCard(
     bgColorInt: Int?,
     outgoingColorInt: Int?,
     incomingColorInt: Int?,
+    containerStyle: String = SmsChatCustomizationManager.CONTAINER_STYLE_DEFAULT,
     textSizeSp: Float,
     contactName: String,
     appCornerRadius: Float,
@@ -887,14 +932,25 @@ private fun LiveChatPreviewCard(
     val cardRadius = LocalCardCornerRadius.current
     val previewShape = RoundedCornerShape(cardRadius)
 
-    val bubbleCornerRadius = remember(appCornerRadius) {
-        if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
+    val isModernBubble = containerStyle == SmsChatCustomizationManager.CONTAINER_STYLE_BUBBLE
+    val bubbleCornerRadius = remember(appCornerRadius, isModernBubble) {
+        if (appCornerRadius <= 2f) 0.dp
+        else if (isModernBubble) (appCornerRadius * (18f / 28f)).coerceAtLeast(14f).dp
+        else (appCornerRadius * (14f / 28f)).dp
     }
-    val inBubbleShape = remember(bubbleCornerRadius) {
-        WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+    val inBubbleShape = remember(bubbleCornerRadius, isModernBubble) {
+        if (isModernBubble) {
+            ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+        } else {
+            WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+        }
     }
-    val outBubbleShape = remember(bubbleCornerRadius) {
-        WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
+    val outBubbleShape = remember(bubbleCornerRadius, isModernBubble) {
+        if (isModernBubble) {
+            ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
+        } else {
+            WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
+        }
     }
 
     val rawInColor = incomingColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceVariant
@@ -1023,10 +1079,10 @@ private fun LiveChatPreviewCard(
                         ) {
                             Column(
                                 modifier = Modifier.padding(
-                                    start = 12.dp,
+                                    start = if (isModernBubble) 18.dp else 12.dp,
                                     end = 12.dp,
-                                    top = 20.dp,
-                                    bottom = 8.dp
+                                    top = if (isModernBubble) 9.dp else 20.dp,
+                                    bottom = if (isModernBubble) 11.dp else 8.dp
                                 )
                             ) {
                                 val inSampleText = com.coolappstore.everdialer.by.svhp.controller.util.tr("Hey! How does this look?")
@@ -1067,9 +1123,9 @@ private fun LiveChatPreviewCard(
                             Column(
                                 modifier = Modifier.padding(
                                     start = 12.dp,
-                                    end = 12.dp,
-                                    top = 8.dp,
-                                    bottom = 20.dp
+                                    end = if (isModernBubble) 18.dp else 12.dp,
+                                    top = if (isModernBubble) 9.dp else 8.dp,
+                                    bottom = if (isModernBubble) 11.dp else 20.dp
                                 )
                             ) {
                                 val outSampleText = com.coolappstore.everdialer.by.svhp.controller.util.tr("Clean, crisp & matches Ever Dialer!")
@@ -1219,4 +1275,169 @@ private fun LiveChatPreviewCard(
             }
         }
     }
+}
+
+@Composable
+private fun ContainerStylePickerDialog(
+    currentStyle: String,
+    outgoingColor: Color,
+    incomingColor: Color,
+    appCornerRadius: Float,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val defaultRadius = if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
+    val modernRadius = if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (18f / 28f)).coerceAtLeast(14f).dp
+    val lumOut = 0.299f * outgoingColor.red + 0.587f * outgoingColor.green + 0.114f * outgoingColor.blue
+    val outText = if (lumOut > 0.55f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
+    val lumIn = 0.299f * incomingColor.red + 0.587f * incomingColor.green + 0.114f * incomingColor.blue
+    val inText = if (lumIn > 0.55f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Message container style"),
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val options = listOf(
+                    Triple(
+                        SmsChatCustomizationManager.CONTAINER_STYLE_DEFAULT,
+                        "Default",
+                        "Classic Ever Dialer bubble with angled tail"
+                    ),
+                    Triple(
+                        SmsChatCustomizationManager.CONTAINER_STYLE_BUBBLE,
+                        "Bubble",
+                        "Smooth rounded speech bubble with curved bottom tail"
+                    )
+                )
+                options.forEach { (styleKey, title, subtitle) ->
+                    val selected = currentStyle == styleKey
+                    val isBubble = styleKey == SmsChatCustomizationManager.CONTAINER_STYLE_BUBBLE
+                    val inShape = if (isBubble) {
+                        ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = modernRadius)
+                    } else {
+                        WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = defaultRadius)
+                    }
+                    val outShape = if (isBubble) {
+                        ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = modernRadius)
+                    } else {
+                        WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = defaultRadius)
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
+                        border = BorderStroke(
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                            }
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { onSelect(styleKey) }
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                RadioButton(
+                                    selected = selected,
+                                    onClick = { onSelect(styleKey) }
+                                )
+                            }
+
+                            // Mini visual preview matching selected style
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    Surface(
+                                        shape = outShape,
+                                        color = outgoingColor
+                                    ) {
+                                        Text(
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("So cool!"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = outText,
+                                            modifier = Modifier.padding(
+                                                start = 12.dp,
+                                                end = if (isBubble) 17.dp else 12.dp,
+                                                top = if (isBubble) 7.dp else 6.dp,
+                                                bottom = if (isBubble) 8.dp else 14.dp
+                                            )
+                                        )
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Start
+                                ) {
+                                    Surface(
+                                        shape = inShape,
+                                        color = incomingColor
+                                    ) {
+                                        Text(
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Looks awesome!"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = inText,
+                                            modifier = Modifier.padding(
+                                                start = if (isBubble) 17.dp else 12.dp,
+                                                end = 12.dp,
+                                                top = if (isBubble) 7.dp else 14.dp,
+                                                bottom = if (isBubble) 8.dp else 6.dp
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Close"))
+            }
+        }
+    )
 }

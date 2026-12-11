@@ -39,6 +39,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.getPhoneTypeLabel
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -399,6 +400,7 @@ fun ContactEditScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
+                RivoScrollAnimatedItem {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -441,6 +443,7 @@ fun ContactEditScreen(
                         }
                     }
                 }
+                }
             }
 
             
@@ -473,6 +476,8 @@ fun ContactEditScreen(
                     }
                 }
 
+                RivoScrollAnimatedItem {
+                    Column {
                 RivoSectionHeader(title = if (isNewContact) "Storage Location" else "Edit Location")
                 RivoExpressiveCard {
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -576,9 +581,13 @@ fun ContactEditScreen(
                         }
                     }
                 }
+                }
+                }
             }
 
             item {
+                RivoScrollAnimatedItem {
+                    Column {
                 RivoSectionHeader(title = "Identity")
                 RivoExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -649,10 +658,14 @@ fun ContactEditScreen(
                         )
                     }
                 }
+                }
+                }
             }
 
             
             item {
+                RivoScrollAnimatedItem {
+                    Column {
                 RivoSectionHeader(title = "Phone Numbers")
                 RivoExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -702,10 +715,14 @@ fun ContactEditScreen(
                         }
                     }
                 }
+                }
+                }
             }
 
             
             item {
+                RivoScrollAnimatedItem {
+                    Column {
                 RivoSectionHeader(title = "Emails")
                 RivoExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -732,10 +749,14 @@ fun ContactEditScreen(
                         }
                     }
                 }
+                }
+                }
             }
 
             
             item {
+                RivoScrollAnimatedItem {
+                    Column {
                 RivoSectionHeader(title = "Address")
                 RivoExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -762,9 +783,13 @@ fun ContactEditScreen(
                         }
                     }
                 }
+                }
+                }
             }
 
             item {
+                RivoScrollAnimatedItem {
+                    Column {
                 RivoSectionHeader(title = "Birthday")
                 RivoExpressiveCard {
                     AnimatedTypingOutlinedTextField(
@@ -811,9 +836,13 @@ fun ContactEditScreen(
                         )
                     )
                 }
+                }
+                }
             }
             
             item {
+                RivoScrollAnimatedItem {
+                    Column {
                 RivoSectionHeader(title = "Description")
                 RivoExpressiveCard {
                     AnimatedTypingOutlinedTextField(
@@ -831,6 +860,8 @@ fun ContactEditScreen(
                         minLines = 3,
                         maxLines = 6
                     )
+                }
+                }
                 }
             }
 

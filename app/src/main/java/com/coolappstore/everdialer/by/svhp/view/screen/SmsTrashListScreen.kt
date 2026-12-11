@@ -44,6 +44,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.formatDate
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
@@ -167,6 +168,7 @@ fun SmsTrashListScreen(
                             bottomEnd = if (isLast) 20.dp else 4.dp
                         )
 
+                        RivoScrollAnimatedItem {
                         Surface(
                             shape = itemShape,
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -233,6 +235,7 @@ fun SmsTrashListScreen(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                     item {

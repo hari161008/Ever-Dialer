@@ -69,16 +69,19 @@ fun AutoHapticsSettingsScreen(
         },
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
+        val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
 
             // Hero
+            com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = petalContainerShape(),
@@ -105,8 +108,10 @@ fun AutoHapticsSettingsScreen(
                     )
                 }
             }
+            }
 
             // Enable toggle
+            com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
             PetalGroup {
                 row { position ->
                     PetalGroupToggleRow(
@@ -126,8 +131,10 @@ fun AutoHapticsSettingsScreen(
                     )
                 }
             }
+            }
 
             // Sliders
+            com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
             PetalGroup {
                 row { position ->
                     Surface(
@@ -222,8 +229,10 @@ fun AutoHapticsSettingsScreen(
                     }
                 }
             }
+            }
 
             // Info
+            com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
             Surface(
                 color = featureColor.copy(alpha = 0.12f),
                 shape = petalContainerShape(),
@@ -241,6 +250,8 @@ fun AutoHapticsSettingsScreen(
                     }
                 }
             }
+            }
+        }
         }
     }
 }

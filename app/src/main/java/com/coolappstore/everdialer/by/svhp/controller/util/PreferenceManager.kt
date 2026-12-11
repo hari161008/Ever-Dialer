@@ -128,7 +128,6 @@ class PreferenceManager(context: Context) {
     fun getBoolean(key: String, defaultValue: Boolean) = prefs.getBoolean(key, defaultValue)
     fun setBoolean(key: String, value: Boolean)        { prefs.edit().putBoolean(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun setBooleanCommit(key: String, value: Boolean)  { prefs.edit().putBoolean(key, value).commit(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
-    fun isFastLogsSmsEnabled(): Boolean                = prefs.getBoolean(KEY_DEBUG_FAST_LOGS_SMS, false)
     fun getString(key: String, defaultValue: String?)  = prefs.getString(key, defaultValue)
     fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_ENGLISH; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getInt(key: String, defaultValue: Int)         = prefs.getInt(key, defaultValue)
@@ -1456,7 +1455,16 @@ class PreferenceManager(context: Context) {
             if (raw.isNullOrBlank()) return fallback
             val parsed = raw.split(",").map { it.trim() }.filter { it.isNotBlank() }
             val merged = parsed.toMutableList()
-            fallback.forEach { key -> if (key !in merged) merged.add(key) }
+            fallback.forEach { key ->
+                if (key !in merged) {
+                    if (key == "voicemail") {
+                        val smsIdx = merged.indexOf("sms")
+                        if (smsIdx >= 0) merged.add(smsIdx + 1, key) else merged.add(key)
+                    } else {
+                        merged.add(key)
+                    }
+                }
+            }
             return merged.filter { it in fallback }
         }
 
@@ -1812,17 +1820,23 @@ class PreferenceManager(context: Context) {
         const val KEY_TAB_SHOW_CALLS           = "tab_show_calls"
         const val KEY_TAB_SHOW_CONTACTS        = "tab_show_contacts"
         const val KEY_TAB_SHOW_SMS             = "tab_show_sms"
+        const val KEY_TAB_SHOW_VOICEMAIL       = "tab_show_voicemail"
         const val KEY_TAB_SHOW_GROUPS          = "tab_show_groups"
         const val KEY_TAB_SHOW_RECORDINGS      = "tab_show_recordings"
         const val KEY_TAB_SHOW_NOTES           = "tab_show_notes"
         const val KEY_TAB_SHOW_DIALPAD         = "tab_show_dialpad"
-        // Comma-separated list of tab keys (favorites, calls, contacts, sms, groups, recordings, notes, dialpad)
+        // Comma-separated list of tab keys (favorites, calls, contacts, sms, voicemail, groups, recordings, notes, dialpad)
         // describing the order tabs appear in the bottom navigation bar.
         const val KEY_TAB_ORDER                = "tab_order"
         const val KEY_MISSED_CALL_RESET_TIME   = "missed_call_reset_time"
         const val KEY_NEW_CALL_LOGS_LOGIC      = "new_call_logs_logic"
         const val KEY_NEW_CONTACTS_LOGIC       = "new_contacts_logic"
-        const val DEFAULT_TAB_ORDER            = "favorites,calls,contacts,sms,groups,recordings,notes,dialpad"
+        const val DEFAULT_TAB_ORDER            = "favorites,calls,contacts,sms,voicemail,groups,recordings,notes,dialpad"
+
+        // Voicemail settings
+        const val KEY_VOICEMAIL_NUMBER         = "voicemail_number"
+        const val KEY_VOICEMAIL_VIBRATION      = "voicemail_vibration"
+        const val KEY_VOICEMAIL_RINGTONE       = "voicemail_ringtone"
         // Passwords & Security / Biometrics
         const val KEY_BIOMETRICS_TYPE          = "biometrics_type"         // "system" | "pin" | "password" | "pattern" | ""
         const val KEY_BIOMETRICS_PIN           = "biometrics_pin"
@@ -2277,8 +2291,6 @@ class PreferenceManager(context: Context) {
 
         // "I use Ever Dialer btw" alternating search bar placeholder (default true)
         const val KEY_I_USE_EVER_DIALER_BTW        = "i_use_ever_dialer_btw"
-        // Debug: experimental fast Call Logs & SMS engine (default false)
-        const val KEY_DEBUG_FAST_LOGS_SMS          = "debug_fast_logs_sms"
     }
 }
 

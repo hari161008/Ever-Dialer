@@ -72,22 +72,29 @@ fun RingHapticScreen(
         },
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
+        val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
 
             // Permission Card (only shown when READ_PHONE_STATE is not granted)
-            PhonePermissionCard()
+            com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                PhonePermissionCard()
+            }
 
             // System Vibration Notice Card
-            SystemHapticsNoticeCard()
+            com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                SystemHapticsNoticeCard()
+            }
 
             // Incoming Call Whole Container
+            com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
             PetalGroup {
                 row { position ->
                     PetalGroupToggleRow(
@@ -167,6 +174,8 @@ fun RingHapticScreen(
                     )
                 }
             }
+            }
+        }
         }
     }
 }

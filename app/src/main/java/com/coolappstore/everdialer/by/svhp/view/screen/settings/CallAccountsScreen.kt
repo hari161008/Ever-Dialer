@@ -75,6 +75,7 @@ fun CallAccountsScreen(
             }
 
             item {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 RivoExpressiveCard {
                     RivoListItem(
@@ -97,6 +98,7 @@ fun CallAccountsScreen(
                             }
                         }
                     )
+                }
                 }
             }
 

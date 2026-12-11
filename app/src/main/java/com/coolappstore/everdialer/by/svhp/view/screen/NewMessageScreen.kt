@@ -32,6 +32,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -255,6 +256,7 @@ fun NewMessageScreen(
                     items(filteredContacts, key = { it.id }) { contact ->
                         val primaryNumber = contact.phoneNumbers.firstOrNull() ?: ""
                         var rowCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                        RivoScrollAnimatedItem {
                         Surface(
                             onClick = {
                                 if (primaryNumber.isNotBlank()) {
@@ -306,6 +308,7 @@ fun NewMessageScreen(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }

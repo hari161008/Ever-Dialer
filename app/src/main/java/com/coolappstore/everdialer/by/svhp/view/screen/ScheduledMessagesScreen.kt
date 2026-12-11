@@ -73,6 +73,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.ScheduledSmsManager
 import com.coolappstore.everdialer.by.svhp.modal.data.ScheduledSmsEntry
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
@@ -235,6 +236,7 @@ fun ScheduledMessagesScreen(
                         }
                     }
 
+                    RivoScrollAnimatedItem {
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -356,6 +358,7 @@ fun ScheduledMessagesScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

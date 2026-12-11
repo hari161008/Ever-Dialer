@@ -55,6 +55,7 @@ fun TabSectionsDialog(
     var tabShowCalls      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS,      true)) }
     var tabShowContacts   by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS,   true)) }
     var tabShowSms        by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS,        true)) }
+    var tabShowVoicemail  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)) }
     var tabShowGroups     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)) }
     var tabShowRecordings by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)) }
     var tabShowNotes      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)) }
@@ -71,6 +72,7 @@ fun TabSectionsDialog(
             add(TabSectionItem("calls",      "Calls",      Icons.Outlined.History))
             add(TabSectionItem("contacts",   "Contacts",   Icons.Outlined.Person))
             add(TabSectionItem("sms",        "SMS",        Icons.Outlined.Chat))
+            add(TabSectionItem("voicemail",  "Voicemail",  Icons.Outlined.Voicemail))
             add(TabSectionItem("groups",     "Groups",     Icons.Outlined.Group))
             if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
                 add(TabSectionItem("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
@@ -86,7 +88,16 @@ fun TabSectionsDialog(
             val savedKeys = saved?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList()
             val validKeys = tabOptions.map { it.key }
             addAll(savedKeys.filter { it in validKeys })
-            validKeys.forEach { key -> if (key !in this) add(key) }
+            validKeys.forEach { key ->
+                if (key !in this) {
+                    if (key == "voicemail") {
+                        val smsIdx = indexOf("sms")
+                        if (smsIdx >= 0) add(smsIdx + 1, key) else add(key)
+                    } else {
+                        add(key)
+                    }
+                }
+            }
         }
     }
 
@@ -99,6 +110,7 @@ fun TabSectionsDialog(
         "calls"      -> tabShowCalls
         "contacts"   -> tabShowContacts
         "sms"        -> tabShowSms
+        "voicemail"  -> tabShowVoicemail
         "groups"     -> tabShowGroups
         "recordings" -> tabShowRecordings
         "notes"      -> tabShowNotes
@@ -112,6 +124,7 @@ fun TabSectionsDialog(
             "calls"      -> { tabShowCalls = value;      prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS,      value) }
             "contacts"   -> { tabShowContacts = value;   prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS,   value) }
             "sms"        -> { tabShowSms = value;        prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SMS,        value) }
+            "voicemail"  -> { tabShowVoicemail = value;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  value) }
             "groups"     -> { tabShowGroups = value;     prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     value) }
             "recordings" -> { tabShowRecordings = value; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, value) }
             "notes"      -> { tabShowNotes = value;      prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      value) }
@@ -128,6 +141,7 @@ fun TabSectionsDialog(
         tabShowCalls      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS,      true)
         tabShowContacts   = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS,   true)
         tabShowSms        = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SMS,        true)
+        tabShowVoicemail  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)
         tabShowGroups     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)
         tabShowRecordings = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
         tabShowNotes      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)
@@ -556,6 +570,7 @@ fun DefaultTabSectionDialog(
             TabSectionItem("calls",      "Calls",      Icons.Outlined.History),
             TabSectionItem("contacts",   "Contacts",   Icons.Outlined.Person),
             TabSectionItem("sms",        "SMS",        Icons.Outlined.Chat),
+            TabSectionItem("voicemail",  "Voicemail",  Icons.Outlined.Voicemail),
             TabSectionItem("groups",     "Groups",     Icons.Outlined.Group),
             TabSectionItem("recordings", "Recordings", Icons.Outlined.FiberManualRecord),
             TabSectionItem("notes",      "Note",       Icons.Outlined.Note)
@@ -569,6 +584,7 @@ fun DefaultTabSectionDialog(
                 "calls"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS, true)
                 "contacts"   -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS, true)
                 "sms"        -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS, true)
+                "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
                 "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
                 "recordings" -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
                 "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)

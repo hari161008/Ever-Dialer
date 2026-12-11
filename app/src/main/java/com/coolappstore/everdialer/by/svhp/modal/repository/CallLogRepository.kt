@@ -149,7 +149,7 @@ class CallLogRepository(
                 context, android.Manifest.permission.READ_CALL_LOG
             ) == android.content.pm.PackageManager.PERMISSION_GRANTED
         if (!hasPermission) null
-        else if (prefs.isFastLogsSmsEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val queryArgs = android.os.Bundle().apply {
                 putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${CallLog.Calls.DATE} DESC")
                 putInt(ContentResolver.QUERY_ARG_LIMIT, 1)
@@ -377,21 +377,18 @@ class CallLogRepository(
             CallLog.Calls.PHONE_ACCOUNT_ID
         )
 
-        val fastEngine = prefs.isFastLogsSmsEnabled()
         val blockedList = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.getBlockedList(context, prefs)
         val blockedNormalized = blockedList.map { it.replace(" ", "").replace("-", "").trim() }.filter { it.isNotEmpty() }
-        val blockedSet = if (fastEngine) blockedNormalized.toHashSet() else emptySet()
-        val missedDurationSnapshot = if (fastEngine) {
-            com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getAllSnapshot(context)
-        } else emptyMap<String, Any>()
-        val autoResetIntervalMs = if (fastEngine && prefs.getBoolean(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_ENABLED, false)) {
+        val blockedSet = blockedNormalized.toHashSet()
+        val missedDurationSnapshot = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getAllSnapshot(context)
+        val autoResetIntervalMs = if (prefs.getBoolean(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_ENABLED, false)) {
             val value = prefs.getInt(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_VALUE, 24).coerceAtLeast(1)
             val unit = prefs.getString(PreferenceManager.KEY_AUTO_RESET_MISSED_CALL_DURATION_UNIT, "hours") ?: "hours"
             if (unit == "days") value * 86400000L else value * 3600000L
         } else null
-        val nowMs = if (fastEngine) System.currentTimeMillis() else 0L
+        val nowMs = System.currentTimeMillis()
 
-        val cursor = if (fastEngine && limit != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val cursor = if (limit != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 val queryArgs = android.os.Bundle().apply {
                     putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${CallLog.Calls.DATE} DESC")
@@ -445,57 +442,32 @@ class CallLogRepository(
                 var duration = c.getLong(durationIdx)
 
                 val digits = number.filter { it.isDigit() }
-                val effectiveType: Int
-                if (fastEngine) {
-                    val isBlockedNumber = if (blockedNormalized.isEmpty() || number.isBlank()) {
-                        false
-                    } else {
-                        val targetNum = buildString(number.length) {
-                            for (ch in number) {
-                                if (ch != ' ' && ch != '-' && !ch.isWhitespace()) append(ch)
-                            }
-                        }
-                        targetNum.isNotEmpty() && (
-                            targetNum in blockedSet ||
-                            blockedNormalized.any { blocked -> targetNum.endsWith(blocked) || blocked.endsWith(targetNum) }
-                        )
-                    }
-                    effectiveType = if (type == CallLog.Calls.BLOCKED_TYPE || ((type == CallLog.Calls.MISSED_TYPE || type == 5 /* REJECTED */) && isBlockedNumber)) {
-                        CallLog.Calls.BLOCKED_TYPE
-                    } else {
-                        type
-                    }
-                    if ((effectiveType == CallLog.Calls.MISSED_TYPE || effectiveType == CallLog.Calls.BLOCKED_TYPE) && duration <= 0L) {
-                        duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDurationFast(
-                            snapshot = missedDurationSnapshot,
-                            digits10 = if (digits.length > 10) digits.substring(digits.length - 10) else digits,
-                            dateMillis = date,
-                            autoResetIntervalMs = autoResetIntervalMs,
-                            nowMs = nowMs
-                        )
-                    }
+                val isBlockedNumber = if (blockedNormalized.isEmpty() || number.isBlank()) {
+                    false
                 } else {
-                    val isNewLogic = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false)
-                    if (isNewLogic) {
-                        effectiveType = type
-                        if (type == CallLog.Calls.MISSED_TYPE && duration <= 0L) {
-                            duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDuration(context, number, date)
-                        }
-                    } else {
-                        val targetNum = number.replace(" ", "").replace("-", "").trim()
-                        val isBlockedNumber = targetNum.isNotEmpty() && blockedNormalized.any { blocked ->
-                            targetNum.endsWith(blocked) || blocked.endsWith(targetNum)
-                        }
-                        effectiveType = if (type == CallLog.Calls.BLOCKED_TYPE || ((type == CallLog.Calls.MISSED_TYPE || type == 5 /* REJECTED */) && isBlockedNumber)) {
-                            CallLog.Calls.BLOCKED_TYPE
-                        } else {
-                            type
-                        }
-
-                        if ((effectiveType == CallLog.Calls.MISSED_TYPE || effectiveType == CallLog.Calls.BLOCKED_TYPE) && duration <= 0L) {
-                            duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDuration(context, number, date)
+                    val targetNum = buildString(number.length) {
+                        for (ch in number) {
+                            if (ch != ' ' && ch != '-' && !ch.isWhitespace()) append(ch)
                         }
                     }
+                    targetNum.isNotEmpty() && (
+                        targetNum in blockedSet ||
+                        blockedNormalized.any { blocked -> targetNum.endsWith(blocked) || blocked.endsWith(targetNum) }
+                    )
+                }
+                val effectiveType = if (type == CallLog.Calls.BLOCKED_TYPE || ((type == CallLog.Calls.MISSED_TYPE || type == 5 /* REJECTED */) && isBlockedNumber)) {
+                    CallLog.Calls.BLOCKED_TYPE
+                } else {
+                    type
+                }
+                if ((effectiveType == CallLog.Calls.MISSED_TYPE || effectiveType == CallLog.Calls.BLOCKED_TYPE) && duration <= 0L) {
+                    duration = com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.getDurationFast(
+                        snapshot = missedDurationSnapshot,
+                        digits10 = if (digits.length > 10) digits.substring(digits.length - 10) else digits,
+                        dateMillis = date,
+                        autoResetIntervalMs = autoResetIntervalMs,
+                        nowMs = nowMs
+                    )
                 }
 
                 rows.add(

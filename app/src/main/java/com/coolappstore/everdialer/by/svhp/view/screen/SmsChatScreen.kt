@@ -220,7 +220,6 @@ fun SmsChatScreen(
     }
 
     val settingsVer by prefs.settingsChanged.collectAsState()
-    val fastEngine = remember(settingsVer) { prefs.isFastLogsSmsEnabled() }
     val chatFontSize = remember(settingsVer, address) {
         SmsChatCustomizationManager.getTextSize(prefs, address)
     }
@@ -236,6 +235,10 @@ fun SmsChatScreen(
     val customIncomingColorInt = remember(settingsVer, address) {
         SmsChatCustomizationManager.getIncomingBubbleColor(prefs, address)
     }
+    val containerStyle = remember(settingsVer, address) {
+        SmsChatCustomizationManager.getContainerStyle(prefs, address)
+    }
+    val isModernBubbleStyle = containerStyle == SmsChatCustomizationManager.CONTAINER_STYLE_BUBBLE
     val sendDelaySeconds = remember(settingsVer) {
         prefs.getInt(PreferenceManager.KEY_SMS_SEND_DELAY_SECONDS, 0)
     }
@@ -743,111 +746,47 @@ fun SmsChatScreen(
                     }
                 } else {
                     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-                    if (fastEngine) {
-                        val pinnedMsgIds = remember(settingsVer) { prefs.getPinnedSmsMessages() }
-                        val starredMsgIds = remember(settingsVer) { prefs.getStarredSmsMessages() }
-                        val showSimInChat = remember(settingsVer) { prefs.isShowSimInChat(context) }
-                        val appCornerRadius = remember(settingsVer) { prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f) }
-                        val bubbleCornerRadius = remember(appCornerRadius) {
-                            if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
-                        }
-                        val outgoingShape = remember(bubbleCornerRadius) {
+                    val pinnedMsgIds = remember(settingsVer) { prefs.getPinnedSmsMessages() }
+                    val starredMsgIds = remember(settingsVer) { prefs.getStarredSmsMessages() }
+                    val showSimInChat = remember(settingsVer) { prefs.isShowSimInChat(context) }
+                    val appCornerRadius = remember(settingsVer) { prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f) }
+                    val bubbleCornerRadius = remember(appCornerRadius) {
+                        if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
+                    }
+                    val modernBubbleRadius = remember(appCornerRadius) {
+                        if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (18f / 28f)).coerceAtLeast(14f).dp
+                    }
+                    val outgoingShape = remember(isModernBubbleStyle, bubbleCornerRadius, modernBubbleRadius) {
+                        if (isModernBubbleStyle) {
+                            ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = modernBubbleRadius)
+                        } else {
                             WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
                         }
-                        val incomingShape = remember(bubbleCornerRadius) {
+                    }
+                    val incomingShape = remember(isModernBubbleStyle, bubbleCornerRadius, modernBubbleRadius) {
+                        if (isModernBubbleStyle) {
+                            ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = modernBubbleRadius)
+                        } else {
                             WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
                         }
-                        val rowShape = remember(appCornerRadius) {
-                            RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (16f / 28f)).dp)
+                    }
+                    val rowShape = remember(appCornerRadius) {
+                        RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (16f / 28f)).dp)
+                    }
+                    val mmsImageShape = remember(appCornerRadius) {
+                        RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (8f / 28f)).dp)
+                    }
+                    val messageTimes = remember(messages) {
+                        val map = HashMap<Long, String>(messages.size)
+                        for (m in messages) {
+                            val timeKey = if (m.isMms) -m.id - 1L else m.id
+                            map[timeKey] = timeFormat.format(Date(m.date))
                         }
-                        val mmsImageShape = remember(appCornerRadius) {
-                            RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (8f / 28f)).dp)
-                        }
-                        val messageTimes = remember(messages) {
-                            val map = HashMap<Long, String>(messages.size)
-                            for (m in messages) {
-                                val timeKey = if (m.isMms) -m.id - 1L else m.id
-                                map[timeKey] = timeFormat.format(Date(m.date))
-                            }
-                            map
-                        }
-                        val reversedItems = remember(chatListItems) { chatListItems.asReversed() }
-                        var activeFastMsgMenuId by remember { mutableStateOf<Long?>(null) }
+                        map
+                    }
+                    val reversedItems = remember(chatListItems) { chatListItems.asReversed() }
+                    var activeFastMsgMenuId by remember { mutableStateOf<Long?>(null) }
 
-                        LazyColumn(
-                            state = listState,
-                            reverseLayout = true,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
-                            contentPadding = PaddingValues(
-                                top = statusBarTop + 80.dp + (if (pinnedMessages.isNotEmpty()) 58.dp else 0.dp),
-                                bottom = 108.dp + bottomInsetDp + (if (pendingCountdown > 0) 64.dp else 0.dp)
-                            )
-                        ) {
-                            items(
-                                items = reversedItems,
-                                key = { item ->
-                                    when (item) {
-                                        is ChatListItem.DateHeader -> "date_${item.dayKey}"
-                                        is ChatListItem.Message -> if (item.message.isMms) "mms_${item.message.id}" else "sms_${item.message.id}"
-                                    }
-                                },
-                                contentType = { item ->
-                                    when (item) {
-                                        is ChatListItem.DateHeader -> "chatDateHeader"
-                                        is ChatListItem.Message -> "chatBubbleFast"
-                                    }
-                                }
-                            ) { item ->
-                                when (item) {
-                                    is ChatListItem.DateHeader -> ChatDateHeader(text = item.title)
-                                    is ChatListItem.Message -> {
-                                        val message = item.message
-                                        val timeKey = if (message.isMms) -message.id - 1L else message.id
-                                        com.coolappstore.everdialer.by.svhp.view.components.FastChatBubble(
-                                            message = message,
-                                            timeStr = messageTimes[timeKey] ?: timeFormat.format(Date(message.date)),
-                                            fontSize = chatFontSize.sp,
-                                            outgoingCustomColor = customOutgoingColorInt?.let { Color(it) },
-                                            incomingCustomColor = customIncomingColorInt?.let { Color(it) },
-                                            isSelected = selectedMessageIds.contains(message.id),
-                                            isSelectionMode = isSelectionMode,
-                                            isPinned = message.id in pinnedMsgIds,
-                                            isStarred = message.id in starredMsgIds,
-                                            showSimInChat = showSimInChat,
-                                            sortedSims = sortedSims,
-                                            bubbleShape = if (message.isOutgoing) outgoingShape else incomingShape,
-                                            rowShape = rowShape,
-                                            mmsImageShape = mmsImageShape,
-                                            isMenuOpen = activeFastMsgMenuId == message.id && !isSelectionMode,
-                                            onOpenMenu = { activeFastMsgMenuId = message.id },
-                                            onDismissMenu = { if (activeFastMsgMenuId == message.id) activeFastMsgMenuId = null },
-                                            onBubbleClick = {
-                                                if (isSelectionMode) {
-                                                    if (selectedMessageIds.contains(message.id)) {
-                                                        selectedMessageIds.remove(message.id)
-                                                    } else {
-                                                        selectedMessageIds.add(message.id)
-                                                    }
-                                                }
-                                            },
-                                            onSelectClick = {
-                                                if (!selectedMessageIds.contains(message.id)) {
-                                                    selectedMessageIds.add(message.id)
-                                                }
-                                            },
-                                            onCopyClick = { messageToSelect = message },
-                                            onDeleteClick = { messageToDelete = message },
-                                            prefs = prefs,
-                                            smsVM = smsVM
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    } else {
                     LazyColumn(
                         state = listState,
                         reverseLayout = true,
@@ -861,39 +800,44 @@ fun SmsChatScreen(
                         )
                     ) {
                         items(
-                            items = chatListItems.asReversed(),
+                            items = reversedItems,
                             key = { item ->
                                 when (item) {
                                     is ChatListItem.DateHeader -> "date_${item.dayKey}"
                                     is ChatListItem.Message -> if (item.message.isMms) "mms_${item.message.id}" else "sms_${item.message.id}"
                                 }
+                            },
+                            contentType = { item ->
+                                when (item) {
+                                    is ChatListItem.DateHeader -> "chatDateHeader"
+                                    is ChatListItem.Message -> "chatBubbleFast"
+                                }
                             }
                         ) { item ->
-                            val itemAnimModifier = Modifier.animateItem(
-                                fadeInSpec = tween(200, easing = FastOutSlowInEasing),
-                                placementSpec = null,
-                                fadeOutSpec = tween(200, easing = FastOutLinearInEasing)
-                            )
                             when (item) {
-                                is ChatListItem.DateHeader -> {
-                                    ChatDateHeader(
-                                        text = item.title,
-                                        modifier = itemAnimModifier
-                                    )
-                                }
+                                is ChatListItem.DateHeader -> ChatDateHeader(text = item.title)
                                 is ChatListItem.Message -> {
                                     val message = item.message
-                                    ChatBubble(
-                                        modifier = itemAnimModifier,
+                                    val timeKey = if (message.isMms) -message.id - 1L else message.id
+                                    com.coolappstore.everdialer.by.svhp.view.components.FastChatBubble(
                                         message = message,
-                                        timeStr = timeFormat.format(Date(message.date)),
+                                        timeStr = messageTimes[timeKey] ?: timeFormat.format(Date(message.date)),
                                         fontSize = chatFontSize.sp,
                                         outgoingCustomColor = customOutgoingColorInt?.let { Color(it) },
                                         incomingCustomColor = customIncomingColorInt?.let { Color(it) },
                                         isSelected = selectedMessageIds.contains(message.id),
                                         isSelectionMode = isSelectionMode,
-                                        hasTwoSims = sortedSims.size == 2,
+                                        isPinned = message.id in pinnedMsgIds,
+                                        isStarred = message.id in starredMsgIds,
+                                        showSimInChat = showSimInChat,
                                         sortedSims = sortedSims,
+                                        bubbleShape = if (message.isOutgoing) outgoingShape else incomingShape,
+                                        isModernBubble = isModernBubbleStyle,
+                                        rowShape = rowShape,
+                                        mmsImageShape = mmsImageShape,
+                                        isMenuOpen = activeFastMsgMenuId == message.id && !isSelectionMode,
+                                        onOpenMenu = { activeFastMsgMenuId = message.id },
+                                        onDismissMenu = { if (activeFastMsgMenuId == message.id) activeFastMsgMenuId = null },
                                         onBubbleClick = {
                                             if (isSelectionMode) {
                                                 if (selectedMessageIds.contains(message.id)) {
@@ -908,17 +852,14 @@ fun SmsChatScreen(
                                                 selectedMessageIds.add(message.id)
                                             }
                                         },
-                                        onCopyClick = {
-                                            messageToSelect = message
-                                        },
-                                        onDeleteClick = {
-                                            messageToDelete = message
-                                        }
+                                        onCopyClick = { messageToSelect = message },
+                                        onDeleteClick = { messageToDelete = message },
+                                        prefs = prefs,
+                                        smsVM = smsVM
                                     )
                                 }
                             }
                         }
-                    }
                     }
                 }
             }
@@ -2279,7 +2220,7 @@ internal fun buildClickableMessageText(
  * tears down its compositing layer.
  */
 @Composable
-private fun Modifier.softDropShadow(
+internal fun Modifier.softDropShadow(
     shape: Shape,
     elevation: Dp = 6.dp,
     isDark: Boolean = false,
@@ -2455,311 +2396,118 @@ internal class WindowsPhoneBubbleShape(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun ChatBubble(
-    modifier: Modifier = Modifier,
-    message: SmsMessage,
-    timeStr: String,
-    fontSize: TextUnit,
-    outgoingCustomColor: Color? = null,
-    incomingCustomColor: Color? = null,
-    isSelected: Boolean,
-    isSelectionMode: Boolean,
-    hasTwoSims: Boolean = false,
-    sortedSims: List<SubscriptionInfo> = emptyList(),
-    onBubbleClick: () -> Unit,
-    onSelectClick: () -> Unit,
-    onCopyClick: () -> Unit,
-    onDeleteClick: () -> Unit
-) {
-    val isOut = message.isOutgoing
-    val baseBubbleColor = if (isOut) {
-        outgoingCustomColor ?: MaterialTheme.colorScheme.primaryContainer
-    } else {
-        incomingCustomColor ?: MaterialTheme.colorScheme.surfaceVariant
-    }
-    val targetBubbleColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else baseBubbleColor
-    val bubbleColor by animateColorAsState(
-        targetValue = targetBubbleColor,
-        animationSpec = tween(250),
-        label = "BubbleColor"
-    )
-    val rowBg by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
-        animationSpec = tween(250),
-        label = "RowBg"
-    )
-    val textColor = if (outgoingCustomColor != null || incomingCustomColor != null) {
-        val lum = 0.299f * baseBubbleColor.red + 0.587f * baseBubbleColor.green + 0.114f * baseBubbleColor.blue
-        if (lum > 0.55f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
-    } else {
-        if (isOut) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val timeColor = textColor.copy(alpha = 0.7f)
+internal class ModernSpeechBubbleShape(
+    private val isOutgoing: Boolean,
+    private val cornerRadius: Dp = 18.dp,
+    private val tailWidth: Dp = 7.dp,
+    private val tailDrop: Dp = 2.dp
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ): Outline {
+        val w = size.width
+        val h = size.height
+        val tw = with(density) { tailWidth.toPx() }.coerceAtMost(w * 0.18f).coerceAtLeast(0f)
+        val th = with(density) { tailDrop.toPx() }.coerceAtMost(h * 0.12f).coerceAtLeast(0f)
+        val bb = (h - th).coerceAtLeast(0f)
+        val bw = (w - tw).coerceAtLeast(0f)
+        val r = with(density) { cornerRadius.toPx() }
+            .coerceAtMost(bw / 2f)
+            .coerceAtMost(bb / 2f)
+            .coerceAtLeast(0f)
 
-    var showMessageMenu by remember { mutableStateOf(false) }
-    val context = LocalContext.current
-    val prefs = koinInject<PreferenceManager>()
-    val smsVM: SmsViewModel = koinActivityViewModel()
-    val settingsVer by prefs.settingsChanged.collectAsState()
-    val isPinned = remember(settingsVer, message.id) { prefs.isSmsMessagePinned(message.id) }
-    val isStarred = remember(settingsVer, message.id) { prefs.isSmsMessageStarred(message.id) }
-    val showSimInChat = remember(settingsVer) { prefs.isShowSimInChat(context) }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(rowBg, RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp))
-            .combinedClickable(
-                onClick = {
-                    if (isSelectionMode) {
-                        onBubbleClick()
-                    }
-                },
-                onLongClick = {
-                    if (!isSelectionMode) {
-                        showMessageMenu = true
+        val path = Path().apply {
+            if (isOutgoing) {
+                moveTo(r, 0f)
+                lineTo(bw - r, 0f)
+                if (r > 0f) {
+                    arcTo(Rect(bw - 2 * r, 0f, bw, 2 * r), -90f, 90f, false)
+                } else {
+                    lineTo(bw, 0f)
+                }
+                if (tw > 1f) {
+                    val tailStartY = (bb - r * 0.55f).coerceAtLeast(r)
+                    lineTo(bw, tailStartY)
+                    cubicTo(
+                        bw, bb - th * 0.1f,
+                        bw + tw * 0.45f, bb + th * 0.65f,
+                        w, h
+                    )
+                    val bottomJoinX = (bw - r * 0.65f).coerceAtLeast(r)
+                    cubicTo(
+                        bw + tw * 0.25f, h,
+                        bw - r * 0.15f, bb + th * 0.35f,
+                        bottomJoinX, bb
+                    )
+                } else {
+                    lineTo(bw, bb - r)
+                    if (r > 0f) {
+                        arcTo(Rect(bw - 2 * r, bb - 2 * r, bw, bb), 0f, 90f, false)
                     } else {
-                        onBubbleClick()
+                        lineTo(bw, bb)
                     }
                 }
-            ),
-        horizontalArrangement = if (isOut) Arrangement.End else Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AnimatedVisibility(
-            visible = isSelectionMode && !isOut,
-            enter = fadeIn(tween(250)) + expandHorizontally(
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                expandFrom = Alignment.End
-            ) + scaleIn(initialScale = 0.6f, animationSpec = tween(250)),
-            exit = fadeOut(tween(200)) + shrinkHorizontally(
-                animationSpec = tween(200),
-                shrinkTowards = Alignment.End
-            ) + scaleOut(targetScale = 0.6f, animationSpec = tween(200))
-        ) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = { onBubbleClick() },
-                modifier = Modifier.padding(end = 4.dp)
-            )
-        }
-
-        val appCornerRadius = remember(settingsVer) { prefs.getFloat(PreferenceManager.KEY_CORNER_RADIUS, 28f) }
-        val bubbleCornerRadius = remember(appCornerRadius) {
-            if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
-        }
-        val bubbleShape = remember(isOut, bubbleCornerRadius) {
-            WindowsPhoneBubbleShape(isOutgoing = isOut, cornerRadius = bubbleCornerRadius)
-        }
-        Surface(
-            shape = bubbleShape,
-            border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-            color = bubbleColor,
-            modifier = Modifier
-                .widthIn(max = 300.dp)
-                .combinedClickable(
-                    onClick = {
-                        if (isSelectionMode) {
-                            onBubbleClick()
-                        }
-                    },
-                    onLongClick = {
-                        if (!isSelectionMode) {
-                            showMessageMenu = true
-                        } else {
-                            onBubbleClick()
-                        }
-                    }
-                )
-        ) {
-            Column(
-                modifier = Modifier.padding(
-                    start = 14.dp,
-                    end = 14.dp,
-                    top = if (isOut) 9.dp else 23.dp,
-                    bottom = if (isOut) 23.dp else 9.dp
-                )
-            ) {
-                // MMS Image attachments
-                if (message.isMms && message.parts.isNotEmpty()) {
-                    message.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
-                        AsyncImage(
-                            model = Uri.parse(part.uri),
-                            contentDescription = "MMS Image",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 240.dp)
-                                .clip(RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (8f / 28f)).dp))
-                                .padding(bottom = 6.dp)
-                        )
-                    }
+                lineTo(r, bb)
+                if (r > 0f) {
+                    arcTo(Rect(0f, bb - 2 * r, 2 * r, bb), 90f, 90f, false)
+                } else {
+                    lineTo(0f, bb)
                 }
-
-                if (message.body.isNotBlank()) {
-                    val linkColor = MaterialTheme.colorScheme.primary
-                    val customEmojiFont = LocalCustomEmojiFontFamily.current
-                    val customEmojiMap = LocalCustomEmojiImageMap.current
-                    val annotatedBody = remember(message.body, linkColor, customEmojiFont, customEmojiMap) {
-                        buildClickableMessageText(message.body, linkColor, customEmojiFont, customEmojiMap)
-                    }
-                    val inlineEmojiContent = remember(customEmojiMap) {
-                        CustomEmojiPackManager.buildEmojiInlineContent(customEmojiMap)
-                    }
-                    Text(
-                        text = annotatedBody,
-                        inlineContent = inlineEmojiContent,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = fontSize),
-                        color = textColor
+                lineTo(0f, r)
+                if (r > 0f) {
+                    arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false)
+                } else {
+                    lineTo(0f, 0f)
+                }
+                close()
+            } else {
+                val bxStart = tw
+                moveTo(bxStart + r, 0f)
+                lineTo(w - r, 0f)
+                if (r > 0f) {
+                    arcTo(Rect(w - 2 * r, 0f, w, 2 * r), -90f, 90f, false)
+                } else {
+                    lineTo(w, 0f)
+                }
+                lineTo(w, bb - r)
+                if (r > 0f) {
+                    arcTo(Rect(w - 2 * r, bb - 2 * r, w, bb), 0f, 90f, false)
+                } else {
+                    lineTo(w, bb)
+                }
+                if (tw > 1f) {
+                    val bottomJoinX = (bxStart + r * 0.65f).coerceAtMost(w - r)
+                    val tailStartY = (bb - r * 0.55f).coerceAtLeast(r)
+                    lineTo(bottomJoinX, bb)
+                    cubicTo(
+                        bxStart + r * 0.15f, bb + th * 0.35f,
+                        bxStart - tw * 0.25f, h,
+                        0f, h
                     )
-                }
-
-                Spacer(Modifier.height(3.dp))
-                Row(
-                    modifier = Modifier.align(Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    if (isPinned) {
-                        Icon(
-                            imageVector = Icons.Default.PushPin,
-                            contentDescription = "Pinned",
-                            tint = timeColor,
-                            modifier = Modifier.size(11.dp)
-                        )
-                    }
-                    if (isStarred) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = "Starred",
-                            tint = Color(0xFFFFB300),
-                            modifier = Modifier.size(12.dp)
-                        )
-                    }
-                    if (showSimInChat) {
-                        val simSlot = if (message.subId != null) {
-                            sortedSims.firstOrNull { it.subscriptionId == message.subId }?.simSlotIndex
-                                ?: if (message.subId == 1) 0 else if (message.subId == 2) 1 else (message.subId - 1).coerceAtLeast(0)
-                        } else 0
-                        SimSlotBadge(
-                            slot = simSlot,
-                            modifier = Modifier.size(width = 13.dp, height = 15.dp),
-                            fontSize = 8.sp
-                        )
-                    }
-                    Text(
-                        text = timeStr,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        color = timeColor
+                    cubicTo(
+                        bxStart - tw * 0.45f, bb + th * 0.65f,
+                        bxStart, bb - th * 0.1f,
+                        bxStart, tailStartY
                     )
-                    if (isOut) {
-                        val iconVector = when (message.deliveryStatus) {
-                            0 -> Icons.Default.DoneAll // Delivered
-                            else -> Icons.Default.Check // Sent
-                        }
-                        Icon(
-                            imageVector = iconVector,
-                            contentDescription = "Status",
-                            tint = timeColor,
-                            modifier = Modifier.size(12.dp)
-                        )
+                } else {
+                    lineTo(bxStart + r, bb)
+                    if (r > 0f) {
+                        arcTo(Rect(bxStart, bb - 2 * r, bxStart + 2 * r, bb), 90f, 90f, false)
+                    } else {
+                        lineTo(bxStart, bb)
                     }
                 }
-            }
-
-            val defaultMsgMenuKeys = remember {
-                listOf("pin_message", "star_message", "select", "copy_text", "delete")
-            }
-            val visibleMsgKeys = remember(showMessageMenu) {
-                ContextMenuPrefs.resolvedKeys(prefs, ContextMenuPrefs.SECTION_SMS_CHAT, defaultMsgMenuKeys)
-            }
-
-            RivoDropdownMenu(
-                expanded = showMessageMenu,
-                onDismissRequest = { showMessageMenu = false }
-            ) {
-                visibleMsgKeys.forEach { key ->
-                    when (key) {
-                        "pin_message" -> {
-                            RivoDropdownMenuItem(
-                                text = if (isPinned) "Unpin message" else "Pin message",
-                                icon = Icons.Default.PushPin,
-                                iconTint = Color(0xFFFF9800),
-                                onClick = {
-                                    showMessageMenu = false
-                                    prefs.setSmsMessagePinned(message.id, !isPinned)
-                                }
-                            )
-                        }
-                        "star_message" -> {
-                            RivoDropdownMenuItem(
-                                text = if (isStarred) "Unstar message" else "Star message",
-                                icon = if (isStarred) Icons.Default.StarOutline else Icons.Default.Star,
-                                iconTint = Color(0xFFFFB300),
-                                onClick = {
-                                    showMessageMenu = false
-                                    prefs.setSmsMessageStarred(message.id, !isStarred)
-                                    smsVM.refreshStarredMessages(prefs.getStarredSmsMessages())
-                                }
-                            )
-                        }
-                        "select" -> {
-                            RivoDropdownMenuItem(
-                                text = "Select",
-                                icon = Icons.Default.SelectAll,
-                                iconTint = Color(0xFF2196F3),
-                                onClick = {
-                                    showMessageMenu = false
-                                    onSelectClick()
-                                }
-                            )
-                        }
-                        "copy_text" -> {
-                            RivoDropdownMenuItem(
-                                text = "Copy text",
-                                icon = Icons.Default.ContentCopy,
-                                iconTint = Color(0xFF009688),
-                                onClick = {
-                                    showMessageMenu = false
-                                    onCopyClick()
-                                }
-                            )
-                        }
-                        "delete" -> {
-                            RivoDropdownMenuItem(
-                                text = "Delete",
-                                icon = Icons.Outlined.Delete,
-                                iconTint = MaterialTheme.colorScheme.error,
-                                isDestructive = true,
-                                onClick = {
-                                    showMessageMenu = false
-                                    onDeleteClick()
-                                }
-                            )
-                        }
-                    }
+                lineTo(bxStart, r)
+                if (r > 0f) {
+                    arcTo(Rect(bxStart, 0f, bxStart + 2 * r, 2 * r), 180f, 90f, false)
+                } else {
+                    lineTo(bxStart, 0f)
                 }
+                close()
             }
         }
-
-        AnimatedVisibility(
-            visible = isSelectionMode && isOut,
-            enter = fadeIn(tween(250)) + expandHorizontally(
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                expandFrom = Alignment.Start
-            ) + scaleIn(initialScale = 0.6f, animationSpec = tween(250)),
-            exit = fadeOut(tween(200)) + shrinkHorizontally(
-                animationSpec = tween(200),
-                shrinkTowards = Alignment.Start
-            ) + scaleOut(targetScale = 0.6f, animationSpec = tween(200))
-        ) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = { onBubbleClick() },
-                modifier = Modifier.padding(start = 4.dp)
-            )
-        }
+        return Outline.Generic(path)
     }
 }

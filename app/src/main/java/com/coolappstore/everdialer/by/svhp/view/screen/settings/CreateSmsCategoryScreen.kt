@@ -131,6 +131,8 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
 
             // Category Name Card
             item(key = "name_card") {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                Column {
                 RivoSectionHeader("Category Details")
                 RivoExpressiveCard {
                     Column(
@@ -150,15 +152,20 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
                         )
                     }
                 }
+                }
+                }
             }
 
             // Choose Contacts Section
             item(key = "contacts_header") {
-                RivoSectionHeader("Choose Contacts (${selectedContactKeys.size} selected)")
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                    RivoSectionHeader("Choose Contacts (${selectedContactKeys.size} selected)")
+                }
             }
 
             // Search Bar
             item(key = "search_bar") {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -175,6 +182,7 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
+                }
             }
 
             // Contact List
@@ -195,6 +203,7 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
                 }
             } else {
                 item(key = "contacts_card") {
+                    com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                     RivoExpressiveCard {
                         Column {
                             filteredContacts.forEachIndexed { index, contact ->
@@ -259,6 +268,7 @@ fun CreateSmsCategoryScreen(navigator: DestinationsNavigator, categoryId: String
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

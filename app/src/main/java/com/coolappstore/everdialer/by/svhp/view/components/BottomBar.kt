@@ -103,8 +103,11 @@ import com.ramcosta.composedestinations.generated.destinations.RecentScreenDesti
 import com.ramcosta.composedestinations.generated.destinations.RecordingsScreenDestination
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.ramcosta.composedestinations.generated.destinations.SmsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.VoicemailScreenDestination
 import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.Voicemail
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -126,6 +129,7 @@ private val TAB_ROUTES = setOf(
     RecentScreenDestination.route,
     ContactScreenDestination.route,
     SmsScreenDestination.route,
+    VoicemailScreenDestination.route,
     GroupsScreenDestination.route,
     RecordingsScreenDestination.route,
     NotesScreenDestination.route,
@@ -175,6 +179,7 @@ fun BottomBar(navController: NavController) {
     val showCallsTab      = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS,      true) }
     val showContactsTab   = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS,   true) }
     val showSmsTab        = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS,        true) }
+    val showVoicemailTab  = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false) }
     val showGroupsTab     = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false) }
     val showRecordingsTab = remember(settingsState) {
         AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
@@ -192,18 +197,20 @@ fun BottomBar(navController: NavController) {
     val isRecentsSelected    = currentDestination?.hierarchy?.any { it.route == RecentScreenDestination.route } == true
     val isContactsSelected   = currentDestination?.hierarchy?.any { it.route == ContactScreenDestination.route } == true
     val isSmsSelected        = currentDestination?.hierarchy?.any { it.route == SmsScreenDestination.route } == true
+    val isVoicemailSelected  = currentDestination?.hierarchy?.any { it.route == VoicemailScreenDestination.route } == true
     val isGroupsSelected     = currentDestination?.hierarchy?.any { it.route == GroupsScreenDestination.route } == true
     val isRecordingsSelected = currentDestination?.hierarchy?.any { it.route == RecordingsScreenDestination.route } == true
     val isNotesSelected      = currentDestination?.hierarchy?.any { it.route == NotesScreenDestination.route } == true
     val isDialpadSelected    = currentDestination?.hierarchy?.any { it.route == DialPadScreenDestination.route } == true
 
     // Build visible tab routes dynamically based on prefs
-    val visibleTabRoutes = remember(showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showGroupsTab, showRecordingsTab, showNotesTab, showDialpadTab) {
+    val visibleTabRoutes = remember(showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showVoicemailTab, showGroupsTab, showRecordingsTab, showNotesTab, showDialpadTab) {
         buildSet {
             if (showFavoritesTab)  add(FavoritesScreenDestination.route)
             if (showCallsTab)      add(RecentScreenDestination.route)
             if (showContactsTab)   add(ContactScreenDestination.route)
             if (showSmsTab)        add(SmsScreenDestination.route)
+            if (showVoicemailTab)  add(VoicemailScreenDestination.route)
             if (showGroupsTab)     add(GroupsScreenDestination.route)
             if (showRecordingsTab) add(RecordingsScreenDestination.route)
             if (showNotesTab)      add(NotesScreenDestination.route)
@@ -292,8 +299,8 @@ fun BottomBar(navController: NavController) {
 
     val appLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
     val orderedTabs: List<TabSpec> = remember(
-        tabOrder, showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showGroupsTab, showRecordingsTab, showNotesTab, showDialpadTab,
-        isFavoritesSelected, isRecentsSelected, isContactsSelected, isSmsSelected, isGroupsSelected, isRecordingsSelected, isNotesSelected, isDialpadSelected,
+        tabOrder, showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showVoicemailTab, showGroupsTab, showRecordingsTab, showNotesTab, showDialpadTab,
+        isFavoritesSelected, isRecentsSelected, isContactsSelected, isSmsSelected, isVoicemailSelected, isGroupsSelected, isRecordingsSelected, isNotesSelected, isDialpadSelected,
         appLang
     ) {
         tabOrder.mapNotNull { key ->
@@ -321,6 +328,12 @@ fun BottomBar(navController: NavController) {
                     selectedIcon = Icons.Filled.Chat, unselectedIcon = Icons.Outlined.Chat,
                     selected = isSmsSelected,
                     onClick = { doHaptic(); navigate(SmsScreenDestination().route) }
+                ) else null
+                "voicemail" -> if (showVoicemailTab) TabSpec(
+                    key = key, route = VoicemailScreenDestination.route, label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Voicemail", appLang),
+                    selectedIcon = Icons.Filled.Voicemail, unselectedIcon = Icons.Outlined.Voicemail,
+                    selected = isVoicemailSelected,
+                    onClick = { doHaptic(); navigate(VoicemailScreenDestination.route) }
                 ) else null
                 "groups" -> if (showGroupsTab) TabSpec(
                     key = key, route = GroupsScreenDestination.route, label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Groups", appLang),

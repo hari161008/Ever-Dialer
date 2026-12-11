@@ -291,13 +291,8 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
             return@LaunchedEffect
         }
         if (permState.status == PermissionStatus.Granted) {
-            val isNewCallLogs = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false) || prefs.isFastLogsSmsEnabled()
             val isNewContacts = prefs.getBoolean(PreferenceManager.KEY_NEW_CONTACTS_LOGIC, true)
-            if (isNewCallLogs) {
-                callLogViewModel.refreshIfStale()
-            } else {
-                callLogViewModel.refreshLogs()
-            }
+            callLogViewModel.refreshIfStale()
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
                 if (isNewContacts) {
                     if (contactsViewModel.allContacts.value.isEmpty()) {
@@ -313,13 +308,8 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                val isNewCallLogs = prefs.getBoolean(PreferenceManager.KEY_NEW_CALL_LOGS_LOGIC, false) || prefs.isFastLogsSmsEnabled()
                 val isNewContacts = prefs.getBoolean(PreferenceManager.KEY_NEW_CONTACTS_LOGIC, true)
-                if (isNewCallLogs) {
-                    callLogViewModel.refreshIfStale()
-                } else {
-                    callLogViewModel.refreshLogs()
-                }
+                callLogViewModel.refreshIfStale()
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
                     if (isNewContacts) {
                         if (contactsViewModel.allContacts.value.isEmpty()) {
@@ -883,103 +873,13 @@ fun CallLogFullContent(
         val filterEntries = CallLogFilter.entries
         var previousFilterIndex by remember { mutableIntStateOf(0) }
 
-        val fastEngine = remember(settingsVersion) { prefs.isFastLogsSmsEnabled() }
         val hiddenIds = remember(settingsVersion) {
             val raw = prefs.getString(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CONTACTS_HIDER_IDS, "") ?: ""
             if (raw.isBlank()) emptySet() else raw.split(",").filter { it.isNotBlank() }.toSet()
         }
 
-        val favoriteContactIds = remember(contacts, fastEngine) {
-            if (fastEngine) emptySet() else contacts.filter { it.isFavorite }.map { it.id }.toSet()
-        }
-        val favoritePhoneNumbers = remember(contacts, fastEngine) {
-            if (fastEngine) emptySet() else contacts.filter { it.isFavorite }.flatMap { it.phoneNumbers }.toSet()
-        }
-
-        val filteredLogs = remember(logs, selectedCategoryId, hiddenIds, favoriteContactIds, favoritePhoneNumbers, customCategories, fastEngine) {
-            if (fastEngine) return@remember emptyList()
-            val base = if (hiddenIds.isEmpty()) logs else logs.filter { it.contactId == null || it.contactId !in hiddenIds }
-            val custom = customCategories.firstOrNull { it.id == selectedCategoryId }
-            if (custom != null) {
-                base.filter { entry ->
-                    custom.contactPhones.any { numbersLikelyMatch(entry.number, it) }
-                }
-            } else {
-                when (selectedCategoryId) {
-                    "all" -> base
-                    "contacts" -> base.filter { it.name != null && it.name != it.number && !it.isCallerIdName }
-                    "favourites" -> {
-                        base.filter { log ->
-                            (log.contactId != null && log.contactId in favoriteContactIds) ||
-                            log.number in favoritePhoneNumbers
-                        }
-                    }
-                    "unknown" -> base.filter { it.contactId.isNullOrBlank() || it.name.isNullOrEmpty() || it.name == it.number || it.isCallerIdName }
-                    "missed" -> base.filter { it.type == CallLog.Calls.MISSED_TYPE }
-                    "incoming" -> base.filter { it.type == CallLog.Calls.INCOMING_TYPE }
-                    "outgoing" -> base.filter { it.type == CallLog.Calls.OUTGOING_TYPE }
-                    else -> base
-                }
-            }
-        }
-        val totalCallsMap = remember(logs, fastEngine) {
-            if (fastEngine) return@remember emptyMap()
-            val map = mutableMapOf<String, Int>()
-            for (entry in logs) {
-                val key = entry.contactId?.takeIf { it.isNotBlank() } ?: entry.number.filter { it.isDigit() }.ifEmpty { entry.number }
-                map[key] = (map[key] ?: 0) + entry.count
-            }
-            map
-        }
         val groupCallsByLatest = remember(settingsVersion) {
             prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_GROUP_CALLS_BY_LATEST, false)
-        }
-        val groupedLogs: Map<String, List<CallLogEntry>> = remember(filteredLogs, groupCallsByLatest, fastEngine) {
-            if (fastEngine) return@remember emptyMap()
-            if (groupCallsByLatest) {
-                val groupedByNumber = LinkedHashMap<String, MutableList<CallLogEntry>>()
-                for (entry in filteredLogs) {
-                    val key = entry.contactId?.takeIf { it.isNotBlank() }
-                        ?: entry.number.filter { it.isDigit() }.ifEmpty { null }
-                        ?: "unknown_${entry.date}_${entry.number}"
-                    groupedByNumber.getOrPut(key) { mutableListOf() }.add(entry)
-                }
-                val mergedList = groupedByNumber.values.map { list ->
-                    val first = list.first()
-                    if (list.size == 1) {
-                        first
-                    } else {
-                        first.copy(
-                            types = list.flatMap { it.types },
-                            callIds = list.flatMap { it.callIds },
-                            dates = list.flatMap { it.dates }
-                        )
-                    }
-                }
-                mapOf("" to mergedList)
-            } else {
-                filteredLogs.groupBy { formatDateHeader(it.date) }
-            }
-        }
-
-        val contactsById = remember(contacts, fastEngine) {
-            if (fastEngine) emptyMap() else contacts.associateBy { it.id }
-        }
-        val contactsByDigits = remember(contacts, fastEngine) {
-            if (fastEngine) return@remember emptyMap()
-            val map = HashMap<String, com.coolappstore.everdialer.by.svhp.modal.data.Contact>(contacts.size * 2)
-            for (c in contacts) {
-                for (n in c.phoneNumbers) {
-                    val d = com.coolappstore.everdialer.by.svhp.controller.util.normalizeNumberDigits(n)
-                    if (d.isNotEmpty()) {
-                        map[d] = c
-                        if (d.length >= 7) {
-                            map[d.takeLast(7)] = c
-                        }
-                    }
-                }
-            }
-            map
         }
 
         val avatarConfig = com.coolappstore.everdialer.by.svhp.view.components.rememberAvatarDisplayConfig(
@@ -1036,17 +936,15 @@ fun CallLogFullContent(
         }
 
         val fastSnapshotState = remember { mutableStateOf(com.coolappstore.everdialer.by.svhp.view.components.FastCallLogSnapshot()) }
-        if (fastEngine) {
-            LaunchedEffect(logs, contacts, selectedCategoryId, hiddenIds, customCategories, callLogDisplayConfig) {
-                fastSnapshotState.value = com.coolappstore.everdialer.by.svhp.view.components.buildFastCallLogSnapshot(
-                    logs = logs,
-                    contacts = contacts,
-                    selectedCategoryId = selectedCategoryId,
-                    hiddenIds = hiddenIds,
-                    customCategories = customCategories,
-                    config = callLogDisplayConfig
-                )
-            }
+        LaunchedEffect(logs, contacts, selectedCategoryId, hiddenIds, customCategories, callLogDisplayConfig) {
+            fastSnapshotState.value = com.coolappstore.everdialer.by.svhp.view.components.buildFastCallLogSnapshot(
+                logs = logs,
+                contacts = contacts,
+                selectedCategoryId = selectedCategoryId,
+                hiddenIds = hiddenIds,
+                customCategories = customCategories,
+                config = callLogDisplayConfig
+            )
         }
         val fastSnapshot = fastSnapshotState.value
 
@@ -1057,8 +955,7 @@ fun CallLogFullContent(
         var fastFakeCallLog by remember { mutableStateOf<CallLogEntry?>(null) }
         var fastCallChatViaRow by remember { mutableStateOf<com.coolappstore.everdialer.by.svhp.view.components.FastCallLogRowUi?>(null) }
 
-        if (fastEngine) {
-            fastMoveDialogRow?.let { targetRow ->
+        fastMoveDialogRow?.let { targetRow ->
                 val targetContact = targetRow.matchedContact
                 if (targetContact != null) {
                     val moveTargets = remember { contactsViewModel.getSaveTargets() }
@@ -1145,7 +1042,6 @@ fun CallLogFullContent(
                     )
                 }
             }
-        }
 
         if (showSelectionDeleteConfirm) {
             AlertDialog(
@@ -1156,11 +1052,7 @@ fun CallLogFullContent(
                     Button(
                         onClick = {
                             onShowSelectionDeleteConfirmChange(false)
-                            val entriesToDelete = if (fastEngine) {
-                                fastSnapshot.sections.flatMap { it.items }.map { it.log }.filter { "${it.number}|${it.date}" in selectedLogs }
-                            } else {
-                                groupedLogs.values.flatten().filter { "${it.number}|${it.date}" in selectedLogs }
-                            }
+                            val entriesToDelete = fastSnapshot.sections.flatMap { it.items }.map { it.log }.filter { "${it.number}|${it.date}" in selectedLogs }
                             if (entriesToDelete.isNotEmpty()) {
                                 viewModel.deleteCallLogs(entriesToDelete)
                             } else {
@@ -1193,10 +1085,7 @@ fun CallLogFullContent(
 
         // When a new call appears at the top of the call log (e.g. after calling someone from yesterday or earlier history),
         // automatically scroll to the top to show the new call entry without requiring manual scrolling.
-        val topEntryKey = remember(groupedLogs, fastSnapshot, fastEngine) {
-            if (fastEngine) fastSnapshot.topEntryKey
-            else groupedLogs.entries.firstOrNull()?.value?.firstOrNull()?.let { "${it.number}_${it.date}" }
-        }
+        val topEntryKey = remember(fastSnapshot) { fastSnapshot.topEntryKey }
         var lastKnownTopEntryKey by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(topEntryKey) {
             val previous = lastKnownTopEntryKey
@@ -1687,207 +1576,103 @@ fun CallLogFullContent(
                         }
 
                         val directCall = prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_DIRECT_CALL_ON_TAP, true)
-                        if (fastEngine) {
-                            fastSnapshot.sections.forEach { section ->
-                                if (section.header.isNotBlank()) {
-                                    item(key = "fast_header_${section.header}", contentType = "sectionHeader") {
-                                        RivoScrollAnimatedItem(enabled = callLogDisplayConfig.isScrollAnimEnabled) {
-                                            RivoSectionHeader(title = section.header)
-                                        }
-                                    }
-                                } else {
-                                    item(key = "fast_header_top_spacer") {
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                    }
-                                }
-                                itemsIndexed(
-                                    items = section.items,
-                                    key = { _, row -> row.key },
-                                    contentType = { _, _ -> "callLogEntryFast" }
-                                ) { index, row ->
-                                    val isFirst = index == 0
-                                    val isLast = index == section.items.size - 1
-                                    val cardShape = when {
-                                        isFirst && isLast -> singleCardShape
-                                        isFirst -> topCardShape
-                                        isLast -> bottomCardShape
-                                        else -> middleCardShape
-                                    }
-                                    RivoScrollAnimatedItem(delayMs = 0L, enabled = callLogDisplayConfig.isScrollAnimEnabled) {
-                                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                                        Surface(
-                                            shape = cardShape,
-                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Column {
-                                                if (!isFirst) {
-                                                    HorizontalDivider(
-                                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                                        thickness = 0.5.dp
-                                                    )
-                                                }
-                                                com.coolappstore.everdialer.by.svhp.view.components.FastCallLogRow(
-                                                    row = row,
-                                                    config = callLogDisplayConfig,
-                                                    isSelected = row.selectionKey in selectedLogs,
-                                                    selectionMode = selectionMode,
-                                                    isMenuOpen = activeFastMenuKey == row.key && !selectionMode,
-                                                    badgeShape = badgeShape,
-                                                    swipeShape = swipeShape,
-                                                    navigator = navigator,
-                                                    contactsVM = contactsViewModel,
-                                                    onSelectToggle = { log ->
-                                                        val key = "${log.number}|${log.date}"
-                                                        onSelectedLogsChange(if (selectedLogs.contains(key)) selectedLogs - key else selectedLogs + key)
-                                                    },
-                                                    onSelectMode = { log ->
-                                                        onSelectionModeChange(true)
-                                                        val key = "${log.number}|${log.date}"
-                                                        onSelectedLogsChange(setOf(key))
-                                                    },
-                                                    onTileClick = { log ->
-                                                        if (selectionMode) {
-                                                            val key = "${log.number}|${log.date}"
-                                                            onSelectedLogsChange(if (selectedLogs.contains(key)) selectedLogs - key else selectedLogs + key)
-                                                        } else if (directCall) {
-                                                            val recentSlot = if (log.simSlot in 0..1) log.simSlot else null
-                                                            placeCallHonoringContactSim(context, prefs, log.contactId ?: log.number, log.number, recentSlot) {
-                                                                pendingNumber = log.number; showSimPicker = true
-                                                            }
-                                                        } else {
-                                                            navigator.navigate(ContactDetailsScreenDestination(contactId = log.contactId ?: "null", phoneNumber = log.number))
-                                                        }
-                                                    },
-                                                    onAvatarClick = { log ->
-                                                        navigator.navigate(ContactDetailsScreenDestination(contactId = log.contactId ?: "null", phoneNumber = log.number))
-                                                    },
-                                                    onButtonClick = { log ->
-                                                        val recentSlot = if (log.simSlot in 0..1) log.simSlot else null
-                                                        placeCallHonoringContactSim(context, prefs, log.contactId ?: log.number, log.number, recentSlot) {
-                                                            pendingNumber = log.number; showSimPicker = true
-                                                        }
-                                                    },
-                                                    onDelete = { viewModel.refreshLogs() },
-                                                    onOpenMenu = { activeFastMenuKey = row.key },
-                                                    onDismissMenu = { if (activeFastMenuKey == row.key) activeFastMenuKey = null },
-                                                    onShowMultiCallPicker = { fastMultiCallPickerRow = it },
-                                                    onShowAddContactChoiceDialog = { fastAddContactLog = it },
-                                                    onShowMoveDialog = { fastMoveDialogRow = it },
-                                                    onShowFakeCallSheet = { fastFakeCallLog = it },
-                                                    onShowCallChatViaPicker = { fastCallChatViaRow = it },
-                                                    prefs = prefs
-                                                )
-                                            }
-                                        }
-                                    }
-                                    }
-                                    if (isLast) Spacer(modifier = Modifier.height(12.dp))
-                                }
-                            }
-                        } else {
-                        groupedLogs.forEach { (header, logsInGroup) ->
-                            // Section header as its own item
-                            if (header.isNotBlank()) {
-                                item(key = "header_$header", contentType = "sectionHeader") {
+                        fastSnapshot.sections.forEach { section ->
+                            if (section.header.isNotBlank()) {
+                                item(key = "fast_header_${section.header}", contentType = "sectionHeader") {
                                     RivoScrollAnimatedItem(enabled = callLogDisplayConfig.isScrollAnimEnabled) {
-                                        RivoSectionHeader(title = header)
+                                        RivoSectionHeader(title = section.header)
                                     }
                                 }
                             } else {
-                                item(key = "header_top_spacer") {
+                                item(key = "fast_header_top_spacer") {
                                     Spacer(modifier = Modifier.height(6.dp))
                                 }
                             }
-                            // Individual items per log entry with per-item rounded corners
                             itemsIndexed(
-                                items = logsInGroup,
-                                key = { _, lg -> lg.callIds.firstOrNull()?.toString() ?: "${lg.number}_${lg.date}" },
-                                contentType = { _, _ -> "callLogEntry" }
-                            ) { index, lg ->
+                                items = section.items,
+                                key = { _, row -> row.key },
+                                contentType = { _, _ -> "callLogEntryFast" }
+                            ) { index, row ->
                                 val isFirst = index == 0
-                                val isLast = index == logsInGroup.size - 1
-                                val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
-                                val topStart = if (isFirst) cornerRadius else 0.dp
-                                val topEnd = if (isFirst) cornerRadius else 0.dp
-                                val bottomStart = if (isLast) cornerRadius else 0.dp
-                                val bottomEnd = if (isLast) cornerRadius else 0.dp
+                                val isLast = index == section.items.size - 1
+                                val cardShape = when {
+                                    isFirst && isLast -> singleCardShape
+                                    isFirst -> topCardShape
+                                    isLast -> bottomCardShape
+                                    else -> middleCardShape
+                                }
                                 RivoScrollAnimatedItem(delayMs = 0L, enabled = callLogDisplayConfig.isScrollAnimEnabled) {
-                                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                                        Surface(
-                                            shape = RoundedCornerShape(
-                                                topStart = topStart,
-                                                topEnd = topEnd,
-                                                bottomStart = bottomStart,
-                                                bottomEnd = bottomEnd
-                                            ),
-                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Column {
-                                                if (!isFirst) {
-                                                    HorizontalDivider(
-                                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                                        thickness = 0.5.dp
-                                                    )
-                                                }
-                                                val contactKey = lg.contactId?.takeIf { it.isNotBlank() } ?: lg.number.filter { it.isDigit() }.ifEmpty { lg.number }
-                                                val matchedContact = if (!lg.contactId.isNullOrBlank() && lg.contactId != "0" && lg.contactId != "-1" && lg.contactId != "null") {
-                                                    contactsById[lg.contactId]
-                                                } else if (lg.number.isNotBlank()) {
-                                                    val digits = com.coolappstore.everdialer.by.svhp.controller.util.normalizeNumberDigits(lg.number)
-                                                    contactsByDigits[digits] ?: if (digits.length >= 7) contactsByDigits[digits.takeLast(7)] else null
-                                                } else null
-                                                CallLogTile(
-                                                    log = lg,
-                                                    config = callLogDisplayConfig,
-                                                    totalCallsCount = totalCallsMap[contactKey] ?: lg.count,
-                                                    isSelected = selectedLogs.contains("${lg.number}|${lg.date}"),
-                                                    selectionMode = selectionMode,
-                                                    navigator = navigator,
-                                                    matchedContact = matchedContact,
-                                                    onSelectToggle = { log ->
+                                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                    Surface(
+                                        shape = cardShape,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column {
+                                            if (!isFirst) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                                    thickness = 0.5.dp
+                                                )
+                                            }
+                                            com.coolappstore.everdialer.by.svhp.view.components.FastCallLogRow(
+                                                row = row,
+                                                config = callLogDisplayConfig,
+                                                isSelected = row.selectionKey in selectedLogs,
+                                                selectionMode = selectionMode,
+                                                isMenuOpen = activeFastMenuKey == row.key && !selectionMode,
+                                                badgeShape = badgeShape,
+                                                swipeShape = swipeShape,
+                                                navigator = navigator,
+                                                contactsVM = contactsViewModel,
+                                                onSelectToggle = { log ->
+                                                    val key = "${log.number}|${log.date}"
+                                                    onSelectedLogsChange(if (selectedLogs.contains(key)) selectedLogs - key else selectedLogs + key)
+                                                },
+                                                onSelectMode = { log ->
+                                                    onSelectionModeChange(true)
+                                                    val key = "${log.number}|${log.date}"
+                                                    onSelectedLogsChange(setOf(key))
+                                                },
+                                                onTileClick = { log ->
+                                                    if (selectionMode) {
                                                         val key = "${log.number}|${log.date}"
                                                         onSelectedLogsChange(if (selectedLogs.contains(key)) selectedLogs - key else selectedLogs + key)
-                                                    },
-                                                    onSelectMode = { log ->
-                                                        onSelectionModeChange(true)
-                                                        val key = "${log.number}|${log.date}"
-                                                        onSelectedLogsChange(setOf(key))
-                                                    },
-                                                    onTileClick = { log ->
-                                                        if (selectionMode) {
-                                                            val key = "${log.number}|${log.date}"
-                                                            onSelectedLogsChange(if (selectedLogs.contains(key)) selectedLogs - key else selectedLogs + key)
-                                                        } else if (directCall) {
-                                                            val recentSlot = if (log.simSlot in 0..1) log.simSlot else null
-                                                            placeCallHonoringContactSim(context, prefs, log.contactId ?: log.number, log.number, recentSlot) {
-                                                                pendingNumber = log.number; showSimPicker = true
-                                                            }
-                                                        } else {
-                                                            navigator.navigate(ContactDetailsScreenDestination(contactId = log.contactId ?: "null", phoneNumber = log.number))
-                                                        }
-                                                    },
-                                                    onAvatarClick = { log ->
-                                                        navigator.navigate(ContactDetailsScreenDestination(contactId = log.contactId ?: "null", phoneNumber = log.number))
-                                                    },
-                                                    onButtonClick = { log ->
+                                                    } else if (directCall) {
                                                         val recentSlot = if (log.simSlot in 0..1) log.simSlot else null
                                                         placeCallHonoringContactSim(context, prefs, log.contactId ?: log.number, log.number, recentSlot) {
                                                             pendingNumber = log.number; showSimPicker = true
                                                         }
-                                                    },
-                                                    onDelete = { viewModel.refreshLogs() }
-                                                )
-                                            }
+                                                    } else {
+                                                        navigator.navigate(ContactDetailsScreenDestination(contactId = log.contactId ?: "null", phoneNumber = log.number))
+                                                    }
+                                                },
+                                                onAvatarClick = { log ->
+                                                    navigator.navigate(ContactDetailsScreenDestination(contactId = log.contactId ?: "null", phoneNumber = log.number))
+                                                },
+                                                onButtonClick = { log ->
+                                                    val recentSlot = if (log.simSlot in 0..1) log.simSlot else null
+                                                    placeCallHonoringContactSim(context, prefs, log.contactId ?: log.number, log.number, recentSlot) {
+                                                        pendingNumber = log.number; showSimPicker = true
+                                                    }
+                                                },
+                                                onDelete = { viewModel.refreshLogs() },
+                                                onOpenMenu = { activeFastMenuKey = row.key },
+                                                onDismissMenu = { if (activeFastMenuKey == row.key) activeFastMenuKey = null },
+                                                onShowMultiCallPicker = { fastMultiCallPickerRow = it },
+                                                onShowAddContactChoiceDialog = { fastAddContactLog = it },
+                                                onShowMoveDialog = { fastMoveDialogRow = it },
+                                                onShowFakeCallSheet = { fastFakeCallLog = it },
+                                                onShowCallChatViaPicker = { fastCallChatViaRow = it },
+                                                prefs = prefs
+                                            )
                                         }
                                     }
                                 }
+                                }
                                 if (isLast) Spacer(modifier = Modifier.height(12.dp))
                             }
-                        }
                         }
                     }
                     }

@@ -180,6 +180,7 @@ fun HomeScreen(
 
         Box(modifier = Modifier.fillMaxSize()) {
             val homeListState = androidx.compose.foundation.lazy.rememberLazyListState()
+            val scrollAnimEnabled = com.coolappstore.evercallrecorder.by.svhp.ui.common.rememberRivoScrollAnimationEnabled()
             com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollHapticsEffect(listState = homeListState)
             LazyColumn(
                 state = homeListState,
@@ -188,10 +189,12 @@ fun HomeScreen(
             ) {
                 if (!recordingEnabledState) {
                     item {
-                        CallRecordingDisabledBanner(
-                            onClick = onSettingsClick,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
+                        com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
+                            CallRecordingDisabledBanner(
+                                onClick = onSettingsClick,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+                        }
                     }
                 }
                 item {
@@ -221,20 +224,29 @@ fun HomeScreen(
                     else -> {
                         grouped.forEach { (dateLabel, items) ->
                             item(key = "header_$dateLabel") {
-                                DateGroupHeader(label = dateLabel, modifier = Modifier.animateItem(fadeInSpec = tween(340), placementSpec = spring(stiffness = Spring.StiffnessLow), fadeOutSpec = tween(220)))
+                                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(
+                                    enabled = scrollAnimEnabled,
+                                    modifier = Modifier.animateItem(fadeInSpec = tween(340), placementSpec = spring(stiffness = Spring.StiffnessLow), fadeOutSpec = tween(220))
+                                ) {
+                                    DateGroupHeader(label = dateLabel)
+                                }
                             }
                             item(key = "group_$dateLabel") {
-                                RecordingGroupCard(
-                                    items = items,
-                                    searchQuery = query,
-                                    isSelectionMode = isSelectionMode,
-                                    selectedUris = selectedUris,
-                                    onFavouriteToggle = { vm.toggleFavourite(it) },
-                                    onRecordingClick  = { recording -> onRecordingClick(recording, query) },
-                                    onToggleSelect    = { vm.toggleSelection(it.uri) },
-                                    onOpenContactInfo = onOpenContactInfo,
+                                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(
+                                    enabled = scrollAnimEnabled,
                                     modifier = Modifier.animateItem(fadeInSpec = tween(380, easing = FastOutSlowInEasing), placementSpec = spring(stiffness = Spring.StiffnessLow), fadeOutSpec = tween(240))
-                                )
+                                ) {
+                                    RecordingGroupCard(
+                                        items = items,
+                                        searchQuery = query,
+                                        isSelectionMode = isSelectionMode,
+                                        selectedUris = selectedUris,
+                                        onFavouriteToggle = { vm.toggleFavourite(it) },
+                                        onRecordingClick  = { recording -> onRecordingClick(recording, query) },
+                                        onToggleSelect    = { vm.toggleSelection(it.uri) },
+                                        onOpenContactInfo = onOpenContactInfo
+                                    )
+                                }
                             }
                         }
                     }

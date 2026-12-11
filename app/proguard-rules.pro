@@ -48,3 +48,28 @@
 -keep class com.google.zxing.** { *; }
 -dontwarn coil.**
 -dontwarn androidx.biometric.**
+
+# 7. Jakarta Mail & Tink (Visual Voicemail)
+-keep class javax.mail.** { *; }
+-keep class com.sun.mail.** { *; }
+-keep class javax.activation.** { *; }
+-dontwarn javax.mail.**
+-dontwarn com.sun.mail.**
+-dontwarn javax.activation.**
+-dontwarn com.google.errorprone.annotations.**
+
+# 8. WorkManager, Room, App Startup & EncryptedSharedPreferences (R8 full-mode reflection safety)
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.work.InputMerger {
+    public <init>();
+}
+-keep class * extends androidx.startup.Initializer {
+    <init>();
+}
+-keep class androidx.security.crypto.** { *; }

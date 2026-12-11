@@ -301,11 +301,12 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
 
                 Spacer(modifier = Modifier.height(14.dp))
 
+                com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(scrollState)
+                        .then(scrollModifier)
                         .padding(bottom = 16.dp + navBarBottom),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
@@ -588,6 +589,7 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
+                }
                 }
             }
         }

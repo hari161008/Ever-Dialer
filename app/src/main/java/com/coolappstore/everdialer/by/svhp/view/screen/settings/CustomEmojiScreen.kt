@@ -258,11 +258,13 @@ fun CustomEmojiScreen(
                 }
 
                 // ── Scrollable Custom Emoji Picker & System Default ─────────────────
+                val scrollState = rememberScrollState()
+                com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .then(scrollModifier)
                         .padding(
                             start = 16.dp,
                             top = 8.dp,
@@ -506,6 +508,7 @@ fun CustomEmojiScreen(
                             }
                         }
                     }
+            }
             }
         }
     }

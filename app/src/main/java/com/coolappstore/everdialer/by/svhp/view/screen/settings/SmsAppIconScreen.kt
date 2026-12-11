@@ -206,6 +206,7 @@ fun SmsAppIconScreen(navigator: DestinationsNavigator) {
                 val isSelected = selectedKey == entry.key
                 val bitmap = iconBitmaps[entry.key]
 
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
@@ -251,6 +252,7 @@ fun SmsAppIconScreen(navigator: DestinationsNavigator) {
                         else MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center
                     )
+                }
                 }
             }
         }

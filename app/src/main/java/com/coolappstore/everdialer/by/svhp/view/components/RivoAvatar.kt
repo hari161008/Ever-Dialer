@@ -219,33 +219,28 @@ fun RivoAvatar(
     val animatePfpShape = localConfig?.animatePfpShape ?: fallbackAnimatePfp
     val disableRotation = com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalDisableAvatarRotation.current
     val rotationAngleProvider = com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle.current
-
-    val shapeKeys = remember(pfpShapeKey) {
-        com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.parseShapeKeys(pfpShapeKey)
-    }
-    val effectiveShapeKey = if (shapeKeys.size <= 1) {
-        shapeKeys.firstOrNull() ?: "circle"
-    } else {
-        val hashKey = if (hasName) name else (photoUri ?: "unknown_caller")
-        val idx = abs(hashKey.hashCode()) % shapeKeys.size
-        shapeKeys[idx]
-    }
-
-    val isExpressivePfp = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.isExpressive(effectiveShapeKey) && effectiveShapeKey != "circle" && effectiveShapeKey != "square"
-    val shouldAnimateRotation = !disableRotation && animatePfpShape && isExpressivePfp
-
     val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
-    val resolvedShape = when {
-        shape != CircleShape -> shape
-        effectiveShapeKey == "square" -> RoundedCornerShape(if (size != null) (size.value * 0.35f).coerceIn(8f, 28f).dp else 16.dp)
-        effectiveShapeKey != "circle" -> com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.getShape(effectiveShapeKey)
-        isExpressive -> {
-            val avatarShapeList = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.avatarShapes
-            val key = if (hasName) name else (photoUri ?: "unknown_caller")
-            val idx = (kotlin.math.abs(key.hashCode())) % avatarShapeList.size
-            avatarShapeList[idx].toShape()
-        }
-        else -> shape
+
+    val (resolvedShape, shouldAnimateRotation) = remember(
+        pfpShapeKey,
+        animatePfpShape,
+        disableRotation,
+        name,
+        photoUri,
+        shape,
+        size,
+        isExpressive
+    ) {
+        resolveRivoAvatarShapeAndSpin(
+            name = name,
+            photoUri = photoUri,
+            pfpShapeKey = pfpShapeKey,
+            animatePfpShape = animatePfpShape,
+            disableRotation = disableRotation,
+            isExpressive = isExpressive,
+            explicitShape = shape,
+            size = size
+        )
     }
 
     if (size != null) {
@@ -350,4 +345,44 @@ fun RivoAvatar(
             }
         }
     }
+}
+
+internal fun resolveRivoAvatarShapeAndSpin(
+    name: String,
+    photoUri: String?,
+    pfpShapeKey: String,
+    animatePfpShape: Boolean,
+    disableRotation: Boolean,
+    isExpressive: Boolean,
+    explicitShape: Shape = CircleShape,
+    size: androidx.compose.ui.unit.Dp? = null
+): Pair<Shape, Boolean> {
+    val hasName = name.trim().isNotEmpty()
+    val shapeKeys = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.parseShapeKeys(pfpShapeKey)
+    val effectiveShapeKey = if (shapeKeys.size <= 1) {
+        shapeKeys.firstOrNull() ?: "circle"
+    } else {
+        val hashKey = if (hasName) name else (photoUri ?: "unknown_caller")
+        val idx = abs(hashKey.hashCode()) % shapeKeys.size
+        shapeKeys[idx]
+    }
+    val isExpressivePfp = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.isExpressive(effectiveShapeKey) &&
+        effectiveShapeKey != "circle" &&
+        effectiveShapeKey != "square"
+    val shouldAnimateRotation = !disableRotation && animatePfpShape && isExpressivePfp
+    val resolvedShape = when {
+        explicitShape != CircleShape -> explicitShape
+        effectiveShapeKey == "square" -> RoundedCornerShape(
+            if (size != null) (size.value * 0.35f).coerceIn(8f, 28f).dp else 16.dp
+        )
+        effectiveShapeKey != "circle" -> com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.getShape(effectiveShapeKey)
+        isExpressive -> {
+            val avatarShapeList = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.avatarShapes
+            val key = if (hasName) name else (photoUri ?: "unknown_caller")
+            val idx = abs(key.hashCode()) % avatarShapeList.size
+            avatarShapeList[idx].toShape()
+        }
+        else -> explicitShape
+    }
+    return resolvedShape to shouldAnimateRotation
 }

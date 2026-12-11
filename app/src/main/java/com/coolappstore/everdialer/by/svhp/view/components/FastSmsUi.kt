@@ -507,6 +507,7 @@ fun FastChatBubble(
     showSimInChat: Boolean,
     sortedSims: List<SubscriptionInfo>,
     bubbleShape: Shape,
+    isModernBubble: Boolean = false,
     rowShape: Shape,
     mmsImageShape: Shape,
     isMenuOpen: Boolean,
@@ -572,10 +573,10 @@ fun FastChatBubble(
             ) {
                 Column(
                     modifier = Modifier.padding(
-                        start = 14.dp,
-                        end = 14.dp,
-                        top = if (isOut) 9.dp else 23.dp,
-                        bottom = if (isOut) 23.dp else 9.dp
+                        start = if (isModernBubble && !isOut) 20.dp else 14.dp,
+                        end = if (isModernBubble && isOut) 20.dp else 14.dp,
+                        top = if (isModernBubble) 10.dp else if (isOut) 9.dp else 23.dp,
+                        bottom = if (isModernBubble) 12.dp else if (isOut) 23.dp else 9.dp
                     )
                 ) {
                     if (message.isMms && message.parts.isNotEmpty()) {

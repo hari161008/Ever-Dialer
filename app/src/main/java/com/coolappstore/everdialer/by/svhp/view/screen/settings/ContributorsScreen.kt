@@ -70,6 +70,7 @@ fun ContributorsScreen(
             }
 
             item {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 RivoExpressiveCard {
                     RivoListItem(
                         headline = "@modiprincekr",
@@ -113,6 +114,7 @@ fun ContributorsScreen(
                             )
                         }
                     }
+                }
                 }
             }
 

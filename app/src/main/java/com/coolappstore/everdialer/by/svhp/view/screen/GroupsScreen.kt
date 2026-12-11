@@ -333,6 +333,7 @@ fun GroupsScreen(
 
                 // "All Contacts" item
                 item(key = "all_contacts_group") {
+                    RivoScrollAnimatedItem {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -369,6 +370,7 @@ fun GroupsScreen(
                             }
                         }
                     }
+                    }
                 }
 
                 if (sortedContactGroups.isEmpty()) {
@@ -388,6 +390,7 @@ fun GroupsScreen(
                     }
                 } else {
                     items(sortedContactGroups, key = { it.id }) { group ->
+                        RivoScrollAnimatedItem {
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -451,11 +454,13 @@ fun GroupsScreen(
                                 }
                             }
                         }
+                        }
                     }
                 }
 
                 // "Ungrouped" item at the last of the list
                 item(key = "ungrouped_contacts_group") {
+                    RivoScrollAnimatedItem {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -491,6 +496,7 @@ fun GroupsScreen(
                                 )
                             }
                         }
+                    }
                     }
                 }
 

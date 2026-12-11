@@ -41,6 +41,8 @@ Upstream Projects and Licenses:
   Copyright (C) 2021-2026 cvzi, licensed under GNU GPLv3.
 - LineageOS Dialer and Messaging (https://github.com/LineageOS):
   Copyright (C) 2014-2026 The LineageOS Project, licensed under Apache 2.0 (see THIRD_PARTY_LICENSES/Apache-2.0.txt).
+- AukDialer (https://github.com/Victor-root/AukDialer):
+  Visual Voicemail (OMTP/IMAP sync engine, audio playback, and carrier setup) by Victor-root, licensed under GNU GPLv3.
 
 --------------------------------------------------------------------------------
 Third-Party Fonts and Licenses

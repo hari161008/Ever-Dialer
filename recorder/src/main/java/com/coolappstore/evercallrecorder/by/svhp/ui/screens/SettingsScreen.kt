@@ -175,27 +175,63 @@ fun SettingsContent(
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         val settingsListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val scrollAnimEnabled = com.coolappstore.evercallrecorder.by.svhp.ui.common.rememberRivoScrollAnimationEnabled()
         com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollHapticsEffect(listState = settingsListState)
         LazyColumn(
             state = settingsListState,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
-            contentPadding = PaddingValues(bottom = 32.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item {
-                Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Spacer(Modifier.height(8.dp))
-                    // ORDER: Call Recording Switch → Notifications → Recording → Audio → Security → Languages → About → Debug
+            // ORDER: Call Recording Switch → Notifications → Recording → Audio → Security → Languages → About → Debug
+            item(key = "master_switch") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     CallRecordingMasterSwitchSection(preferences, updateTrigger, actions)
+                }
+            }
+            item(key = "appearance") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     AppearanceSection(preferences, updateTrigger, actions)
+                }
+            }
+            item(key = "recording_menu_appearance") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     RecordingMenuAppearanceSection(preferences, updateTrigger, actions)
+                }
+            }
+            item(key = "recording") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     RecordingSection(preferences, updateTrigger, actions, onStorageClick, onOpenContactsIncoming, onOpenContactsOutgoing)
+                }
+            }
+            item(key = "auto_delete") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     AutoDeleteSection(preferences, updateTrigger, actions)
+                }
+            }
+            item(key = "audio") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     AudioSection(preferences, updateTrigger, actions)
+                }
+            }
+            item(key = "security") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     SecuritySection(preferences, updateTrigger, actions)
+                }
+            }
+            item(key = "languages") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     LanguagesSection(preferences, updateTrigger, actions)
+                }
+            }
+            item(key = "about") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     AboutSection(versionString = actions.getAppVersion(), onShowLicenses = { showLicensesDialog = true })
+                }
+            }
+            item(key = "debug") {
+                com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
                     DebugSection(preferences, updateTrigger, actions, onExportLogs)
-                    Spacer(Modifier.height(8.dp))
                 }
             }
         }

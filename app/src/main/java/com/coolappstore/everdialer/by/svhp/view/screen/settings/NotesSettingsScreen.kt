@@ -33,10 +33,12 @@ fun NotesSettingsScreen(
         }
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
+        val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 16.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
@@ -45,6 +47,7 @@ fun NotesSettingsScreen(
             RivoAnimatedSection(delayMs = 0L) {
                 SwipeActionConfigSection(sectionKey = "notes")
             }
+        }
         }
     }
 }

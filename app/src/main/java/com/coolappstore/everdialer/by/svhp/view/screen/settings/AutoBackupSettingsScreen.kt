@@ -629,12 +629,12 @@ fun AutoBackupSettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val items = listOf(
-                        Triple("Backup settings", "Appearance, dialpad & icon shapes, solid icons, custom fonts, liquid glass & blur, app lock, PC sync & widgets", backupSettings) to { checked: Boolean ->
+                        Triple("Backup settings", "Appearance, dialpad & icon shapes, custom fonts & emoji packs, text & scroll animations, liquid glass & blur, voicemail & VVM config, SMS customization & floating popup, app lock, PC sync & widgets", backupSettings) to { checked: Boolean ->
                             backupSettings = checked
                             prefs.setAutoBackupItemSettings(checked)
                             prefs.setAutoBackupItemLiquidGlass(checked)
                         },
-                        Triple("Backup calling cards", "Calling cards, custom backgrounds, caller UI, avatars & PFP customization", backupCallingCards) to { checked: Boolean ->
+                        Triple("Backup calling cards", "Calling cards, custom backgrounds, caller & call UI layouts, proximity backgrounds, SMS chat themes, avatars & PFP shapes", backupCallingCards) to { checked: Boolean ->
                             backupCallingCards = checked
                             prefs.setAutoBackupItemCallingCards(checked)
                         },

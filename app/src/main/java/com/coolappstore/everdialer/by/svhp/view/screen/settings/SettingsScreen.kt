@@ -930,6 +930,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         items = filteredSettingsResults,
                         key = { index, entry -> "settings_search_${entry.key}_$index" }
                     ) { index, entry ->
+                        com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                         Surface(
                             modifier = Modifier.fillMaxWidth().wpTurnstileItem(index),
                             shape = groupedRowShape(index, filteredSettingsResults.size),
@@ -963,6 +964,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     )
                                 }
                             }
+                        }
                         }
                     }
                 }
@@ -1373,6 +1375,16 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                 onClick = { navigator.navigate(SimAndCallPlacementScreenDestination()) }
                             )
                             CardDivider()
+                            RivoListItem(
+                                headline = "Voicemail",
+                                supporting = "Voicemail number, visual voicemail & notifications",
+                                leadingIcon = Icons.Outlined.Voicemail,
+                                iconContainerColor = ColorBlue,
+                                trailingIcon = Icons.Default.ChevronRight,
+                                modifier = Modifier.settingsSearchHighlight("voicemail", highlightedSettingKey) { highlightedSettingKey = null },
+                                onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.VoicemailSettingsScreenDestination()) }
+                            )
+                            CardDivider()
                             val hiderMenuHidden = remember(prefs.settingsChanged.collectAsState().value) {
                                 prefs.getBoolean(PreferenceManager.KEY_CONTACTS_HIDER_HIDE_MENU, false)
                             }
@@ -1530,26 +1542,6 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         SectionLabel("About")
                         RivoExpressiveCard {
                             RivoListItem(headline = "About Ever Dialer", supporting = "Version $APP_VERSION · Developer info", leadingIcon = Icons.Outlined.Info, iconContainerColor = ColorBluGrey, trailingIcon = Icons.Default.ChevronRight, modifier = Modifier.settingsSearchHighlight("about_app", highlightedSettingKey) { highlightedSettingKey = null }, onClick = { navigator.navigate(AboutAppScreenDestination()) })
-                        }
-                    }
-                }
-            }
-
-            // ── Debug ────────────────────────────────────────────────────────
-            item {
-                RivoAnimatedSection(delayMs = 350L) {
-                    Column {
-                        SectionLabel("Debug")
-                        RivoExpressiveCard {
-                            RivoListItem(
-                                headline = "Debug",
-                                supporting = "Fast Call Logs & SMS Engine & experimental options",
-                                leadingIcon = Icons.Outlined.BugReport,
-                                iconContainerColor = Color(0xFFFF5722),
-                                trailingIcon = Icons.Default.ChevronRight,
-                                modifier = Modifier.settingsSearchHighlight("debug_settings", highlightedSettingKey) { highlightedSettingKey = null },
-                                onClick = { navigator.navigate(DebugSettingsScreenDestination()) }
-                            )
                         }
                     }
                 }

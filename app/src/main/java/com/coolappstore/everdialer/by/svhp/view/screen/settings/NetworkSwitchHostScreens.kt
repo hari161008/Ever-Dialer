@@ -66,10 +66,11 @@ fun NetworkSwitchScreen(navigator: DestinationsNavigator) {
             WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             padding.calculateBottomPadding()
         )
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState)
+                .then(scrollModifier)
                 .padding(
                     start = 16.dp,
                     top = padding.calculateTopPadding() + 16.dp,
@@ -83,6 +84,7 @@ fun NetworkSwitchScreen(navigator: DestinationsNavigator) {
                     content()
                 }
             }
+        }
         }
     }
 }
@@ -108,10 +110,11 @@ fun NetworkSwitchSettingsScreen(navigator: DestinationsNavigator) {
             WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             padding.calculateBottomPadding()
         )
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState)
+                .then(scrollModifier)
                 .padding(
                     start = 16.dp,
                     top = padding.calculateTopPadding() + 16.dp,
@@ -125,6 +128,7 @@ fun NetworkSwitchSettingsScreen(navigator: DestinationsNavigator) {
                     content()
                 }
             }
+        }
         }
     }
 }

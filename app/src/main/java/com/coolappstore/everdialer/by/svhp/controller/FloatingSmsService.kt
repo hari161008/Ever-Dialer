@@ -1,18 +1,25 @@
 package com.coolappstore.everdialer.by.svhp.controller
 
+import android.Manifest
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.KeyEvent
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +27,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,20 +41,26 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -57,6 +71,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import android.content.ClipData
@@ -69,17 +84,37 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.controller.sms.SmsEventBus
+import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiFontFamily
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiImageMap
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ISmsRepository
-import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingTextField
+import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingBasicTextField
+import com.coolappstore.everdialer.by.svhp.view.components.LocalAvatarDisplayConfig
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
+import com.coolappstore.everdialer.by.svhp.view.components.SmsEmojiPicker
+import com.coolappstore.everdialer.by.svhp.view.components.drawSendBurstOverlay
+import com.coolappstore.everdialer.by.svhp.view.components.rememberAvatarDisplayConfig
+import com.coolappstore.everdialer.by.svhp.view.components.rememberSendButtonBurstController
+import com.coolappstore.everdialer.by.svhp.view.components.resolveRivoAvatarShapeAndSpin
+import com.coolappstore.everdialer.by.svhp.view.components.trackSendBurstTarget
+import com.coolappstore.everdialer.by.svhp.view.screen.ModernSpeechBubbleShape
 import com.coolappstore.everdialer.by.svhp.view.screen.SimCardIconWithNumber
+import com.coolappstore.everdialer.by.svhp.view.screen.WindowsPhoneBubbleShape
+import com.coolappstore.everdialer.by.svhp.view.screen.softDropShadow
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalDisableAvatarRotation
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
+import com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive
 import kotlinx.coroutines.*
 import org.koin.core.context.GlobalContext
+import java.text.BreakIterator
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -295,27 +330,29 @@ class FloatingSmsService : Service() {
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)
             setContent {
                 Rivo4Theme {
-                    val density = LocalDensity.current
-                    val bubbleRadiusPx = with(density) { 36.dp.roundToPx() }
-                    FloatingSmsBubbleUI(
-                        name = item.contactName ?: item.address,
-                        photoUri = item.photoUri,
-                        params = params,
-                        view = this,
-                        isVisible = isBubbleVisibleState.value,
-                        onTap = {
-                            val centerX = params.x + bubbleRadiusPx
-                            val centerY = params.y + bubbleRadiusPx
-                            scope.launch {
-                                activeBubbles.forEach { it.setBubbleVisible(false) }
-                                delay(180)
-                                showChatWindow(item, centerX, centerY)
+                    ProvideFloatingSmsThemeLocals {
+                        val density = LocalDensity.current
+                        val bubbleRadiusPx = with(density) { 38.dp.roundToPx() }
+                        FloatingSmsBubbleUI(
+                            name = item.contactName ?: item.address,
+                            photoUri = item.photoUri,
+                            params = params,
+                            view = this,
+                            isVisible = isBubbleVisibleState.value,
+                            onTap = {
+                                val centerX = params.x + bubbleRadiusPx
+                                val centerY = params.y + bubbleRadiusPx
+                                scope.launch {
+                                    activeBubbles.forEach { it.setBubbleVisible(false) }
+                                    delay(180)
+                                    showChatWindow(item, centerX, centerY)
+                                }
+                            },
+                            onDismiss = {
+                                holderRef[0]?.let { removeBubble(it) }
                             }
-                        },
-                        onDismiss = {
-                            holderRef[0]?.let { removeBubble(it) }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }
@@ -408,9 +445,11 @@ class FloatingSmsService : Service() {
     ) {
         val density = LocalDensity.current
         val config = LocalConfiguration.current
-        val screenWidthPx = with(density) { config.screenWidthDp.dp.roundToPx() }
-        val screenHeightPx = with(density) { config.screenHeightDp.dp.roundToPx() }
-        val bubbleSizePx = with(density) { 72.dp.roundToPx() }
+        val screenWidthPx = with(density) { config.screenWidthDp.dp.toPx().toInt() }
+        val screenHeightPx = with(density) { config.screenHeightDp.dp.toPx().toInt() }
+        val bubbleContainerDp = 76.dp
+        val bubbleAvatarDp = 56.dp
+        val bubbleSizePx = with(density) { bubbleContainerDp.roundToPx() }
         val maxX = (screenWidthPx - bubbleSizePx).coerceAtLeast(0)
         val maxY = (screenHeightPx - bubbleSizePx).coerceAtLeast(0)
 
@@ -456,7 +495,7 @@ class FloatingSmsService : Service() {
 
             Box(
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(bubbleContainerDp)
                     .graphicsLayer(scaleX = pressScale, scaleY = pressScale)
                     .pointerInput(Unit) {
                         awaitEachGesture {
@@ -524,29 +563,53 @@ class FloatingSmsService : Service() {
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shadowElevation = 8.dp,
-                    modifier = Modifier.size(56.dp)
+                val localAvatarConfig = LocalAvatarDisplayConfig.current
+                val disableRotation = LocalDisableAvatarRotation.current
+                val rotationProvider = LocalPfpRotationAngle.current
+                val isExpressive = isMaterialExpressive()
+                val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(
+                    MaterialTheme.colorScheme.surface.toArgb()
+                ) < 0.5
+                val pfpShapeKey = localAvatarConfig?.pfpShapeKey ?: "circle"
+                val animatePfpShape = localAvatarConfig?.animatePfpShape ?: false
+                val (resolvedAvatarShape, shouldAnimateAvatar) = remember(
+                    name,
+                    photoUri,
+                    pfpShapeKey,
+                    animatePfpShape,
+                    disableRotation,
+                    isExpressive
                 ) {
-                    if (!photoUri.isNullOrEmpty()) {
-                        RivoAvatar(
-                            name = name,
-                            photoUri = photoUri,
-                            obeySolidIcons = false,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
+                    resolveRivoAvatarShapeAndSpin(
+                        name = name,
+                        photoUri = photoUri,
+                        pfpShapeKey = pfpShapeKey,
+                        animatePfpShape = animatePfpShape,
+                        disableRotation = disableRotation,
+                        isExpressive = isExpressive,
+                        size = bubbleAvatarDp
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(bubbleAvatarDp)
+                        .softDropShadow(
+                            shape = resolvedAvatarShape,
+                            elevation = 8.dp,
+                            isDark = isDarkSurface,
+                            alphaMultiplier = 1.2f,
+                            rotationDegrees = if (shouldAnimateAvatar) rotationProvider else null
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    RivoAvatar(
+                        name = name,
+                        photoUri = photoUri,
+                        obeySolidIcons = false,
+                        size = bubbleAvatarDp,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
 
@@ -584,35 +647,37 @@ class FloatingSmsService : Service() {
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)
             setContent {
                 Rivo4Theme {
-                    FloatingChatOverlay(
-                        threadId = item.threadId,
-                        address = item.address,
-                        contactName = item.contactName,
-                        photoUri = item.photoUri,
-                        bubbleCenterX = bubbleCenterX,
-                        bubbleCenterY = bubbleCenterY,
-                        registerBackHandler = { handler ->
-                            chatOverlayBackHandler = handler
-                        },
-                        onHide = {
-                            chatOverlayBackHandler = null
-                            dismissChatWindow(minimize = true)
-                        },
-                        onDismiss = {
-                            chatOverlayBackHandler = null
-                            dismissChatWindow(minimize = false)
-                        },
-                        onOpenFullApp = {
-                            chatOverlayBackHandler = null
-                            val intent = Intent(this@FloatingSmsService, MainActivity::class.java).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                                putExtra("navigate_to_sms_thread_id", item.threadId)
-                                putExtra("navigate_to_sms_address", item.address)
+                    ProvideFloatingSmsThemeLocals {
+                        FloatingChatOverlay(
+                            threadId = item.threadId,
+                            address = item.address,
+                            contactName = item.contactName,
+                            photoUri = item.photoUri,
+                            bubbleCenterX = bubbleCenterX,
+                            bubbleCenterY = bubbleCenterY,
+                            registerBackHandler = { handler ->
+                                chatOverlayBackHandler = handler
+                            },
+                            onHide = {
+                                chatOverlayBackHandler = null
+                                dismissChatWindow(minimize = true)
+                            },
+                            onDismiss = {
+                                chatOverlayBackHandler = null
+                                dismissChatWindow(minimize = false)
+                            },
+                            onOpenFullApp = {
+                                chatOverlayBackHandler = null
+                                val intent = Intent(this@FloatingSmsService, MainActivity::class.java).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                    putExtra("navigate_to_sms_thread_id", item.threadId)
+                                    putExtra("navigate_to_sms_address", item.address)
+                                }
+                                startActivity(intent)
+                                dismissChatWindow(minimize = false)
                             }
-                            startActivity(intent)
-                            dismissChatWindow(minimize = false)
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }
@@ -728,43 +793,48 @@ private fun formatChatDateHeader(timestamp: Long): String {
     }
 }
 
-private fun buildClickableMessageText(
-    text: String,
-    linkColor: Color,
-    onLinkClick: ((String) -> Unit)? = null
-): AnnotatedString {
-    val urlPattern = android.util.Patterns.WEB_URL
-    return buildAnnotatedString {
-        var lastIdx = 0
-        val matcher = urlPattern.matcher(text)
-        while (matcher.find()) {
-            val start = matcher.start()
-            val end = matcher.end()
-            append(text.substring(lastIdx, start))
-            val rawUrl = matcher.group() ?: ""
-            val fullUrl = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) rawUrl else "https://$rawUrl"
-            val link = LinkAnnotation.Url(
-                url = fullUrl,
-                styles = TextLinkStyles(
-                    style = SpanStyle(
-                        color = linkColor,
-                        textDecoration = TextDecoration.Underline
-                    )
-                ),
-                linkInteractionListener = onLinkClick?.let { callback ->
-                    { annotation ->
-                        val u = (annotation as? LinkAnnotation.Url)?.url ?: fullUrl
-                        callback(u)
-                    }
-                }
-            )
-            withLink(link) {
-                append(rawUrl)
-            }
-            lastIdx = end
+@Composable
+private fun ProvideFloatingSmsThemeLocals(content: @Composable () -> Unit) {
+    val prefs = remember {
+        try {
+            GlobalContext.get().get<PreferenceManager>()
+        } catch (_: Throwable) {
+            null
         }
-        append(text.substring(lastIdx))
     }
+    if (prefs == null) {
+        content()
+        return
+    }
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val smsAvatarConfig = rememberAvatarDisplayConfig(
+        prefs = prefs,
+        settingsVersion = settingsVer,
+        shapeKeyPref = PreferenceManager.KEY_SMS_PFP_SHAPE,
+        animateShapePref = PreferenceManager.KEY_SMS_PFP_SHAPE_ANIMATE
+    )
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val needRotation = smsAvatarConfig.animatePfpShape || iconAnimate
+    val rotationAngle = if (needRotation) {
+        val infiniteTransition = rememberInfiniteTransition(label = "floatingSmsRotation")
+        val angle by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 14000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "floatingSmsRotationDeg"
+        )
+        angle
+    } else {
+        0f
+    }
+    CompositionLocalProvider(
+        LocalAvatarDisplayConfig provides smsAvatarConfig,
+        LocalPfpRotationAngle provides { rotationAngle },
+        content = content
+    )
 }
 
 @Composable
@@ -819,14 +889,19 @@ private fun FloatingChatOverlay(
     }
 
     var activeMenuMessage by remember { mutableStateOf<SmsMessage?>(null) }
+    var showEmojiPicker by remember { mutableStateOf(false) }
+    var isEmojiSearchFocused by remember { mutableStateOf(false) }
 
-    LaunchedEffect(activeMenuMessage) {
+    LaunchedEffect(activeMenuMessage, showEmojiPicker) {
         isVisible = true
         registerBackHandler?.invoke {
-            if (activeMenuMessage != null) {
-                activeMenuMessage = null
-            } else {
-                animateAndClose(onHide)
+            when {
+                activeMenuMessage != null -> activeMenuMessage = null
+                showEmojiPicker -> {
+                    isEmojiSearchFocused = false
+                    showEmojiPicker = false
+                }
+                else -> animateAndClose(onHide)
             }
         }
     }
@@ -846,18 +921,110 @@ private fun FloatingChatOverlay(
 
     var effectiveThreadId by remember { mutableLongStateOf(threadId) }
     var messages by remember { mutableStateOf<List<SmsMessage>>(emptyList()) }
-    var inputText by remember { mutableStateOf("") }
+    var inputText by remember(effectiveThreadId, address) {
+        mutableStateOf(prefs?.getSmsDraft(effectiveThreadId, address) ?: "")
+    }
     val listState = rememberLazyListState()
 
-    val signatureEnabled = remember {
+    val settingsVer = if (prefs != null) prefs.settingsChanged.collectAsState().value else 0
+    val signatureEnabled = remember(settingsVer) {
         prefs?.getBoolean(PreferenceManager.KEY_SMS_SIGNATURE_ENABLED, false) ?: false
     }
-    val signatureText = remember {
+    val signatureText = remember(settingsVer) {
         prefs?.getString(PreferenceManager.KEY_SMS_SIGNATURE, "") ?: ""
     }
-    val stripUnicode = remember {
+    val stripUnicode = remember(settingsVer) {
         prefs?.getBoolean(PreferenceManager.KEY_SMS_STRIP_UNICODE, false) ?: false
     }
+    val showStt = remember(settingsVer) {
+        prefs?.getBoolean(PreferenceManager.KEY_SMS_SHOW_STT, true) ?: true
+    }
+    val replaceVoiceWithEmoji = remember(settingsVer) {
+        prefs?.getBoolean(PreferenceManager.KEY_SMS_REPLACE_VOICE_WITH_EMOJI, false) ?: false
+    }
+    val chatFontSize = remember(settingsVer, address) {
+        if (prefs != null) SmsChatCustomizationManager.getTextSize(prefs, address) else 15.5f
+    }
+    val chatBgSpec = remember(settingsVer, address) {
+        prefs?.let { SmsChatCustomizationManager.getBackgroundSpec(it, address) }
+    }
+    val customBgColorInt = remember(settingsVer, address) {
+        prefs?.let { SmsChatCustomizationManager.getBackgroundColor(it, address) }
+    }
+    val customOutgoingColorInt = remember(settingsVer, address) {
+        prefs?.let { SmsChatCustomizationManager.getOutgoingBubbleColor(it, address) }
+    }
+    val customIncomingColorInt = remember(settingsVer, address) {
+        prefs?.let { SmsChatCustomizationManager.getIncomingBubbleColor(it, address) }
+    }
+    val containerStyle = remember(settingsVer, address) {
+        if (prefs != null) SmsChatCustomizationManager.getContainerStyle(prefs, address)
+        else SmsChatCustomizationManager.CONTAINER_STYLE_DEFAULT
+    }
+    val isModernBubbleStyle = containerStyle == SmsChatCustomizationManager.CONTAINER_STYLE_BUBBLE
+
+    val customEmojiFontFamily = LocalCustomEmojiFontFamily.current
+    val customEmojiImageMap = LocalCustomEmojiImageMap.current
+    val inlineEmojiContent = remember(customEmojiImageMap) {
+        CustomEmojiPackManager.buildEmojiInlineContent(customEmojiImageMap)
+    }
+
+    LaunchedEffect(showEmojiPicker) {
+        if (!showEmojiPicker) isEmojiSearchFocused = false
+    }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val composerInteractionSource = remember { MutableInteractionSource() }
+    LaunchedEffect(composerInteractionSource) {
+        composerInteractionSource.interactions.collect { interaction ->
+            if (interaction is PressInteraction.Press && showEmojiPicker) {
+                isEmojiSearchFocused = false
+                showEmojiPicker = false
+            }
+        }
+    }
+
+    var isListeningVoice by remember { mutableStateOf(false) }
+    val speechRecognizer = remember(context) {
+        try {
+            if (SpeechRecognizer.isRecognitionAvailable(context)) {
+                SpeechRecognizer.createSpeechRecognizer(context)
+            } else null
+        } catch (_: Throwable) {
+            null
+        }
+    }
+    DisposableEffect(speechRecognizer) {
+        speechRecognizer?.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { isListeningVoice = true }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { isListeningVoice = false }
+            override fun onError(error: Int) { isListeningVoice = false }
+            override fun onResults(results: Bundle?) {
+                isListeningVoice = false
+                val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                if (!spoken.isNullOrBlank()) {
+                    val updated = if (inputText.isBlank()) spoken else "${inputText.trimEnd()} $spoken"
+                    inputText = updated
+                    prefs?.saveSmsDraft(effectiveThreadId, address, updated)
+                }
+            }
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        onDispose {
+            try {
+                speechRecognizer?.cancel()
+                speechRecognizer?.destroy()
+            } catch (_: Throwable) {}
+        }
+    }
+
+    val sendButtonScale = remember { Animatable(1f) }
+    val sendIconOffset = remember { Animatable(0f) }
+    val sendIconRotation = remember { Animatable(0f) }
+    val sendBurstController = rememberSendButtonBurstController()
 
     val is24Hour = remember { android.text.format.DateFormat.is24HourFormat(context) }
     val timeFormat = remember(is24Hour) {
@@ -873,10 +1040,10 @@ private fun FloatingChatOverlay(
     val activeSims: List<SubscriptionInfo> = remember {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 &&
-                androidx.core.content.ContextCompat.checkSelfPermission(
+                ContextCompat.checkSelfPermission(
                     context,
-                    android.Manifest.permission.READ_PHONE_STATE
-                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    Manifest.permission.READ_PHONE_STATE
+                ) == PackageManager.PERMISSION_GRANTED
             ) {
                 subscriptionManager?.activeSubscriptionInfoList ?: emptyList()
             } else {
@@ -909,6 +1076,7 @@ private fun FloatingChatOverlay(
     }
 
     var selectedSubId by remember(sortedSims) { mutableStateOf(initialSubId) }
+    var lastScrolledLatestId by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(effectiveThreadId, address) {
         if (effectiveThreadId <= 0 && address.isNotBlank()) {
@@ -925,9 +1093,11 @@ private fun FloatingChatOverlay(
                 val msgs = withContext(Dispatchers.IO) {
                     smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList()
                 }
-                messages = msgs
+                if (msgs != messages) {
+                    messages = msgs
+                }
             }
-            delay(2000)
+            delay(5000)
         }
     }
 
@@ -937,13 +1107,15 @@ private fun FloatingChatOverlay(
                 val msgs = withContext(Dispatchers.IO) {
                     smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList()
                 }
-                messages = msgs
+                if (msgs != messages) {
+                    messages = msgs
+                }
             }
         }
     }
 
-    val chatListItems = remember(messages) {
-        val items = mutableListOf<FloatingChatListItem>()
+    val reversedChatListItems = remember(messages) {
+        val items = ArrayList<FloatingChatListItem>(messages.size + 8)
         var currentDayKey = -1L
         for (message in messages) {
             val dayKey = getDayKey(message.date)
@@ -953,18 +1125,44 @@ private fun FloatingChatOverlay(
             }
             items.add(FloatingChatListItem.Message(message))
         }
-        items
+        items.asReversed()
     }
 
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(0)
+    val latestMessageId = messages.lastOrNull()?.id
+    LaunchedEffect(latestMessageId) {
+        if (latestMessageId != null && latestMessageId != lastScrolledLatestId) {
+            val isInitialLoad = lastScrolledLatestId == null
+            lastScrolledLatestId = latestMessageId
+            if (isInitialLoad || listState.firstVisibleItemIndex <= 2) {
+                listState.animateScrollToItem(0)
+            }
         }
     }
 
     fun sendMessage() {
         if (inputText.isBlank()) return
-        var finalBody = inputText.trim()
+        val rawText = inputText.trim()
+        sendBurstController.triggerSendBurst(rawText)
+        inputText = ""
+        prefs?.clearSmsDraft(effectiveThreadId, address)
+
+        coroutineScope.launch {
+            launch {
+                sendButtonScale.animateTo(0.72f, tween(200, easing = FastOutSlowInEasing))
+                sendButtonScale.animateTo(1.1f, tween(280, easing = FastOutSlowInEasing))
+                sendButtonScale.animateTo(1f, tween(220, easing = LinearOutSlowInEasing))
+            }
+            launch {
+                sendIconOffset.animateTo(-12f, tween(260, easing = FastOutSlowInEasing))
+                sendIconOffset.animateTo(0f, tween(340, easing = LinearOutSlowInEasing))
+            }
+            launch {
+                sendIconRotation.animateTo(-35f, tween(260, easing = FastOutSlowInEasing))
+                sendIconRotation.animateTo(0f, tween(340, easing = LinearOutSlowInEasing))
+            }
+        }
+
+        var finalBody = rawText
         if (signatureEnabled && signatureText.isNotBlank()) {
             finalBody = "$finalBody\n$signatureText"
         }
@@ -979,7 +1177,6 @@ private fun FloatingChatOverlay(
             }
         }
         val textToSend = finalBody
-        inputText = ""
         coroutineScope.launch {
             withContext(Dispatchers.IO) {
                 smsRepo?.sendSms(address, textToSend, selectedSubId)
@@ -987,6 +1184,7 @@ private fun FloatingChatOverlay(
                     val msgs = smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList()
                     withContext(Dispatchers.Main) {
                         messages = msgs
+                        listState.animateScrollToItem(0)
                     }
                 }
             }
@@ -1054,24 +1252,38 @@ private fun FloatingChatOverlay(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        Surface(
+                            onClick = { animateAndClose(onDismiss) },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.88f),
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        ) {
+                            Text(
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Dismiss"),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+
                         RivoAvatar(
                             name = contactName ?: address,
                             photoUri = photoUri,
                             obeySolidIcons = false,
-                            size = 42.dp,
-                            modifier = Modifier.size(42.dp)
+                            size = 40.dp,
+                            modifier = Modifier.size(40.dp)
                         )
 
-                        Spacer(Modifier.width(10.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f).padding(start = 2.dp)) {
                             Text(
                                 text = contactName ?: address,
                                 style = MaterialTheme.typography.titleMedium,
-                                fontSize = 17.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -1079,7 +1291,7 @@ private fun FloatingChatOverlay(
                             if (!contactName.isNullOrBlank() && address.isNotBlank()) {
                                 Text(
                                     text = address,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -1087,46 +1299,60 @@ private fun FloatingChatOverlay(
                             }
                         }
 
+                        val actionBgColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f)
+
                         // Call Action
-                        IconButton(
+                        FilledIconButton(
                             onClick = {
                                 if (address.isNotBlank()) {
                                     makeCall(context, address)
                                 }
                             },
-                            modifier = Modifier.size(38.dp)
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = actionBgColor,
+                                contentColor = Color(0xFF4CAF50)
+                            ),
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Call,
                                 contentDescription = "Call",
-                                tint = Color(0xFF4CAF50),
-                                modifier = Modifier.size(21.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                         }
 
                         // Open in Full App Action
-                        IconButton(
+                        FilledIconButton(
                             onClick = onOpenFullApp,
-                            modifier = Modifier.size(38.dp)
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = actionBgColor,
+                                contentColor = MaterialTheme.colorScheme.primary
+                            ),
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                                 contentDescription = "Open in app",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(21.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                         }
 
                         // "X" Action: hides chat screen and restores bubble
-                        IconButton(
+                        FilledIconButton(
                             onClick = { animateAndClose(onHide) },
-                            modifier = Modifier.size(38.dp)
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = actionBgColor,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Hide",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(21.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                         }
                     }
@@ -1134,137 +1360,251 @@ private fun FloatingChatOverlay(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-                // Messages list
-                LazyColumn(
-                    state = listState,
-                    reverseLayout = true,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 12.dp),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom)
-                ) {
-                    items(
-                        items = chatListItems.asReversed(),
-                        key = { item ->
-                            when (item) {
-                                is FloatingChatListItem.DateHeader -> "date_${item.dayKey}"
-                                is FloatingChatListItem.Message -> if (item.message.isMms) "mms_${item.message.id}" else "sms_${item.message.id}"
+                // Messages list with chat customization & optimized scrolling
+                val appCornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(
+                    MaterialTheme.colorScheme.surface.toArgb()
+                ) < 0.5
+                val bubbleCornerRadius = remember(appCornerRadius, isModernBubbleStyle) {
+                    if (appCornerRadius <= 2f) 0.dp
+                    else if (isModernBubbleStyle) (appCornerRadius * (18f / 28f)).coerceAtLeast(14f).dp
+                    else (appCornerRadius * (14f / 28f)).dp
+                }
+                val outgoingBubbleShape = remember(bubbleCornerRadius, isModernBubbleStyle) {
+                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
+                    else WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
+                }
+                val incomingBubbleShape = remember(bubbleCornerRadius, isModernBubbleStyle) {
+                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+                    else WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+                }
+                val mmsImageShape = remember(appCornerRadius) {
+                    RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (8f / 28f)).dp)
+                }
+                val pinnedMsgIds = remember(settingsVer) { prefs?.getPinnedSmsMessages() ?: emptySet() }
+                val starredMsgIds = remember(settingsVer) { prefs?.getStarredSmsMessages() ?: emptySet() }
+                val messageTimes = remember(reversedChatListItems, timeFormat) {
+                    HashMap<Long, String>(reversedChatListItems.size).apply {
+                        reversedChatListItems.forEach { entry ->
+                            if (entry is FloatingChatListItem.Message) {
+                                put(entry.message.id, timeFormat.format(Date(entry.message.date)))
                             }
                         }
-                    ) { item ->
-                        when (item) {
-                            is FloatingChatListItem.DateHeader -> {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 6.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-                                        tonalElevation = 1.dp
-                                    ) {
-                                        Text(
-                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(item.title),
-                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                                        )
-                                    }
+                    }
+                }
+                val baseOutgoingBubbleColor = customOutgoingColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.primaryContainer
+                val baseIncomingBubbleColor = customIncomingColorInt?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceVariant
+                val outgoingTextColor = if (customOutgoingColorInt != null || customIncomingColorInt != null) {
+                    val lum = 0.299f * baseOutgoingBubbleColor.red + 0.587f * baseOutgoingBubbleColor.green + 0.114f * baseOutgoingBubbleColor.blue
+                    if (lum > 0.55f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
+                } else {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                }
+                val incomingTextColor = if (customOutgoingColorInt != null || customIncomingColorInt != null) {
+                    val lum = 0.299f * baseIncomingBubbleColor.red + 0.587f * baseIncomingBubbleColor.green + 0.114f * baseIncomingBubbleColor.blue
+                    if (lum > 0.55f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val linkColor = MaterialTheme.colorScheme.primary
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clipToBounds()
+                        .then(
+                            if (customBgColorInt != null) Modifier.background(Color(customBgColorInt))
+                            else Modifier
+                        )
+                ) {
+                    if (chatBgSpec != null) {
+                        when (chatBgSpec.type) {
+                            "wallpaper" -> {
+                                val wallpaperDrawable = remember {
+                                    try {
+                                        android.app.WallpaperManager.getInstance(context).drawable
+                                    } catch (_: Throwable) { null }
+                                }
+                                if (wallpaperDrawable != null) {
+                                    AsyncImage(
+                                        model = wallpaperDrawable,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
                                 }
                             }
-                            is FloatingChatListItem.Message -> {
-                                val msg = item.message
-                                val isOut = msg.isOutgoing
-                                val bubbleColor = if (isOut) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-                                val textColor = if (isOut) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                                val linkColor = MaterialTheme.colorScheme.primary
-                                val isPinned = remember(msg.id) { prefs?.isSmsMessagePinned(msg.id) ?: false }
-                                val isStarred = remember(msg.id) { prefs?.isSmsMessageStarred(msg.id) ?: false }
+                            "picture", "video" -> {
+                                com.coolappstore.everdialer.by.svhp.view.components.DialpadBackgroundLayer(
+                                    bgType = chatBgSpec.type,
+                                    bgFile = chatBgSpec.file,
+                                    bgZoom = chatBgSpec.zoom,
+                                    bgPanX = chatBgSpec.panX,
+                                    bgPanY = chatBgSpec.panY,
+                                    bgDim = chatBgSpec.dim,
+                                    bgBlur = chatBgSpec.blur,
+                                    bgVideoSpeed = chatBgSpec.videoSpeed
+                                )
+                            }
+                            "legacy" -> {
+                                chatBgSpec.legacyUri?.let { uriStr ->
+                                    AsyncImage(
+                                        model = Uri.parse(uriStr),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                        }
+                    }
 
-                                Box(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentAlignment = if (isOut) Alignment.CenterEnd else Alignment.CenterStart
-                                ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(
-                                            topStart = 18.dp,
-                                            topEnd = 18.dp,
-                                            bottomStart = if (isOut) 18.dp else 4.dp,
-                                            bottomEnd = if (isOut) 4.dp else 18.dp
-                                        ),
-                                        color = bubbleColor,
+                    LazyColumn(
+                        state = listState,
+                        reverseLayout = true,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp),
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom)
+                    ) {
+                        items(
+                            items = reversedChatListItems,
+                            key = { item ->
+                                when (item) {
+                                    is FloatingChatListItem.DateHeader -> "date_${item.dayKey}"
+                                    is FloatingChatListItem.Message -> if (item.message.isMms) "mms_${item.message.id}" else "sms_${item.message.id}"
+                                }
+                            },
+                            contentType = { item ->
+                                when (item) {
+                                    is FloatingChatListItem.DateHeader -> "date_header"
+                                    is FloatingChatListItem.Message -> if (item.message.isMms) "mms_message" else "sms_message"
+                                }
+                            }
+                        ) { item ->
+                            when (item) {
+                                is FloatingChatListItem.DateHeader -> {
+                                    Box(
                                         modifier = Modifier
-                                            .widthIn(max = 320.dp)
-                                            .combinedClickable(
-                                                onClick = {
-                                                    if (msg.body.isNotBlank()) {
-                                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                        clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", msg.body))
-                                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
-                                                    }
-                                                },
-                                                onLongClick = {
-                                                    activeMenuMessage = msg
-                                                }
-                                            )
+                                            .fillMaxWidth()
+                                            .padding(vertical = 6.dp),
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                            if (msg.isMms && msg.parts.isNotEmpty()) {
-                                                msg.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
-                                                    AsyncImage(
-                                                        model = Uri.parse(part.uri),
-                                                        contentDescription = "MMS Image",
-                                                        contentScale = ContentScale.Crop,
-                                                        modifier = Modifier
-                                                            .fillMaxWidth()
-                                                            .heightIn(max = 200.dp)
-                                                            .clip(RoundedCornerShape(8.dp))
-                                                            .padding(bottom = 6.dp)
-                                                    )
-                                                }
-                                            }
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                                            tonalElevation = 1.dp
+                                        ) {
+                                            Text(
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(item.title),
+                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                is FloatingChatListItem.Message -> {
+                                    val msg = item.message
+                                    val isOut = msg.isOutgoing
+                                    val bubbleColor = if (isOut) baseOutgoingBubbleColor else baseIncomingBubbleColor
+                                    val textColor = if (isOut) outgoingTextColor else incomingTextColor
+                                    val isPinned = pinnedMsgIds.contains(msg.id)
+                                    val isStarred = starredMsgIds.contains(msg.id)
+                                    val bubbleShape = if (isOut) outgoingBubbleShape else incomingBubbleShape
 
-                                            if (msg.body.isNotBlank()) {
-                                                val annotated = remember(msg.body, linkColor) {
-                                                    buildClickableMessageText(msg.body, linkColor, handleOpenLink)
-                                                }
-                                                Text(
-                                                    text = annotated,
-                                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp, lineHeight = 21.sp),
-                                                    color = textColor
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = if (isOut) Alignment.CenterEnd else Alignment.CenterStart
+                                    ) {
+                                        Surface(
+                                            shape = bubbleShape,
+                                            color = bubbleColor,
+                                            modifier = Modifier
+                                                .widthIn(max = 300.dp)
+                                                .combinedClickable(
+                                                    onClick = {
+                                                        if (msg.body.isNotBlank()) {
+                                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                            clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", msg.body))
+                                                            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
+                                                        }
+                                                    },
+                                                    onLongClick = {
+                                                        activeMenuMessage = msg
+                                                    }
                                                 )
-                                            }
-
-                                            Spacer(Modifier.height(3.dp))
-                                            Row(
-                                                modifier = Modifier.align(Alignment.End),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.padding(
+                                                    start = if (isModernBubbleStyle && !isOut) 20.dp else 14.dp,
+                                                    end = if (isModernBubbleStyle && isOut) 20.dp else 14.dp,
+                                                    top = if (isModernBubbleStyle) 10.dp else if (isOut) 9.dp else 23.dp,
+                                                    bottom = if (isModernBubbleStyle) 12.dp else if (isOut) 23.dp else 9.dp
+                                                )
                                             ) {
-                                                if (isPinned) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.PushPin,
-                                                        contentDescription = "Pinned",
-                                                        tint = textColor.copy(alpha = 0.7f),
-                                                        modifier = Modifier.size(12.dp)
+                                                if (msg.isMms && msg.parts.isNotEmpty()) {
+                                                    msg.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
+                                                        AsyncImage(
+                                                            model = Uri.parse(part.uri),
+                                                            contentDescription = "MMS Image",
+                                                            contentScale = ContentScale.Crop,
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .heightIn(max = 200.dp)
+                                                                .clip(mmsImageShape)
+                                                                .padding(bottom = 6.dp)
+                                                        )
+                                                    }
+                                                }
+
+                                                if (msg.body.isNotBlank()) {
+                                                    val annotated = remember(msg.body, linkColor, customEmojiFontFamily, customEmojiImageMap) {
+                                                        com.coolappstore.everdialer.by.svhp.view.screen.buildClickableMessageText(
+                                                            text = msg.body,
+                                                            linkColor = linkColor,
+                                                            customFontFamily = customEmojiFontFamily,
+                                                            customImageMap = customEmojiImageMap
+                                                        )
+                                                    }
+                                                    Text(
+                                                        text = annotated,
+                                                        inlineContent = inlineEmojiContent,
+                                                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = chatFontSize.sp),
+                                                        color = textColor
                                                     )
                                                 }
-                                                if (isStarred) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Star,
-                                                        contentDescription = "Starred",
-                                                        tint = Color(0xFFFFB300),
-                                                        modifier = Modifier.size(12.dp)
+
+                                                Spacer(Modifier.height(3.dp))
+                                                Row(
+                                                    modifier = Modifier.align(Alignment.End),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    if (isPinned) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.PushPin,
+                                                            contentDescription = "Pinned",
+                                                            tint = textColor.copy(alpha = 0.7f),
+                                                            modifier = Modifier.size(12.dp)
+                                                        )
+                                                    }
+                                                    if (isStarred) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Star,
+                                                            contentDescription = "Starred",
+                                                            tint = Color(0xFFFFB300),
+                                                            modifier = Modifier.size(12.dp)
+                                                        )
+                                                    }
+                                                    Text(
+                                                        text = messageTimes[msg.id] ?: "",
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                                                        color = textColor.copy(alpha = 0.65f)
                                                     )
                                                 }
-                                                Text(
-                                                    text = timeFormat.format(Date(msg.date)),
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
-                                                    color = textColor.copy(alpha = 0.65f)
-                                                )
                                             }
                                         }
                                     }
@@ -1276,88 +1616,315 @@ private fun FloatingChatOverlay(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-                // Input bar
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth()
+                // Floating Input Bar matching SmsChatScreen composer & emoji panel
+                val composerPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                val composerControlHeight = 52.dp
+                val animatedEmojiHeight by animateDpAsState(
+                    targetValue = when {
+                        !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
+                        isEmojiSearchFocused -> 200.dp
+                        else -> 250.dp
+                    },
+                    animationSpec = tween(
+                        durationMillis = if (showEmojiPicker) 340 else 380,
+                        easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                    ),
+                    label = "floatingEmojiPanelHeight"
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawSendBurstOverlay(sendBurstController)
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        AnimatedTypingTextField(
-                            value = inputText,
-                            onValueChange = { inputText = it },
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp, color = MaterialTheme.colorScheme.onSurface),
-                            placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Text message"), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp)) },
-                            modifier = Modifier.weight(1f),
-                            maxLines = 3,
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                disabledContainerColor = Color.Transparent,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent
-                            )
-                        )
+                        if (showStt || replaceVoiceWithEmoji) {
+                            val iconShape = remember(settingsVer) { prefs?.getIconShape() ?: "circle" }
+                            val iconAnimate = remember(settingsVer) { prefs?.getIconShapeAnimate() ?: false }
+                            val iconSizeScale = remember(settingsVer) { prefs?.getIconSizeScale() ?: 1f }
+                            val voiceShapeKey = remember(iconShape) {
+                                IconShapeRegistry.resolveShapeKey(iconShape, "sms_chat_voice")
+                            }
+                            val voiceDefaultShape = RoundedCornerShape((appCornerRadius * (26f / 28f)).dp)
+                            val voiceButtonShape = remember(voiceShapeKey, voiceDefaultShape) {
+                                IconShapeRegistry.resolveShape(voiceShapeKey, voiceDefaultShape, 0.dp)
+                            }
+                            val shouldAnimateVoice = iconAnimate && IconShapeRegistry.isExpressive(voiceShapeKey)
+                            val rotationAngleProvider = LocalPfpRotationAngle.current
+                            val voiceIconSize = (22.dp * iconSizeScale).coerceIn(18.dp, 28.dp)
 
-                        // Dual-SIM Picker (shown when device has exactly 2 SIMs)
-                        if (sortedSims.size == 2) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            val (voiceBtnBg, voiceBtnFg) = com.coolappstore.everdialer.by.svhp.view.components.rememberSettingsBackButtonColors()
+                            val isVoiceOrEmojiActive = (replaceVoiceWithEmoji && showEmojiPicker) || (!replaceVoiceWithEmoji && isListeningVoice)
+                            val effectiveBtnBg = if (isVoiceOrEmojiActive) MaterialTheme.colorScheme.primaryContainer else voiceBtnBg
+                            val effectiveBtnFg = if (isVoiceOrEmojiActive) MaterialTheme.colorScheme.primary else voiceBtnFg
+
+                            Box(
+                                modifier = Modifier
+                                    .size(composerControlHeight)
+                                    .softDropShadow(
+                                        shape = voiceButtonShape,
+                                        elevation = 6.dp,
+                                        isDark = isDarkSurface,
+                                        alphaMultiplier = 1.2f,
+                                        rotationDegrees = if (shouldAnimateVoice) rotationAngleProvider else null
+                                    )
                             ) {
-                                sortedSims.forEach { sim ->
-                                    val isSelected = selectedSubId == sim.subscriptionId
-                                    val slotNumber = (sim.simSlotIndex + 1).toString()
-                                    Box(
-                                        modifier = Modifier
-                                            .size(38.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                                else Color.Transparent
-                                            )
-                                            .clickable {
-                                                selectedSubId = sim.subscriptionId
-                                                prefs?.setInt("last_used_sms_sub_id", sim.subscriptionId)
-                                                if (address.isNotBlank()) {
-                                                    prefs?.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
+                                Surface(
+                                    shape = voiceButtonShape,
+                                    color = effectiveBtnBg,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
+                                    tonalElevation = 2.dp,
+                                    shadowElevation = 0.dp,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                                ) {
+                                    IconButton(
+                                        onClick = {
+                                            if (replaceVoiceWithEmoji) {
+                                                val next = !showEmojiPicker
+                                                isEmojiSearchFocused = false
+                                                if (next) keyboardController?.hide()
+                                                showEmojiPicker = next
+                                            } else {
+                                                val hasAudioPerm = ContextCompat.checkSelfPermission(
+                                                    context,
+                                                    Manifest.permission.RECORD_AUDIO
+                                                ) == PackageManager.PERMISSION_GRANTED
+                                                if (!hasAudioPerm) {
+                                                    Toast.makeText(
+                                                        context,
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Microphone permission required"),
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                } else if (speechRecognizer == null) {
+                                                    Toast.makeText(
+                                                        context,
+                                                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Speech recognition not available"),
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                } else if (isListeningVoice) {
+                                                    speechRecognizer.stopListening()
+                                                    isListeningVoice = false
+                                                } else {
+                                                    val speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                                        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                                                    }
+                                                    runCatching {
+                                                        speechRecognizer.startListening(speechIntent)
+                                                        isListeningVoice = true
+                                                    }.onFailure {
+                                                        isListeningVoice = false
+                                                    }
                                                 }
-                                            },
-                                        contentAlignment = Alignment.Center
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxSize()
                                     ) {
-                                        SimCardIconWithNumber(
-                                            simSlotNumber = slotNumber,
-                                            tint = if (isSelected) MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                            isLarge = true
+                                        Icon(
+                                            imageVector = when {
+                                                replaceVoiceWithEmoji && showEmojiPicker -> Icons.Outlined.Keyboard
+                                                replaceVoiceWithEmoji -> Icons.Outlined.EmojiEmotions
+                                                else -> Icons.Default.Mic
+                                            },
+                                            contentDescription = if (replaceVoiceWithEmoji) "Emoji Picker" else "Speech to Text",
+                                            tint = effectiveBtnFg,
+                                            modifier = Modifier
+                                                .size(voiceIconSize)
+                                                .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier)
                                         )
                                     }
                                 }
                             }
                         }
 
-                        val canSend = inputText.isNotBlank()
-                        IconButton(
-                            onClick = { sendMessage() },
-                            enabled = canSend,
+                        val isMultiLine = inputText.contains('\n')
+                        val textPillShape = remember(isMultiLine, appCornerRadius) {
+                            val r = if (isMultiLine) appCornerRadius * (22f / 28f) else appCornerRadius * (26f / 28f)
+                            RoundedCornerShape(r.dp)
+                        }
+                        Box(
                             modifier = Modifier
-                                .size(44.dp)
-                                .background(
-                                    color = if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = CircleShape
-                                )
+                                .weight(1f)
+                                .defaultMinSize(minHeight = composerControlHeight)
+                                .softDropShadow(shape = textPillShape, elevation = 6.dp, isDark = isDarkSurface)
                         ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "Send",
-                                tint = if (canSend) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = composerControlHeight)
+                                    .heightIn(max = 128.dp),
+                                shape = textPillShape,
+                                color = composerPillColor,
+                                tonalElevation = 2.dp,
+                                shadowElevation = 0.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    val composerVisualTransformation = remember(customEmojiFontFamily) {
+                                        CustomEmojiPackManager.emojiFontVisualTransformation(customEmojiFontFamily)
+                                    }
+                                    AnimatedTypingBasicTextField(
+                                        value = inputText,
+                                        onValueChange = { updated ->
+                                            inputText = updated
+                                            prefs?.saveSmsDraft(effectiveThreadId, address, updated)
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(vertical = 10.dp),
+                                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            fontSize = 16.sp,
+                                            lineHeight = 22.sp
+                                        ),
+                                        visualTransformation = composerVisualTransformation,
+                                        interactionSource = composerInteractionSource,
+                                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                        maxLines = 4,
+                                        sendBurstController = sendBurstController,
+                                        decorationBox = { innerTextField ->
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                contentAlignment = Alignment.CenterStart
+                                            ) {
+                                                if (inputText.isEmpty()) {
+                                                    Text(
+                                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Text message"),
+                                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                                            fontSize = 16.sp,
+                                                            lineHeight = 22.sp
+                                                        ),
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                                    )
+                                                }
+                                                innerTextField()
+                                            }
+                                        }
+                                    )
+
+                                    if (sortedSims.size == 2) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            sortedSims.forEach { sim ->
+                                                val isSelected = selectedSubId == sim.subscriptionId
+                                                val slotNumber = (sim.simSlotIndex + 1).toString()
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(32.dp)
+                                                        .clip(RoundedCornerShape((appCornerRadius * (16f / 28f)).dp))
+                                                        .background(
+                                                            if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                                            else Color.Transparent
+                                                        )
+                                                        .clickable {
+                                                            selectedSubId = sim.subscriptionId
+                                                            prefs?.setInt("last_used_sms_sub_id", sim.subscriptionId)
+                                                            if (address.isNotBlank()) {
+                                                                prefs?.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
+                                                            }
+                                                        },
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    SimCardIconWithNumber(
+                                                        simSlotNumber = slotNumber,
+                                                        tint = if (isSelected) MaterialTheme.colorScheme.primary
+                                                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                                        isLarge = false
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    val canSend = inputText.isNotBlank()
+                                    val sendBtnShape = RoundedCornerShape((appCornerRadius * (22f / 28f)).dp)
+                                    Surface(
+                                        shape = sendBtnShape,
+                                        color = if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .trackSendBurstTarget(sendBurstController)
+                                            .graphicsLayer {
+                                                scaleX = sendButtonScale.value
+                                                scaleY = sendButtonScale.value
+                                            }
+                                            .clip(sendBtnShape)
+                                            .clickable(enabled = canSend) { sendMessage() }
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.AutoMirrored.Filled.Send,
+                                                contentDescription = "Send",
+                                                tint = if (canSend) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                                modifier = Modifier
+                                                    .size(22.dp)
+                                                    .graphicsLayer {
+                                                        translationX = sendIconOffset.value * 0.7f
+                                                        translationY = sendIconOffset.value * 0.7f
+                                                        rotationZ = sendIconRotation.value
+                                                    }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (prefs != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(animatedEmojiHeight)
+                                .clipToBounds()
+                        ) {
+                            if (animatedEmojiHeight > 0.dp) {
+                                SmsEmojiPicker(
+                                    prefs = prefs,
+                                    settingsVer = settingsVer,
+                                    isCompactHeight = isEmojiSearchFocused,
+                                    heightOverride = if (isEmojiSearchFocused) 192.dp else 242.dp,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                    onSearchFocusChanged = { focused ->
+                                        isEmojiSearchFocused = focused
+                                    },
+                                    onEmojiSelected = { emoji ->
+                                        val updated = inputText + emoji
+                                        inputText = updated
+                                        prefs.saveSmsDraft(effectiveThreadId, address, updated)
+                                    },
+                                    onBackspace = {
+                                        if (inputText.isNotEmpty()) {
+                                            val bi = BreakIterator.getCharacterInstance()
+                                            bi.setText(inputText)
+                                            val end = bi.last()
+                                            val prev = bi.previous()
+                                            val updated = if (prev != BreakIterator.DONE && prev < end) {
+                                                inputText.substring(0, prev)
+                                            } else {
+                                                inputText.dropLast(1)
+                                            }
+                                            inputText = updated
+                                            prefs.saveSmsDraft(effectiveThreadId, address, updated)
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }

@@ -93,10 +93,12 @@ fun BackgroundsSettingsScreen(
             WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             padding.calculateBottomPadding()
         )
+        val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(
                     start = 16.dp,
                     top = padding.calculateTopPadding() + 16.dp,
@@ -234,6 +236,7 @@ fun BackgroundsSettingsScreen(
                     }
                 }
             }
+        }
         }
     }
 

@@ -138,18 +138,14 @@ fun SmsScreen(
     val isSmsEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_ENABLED, false)
     }
-    val fastEngine = remember(settingsVer) { prefs.isFastLogsSmsEnabled() }
-    val fastTelecomSims = remember(fastEngine, context) {
-        if (!fastEngine) Triple(false, null, null)
-        else {
-            val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-            val accounts = try { tm?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
-            Triple(
-                accounts.size >= 2,
-                getPhoneAccountForSimSlot(context, accounts, 0),
-                getPhoneAccountForSimSlot(context, accounts, 1)
-            )
-        }
+    val fastTelecomSims = remember(context) {
+        val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        val accounts = try { tm?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
+        Triple(
+            accounts.size >= 2,
+            getPhoneAccountForSimSlot(context, accounts, 0),
+            getPhoneAccountForSimSlot(context, accounts, 1)
+        )
     }
 
     var isDefaultSms by remember { mutableStateOf(DefaultSmsManager.isDefaultSms(context)) }
@@ -283,14 +279,6 @@ fun SmsScreen(
                 else -> activeRawConversations
             }
             byFilter.sortedByDescending { it.date }
-        }
-    }
-
-    val groupConversations: (List<SmsConversation>) -> Map<String, List<SmsConversation>> = remember {
-        { convList ->
-            convList.groupBy { conv ->
-                if (conv.date <= 0) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Older") else formatDateHeader(conv.date)
-            }
         }
     }
 
@@ -880,28 +868,10 @@ fun SmsScreen(
             }
             listStates[currentFilter] = currentListState
             ScrollHapticsEffect(currentListState)
-            val currentConversations = remember(activeRawConversations, currentFilter, favoriteNumbers, favoriteNames, customCategories, fastEngine) {
-                if (fastEngine) emptyList() else filterConversations(currentFilter)
-            }
-            val (pinnedConvs, unpinnedConvs) = remember(currentConversations, pinnedThreads, fastEngine) {
-                if (fastEngine) emptyList<SmsConversation>() to emptyList()
-                else currentConversations.partition { pinnedThreads.contains(it.threadId) }
-            }
-            val (unreadConvs, remainingUnpinnedConvs) = remember(unpinnedConvs, showAllUnreadOnTop, fastEngine) {
-                if (fastEngine) emptyList<SmsConversation>() to emptyList()
-                else if (showAllUnreadOnTop) {
-                    unpinnedConvs.partition { !it.isRead || it.unreadCount > 0 }
-                } else {
-                    emptyList<SmsConversation>() to unpinnedConvs
-                }
-            }
-            val currentGrouped = remember(remainingUnpinnedConvs, fastEngine) {
-                if (fastEngine) emptyMap() else groupConversations(remainingUnpinnedConvs)
-            }
             val fastSmsSnapshotState = remember(currentFilter) {
                 mutableStateOf(com.coolappstore.everdialer.by.svhp.view.components.FastSmsInboxSnapshot())
             }
-            if (fastEngine && currentFilter != "starred" && currentFilter != "scheduled") {
+            if (currentFilter != "starred" && currentFilter != "scheduled") {
                 LaunchedEffect(
                     activeRawConversations,
                     currentFilter,
@@ -1520,7 +1490,6 @@ fun SmsScreen(
                         }
                     }
                 } else {
-                    if (fastEngine) {
                         if (fastSmsSnapshot.totalFilteredCount == 0) {
                             if (activeRawConversations.isEmpty() && (isLoading || !hasInitialLoaded)) {
                                 item(key = "loading_state_$currentFilter") {
@@ -1573,8 +1542,10 @@ fun SmsScreen(
                             fastSmsSnapshot.sections.forEach { section ->
                                 if (section.title.isNotBlank()) {
                                     item(key = "fast_header_${currentFilter}_${section.keyPrefix}", contentType = "sectionHeader") {
-                                        Box(modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
-                                            RivoSectionHeader(title = section.title)
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Box(modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+                                                RivoSectionHeader(title = section.title)
+                                            }
                                         }
                                     }
                                 }
@@ -1681,377 +1652,6 @@ fun SmsScreen(
                                 }
                             }
                         }
-                    } else {
-                    // Empty or loading state for conversations
-                    if (currentConversations.isEmpty()) {
-                        if (isLoading || !hasInitialLoaded) {
-                            item(key = "loading_state_$currentFilter") {
-                                SmsLoadingView()
-                            }
-                        } else {
-                            item(key = "empty_state_$currentFilter") {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 60.dp)
-                                        .animateItem(
-                                            fadeInSpec = tween(260, easing = FastOutSlowInEasing),
-                                            placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                            fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                        ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        modifier = Modifier.size(72.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                Icons.AutoMirrored.Outlined.Chat,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(36.dp)
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        if (searchQuery.isNotBlank()) "No conversations match '$searchQuery'" else "No messages yet",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Start a conversation by tapping the button below"),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                    // Pinned and Unread top containers (each rendered as a single unified card container)
-                    for ((sectionTitle, sectionConvs) in listOf("Pinned" to pinnedConvs, "Unread" to unreadConvs)) {
-                        if (sectionConvs.isEmpty()) continue
-                        val keyPrefix = sectionTitle.lowercase()
-                        item(key = "header_${currentFilter}_$keyPrefix", contentType = "sectionHeader") {
-                            Box(
-                                modifier = Modifier
-                                    .padding(horizontal = 4.dp, vertical = 4.dp)
-                                    .animateItem(
-                                        fadeInSpec = null,
-                                        placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                        fadeOutSpec = tween(450, easing = FastOutLinearInEasing)
-                                    )
-                            ) {
-                                RivoSectionHeader(title = sectionTitle)
-                            }
-                        }
-
-                        itemsIndexed(
-                            items = sectionConvs,
-                            key = { _, it -> "${keyPrefix}_${it.threadId}" },
-                            contentType = { _, _ -> "conversationItem" }
-                        ) { index, conv ->
-                            val isFirst = index == 0
-                            val isLast = index == sectionConvs.size - 1
-                            val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
-                            val topStart = if (isFirst) cornerRadius else 0.dp
-                            val topEnd = if (isFirst) cornerRadius else 0.dp
-                            val bottomStart = if (isLast) cornerRadius else 0.dp
-                            val bottomEnd = if (isLast) cornerRadius else 0.dp
-                            val itemShape = RoundedCornerShape(
-                                topStart = topStart,
-                                topEnd = topEnd,
-                                bottomStart = bottomStart,
-                                bottomEnd = bottomEnd
-                            )
-                            val isSelected = selectedThreadIds.contains(conv.threadId)
-                            val isPinned = pinnedThreads.contains(conv.threadId)
-                            val isMuted = prefs.isSmsMuted(conv.address)
-                            var showConversationMenu by remember { mutableStateOf(false) }
-
-                            val handleSwipeAction: (String) -> Unit = { actionKey ->
-                                when (actionKey) {
-                                    "call" -> makeCall(context, conv.address, null)
-                                    "read" -> smsVM.markThreadAsRead(conv.threadId)
-                                    "delete" -> threadToDelete = conv
-                                }
-                            }
-
-                            RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
-                                Box(modifier = Modifier.fillMaxWidth()) {
-                                    Surface(
-                                        shape = itemShape,
-                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Column {
-                                            if (!isFirst) {
-                                                HorizontalDivider(
-                                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                                    thickness = 0.5.dp
-                                                )
-                                            }
-                                            SwipeableItemContainer(
-                                                modifier = Modifier.animateItem(
-                                                    fadeInSpec = tween(400, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(450, easing = FastOutLinearInEasing)
-                                                ),
-                                                leftAction = leftSwipeActionItem,
-                                                rightAction = rightSwipeActionItem,
-                                                onSwipeLeft = { handleSwipeAction(swipeLeftAction) },
-                                                onSwipeRight = { handleSwipeAction(swipeRightAction) },
-                                                enabled = !isSelectionMode,
-                                                shape = itemShape
-                                            ) {
-                                                ConversationItemRow(
-                                                    conversation = conv,
-                                                    timeStr = if (conv.date <= 0) "" else formatDate(conv.date, use24HourTime),
-                                                    isSelected = isSelected,
-                                                    isSelectionMode = isSelectionMode,
-                                                    autoColor = autoColor,
-                                                    showAvatar = showAvatar,
-                                                    isPinned = isPinned,
-                                                    isMuted = isMuted,
-                                                    shape = itemShape,
-                                                    onClick = {
-                                                        if (isSelectionMode) {
-                                                            if (isSelected) selectedThreadIds.remove(conv.threadId)
-                                                            else selectedThreadIds.add(conv.threadId)
-                                                        } else {
-                                                            if (conv.threadId > 0) {
-                                                                smsVM.loadThreadMessages(conv.threadId)
-                                                            }
-                                                            navigator.navigate(
-                                                                SmsChatScreenDestination(
-                                                                    threadId = conv.threadId,
-                                                                    address = conv.address,
-                                                                    contactName = conv.contactName,
-                                                                    photoUri = conv.photoUri
-                                                                )
-                                                            )
-                                                        }
-                                                    },
-                                                    onLongClick = {
-                                                        if (isSelectionMode) {
-                                                            if (isSelected) selectedThreadIds.remove(conv.threadId)
-                                                            else selectedThreadIds.add(conv.threadId)
-                                                        } else {
-                                                            showConversationMenu = true
-                                                        }
-                                                    },
-                                                    onAvatarClick = {
-                                                        if (!isSelectionMode) {
-                                                            navigator.navigate(
-                                                                ContactDetailsScreenDestination(
-                                                                    phoneNumber = conv.address
-                                                                )
-                                                            )
-                                                        }
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    val tm = remember(context) { context.getSystemService(android.content.Context.TELECOM_SERVICE) as? TelecomManager }
-                                    val accounts = try { tm?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
-                                    val hasTwoSims = accounts.size >= 2
-                                    val account1 = getPhoneAccountForSimSlot(context, accounts, 0)
-                                    val account2 = getPhoneAccountForSimSlot(context, accounts, 1)
-
-                                    RivoDropdownMenu(
-                                        expanded = showConversationMenu,
-                                        onDismissRequest = { showConversationMenu = false }
-                                    ) {
-                                        SmsConversationContextMenuItems(
-                                            context = context,
-                                            prefs = prefs,
-                                            smsVM = smsVM,
-                                            conv = conv,
-                                            isPinned = isPinned,
-                                            isMuted = isMuted,
-                                            hasTwoSims = hasTwoSims,
-                                            account1 = account1,
-                                            account2 = account2,
-                                            selectedThreadIds = selectedThreadIds,
-                                            onDismiss = { showConversationMenu = false },
-                                            onDeleteRequest = { threadToDelete = conv }
-                                        )
-                                    }
-                                }
-                            }
-                            if (isLast) Spacer(modifier = Modifier.height(12.dp))
-                        }
-                    }
-
-                    // Conversation items grouped by date header
-                    currentGrouped.forEach { (header, convsInGroup) ->
-                        if (header.isNotBlank()) {
-                            item(key = "header_${currentFilter}_$header", contentType = "sectionHeader") {
-                                Box(
-                                    modifier = Modifier
-                                        .padding(horizontal = 4.dp, vertical = 4.dp)
-                                        .animateItem(
-                                            fadeInSpec = null,
-                                            placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                            fadeOutSpec = tween(450, easing = FastOutLinearInEasing)
-                                        )
-                                ) {
-                                    RivoSectionHeader(title = header)
-                                }
-                            }
-                        }
-
-                        itemsIndexed(
-                            items = convsInGroup,
-                            key = { _, it -> it.threadId },
-                            contentType = { _, _ -> "conversationItem" }
-                        ) { index, conv ->
-                            val isFirst = index == 0
-                            val isLast = index == convsInGroup.size - 1
-                            val cornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
-                            val topStart = if (isFirst) cornerRadius else 0.dp
-                            val topEnd = if (isFirst) cornerRadius else 0.dp
-                            val bottomStart = if (isLast) cornerRadius else 0.dp
-                            val bottomEnd = if (isLast) cornerRadius else 0.dp
-                            val itemShape = RoundedCornerShape(
-                                topStart = topStart,
-                                topEnd = topEnd,
-                                bottomStart = bottomStart,
-                                bottomEnd = bottomEnd
-                            )
-                            val isSelected = selectedThreadIds.contains(conv.threadId)
-                            val isPinned = pinnedThreads.contains(conv.threadId)
-                            val isMuted = prefs.isSmsMuted(conv.address)
-                            var showConversationMenu by remember { mutableStateOf(false) }
-
-                            val handleSwipeAction: (String) -> Unit = { actionKey ->
-                                when (actionKey) {
-                                    "call" -> makeCall(context, conv.address, null)
-                                    "read" -> smsVM.markThreadAsRead(conv.threadId)
-                                    "delete" -> threadToDelete = conv
-                                }
-                            }
-
-                            RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
-                                Box(modifier = Modifier.fillMaxWidth()) {
-                                    Surface(
-                                        shape = itemShape,
-                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Column {
-                                            if (!isFirst) {
-                                                HorizontalDivider(
-                                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                                    thickness = 0.5.dp
-                                                )
-                                            }
-                                            SwipeableItemContainer(
-                                                modifier = Modifier.animateItem(
-                                                    fadeInSpec = tween(400, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(450, easing = FastOutLinearInEasing)
-                                                ),
-                                                leftAction = leftSwipeActionItem,
-                                                rightAction = rightSwipeActionItem,
-                                                onSwipeLeft = { handleSwipeAction(swipeLeftAction) },
-                                                onSwipeRight = { handleSwipeAction(swipeRightAction) },
-                                                enabled = !isSelectionMode,
-                                                shape = itemShape
-                                            ) {
-                                                ConversationItemRow(
-                                                    conversation = conv,
-                                                    timeStr = if (conv.date <= 0) "" else formatTimeOnly(conv.date, use24HourTime),
-                                                    isSelected = isSelected,
-                                                    isSelectionMode = isSelectionMode,
-                                                    autoColor = autoColor,
-                                                    showAvatar = showAvatar,
-                                                    isPinned = isPinned,
-                                                    isMuted = isMuted,
-                                                    shape = itemShape,
-                                                    onClick = {
-                                                        if (isSelectionMode) {
-                                                            if (isSelected) selectedThreadIds.remove(conv.threadId)
-                                                            else selectedThreadIds.add(conv.threadId)
-                                                        } else {
-                                                            if (conv.threadId > 0) {
-                                                                smsVM.loadThreadMessages(conv.threadId)
-                                                            }
-                                                            navigator.navigate(
-                                                                SmsChatScreenDestination(
-                                                                    threadId = conv.threadId,
-                                                                    address = conv.address,
-                                                                    contactName = conv.contactName,
-                                                                    photoUri = conv.photoUri
-                                                                )
-                                                            )
-                                                        }
-                                                    },
-                                                    onLongClick = {
-                                                        if (isSelectionMode) {
-                                                            if (isSelected) selectedThreadIds.remove(conv.threadId)
-                                                            else selectedThreadIds.add(conv.threadId)
-                                                        } else {
-                                                            showConversationMenu = true
-                                                        }
-                                                    },
-                                                    onAvatarClick = {
-                                                        if (!isSelectionMode) {
-                                                            navigator.navigate(
-                                                                ContactDetailsScreenDestination(
-                                                                    phoneNumber = conv.address
-                                                                )
-                                                            )
-                                                        }
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    val tm = remember(context) { context.getSystemService(android.content.Context.TELECOM_SERVICE) as? TelecomManager }
-                                    val accounts = try { tm?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
-                                    val hasTwoSims = accounts.size >= 2
-                                    val account1 = getPhoneAccountForSimSlot(context, accounts, 0)
-                                    val account2 = getPhoneAccountForSimSlot(context, accounts, 1)
-
-                                    RivoDropdownMenu(
-                                        expanded = showConversationMenu,
-                                        onDismissRequest = { showConversationMenu = false }
-                                    ) {
-                                        SmsConversationContextMenuItems(
-                                            context = context,
-                                            prefs = prefs,
-                                            smsVM = smsVM,
-                                            conv = conv,
-                                            isPinned = isPinned,
-                                            isMuted = isMuted,
-                                            hasTwoSims = hasTwoSims,
-                                            account1 = account1,
-                                            account2 = account2,
-                                            selectedThreadIds = selectedThreadIds,
-                                            onDismiss = { showConversationMenu = false },
-                                            onDeleteRequest = { threadToDelete = conv }
-                                        )
-                                    }
-                                }
-                            }
-                            if (isLast) Spacer(modifier = Modifier.height(12.dp))
-                        }
-                    }
-                    }
                 }
             }
         }

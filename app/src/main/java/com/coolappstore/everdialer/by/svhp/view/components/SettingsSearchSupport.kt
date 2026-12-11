@@ -107,10 +107,9 @@ import androidx.compose.material.icons.outlined.CallReceived
 import androidx.compose.material.icons.outlined.CallMade
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.material.icons.filled.Favorite
 import com.ramcosta.composedestinations.generated.destinations.AboutAppScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.DebugSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AutoBackupSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AutoHapticsSettingsScreenDestination
@@ -150,6 +149,7 @@ import com.ramcosta.composedestinations.generated.destinations.SoundVibrationScr
 import com.ramcosta.composedestinations.generated.destinations.SwipeActionsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UpdatesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.VoicemailSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.VolumeDndScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PcConnectScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PcSyncSettingsScreenDestination
@@ -285,8 +285,6 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Backup And Restore", "Save or restore app configuration, preferences, calling cards, notes, contacts, call logs & recordings", "backup_and_restore", Icons.Default.Backup, GsColorGreen) { it.navigate(BackupSettingsScreenDestination(initialTab = 0)) },
         GlobalSettingsSearchEntry("Auto Backup", "Schedule automatic local or folder backups and auto-cleanup", "auto_backup", Icons.Outlined.CloudSync, Color(0xFF673AB7)) { it.navigate(AutoBackupSettingsScreenDestination) },
         GlobalSettingsSearchEntry("About Ever Dialer", "Version $APP_VERSION · Developer info", "about_app", Icons.Outlined.Info, GsColorBluGrey),
-        GlobalSettingsSearchEntry("Debug", "Fast Call Logs & SMS Engine & experimental options", "debug_settings", Icons.Outlined.BugReport, GsColorOrange) { it.navigate(DebugSettingsScreenDestination()) },
-        GlobalSettingsSearchEntry("Fast Call Logs & SMS Engine", "Debug: Precompute list models off main thread, batch queries & use lightweight rows", "debug_fast_logs_sms", Icons.Outlined.Speed, GsColorOrange, searchKeywords = "debug fast call logs sms lag smooth scroll performance") { it.navigate(DebugSettingsScreenDestination(highlightKey = "debug_fast_logs_sms")) },
 
         // ── App Settings screen ──────────────────────────────────────────────────
         GlobalSettingsSearchEntry("Interesting Settings !", "Call features, Volume DND, network switcher, notes", "app_settings", Icons.Outlined.Tune, GsColorTeal) { it.navigate(AppSettingsScreenDestination()) },
@@ -305,6 +303,10 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
 
         // ── Sim And Call Placement screen ──────────────────────────────────────
         GlobalSettingsSearchEntry("Sim And Call Placement", "Default SIM, SIM colors, confirm calls, contacts", "sim_and_call_placement", Icons.Outlined.SimCard, GsColorGreen) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "sim_and_call_placement")) },
+        GlobalSettingsSearchEntry("Voicemail", "Voicemail number, visual voicemail & notifications", "voicemail", Icons.Outlined.Voicemail, GsColorBlue, searchKeywords = "visual voicemail vvm carrier mailbox") { it.navigate(VoicemailSettingsScreenDestination()) },
+        GlobalSettingsSearchEntry("Voicemail Number", "Voicemail: Configure carrier voicemail access number", "voicemail_number", Icons.Outlined.Voicemail, GsColorBlue) { it.navigate(VoicemailSettingsScreenDestination(highlightKey = "voicemail_number")) },
+        GlobalSettingsSearchEntry("Voicemail Ringtone & Vibration", "Voicemail: Customize voicemail notification sound and vibration", "voicemail_ringtone", Icons.Outlined.Notifications, GsColorPurple) { it.navigate(VoicemailSettingsScreenDestination(highlightKey = "voicemail_ringtone")) },
+        GlobalSettingsSearchEntry("Visual Voicemail Carrier Setup", "Voicemail: Set up OMTP visual voicemail with your carrier", "voicemail_visual_setup", Icons.Outlined.CloudSync, GsColorTeal, searchKeywords = "visual voicemail setup carrier diagnostics") { it.navigate(VoicemailSettingsScreenDestination(highlightKey = "voicemail_visual_setup")) },
         GlobalSettingsSearchEntry("Sound & Vibration", "Ringtones and dialpad tones", "sound_vibration_link", Icons.Outlined.VolumeUp, GsColorBlue) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "sound_vibration_link")) },
         GlobalSettingsSearchEntry("Default SIM", "Which SIM is used to place calls", "default_sim", Icons.Outlined.SimCard, GsColorGreen) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "default_sim")) },
         GlobalSettingsSearchEntry("Confirm placing a call", "Ask for confirmation before placing any outgoing call", "confirm_placing_call", Icons.Outlined.CheckCircle, Color(0xFF3F51B5)) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "confirm_placing_call")) },
@@ -564,9 +566,9 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show all unread messages on top", "SMS Appearance: Show a separate Unread section at the top of SMS", "sms_show_all_unread_on_top", Icons.Outlined.MarkChatUnread, GsColorBlue) { it.navigate(SmsAppearanceSettingsScreenDestination(highlightKey = "sms_show_all_unread_on_top")) },
 
         // ── SMS Nested Settings ──────────────────────────────────────────────────
-        GlobalSettingsSearchEntry("Chat Customisation", "SMS: Custom background, bubble colors, text size & text animation", "sms_chat_customization", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
+        GlobalSettingsSearchEntry("Chat Customisation", "SMS: Custom background, message container style, bubble colors, text size & text animation", "sms_chat_customization", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
         GlobalSettingsSearchEntry("SMS Chat Background", "SMS Chat Customisation: Choose wallpaper, photo, video, or solid color for SMS chats", "sms_chat_wallpaper", Icons.Outlined.Wallpaper, GsColorTeal) { it.navigate(SmsChatCustomizationScreenDestination()) },
-        GlobalSettingsSearchEntry("SMS Bubble Colors", "SMS Chat Customisation: Customize incoming and outgoing bubble colors", "sms_bubble_colors", Icons.Outlined.Palette, GsColorPurple) { it.navigate(SmsChatCustomizationScreenDestination()) },
+        GlobalSettingsSearchEntry("Message Container", "SMS Chat Customisation: Choose message container style and incoming/outgoing bubble colors", "sms_bubble_colors", Icons.Outlined.Palette, GsColorPurple, searchKeywords = "message container style default bubble colors") { it.navigate(SmsChatCustomizationScreenDestination()) },
         GlobalSettingsSearchEntry("SMS Chat Text Animation", "SMS Chat Customisation: Configure character typing, particles & cursor effects", "sms_chat_text_animation", Icons.Outlined.TextFields, GsColorPink) { it.navigate(TextAnimationScreenDestination()) },
         GlobalSettingsSearchEntry("Message Text Size", "SMS Chat Customisation: Customize message font size in chats", "sms_text_size", Icons.Outlined.FormatSize, GsColorPurple) { it.navigate(SmsChatCustomizationScreenDestination()) },
         GlobalSettingsSearchEntry("Replace voice button with emoji picker", "SMS Chat Customisation: Replace voice button with emoji picker", "sms_replace_voice_with_emoji", Icons.Outlined.EmojiEmotions, GsColorIndigo, searchKeywords = "emoji picker voice mic chat customisation") { it.navigate(SmsChatCustomizationScreenDestination(highlightKey = "sms_replace_voice_with_emoji")) },

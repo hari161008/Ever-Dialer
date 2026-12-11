@@ -86,6 +86,13 @@ android {
         compose = true
         buildConfig = true
     }
+
+    packaging {
+        resources {
+            // Jakarta Mail and Activation pack overlapping NOTICE/LICENSE/DEPENDENCIES files.
+            excludes += ['META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/DEPENDENCIES']
+        }
+    }
 }
 
 androidComponents {
@@ -137,6 +144,12 @@ dependencies {
 
     implementation "io.coil-kt:coil-compose:2.7.0"
     implementation 'com.google.zxing:core:3.5.4'
+
+    // Visual voicemail: encrypted credential store, background sync worker, and OMTP carrier IMAP
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+    implementation 'androidx.work:work-runtime-ktx:2.10.0'
+    implementation 'com.sun.mail:android-mail:1.6.7'
+    implementation 'com.sun.mail:android-activation:1.6.7'
 
 
     testImplementation 'junit:junit:4.13.2'

@@ -46,6 +46,9 @@ class RivoApp : Application() {
             }
         } catch (_: Throwable) {}
         initMissedCallBadgeObserver()
+        try {
+            com.coolappstore.everdialer.by.svhp.controller.vvm.VvmSyncWorker.ensurePeriodicSync(this)
+        } catch (_: Throwable) {}
     }
 
     private fun initMissedCallBadgeObserver() {
@@ -58,19 +61,11 @@ class RivoApp : Application() {
                     true,
                     object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
                         override fun onChange(selfChange: Boolean) {
-                            if (PreferenceManager(this@RivoApp).isFastLogsSmsEnabled()) {
-                                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadgeAsync(this@RivoApp)
-                            } else {
-                                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadge(this@RivoApp)
-                            }
+                            com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadgeAsync(this@RivoApp)
                         }
                     }
                 )
-                if (PreferenceManager(this).isFastLogsSmsEnabled()) {
-                    com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadgeAsync(this)
-                } else {
-                    com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadge(this)
-                }
+                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadgeAsync(this)
             }
         } catch (_: Throwable) {}
     }

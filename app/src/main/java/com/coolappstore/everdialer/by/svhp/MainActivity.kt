@@ -139,8 +139,11 @@ import com.ramcosta.composedestinations.generated.destinations.RecordingsScreenD
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.ramcosta.composedestinations.generated.destinations.SmsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsChatScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.VoicemailScreenDestination
 import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.Voicemail
 import com.ramcosta.composedestinations.generated.destinations.UpdatesScreenDestination
 import org.koin.core.context.GlobalContext
 import com.coolappstore.everdialer.by.svhp.view.components.TabSectionsDialog
@@ -331,6 +334,7 @@ class MainActivity : FragmentActivity() {
                             "favorites"  -> FavoritesScreenDestination
                             "contacts"   -> ContactScreenDestination
                             "sms"        -> SmsScreenDestination()
+                            "voicemail"  -> VoicemailScreenDestination
                             "groups"     -> GroupsScreenDestination
                             "recordings" -> if (AppFeatures.isCallRecorderAvailable) RecordingsScreenDestination() else RecentScreenDestination
                             "notes"      -> NotesScreenDestination()
@@ -860,6 +864,7 @@ class MainActivity : FragmentActivity() {
                                         val showCallsRail     = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS, true) }
                                         val showContactsRail  = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS, true) }
                                         val showSmsRail       = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS, true) }
+                                        val showVoicemailRail = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false) }
                                         val showGroupsRail    = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false) }
                                         val showDialpadRail   = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD, false) }
                                         val railTabOrder = remember(settingsVer) {
@@ -913,6 +918,18 @@ class MainActivity : FragmentActivity() {
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(SmsScreenDestination.route) },
+                                                        onLongClick = {
+                                                            doHaptic()
+                                                            showTabSectionsDialog = true
+                                                        }
+                                                    )
+                                                    "voicemail" -> if (showVoicemailRail) RailItem(
+                                                        selected = currentDest?.hierarchy?.any { it.route == VoicemailScreenDestination.route } == true,
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Voicemail else Icons.Outlined.Voicemail, "Voicemail", modifier = Modifier.size(24.dp)) },
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Voicemail", railAppLang),
+                                                        paddingStart = railPaddingStart,
+                                                        paddingEnd = railPaddingEnd,
+                                                        onClick = { navTo(VoicemailScreenDestination.route) },
                                                         onLongClick = {
                                                             doHaptic()
                                                             showTabSectionsDialog = true
@@ -1424,6 +1441,12 @@ class MainActivity : FragmentActivity() {
                     launchSingleTop = true
                 }
             }
+            com.coolappstore.everdialer.by.svhp.controller.vvm.VvmNotifier.ACTION_VIEW_VOICEMAIL -> {
+                navController.navigate(VoicemailScreenDestination.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
+            }
             "com.coolappstore.everdialer.OPEN_CALL_LOGS_DETAIL" -> {
                 val contactId = intent.getStringExtra("contact_id")
                 val phoneNumber = intent.getStringExtra("phone_number")
@@ -1648,20 +1671,10 @@ class MainActivity : FragmentActivity() {
         if (DefaultDialerManager.isCallLogAccessAllowed(this) &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
         ) {
-            val fastEngine = try {
-                GlobalContext.get().get<PreferenceManager>().isFastLogsSmsEnabled()
-            } catch (_: Throwable) { false }
-            if (fastEngine) {
-                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsReadAsync(this)
-                try {
-                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshIfStale()
-                } catch (_: Throwable) {}
-            } else {
-                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsRead(this)
-                try {
-                    GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
-                } catch (_: Throwable) {}
-            }
+            com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsReadAsync(this)
+            try {
+                GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshIfStale()
+            } catch (_: Throwable) {}
         }
     }
 

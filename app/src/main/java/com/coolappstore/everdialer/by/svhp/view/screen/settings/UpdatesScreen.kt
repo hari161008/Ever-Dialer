@@ -339,11 +339,12 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
         val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding()
-                .verticalScroll(scrollState)
+                .then(scrollModifier)
                 .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 12.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -540,6 +541,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
             }
 
             Spacer(Modifier.height(16.dp))
+        }
         }
     }
 }

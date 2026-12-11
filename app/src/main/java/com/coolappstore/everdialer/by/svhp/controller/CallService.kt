@@ -145,6 +145,26 @@ class CallService : InCallService() {
         }
     }
 
+    /** Clears stale in-call audio mode and communication device pinning when no active calls remain. */
+    private fun resetAudioModeIfIdle(ignoreRinging: Boolean = false) {
+        val allCalls = try { calls } catch (_: Throwable) { emptyList() }
+        val hasBlockingCall = allCalls.any {
+            it.state != Call.STATE_DISCONNECTED &&
+                it.state != Call.STATE_DISCONNECTING &&
+                (!ignoreRinging || it.state != Call.STATE_RINGING)
+        }
+        if (hasBlockingCall) return
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            if (am.mode == AudioManager.MODE_IN_COMMUNICATION || am.mode == AudioManager.MODE_IN_CALL) {
+                am.mode = AudioManager.MODE_NORMAL
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                am.clearCommunicationDevice()
+            }
+        } catch (_: Throwable) {}
+    }
+
     private fun recordMissedCallDurationIfNeeded(call: Call) {
         val ringStart = callRingStartTimes.remove(call)
         val wasAnswered = callAnsweredSet.remove(call)
@@ -833,6 +853,17 @@ class CallService : InCallService() {
 
         fun hasHeldCall(): Boolean = _heldCallSession.value != null && _heldCallSession.value?.state == Call.STATE_HOLDING
         fun hasIncomingCall(): Boolean = _incomingCallSession.value != null && _incomingCallSession.value?.state == Call.STATE_RINGING
+
+        fun hasLiveTelecomCall(): Boolean {
+            val hasSession = listOfNotNull(
+                _currentCallSession.value,
+                _incomingCallSession.value,
+                _heldCallSession.value
+            ).any { it.state != Call.STATE_DISCONNECTED && it.state != Call.STATE_DISCONNECTING }
+            if (hasSession) return true
+            val svcCalls = try { instance?.calls } catch (_: Throwable) { null } ?: return false
+            return svcCalls.any { it.state != Call.STATE_DISCONNECTED && it.state != Call.STATE_DISCONNECTING }
+        }
     }
 
     // Callback for the primary (active/dialing) call
@@ -971,7 +1002,11 @@ class CallService : InCallService() {
                 } else if (_heldCallSession.value?.call == call) {
                     _heldCallSession.value = null
                 }
-                if (_currentCallSession.value == null) { removeForeground(); cancelNotification() }
+                if (_currentCallSession.value == null) {
+                    removeForeground()
+                    cancelNotification()
+                    resetAudioModeIfIdle()
+                }
             } else {
                 updateNotification(call)
             }
@@ -1127,13 +1162,7 @@ class CallService : InCallService() {
             instance = null
             removeForeground()
             cancelNotification()
-            try {
-                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-                am?.mode = AudioManager.MODE_NORMAL
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    am?.clearCommunicationDevice()
-                }
-            } catch (_: Throwable) {}
+            resetAudioModeIfIdle()
         }
 
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
@@ -1316,6 +1345,7 @@ class CallService : InCallService() {
         }
 
         if (call.state == Call.STATE_RINGING) {
+            resetAudioModeIfIdle(ignoreRinging = true)
             callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             RaiseToAnswerManager.onCallStateChanged(this, call)
             RainModeManager.onCallStateChanged(this, call)

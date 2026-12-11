@@ -231,17 +231,19 @@ fun FakeCallScreen(navigator: DestinationsNavigator) {
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(entries, key = { it.id }) { entry ->
-                        FakeCallCard(
-                            entry = entry,
-                            onToggle = { enabled ->
-                                FakeCallManager.setEnabled(context, prefs, entry.id, enabled)
-                                entries = FakeCallManager.loadEntries(prefs)
-                            },
-                            onDelete = {
-                                FakeCallManager.removeEntry(context, prefs, entry.id)
-                                entries = FakeCallManager.loadEntries(prefs)
-                            }
-                        )
+                        com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                            FakeCallCard(
+                                entry = entry,
+                                onToggle = { enabled ->
+                                    FakeCallManager.setEnabled(context, prefs, entry.id, enabled)
+                                    entries = FakeCallManager.loadEntries(prefs)
+                                },
+                                onDelete = {
+                                    FakeCallManager.removeEntry(context, prefs, entry.id)
+                                    entries = FakeCallManager.loadEntries(prefs)
+                                }
+                            )
+                        }
                     }
                     item { Spacer(Modifier.height(80.dp)) }
                 }

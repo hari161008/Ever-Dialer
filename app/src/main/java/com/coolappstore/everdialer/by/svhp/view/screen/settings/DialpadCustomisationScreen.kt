@@ -1579,27 +1579,31 @@ fun DialpadCustomisationScreen(
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                 )
+                com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(scrollState)
+                        .then(scrollModifier)
                         .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     settingsSections()
                 }
+                }
             }
         } else {
+            com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState)
+                    .then(scrollModifier)
                     .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 24.dp + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 previewSection()
                 settingsSections()
+            }
             }
         }
     }

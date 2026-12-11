@@ -635,6 +635,7 @@ fun IconShapesScreen(
                 val item = IconShapeRegistry.allShapes[index]
                 val isSelected = selectedKeys.contains(item.key)
 
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = if (isSelected) {
@@ -746,6 +747,7 @@ fun IconShapesScreen(
                             )
                         }
                     }
+                }
                 }
             }
         }

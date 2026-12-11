@@ -108,6 +108,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.DialpadTonePlayer
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
+import com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -203,6 +205,7 @@ private fun DialpadExtraResultTile(
     // (pre-filled as "Unknown"/add-new since it isn't a saved contact yet) regardless of that
     // setting — matching how saved-contact rows in this same search results list already treat
     // pfp taps (onAvatarClick -> ContactDetailsScreen).
+    RivoScrollAnimatedItem {
     when (result) {
         is DialpadExtraResult.NonContact -> SingleTile(
             title = result.entry.name?.ifEmpty { result.entry.number } ?: result.entry.number,
@@ -237,6 +240,7 @@ private fun DialpadExtraResultTile(
             onClick = { if (result.item.phoneNumber.isNotBlank()) onCallNumber(result.item.phoneNumber) }
         )
     }
+    }
 }
 
 @Composable
@@ -253,6 +257,8 @@ private fun DialpadRecentCallLogsList(
     navigator: DestinationsNavigator? = null
 ) {
     recentLogs.forEachIndexed { index, log ->
+        RivoScrollAnimatedItem {
+        Column(modifier = Modifier.fillMaxWidth()) {
         CallLogTile(
             log = log,
             navigator = navigator,
@@ -285,6 +291,8 @@ private fun DialpadRecentCallLogsList(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                 thickness = 0.5.dp
             )
+        }
+        }
         }
     }
 }
@@ -1465,11 +1473,12 @@ fun DialPadContent(
 
                 // Scrollable container for search results / call logs / action chips
                 val leftScrollState = rememberScrollState()
+                ProvideRivoVerticalScroll(leftScrollState) { leftScrollModifier ->
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(leftScrollState),
+                        .then(leftScrollModifier),
                     verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -1547,6 +1556,7 @@ fun DialPadContent(
                                             contacts.forEach { contact ->
                                                 val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
                                                 val contactNum = primaryNum ?: contact.phoneNumbers.firstOrNull()
+                                                RivoScrollAnimatedItem {
                                                 SingleTile(
                                                     title    = contact.name,
                                                     subtitle = contactNum,
@@ -1567,6 +1577,7 @@ fun DialPadContent(
                                                         }
                                                     }
                                                 )
+                                                }
                                             }
                                             extras.forEach { extra ->
                                                 DialpadExtraResultTile(
@@ -1665,6 +1676,7 @@ fun DialPadContent(
                             }
                         }
                     }
+                }
                 }
             }
 
@@ -2064,6 +2076,7 @@ fun DialPadContent(
                 }
             }
         }
+        ProvideRivoVerticalScroll(dialpadResultsScrollState) { portraitResultsScrollModifier ->
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -2079,7 +2092,7 @@ fun DialPadContent(
                     }
                 }
                 .nestedScroll(swallowOverscroll)
-                .verticalScroll(dialpadResultsScrollState),
+                .then(portraitResultsScrollModifier),
             verticalArrangement = Arrangement.Top
         ) {
 
@@ -2186,6 +2199,7 @@ fun DialPadContent(
                                     contacts.forEach { contact ->
                                         val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
                                         val contactNum = primaryNum ?: contact.phoneNumbers.firstOrNull()
+                                        RivoScrollAnimatedItem {
                                         SingleTile(
                                             title    = contact.name,
                                             subtitle = contactNum,
@@ -2208,6 +2222,7 @@ fun DialPadContent(
                                                 }
                                             }
                                         )
+                                        }
                                     }
                                     extras.forEach { extra ->
                                         DialpadExtraResultTile(
@@ -2336,6 +2351,7 @@ fun DialPadContent(
         }
 
         } // end scrollable middle Column
+        }
 
         // ── Dialpad card — hides with animation when search is active ──
         val showDialpad = !searchFieldFocused && searchQuery.isEmpty()

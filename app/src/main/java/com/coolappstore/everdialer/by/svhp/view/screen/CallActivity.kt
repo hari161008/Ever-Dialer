@@ -324,11 +324,6 @@ class CallActivity : FragmentActivity() {
             sensorManager?.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_UI)
         }
 
-        try {
-            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            am?.mode = AudioManager.MODE_IN_COMMUNICATION
-        } catch (_: Throwable) {}
-
         val answeredFromNotif = intent?.getBooleanExtra("ANSWERED_FROM_NOTIFICATION", false) ?: false
         val answeredSource = intent?.getStringExtra("ANSWERED_SOURCE")?.let {
             runCatching { CallService.AnswerSource.valueOf(it) }.getOrNull()
@@ -748,10 +743,14 @@ class CallActivity : FragmentActivity() {
             window.attributes = window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
         }
         try {
-            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            am?.mode = AudioManager.MODE_NORMAL
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                am?.clearCommunicationDevice()
+            if (!CallService.hasLiveTelecomCall()) {
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                if (am != null && am.mode != AudioManager.MODE_RINGTONE) {
+                    am.mode = AudioManager.MODE_NORMAL
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    am?.clearCommunicationDevice()
+                }
             }
         } catch (_: Throwable) {}
     }

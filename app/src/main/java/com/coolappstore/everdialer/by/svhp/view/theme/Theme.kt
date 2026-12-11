@@ -507,6 +507,9 @@ fun Rivo4Theme(
     }
 
     val materialThemeStyle = prefs.getMaterialTheme()
+    val scrollAnimEnabled = remember(settingsState) {
+        prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
+    }
 
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
@@ -514,6 +517,7 @@ fun Rivo4Theme(
         LocalMaterialThemeStyle provides materialThemeStyle,
         LocalCustomEmojiFontFamily provides customEmojiFontFamily,
         LocalCustomEmojiImageMap provides customEmojiImageMap,
+        com.coolappstore.everdialer.by.svhp.view.components.LocalRivoScrollAnimationEnabled provides scrollAnimEnabled,
         com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage provides appLanguage
     ) {
         MaterialTheme(

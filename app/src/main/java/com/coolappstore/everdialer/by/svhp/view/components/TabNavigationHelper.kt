@@ -12,6 +12,7 @@ import com.ramcosta.composedestinations.generated.destinations.NotesScreenDestin
 import com.ramcosta.composedestinations.generated.destinations.RecentScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecordingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.VoicemailScreenDestination
 
 object TabNavigationHelper {
 
@@ -20,6 +21,7 @@ object TabNavigationHelper {
         "calls"      -> RecentScreenDestination.route
         "contacts"   -> ContactScreenDestination.route
         "sms"        -> SmsScreenDestination().route
+        "voicemail"  -> VoicemailScreenDestination.route
         "groups"     -> GroupsScreenDestination.route
         "recordings" -> RecordingsScreenDestination.route
         "notes"      -> NotesScreenDestination.route
@@ -35,6 +37,7 @@ object TabNavigationHelper {
             base.contains(RecentScreenDestination.route, ignoreCase = true)    -> "calls"
             base.contains(ContactScreenDestination.route, ignoreCase = true)   -> "contacts"
             base.contains(SmsScreenDestination.route, ignoreCase = true)       -> "sms"
+            base.contains(VoicemailScreenDestination.route, ignoreCase = true) -> "voicemail"
             base.contains(GroupsScreenDestination.route, ignoreCase = true)    -> "groups"
             base.contains(RecordingsScreenDestination.route, ignoreCase = true)-> "recordings"
             base.contains(NotesScreenDestination.route, ignoreCase = true)     -> "notes"
@@ -48,6 +51,7 @@ object TabNavigationHelper {
         "calls"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CALLS, true)
         "contacts"   -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_CONTACTS, true)
         "sms"        -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS, true)
+        "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
         "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
         "recordings" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
         "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)

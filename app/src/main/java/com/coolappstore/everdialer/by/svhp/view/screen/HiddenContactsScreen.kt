@@ -24,6 +24,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.SimPickerDialog
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -179,6 +180,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 items(hiddenContacts, key = { it.id }) { contact ->
+                    RivoScrollAnimatedItem {
                     HiddenContactCard(
                         contact = contact,
                         onCallClick = { num ->
@@ -198,6 +200,7 @@ fun HiddenContactsScreen(navigator: DestinationsNavigator) {
                             navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id))
                         }
                     )
+                    }
                 }
             }
         }

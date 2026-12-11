@@ -455,6 +455,7 @@ fun PfpShapeChooserScreen(
                 val item = PfpShapeRegistry.allShapes[index]
                 val isSelected = selectedKeys.contains(item.key)
 
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = if (isSelected) {
@@ -549,6 +550,7 @@ fun PfpShapeChooserScreen(
                             )
                         }
                     }
+                }
                 }
             }
         }

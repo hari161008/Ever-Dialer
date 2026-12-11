@@ -100,6 +100,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
 
             // ── Secret Code ──────────────────────────────────────────────────
             item {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 RivoExpressiveCard {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -177,10 +178,12 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                         }
                     }
                 }
+                }
             }
 
             // ── Hidden Contacts ───────────────────────────────────────────────
             item {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 RivoExpressiveCard {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
@@ -267,10 +270,12 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                         }
                     }
                 }
+                }
             }
 
             // ── Hide name & menu options ───────────────────────────────────────
             item {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
                 RivoExpressiveCard {
                     Column {
                         Row(
@@ -397,6 +402,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             )
                         }
                     }
+                }
                 }
             }
         }

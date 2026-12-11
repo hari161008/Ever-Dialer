@@ -82,11 +82,18 @@ import androidx.compose.ui.unit.sp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.theme.isWindowsPhoneAnimation
 import com.coolappstore.everdialer.by.svhp.view.theme.wpTurnstileCard
+import android.os.SystemClock
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.foundation.verticalScroll
 import org.koin.compose.koinInject
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.graphics.graphicsLayer
@@ -337,10 +344,91 @@ fun ScrollHapticsGridEffect(gridState: androidx.compose.foundation.lazy.grid.Laz
     }
 }
 
+// ─── Scroll Animation Context (for verticalScroll & LazyColumn) ────────────────
+
+@Stable
+class RivoVerticalScrollContext(
+    val scrollState: ScrollState
+) {
+    var viewportCoordinates: LayoutCoordinates? by mutableStateOf(null)
+}
+
+val LocalRivoVerticalScrollContext = compositionLocalOf<RivoVerticalScrollContext?> { null }
+val LocalRivoScreenEntryTimeMs = compositionLocalOf<Long> { 0L }
+val LocalRivoScrollAnimationEnabled = compositionLocalOf<Boolean?> { null }
+
+private val RivoScrollRevealEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+private const val RIVO_SCROLL_REVEAL_DURATION_MS = 320
+
+@Composable
+private fun rememberScrollAnimationEnabled(): Boolean {
+    LocalRivoScrollAnimationEnabled.current?.let { return it }
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVersion by prefs.settingsChanged.collectAsState()
+    return remember(settingsVersion) {
+        prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
+    }
+}
+
+private class ChildCoordsHolder {
+    var coords: LayoutCoordinates? = null
+}
+
+private fun isChildInScrollViewport(
+    scrollCtx: RivoVerticalScrollContext,
+    childCoords: LayoutCoordinates?
+): Boolean? {
+    val vpCoords = scrollCtx.viewportCoordinates
+    if (vpCoords == null || !vpCoords.isAttached || childCoords == null || !childCoords.isAttached) {
+        return null
+    }
+    val vpHeight = vpCoords.size.height.toFloat()
+    if (vpHeight <= 0f) return null
+    return try {
+        val topY = vpCoords.localPositionOf(childCoords, Offset.Zero).y
+        val bottomY = topY + childCoords.size.height.toFloat()
+        bottomY > 0f && topY < vpHeight
+    } catch (_: IllegalArgumentException) {
+        // Different window/hierarchy (e.g. Dialog or Popup) — never hide.
+        true
+    } catch (_: Exception) {
+        null
+    }
+}
+
+/**
+ * Provides viewport geometry to descendant [RivoAnimatedSection] and [RivoScrollAnimatedItem]
+ * composables inside a `verticalScroll` container so items off-screen animate smoothly as they
+ * scroll into view when Scroll Animation is enabled.
+ *
+ * Pass the provided `scrollModifier` directly in place of `.verticalScroll(scrollState)`.
+ */
+@Composable
+fun ProvideRivoVerticalScroll(
+    scrollState: ScrollState,
+    enabled: Boolean = true,
+    content: @Composable (scrollModifier: Modifier) -> Unit
+) {
+    val ctx = remember(scrollState) { RivoVerticalScrollContext(scrollState) }
+    CompositionLocalProvider(LocalRivoVerticalScrollContext provides ctx) {
+        content(
+            Modifier
+                .onGloballyPositioned { coords ->
+                    if (coords.isAttached && ctx.viewportCoordinates !== coords) {
+                        ctx.viewportCoordinates = coords
+                    }
+                }
+                .verticalScroll(scrollState, enabled = enabled)
+        )
+    }
+}
+
 // ─── Animated Section ──────────────────────────────────────────────────────────
 /**
- * Wraps content in a staggered fade+slide-up entrance animation.
- * delayMs controls when the animation fires relative to screen entry.
+ * Wraps content in a staggered fade+slide-up entrance animation on screen entry, and
+ * integrates with the Appearance → Scroll Animation preference for items scrolled into view
+ * (both in LazyColumn and verticalScroll screens).
+ * delayMs controls when the animation fires relative to initial screen entry.
  */
 @Composable
 fun RivoAnimatedSection(
@@ -348,28 +436,177 @@ fun RivoAnimatedSection(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
+    val scrollAnimEnabled = rememberScrollAnimationEnabled()
+    val scrollCtx = LocalRivoVerticalScrollContext.current
+
     if (isWindowsPhoneAnimation()) {
-        Box(modifier = modifier.wpTurnstileCard(delayMs = delayMs.toInt())) {
+        if (scrollAnimEnabled && scrollCtx != null) {
+            RivoScrollAnimatedItem(delayMs = 0L, enabled = true, modifier = modifier) {
+                Box(modifier = Modifier.wpTurnstileCard(delayMs = delayMs.toInt())) {
+                    content()
+                }
+            }
+        } else {
+            Box(modifier = modifier.wpTurnstileCard(delayMs = delayMs.toInt())) {
+                content()
+            }
+        }
+        return
+    }
+
+    if (scrollCtx != null) {
+        val coordsHolder = remember { ChildCoordsHolder() }
+        var hasMeasured by remember(scrollCtx) { mutableStateOf(false) }
+        var isVisibleInViewport by remember(scrollCtx) { mutableStateOf(false) }
+        var wasInitiallyVisible by remember(scrollCtx) { mutableStateOf<Boolean?>(null) }
+
+        LaunchedEffect(scrollCtx) {
+            snapshotFlow {
+                val _scroll = scrollCtx.scrollState.value
+                val _vp = scrollCtx.scrollState.viewportSize
+                val _vpCoords = scrollCtx.viewportCoordinates
+                val _measured = hasMeasured
+                isChildInScrollViewport(scrollCtx, coordsHolder.coords)
+            }.collect { visibleNow ->
+                if (visibleNow != null) {
+                    if (wasInitiallyVisible == null) {
+                        wasInitiallyVisible = visibleNow
+                    }
+                    if (visibleNow != isVisibleInViewport) {
+                        isVisibleInViewport = visibleNow
+                    }
+                }
+            }
+        }
+
+        // Fallback so content never remains hidden if viewport never attaches.
+        LaunchedEffect(scrollCtx) {
+            delay(350L)
+            if (wasInitiallyVisible == null) {
+                wasInitiallyVisible = true
+                isVisibleInViewport = true
+            }
+        }
+
+        val progress = remember { Animatable(0f) }
+        var initialEntranceDone by remember { mutableStateOf(false) }
+
+        LaunchedEffect(wasInitiallyVisible, isVisibleInViewport, scrollAnimEnabled) {
+            val initVis = wasInitiallyVisible ?: return@LaunchedEffect
+            if (!initialEntranceDone) {
+                if (initVis) {
+                    initialEntranceDone = true
+                    if (delayMs > 0L) delay(delayMs)
+                    progress.animateTo(1f, tween(300, easing = RivoScrollRevealEasing))
+                } else if (!scrollAnimEnabled) {
+                    progress.snapTo(1f)
+                    initialEntranceDone = true
+                } else if (isVisibleInViewport) {
+                    initialEntranceDone = true
+                    progress.snapTo(0f)
+                    progress.animateTo(1f, tween(RIVO_SCROLL_REVEAL_DURATION_MS, easing = RivoScrollRevealEasing))
+                } else {
+                    progress.snapTo(0f)
+                }
+            } else {
+                if (!scrollAnimEnabled) {
+                    progress.snapTo(1f)
+                } else if (isVisibleInViewport) {
+                    if (progress.value < 0.99f) {
+                        progress.animateTo(1f, tween(RIVO_SCROLL_REVEAL_DURATION_MS, easing = RivoScrollRevealEasing))
+                    }
+                } else {
+                    progress.snapTo(0f)
+                }
+            }
+        }
+
+        Box(
+            modifier = modifier
+                .onGloballyPositioned { coords ->
+                    coordsHolder.coords = coords
+                    if (!hasMeasured) hasMeasured = true
+                    if (wasInitiallyVisible == null) {
+                        val visibleNow = isChildInScrollViewport(scrollCtx, coords)
+                        if (visibleNow != null) {
+                            wasInitiallyVisible = visibleNow
+                            isVisibleInViewport = visibleNow
+                        }
+                    }
+                }
+                .graphicsLayer {
+                    val p = progress.value
+                    alpha = p
+                    translationY = (1f - p) * 18.dp.toPx()
+                    val s = 0.95f + 0.05f * p
+                    scaleX = s
+                    scaleY = s
+                }
+        ) {
             content()
         }
         return
     }
 
-    val anim = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        if (delayMs > 0L) kotlinx.coroutines.delay(delayMs)
-        anim.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-        )
+    val screenEntryTimeMs = LocalRivoScreenEntryTimeMs.current
+    val enteredOnInitialLoad = remember {
+        screenEntryTimeMs == 0L || (SystemClock.elapsedRealtime() - screenEntryTimeMs) < 350L
     }
-    Box(
-        modifier = modifier.graphicsLayer {
-            alpha = anim.value
-            translationY = (1f - anim.value) * 14.dp.toPx()
+
+    if (enteredOnInitialLoad) {
+        val progress = remember { Animatable(0f) }
+        LaunchedEffect(Unit) {
+            if (delayMs > 0L) delay(delayMs)
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(300, easing = RivoScrollRevealEasing)
+            )
         }
-    ) {
-        content()
+        Box(
+            modifier = modifier.graphicsLayer {
+                val p = progress.value
+                alpha = p
+                translationY = (1f - p) * 18.dp.toPx()
+                val s = 0.95f + 0.05f * p
+                scaleX = s
+                scaleY = s
+            }
+        ) {
+            content()
+        }
+    } else if (scrollAnimEnabled) {
+        var isPlaced by remember { mutableStateOf(false) }
+        val progress = remember { Animatable(0f) }
+        LaunchedEffect(Unit) {
+            delay(350L)
+            if (!isPlaced) isPlaced = true
+        }
+        LaunchedEffect(isPlaced) {
+            if (isPlaced && progress.value < 0.99f) {
+                progress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(RIVO_SCROLL_REVEAL_DURATION_MS, easing = RivoScrollRevealEasing)
+                )
+            }
+        }
+        Box(
+            modifier = modifier
+                .onPlaced { if (!isPlaced) isPlaced = true }
+                .graphicsLayer {
+                    val p = progress.value
+                    alpha = p
+                    translationY = (1f - p) * 16.dp.toPx()
+                    val s = 0.95f + 0.05f * p
+                    scaleX = s
+                    scaleY = s
+                }
+        ) {
+            content()
+        }
+    } else {
+        Box(modifier = modifier) {
+            content()
+        }
     }
 }
 
@@ -1704,36 +1941,106 @@ fun RivoScrollAnimatedItem(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val scrollAnimEnabled = if (enabled != null) {
-        enabled
-    } else {
-        val prefs = koinInject<PreferenceManager>()
-        // Must be keyed on settingsVersion (not a bare remember{}) — otherwise a composable
-        // that was already placed in the lazy list keeps its first-read value forever and
-        // flipping the setting in InterfaceScreen has no visible effect until the process
-        // restarts or the item happens to leave/re-enter composition.
-        val settingsVersion by prefs.settingsChanged.collectAsState()
-        remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true) }
+    val scrollAnimEnabled = enabled ?: rememberScrollAnimationEnabled()
+
+    if (!scrollAnimEnabled) {
+        Box(modifier = modifier) { content() }
+        return
     }
 
-    if (scrollAnimEnabled) {
-        val alphaAnim = remember { Animatable(0.2f) }
-        LaunchedEffect(Unit) {
-            if (delayMs > 0L) kotlinx.coroutines.delay(delayMs)
-            alphaAnim.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(120, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-            )
-        }
-        Box(
-            modifier = modifier.graphicsLayer {
-                alpha = alphaAnim.value
+    val scrollCtx = LocalRivoVerticalScrollContext.current
+    if (scrollCtx != null) {
+        val coordsHolder = remember { ChildCoordsHolder() }
+        var hasMeasured by remember(scrollCtx) { mutableStateOf(false) }
+        var isVisibleInViewport by remember(scrollCtx) { mutableStateOf(false) }
+
+        LaunchedEffect(scrollCtx) {
+            snapshotFlow {
+                val _scroll = scrollCtx.scrollState.value
+                val _vp = scrollCtx.scrollState.viewportSize
+                val _vpCoords = scrollCtx.viewportCoordinates
+                val _measured = hasMeasured
+                isChildInScrollViewport(scrollCtx, coordsHolder.coords)
+            }.collect { visibleNow ->
+                if (visibleNow != null && visibleNow != isVisibleInViewport) {
+                    isVisibleInViewport = visibleNow
+                }
             }
+        }
+
+        LaunchedEffect(scrollCtx) {
+            delay(350L)
+            if (!isVisibleInViewport && isChildInScrollViewport(scrollCtx, coordsHolder.coords) == null) {
+                isVisibleInViewport = true
+            }
+        }
+
+        val progress = remember { Animatable(0f) }
+        LaunchedEffect(isVisibleInViewport) {
+            if (isVisibleInViewport) {
+                if (delayMs > 0L) delay(delayMs)
+                progress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(RIVO_SCROLL_REVEAL_DURATION_MS, easing = RivoScrollRevealEasing)
+                )
+            } else {
+                progress.snapTo(0f)
+            }
+        }
+
+        Box(
+            modifier = modifier
+                .onGloballyPositioned { coords ->
+                    coordsHolder.coords = coords
+                    if (!hasMeasured) {
+                        hasMeasured = true
+                        val visibleNow = isChildInScrollViewport(scrollCtx, coords)
+                        if (visibleNow != null && visibleNow != isVisibleInViewport) {
+                            isVisibleInViewport = visibleNow
+                        }
+                    }
+                }
+                .graphicsLayer {
+                    val p = progress.value
+                    alpha = p
+                    translationY = (1f - p) * 16.dp.toPx()
+                    val s = 0.95f + 0.05f * p
+                    scaleX = s
+                    scaleY = s
+                }
         ) {
             content()
         }
     } else {
-        Box(modifier = modifier) { content() }
+        var isPlaced by remember { mutableStateOf(false) }
+        val progress = remember { Animatable(0f) }
+        LaunchedEffect(Unit) {
+            delay(350L)
+            if (!isPlaced) isPlaced = true
+        }
+        LaunchedEffect(isPlaced) {
+            if (isPlaced && progress.value < 0.99f) {
+                if (delayMs > 0L) delay(delayMs)
+                progress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(RIVO_SCROLL_REVEAL_DURATION_MS, easing = RivoScrollRevealEasing)
+                )
+            }
+        }
+        Box(
+            modifier = modifier
+                .onPlaced { if (!isPlaced) isPlaced = true }
+                .graphicsLayer {
+                    val p = progress.value
+                    alpha = p
+                    translationY = (1f - p) * 16.dp.toPx()
+                    val s = 0.95f + 0.05f * p
+                    scaleX = s
+                    scaleY = s
+                }
+        ) {
+            content()
+        }
     }
 }
 

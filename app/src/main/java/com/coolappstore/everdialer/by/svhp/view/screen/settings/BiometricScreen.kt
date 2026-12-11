@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Pattern
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
@@ -126,10 +127,12 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         containerColor = MaterialTheme.colorScheme.surface
     ) { innerPadding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), innerPadding.calculateBottomPadding())
+        val scrollState = rememberScrollState()
+        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(start = 16.dp, top = innerPadding.calculateTopPadding() + 8.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -142,6 +145,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
             )
+            RivoScrollAnimatedItem {
             RivoExpressiveCard {
                 // 1. System Biometrics Option
                 RivoListItem(
@@ -289,9 +293,11 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     )
                 }
             }
+            }
 
             // ── Separate Container for Credential Options ──
             val activeMethod = if (biometricsType == "system") backupType.ifEmpty { "pin" } else biometricsType
+            RivoScrollAnimatedItem {
             AnimatedVisibility(
                 visible = biometricsType.isNotEmpty(),
                 enter = fadeIn(tween(250)) + expandVertically(tween(250)),
@@ -418,8 +424,10 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     }
                 }
             }
+            }
 
             // ── Toggles: Visible & Enabled only when a lock method is configured ──
+            RivoScrollAnimatedItem {
             AnimatedVisibility(
                 visible = biometricsType.isNotEmpty(),
                 enter = fadeIn(tween(300)) + expandVertically(tween(300)),
@@ -594,6 +602,8 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     }
                 }
             }
+            }
+        }
         }
     }
 
@@ -852,6 +862,8 @@ private fun ContactPickerDialog(
                                     else Color.Transparent,
                                     tween(180), label = "cb${contact.id}"
                                 )
+                                RivoScrollAnimatedItem {
+                                Column {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -893,6 +905,8 @@ private fun ContactPickerDialog(
                                     thickness = 0.5.dp,
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                 )
+                                }
+                                }
                             }
                         }
                     }

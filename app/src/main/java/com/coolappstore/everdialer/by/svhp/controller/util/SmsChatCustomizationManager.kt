@@ -33,6 +33,10 @@ object SmsChatCustomizationManager {
     private const val PREF_KEY_GLOBAL_OUTGOING_COLOR = "sms_custom_global_outgoing_color"
     private const val PREF_KEY_GLOBAL_INCOMING_COLOR = "sms_custom_global_incoming_color"
     private const val PREF_KEY_GLOBAL_TEXT_SIZE = "sms_custom_global_text_size"
+    private const val PREF_KEY_GLOBAL_CONTAINER_STYLE = "sms_custom_global_container_style"
+
+    const val CONTAINER_STYLE_DEFAULT = "default"
+    const val CONTAINER_STYLE_BUBBLE = "bubble"
 
     const val ELEMENT_CHAT_TOP_BAR = "chat_top_bar"
     const val ELEMENT_CHAT_BOTTOM_BAR = "chat_bottom_bar"
@@ -196,6 +200,30 @@ object SmsChatCustomizationManager {
         if (sizeSp != null && sizeSp > 0f) prefs.setFloat(key, sizeSp) else prefs.remove(key)
     }
 
+    // ── Message Container Style ──────────────────────────────────────────────────
+
+    fun getContainerStyle(prefs: PreferenceManager, address: String = ""): String {
+        val norm = normalizeAddress(address)
+        if (norm.isNotBlank()) {
+            val chatStyle = prefs.getString("sms_custom_container_style_$norm", null)
+            if (chatStyle == CONTAINER_STYLE_DEFAULT || chatStyle == CONTAINER_STYLE_BUBBLE) {
+                return chatStyle
+            }
+        }
+        val global = prefs.getString(PREF_KEY_GLOBAL_CONTAINER_STYLE, null)
+        return if (global == CONTAINER_STYLE_BUBBLE) CONTAINER_STYLE_BUBBLE else CONTAINER_STYLE_DEFAULT
+    }
+
+    fun setContainerStyle(prefs: PreferenceManager, address: String, style: String?) {
+        val norm = normalizeAddress(address)
+        val key = if (norm.isNotBlank()) "sms_custom_container_style_$norm" else PREF_KEY_GLOBAL_CONTAINER_STYLE
+        if (style == CONTAINER_STYLE_DEFAULT || style == CONTAINER_STYLE_BUBBLE) {
+            prefs.setString(key, style)
+        } else {
+            prefs.remove(key)
+        }
+    }
+
     // ── Blur Effects ─────────────────────────────────────────────────────────────
 
     fun isBlurEffectsMasterEnabled(prefs: PreferenceManager, address: String = ""): Boolean {
@@ -272,6 +300,7 @@ object SmsChatCustomizationManager {
             prefs.remove("sms_custom_outgoing_color_$norm")
             prefs.remove("sms_custom_incoming_color_$norm")
             prefs.remove("sms_custom_text_size_$norm")
+            prefs.remove("sms_custom_container_style_$norm")
             prefs.remove("sms_blur_master_$norm")
             listOf(ELEMENT_CHAT_TOP_BAR, ELEMENT_CHAT_BOTTOM_BAR, ELEMENT_CHAT_BUBBLES).forEach { el ->
                 prefs.remove("sms_blur_${el}_$norm")
@@ -284,6 +313,7 @@ object SmsChatCustomizationManager {
             prefs.remove(PREF_KEY_GLOBAL_OUTGOING_COLOR)
             prefs.remove(PREF_KEY_GLOBAL_INCOMING_COLOR)
             prefs.remove(PREF_KEY_GLOBAL_TEXT_SIZE)
+            prefs.remove(PREF_KEY_GLOBAL_CONTAINER_STYLE)
             prefs.remove("sms_blur_master_global")
             listOf(ELEMENT_CHAT_TOP_BAR, ELEMENT_CHAT_BOTTOM_BAR, ELEMENT_CHAT_BUBBLES).forEach { el ->
                 prefs.remove("sms_blur_${el}_global")

@@ -194,6 +194,7 @@ fun ContactSearchContent(
     val smsConversations by smsVM.conversations.collectAsState()
 
     val settingsVer by prefs.settingsChanged.collectAsState()
+    val isScrollAnimEnabled = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true) }
     val hiddenGroupIds = remember(settingsVer) { prefs.getHiddenContactGroupIds() }
     val enabledAccountKeys by contactsVM.enabledAccountKeys.collectAsState()
 
@@ -599,21 +600,27 @@ fun ContactSearchContent(
                             "contacts" -> {
                                 if (filteredContacts.isNotEmpty()) {
                                     item(key = "section_contacts_header") {
-                                        RivoSectionHeader(title = "Contacts")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "Contacts")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = filteredContacts,
                                         key = { index, contact -> "contact_${contact.id}_$index" }
                                     ) { index, contact ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, filteredContacts.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -630,6 +637,7 @@ fun ContactSearchContent(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                     item(key = "section_contacts_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
                                 }
@@ -637,21 +645,27 @@ fun ContactSearchContent(
                             "non_contacts" -> {
                                 if (nonContactResults.isNotEmpty()) {
                                     item(key = "section_non_contacts_header") {
-                                        RivoSectionHeader(title = "Non Contacts")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "Non Contacts")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = nonContactResults,
                                         key = { index, entry -> "noncontact_${entry.number}_${entry.date}_$index" }
                                     ) { index, entry ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, nonContactResults.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -686,6 +700,7 @@ fun ContactSearchContent(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                     item(key = "section_non_contacts_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
                                 }
@@ -693,21 +708,27 @@ fun ContactSearchContent(
                             "sms" -> {
                                 if (smsResults.isNotEmpty()) {
                                     item(key = "section_sms_header") {
-                                        RivoSectionHeader(title = "SMS")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "SMS")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = smsResults,
                                         key = { index, conv -> "sms_${conv.threadId}_$index" }
                                     ) { index, conv ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, smsResults.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -741,6 +762,7 @@ fun ContactSearchContent(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                     item(key = "section_sms_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
                                 }
@@ -748,21 +770,27 @@ fun ContactSearchContent(
                             "recordings" -> {
                                 if (recordingResults.isNotEmpty()) {
                                     item(key = "section_recordings_header") {
-                                        RivoSectionHeader(title = "Recordings")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "Recordings")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = recordingResults,
                                         key = { index, rec -> "recording_${rec.uri}_$index" }
                                     ) { index, rec ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, recordingResults.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -795,6 +823,7 @@ fun ContactSearchContent(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                     item(key = "section_recordings_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
                                 }
@@ -802,21 +831,27 @@ fun ContactSearchContent(
                             "groups" -> {
                                 if (groupResults.isNotEmpty()) {
                                     item(key = "section_groups_header") {
-                                        RivoSectionHeader(title = "Groups")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "Groups")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = groupResults,
                                         key = { index, group -> "group_${group.id}_$index" }
                                     ) { index, group ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, groupResults.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -843,6 +878,7 @@ fun ContactSearchContent(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                     item(key = "section_groups_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
                                 }
@@ -850,21 +886,27 @@ fun ContactSearchContent(
                             "contact_notes" -> {
                                 if (contactNoteResults.isNotEmpty()) {
                                     item(key = "section_contact_notes_header") {
-                                        RivoSectionHeader(title = "Notes")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "Notes")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = contactNoteResults,
                                         key = { index, note -> "note_${note.file.absolutePath}_$index" }
                                     ) { index, note ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, contactNoteResults.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -901,6 +943,7 @@ fun ContactSearchContent(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                     item(key = "section_contact_notes_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
                                 }
@@ -908,21 +951,27 @@ fun ContactSearchContent(
                             "recording_notes" -> {
                                 if (recordingNoteResults.isNotEmpty()) {
                                     item(key = "section_recording_notes_header") {
-                                        RivoSectionHeader(title = "Recording Notes")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "Recording Notes")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = recordingNoteResults,
                                         key = { index, rec -> "recordingnote_${rec.uri}_$index" }
                                     ) { index, rec ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, recordingNoteResults.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -964,6 +1013,7 @@ fun ContactSearchContent(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                     item(key = "section_recording_notes_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
                                 }
@@ -971,21 +1021,27 @@ fun ContactSearchContent(
                             "settings" -> {
                                 if (settingResults.isNotEmpty()) {
                                     item(key = "section_settings_header") {
-                                        RivoSectionHeader(title = "Settings")
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+                                            Column {
+                                                RivoSectionHeader(title = "Settings")
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         items = settingResults,
                                         key = { index, entry -> "setting_${entry.key}_${entry.title}_$index" }
                                     ) { index, entry ->
+                                        RivoScrollAnimatedItem(
+                                            enabled = isScrollAnimEnabled,
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = tween(320, easing = FastOutSlowInEasing),
+                                                placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+                                                fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
+                                            )
+                                        ) {
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .animateItem(
-                                                    fadeInSpec = tween(320, easing = FastOutSlowInEasing),
-                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                                                    fadeOutSpec = tween(180, easing = FastOutLinearInEasing)
-                                                ),
+                                            modifier = Modifier.fillMaxWidth(),
                                             shape = groupedRowShape(index, settingResults.size),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
@@ -1012,6 +1068,7 @@ fun ContactSearchContent(
                                                     )
                                                 }
                                             }
+                                        }
                                         }
                                     }
                                     item(key = "section_settings_spacer") { Spacer(modifier = Modifier.height(16.dp)) }

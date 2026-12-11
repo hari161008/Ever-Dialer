@@ -51,6 +51,11 @@ object BackupManager {
     const val PREFS_CONTACT_INFO_WIDGET = "contact_info_widget_prefs"
     const val PREFS_MULTI_CALL_RECORDS = "multi_call_records_store"
     const val PREFS_UPDATE = "app_update_prefs"
+    const val PREFS_VVM_CONFIG = "vvm_config_override"
+
+    private val ENCRYPTED_PREFS_EXCLUDE = setOf(
+        "vvm_credentials_prefs"
+    )
 
     val KNOWN_PREFS = listOf(
         PREFS_RIVO,
@@ -66,7 +71,8 @@ object BackupManager {
         PREFS_DIRECT_CALL_WIDGET,
         PREFS_CONTACT_INFO_WIDGET,
         PREFS_MULTI_CALL_RECORDS,
-        PREFS_UPDATE
+        PREFS_UPDATE,
+        PREFS_VVM_CONFIG
     )
 
     fun getBackupDir(context: Context): File {
@@ -121,7 +127,11 @@ object BackupManager {
                 key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_NOTIFICATION ||
                 key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FULLSCREEN ||
                 key == PreferenceManager.KEY_SHOW_ONGOING_CALL_UI_LOCKED_ANSWERED_FLOATING ||
-                key == PreferenceManager.KEY_CALL_UI_ORDER
+                key == PreferenceManager.KEY_CALL_UI_ORDER ||
+                key.startsWith("call_buttons_") ||
+                key.startsWith("hangup_") ||
+                key.startsWith("ongoing_container_") ||
+                key.startsWith("proximity_")
     }
 
     fun isContactGroupKey(key: String): Boolean {
@@ -169,7 +179,10 @@ object BackupManager {
                         val sharedPrefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
                         if (sharedPrefsDir.exists() && sharedPrefsDir.isDirectory) {
                             sharedPrefsDir.listFiles()?.filter { it.extension == "xml" }?.forEach { file ->
-                                prefsToBackup.add(file.nameWithoutExtension)
+                                val name = file.nameWithoutExtension
+                                if (name !in ENCRYPTED_PREFS_EXCLUDE && !name.startsWith("__androidx_security_crypto")) {
+                                    prefsToBackup.add(name)
+                                }
                             }
                         }
                     } catch (_: Exception) {}
@@ -233,6 +246,19 @@ object BackupManager {
                             zip.putNextEntry(ZipEntry("custom_font.ttf"))
                             FileInputStream(fontFile).use { it.copyTo(zip) }
                             zip.closeEntry()
+                        }
+                    } catch (_: Exception) {}
+
+                    // 3.5. Backup custom emoji pack files (font, manifest, images)
+                    try {
+                        val emojiPackDir = File(context.filesDir, "custom_emoji_pack")
+                        if (emojiPackDir.exists() && emojiPackDir.isDirectory) {
+                            emojiPackDir.walkTopDown().filter { it.isFile }.forEach { f ->
+                                val relPath = f.relativeTo(emojiPackDir).invariantSeparatorsPath
+                                zip.putNextEntry(ZipEntry("custom_emoji_pack/$relPath"))
+                                FileInputStream(f).use { it.copyTo(zip) }
+                                zip.closeEntry()
+                            }
                         }
                     } catch (_: Exception) {}
                 } else {
@@ -669,7 +695,7 @@ object BackupManager {
                                 if (isLiquidGlassKey(k)) hasLiquidGlass = true
                             }
                         }
-                        name.startsWith("datastore/") || name == "custom_font.ttf" || name.startsWith("sms_wallpapers/") -> {
+                        name.startsWith("datastore/") || name == "custom_font.ttf" || name.startsWith("sms_wallpapers/") || name.startsWith("custom_emoji_pack/") -> {
                             hasSettings = true
                         }
                         name.startsWith("backgrounds/") -> {
@@ -753,6 +779,11 @@ object BackupManager {
                         }
                         name.startsWith("prefs/") && name.endsWith(".json") -> {
                             val prefName = name.removePrefix("prefs/").removeSuffix(".json")
+                            if (prefName in ENCRYPTED_PREFS_EXCLUDE || prefName.startsWith("__androidx_security_crypto")) {
+                                zip.closeEntry()
+                                entry = zip.nextEntry
+                                continue
+                            }
                             val json = zip.readBytes().toString(Charsets.UTF_8)
                             if (restoreSettings) {
                                 restorePrefs(context, prefName, json, onlyCallingCardKeys = false, restoreContactGroups = restoreContactGroups, restoreLiquidGlass = restoreLiquidGlass)
@@ -806,6 +837,21 @@ object BackupManager {
                                     rivoPrefs.edit().putString(PreferenceManager.KEY_CUSTOM_FONT_PATH, fontFile.absolutePath).commit()
                                 }
                                 restoredAny = true
+                            }
+                        }
+                        name.startsWith("custom_emoji_pack/") -> {
+                            if (restoreSettings) {
+                                val relPath = name.removePrefix("custom_emoji_pack/")
+                                if (relPath.isNotEmpty() && !relPath.contains("..") && !name.endsWith("/")) {
+                                    val emojiPackDir = File(context.filesDir, "custom_emoji_pack").apply { if (!exists()) mkdirs() }
+                                    val outFile = File(emojiPackDir, relPath)
+                                    val canonicalDir = emojiPackDir.canonicalPath + File.separator
+                                    if (outFile.canonicalPath.startsWith(canonicalDir)) {
+                                        outFile.parentFile?.mkdirs()
+                                        FileOutputStream(outFile).use { zip.copyTo(it) }
+                                        restoredAny = true
+                                    }
+                                }
                             }
                         }
                         name.startsWith("backgrounds/") -> {
@@ -1255,6 +1301,12 @@ object BackupManager {
                 fixBackgroundPathsAfterRestore(context)
             }
 
+            if (restoreSettings) {
+                runCatching {
+                    CustomEmojiPackManager.remapPackAfterRestore(context, PreferenceManager(context))
+                }
+            }
+
             // Re-apply SMS chat custom wallpaper URIs after all prefs JSON entries have been restored
             if (!restoredSmsWallpaperManifestJson.isNullOrBlank() && (restoreSettings || restoreCallingCards)) {
                 try {
@@ -1501,6 +1553,10 @@ object BackupManager {
                     if (localFile.exists()) localFile.absolutePath else strValue
                 } else if (key == PreferenceManager.KEY_CUSTOM_FONT_PATH && strValue.isNotBlank() && strValue.endsWith("custom_font.ttf")) {
                     File(context.filesDir, "custom_font.ttf").absolutePath
+                } else if (key == PreferenceManager.KEY_SMS_CUSTOM_EMOJI_PACK_PATH && strValue.isNotBlank()) {
+                    val fileName = File(strValue).name
+                    val localFile = File(File(context.filesDir, "custom_emoji_pack"), fileName)
+                    if (localFile.exists()) localFile.absolutePath else strValue
                 } else {
                     strValue
                 }
@@ -1511,6 +1567,8 @@ object BackupManager {
                     PreferenceManager.KEY_FIRST_LAUNCH_DONE,
                     PreferenceManager.KEY_DIALER_POPUP_SHOWN,
                     PreferenceManager.KEY_TELEGRAM_SHOWN,
+                    PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN,
+                    PreferenceManager.KEY_PC_CONNECT_PROMO_DISMISSED,
                     PreferenceManager.KEY_APP_OPEN_COUNT,
                     PreferenceManager.KEY_LAST_APP_VERSION,
                     PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL,

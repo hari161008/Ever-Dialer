@@ -656,4 +656,51 @@ object CustomEmojiPackManager {
         }
         return sb.toString().ifBlank { value }
     }
+
+    fun invalidateCaches() {
+        cachedFontPath = null
+        cachedFontFamily = null
+        cachedManifestPath = null
+        cachedEntries = null
+        cachedImageMapPath = null
+        cachedImageMap = null
+    }
+
+    /**
+     * Remaps stored custom emoji pack paths and image manifest entries after a backup restore
+     * so packs work seamlessly across app installs or flavors.
+     */
+    fun remapPackAfterRestore(context: Context, prefs: PreferenceManager) {
+        invalidateCaches()
+        val packDir = File(context.filesDir, PACK_DIR_NAME)
+        val rawPath = prefs.getString(PreferenceManager.KEY_SMS_CUSTOM_EMOJI_PACK_PATH, null)
+        if (!rawPath.isNullOrBlank()) {
+            val targetName = File(rawPath).name
+            val resolvedFile = File(packDir, targetName)
+            if (resolvedFile.exists() && resolvedFile.isFile) {
+                prefs.setString(PreferenceManager.KEY_SMS_CUSTOM_EMOJI_PACK_PATH, resolvedFile.absolutePath)
+            }
+        }
+        val manifestFile = File(packDir, MANIFEST_FILE_NAME)
+        val imagesDir = File(packDir, "images")
+        if (manifestFile.exists() && manifestFile.isFile && imagesDir.exists() && imagesDir.isDirectory) {
+            runCatching {
+                val entries = json.decodeFromString<List<CustomEmojiEntry>>(manifestFile.readText())
+                var changed = false
+                val updated = entries.map { entry ->
+                    val oldImg = entry.imagePath
+                    if (!oldImg.isNullOrBlank()) {
+                        val mappedImg = File(imagesDir, File(oldImg).name)
+                        if (mappedImg.exists() && mappedImg.absolutePath != oldImg) {
+                            changed = true
+                            entry.copy(imagePath = mappedImg.absolutePath)
+                        } else entry
+                    } else entry
+                }
+                if (changed) {
+                    manifestFile.writeText(json.encodeToString(updated))
+                }
+            }
+        }
+    }
 }

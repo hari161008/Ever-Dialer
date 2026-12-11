@@ -428,9 +428,6 @@ object MissedCallBadgeManager {
     private fun applyOemBadges(context: Context, count: Int) {
         val packageName = context.packageName
         val className = getLauncherActivityName(context)
-        val fastMode = try {
-            PreferenceManager(context).isFastLogsSmsEnabled()
-        } catch (_: Throwable) { false }
 
         // 1. Samsung / LG / Generic Intent
         try {
@@ -443,7 +440,7 @@ object MissedCallBadgeManager {
         } catch (_: Throwable) {}
 
         // 2. Samsung ContentProvider
-        if (!fastMode || secBadgeAvailable != false) {
+        if (secBadgeAvailable != false) {
             try {
                 val contentUri = Uri.parse("content://com.sec.badge/apps")
                 val contentValues = ContentValues().apply {
@@ -452,9 +449,9 @@ object MissedCallBadgeManager {
                     put("badgecount", count)
                 }
                 val res = context.contentResolver.insert(contentUri, contentValues)
-                if (fastMode) secBadgeAvailable = res != null
+                secBadgeAvailable = res != null
             } catch (_: Throwable) {
-                if (fastMode) secBadgeAvailable = false
+                secBadgeAvailable = false
             }
         }
 
@@ -470,7 +467,7 @@ object MissedCallBadgeManager {
         } catch (_: Throwable) {}
 
         // 4. Huawei
-        if (!fastMode || huaweiBadgeAvailable != false) {
+        if (huaweiBadgeAvailable != false) {
             try {
                 val bundle = Bundle().apply {
                     putString("package", packageName)
@@ -483,9 +480,9 @@ object MissedCallBadgeManager {
                     null,
                     bundle
                 )
-                if (fastMode) huaweiBadgeAvailable = res != null
+                huaweiBadgeAvailable = res != null
             } catch (_: Throwable) {
-                if (fastMode) huaweiBadgeAvailable = false
+                huaweiBadgeAvailable = false
             }
         }
 
@@ -500,7 +497,7 @@ object MissedCallBadgeManager {
         } catch (_: Throwable) {}
 
         // 6. Oppo
-        if (!fastMode || oppoBadgeAvailable != false) {
+        if (oppoBadgeAvailable != false) {
             try {
                 val bundle = Bundle().apply {
                     putInt("app_badge_count", count)
@@ -511,9 +508,9 @@ object MissedCallBadgeManager {
                     null,
                     bundle
                 )
-                if (fastMode) oppoBadgeAvailable = res != null
+                oppoBadgeAvailable = res != null
             } catch (_: Throwable) {
-                if (fastMode) oppoBadgeAvailable = false
+                oppoBadgeAvailable = false
             }
         }
 
