@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsConversation
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ISmsRepository
+import com.coolappstore.everdialer.by.svhp.controller.sms.MmsAttachmentInput
 import com.coolappstore.everdialer.by.svhp.controller.sms.SmsEventBus
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsCache
 import kotlinx.coroutines.Dispatchers
@@ -360,7 +361,36 @@ class SmsViewModel(
                     fetchConversations()
                 }
             }
-            onResult?.invoke(success)
+            withContext(Dispatchers.Main) {
+                onResult?.invoke(success)
+            }
+        }
+    }
+
+    fun sendMmsMessage(
+        address: String,
+        body: String,
+        attachments: List<MmsAttachmentInput>,
+        subId: Int? = null,
+        onResult: ((String?) -> Unit)? = null
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val error = smsRepository.sendMms(address, body, attachments, subId)
+            if (error == null) {
+                activeThreadId?.let { tid ->
+                    val msgs = smsRepository.getMessagesForThread(tid)
+                    withContext(Dispatchers.Main) {
+                        _currentThreadMessages.value = msgs
+                        SmsCache.setThreadMessages(tid, msgs, address)
+                    }
+                }
+                launch(Dispatchers.IO) {
+                    fetchConversations()
+                }
+            }
+            withContext(Dispatchers.Main) {
+                onResult?.invoke(error)
+            }
         }
     }
 
@@ -422,7 +452,7 @@ class SmsViewModel(
     }
 
     fun deleteMessage(messageId: Long, threadId: Long, isMms: Boolean = false, onResult: ((Boolean) -> Unit)? = null) {
-        val current = _currentThreadMessages.value.filter { it.id != messageId }
+        val current = _currentThreadMessages.value.filterNot { it.id == messageId && it.isMms == isMms }
         _currentThreadMessages.value = current
         SmsCache.setThreadMessages(threadId, current)
         viewModelScope.launch(Dispatchers.IO) {
@@ -440,8 +470,8 @@ class SmsViewModel(
     }
 
     fun deleteMultipleMessages(messagesToDelete: List<Pair<Long, Boolean>>, threadId: Long, onResult: ((Boolean) -> Unit)? = null) {
-        val idSet = messagesToDelete.map { it.first }.toSet()
-        val current = _currentThreadMessages.value.filter { it.id !in idSet }
+        val pairSet = messagesToDelete.toSet()
+        val current = _currentThreadMessages.value.filterNot { (it.id to it.isMms) in pairSet }
         _currentThreadMessages.value = current
         SmsCache.setThreadMessages(threadId, current)
         viewModelScope.launch(Dispatchers.IO) {

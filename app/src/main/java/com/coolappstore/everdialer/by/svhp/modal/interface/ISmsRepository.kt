@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.modal.`interface`
 
+import com.coolappstore.everdialer.by.svhp.controller.sms.MmsAttachmentInput
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsConversation
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 
@@ -10,6 +11,7 @@ interface ISmsRepository {
     suspend fun getMessagesForThreadRecent(threadId: Long, limit: Int): List<SmsMessage> = getMessagesForThread(threadId)
     suspend fun getOrCreateThreadId(address: String): Long
     suspend fun sendSms(address: String, body: String, subId: Int? = null): Boolean
+    suspend fun sendMms(address: String, body: String, attachments: List<MmsAttachmentInput>, subId: Int? = null): String?
     suspend fun deleteThread(threadId: Long): Boolean
     suspend fun deleteMultipleThreads(threadIds: List<Long>): Boolean
     suspend fun deleteMessage(messageId: Long, isMms: Boolean = false): Boolean

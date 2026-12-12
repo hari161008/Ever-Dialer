@@ -188,6 +188,7 @@ class MainActivity : FragmentActivity() {
     // granted; only fall back to ACTION_DIAL if the user actually denies it.
     private var pendingExternalCallNumber: String? = null
     private var pendingExternalCallContactKey: String? = null
+    private var pendingExternalCallAccountHandle: android.telecom.PhoneAccountHandle? = null
     private var showSimPicker by mutableStateOf(false)
     private var pendingSimPickerNumber by mutableStateOf<String?>(null)
 
@@ -196,11 +197,13 @@ class MainActivity : FragmentActivity() {
     ) { granted ->
         val number = pendingExternalCallNumber
         val contactKey = pendingExternalCallContactKey ?: number
+        val accountHandle = pendingExternalCallAccountHandle
         pendingExternalCallNumber = null
         pendingExternalCallContactKey = null
+        pendingExternalCallAccountHandle = null
         if (number != null) {
             if (granted) {
-                placeDirectCall(number, contactKey)
+                placeDirectCall(number, contactKey, accountHandle)
             } else {
                 val intent = Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null))
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -241,15 +244,16 @@ class MainActivity : FragmentActivity() {
             !DefaultDialerManager.isDefaultDialer(this) &&
             (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 
+        val isDirectCallLaunch = isDirectCallIntent(intent)
         if (AppFeatures.isPlayStore) {
             val needsPlayOnboarding = !DefaultDialerManager.isDefaultDialer(this) ||
                 ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
             if (needsPlayOnboarding) {
                 showPlayPermissionsPage = true
             }
-        } else if (!hasBasicPermissions) {
+        } else if (!hasBasicPermissions && !isDirectCallLaunch) {
             requestRequiredPermissions()
-        } else if (!DefaultDialerManager.isDefaultDialer(this) && !needsWelcome) {
+        } else if (!DefaultDialerManager.isDefaultDialer(this) && !needsWelcome && !isDirectCallLaunch) {
             requestDefaultDialer()
         }
 
@@ -259,7 +263,8 @@ class MainActivity : FragmentActivity() {
             com.coolappstore.everdialer.by.svhp.controller.util.WallpaperExportHelper.refreshAutoWallpaperIfEnabled(this, appPrefs)
         } catch (_: Exception) {}
 
-        pendingIntent = intent
+        val handledEarly = tryHandleDirectCallIntentNow(intent)
+        pendingIntent = if (handledEarly) null else intent
 
         setContent {
             Rivo4Theme {
@@ -1155,13 +1160,18 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        pendingIntent = intent
+        if (tryHandleDirectCallIntentNow(intent)) {
+            pendingIntent = null
+        } else {
+            pendingIntent = intent
+        }
     }
 
     private data class ResolvedCallTarget(
         val number: String,
         val contactId: String? = null,
-        val displayName: String? = null
+        val displayName: String? = null,
+        val accountHandle: android.telecom.PhoneAccountHandle? = null
     )
 
     private fun resolveCallTargetByContactId(context: Context, contactId: String): ResolvedCallTarget? {
@@ -1294,24 +1304,33 @@ class MainActivity : FragmentActivity() {
 
     private fun resolveCallTargetFromIntent(context: Context, intent: Intent): ResolvedCallTarget? {
         val data = intent.data
+        val explicitAccountHandle: android.telecom.PhoneAccountHandle? =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, android.telecom.PhoneAccountHandle::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE)
+            }
 
         // 1. Direct extras
         val extraPhone = intent.getStringExtra(Intent.EXTRA_PHONE_NUMBER)
             ?: intent.getStringExtra("android.intent.extra.PHONE_NUMBER")
+            ?: intent.getStringExtra("android.telecom.extra.CALL_BACK_NUMBER")
+            ?: intent.getStringExtra("call_back_number")
             ?: intent.getStringExtra("phone")
             ?: intent.getStringExtra("phone_number")
             ?: intent.getStringExtra("number")
         val extraContactId = intent.getStringExtra("contact_id")
 
         if (!extraPhone.isNullOrBlank()) {
-            return ResolvedCallTarget(extraPhone.trim(), extraContactId)
+            return ResolvedCallTarget(extraPhone.trim(), extraContactId, accountHandle = explicitAccountHandle)
         }
 
-        // 2. Data with tel: / sip: scheme
-        if (data?.scheme == "tel" || data?.scheme == "sip") {
+        // 2. Data with tel: / sip: / voicemail: scheme
+        if (data?.scheme == "tel" || data?.scheme == "sip" || data?.scheme == "voicemail") {
             val num = data.schemeSpecificPart?.let { Uri.decode(it) }?.trim()
             if (!num.isNullOrBlank()) {
-                return ResolvedCallTarget(num, extraContactId)
+                return ResolvedCallTarget(num, extraContactId, accountHandle = explicitAccountHandle)
             }
         }
 
@@ -1322,7 +1341,8 @@ class MainActivity : FragmentActivity() {
                 return ResolvedCallTarget(
                     number = fromUri.number,
                     contactId = extraContactId ?: fromUri.contactId,
-                    displayName = fromUri.displayName
+                    displayName = fromUri.displayName,
+                    accountHandle = explicitAccountHandle
                 )
             }
         }
@@ -1330,14 +1350,58 @@ class MainActivity : FragmentActivity() {
         // 4. Fallback by contact_id extra if number wasn't provided yet
         if (!extraContactId.isNullOrBlank()) {
             val byId = resolveCallTargetByContactId(context, extraContactId)
-            if (byId != null) return byId
+            if (byId != null) return byId.copy(accountHandle = explicitAccountHandle)
         }
 
         return null
     }
 
-    private fun placeDirectCall(targetNumber: String, contactKey: String? = null) {
-        val cleanNumber = targetNumber.trim()
+    private fun isDirectCallIntent(intent: Intent?): Boolean {
+        if (intent == null) return false
+        return when (intent.action) {
+            Intent.ACTION_CALL, "android.intent.action.CALL_PRIVILEGED" -> true
+            Intent.ACTION_DIAL -> intent.getBooleanExtra("android.intent.extra.CALL_NOW", false) ||
+                intent.getBooleanExtra("direct_call", false)
+            else -> false
+        }
+    }
+
+    private fun tryHandleDirectCallIntentNow(intent: Intent?): Boolean {
+        if (intent == null || showPlayPermissionsPage || !isDirectCallIntent(intent)) return false
+        val data = intent.data
+        if (data?.scheme == "voicemail" && data.schemeSpecificPart.isNullOrBlank()) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                val tm = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+                try {
+                    val extras = Bundle()
+                    val accountHandle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, android.telecom.PhoneAccountHandle::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE)
+                    }
+                    if (accountHandle != null) {
+                        extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, accountHandle)
+                    }
+                    tm?.placeCall(data, extras)
+                    return true
+                } catch (_: Throwable) {}
+            }
+            return false
+        }
+        val target = resolveCallTargetFromIntent(this, intent) ?: return false
+        if (target.number.isBlank()) return false
+        placeDirectCall(target.number, target.contactId, target.accountHandle)
+        return true
+    }
+
+    private fun placeDirectCall(
+        targetNumber: String,
+        contactKey: String? = null,
+        accountHandle: android.telecom.PhoneAccountHandle? = null
+    ) {
+        val cleanNumber = com.coolappstore.everdialer.by.svhp.controller.util.sanitizeDialNumber(targetNumber)
+            .ifBlank { targetNumber.trim() }
         if (cleanNumber.isBlank()) return
 
         val prefs = GlobalContext.get().get<PreferenceManager>()
@@ -1348,7 +1412,7 @@ class MainActivity : FragmentActivity() {
 
         if (isCallGated || isAppGated) {
             pendingDirectCallAction = {
-                executeDirectCall(cleanNumber, contactKey)
+                executeDirectCall(cleanNumber, contactKey, accountHandle)
             }
             if (isCallGated) {
                 callAuthRequired = true
@@ -1356,10 +1420,14 @@ class MainActivity : FragmentActivity() {
             return
         }
 
-        executeDirectCall(cleanNumber, contactKey)
+        executeDirectCall(cleanNumber, contactKey, accountHandle)
     }
 
-    private fun executeDirectCall(cleanNumber: String, contactKey: String?) {
+    private fun executeDirectCall(
+        cleanNumber: String,
+        contactKey: String?,
+        accountHandle: android.telecom.PhoneAccountHandle? = null
+    ) {
         val prefs = GlobalContext.get().get<PreferenceManager>()
         // If contactKey wasn't supplied, try finding the matching contact by phone number
         val resolvedKey = contactKey?.takeIf { it.isNotBlank() } ?: run {
@@ -1370,13 +1438,18 @@ class MainActivity : FragmentActivity() {
         } ?: cleanNumber
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-            placeCallHonoringContactSim(this, prefs, resolvedKey, cleanNumber) {
-                pendingSimPickerNumber = cleanNumber
-                showSimPicker = true
+            if (accountHandle != null) {
+                makeCall(this, cleanNumber, accountHandle)
+            } else {
+                placeCallHonoringContactSim(this, prefs, resolvedKey, cleanNumber) {
+                    pendingSimPickerNumber = cleanNumber
+                    showSimPicker = true
+                }
             }
         } else {
             pendingExternalCallNumber = cleanNumber
             pendingExternalCallContactKey = resolvedKey
+            pendingExternalCallAccountHandle = accountHandle
             requestCallPhonePermissionLauncher.launch(Manifest.permission.CALL_PHONE)
         }
     }
@@ -1549,7 +1622,7 @@ class MainActivity : FragmentActivity() {
                     intent.getBooleanExtra("direct_call", false)) {
                     val target = resolveCallTargetFromIntent(this, intent)
                     if (target != null && target.number.isNotBlank()) {
-                        placeDirectCall(target.number, target.contactId)
+                        placeDirectCall(target.number, target.contactId, target.accountHandle)
                         return
                     }
                 }
@@ -1564,10 +1637,14 @@ class MainActivity : FragmentActivity() {
                 }
             }
             Intent.ACTION_CALL, "android.intent.action.CALL_PRIVILEGED" -> {
+                if (data?.scheme == "voicemail" && data.schemeSpecificPart.isNullOrBlank()) {
+                    tryHandleDirectCallIntentNow(intent)
+                    return
+                }
                 val target = resolveCallTargetFromIntent(this, intent)
                 android.util.Log.d("EverDialerCall", "external call intent action=$action data=$data target=$target")
                 if (target != null && target.number.isNotBlank()) {
-                    placeDirectCall(target.number, target.contactId)
+                    placeDirectCall(target.number, target.contactId, target.accountHandle)
                 } else {
                     android.util.Log.w("EverDialerCall", "external call intent had no resolvable number, ignoring")
                 }

@@ -1604,6 +1604,36 @@ private fun FloatingChatOverlay(
                                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
                                                         color = textColor.copy(alpha = 0.65f)
                                                     )
+                                                    if (isOut) {
+                                                        val isFailed = msg.type == android.provider.Telephony.Sms.MESSAGE_TYPE_FAILED ||
+                                                            msg.deliveryStatus >= android.provider.Telephony.Sms.STATUS_FAILED
+                                                        val isSending = msg.type == android.provider.Telephony.Sms.MESSAGE_TYPE_OUTBOX ||
+                                                            msg.type == android.provider.Telephony.Sms.MESSAGE_TYPE_QUEUED
+                                                        val isDelivered = !isFailed && !isSending &&
+                                                            msg.deliveryStatus == android.provider.Telephony.Sms.STATUS_COMPLETE
+                                                        val statusIcon = when {
+                                                            isFailed -> Icons.Default.ErrorOutline
+                                                            isSending -> Icons.Default.Schedule
+                                                            isDelivered -> Icons.Default.DoneAll
+                                                            else -> Icons.Default.Check
+                                                        }
+                                                        val statusTint = when {
+                                                            isFailed -> MaterialTheme.colorScheme.error
+                                                            isDelivered -> textColor.copy(alpha = 0.88f)
+                                                            else -> textColor.copy(alpha = 0.65f)
+                                                        }
+                                                        Icon(
+                                                            imageVector = statusIcon,
+                                                            contentDescription = when {
+                                                                isFailed -> "Failed"
+                                                                isSending -> "Sending"
+                                                                isDelivered -> "Delivered"
+                                                                else -> "Sent"
+                                                            },
+                                                            tint = statusTint,
+                                                            modifier = Modifier.size(if (isDelivered) 14.dp else 13.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }

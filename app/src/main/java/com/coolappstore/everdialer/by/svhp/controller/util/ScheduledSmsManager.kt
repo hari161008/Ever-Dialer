@@ -59,9 +59,15 @@ object ScheduledSmsManager {
         scheduleAlarm(context, entry)
     }
 
-    fun removeEntry(context: Context, prefs: PreferenceManager, id: String) {
+    fun removeEntry(context: Context, prefs: PreferenceManager, id: String, deleteAttachmentFiles: Boolean = true) {
         cancelAlarm(context, id)
-        saveEntries(prefs, loadEntries(prefs).filterNot { it.id == id })
+        val all = loadEntries(prefs)
+        if (deleteAttachmentFiles) {
+            all.find { it.id == id }?.attachments?.forEach { att ->
+                runCatching { java.io.File(att.filePath).delete() }
+            }
+        }
+        saveEntries(prefs, all.filterNot { it.id == id })
     }
 
     fun scheduleAlarm(context: Context, entry: ScheduledSmsEntry) {

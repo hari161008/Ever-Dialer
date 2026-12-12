@@ -3,6 +3,7 @@ package com.coolappstore.everdialer.by.svhp.controller.sms
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -13,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.core.context.GlobalContext
+import java.io.File
 
 class ScheduledSmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -39,8 +41,27 @@ class ScheduledSmsReceiver : BroadcastReceiver() {
                 } catch (_: Throwable) {
                     null
                 }
-                val success = smsRepo?.sendSms(entry.address, entry.body, entry.subId) ?: false
-                ScheduledSmsManager.removeEntry(context, prefs, id)
+                val success = if (entry.attachments.isNotEmpty()) {
+                    val inputs = entry.attachments.mapNotNull { att ->
+                        val f = File(att.filePath)
+                        if (f.exists()) {
+                            MmsAttachmentInput(
+                                uri = Uri.fromFile(f),
+                                mimeType = att.mimeType,
+                                fileName = att.fileName,
+                                sizeBytes = att.sizeBytes
+                            )
+                        } else null
+                    }
+                    if (inputs.isNotEmpty()) {
+                        smsRepo?.sendMms(entry.address, entry.body, inputs, entry.subId) == null
+                    } else if (entry.body.isNotBlank()) {
+                        smsRepo?.sendSms(entry.address, entry.body, entry.subId) ?: false
+                    } else false
+                } else {
+                    smsRepo?.sendSms(entry.address, entry.body, entry.subId) ?: false
+                }
+                ScheduledSmsManager.removeEntry(context, prefs, id, deleteAttachmentFiles = true)
                 Handler(Looper.getMainLooper()).post {
                     if (success) {
                         Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Scheduled SMS sent to ${entry.address}"), Toast.LENGTH_SHORT).show()

@@ -8,7 +8,8 @@ data class MmsPart(
     val messageId: Long,
     val contentType: String,
     val uri: String? = null,
-    val text: String? = null
+    val text: String? = null,
+    val fileName: String? = null
 ) {
     val isImage: Boolean
         get() = contentType.startsWith("image/")
@@ -56,13 +57,22 @@ data class SmsMessage(
 }
 
 @Serializable
+data class ScheduledMmsAttachment(
+    val filePath: String,
+    val mimeType: String,
+    val fileName: String,
+    val sizeBytes: Long = 0L
+)
+
+@Serializable
 data class ScheduledSmsEntry(
     val id: String,
     val threadId: Long,
     val address: String,
     val body: String,
     val subId: Int? = null,
-    val scheduledTime: Long
+    val scheduledTime: Long,
+    val attachments: List<ScheduledMmsAttachment> = emptyList()
 )
 
 @Serializable

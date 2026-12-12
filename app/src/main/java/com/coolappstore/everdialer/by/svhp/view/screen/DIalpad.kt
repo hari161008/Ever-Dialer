@@ -2968,7 +2968,8 @@ fun SimCardIconWithNumber(
         val sim2Color = remember(settingsVer) { Color(prefs.getInt(PreferenceManager.KEY_SIM2_COLOR, PreferenceManager.DEFAULT_SIM2_COLOR)) }
         if (simSlotNumber == "1") sim1Color else if (simSlotNumber == "2") sim2Color else Color.Black
     } else {
-        Color.White
+        val lum = 0.299f * bgColor.red + 0.587f * bgColor.green + 0.114f * bgColor.blue
+        if (lum > 0.55f) Color.Black else Color.White
     }
 
     Box(

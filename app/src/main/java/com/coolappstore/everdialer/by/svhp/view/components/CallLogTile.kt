@@ -135,6 +135,12 @@ fun SimSlotBadge(
         if (slot == 0) sim1Color else sim2Color
     }
 
+    val badgeTextColor = if ((0.299f * color.red + 0.587f * color.green + 0.114f * color.blue) > 0.65f) {
+        Color.Black
+    } else {
+        Color.White
+    }
+
     if (fontSize != null) {
         Box(
             modifier = modifier
@@ -144,7 +150,7 @@ fun SimSlotBadge(
         ) {
             Text(
                 text = if (slot == 0) "1" else "2",
-                color = Color.White,
+                color = badgeTextColor,
                 fontSize = fontSize,
                 lineHeight = fontSize,
                 fontWeight = FontWeight.Bold,
@@ -165,7 +171,7 @@ fun SimSlotBadge(
             val resolvedFontSize = (maxHeight.value * 0.52f).sp
             Text(
                 text = if (slot == 0) "1" else "2",
-                color = Color.White,
+                color = badgeTextColor,
                 fontSize = resolvedFontSize,
                 lineHeight = resolvedFontSize,
                 fontWeight = FontWeight.Bold,

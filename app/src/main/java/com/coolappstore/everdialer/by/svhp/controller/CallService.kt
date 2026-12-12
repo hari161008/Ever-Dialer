@@ -1202,7 +1202,11 @@ class CallService : InCallService() {
             if (answeredFromNotification) putExtra("ANSWERED_FROM_NOTIFICATION", true)
             if (answeredSource != null) putExtra("ANSWERED_SOURCE", answeredSource.name)
         }
-        startActivity(intent)
+        try {
+            startActivity(intent)
+        } catch (_: Throwable) {
+            com.coolappstore.everdialer.by.svhp.controller.util.launchActivitySafely(this, intent)
+        }
     }
 
     private fun launchBiometricCallActivity(action: String) {
@@ -1295,7 +1299,7 @@ class CallService : InCallService() {
         }
 
         if (!autoSelected) {
-            updateNotification(call)
+            updateNotification(call, forceForAccountSelection = true)
             launchCallActivity()
         }
     }
@@ -1493,8 +1497,8 @@ class CallService : InCallService() {
         return super.onStartCommand(intent, flags, startId)
     }
 
-    private fun updateNotification(call: Call) {
-        if (call.state == Call.STATE_SELECT_PHONE_ACCOUNT) return
+    private fun updateNotification(call: Call, forceForAccountSelection: Boolean = false) {
+        if (call.state == Call.STATE_SELECT_PHONE_ACCOUNT && !forceForAccountSelection) return
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Delete legacy channels that may have cached default notification sound or vibration
@@ -1682,7 +1686,8 @@ class CallService : InCallService() {
 
         // Start/stop floating bubble based on preference
         if (call.state != android.telecom.Call.STATE_DISCONNECTED &&
-            call.state != android.telecom.Call.STATE_DISCONNECTING) {
+            call.state != android.telecom.Call.STATE_DISCONNECTING &&
+            call.state != android.telecom.Call.STATE_SELECT_PHONE_ACCOUNT) {
             maybeStartFloatingCall(contactName, number, if (isHiddenContact && hideNames) null else contact?.photoUri)
         }
     }

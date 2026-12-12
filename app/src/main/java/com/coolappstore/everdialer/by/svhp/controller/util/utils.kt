@@ -349,8 +349,61 @@ fun getSimSlotForPhoneAccountId(context: Context, phoneAccountId: String?): Int 
     } catch (_: Exception) { -1 }
 }
 
+fun sanitizeDialNumber(number: String): String {
+    val stripped = number.trim().let {
+        if (it.startsWith("tel:", ignoreCase = true)) it.substring(4) else it
+    }
+    return buildString(stripped.length) {
+        for (ch in stripped) {
+            if (ch.isWhitespace() ||
+                Character.getType(ch) == Character.FORMAT.toInt() ||
+                ch == '-' || ch == '(' || ch == ')'
+            ) {
+                continue
+            }
+            append(ch)
+        }
+    }
+}
+
+fun launchActivitySafely(context: Context, intent: Intent): Boolean {
+    val launchIntent = Intent(intent).apply {
+        if (context !is android.app.Activity) {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+    if (context !is android.app.Activity) {
+        try {
+            val pi = android.app.PendingIntent.getActivity(
+                context,
+                (System.currentTimeMillis() and 0x7FFFFFFFL).toInt(),
+                launchIntent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            )
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val opts = android.app.ActivityOptions.makeBasic()
+                    .setPendingIntentCreatorBackgroundActivityStartMode(
+                        android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                    )
+                pi.send(context, 0, null, null, null, null, opts.toBundle())
+            } else {
+                pi.send()
+            }
+            return true
+        } catch (_: Throwable) {
+            // Fall through to direct startActivity
+        }
+    }
+    return try {
+        context.startActivity(launchIntent)
+        true
+    } catch (_: Throwable) {
+        false
+    }
+}
+
 fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle? = null, skipConfirm: Boolean = false) {
-    val sanitized = number.trim().replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+    val sanitized = sanitizeDialNumber(number)
     if (sanitized.isEmpty()) {
         android.util.Log.w("EverDialerCall", "makeCall: empty number after sanitizing '$number', aborting")
         return
@@ -366,12 +419,10 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
                 }
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
-            try {
-                context.startActivity(intent)
+            if (launchActivitySafely(context, intent)) {
                 return
-            } catch (e: Throwable) {
-                android.util.Log.e("EverDialerCall", "Failed to start ConfirmCallActivity", e)
             }
+            android.util.Log.e("EverDialerCall", "Failed to start ConfirmCallActivity")
         }
     }
 
@@ -379,7 +430,7 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
     if (telecomManager == null) {
         val intent = Intent(Intent.ACTION_DIAL, uri).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-        try { context.startActivity(intent) } catch (_: Throwable) {}
+        launchActivitySafely(context, intent)
         return
     }
     val extras = Bundle()
@@ -395,12 +446,22 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
             // placeCall() can throw if appops, per-user restrictions, or stale handle occurs
             android.util.Log.e("EverDialerCall", "placeCall threw exception, falling back to ACTION_DIAL", e)
             val intent = Intent(Intent.ACTION_DIAL, uri).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-            try { context.startActivity(intent) } catch (_: Throwable) {}
+            launchActivitySafely(context, intent)
         }
     } else {
-        android.util.Log.w("EverDialerCall", "makeCall: CALL_PHONE not granted, falling back to ACTION_DIAL")
-        val intent = Intent(Intent.ACTION_DIAL, uri).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-        try { context.startActivity(intent) } catch (_: Throwable) {}
+        android.util.Log.w("EverDialerCall", "makeCall: CALL_PHONE not granted, falling back")
+        val fallbackIntent = if (context !is android.app.Activity) {
+            Intent(Intent.ACTION_CALL, uri).apply {
+                setClass(context, com.coolappstore.everdialer.by.svhp.MainActivity::class.java)
+                if (accountHandle != null) {
+                    putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, accountHandle)
+                }
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+        } else {
+            Intent(Intent.ACTION_DIAL, uri).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
+        }
+        launchActivitySafely(context, fallbackIntent)
     }
 }
 

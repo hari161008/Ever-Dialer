@@ -214,7 +214,7 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
         prefs.isShowSimInChat(context)
     }
     val deliveryReports = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_DELIVERY_REPORTS, false)
+        prefs.getBoolean(PreferenceManager.KEY_SMS_DELIVERY_REPORTS, true)
     }
     val signatureEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_SIGNATURE_ENABLED, false)

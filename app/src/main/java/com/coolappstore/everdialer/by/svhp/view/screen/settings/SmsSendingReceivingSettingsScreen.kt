@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Mms
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Translate
@@ -80,7 +81,10 @@ fun SmsSendingReceivingSettingsScreen(
         prefs.getInt(PreferenceManager.KEY_SMS_SEND_DELAY_SECONDS, 0)
     }
     val deliveryReports = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_DELIVERY_REPORTS, false)
+        prefs.getBoolean(PreferenceManager.KEY_SMS_DELIVERY_REPORTS, true)
+    }
+    val showSentReceivedToast = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_SENT_RECEIVED_TOAST, false)
     }
     val signatureEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_SIGNATURE_ENABLED, false)
@@ -230,6 +234,17 @@ fun SmsSendingReceivingSettingsScreen(
                                         iconContainerColor = ColorTeal,
                                         checked = deliveryReports,
                                         onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_DELIVERY_REPORTS, it) }
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                                    // Show toast for sent and received
+                                    RivoSwitchListItem(
+                                        headline = "Show toast for sent and received",
+                                        supporting = "Show a toast notification when a message is sent or delivered",
+                                        leadingIcon = Icons.Outlined.NotificationsActive,
+                                        iconContainerColor = ColorBlue,
+                                        checked = showSentReceivedToast,
+                                        onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_SENT_RECEIVED_TOAST, it) }
                                     )
                                 }
                             }

@@ -1,9 +1,16 @@
 package com.coolappstore.everdialer.by.svhp.view.components
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.provider.Telephony
 import android.telecom.PhoneAccountHandle
 import android.telephony.SubscriptionInfo
+import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -18,20 +25,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarOutline
+import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,13 +61,16 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -517,6 +534,7 @@ fun FastChatBubble(
     onSelectClick: () -> Unit,
     onCopyClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onDownloadClick: (() -> Unit)? = null,
     prefs: PreferenceManager,
     smsVM: SmsViewModel
 ) {
@@ -526,8 +544,21 @@ fun FastChatBubble(
     } else {
         incomingCustomColor ?: MaterialTheme.colorScheme.surfaceVariant
     }
-    val bubbleColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else baseBubbleColor
-    val rowBg = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
+    val bubbleColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else baseBubbleColor,
+        animationSpec = tween(durationMillis = 260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)),
+        label = "bubbleSelColor"
+    )
+    val rowBg by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
+        animationSpec = tween(durationMillis = 260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)),
+        label = "rowSelBg"
+    )
+    val selectionFraction by animateFloatAsState(
+        targetValue = if (isSelectionMode) 1f else 0f,
+        animationSpec = tween(durationMillis = 360, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)),
+        label = "selectionCheckboxAnim"
+    )
     val textColor = if (outgoingCustomColor != null || incomingCustomColor != null) {
         val lum = 0.299f * baseBubbleColor.red + 0.587f * baseBubbleColor.green + 0.114f * baseBubbleColor.blue
         if (lum > 0.55f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
@@ -549,12 +580,29 @@ fun FastChatBubble(
         horizontalArrangement = if (isOut) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (isSelectionMode && !isOut) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = { onBubbleClick() },
-                modifier = Modifier.padding(end = 4.dp)
-            )
+        if (!isOut) {
+            Box(
+                modifier = Modifier
+                    .width(44.dp * selectionFraction)
+                    .height(40.dp)
+                    .clipToBounds(),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (selectionFraction > 0.01f) {
+                    Checkbox(
+                        checked = isSelected,
+                        onCheckedChange = { if (isSelectionMode) onBubbleClick() },
+                        modifier = Modifier
+                            .requiredSize(40.dp)
+                            .graphicsLayer {
+                                alpha = selectionFraction
+                                val s = 0.65f + 0.35f * selectionFraction
+                                scaleX = s
+                                scaleY = s
+                            }
+                    )
+                }
+            }
         }
 
         Box {
@@ -580,17 +628,100 @@ fun FastChatBubble(
                     )
                 ) {
                     if (message.isMms && message.parts.isNotEmpty()) {
-                        message.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
-                            AsyncImage(
-                                model = Uri.parse(part.uri),
-                                contentDescription = "MMS Image",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 240.dp)
-                                    .clip(mmsImageShape)
-                                    .padding(bottom = 6.dp)
-                            )
+                        val bubbleCtx = LocalContext.current
+                        message.parts.filter { !it.uri.isNullOrBlank() }.forEach { part ->
+                            val partUri = remember(part.uri) { Uri.parse(part.uri) }
+                            val openPart: () -> Unit = {
+                                try {
+                                    val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                                        setDataAndType(partUri, part.contentType)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    bubbleCtx.startActivity(viewIntent)
+                                } catch (_: Throwable) {
+                                    Toast.makeText(
+                                        bubbleCtx,
+                                        AppStrings.t("No app found to open attachment"),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                            if (part.isImage) {
+                                AsyncImage(
+                                    model = partUri,
+                                    contentDescription = "MMS Image",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 240.dp)
+                                        .clip(mmsImageShape)
+                                        .combinedClickable(
+                                            onClick = { if (isSelectionMode) onBubbleClick() else openPart() },
+                                            onLongClick = { if (!isSelectionMode) onOpenMenu() else onBubbleClick() }
+                                        )
+                                        .padding(bottom = 6.dp)
+                                )
+                            } else if (part.isAudio) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 6.dp)
+                                        .combinedClickable(
+                                            onClick = { if (isSelectionMode) onBubbleClick() },
+                                            onLongClick = { if (!isSelectionMode) onOpenMenu() else onBubbleClick() }
+                                        )
+                                ) {
+                                    ChatVoiceMessagePlayer(
+                                        uriStr = part.uri!!,
+                                        textColor = textColor,
+                                        accentColor = MaterialTheme.colorScheme.primary,
+                                        isSelectionMode = isSelectionMode,
+                                        onSelectionClick = onBubbleClick
+                                    )
+                                }
+                            } else {
+                                val attachIcon = when {
+                                    part.isVideo -> Icons.Outlined.Videocam
+                                    else -> Icons.AutoMirrored.Outlined.InsertDriveFile
+                                }
+                                val attachLabel = part.fileName?.takeIf { it.isNotBlank() } ?: when {
+                                    part.isVideo -> "Video attachment"
+                                    else -> part.contentType
+                                }
+                                Surface(
+                                    shape = mmsImageShape,
+                                    color = textColor.copy(alpha = 0.08f),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 6.dp)
+                                        .clip(mmsImageShape)
+                                        .combinedClickable(
+                                            onClick = { if (isSelectionMode) onBubbleClick() else openPart() },
+                                            onLongClick = { if (!isSelectionMode) onOpenMenu() else onBubbleClick() }
+                                        )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = attachIcon,
+                                            contentDescription = null,
+                                            tint = textColor,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Text(
+                                            text = attachLabel,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = textColor,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -651,12 +782,34 @@ fun FastChatBubble(
                             color = timeColor
                         )
                         if (isOut) {
-                            val iconVector = if (message.deliveryStatus == 0) Icons.Default.DoneAll else Icons.Default.Check
+                            val isFailed = message.type == Telephony.Sms.MESSAGE_TYPE_FAILED ||
+                                message.deliveryStatus >= Telephony.Sms.STATUS_FAILED
+                            val isSending = message.type == Telephony.Sms.MESSAGE_TYPE_OUTBOX ||
+                                message.type == Telephony.Sms.MESSAGE_TYPE_QUEUED
+                            val isDelivered = !isFailed && !isSending &&
+                                message.deliveryStatus == Telephony.Sms.STATUS_COMPLETE
+                            val iconVector = when {
+                                isFailed -> Icons.Default.ErrorOutline
+                                isSending -> Icons.Default.Schedule
+                                isDelivered -> Icons.Default.DoneAll
+                                else -> Icons.Default.Check
+                            }
+                            val iconTint = when {
+                                isFailed -> MaterialTheme.colorScheme.error
+                                isDelivered -> textColor.copy(alpha = 0.9f)
+                                else -> timeColor
+                            }
+                            val iconSize = if (isDelivered) 14.dp else 13.dp
                             Icon(
                                 imageVector = iconVector,
-                                contentDescription = "Status",
-                                tint = timeColor,
-                                modifier = Modifier.size(12.dp)
+                                contentDescription = when {
+                                    isFailed -> "Failed"
+                                    isSending -> "Sending"
+                                    isDelivered -> "Delivered"
+                                    else -> "Sent"
+                                },
+                                tint = iconTint,
+                                modifier = Modifier.size(iconSize)
                             )
                         }
                     }
@@ -671,10 +824,22 @@ fun FastChatBubble(
                         listOf("pin_message", "star_message", "select", "copy_text", "delete")
                     )
                 }
+                val hasDownloadableAttachments = message.isMms && message.parts.any { !it.uri.isNullOrBlank() }
                 RivoDropdownMenu(
                     expanded = true,
                     onDismissRequest = onDismissMenu
                 ) {
+                    if (hasDownloadableAttachments && onDownloadClick != null) {
+                        RivoDropdownMenuItem(
+                            text = "Download",
+                            icon = Icons.Outlined.Download,
+                            iconTint = Color(0xFF4CAF50),
+                            onClick = {
+                                onDismissMenu()
+                                onDownloadClick()
+                            }
+                        )
+                    }
                     visibleMsgKeys.forEach { key ->
                         when (key) {
                             "pin_message" -> RivoDropdownMenuItem(
@@ -730,12 +895,29 @@ fun FastChatBubble(
             }
         }
 
-        if (isSelectionMode && isOut) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = { onBubbleClick() },
-                modifier = Modifier.padding(start = 4.dp)
-            )
+        if (isOut) {
+            Box(
+                modifier = Modifier
+                    .width(44.dp * selectionFraction)
+                    .height(40.dp)
+                    .clipToBounds(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                if (selectionFraction > 0.01f) {
+                    Checkbox(
+                        checked = isSelected,
+                        onCheckedChange = { if (isSelectionMode) onBubbleClick() },
+                        modifier = Modifier
+                            .requiredSize(40.dp)
+                            .graphicsLayer {
+                                alpha = selectionFraction
+                                val s = 0.65f + 0.35f * selectionFraction
+                                scaleX = s
+                                scaleY = s
+                            }
+                    )
+                }
+            }
         }
     }
 }

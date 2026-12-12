@@ -41,6 +41,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -780,55 +781,68 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             .fillMaxWidth()
                                             .padding(horizontal = 16.dp, vertical = 6.dp)
                                     ) {
+                                        val satRoundnessRatio = (appRoundness / 28f).coerceIn(0f, 1f)
+                                        val satOuterShape = RoundedCornerShape((24f * satRoundnessRatio).dp)
+                                        val satInnerShape = RoundedCornerShape((20f * satRoundnessRatio).dp)
+                                        val isPrimaryBright = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.primary.toArgb()) > 0.45
+                                        val selectedFg = if (isPrimaryBright) Color(0xFF1C1B1F) else Color.White
+
                                         Surface(
-                                            shape = RoundedCornerShape(24.dp),
+                                            shape = satOuterShape,
                                             color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(horizontal = 6.dp, vertical = 5.dp),
-                                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                                    .padding(4.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 val targetsList = listOf(
                                                     "Container" to PreferenceManager.SATURATED_TARGET_CONTAINER,
                                                     "Background" to PreferenceManager.SATURATED_TARGET_BACKGROUND
                                                 )
-                                                val isPrimaryBright = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.primary.toArgb()) > 0.45
-                                                val selectedFg = if (isPrimaryBright) Color(0xFF1C1B1F) else Color.White
                                                 targetsList.forEach { (label, key) ->
                                                     val isSelected = saturatedTarget == key
-                                                    FilterChip(
-                                                        selected = isSelected,
-                                                        onClick = {
-                                                            if (saturatedTarget != key) {
-                                                                saturatedTarget = key
-                                                                prefs.setSaturatedTarget(key)
-                                                            }
-                                                        },
+                                                    val bgColor by animateColorAsState(
+                                                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                                        animationSpec = tween(220),
+                                                        label = "satTargetBg"
+                                                    )
+                                                    val fgColor by animateColorAsState(
+                                                        targetValue = if (isSelected) selectedFg else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        animationSpec = tween(220),
+                                                        label = "satTargetFg"
+                                                    )
+                                                    Surface(
+                                                        shape = satInnerShape,
+                                                        color = bgColor,
                                                         modifier = Modifier
                                                             .weight(1f)
-                                                            .padding(horizontal = 2.dp),
-                                                        label = {
-                                                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                                                Text(
-                                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
-                                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                                                )
+                                                            .height(40.dp)
+                                                            .clip(satInnerShape)
+                                                            .clickable {
+                                                                if (saturatedTarget != key) {
+                                                                    saturatedTarget = key
+                                                                    prefs.setSaturatedTarget(key)
+                                                                }
                                                             }
-                                                        },
-                                                        shape = RoundedCornerShape(20.dp),
-                                                        border = null,
-                                                        colors = FilterChipDefaults.filterChipColors(
-                                                            containerColor = Color.Transparent,
-                                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            selectedLabelColor = selectedFg
-                                                        )
-                                                    )
+                                                    ) {
+                                                        Box(
+                                                            modifier = Modifier.fillMaxSize(),
+                                                            contentAlignment = Alignment.Center
+                                                        ) {
+                                                            Text(
+                                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                                                                style = MaterialTheme.typography.labelLarge,
+                                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                                color = fgColor,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -836,51 +850,63 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         Spacer(modifier = Modifier.height(8.dp))
 
                                         Surface(
-                                            shape = RoundedCornerShape(24.dp),
+                                            shape = satOuterShape,
                                             color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .horizontalScroll(rememberScrollState())
-                                                    .padding(horizontal = 6.dp, vertical = 5.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    .padding(4.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 val modesList = listOf("Light" to "light", "Dark" to "dark", "White" to "white", "Black" to "black")
-                                                val isPrimaryBright = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.primary.toArgb()) > 0.45
-                                                val selectedFg = if (isPrimaryBright) Color(0xFF1C1B1F) else Color.White
                                                 modesList.forEach { (label, key) ->
                                                     val isSelected = saturatedModes.contains(key)
-                                                    FilterChip(
-                                                        selected = isSelected,
-                                                        onClick = {
-                                                            val nextModes = if (isSelected) {
-                                                                saturatedModes - key
-                                                            } else {
-                                                                saturatedModes + key
-                                                            }
-                                                            saturatedModes = nextModes
-                                                            prefs.setString(PreferenceManager.KEY_SATURATED_MODES, nextModes.joinToString(","))
-                                                        },
-                                                        label = {
-                                                            Text(
-                                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                                            )
-                                                        },
-                                                        shape = RoundedCornerShape(20.dp),
-                                                        border = null,
-                                                        colors = FilterChipDefaults.filterChipColors(
-                                                            containerColor = Color.Transparent,
-                                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            selectedLabelColor = selectedFg
-                                                        )
+                                                    val bgColor by animateColorAsState(
+                                                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                                        animationSpec = tween(220),
+                                                        label = "satModeBg"
                                                     )
+                                                    val fgColor by animateColorAsState(
+                                                        targetValue = if (isSelected) selectedFg else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        animationSpec = tween(220),
+                                                        label = "satModeFg"
+                                                    )
+                                                    Surface(
+                                                        shape = satInnerShape,
+                                                        color = bgColor,
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .height(40.dp)
+                                                            .clip(satInnerShape)
+                                                            .clickable {
+                                                                val nextModes = if (isSelected) {
+                                                                    saturatedModes - key
+                                                                } else {
+                                                                    saturatedModes + key
+                                                                }
+                                                                saturatedModes = nextModes
+                                                                prefs.setString(PreferenceManager.KEY_SATURATED_MODES, nextModes.joinToString(","))
+                                                            }
+                                                    ) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .fillMaxSize()
+                                                                .padding(horizontal = 4.dp),
+                                                            contentAlignment = Alignment.Center
+                                                        ) {
+                                                            Text(
+                                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                                                                style = MaterialTheme.typography.labelLarge,
+                                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                                color = fgColor,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -1222,7 +1248,6 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     Surface(
                                         shape = outerShape,
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Row(

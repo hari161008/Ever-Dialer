@@ -288,8 +288,10 @@ object MissedCallBadgeManager {
                             .setShowWhen(true)
 
                         if (entry.number.isNotBlank()) {
-                            val callIntent = Intent(Intent.ACTION_CALL, Uri.parse("tel:${entry.number}")).apply {
+                            val dialNum = sanitizeDialNumber(entry.number).ifBlank { entry.number.trim() }
+                            val callIntent = Intent(Intent.ACTION_CALL, Uri.fromParts("tel", dialNum, null)).apply {
                                 setClass(context, MainActivity::class.java)
+                                putExtra("EXTRA_FROM_CALL_NOTIFICATION", true)
                                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                             }
                             val callPendingIntent = PendingIntent.getActivity(
@@ -304,7 +306,7 @@ object MissedCallBadgeManager {
                                 callPendingIntent
                             )
 
-                            val msgIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${entry.number}")).apply {
+                            val msgIntent = Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", entry.number, null)).apply {
                                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             }
                             val msgPendingIntent = PendingIntent.getActivity(

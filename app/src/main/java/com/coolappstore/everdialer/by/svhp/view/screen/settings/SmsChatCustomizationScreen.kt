@@ -121,6 +121,9 @@ fun SmsChatCustomizationScreen(
     var replaceVoiceWithEmoji by remember(settingsVer) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SMS_REPLACE_VOICE_WITH_EMOJI, false))
     }
+    var showAttachButton by remember(settingsVer) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_ATTACH_BUTTON, true))
+    }
     var customEmojiPackName by remember(settingsVer) {
         mutableStateOf(CustomEmojiPackManager.getActivePackName(prefs))
     }
@@ -629,6 +632,24 @@ fun SmsChatCustomizationScreen(
                             RivoSectionHeader("Composer & Emoji")
                             RivoExpressiveCard {
                                 Column {
+                                    RivoSwitchListItem(
+                                        headline = "Show add attachment button",
+                                        supporting = "Show the + button in the chat text box for media, files, and voice messages",
+                                        leadingIcon = Icons.Outlined.AddCircleOutline,
+                                        iconContainerColor = ColorBlue,
+                                        checked = showAttachButton,
+                                        modifier = Modifier.settingsSearchHighlight("sms_show_attach_button", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = { enabled ->
+                                            showAttachButton = enabled
+                                            prefs.setBoolean(PreferenceManager.KEY_SMS_SHOW_ATTACH_BUTTON, enabled)
+                                        }
+                                    )
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                    )
+
                                     RivoSwitchListItem(
                                         headline = "Replace voice button with emoji picker",
                                         supporting = "Replace the microphone button in chat with a smooth emoji picker",

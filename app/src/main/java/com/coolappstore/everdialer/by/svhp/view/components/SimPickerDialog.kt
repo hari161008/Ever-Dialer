@@ -1,7 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.view.components
 
 import android.telecom.PhoneAccountHandle
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.coolappstore.everdialer.by.svhp.view.screen.SimCardIconWithNumber
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -73,7 +71,6 @@ fun SimPickerDialog(
                             .wrapContentHeight(),
                         shape = RoundedCornerShape(32.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                         tonalElevation = 6.dp,
                         shadowElevation = 16.dp
                     ) {
@@ -115,18 +112,67 @@ fun SimPickerDialog(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
+                            val resolvedContactName = remember(contactName, number) {
+                                val cleanNumber = number?.trim().orEmpty()
+                                val sanitizedNumber = if (cleanNumber.isNotEmpty()) {
+                                    com.coolappstore.everdialer.by.svhp.controller.util.sanitizeDialNumber(cleanNumber)
+                                } else ""
+                                val provided = contactName?.trim()?.takeIf {
+                                    it.isNotBlank() &&
+                                        !it.equals("Unknown", ignoreCase = true) &&
+                                        !it.equals("null", ignoreCase = true) &&
+                                        (cleanNumber.isEmpty() || (
+                                            it != cleanNumber &&
+                                                com.coolappstore.everdialer.by.svhp.controller.util.sanitizeDialNumber(it) != sanitizedNumber
+                                            ))
+                                }
+                                if (provided != null) {
+                                    provided
+                                } else if (cleanNumber.isNotEmpty()) {
+                                    try {
+                                        org.koin.core.context.GlobalContext.get()
+                                            .getOrNull<com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository>()
+                                            ?.getContactByNumber(cleanNumber)
+                                            ?.name
+                                            ?.trim()
+                                            ?.takeIf {
+                                                it.isNotBlank() &&
+                                                    it != cleanNumber &&
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.sanitizeDialNumber(it) != sanitizedNumber
+                                            }
+                                    } catch (_: Throwable) {
+                                        null
+                                    }
+                                } else {
+                                    null
+                                }
+                            }
+
+                            val displayTitle = if (title == "Call via" && !resolvedContactName.isNullOrBlank()) {
+                                "${com.coolappstore.everdialer.by.svhp.controller.util.tr("Call")} $resolvedContactName ${com.coolappstore.everdialer.by.svhp.controller.util.tr("via")}"
+                            } else {
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr(title)
+                            }
+
                             Text(
-                                text = title,
+                                text = displayTitle,
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
 
                             // Contact / Number target indicator if present
                             val targetInfo = when {
-                                !contactName.isNullOrBlank() && !number.isNullOrBlank() -> "$contactName • $number"
-                                !contactName.isNullOrBlank() -> contactName
-                                !number.isNullOrBlank() -> number
+                                title == "Call via" && !resolvedContactName.isNullOrBlank() ->
+                                    number?.takeIf { it.isNotBlank() }
+                                !resolvedContactName.isNullOrBlank() && !number.isNullOrBlank() ->
+                                    "$resolvedContactName • $number"
+                                !resolvedContactName.isNullOrBlank() ->
+                                    resolvedContactName
+                                !number.isNullOrBlank() ->
+                                    number
                                 else -> null
                             }
                             if (targetInfo != null) {
@@ -184,15 +230,14 @@ fun SimPickerDialog(
                                             "Calling account"
                                     }
 
-                                    val containerColor = if (acc.slotIndex == 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
-                                    val onContainerColor = if (acc.slotIndex == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                                    val badgeContainerColor = if (isKnownSim) simColor.copy(alpha = 0.14f) else MaterialTheme.colorScheme.secondaryContainer
+                                    val fallbackIconTint = MaterialTheme.colorScheme.onSecondaryContainer
 
                                     Surface(
                                         onClick = { onSimSelected(acc.handle) },
                                         shape = RoundedCornerShape(22.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                                        tonalElevation = 2.dp,
+                                        tonalElevation = 0.dp,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Row(
@@ -201,25 +246,26 @@ fun SimPickerDialog(
                                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            // SIM Slot Badge container using primary/secondary container color
+                                            // SIM Slot Badge matching Call Logs SIM icon colors
                                             Surface(
                                                 shape = RoundedCornerShape(16.dp),
-                                                color = containerColor,
-                                                tonalElevation = 2.dp,
+                                                color = badgeContainerColor,
+                                                tonalElevation = 0.dp,
                                                 modifier = Modifier.size(46.dp)
                                             ) {
                                                 Box(contentAlignment = Alignment.Center) {
                                                     if (acc.slotIndex in 0..1) {
-                                                        SimCardIconWithNumber(
-                                                            simSlotNumber = "${acc.slotIndex + 1}",
-                                                            tint = onContainerColor,
-                                                            isLarge = false
+                                                        SimSlotBadge(
+                                                            slot = acc.slotIndex,
+                                                            overrideColor = simColor,
+                                                            modifier = Modifier.size(width = 20.dp, height = 24.dp),
+                                                            fontSize = 12.sp
                                                         )
                                                     } else {
                                                         Icon(
                                                             imageVector = Icons.Default.Phone,
                                                             contentDescription = null,
-                                                            tint = onContainerColor,
+                                                            tint = fallbackIconTint,
                                                             modifier = Modifier.size(22.dp)
                                                         )
                                                     }
@@ -250,18 +296,18 @@ fun SimPickerDialog(
 
                                             Spacer(modifier = Modifier.width(10.dp))
 
-                                            // Action call button container using primary/secondary container color
+                                            // Action call button container
                                             Surface(
                                                 shape = CircleShape,
-                                                color = containerColor,
-                                                tonalElevation = 2.dp,
+                                                color = badgeContainerColor,
+                                                tonalElevation = 0.dp,
                                                 modifier = Modifier.size(38.dp)
                                             ) {
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Icon(
                                                         imageVector = Icons.Default.Call,
                                                         contentDescription = "Call via ${acc.displayName}",
-                                                        tint = onContainerColor,
+                                                        tint = if (isKnownSim) simColor else fallbackIconTint,
                                                         modifier = Modifier.size(18.dp)
                                                     )
                                                 }
@@ -273,14 +319,19 @@ fun SimPickerDialog(
 
                             Spacer(modifier = Modifier.height(18.dp))
 
-                            // Dismiss button
+                            // Dismiss button with pill-style background
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.End
                             ) {
-                                TextButton(
+                                FilledTonalButton(
                                     onClick = onDismissRequest,
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = CircleShape,
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        contentColor = MaterialTheme.colorScheme.onSurface
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                                 ) {
                                     Text(
                                         text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"),

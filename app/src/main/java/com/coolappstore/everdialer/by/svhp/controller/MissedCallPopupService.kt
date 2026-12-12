@@ -405,11 +405,11 @@ fun MissedCallPopupContent(
         var selectedSimAccounts by remember { mutableStateOf<List<PhoneAccountHandle>?>(null) }
         val focusRequester = remember { FocusRequester() }
 
-        fun triggerDismiss() {
+        fun triggerDismiss(delayAfterAnimMs: Long = 0L) {
             if (!visible) return
             visible = false
             coroutineScope.launch {
-                delay(220)
+                delay(220 + delayAfterAnimMs)
                 onDismiss()
             }
         }
@@ -558,10 +558,12 @@ fun MissedCallPopupContent(
 
             val replyScrollState = rememberScrollState()
             val contactSimKey = contactId ?: phoneNumber
-            val contactSimChoice = remember(prefs, contactSimKey) { prefs.getContactSimChoice(contactSimKey) }
+            val contactSimChoice = remember(prefs, contactSimKey, phoneNumber) { prefs.getContactSimChoice(contactSimKey, phoneNumber) }
             val globalSimPref = remember(prefs) { prefs.getInt(PreferenceManager.KEY_DEFAULT_SIM, prefs.getDefaultSimIndexDefault()) }
 
             fun initiateCall() {
+                val dialTarget = sanitizeDialNumber(phoneNumber)
+                if (dialTarget.isBlank()) return
                 onPreAction?.invoke()
                 performAppHaptic(context, "light")
                 val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
@@ -573,15 +575,15 @@ fun MissedCallPopupContent(
                 } else emptyList()
 
                 if (accounts.size <= 1) {
-                    makeCall(context, phoneNumber, accounts.firstOrNull())
-                    triggerDismiss()
+                    makeCall(context, dialTarget, accounts.firstOrNull())
+                    triggerDismiss(delayAfterAnimMs = 180L)
                     return
                 }
 
                 var showPicker = false
                 placeCallWithContactSimPreference(
                     context = context,
-                    number = phoneNumber,
+                    number = dialTarget,
                     contactSimChoice = contactSimChoice,
                     globalSimPref = globalSimPref,
                     recentSimSlotForContact = null,
@@ -591,7 +593,7 @@ fun MissedCallPopupContent(
                     }
                 )
                 if (!showPicker) {
-                    triggerDismiss()
+                    triggerDismiss(delayAfterAnimMs = 180L)
                 }
             }
 
@@ -1731,10 +1733,12 @@ fun MissedCallPopupContent(
 
                                         Surface(
                                             onClick = {
+                                                val dialTarget = sanitizeDialNumber(phoneNumber)
+                                                if (dialTarget.isBlank()) return@Surface
                                                 onPreAction?.invoke()
                                                 performAppHaptic(context, "light")
-                                                makeCall(context, phoneNumber, accountHandle)
-                                                triggerDismiss()
+                                                makeCall(context, dialTarget, accountHandle)
+                                                triggerDismiss(delayAfterAnimMs = 180L)
                                             },
                                             shape = RoundedCornerShape(16.dp),
                                             color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),

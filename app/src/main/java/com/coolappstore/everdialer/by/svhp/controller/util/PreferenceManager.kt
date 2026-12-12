@@ -1923,6 +1923,7 @@ class PreferenceManager(context: Context) {
         const val KEY_SMS_SEND_DELAY_SECONDS        = "sms_send_delay_seconds" // 0, 3, 5, 10
         const val KEY_SHOW_SIM_IN_CHAT              = "show_sim_in_sms_chat"
         const val KEY_SMS_DELIVERY_REPORTS          = "sms_delivery_reports"
+        const val KEY_SMS_SENT_RECEIVED_TOAST       = "sms_sent_received_toast"
         const val KEY_SMS_SIGNATURE                 = "sms_signature"
         const val KEY_SMS_SIGNATURE_ENABLED         = "sms_signature_enabled"
         const val KEY_SMS_STRIP_UNICODE             = "sms_strip_unicode"
@@ -1936,6 +1937,7 @@ class PreferenceManager(context: Context) {
         const val KEY_SMS_PFP_SHAPE_ANIMATE         = "sms_pfp_shape_animate"
         const val KEY_SMS_SHOW_STT                  = "sms_show_stt"
         const val KEY_SMS_REPLACE_VOICE_WITH_EMOJI  = "sms_replace_voice_with_emoji"
+        const val KEY_SMS_SHOW_ATTACH_BUTTON        = "sms_show_attach_button"
         const val KEY_SMS_CUSTOM_EMOJI_PACK_PATH    = "sms_custom_emoji_pack_path"
         const val KEY_SMS_CUSTOM_EMOJI_PACK_NAME    = "sms_custom_emoji_pack_name"
         const val KEY_SMS_CUSTOM_EMOJI_PACK_TYPE    = "sms_custom_emoji_pack_type" // "font", "images", "text", ""

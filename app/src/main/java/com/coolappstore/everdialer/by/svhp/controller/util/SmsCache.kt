@@ -65,6 +65,31 @@ object SmsCache {
         threadMessagesCache.remove(threadId)
     }
 
+    fun updateMessageStatus(
+        threadId: Long,
+        messageId: Long,
+        newType: Int? = null,
+        newDeliveryStatus: Int? = null
+    ) {
+        if (threadId <= 0 || messageId <= 0) return
+        val existing = threadMessagesCache[threadId] ?: return
+        var changed = false
+        val updated = existing.map { msg ->
+            if (!msg.isMms && msg.id == messageId) {
+                changed = true
+                msg.copy(
+                    type = newType ?: msg.type,
+                    deliveryStatus = newDeliveryStatus ?: msg.deliveryStatus
+                )
+            } else {
+                msg
+            }
+        }
+        if (changed) {
+            threadMessagesCache[threadId] = updated
+        }
+    }
+
     fun clearAllThreadMessages() {
         threadMessagesCache.clear()
         addressThreadMap.clear()

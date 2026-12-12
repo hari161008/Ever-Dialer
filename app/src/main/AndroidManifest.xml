@@ -187,6 +187,11 @@
                 <data android:host="com.android.contacts" />
             </intent-filter>
             <intent-filter>
+                <action android:name="android.intent.action.CALL" />
+                <action android:name="android.intent.action.CALL_PRIVILEGED" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="vnd.android.cursor.item/contact" />
@@ -2849,6 +2854,10 @@
 
         <receiver
             android:name=".controller.sms.SmsActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".controller.sms.SmsStatusReceiver"
             android:exported="false" />
 
         <!-- Default SMS App components -->
