@@ -448,7 +448,7 @@ fun AnswerStyleScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    if (AppFeatures.isFdroidOrPlay) "Modern style" else "Google modern style",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(if (AppFeatures.isFdroidOrPlay) "Modern style" else "Google modern style"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -502,13 +502,13 @@ fun AnswerStyleScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    if (AppFeatures.isFdroidOrPlay) "Classic" else "Google classic",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(if (AppFeatures.isFdroidOrPlay) "Classic" else "Google classic"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    if (AppFeatures.isFdroidOrPlay) "Swipe style • Swipe up or down to answer or decline" else "LineageOS style • Swipe up or down to answer or decline",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(if (AppFeatures.isFdroidOrPlay) "Swipe style • Swipe up or down to answer or decline" else "LineageOS style • Swipe up or down to answer or decline"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

@@ -161,7 +161,7 @@ fun SwipeActionConfigSection(
 
     Column(modifier = modifier) {
         Text(
-            text = title ?: "Swipe Actions",
+            text = title ?: com.coolappstore.everdialer.by.svhp.controller.util.tr("Swipe Actions"),
             style = MaterialTheme.typography.labelLarge,
             color = rivoHeadingColor(),
             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

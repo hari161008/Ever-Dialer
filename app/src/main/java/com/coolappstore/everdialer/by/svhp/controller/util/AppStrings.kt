@@ -461,6 +461,56 @@ object AppStrings {
         Regex("""^Currently installed: v(.+)$""").matchEntire(key)?.let { m ->
             return dyn(lang, "dyn_currently_installed_v", m.groupValues[1])
         }
+        Regex("""^(\d+) shapes selected \(randomizes per contact\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_n_shapes_selected", m.groupValues[1])
+        }
+        Regex("""^Pinned message \((\d+)\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_pinned_message_n", m.groupValues[1])
+        }
+        Regex("""^Show more \((\d+)\+\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_show_more_n", m.groupValues[1])
+        }
+        if (key.startsWith("History with ")) {
+            return dyn(lang, "dyn_history_with", key.removePrefix("History with "))
+        }
+        Regex("""^Done\s+·\s+(\d+) selected$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_done_n_selected", m.groupValues[1])
+        }
+        Regex("""^Edit Selection\s+·\s+(\d+) selected$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_edit_selection_n_selected", m.groupValues[1])
+        }
+        Regex("""^(\d+) Results?$""").matchEntire(key)?.let { m ->
+            val n = m.groupValues[1]
+            return if (n == "1") dyn(lang, "dyn_1_result") else dyn(lang, "dyn_n_results", n)
+        }
+        Regex("""^My Custom Codes \((\d+)\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_my_custom_codes_n", m.groupValues[1])
+        }
+        Regex("""^Click volume buttons in this order with under (\d+)ms delay to trigger DND:$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_vol_dnd_delay_hint", m.groupValues[1])
+        }
+        Regex("""^Download & Install v(.+)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_download_install_v", m.groupValues[1])
+        }
+        Regex("""^Imported Font \((.+)\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_imported_font", m.groupValues[1])
+        }
+        Regex("""^(\d+) attachment\(s\): $""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_n_attachments_prefix", m.groupValues[1])
+        }
+        Regex("""^(\d+) contacts? will require authentication to answer$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_contacts_will_auth", m.groupValues[1])
+        }
+        Regex("""^(\d+) contacts? excluded from lock$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_contacts_excluded_lock", m.groupValues[1])
+        }
+        Regex("""^Are you sure you want to remove '(.+)' \((.+)\)\?$""").matchEntire(key)?.let { m ->
+            val (title, code) = m.destructured
+            return dyn(lang, "dyn_delete_custom_code_confirm", title, code)
+        }
+        Regex("""^(.+) Screen$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_target_screen", trInner(m.groupValues[1], lang))
+        }
         return null
     }
 }

@@ -319,10 +319,12 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (previewWouldTurnOff)
-                                            "Live test: screen would turn OFF right now"
-                                        else
-                                            "Live test: screen stays ON right now",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                            if (previewWouldTurnOff)
+                                                "Live test: screen would turn OFF right now"
+                                            else
+                                                "Live test: screen stays ON right now"
+                                        ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

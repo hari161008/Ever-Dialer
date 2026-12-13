@@ -541,12 +541,9 @@ fun FastCallLogRow(
                                 forcePersonIcon = row.avatarForcePersonIcon,
                                 obeySolidIcons = false,
                                 size = 48.dp,
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        onAvatarClick(log.copy(contactId = row.matchedContact?.id ?: log.contactId, photoUri = row.photoUri))
-                                    }
+                                onClick = {
+                                    onAvatarClick(log.copy(contactId = row.matchedContact?.id ?: log.contactId, photoUri = row.photoUri))
+                                }
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                         }

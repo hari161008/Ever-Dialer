@@ -100,20 +100,7 @@ class SmsViewModel(
                 threadObserverDebounceJob = viewModelScope.launch(Dispatchers.IO) {
                     delay(250)
                     if (activeThreadId == tid) {
-                        val msgs = smsRepository.getMessagesForThread(tid)
-                        withContext(Dispatchers.Main) {
-                            if (activeThreadId == tid) {
-                                if (_currentThreadMessages.value != msgs) {
-                                    _currentThreadMessages.value = msgs
-                                }
-                                SmsCache.setThreadMessages(tid, msgs)
-                            }
-                        }
-                        if (msgs.any { !it.isRead }) {
-                            if (msgs.any { !it.isRead }) {
-                            smsRepository.markThreadAsRead(tid)
-                        }
-                        }
+                        syncActiveThreadFromDb(tid)
                     }
                 }
             }
@@ -123,6 +110,23 @@ class SmsViewModel(
                 delay(300)
                 fetchConversations()
             }
+        }
+    }
+
+    private suspend fun syncActiveThreadFromDb(tid: Long, addressHint: String? = null) {
+        if (tid <= 0 || activeThreadId != tid) return
+        val msgs = smsRepository.getMessagesForThread(tid)
+        withContext(Dispatchers.Main) {
+            if (activeThreadId == tid) {
+                if (_currentThreadMessages.value != msgs) {
+                    _currentThreadMessages.value = msgs
+                }
+                SmsCache.setThreadMessages(tid, msgs, addressHint)
+                _isThreadLoading.value = false
+            }
+        }
+        if (msgs.any { !it.isRead }) {
+            smsRepository.markThreadAsRead(tid)
         }
     }
 
@@ -161,16 +165,8 @@ class SmsViewModel(
                 if (!isSmsEnabled()) return@collect
                 activeThreadId?.let { tid ->
                     if (eventThreadId == null || eventThreadId == tid) {
-                        val msgs = smsRepository.getMessagesForThread(tid)
-                        withContext(Dispatchers.Main) {
-                            if (_currentThreadMessages.value != msgs) {
-                                _currentThreadMessages.value = msgs
-                            }
-                            SmsCache.setThreadMessages(tid, msgs)
-                        }
-                        if (msgs.any { !it.isRead }) {
-                            smsRepository.markThreadAsRead(tid)
-                        }
+                        threadObserverDebounceJob?.cancel()
+                        syncActiveThreadFromDb(tid)
                     }
                 }
                 fetchConversations()
@@ -267,19 +263,27 @@ class SmsViewModel(
             return
         }
 
-        val cached = SmsCache.getThreadMessages(threadId)
-            ?: (if (!address.isNullOrBlank()) SmsCache.getThreadMessagesByAddress(address) else null)
-        val hasImmediateMessages = if (!cached.isNullOrEmpty()) {
-            if (_currentThreadMessages.value != cached) {
-                _currentThreadMessages.value = cached
-            }
+        val alreadyShowingThisThread = _currentThreadMessages.value.isNotEmpty() &&
+            _currentThreadMessages.value.any { it.threadId == threadId }
+
+        val hasImmediateMessages = if (alreadyShowingThisThread) {
             _isThreadLoading.value = false
             true
         } else {
-            if (_currentThreadMessages.value.isEmpty()) {
-                _isThreadLoading.value = true
+            val cached = SmsCache.getThreadMessages(threadId)
+                ?: (if (!address.isNullOrBlank()) SmsCache.getThreadMessagesByAddress(address) else null)
+            if (!cached.isNullOrEmpty()) {
+                if (_currentThreadMessages.value != cached) {
+                    _currentThreadMessages.value = cached
+                }
+                _isThreadLoading.value = false
+                true
+            } else {
+                if (_currentThreadMessages.value.isEmpty()) {
+                    _isThreadLoading.value = true
+                }
+                _currentThreadMessages.value.isNotEmpty()
             }
-            _currentThreadMessages.value.isNotEmpty()
         }
 
         loadThreadJob?.cancel()
@@ -350,12 +354,11 @@ class SmsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val success = smsRepository.sendSms(address, body, subId)
             if (success) {
-                activeThreadId?.let { tid ->
-                    val msgs = smsRepository.getMessagesForThread(tid)
-                    withContext(Dispatchers.Main) {
-                        _currentThreadMessages.value = msgs
-                        SmsCache.setThreadMessages(tid, msgs, address)
-                    }
+                threadObserverDebounceJob?.cancel()
+                val tid = activeThreadId ?: smsRepository.getOrCreateThreadId(address).takeIf { it > 0 }
+                if (tid != null && tid > 0) {
+                    activeThreadId = tid
+                    syncActiveThreadFromDb(tid, address)
                 }
                 launch(Dispatchers.IO) {
                     fetchConversations()
@@ -377,12 +380,11 @@ class SmsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val error = smsRepository.sendMms(address, body, attachments, subId)
             if (error == null) {
-                activeThreadId?.let { tid ->
-                    val msgs = smsRepository.getMessagesForThread(tid)
-                    withContext(Dispatchers.Main) {
-                        _currentThreadMessages.value = msgs
-                        SmsCache.setThreadMessages(tid, msgs, address)
-                    }
+                threadObserverDebounceJob?.cancel()
+                val tid = activeThreadId ?: smsRepository.getOrCreateThreadId(address).takeIf { it > 0 }
+                if (tid != null && tid > 0) {
+                    activeThreadId = tid
+                    syncActiveThreadFromDb(tid, address)
                 }
                 launch(Dispatchers.IO) {
                     fetchConversations()

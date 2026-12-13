@@ -935,7 +935,9 @@ private fun ExpressiveActionArea(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        if (AppFeatures.isPlayStore) "Open Playstore" else "Download & Install v${state.latest.tagName}",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                            if (AppFeatures.isPlayStore) "Open Playstore" else "Download & Install v${state.latest.tagName}"
+                        ),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )

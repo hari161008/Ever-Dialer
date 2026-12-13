@@ -40,7 +40,7 @@ internal object AppStringsDynamic {
     }
 
     private val mapAr: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "حاليًا: {0}")
             put("dyn_active_fallback", "البديل النشط: {0}")
             put("dyn_draft", "مسودة: {0}")
@@ -164,11 +164,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "يتوفر الإصدار الجديد v{0} على Google Play.")
             put("dyn_new_ver_ready", "الإصدار الجديد v{0} جاهز للتثبيت.")
             put("dyn_currently_installed_v", "المثبت حاليًا: v{0}")
+            put("dyn_1_result", "نتيجة واحدة")
+            put("dyn_contacts_excluded_lock", "تم استثناء {0} جهات اتصال من القفل")
+            put("dyn_contacts_will_auth", "ستتطلب {0} جهات اتصال المصادقة للرد")
+            put("dyn_delete_custom_code_confirm", "هل أنت متأكد من إزالة '{0}' ({1})؟")
+            put("dyn_done_n_selected", "تم  ·  تم تحديد {0}")
+            put("dyn_download_install_v", "تنزيل وتثبيت v{0}")
+            put("dyn_edit_selection_n_selected", "تعديل التحديد  ·  تم تحديد {0}")
+            put("dyn_history_with", "السجل مع {0}")
+            put("dyn_imported_font", "الخط المستورد ({0})")
+            put("dyn_my_custom_codes_n", "رموزي المخصصة ({0})")
+            put("dyn_n_attachments_prefix", "{0} مرفق(مرفقات): ")
+            put("dyn_n_results", "{0} نتائج")
+            put("dyn_n_shapes_selected", "تم تحديد {0} أشكال (عشوائيًا لكل جهة اتصال)")
+            put("dyn_pinned_message_n", "رسالة مثبتة ({0})")
+            put("dyn_show_more_n", "عرض المزيد ({0}+)")
+            put("dyn_target_screen", "شاشة {0}")
+            put("dyn_vol_dnd_delay_hint", "اضغط على أزرار الصوت بهذا الترتيب بفاصل أقل من {0} مللي ثانية لتفعيل عدم الإزعاج:")
         }
     }
 
     private val mapBn: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "বর্তমানে: {0}")
             put("dyn_active_fallback", "সক্রিয় ফলব্যাক: {0}")
             put("dyn_draft", "খসড়া: {0}")
@@ -292,11 +309,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "নতুন সংস্করণ v{0} Google Play-তে উপলব্ধ।")
             put("dyn_new_ver_ready", "নতুন সংস্করণ v{0} ইনস্টলের জন্য প্রস্তুত।")
             put("dyn_currently_installed_v", "বর্তমানে ইনস্টল করা: v{0}")
+            put("dyn_1_result", "১টি ফলাফল")
+            put("dyn_contacts_excluded_lock", "{0}টি পরিচিতি লক থেকে বাদ দেওয়া হয়েছে")
+            put("dyn_contacts_will_auth", "{0}টি পরিচিতির কল ধরতে যাচাইকরণ প্রয়োজন হবে")
+            put("dyn_delete_custom_code_confirm", "আপনি কি নিশ্চিত যে আপনি '{0}' ({1}) সরাতে চান?")
+            put("dyn_done_n_selected", "সম্পন্ন  ·  {0}টি নির্বাচিত")
+            put("dyn_download_install_v", "v{0} ডাউনলোড ও ইনস্টল করুন")
+            put("dyn_edit_selection_n_selected", "নির্বাচন সম্পাদনা  ·  {0}টি নির্বাচিত")
+            put("dyn_history_with", "{0}-এর সাথে ইতিহাস")
+            put("dyn_imported_font", "আমদানিকৃত ফন্ট ({0})")
+            put("dyn_my_custom_codes_n", "আমার কাস্টম কোড ({0})")
+            put("dyn_n_attachments_prefix", "{0}টি সংযুক্তি: ")
+            put("dyn_n_results", "{0}টি ফলাফল")
+            put("dyn_n_shapes_selected", "{0}টি আকৃতি নির্বাচিত (প্রতি পরিচিতিতে এলোমেলোভাবে পরিবর্তিত)")
+            put("dyn_pinned_message_n", "পিন করা বার্তা ({0})")
+            put("dyn_show_more_n", "আরও দেখুন ({0}+)")
+            put("dyn_target_screen", "{0} স্ক্রিন")
+            put("dyn_vol_dnd_delay_hint", "DND চালু করতে {0}ms-এর কম বিরতিতে এই ক্রমে ভলিউম বোতাম চাপুন:")
         }
     }
 
     private val mapZhCn: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "当前：{0}")
             put("dyn_active_fallback", "当前回退：{0}")
             put("dyn_draft", "草稿：{0}")
@@ -420,11 +454,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Google Play 上有新版本 v{0}。")
             put("dyn_new_ver_ready", "新版本 v{0} 已准备好安装。")
             put("dyn_currently_installed_v", "当前已安装：v{0}")
+            put("dyn_1_result", "1 条结果")
+            put("dyn_contacts_excluded_lock", "{0} 位联系人已排除验证锁")
+            put("dyn_contacts_will_auth", "{0} 位联系人接听时需要身份验证")
+            put("dyn_delete_custom_code_confirm", "确定要移除“{0}”({1}) 吗？")
+            put("dyn_done_n_selected", "完成  ·  已选 {0} 项")
+            put("dyn_download_install_v", "下载并安装 v{0}")
+            put("dyn_edit_selection_n_selected", "编辑选择  ·  已选 {0} 项")
+            put("dyn_history_with", "与 {0} 的通话记录")
+            put("dyn_imported_font", "已导入字体 ({0})")
+            put("dyn_my_custom_codes_n", "我的自定义代码 ({0})")
+            put("dyn_n_attachments_prefix", "{0} 个附件：")
+            put("dyn_n_results", "{0} 条结果")
+            put("dyn_n_shapes_selected", "已选择 {0} 种形状（每位联系人随机使用）")
+            put("dyn_pinned_message_n", "置顶消息 ({0})")
+            put("dyn_show_more_n", "展开更多 ({0}+)")
+            put("dyn_target_screen", "{0}屏幕")
+            put("dyn_vol_dnd_delay_hint", "在 {0} 毫秒间隔内按此顺序按下音量键以切换勿扰模式：")
         }
     }
 
     private val mapNl: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Huidig: {0}")
             put("dyn_active_fallback", "Actieve terugvaloptie: {0}")
             put("dyn_draft", "Concept: {0}")
@@ -548,11 +599,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Nieuwe versie v{0} beschikbaar op Google Play.")
             put("dyn_new_ver_ready", "Nieuwe versie v{0} staat klaar om te installeren.")
             put("dyn_currently_installed_v", "Momenteel geïnstalleerd: v{0}")
+            put("dyn_1_result", "1 resultaat")
+            put("dyn_contacts_excluded_lock", "{0} contact(en) uitgesloten van vergrendeling")
+            put("dyn_contacts_will_auth", "{0} contact(en) vereisen verificatie om op te nemen")
+            put("dyn_delete_custom_code_confirm", "Weet je zeker dat je '{0}' ({1}) wilt verwijderen?")
+            put("dyn_done_n_selected", "Klaar  ·  {0} geselecteerd")
+            put("dyn_download_install_v", "Download en installeer v{0}")
+            put("dyn_edit_selection_n_selected", "Selectie bewerken  ·  {0} geselecteerd")
+            put("dyn_history_with", "Geschiedenis met {0}")
+            put("dyn_imported_font", "Geïmporteerd lettertype ({0})")
+            put("dyn_my_custom_codes_n", "Mijn aangepaste codes ({0})")
+            put("dyn_n_attachments_prefix", "{0} bijlage(n): ")
+            put("dyn_n_results", "{0} resultaten")
+            put("dyn_n_shapes_selected", "{0} vormen geselecteerd (willekeurig per contact)")
+            put("dyn_pinned_message_n", "Vastgezet bericht ({0})")
+            put("dyn_show_more_n", "Meer tonen ({0}+)")
+            put("dyn_target_screen", "{0}-scherm")
+            put("dyn_vol_dnd_delay_hint", "Druk binnen {0}ms op de volumeknoppen in deze volgorde voor Niet storen:")
         }
     }
 
     private val mapFr: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Actuellement : {0}")
             put("dyn_active_fallback", "Solution de secours active : {0}")
             put("dyn_draft", "Brouillon : {0}")
@@ -676,11 +744,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Nouvelle version v{0} disponible sur Google Play.")
             put("dyn_new_ver_ready", "Nouvelle version v{0} prête à être installée.")
             put("dyn_currently_installed_v", "Actuellement installée : v{0}")
+            put("dyn_1_result", "1 résultat")
+            put("dyn_contacts_excluded_lock", "{0} contact(s) exclus du verrouillage")
+            put("dyn_contacts_will_auth", "{0} contact(s) nécessiteront une authentification")
+            put("dyn_delete_custom_code_confirm", "Voulez-vous vraiment supprimer « {0} » ({1}) ?")
+            put("dyn_done_n_selected", "Terminé  ·  {0} sélectionné(s)")
+            put("dyn_download_install_v", "Télécharger et installer v{0}")
+            put("dyn_edit_selection_n_selected", "Modifier la sélection  ·  {0} sélectionné(s)")
+            put("dyn_history_with", "Historique avec {0}")
+            put("dyn_imported_font", "Police importée ({0})")
+            put("dyn_my_custom_codes_n", "Mes codes personnalisés ({0})")
+            put("dyn_n_attachments_prefix", "{0} pièce(s) jointe(s) : ")
+            put("dyn_n_results", "{0} résultats")
+            put("dyn_n_shapes_selected", "{0} formes sélectionnées (aléatoire par contact)")
+            put("dyn_pinned_message_n", "Message épinglé ({0})")
+            put("dyn_show_more_n", "Afficher plus ({0}+)")
+            put("dyn_target_screen", "Écran {0}")
+            put("dyn_vol_dnd_delay_hint", "Appuyez sur les touches de volume dans cet ordre en moins de {0} ms pour NPD :")
         }
     }
 
     private val mapDe: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Aktuell: {0}")
             put("dyn_active_fallback", "Aktiver Fallback: {0}")
             put("dyn_draft", "Entwurf: {0}")
@@ -804,11 +889,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Neue Version v{0} ist bei Google Play verfügbar.")
             put("dyn_new_ver_ready", "Neue Version v{0} ist bereit zur Installation.")
             put("dyn_currently_installed_v", "Derzeit installiert: v{0}")
+            put("dyn_1_result", "1 Ergebnis")
+            put("dyn_contacts_excluded_lock", "{0} Kontakt(e) von Sperre ausgenommen")
+            put("dyn_contacts_will_auth", "{0} Kontakt(e) erfordern Entsperrung zum Annehmen")
+            put("dyn_delete_custom_code_confirm", "Möchten Sie '{0}' ({1}) wirklich entfernen?")
+            put("dyn_done_n_selected", "Fertig  ·  {0} gewählt")
+            put("dyn_download_install_v", "v{0} herunterladen & installieren")
+            put("dyn_edit_selection_n_selected", "Auswahl bearbeiten  ·  {0} gewählt")
+            put("dyn_history_with", "Verlauf mit {0}")
+            put("dyn_imported_font", "Importierte Schrift ({0})")
+            put("dyn_my_custom_codes_n", "Meine eigenen Codes ({0})")
+            put("dyn_n_attachments_prefix", "{0} Anhang/Anhänge: ")
+            put("dyn_n_results", "{0} Ergebnisse")
+            put("dyn_n_shapes_selected", "{0} Formen gewählt (zufällig pro Kontakt)")
+            put("dyn_pinned_message_n", "Angeheftete Nachricht ({0})")
+            put("dyn_show_more_n", "Mehr anzeigen ({0}+)")
+            put("dyn_target_screen", "{0}-Bildschirm")
+            put("dyn_vol_dnd_delay_hint", "Lautstärketasten in dieser Reihenfolge unter {0} ms drücken für Nicht stören:")
         }
     }
 
     private val mapHi: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "वर्तमान में: {0}")
             put("dyn_active_fallback", "सक्रिय फ़ॉलबैक: {0}")
             put("dyn_draft", "ड्राफ़्ट: {0}")
@@ -932,11 +1034,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Google Play पर नया संस्करण v{0} उपलब्ध है।")
             put("dyn_new_ver_ready", "नया संस्करण v{0} इंस्टॉल के लिए तैयार है।")
             put("dyn_currently_installed_v", "वर्तमान में इंस्टॉल: v{0}")
+            put("dyn_1_result", "1 परिणाम")
+            put("dyn_contacts_excluded_lock", "{0} संपर्क लॉक से बाहर रखे गए हैं")
+            put("dyn_contacts_will_auth", "{0} संपर्क को उत्तर देने के लिए प्रमाणीकरण की आवश्यकता होगी")
+            put("dyn_delete_custom_code_confirm", "क्या आप वाकई '{0}' ({1}) को हटाना चाहते हैं?")
+            put("dyn_done_n_selected", "पूर्ण  ·  {0} चयनित")
+            put("dyn_download_install_v", "v{0} डाउनलोड और इंस्टॉल करें")
+            put("dyn_edit_selection_n_selected", "चयन संपादित करें  ·  {0} चयनित")
+            put("dyn_history_with", "{0} के साथ इतिहास")
+            put("dyn_imported_font", "आयातित फ़ॉन्ट ({0})")
+            put("dyn_my_custom_codes_n", "मेरे कस्टम कोड ({0})")
+            put("dyn_n_attachments_prefix", "{0} अटैचमेंट: ")
+            put("dyn_n_results", "{0} परिणाम")
+            put("dyn_n_shapes_selected", "{0} आकृतियां चुनी गईं (प्रति संपर्क यादृच्छिक)")
+            put("dyn_pinned_message_n", "पिन किया संदेश ({0})")
+            put("dyn_show_more_n", "और दिखाएं ({0}+)")
+            put("dyn_target_screen", "{0} स्क्रीन")
+            put("dyn_vol_dnd_delay_hint", "DND टॉगल करने के लिए {0}ms के भीतर इस क्रम में वॉल्यूम बटन दबाएं:")
         }
     }
 
     private val mapIt: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Attualmente: {0}")
             put("dyn_active_fallback", "Alternativa attiva: {0}")
             put("dyn_draft", "Bozza: {0}")
@@ -1060,11 +1179,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Nuova versione v{0} disponibile su Google Play.")
             put("dyn_new_ver_ready", "Nuova versione v{0} pronta per l'installazione.")
             put("dyn_currently_installed_v", "Attualmente installata: v{0}")
+            put("dyn_1_result", "1 risultato")
+            put("dyn_contacts_excluded_lock", "{0} contatti esclusi dal blocco")
+            put("dyn_contacts_will_auth", "{0} contatti richiederanno autenticazione per rispondere")
+            put("dyn_delete_custom_code_confirm", "Sei sicuro di voler rimuovere '{0}' ({1})?")
+            put("dyn_done_n_selected", "Fatto  ·  {0} selezionati")
+            put("dyn_download_install_v", "Scarica e installa v{0}")
+            put("dyn_edit_selection_n_selected", "Modifica selezione  ·  {0} selezionati")
+            put("dyn_history_with", "Cronologia con {0}")
+            put("dyn_imported_font", "Font importato ({0})")
+            put("dyn_my_custom_codes_n", "I miei codici personalizzati ({0})")
+            put("dyn_n_attachments_prefix", "{0} allegati: ")
+            put("dyn_n_results", "{0} risultati")
+            put("dyn_n_shapes_selected", "{0} forme selezionate (casuali per contatto)")
+            put("dyn_pinned_message_n", "Messaggio fissato ({0})")
+            put("dyn_show_more_n", "Mostra altro ({0}+)")
+            put("dyn_target_screen", "Schermata {0}")
+            put("dyn_vol_dnd_delay_hint", "Premi i tasti volume in quest'ordine entro {0} ms per attivare Non disturbare:")
         }
     }
 
     private val mapJa: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "現在: {0}")
             put("dyn_active_fallback", "有効なフォールバック: {0}")
             put("dyn_draft", "下書き: {0}")
@@ -1188,11 +1324,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "新しいバージョン v{0} が Google Play で利用可能です。")
             put("dyn_new_ver_ready", "新しいバージョン v{0} をインストールできます。")
             put("dyn_currently_installed_v", "現在のバージョン: v{0}")
+            put("dyn_1_result", "1 件の結果")
+            put("dyn_contacts_excluded_lock", "{0} 件の連絡先をロックから除外")
+            put("dyn_contacts_will_auth", "{0} 件の連絡先は応答時に認証が必要になります")
+            put("dyn_delete_custom_code_confirm", "「{0}」({1}) を削除してもよろしいですか？")
+            put("dyn_done_n_selected", "完了  ·  {0} 件選択")
+            put("dyn_download_install_v", "v{0} をダウンロードしてインストール")
+            put("dyn_edit_selection_n_selected", "選択を編集  ·  {0} 件選択")
+            put("dyn_history_with", "{0} との履歴")
+            put("dyn_imported_font", "インポートしたフォント ({0})")
+            put("dyn_my_custom_codes_n", "マイカスタムコード ({0})")
+            put("dyn_n_attachments_prefix", "{0} 件の添付: ")
+            put("dyn_n_results", "{0} 件の結果")
+            put("dyn_n_shapes_selected", "{0} 個の図形を選択済み（連絡先ごとにランダム）")
+            put("dyn_pinned_message_n", "ピン留めメッセージ ({0})")
+            put("dyn_show_more_n", "もっと表示 ({0}+)")
+            put("dyn_target_screen", "{0}画面")
+            put("dyn_vol_dnd_delay_hint", "DND を切り替えるには {0}ms 以内にこの順序で音量ボタンを押してください：")
         }
     }
 
     private val mapKn: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "ಪ್ರಸ್ತುತ: {0}")
             put("dyn_active_fallback", "ಸಕ್ರಿಯ ಪರ್ಯಾಯ: {0}")
             put("dyn_draft", "ಕರಡು: {0}")
@@ -1316,11 +1469,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "ಹೊಸ ಆವೃತ್ತಿ v{0} Google Play ನಲ್ಲಿ ಲಭ್ಯವಿದೆ.")
             put("dyn_new_ver_ready", "ಹೊಸ ಆವೃತ್ತಿ v{0} ಸ್ಥಾಪಿಸಲು ಸಿದ್ಧವಾಗಿದೆ.")
             put("dyn_currently_installed_v", "ಪ್ರಸ್ತುತ ಸ್ಥಾಪಿಸಲಾಗಿದೆ: v{0}")
+            put("dyn_1_result", "1 ಫಲಿತಾಂಶ")
+            put("dyn_contacts_excluded_lock", "{0} ಸಂಪರ್ಕ(ಗಳನ್ನು) ಲಾಕ್‌ನಿಂದ ಹೊರಗಿಡಲಾಗಿದೆ")
+            put("dyn_contacts_will_auth", "{0} ಸಂಪರ್ಕ(ಗಳಿಗೆ) ಉತ್ತರಿಸಲು ದೃಢೀಕರಣ ಬೇಕಾಗುತ್ತದೆ")
+            put("dyn_delete_custom_code_confirm", "ನೀವು '{0}' ({1}) ಅನ್ನು ತೆಗೆದುಹಾಕಲು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ?")
+            put("dyn_done_n_selected", "ಮುಗಿದಿದೆ  ·  {0} ಆಯ್ಕೆಯಾಗಿದೆ")
+            put("dyn_download_install_v", "v{0} ಡೌನ್‌ಲೋಡ್ & ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ")
+            put("dyn_edit_selection_n_selected", "ಆಯ್ಕೆ ಸಂಪಾದಿಸಿ  ·  {0} ಆಯ್ಕೆಯಾಗಿದೆ")
+            put("dyn_history_with", "{0} ಜೊತೆಗಿನ ಇತಿಹಾಸ")
+            put("dyn_imported_font", "ಆಮದು ಮಾಡಿದ ಫಾಂಟ್ ({0})")
+            put("dyn_my_custom_codes_n", "ನನ್ನ ಕಸ್ಟಮ್ ಕೋಡ್‌ಗಳು ({0})")
+            put("dyn_n_attachments_prefix", "{0} ಲಗತ್ತು(ಗಳು): ")
+            put("dyn_n_results", "{0} ಫಲಿತಾಂಶಗಳು")
+            put("dyn_n_shapes_selected", "{0} ಆಕಾರಗಳು ಆಯ್ಕೆಯಾಗಿವೆ (ಪ್ರತಿ ಸಂಪರ್ಕಕ್ಕೆ ಯಾದೃಚ್ಛಿಕ)")
+            put("dyn_pinned_message_n", "ಪಿನ್ ಮಾಡಿದ ಸಂದೇಶ ({0})")
+            put("dyn_show_more_n", "ಇನ್ನಷ್ಟು ತೋರಿಸಿ ({0}+)")
+            put("dyn_target_screen", "{0} ಪರದೆ")
+            put("dyn_vol_dnd_delay_hint", "DND ಟಾಗಲ್ ಮಾಡಲು {0}ms ಒಳಗೆ ಈ ಕ್ರಮದಲ್ಲಿ ವಾಲ್ಯೂಮ್ ಬಟನ್ ಒತ್ತಿರಿ:")
         }
     }
 
     private val mapKo: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "현재: {0}")
             put("dyn_active_fallback", "활성 대체 항목: {0}")
             put("dyn_draft", "초안: {0}")
@@ -1444,11 +1614,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Google Play에서 새 버전 v{0}을(를) 사용할 수 있습니다.")
             put("dyn_new_ver_ready", "새 버전 v{0}을(를) 설치할 준비가 되었습니다.")
             put("dyn_currently_installed_v", "현재 설치됨: v{0}")
+            put("dyn_1_result", "결과 1개")
+            put("dyn_contacts_excluded_lock", "연락처 {0}개 잠금에서 제외됨")
+            put("dyn_contacts_will_auth", "연락처 {0}개는 응답 시 인증이 필요합니다")
+            put("dyn_delete_custom_code_confirm", "'{0}' ({1})을(를) 제거하시겠습니까?")
+            put("dyn_done_n_selected", "완료  ·  {0}개 선택됨")
+            put("dyn_download_install_v", "v{0} 다운로드 및 설치")
+            put("dyn_edit_selection_n_selected", "선택 편집  ·  {0}개 선택됨")
+            put("dyn_history_with", "{0}님과의 기록")
+            put("dyn_imported_font", "가져온 글꼴 ({0})")
+            put("dyn_my_custom_codes_n", "내 사용자 지정 코드 ({0})")
+            put("dyn_n_attachments_prefix", "첨부 {0}개: ")
+            put("dyn_n_results", "결과 {0}개")
+            put("dyn_n_shapes_selected", "{0}개 모양 선택됨(연락처별 무작위)")
+            put("dyn_pinned_message_n", "고정된 메시지 ({0})")
+            put("dyn_show_more_n", "더 보기 ({0}+)")
+            put("dyn_target_screen", "{0} 화면")
+            put("dyn_vol_dnd_delay_hint", "방해 금지를 전환하려면 {0}ms 이내에 이 순서대로 음량 버튼을 누르세요:")
         }
     }
 
     private val mapKu: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Niha: {0}")
             put("dyn_active_fallback", "Alternatîfa çalak: {0}")
             put("dyn_draft", "Reşnivîs: {0}")
@@ -1572,11 +1759,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Guhertoya nû v{0} li ser Google Play heye.")
             put("dyn_new_ver_ready", "Guhertoya nû v{0} ji bo sazkirinê amade ye.")
             put("dyn_currently_installed_v", "Niha sazkirî: v{0}")
+            put("dyn_1_result", "1 encam")
+            put("dyn_contacts_excluded_lock", "{0} têkilî ji kilîdê hatin derxistin")
+            put("dyn_contacts_will_auth", "{0} têkilî ji bo bersivdanê piştrastkirinê dixwazin")
+            put("dyn_delete_custom_code_confirm", "Tu piştrast î ku dixwazî '{0}' ({1}) jê bibî?")
+            put("dyn_done_n_selected", "Qediya  ·  {0} hilbijartî")
+            put("dyn_download_install_v", "v{0} daxe û saz bike")
+            put("dyn_edit_selection_n_selected", "Hilbijartinê biguherîne  ·  {0} hilbijartî")
+            put("dyn_history_with", "Dîrok bi {0} re")
+            put("dyn_imported_font", "Fonta barkirî ({0})")
+            put("dyn_my_custom_codes_n", "Kodên min ên taybet ({0})")
+            put("dyn_n_attachments_prefix", "{0} pêvek: ")
+            put("dyn_n_results", "{0} encam")
+            put("dyn_n_shapes_selected", "{0} şêwe hatin hilbijartin (ji bo her têkiliyê rasthatî)")
+            put("dyn_pinned_message_n", "Peyama zeliqandî ({0})")
+            put("dyn_show_more_n", "Zêdetir nîşan bide ({0}+)")
+            put("dyn_target_screen", "Dîmendera {0}")
+            put("dyn_vol_dnd_delay_hint", "Bi vê rêzê di bin {0}ms de bişkokên deng bitikîne ji bo DND:")
         }
     }
 
     private val mapMl: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "നിലവിൽ: {0}")
             put("dyn_active_fallback", "സജീവ ഫോൾബാക്ക്: {0}")
             put("dyn_draft", "ഡ്രാഫ്റ്റ്: {0}")
@@ -1700,11 +1904,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "പുതിയ പതിപ്പ് v{0} Google Play-ൽ ലഭ്യമാണ്.")
             put("dyn_new_ver_ready", "പുതിയ പതിപ്പ് v{0} ഇൻസ്റ്റാൾ ചെയ്യാൻ തയ്യാറാണ്.")
             put("dyn_currently_installed_v", "നിലവിൽ ഇൻസ്റ്റാൾ ചെയ്തത്: v{0}")
+            put("dyn_1_result", "1 ഫലം")
+            put("dyn_contacts_excluded_lock", "{0} കോൺടാക്റ്റുകളെ ലോക്കിൽ നിന്ന് ഒഴിവാക്കി")
+            put("dyn_contacts_will_auth", "{0} കോൺടാക്റ്റുകൾക്ക് മറുപടി നൽകാൻ പ്രാമാണീകരണം വേണം")
+            put("dyn_delete_custom_code_confirm", "'{0}' ({1}) നീക്കം ചെയ്യണമെന്ന് ഉറപ്പാണോ?")
+            put("dyn_done_n_selected", "പൂർത്തിയായി  ·  {0} തിരഞ്ഞെടുത്തു")
+            put("dyn_download_install_v", "v{0} ഡൗൺലോഡ് & ഇൻസ്റ്റാൾ ചെയ്യുക")
+            put("dyn_edit_selection_n_selected", "തിരഞ്ഞെടുപ്പ് തിരുത്തുക  ·  {0} തിരഞ്ഞെടുത്തു")
+            put("dyn_history_with", "{0}-യുമായുള്ള ചരിത്രം")
+            put("dyn_imported_font", "ഇറക്കുമതി ചെയ്ത ഫോണ്ട് ({0})")
+            put("dyn_my_custom_codes_n", "എന്റെ കസ്റ്റം കോഡുകൾ ({0})")
+            put("dyn_n_attachments_prefix", "{0} അറ്റാച്ച്‌മെന്റ്: ")
+            put("dyn_n_results", "{0} ഫലങ്ങൾ")
+            put("dyn_n_shapes_selected", "{0} ആകൃതികൾ തിരഞ്ഞെടുത്തു (ഓരോ കോൺടാക്റ്റിനും ക്രമരഹിതം)")
+            put("dyn_pinned_message_n", "പിൻ ചെയ്ത സന്ദേശം ({0})")
+            put("dyn_show_more_n", "കൂടുതൽ കാണിക്കുക ({0}+)")
+            put("dyn_target_screen", "{0} സ്ക്രീൻ")
+            put("dyn_vol_dnd_delay_hint", "DND മാറ്റാൻ {0}ms-നുള്ളിൽ ഈ ക്രമത്തിൽ വോളിയം ബട്ടണുകൾ അമർത്തുക:")
         }
     }
 
     private val mapMr: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "सध्या: {0}")
             put("dyn_active_fallback", "सक्रिय पर्याय: {0}")
             put("dyn_draft", "मसुदा: {0}")
@@ -1828,11 +2049,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "नवीन आवृत्ती v{0} Google Play वर उपलब्ध आहे.")
             put("dyn_new_ver_ready", "नवीन आवृत्ती v{0} स्थापित करण्यासाठी तयार आहे.")
             put("dyn_currently_installed_v", "सध्या स्थापित: v{0}")
+            put("dyn_1_result", "1 निकाल")
+            put("dyn_contacts_excluded_lock", "{0} संपर्क लॉकमधून वगळले")
+            put("dyn_contacts_will_auth", "{0} संपर्कांना उत्तर देण्यासाठी प्रमाणीकरण लागेल")
+            put("dyn_delete_custom_code_confirm", "तुम्हाला नक्की '{0}' ({1}) काढायचे आहे का?")
+            put("dyn_done_n_selected", "पूर्ण  ·  {0} निवडलेले")
+            put("dyn_download_install_v", "v{0} डाउनलोड आणि इंस्टॉल करा")
+            put("dyn_edit_selection_n_selected", "निवड संपादित करा  ·  {0} निवडलेले")
+            put("dyn_history_with", "{0} सोबतचा इतिहास")
+            put("dyn_imported_font", "आयात केलेला फॉन्ट ({0})")
+            put("dyn_my_custom_codes_n", "माझे कस्टम कोड ({0})")
+            put("dyn_n_attachments_prefix", "{0} अटॅचमेंट: ")
+            put("dyn_n_results", "{0} निकाल")
+            put("dyn_n_shapes_selected", "{0} आकार निवडले (प्रत्येक संपर्कासाठी यादृच्छिक)")
+            put("dyn_pinned_message_n", "पिन केलेला संदेश ({0})")
+            put("dyn_show_more_n", "अधिक दाखवा ({0}+)")
+            put("dyn_target_screen", "{0} स्क्रीन")
+            put("dyn_vol_dnd_delay_hint", "DND टॉगल करण्यासाठी {0}ms पेक्षा कमी वेळात या क्रमाने व्हॉल्यूम बटणे दाबा:")
         }
     }
 
     private val mapOr: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "ବର୍ତ୍ତମାନ: {0}")
             put("dyn_active_fallback", "ସକ୍ରିୟ ଫଲବ୍ୟାକ୍: {0}")
             put("dyn_draft", "ଡ୍ରାଫ୍ଟ: {0}")
@@ -1956,11 +2194,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Google Play ରେ ନୂଆ ସଂସ୍କରଣ v{0} ଉପଲବ୍ଧ ଅଛି।")
             put("dyn_new_ver_ready", "ନୂଆ ସଂସ୍କରଣ v{0} ଇନଷ୍ଟଲ୍ ପାଇଁ ପ୍ରସ୍ତୁତ ଅଛି।")
             put("dyn_currently_installed_v", "ବର୍ତ୍ତମାନ ଇନଷ୍ଟଲ୍ ହୋଇଛି: v{0}")
+            put("dyn_1_result", "1ଟି ଫଳାଫଳ")
+            put("dyn_contacts_excluded_lock", "{0}ଟି ସମ୍ପର୍କ ଲକ୍‌ରୁ ବାଦ୍ ଦିଆଯାଇଛି")
+            put("dyn_contacts_will_auth", "{0}ଟି ସମ୍ପର୍କ ଉତ୍ତର ଦେବାକୁ ପ୍ରମାଣୀକରଣ ଆବଶ୍ୟକ କରିବେ")
+            put("dyn_delete_custom_code_confirm", "ଆପଣ ନିଶ୍ଚିତ ଭାବେ '{0}' ({1}) ହଟାଇବାକୁ ଚାହୁଁଛନ୍ତି କି?")
+            put("dyn_done_n_selected", "ସମ୍ପୂର୍ଣ୍ଣ  ·  {0} ବଛା")
+            put("dyn_download_install_v", "v{0} ଡାଉନଲୋଡ୍ ଓ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ")
+            put("dyn_edit_selection_n_selected", "ଚୟନ ସମ୍ପାଦନା  ·  {0} ବଛା")
+            put("dyn_history_with", "{0}ଙ୍କ ସହ ଇତିହାସ")
+            put("dyn_imported_font", "ଆମଦାନୀ ଫଣ୍ଟ୍ ({0})")
+            put("dyn_my_custom_codes_n", "ମୋର କଷ୍ଟମ୍ କୋଡ୍ ({0})")
+            put("dyn_n_attachments_prefix", "{0}ଟି ସଂଲଗ୍ନକ: ")
+            put("dyn_n_results", "{0}ଟି ଫଳାଫଳ")
+            put("dyn_n_shapes_selected", "{0}ଟି ଆକୃତି ବଛାଯାଇଛି (ପ୍ରତି ସମ୍ପର୍କ ପାଇଁ ଅନିୟମିତ)")
+            put("dyn_pinned_message_n", "ପିନ୍ ହୋଇଥିବା ବାର୍ତ୍ତା ({0})")
+            put("dyn_show_more_n", "ଅଧିକ ଦେଖାନ୍ତୁ ({0}+)")
+            put("dyn_target_screen", "{0} ସ୍କ୍ରିନ୍")
+            put("dyn_vol_dnd_delay_hint", "DND ଟଗଲ୍ କରିବାକୁ {0}ms ମଧ୍ୟରେ ଏହି କ୍ରମରେ ଭଲ୍ୟୁମ୍ ବଟନ୍ ଦବାନ୍ତୁ:")
         }
     }
 
     private val mapPt: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Atual: {0}")
             put("dyn_active_fallback", "Alternativa ativa: {0}")
             put("dyn_draft", "Rascunho: {0}")
@@ -2084,11 +2339,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Nova versão v{0} disponível no Google Play.")
             put("dyn_new_ver_ready", "Nova versão v{0} pronta para instalar.")
             put("dyn_currently_installed_v", "Instalada atualmente: v{0}")
+            put("dyn_1_result", "1 resultado")
+            put("dyn_contacts_excluded_lock", "{0} contato(s) excluídos do bloqueio")
+            put("dyn_contacts_will_auth", "{0} contato(s) exigirão autenticação para atender")
+            put("dyn_delete_custom_code_confirm", "Tem certeza que deseja remover '{0}' ({1})?")
+            put("dyn_done_n_selected", "Concluído  ·  {0} selecionado(s)")
+            put("dyn_download_install_v", "Baixar e instalar v{0}")
+            put("dyn_edit_selection_n_selected", "Editar seleção  ·  {0} selecionado(s)")
+            put("dyn_history_with", "Histórico com {0}")
+            put("dyn_imported_font", "Fonte importada ({0})")
+            put("dyn_my_custom_codes_n", "Meus códigos personalizados ({0})")
+            put("dyn_n_attachments_prefix", "{0} anexo(s): ")
+            put("dyn_n_results", "{0} resultados")
+            put("dyn_n_shapes_selected", "{0} formas selecionadas (aleatório por contato)")
+            put("dyn_pinned_message_n", "Mensagem fixada ({0})")
+            put("dyn_show_more_n", "Mostrar mais ({0}+)")
+            put("dyn_target_screen", "Tela de {0}")
+            put("dyn_vol_dnd_delay_hint", "Pressione os botões de volume nesta ordem em menos de {0}ms para ativar o Não Perturbe:")
         }
     }
 
     private val mapRu: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Сейчас: {0}")
             put("dyn_active_fallback", "Активный резерв: {0}")
             put("dyn_draft", "Черновик: {0}")
@@ -2212,11 +2484,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Новая версия v{0} доступна в Google Play.")
             put("dyn_new_ver_ready", "Новая версия v{0} готова к установке.")
             put("dyn_currently_installed_v", "Сейчас установлено: v{0}")
+            put("dyn_1_result", "1 результат")
+            put("dyn_contacts_excluded_lock", "Исключено контактов из блокировки: {0}")
+            put("dyn_contacts_will_auth", "Контакты ({0}) потребуют проверки для ответа")
+            put("dyn_delete_custom_code_confirm", "Удалить «{0}» ({1})?")
+            put("dyn_done_n_selected", "Готово  ·  выбрано: {0}")
+            put("dyn_download_install_v", "Скачать и установить v{0}")
+            put("dyn_edit_selection_n_selected", "Изменить выбор  ·  выбрано: {0}")
+            put("dyn_history_with", "История с {0}")
+            put("dyn_imported_font", "Импортированный шрифт ({0})")
+            put("dyn_my_custom_codes_n", "Мои коды ({0})")
+            put("dyn_n_attachments_prefix", "Вложений ({0}): ")
+            put("dyn_n_results", "Результатов: {0}")
+            put("dyn_n_shapes_selected", "Выбрано форм: {0} (случайно для контакта)")
+            put("dyn_pinned_message_n", "Закреплённое сообщение ({0})")
+            put("dyn_show_more_n", "Показать ещё ({0}+)")
+            put("dyn_target_screen", "Экран: {0}")
+            put("dyn_vol_dnd_delay_hint", "Нажмите кнопки громкости в этом порядке быстрее {0} мс для «Не беспокоить»:")
         }
     }
 
     private val mapEs: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Actual: {0}")
             put("dyn_active_fallback", "Alternativa activa: {0}")
             put("dyn_draft", "Borrador: {0}")
@@ -2340,11 +2629,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Nueva versión v{0} disponible en Google Play.")
             put("dyn_new_ver_ready", "Nueva versión v{0} lista para instalar.")
             put("dyn_currently_installed_v", "Instalada actualmente: v{0}")
+            put("dyn_1_result", "1 resultado")
+            put("dyn_contacts_excluded_lock", "{0} contacto(s) excluidos del bloqueo")
+            put("dyn_contacts_will_auth", "{0} contacto(s) requerirán autenticación para responder")
+            put("dyn_delete_custom_code_confirm", "¿Seguro que quieres eliminar '{0}' ({1})?")
+            put("dyn_done_n_selected", "Listo  ·  {0} seleccionados")
+            put("dyn_download_install_v", "Descargar e instalar v{0}")
+            put("dyn_edit_selection_n_selected", "Editar selección  ·  {0} seleccionados")
+            put("dyn_history_with", "Historial con {0}")
+            put("dyn_imported_font", "Fuente importada ({0})")
+            put("dyn_my_custom_codes_n", "Mis códigos personalizados ({0})")
+            put("dyn_n_attachments_prefix", "{0} adjunto(s): ")
+            put("dyn_n_results", "{0} resultados")
+            put("dyn_n_shapes_selected", "{0} formas seleccionadas (aleatorio por contacto)")
+            put("dyn_pinned_message_n", "Mensaje fijado ({0})")
+            put("dyn_show_more_n", "Mostrar más ({0}+)")
+            put("dyn_target_screen", "Pantalla de {0}")
+            put("dyn_vol_dnd_delay_hint", "Pulsa los botones de volumen en este orden en menos de {0} ms para No molestar:")
         }
     }
 
     private val mapTa: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "தற்போது: {0}")
             put("dyn_active_fallback", "செயலில் உள்ள மாற்று: {0}")
             put("dyn_draft", "வரைவு: {0}")
@@ -2468,11 +2774,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Google Play இல் புதிய பதிப்பு v{0} கிடைக்கிறது.")
             put("dyn_new_ver_ready", "புதிய பதிப்பு v{0} நிறுவத் தயாராக உள்ளது.")
             put("dyn_currently_installed_v", "தற்போது நிறுவப்பட்டது: v{0}")
+            put("dyn_1_result", "1 முடிவு")
+            put("dyn_contacts_excluded_lock", "{0} தொடர்பு(கள்) பூட்டிலிருந்து விலக்கப்பட்டன")
+            put("dyn_contacts_will_auth", "{0} தொடர்பு(கள்) பதிலளிக்க அங்கீகாரம் தேவைப்படும்")
+            put("dyn_delete_custom_code_confirm", "'{0}' ({1}) ஐ நிச்சயமாக அகற்ற வேண்டுமா?")
+            put("dyn_done_n_selected", "முடிந்தது  ·  {0} தேர்ந்தெடுக்கப்பட்டது")
+            put("dyn_download_install_v", "v{0} பதிவிறக்கி நிறுவுக")
+            put("dyn_edit_selection_n_selected", "தேர்வைத் திருத்து  ·  {0} தேர்ந்தெடுக்கப்பட்டது")
+            put("dyn_history_with", "{0} உடன் அழைப்பு வரலாறு")
+            put("dyn_imported_font", "இறக்குமதி எழுத்துரு ({0})")
+            put("dyn_my_custom_codes_n", "எனது தனிப்பயன் குறியீடுகள் ({0})")
+            put("dyn_n_attachments_prefix", "{0} இணைப்பு(கள்): ")
+            put("dyn_n_results", "{0} முடிவுகள்")
+            put("dyn_n_shapes_selected", "{0} வடிவங்கள் தேர்ந்தெடுக்கப்பட்டன (தொடர்புக்குச் சீரற்றது)")
+            put("dyn_pinned_message_n", "பின் செய்த செய்தி ({0})")
+            put("dyn_show_more_n", "மேலும் காட்டு ({0}+)")
+            put("dyn_target_screen", "{0} திரை")
+            put("dyn_vol_dnd_delay_hint", "DND-ஐ மாற்ற {0}ms-க்குள் இந்த வரிசையில் ஒலி பொத்தான்களை அழுத்தவும்:")
         }
     }
 
     private val mapTe: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "ప్రస్తుతం: {0}")
             put("dyn_active_fallback", "యాక్టివ్ ఫాల్‌బ్యాక్: {0}")
             put("dyn_draft", "డ్రాఫ్ట్: {0}")
@@ -2596,11 +2919,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "కొత్త వెర్షన్ v{0} Google Play లో అందుబాటులో ఉంది.")
             put("dyn_new_ver_ready", "కొత్త వెర్షన్ v{0} ఇన్‌స్టాల్ చేయడానికి సిద్ధంగా ఉంది.")
             put("dyn_currently_installed_v", "ప్రస్తుతం ఇన్‌స్టాల్ చేయబడింది: v{0}")
+            put("dyn_1_result", "1 ఫలితం")
+            put("dyn_contacts_excluded_lock", "{0} కాంటాక్ట్(లు) లాక్ నుండి మినహాయించబడ్డాయి")
+            put("dyn_contacts_will_auth", "{0} కాంటాక్ట్(లు) సమాధానమివ్వడానికి ధృవీకరణ అవసరం")
+            put("dyn_delete_custom_code_confirm", "మీరు '{0}' ({1}) ను ఖచ్చితంగా తీసివేయాలనుకుంటున్నారా?")
+            put("dyn_done_n_selected", "పూర్తయింది  ·  {0} ఎంచుకోబడింది")
+            put("dyn_download_install_v", "v{0} డౌన్‌లోడ్ & ఇన్‌స్టాల్ చేయండి")
+            put("dyn_edit_selection_n_selected", "ఎంపిక సవరించు  ·  {0} ఎంచుకోబడింది")
+            put("dyn_history_with", "{0} తో చరిత్ర")
+            put("dyn_imported_font", "దిగుమతి ఫాంట్ ({0})")
+            put("dyn_my_custom_codes_n", "నా కస్టమ్ కోడ్‌లు ({0})")
+            put("dyn_n_attachments_prefix", "{0} అటాచ్‌మెంట్(లు): ")
+            put("dyn_n_results", "{0} ఫలితాలు")
+            put("dyn_n_shapes_selected", "{0} ఆకారాలు ఎంచుకోబడ్డాయి (కాంటాక్ట్‌కు యాదృచ్ఛికం)")
+            put("dyn_pinned_message_n", "పిన్ చేసిన సందేశం ({0})")
+            put("dyn_show_more_n", "మరిన్ని చూపించు ({0}+)")
+            put("dyn_target_screen", "{0} స్క్రీన్")
+            put("dyn_vol_dnd_delay_hint", "DND మార్చడానికి {0}ms లోపు ఈ క్రమంలో వాల్యూమ్ బటన్లను నొక్కండి:")
         }
     }
 
     private val mapTh: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "ปัจจุบัน: {0}")
             put("dyn_active_fallback", "ตัวสำรองที่ใช้งานอยู่: {0}")
             put("dyn_draft", "ฉบับร่าง: {0}")
@@ -2724,11 +3064,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "มีเวอร์ชันใหม่ v{0} บน Google Play")
             put("dyn_new_ver_ready", "เวอร์ชันใหม่ v{0} พร้อมติดตั้งแล้ว")
             put("dyn_currently_installed_v", "ติดตั้งอยู่ในขณะนี้: v{0}")
+            put("dyn_1_result", "1 ผลลัพธ์")
+            put("dyn_contacts_excluded_lock", "ยกเว้นการล็อก {0} รายชื่อ")
+            put("dyn_contacts_will_auth", "{0} รายชื่อจะต้องการการยืนยันตัวตนก่อนรับสาย")
+            put("dyn_delete_custom_code_confirm", "แน่ใจหรือไม่ว่าต้องการลบ '{0}' ({1})?")
+            put("dyn_done_n_selected", "เสร็จสิ้น  ·  เลือกแล้ว {0}")
+            put("dyn_download_install_v", "ดาวน์โหลดและติดตั้ง v{0}")
+            put("dyn_edit_selection_n_selected", "แก้ไขการเลือก  ·  เลือกแล้ว {0}")
+            put("dyn_history_with", "ประวัติกับ {0}")
+            put("dyn_imported_font", "ฟอนต์ที่นำเข้า ({0})")
+            put("dyn_my_custom_codes_n", "รหัสกำหนดเองของฉัน ({0})")
+            put("dyn_n_attachments_prefix", "ไฟล์แนบ {0} รายการ: ")
+            put("dyn_n_results", "{0} ผลลัพธ์")
+            put("dyn_n_shapes_selected", "เลือกแล้ว {0} รูปทรง (สุ่มต่อรายชื่อ)")
+            put("dyn_pinned_message_n", "ข้อความที่ปักหมุด ({0})")
+            put("dyn_show_more_n", "แสดงเพิ่มเติม ({0}+)")
+            put("dyn_target_screen", "หน้าจอ{0}")
+            put("dyn_vol_dnd_delay_hint", "กดปุ่มปรับเสียงตามลำดับนี้ภายใน {0} มิลลิวินาทีเพื่อสลับโหมดห้ามรบกวน:")
         }
     }
 
     private val mapTr: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Şu an: {0}")
             put("dyn_active_fallback", "Etkin yedek: {0}")
             put("dyn_draft", "Taslak: {0}")
@@ -2852,11 +3209,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Google Play'de yeni sürüm v{0} mevcut.")
             put("dyn_new_ver_ready", "Yeni sürüm v{0} yüklenmeye hazır.")
             put("dyn_currently_installed_v", "Şu anda yüklü: v{0}")
+            put("dyn_1_result", "1 sonuç")
+            put("dyn_contacts_excluded_lock", "{0} kişi kilitten hariç tutuldu")
+            put("dyn_contacts_will_auth", "{0} kişi yanıtlamak için doğrulama gerektirecek")
+            put("dyn_delete_custom_code_confirm", "'{0}' ({1}) kodunu kaldırmak istediğinizden emin misiniz?")
+            put("dyn_done_n_selected", "Bitti  ·  {0} seçildi")
+            put("dyn_download_install_v", "v{0} indir ve yükle")
+            put("dyn_edit_selection_n_selected", "Seçimi Düzenle  ·  {0} seçildi")
+            put("dyn_history_with", "{0} ile arama geçmişi")
+            put("dyn_imported_font", "İçe Aktarılan Yazı Tipi ({0})")
+            put("dyn_my_custom_codes_n", "Özel Kodlarım ({0})")
+            put("dyn_n_attachments_prefix", "{0} ek: ")
+            put("dyn_n_results", "{0} sonuç")
+            put("dyn_n_shapes_selected", "{0} şekil seçildi (kişiye göre rastgele)")
+            put("dyn_pinned_message_n", "Sabitlenen mesaj ({0})")
+            put("dyn_show_more_n", "Daha fazla göster ({0}+)")
+            put("dyn_target_screen", "{0} Ekranı")
+            put("dyn_vol_dnd_delay_hint", "Rahatsız Etmeyin'i açmak için ses tuşlarına {0} ms altında bu sırayla basın:")
         }
     }
 
     private val mapUr: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "فی الحال: {0}")
             put("dyn_active_fallback", "فعال متبادل: {0}")
             put("dyn_draft", "مسودہ: {0}")
@@ -2980,11 +3354,28 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "نیا ورژن v{0} Google Play پر دستیاب ہے")
             put("dyn_new_ver_ready", "نیا ورژن v{0} انسٹال کے لیے تیار ہے")
             put("dyn_currently_installed_v", "فی الحال انسٹال شدہ: v{0}")
+            put("dyn_1_result", "1 نتیجہ")
+            put("dyn_contacts_excluded_lock", "{0} رابطے لاک سے مستثنیٰ ہیں")
+            put("dyn_contacts_will_auth", "{0} رابطوں کو جواب دینے کے لیے تصدیق درکار ہوگی")
+            put("dyn_delete_custom_code_confirm", "کیا آپ واقعی '{0}' ({1}) کو ہٹانا چاہتے ہیں؟")
+            put("dyn_done_n_selected", "مکمل  ·  {0} منتخب")
+            put("dyn_download_install_v", "v{0} ڈاؤن لوڈ اور انسٹال کریں")
+            put("dyn_edit_selection_n_selected", "انتخاب ترمیم کریں  ·  {0} منتخب")
+            put("dyn_history_with", "{0} کے ساتھ تاریخ")
+            put("dyn_imported_font", "درآمد شدہ فونٹ ({0})")
+            put("dyn_my_custom_codes_n", "میرے حسب ضرورت کوڈز ({0})")
+            put("dyn_n_attachments_prefix", "{0} منسلکہ: ")
+            put("dyn_n_results", "{0} نتائج")
+            put("dyn_n_shapes_selected", "{0} شکلیں منتخب ہوئیں (فی رابطہ بے ترتیب)")
+            put("dyn_pinned_message_n", "پن شدہ پیغام ({0})")
+            put("dyn_show_more_n", "مزید دکھائیں ({0}+)")
+            put("dyn_target_screen", "{0} اسکرین")
+            put("dyn_vol_dnd_delay_hint", "DND ٹوگل کرنے کے لیے {0}ms سے کم وقفے میں اس ترتیب سے والیوم بٹن دبائیں:")
         }
     }
 
     private val mapVi: Map<String, String> by lazy {
-        HashMap<String, String>(131).apply {
+        HashMap<String, String>(160).apply {
             put("dyn_currently", "Hiện tại: {0}")
             put("dyn_active_fallback", "Dự phòng đang bật: {0}")
             put("dyn_draft", "Nháp: {0}")
@@ -3108,6 +3499,23 @@ internal object AppStringsDynamic {
             put("dyn_new_ver_play", "Phiên bản mới v{0} đã có trên Google Play.")
             put("dyn_new_ver_ready", "Phiên bản mới v{0} đã sẵn sàng cài đặt.")
             put("dyn_currently_installed_v", "Đang cài đặt: v{0}")
+            put("dyn_1_result", "1 kết quả")
+            put("dyn_contacts_excluded_lock", "Đã loại trừ {0} liên hệ khỏi khóa")
+            put("dyn_contacts_will_auth", "{0} liên hệ sẽ yêu cầu xác thực để trả lời")
+            put("dyn_delete_custom_code_confirm", "Bạn có chắc muốn xóa '{0}' ({1})?")
+            put("dyn_done_n_selected", "Xong  ·  đã chọn {0}")
+            put("dyn_download_install_v", "Tải về & cài đặt v{0}")
+            put("dyn_edit_selection_n_selected", "Sửa lựa chọn  ·  đã chọn {0}")
+            put("dyn_history_with", "Lịch sử với {0}")
+            put("dyn_imported_font", "Phông đã nhập ({0})")
+            put("dyn_my_custom_codes_n", "Mã tùy chỉnh của tôi ({0})")
+            put("dyn_n_attachments_prefix", "{0} tệp đính kèm: ")
+            put("dyn_n_results", "{0} kết quả")
+            put("dyn_n_shapes_selected", "Đã chọn {0} hình (ngẫu nhiên theo liên hệ)")
+            put("dyn_pinned_message_n", "Tin nhắn đã ghim ({0})")
+            put("dyn_show_more_n", "Xem thêm ({0}+)")
+            put("dyn_target_screen", "Màn hình {0}")
+            put("dyn_vol_dnd_delay_hint", "Nhấn các nút âm lượng theo thứ tự này dưới {0}ms để bật/tắt Không làm phiền:")
         }
     }
 

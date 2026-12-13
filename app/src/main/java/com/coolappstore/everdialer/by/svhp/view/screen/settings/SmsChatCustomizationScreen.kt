@@ -95,11 +95,20 @@ fun SmsChatCustomizationScreen(
     var bgColorInt by remember(settingsVer, effectiveAddress) {
         mutableStateOf(SmsChatCustomizationManager.getBackgroundColor(prefs, effectiveAddress))
     }
+    var autoColorBg by remember(settingsVer, effectiveAddress) {
+        mutableStateOf(SmsChatCustomizationManager.isAutoContactColorBg(prefs, effectiveAddress))
+    }
     var outgoingColorInt by remember(settingsVer, effectiveAddress) {
         mutableStateOf(SmsChatCustomizationManager.getOutgoingBubbleColor(prefs, effectiveAddress))
     }
+    var autoColorOutgoing by remember(settingsVer, effectiveAddress) {
+        mutableStateOf(SmsChatCustomizationManager.isAutoContactColorOutgoing(prefs, effectiveAddress))
+    }
     var incomingColorInt by remember(settingsVer, effectiveAddress) {
         mutableStateOf(SmsChatCustomizationManager.getIncomingBubbleColor(prefs, effectiveAddress))
+    }
+    var autoColorIncoming by remember(settingsVer, effectiveAddress) {
+        mutableStateOf(SmsChatCustomizationManager.isAutoContactColorIncoming(prefs, effectiveAddress))
     }
     var textSizeSp by remember(settingsVer, effectiveAddress) {
         mutableFloatStateOf(SmsChatCustomizationManager.getTextSize(prefs, effectiveAddress))
@@ -117,6 +126,12 @@ fun SmsChatCustomizationScreen(
 
     val textAnimEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, false)
+    }
+    var showSimInChat by remember(settingsVer) {
+        mutableStateOf(prefs.isShowSimInChat(context))
+    }
+    var showAdditionalButton by remember(settingsVer) {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_STT, true))
     }
     var replaceVoiceWithEmoji by remember(settingsVer) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SMS_REPLACE_VOICE_WITH_EMOJI, false))
@@ -166,7 +181,7 @@ fun SmsChatCustomizationScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = if (isChatSpecific && !applyGlobally) (contactName ?: address) else "All chats (Global)",
+                            text = if (isChatSpecific && !applyGlobally) (contactName ?: address) else com.coolappstore.everdialer.by.svhp.controller.util.tr("All chats (Global)"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -182,8 +197,11 @@ fun SmsChatCustomizationScreen(
                             BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
                             bgSpec = ChatBackgroundSpec()
                             bgColorInt = null
+                            autoColorBg = false
                             outgoingColorInt = null
+                            autoColorOutgoing = false
                             incomingColorInt = null
+                            autoColorIncoming = false
                             textSizeSp = PreferenceManager.DEFAULT_SMS_CHAT_TEXT_SIZE
                             containerStyle = SmsChatCustomizationManager.CONTAINER_STYLE_DEFAULT
                             Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Customisation reset to default"), Toast.LENGTH_SHORT).show()
@@ -243,20 +261,42 @@ fun SmsChatCustomizationScreen(
 
                 // ── Live Chat Preview ────────────────────────────────────────────
                 item {
+                    val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+                    val previewContactKey = if (isChatSpecific) (contactName ?: address) else "Alex Rivera"
+                    val previewAddressKey = if (isChatSpecific) address else ""
+                    val effectivePreviewBgColor = remember(bgSpec, bgColorInt, autoColorBg, previewContactKey, previewAddressKey, isDarkSurface) {
+                        when {
+                            bgSpec.hasCustomBackground -> bgColorInt
+                            bgColorInt != null -> bgColorInt
+                            autoColorBg -> SmsChatCustomizationManager.resolveContactAutoBackgroundColorInt(previewContactKey, previewAddressKey, isDarkSurface)
+                            else -> null
+                        }
+                    }
+                    val effectivePreviewOutgoingColor = remember(outgoingColorInt, autoColorOutgoing, previewContactKey, previewAddressKey, isDarkSurface) {
+                        outgoingColorInt ?: if (autoColorOutgoing) {
+                            SmsChatCustomizationManager.resolveContactAutoOutgoingColorInt(previewContactKey, previewAddressKey, isDarkSurface)
+                        } else null
+                    }
+                    val effectivePreviewIncomingColor = remember(incomingColorInt, autoColorIncoming, previewContactKey, previewAddressKey, isDarkSurface) {
+                        incomingColorInt ?: if (autoColorIncoming) {
+                            SmsChatCustomizationManager.resolveContactAutoIncomingColorInt(previewContactKey, previewAddressKey, isDarkSurface)
+                        } else null
+                    }
                     RivoAnimatedSection(delayMs = 20L) {
                         Column {
                             RivoSectionHeader("Live Preview")
                             LiveChatPreviewCard(
                                 bgSpec = bgSpec,
-                                bgColorInt = bgColorInt,
-                                outgoingColorInt = outgoingColorInt,
-                                incomingColorInt = incomingColorInt,
+                                bgColorInt = effectivePreviewBgColor,
+                                outgoingColorInt = effectivePreviewOutgoingColor,
+                                incomingColorInt = effectivePreviewIncomingColor,
                                 containerStyle = containerStyle,
                                 textSizeSp = textSizeSp,
                                 contactName = if (isChatSpecific) (contactName ?: address) else "Alex Rivera",
                                 appCornerRadius = appCornerRadius,
                                 smsAvatarConfig = smsAvatarConfig,
                                 autoColorAvatars = autoColor,
+                                showAdditionalButton = showAdditionalButton,
                                 replaceVoiceWithEmoji = replaceVoiceWithEmoji,
                                 onEmojiPreviewClick = { showEmojiPickerPreview = true },
                                 customEmojiFontFamily = customEmojiFontFamily,
@@ -378,26 +418,52 @@ fun SmsChatCustomizationScreen(
 
                                     MaterialYouColorPaletteRow(
                                         presets = bgPresets,
-                                        selectedColorInt = if (!bgSpec.hasCustomBackground) bgColorInt else null,
-                                        isPresetActive = !bgSpec.hasCustomBackground && bgColorInt != null && bgColorInt in bgPresets,
-                                        isCustomSelected = !bgSpec.hasCustomBackground && bgColorInt != null && bgColorInt !in bgPresets,
+                                        selectedColorInt = if (!bgSpec.hasCustomBackground && !autoColorBg) bgColorInt else null,
+                                        isPresetActive = !bgSpec.hasCustomBackground && !autoColorBg && bgColorInt != null && bgColorInt in bgPresets,
+                                        isCustomSelected = !bgSpec.hasCustomBackground && !autoColorBg && bgColorInt != null && bgColorInt !in bgPresets,
                                         showDefaultOption = true,
-                                        isDefaultSelected = !bgSpec.hasCustomBackground && bgColorInt == null,
+                                        isDefaultSelected = !bgSpec.hasCustomBackground && bgColorInt == null && !autoColorBg,
                                         onDefaultSelected = {
                                             SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
                                             SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, null)
+                                            SmsChatCustomizationManager.setAutoContactColorBg(prefs, effectiveAddress, false)
                                             bgSpec = ChatBackgroundSpec()
                                             bgColorInt = null
+                                            autoColorBg = false
                                         },
                                         onPresetSelected = { cInt ->
                                             SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
                                             SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, cInt)
+                                            SmsChatCustomizationManager.setAutoContactColorBg(prefs, effectiveAddress, false)
                                             bgSpec = ChatBackgroundSpec()
                                             bgColorInt = cInt
+                                            autoColorBg = false
                                         },
                                         onPickerClick = { showBgColorPicker = true }
                                     )
                                 }
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                )
+                                RivoSwitchListItem(
+                                    headline = "Use automatic contact color",
+                                    supporting = "Tint chat background automatically from contact color",
+                                    leadingIcon = Icons.Outlined.ColorLens,
+                                    iconContainerColor = ColorTeal,
+                                    checked = autoColorBg,
+                                    modifier = Modifier.settingsSearchHighlight("sms_auto_contact_color_bg", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = { enabled ->
+                                        autoColorBg = enabled
+                                        SmsChatCustomizationManager.setAutoContactColorBg(prefs, effectiveAddress, enabled)
+                                        if (enabled) {
+                                            SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
+                                            SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, null)
+                                            bgSpec = ChatBackgroundSpec()
+                                            bgColorInt = null
+                                        }
+                                    }
+                                )
                             }
                         }
                     }
@@ -449,7 +515,7 @@ fun SmsChatCustomizationScreen(
                                     )
 
                                     Text(
-                                        text = if (bubbleTab == 0) "Outgoing bubble color" else "Incoming bubble color",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (bubbleTab == 0) "Outgoing bubble color" else "Incoming bubble color"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -471,35 +537,92 @@ fun SmsChatCustomizationScreen(
                                         }
                                     }
 
-                                    val activeBubbleColor = if (bubbleTab == 0) outgoingColorInt else incomingColorInt
+                                    val activeAutoBubble = if (bubbleTab == 0) autoColorOutgoing else autoColorIncoming
+                                    val activeBubbleColor = if (activeAutoBubble) null else if (bubbleTab == 0) outgoingColorInt else incomingColorInt
                                     MaterialYouColorPaletteRow(
                                         presets = bubblePresets,
                                         selectedColorInt = activeBubbleColor,
-                                        isPresetActive = activeBubbleColor != null && activeBubbleColor in bubblePresets,
-                                        isCustomSelected = activeBubbleColor != null && activeBubbleColor !in bubblePresets,
+                                        isPresetActive = !activeAutoBubble && activeBubbleColor != null && activeBubbleColor in bubblePresets,
+                                        isCustomSelected = !activeAutoBubble && activeBubbleColor != null && activeBubbleColor !in bubblePresets,
                                         showDefaultOption = true,
-                                        isDefaultSelected = activeBubbleColor == null,
+                                        isDefaultSelected = !activeAutoBubble && activeBubbleColor == null,
                                         onDefaultSelected = {
                                             if (bubbleTab == 0) {
                                                 outgoingColorInt = null
+                                                autoColorOutgoing = false
                                                 SmsChatCustomizationManager.setOutgoingBubbleColor(prefs, effectiveAddress, null)
+                                                SmsChatCustomizationManager.setAutoContactColorOutgoing(prefs, effectiveAddress, false)
                                             } else {
                                                 incomingColorInt = null
+                                                autoColorIncoming = false
                                                 SmsChatCustomizationManager.setIncomingBubbleColor(prefs, effectiveAddress, null)
+                                                SmsChatCustomizationManager.setAutoContactColorIncoming(prefs, effectiveAddress, false)
                                             }
                                         },
                                         onPresetSelected = { cInt ->
                                             if (bubbleTab == 0) {
                                                 outgoingColorInt = cInt
+                                                autoColorOutgoing = false
                                                 SmsChatCustomizationManager.setOutgoingBubbleColor(prefs, effectiveAddress, cInt)
+                                                SmsChatCustomizationManager.setAutoContactColorOutgoing(prefs, effectiveAddress, false)
                                             } else {
                                                 incomingColorInt = cInt
+                                                autoColorIncoming = false
                                                 SmsChatCustomizationManager.setIncomingBubbleColor(prefs, effectiveAddress, cInt)
+                                                SmsChatCustomizationManager.setAutoContactColorIncoming(prefs, effectiveAddress, false)
                                             }
                                         },
                                         onPickerClick = { showBubbleColorPicker = true }
                                     )
                                 }
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                )
+                                RivoSwitchListItem(
+                                    headline = "Use automatic contact color",
+                                    supporting = if (bubbleTab == 0) "Use contact color for outgoing messages" else "Use contact color for incoming messages",
+                                    leadingIcon = Icons.Outlined.ColorLens,
+                                    iconContainerColor = if (bubbleTab == 0) ColorBlue else ColorPurple,
+                                    checked = if (bubbleTab == 0) autoColorOutgoing else autoColorIncoming,
+                                    modifier = Modifier.settingsSearchHighlight(
+                                        if (bubbleTab == 0) "sms_auto_contact_color_outgoing" else "sms_auto_contact_color_incoming",
+                                        highlightedKey
+                                    ) { highlightedKey = null },
+                                    onCheckedChange = { enabled ->
+                                        if (bubbleTab == 0) {
+                                            autoColorOutgoing = enabled
+                                            SmsChatCustomizationManager.setAutoContactColorOutgoing(prefs, effectiveAddress, enabled)
+                                            if (enabled) {
+                                                outgoingColorInt = null
+                                                SmsChatCustomizationManager.setOutgoingBubbleColor(prefs, effectiveAddress, null)
+                                            }
+                                        } else {
+                                            autoColorIncoming = enabled
+                                            SmsChatCustomizationManager.setAutoContactColorIncoming(prefs, effectiveAddress, enabled)
+                                            if (enabled) {
+                                                incomingColorInt = null
+                                                SmsChatCustomizationManager.setIncomingBubbleColor(prefs, effectiveAddress, null)
+                                            }
+                                        }
+                                    }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                )
+                                RivoSwitchListItem(
+                                    headline = "Show SIM in Chat",
+                                    supporting = "Show SIM 1 or SIM 2 icon beside message time",
+                                    leadingIcon = Icons.Outlined.SimCard,
+                                    iconContainerColor = ColorIndigo,
+                                    checked = showSimInChat,
+                                    modifier = Modifier.settingsSearchHighlight("sms_show_sim_in_chat", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = { enabled ->
+                                        showSimInChat = enabled
+                                        prefs.setShowSimInChat(enabled)
+                                    }
+                                )
                             }
                         }
                     }
@@ -625,13 +748,31 @@ fun SmsChatCustomizationScreen(
                     }
                 }
 
-                // ── Section 5: Composer & Emoji ───────────────────────────────
+                // ── Section 5: Composer ───────────────────────────────────────
                 item {
                     RivoAnimatedSection(delayMs = 120L) {
                         Column {
-                            RivoSectionHeader("Composer & Emoji")
+                            RivoSectionHeader("Composer")
                             RivoExpressiveCard {
                                 Column {
+                                    RivoSwitchListItem(
+                                        headline = "Show Additional Button",
+                                        supporting = "Display voice or emoji button beside the message composer",
+                                        leadingIcon = Icons.Outlined.Mic,
+                                        iconContainerColor = Color(0xFFFF9800),
+                                        checked = showAdditionalButton,
+                                        modifier = Modifier.settingsSearchHighlight("sms_show_stt", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = { enabled ->
+                                            showAdditionalButton = enabled
+                                            prefs.setBoolean(PreferenceManager.KEY_SMS_SHOW_STT, enabled)
+                                        }
+                                    )
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                    )
+
                                     RivoSwitchListItem(
                                         headline = "Show add attachment button",
                                         supporting = "Show the + button in the chat text box for media, files, and voice messages",
@@ -644,12 +785,19 @@ fun SmsChatCustomizationScreen(
                                             prefs.setBoolean(PreferenceManager.KEY_SMS_SHOW_ATTACH_BUTTON, enabled)
                                         }
                                     )
+                                }
+                            }
+                        }
+                    }
+                }
 
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                                    )
-
+                // ── Section 6: Emoji ──────────────────────────────────────────
+                item {
+                    RivoAnimatedSection(delayMs = 140L) {
+                        Column {
+                            RivoSectionHeader("Emoji")
+                            RivoExpressiveCard {
+                                Column {
                                     RivoSwitchListItem(
                                         headline = "Replace voice button with emoji picker",
                                         supporting = "Replace the microphone button in chat with a smooth emoji picker",
@@ -745,7 +893,9 @@ fun SmsChatCustomizationScreen(
             },
             onSelectWallpaper = {
                 SmsChatCustomizationManager.setWallpaperBackground(context, prefs, effectiveAddress)
+                SmsChatCustomizationManager.setAutoContactColorBg(prefs, effectiveAddress, false)
                 bgColorInt = null
+                autoColorBg = false
                 bgSpec = SmsChatCustomizationManager.getBackgroundSpecForScope(prefs, effectiveAddress)
                 Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Current device wallpaper applied"), Toast.LENGTH_SHORT).show()
                 showBgOptionsPopup = false
@@ -779,7 +929,9 @@ fun SmsChatCustomizationScreen(
             onSaveSuccess = {
                 SmsChatCustomizationManager.setWallpaperUri(prefs, effectiveAddress, null)
                 SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, null)
+                SmsChatCustomizationManager.setAutoContactColorBg(prefs, effectiveAddress, false)
                 bgColorInt = null
+                autoColorBg = false
                 bgSpec = SmsChatCustomizationManager.getBackgroundSpecForScope(prefs, effectiveAddress)
                 bgEditorMediaState = null
                 BackgroundMediaManager.autoCleanInBackground(context, prefs)
@@ -796,8 +948,10 @@ fun SmsChatCustomizationScreen(
                 val argb = selColor.toArgb()
                 SmsChatCustomizationManager.clearBackgroundSpec(context, prefs, effectiveAddress)
                 SmsChatCustomizationManager.setBackgroundColor(prefs, effectiveAddress, argb)
+                SmsChatCustomizationManager.setAutoContactColorBg(prefs, effectiveAddress, false)
                 bgSpec = ChatBackgroundSpec()
                 bgColorInt = argb
+                autoColorBg = false
                 showBgColorPicker = false
             }
         )
@@ -817,10 +971,14 @@ fun SmsChatCustomizationScreen(
                 val argb = selColor.toArgb()
                 if (bubbleTab == 0) {
                     outgoingColorInt = argb
+                    autoColorOutgoing = false
                     SmsChatCustomizationManager.setOutgoingBubbleColor(prefs, effectiveAddress, argb)
+                    SmsChatCustomizationManager.setAutoContactColorOutgoing(prefs, effectiveAddress, false)
                 } else {
                     incomingColorInt = argb
+                    autoColorIncoming = false
                     SmsChatCustomizationManager.setIncomingBubbleColor(prefs, effectiveAddress, argb)
+                    SmsChatCustomizationManager.setAutoContactColorIncoming(prefs, effectiveAddress, false)
                 }
                 showBubbleColorPicker = false
             }
@@ -941,6 +1099,7 @@ private fun LiveChatPreviewCard(
     appCornerRadius: Float,
     smsAvatarConfig: AvatarDisplayConfig,
     autoColorAvatars: Boolean,
+    showAdditionalButton: Boolean = true,
     replaceVoiceWithEmoji: Boolean = false,
     onEmojiPreviewClick: () -> Unit = {},
     customEmojiFontFamily: FontFamily? = null,
@@ -1239,22 +1398,24 @@ private fun LiveChatPreviewCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = pillColor,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .clickable { if (replaceVoiceWithEmoji) onEmojiPreviewClick() }
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (replaceVoiceWithEmoji) Icons.Outlined.EmojiEmotions else Icons.Outlined.Mic,
-                            contentDescription = null,
-                            tint = if (replaceVoiceWithEmoji) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
+                if (showAdditionalButton) {
+                    Surface(
+                        shape = CircleShape,
+                        color = pillColor,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .clickable { if (replaceVoiceWithEmoji) onEmojiPreviewClick() }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (replaceVoiceWithEmoji) Icons.Outlined.EmojiEmotions else Icons.Outlined.Mic,
+                                contentDescription = null,
+                                tint = if (replaceVoiceWithEmoji) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
                 Surface(

@@ -174,8 +174,8 @@ fun SingleTile(
                     forcePersonIcon    = forcePersonIcon,
                     icon               = icon,
                     iconContainerColor = iconContainerColor,
+                    size               = 42.dp,
                     modifier           = Modifier
-                        .size(42.dp)
                         .onGloballyPositioned { avatarCoords = it }
                         .then(
                             if (onAvatarClick != null)

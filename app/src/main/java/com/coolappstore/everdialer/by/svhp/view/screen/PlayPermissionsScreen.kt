@@ -590,7 +590,7 @@ fun PlayPermissionsScreen(
                             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = if (isComplete) "Continue" else "Grant Access",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isComplete) "Continue" else "Grant Access"),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -686,7 +686,7 @@ private fun PermissionRow(
                         modifier = Modifier.size(12.dp)
                     )
                     Text(
-                        text = statusOverride ?: if (granted) "Granted" else "Required",
+                        text = statusOverride ?: com.coolappstore.everdialer.by.svhp.controller.util.tr(if (granted) "Granted" else "Required"),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (granted) primary else onSurfaceVar,
                         fontWeight = FontWeight.Bold

@@ -38,6 +38,7 @@ import androidx.core.graphics.drawable.IconCompat
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.R
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.RingPriorityController
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForAccountHandle
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForCall
 import com.coolappstore.everdialer.by.svhp.controller.UssdRepository
@@ -343,6 +344,7 @@ class CallService : InCallService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        RingPriorityController.stopRinging(this)
         teardownProximityScreenOff()
         LiftToReduceVolumeManager.stop(this)
         RainModeManager.stop(this)
@@ -960,7 +962,14 @@ class CallService : InCallService() {
             if (state == Call.STATE_RINGING) {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
                 com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.startIncomingCallHaptics(this@CallService)
+                if (_currentCallSession.value?.call == call &&
+                    call.details?.hasProperty(Call.Details.PROPERTY_SELF_MANAGED) != true
+                ) {
+                    val num = call.details?.handle?.schemeSpecificPart?.let { android.net.Uri.decode(it) }
+                    RingPriorityController.onIncomingCallRinging(this@CallService, prefs, num, contactsRepository)
+                }
             } else if (state == Call.STATE_ACTIVE || state == Call.STATE_DIALING) {
+                RingPriorityController.stopRinging(this@CallService)
                 com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
                 if (state == Call.STATE_ACTIVE) {
                     callAnsweredSet.add(call)
@@ -971,6 +980,7 @@ class CallService : InCallService() {
             }
 
             if (state == Call.STATE_DISCONNECTED) {
+                RingPriorityController.stopRinging(this@CallService)
                 com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
                 defaultAudioAppliedForCall.remove(call)
                 recordMissedCallDurationIfNeeded(call)
@@ -1100,6 +1110,12 @@ class CallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         if (isThirdPartySelfManagedCall(this, call)) return
+        val hasAnotherRingingCall = try {
+            calls.any { it != call && it.state == Call.STATE_RINGING }
+        } catch (_: Throwable) { false }
+        if (!hasAnotherRingingCall) {
+            RingPriorityController.stopRinging(this)
+        }
         com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
         RaiseToAnswerManager.stop(this)
         RainModeManager.onCallStateChanged(this, call)
@@ -1355,6 +1371,10 @@ class CallService : InCallService() {
             RainModeManager.onCallStateChanged(this, call)
             LiftToReduceVolumeManager.onCallsChanged(this, managedCalls(this))
             com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.startIncomingCallHaptics(this)
+            val isFirstPrimaryCall = _currentCallSession.value == null || _currentCallSession.value?.state == Call.STATE_DISCONNECTED
+            if (isFirstPrimaryCall && call.details?.hasProperty(Call.Details.PROPERTY_SELF_MANAGED) != true) {
+                RingPriorityController.onIncomingCallRinging(this, prefs, number, contactsRepository)
+            }
         } else {
             RainModeManager.onCallStateChanged(this, call)
             LiftToReduceVolumeManager.onCallsChanged(this, managedCalls(this))

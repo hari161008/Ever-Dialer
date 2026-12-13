@@ -50,6 +50,9 @@ class PreferenceManager(context: Context) {
     private val _settingsChanged = MutableStateFlow(0)
     val settingsChanged: StateFlow<Int> = _settingsChanged.asStateFlow()
 
+    private val _smsDraftsChanged = MutableStateFlow(0)
+    val smsDraftsChanged: StateFlow<Int> = _smsDraftsChanged.asStateFlow()
+
     private fun readTextAnimationConfig(): TextAnimationConfig = TextAnimationConfig(
         enabled = prefs.getBoolean(KEY_TEXT_ANIM_ENABLED, false),
         speed = prefs.getString(KEY_TEXT_ANIM_SPEED, TEXT_ANIM_SPEED_NORMAL) ?: TEXT_ANIM_SPEED_NORMAL,
@@ -710,8 +713,10 @@ class PreferenceManager(context: Context) {
 
     fun saveSmsDraft(threadId: Long, address: String, text: String) {
         val t = text.trim()
-        val editor = prefs.edit()
         val cleanAddr = address.filter { it.isLetterOrDigit() }
+        val existing = getSmsDraft(threadId, address)
+        if (t == existing) return
+        val editor = prefs.edit()
         if (t.isEmpty()) {
             if (threadId > 0) editor.remove("sms_draft_t_$threadId")
             if (cleanAddr.isNotBlank()) editor.remove("sms_draft_a_$cleanAddr")
@@ -720,7 +725,7 @@ class PreferenceManager(context: Context) {
             if (cleanAddr.isNotBlank()) editor.putString("sms_draft_a_$cleanAddr", t)
         }
         editor.apply()
-        _settingsChanged.value += 1
+        _smsDraftsChanged.value += 1
     }
 
     fun clearSmsDraft(threadId: Long, address: String) {
@@ -1047,11 +1052,29 @@ class PreferenceManager(context: Context) {
         return getFloat(key, getFloat(KEY_PFP_BG_SHAPE_SIZE, DEFAULT_ICON_BG_SHAPE_SIZE)).coerceIn(0.10f, 1.0f)
     }
 
+    fun getPfpBgShapeScale(prefKey: String? = null): Float {
+        if (prefKey == KEY_CONTACT_INFO_PFP_SHAPE ||
+            prefKey == KEY_INCOMING_CUSTOM_PFP_SHAPE ||
+            prefKey == KEY_ONGOING_CUSTOM_PFP_SHAPE
+        ) {
+            return 1.0f
+        }
+        val f = getPfpBgShapeSize(prefKey)
+        return if (f <= 0.50f) {
+            0.65f + (f - 0.10f) / 0.40f * 0.35f
+        } else {
+            1.0f + (f - 0.50f) / 0.50f * 0.45f
+        }
+    }
+
     fun setPfpBgShapeSize(size: Float, prefKey: String? = null, applyToAll: Boolean = false) {
         val v = size.coerceIn(0.10f, 1.0f)
         setFloat(KEY_PFP_BG_SHAPE_SIZE, v)
         if (prefKey != null) {
             setFloat("${prefKey}_bg_size", v)
+        }
+        if (prefKey == KEY_CONTACT_INFO_PFP_SHAPE) {
+            setContactInfoPfpSize(v)
         }
         if (applyToAll) {
             val allKeys = listOf(
@@ -1067,6 +1090,9 @@ class PreferenceManager(context: Context) {
             allKeys.forEach { k ->
                 setFloat("${k}_bg_size", v)
             }
+            setFloat(KEY_INCOMING_CUSTOM_PFP_SIZE, v)
+            setFloat(KEY_ONGOING_CUSTOM_PFP_SIZE, v)
+            setContactInfoPfpSize(v)
         }
     }
 
@@ -1540,6 +1566,10 @@ class PreferenceManager(context: Context) {
         const val SPEAKER_ROUTE_SPEAKER         = "speaker"
         const val MIC_ROUTE_EXTERNAL            = "external"
         const val MIC_ROUTE_SYSTEM              = "system"
+        const val KEY_DEFAULT_RING_PRIORITY     = "default_ring_priority"
+        const val RING_PRIORITY_BOTH            = "both"
+        const val RING_PRIORITY_EXTERNAL_ONLY   = "external_only"
+        const val RING_PRIORITY_PHONE_ONLY      = "phone_only"
         const val KEY_DYNAMIC_COLORS        = "dynamic_colors"
         const val KEY_AMOLED_MODE           = "amoled_mode"
         const val KEY_SOLID_ICONS           = "solid_icons"
@@ -2173,6 +2203,8 @@ class PreferenceManager(context: Context) {
 
         // Use SIM based on call logs history on any call
         const val KEY_USE_SIM_FROM_CALL_LOG       = "use_sim_from_call_log"
+        // Tracks last observed Android System Settings default outgoing SIM (-1 = uninitialized, 0 = Ask, 1 = SIM 1, 2 = SIM 2)
+        const val KEY_LAST_SYNCED_SYSTEM_DEFAULT_SIM = "last_synced_system_default_sim"
 
         // Confirm placing a call
         const val KEY_CONFIRM_PLACING_CALL         = "confirm_placing_call"

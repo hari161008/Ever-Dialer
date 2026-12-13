@@ -2323,13 +2323,13 @@ fun ExpressiveCallScreen(
                     shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (16f / 28f)).dp)
                 ) {
                     DropdownMenuItem(
-                        text = { Text(if (showNoteWindow) "Hide Note" else "Note") },
+                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (showNoteWindow) "Hide Note" else "Note")) },
                         leadingIcon = { Icon(Icons.Default.EditNote, null) },
                         onClick = { showMoreMenu = false; showNoteWindow = !showNoteWindow }
                     )
                     if (isBluetoothConnected) {
                         DropdownMenuItem(
-                            text = { Text(if (isBluetoothActive) "Switch to Earpiece" else "Switch to Bluetooth") },
+                            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isBluetoothActive) "Switch to Earpiece" else "Switch to Bluetooth")) },
                             leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
                             onClick = {
                                 showMoreMenu = false
@@ -2581,12 +2581,12 @@ fun ExpressiveCallScreen(
                                 val lsBaseStatusStyle = MaterialTheme.typography.titleSmall.copy(shadow = textShadow)
                                 Text(
                                     text = when {
-                                        isOnHold -> "On Hold"
-                                        callState == Call.STATE_SELECT_PHONE_ACCOUNT -> "Choose account"
+                                        isOnHold -> com.coolappstore.everdialer.by.svhp.controller.util.tr("On Hold")
+                                        callState == Call.STATE_SELECT_PHONE_ACCOUNT -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose account")
                                         callState == Call.STATE_ACTIVE -> formatDuration(callDuration)
-                                        callState == Call.STATE_DIALING -> "Calling"
-                                        callState == Call.STATE_RINGING -> "Incoming"
-                                        callState == Call.STATE_CONNECTING -> "Calling"
+                                        callState == Call.STATE_DIALING -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Calling")
+                                        callState == Call.STATE_RINGING -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming")
+                                        callState == Call.STATE_CONNECTING -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Calling")
                                         callState == Call.STATE_DISCONNECTING || isDisconnecting || callState == Call.STATE_DISCONNECTED -> {
                                             if (isIncomingMode) com.coolappstore.everdialer.by.svhp.controller.util.tr("Declined") else com.coolappstore.everdialer.by.svhp.controller.util.tr("Hanging up...")
                                         }
@@ -3786,7 +3786,7 @@ private fun AddPersonSheet(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    placeholder = { Text(if (selectedTab == 0) "Search call logs..." else "Search contacts...") },
+                    placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (selectedTab == 0) "Search call logs..." else "Search contacts...")) },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
                     shape = RoundedCornerShape(16.dp),
                     singleLine = true,
@@ -4820,7 +4820,7 @@ fun CallWaitingCard(
 
                 // Contact Name
                 Text(
-                    text = incomingContactName.ifEmpty { "Unknown Caller" },
+                    text = incomingContactName.ifEmpty { com.coolappstore.everdialer.by.svhp.controller.util.tr("Unknown Caller") },
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,

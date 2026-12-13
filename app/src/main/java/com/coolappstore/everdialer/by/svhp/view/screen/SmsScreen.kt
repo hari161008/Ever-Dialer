@@ -135,6 +135,7 @@ fun SmsScreen(
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val allContacts by contactsVM.allContacts.collectAsState()
     val settingsVer by prefs.settingsChanged.collectAsState()
+    val draftsVer by prefs.smsDraftsChanged.collectAsState()
     val isSmsEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_ENABLED, false)
     }
@@ -881,7 +882,8 @@ fun SmsScreen(
                     pinnedThreads,
                     showAllUnreadOnTop,
                     use24HourTime,
-                    settingsVer
+                    settingsVer,
+                    draftsVer
                 ) {
                     fastSmsSnapshotState.value = com.coolappstore.everdialer.by.svhp.view.components.buildFastSmsInboxSnapshot(
                         activeRawConversations = activeRawConversations,
@@ -1238,7 +1240,7 @@ fun SmsScreen(
                                                     }
                                                     Spacer(Modifier.height(4.dp))
                                                     Text(
-                                                        text = item.message.body.ifBlank { "MMS Message" },
+                                                        text = item.message.body.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("MMS Message") },
                                                         style = MaterialTheme.typography.bodyMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         maxLines = 2,
@@ -1846,7 +1848,8 @@ internal fun ConversationItemRow(
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
-    val draft = remember(conversation.threadId, conversation.address, settingsVer) {
+    val draftsVer by prefs.smsDraftsChanged.collectAsState()
+    val draft = remember(conversation.threadId, conversation.address, settingsVer, draftsVer) {
         prefs.getSmsDraft(conversation.threadId, conversation.address)
     }
 

@@ -86,9 +86,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
@@ -131,7 +133,10 @@ import com.coolappstore.everdialer.by.svhp.modal.data.ScheduledSmsEntry
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
+import com.coolappstore.everdialer.by.svhp.view.components.FloatingDualSimPill
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
+import com.coolappstore.everdialer.by.svhp.view.components.deleteGraphemeAtCursor
+import com.coolappstore.everdialer.by.svhp.view.components.insertTextAtCursor
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
 import com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer
@@ -216,7 +221,7 @@ fun SmsChatScreen(
             hasCompletedInitialFetch = true
         }
     }
-    val listState = remember(effectiveThreadId) { LazyListState() }
+    val listState = remember(threadId, address) { LazyListState() }
 
     val chatListItems = remember(messages) {
         buildChatListItems(messages)
@@ -225,20 +230,33 @@ fun SmsChatScreen(
     val latestMessageKey = remember(messages) {
         messages.lastOrNull()?.let { if (it.isMms) -it.id - 1L else it.id }
     }
-    var initialScrolledThreadId by remember { mutableStateOf<Long?>(null) }
-    var lastScrolledMessageKey by remember(effectiveThreadId) { mutableStateOf<Long?>(null) }
+    var initialScrolledKey by remember(threadId, address) { mutableStateOf<String?>(null) }
+    var lastScrolledMessageKey by remember(threadId, address) { mutableStateOf<Long?>(null) }
     var userJustSentMessage by remember { mutableStateOf(false) }
+    val settledMessageKeys = remember(threadId, address) { HashSet<Long>() }
+    var liveAnimationArmed by remember(threadId, address) { mutableStateOf(false) }
+
+    LaunchedEffect(threadId, address, hasCompletedInitialFetch) {
+        if (hasCompletedInitialFetch && !liveAnimationArmed) {
+            messages.forEach { m ->
+                settledMessageKeys.add(if (m.isMms) -m.id - 1L else m.id)
+            }
+            kotlinx.coroutines.yield()
+            liveAnimationArmed = true
+        }
+    }
 
     // Scroll to bottom immediately once when thread messages first load
-    LaunchedEffect(effectiveThreadId, messages.isNotEmpty()) {
-        if (messages.isNotEmpty() && initialScrolledThreadId != effectiveThreadId) {
-            initialScrolledThreadId = effectiveThreadId
+    LaunchedEffect(threadId, address, messages.isNotEmpty()) {
+        val sessionKey = "${threadId}_$address"
+        if (messages.isNotEmpty() && initialScrolledKey != sessionKey) {
+            initialScrolledKey = sessionKey
             lastScrolledMessageKey = latestMessageKey
             listState.scrollToItem(0)
         }
     }
 
-    // Scroll to bottom when user sends a message or receives a new message while chatting near the bottom
+    // Scroll to bottom only when actually scrolled up; at bottom the index-0 anchor keeps position rock-steady
     LaunchedEffect(latestMessageKey) {
         if (latestMessageKey != null && latestMessageKey != lastScrolledMessageKey) {
             val isFirstSeen = lastScrolledMessageKey == null
@@ -247,8 +265,8 @@ fun SmsChatScreen(
             if (shouldForceScroll) {
                 userJustSentMessage = false
             }
-            if (shouldForceScroll || (!isFirstSeen && listState.firstVisibleItemIndex <= 3)) {
-                delay(30)
+            val needsScrollToBottom = listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 12
+            if (needsScrollToBottom && (shouldForceScroll || (!isFirstSeen && listState.firstVisibleItemIndex <= 4))) {
                 listState.animateScrollToItem(0)
             }
         }
@@ -259,16 +277,11 @@ fun SmsChatScreen(
         SmsChatCustomizationManager.getTextSize(prefs, address)
     }
     val chatBgSpec = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getBackgroundSpec(prefs, address)
-    }
-    val customBgColorInt = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getBackgroundColor(prefs, address)
-    }
-    val customOutgoingColorInt = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getOutgoingBubbleColor(prefs, address)
-    }
-    val customIncomingColorInt = remember(settingsVer, address) {
-        SmsChatCustomizationManager.getIncomingBubbleColor(prefs, address)
+        if (SmsChatCustomizationManager.shouldSuppressBackgroundMediaForPerChatAutoColor(prefs, address)) {
+            com.coolappstore.everdialer.by.svhp.controller.util.ChatBackgroundSpec()
+        } else {
+            SmsChatCustomizationManager.getBackgroundSpec(prefs, address)
+        }
     }
     val containerStyle = remember(settingsVer, address) {
         SmsChatCustomizationManager.getContainerStyle(prefs, address)
@@ -314,6 +327,12 @@ fun SmsChatScreen(
             showAttachPanel = false
         }
     }
+    LaunchedEffect(showStt) {
+        if (!showStt) {
+            showEmojiPicker = false
+            isEmojiSearchFocused = false
+        }
+    }
     val composerInteractionSource = remember { MutableInteractionSource() }
     LaunchedEffect(composerInteractionSource) {
         composerInteractionSource.interactions.collect { interaction ->
@@ -331,7 +350,7 @@ fun SmsChatScreen(
     val imeBottomDp = with(density) { WindowInsets.ime.getBottom(density).toDp() }
     val imeAboveNavDp = (imeBottomDp - navBarBottom).coerceAtLeast(0.dp)
     val targetEmojiHeight = when {
-        !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
+        !showStt || !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
         isEmojiSearchFocused -> 248.dp
         else -> 358.dp
     }
@@ -385,9 +404,19 @@ fun SmsChatScreen(
     val sendIconRotation = remember { Animatable(0f) }
     val sendBurstController = rememberSendButtonBurstController()
 
-    var messageText by remember(initialText, effectiveThreadId, address) {
+    var messageTfv by remember(initialText, threadId, address) {
         val initial = if (!initialText.isNullOrBlank()) initialText else prefs.getSmsDraft(effectiveThreadId, address)
-        mutableStateOf(initial)
+        mutableStateOf(TextFieldValue(text = initial, selection = TextRange(initial.length)))
+    }
+    val latestMessageText by rememberUpdatedState(messageTfv.text)
+    LaunchedEffect(messageTfv.text, effectiveThreadId, address) {
+        kotlinx.coroutines.delay(350L)
+        prefs.saveSmsDraft(effectiveThreadId, address, messageTfv.text)
+    }
+    DisposableEffect(effectiveThreadId, address) {
+        onDispose {
+            prefs.saveSmsDraft(effectiveThreadId, address, latestMessageText)
+        }
     }
     var showMenu by remember { mutableStateOf(false) }
     var isPinned by remember(settingsVer, effectiveThreadId) {
@@ -656,8 +685,9 @@ fun SmsChatScreen(
 
     // Speech to text launcher
     val sttLauncher = rememberVoiceSearchLauncher { spokenText ->
-        val updated = if (messageText.isBlank()) spokenText else "$messageText $spokenText"
-        messageText = updated
+        val cur = messageTfv.text
+        val updated = if (cur.isBlank()) spokenText else "$cur $spokenText"
+        messageTfv = TextFieldValue(text = updated, selection = TextRange(updated.length))
         prefs.saveSmsDraft(effectiveThreadId, address, updated)
     }
 
@@ -704,6 +734,60 @@ fun SmsChatScreen(
 
     val sortedSims: List<SubscriptionInfo> = remember(activeSims) {
         activeSims.sortedBy { it.simSlotIndex }
+    }
+
+    val subIdToSlotMap: Map<Int, Int> = remember(activeSims, messages) {
+        val map = HashMap<Int, Int>()
+        activeSims.forEach { sub ->
+            if (sub.subscriptionId >= 0 && sub.simSlotIndex in 0..1) {
+                map[sub.subscriptionId] = sub.simSlotIndex
+            }
+        }
+        val hasPhoneState = androidx.core.content.ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.READ_PHONE_STATE
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (hasPhoneState && subscriptionManager != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    subscriptionManager.completeActiveSubscriptionInfoList.forEach { sub ->
+                        if (sub.subscriptionId >= 0 && sub.simSlotIndex in 0..1) {
+                            map.putIfAbsent(sub.subscriptionId, sub.simSlotIndex)
+                        }
+                    }
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    subscriptionManager.accessibleSubscriptionInfoList?.forEach { sub ->
+                        if (sub.subscriptionId >= 0 && sub.simSlotIndex in 0..1) {
+                            map.putIfAbsent(sub.subscriptionId, sub.simSlotIndex)
+                        }
+                    }
+                }
+            } catch (_: Throwable) {}
+        }
+        messages.forEach { m ->
+            val subId = m.subId
+            if (subId != null && subId >= 0 && !map.containsKey(subId)) {
+                val resolvedSlot = try {
+                    when {
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
+                            val idx = SubscriptionManager.getSlotIndex(subId)
+                            if (idx in 0..1) idx else null
+                        }
+                        hasPhoneState && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 -> {
+                            subscriptionManager?.getActiveSubscriptionInfo(subId)?.simSlotIndex?.takeIf { it in 0..1 }
+                        }
+                        else -> null
+                    }
+                } catch (_: Throwable) {
+                    null
+                }
+                if (resolvedSlot != null) {
+                    map[subId] = resolvedSlot
+                }
+            }
+        }
+        map
     }
 
     val listBottomPadding = if (floatingBottomHeightPx > 0) {
@@ -765,16 +849,12 @@ fun SmsChatScreen(
     }
 
     LaunchedEffect(address) {
-        SmsEventBus.newSmsEvent.collect { eventThreadId ->
+        SmsEventBus.newSmsEvent.collect { _ ->
             if (effectiveThreadId <= 0 && address.isNotBlank()) {
                 val resolved = smsVM.getOrCreateThreadId(address)
                 if (resolved > 0) {
                     effectiveThreadId = resolved
-                    smsVM.loadThreadMessages(resolved, address, forceRefresh = true)
-                }
-            } else if (effectiveThreadId > 0) {
-                if (eventThreadId == null || eventThreadId == effectiveThreadId) {
-                    smsVM.loadThreadMessages(effectiveThreadId, address, forceRefresh = true)
+                    smsVM.loadThreadMessages(resolved, address)
                 }
             }
         }
@@ -790,9 +870,9 @@ fun SmsChatScreen(
     }
 
     fun scheduleMessageAt(timestamp: Long) {
-        if (messageText.isBlank()) return
-        val textToSchedule = messageText.trim()
-        messageText = ""
+        if (messageTfv.text.isBlank()) return
+        val textToSchedule = messageTfv.text.trim()
+        messageTfv = TextFieldValue("")
         prefs.clearSmsDraft(effectiveThreadId, address)
         val entry = ScheduledSmsEntry(
             id = UUID.randomUUID().toString(),
@@ -867,18 +947,14 @@ fun SmsChatScreen(
                 }
             }
         }
-        coroutineScope.launch {
-            delay(50)
-            listState.animateScrollToItem(0)
-        }
     }
 
     fun initiateSend() {
-        if (messageText.isBlank() && pendingAttachments.isEmpty()) return
-        val textToProcess = messageText.trim()
+        if (messageTfv.text.isBlank() && pendingAttachments.isEmpty()) return
+        val textToProcess = messageTfv.text.trim()
         val attachmentsToProcess = pendingAttachments.toList()
         sendBurstController.triggerSendBurst(textToProcess)
-        messageText = ""
+        messageTfv = TextFieldValue("")
         pendingAttachments.clear()
         prefs.clearSmsDraft(effectiveThreadId, address)
 
@@ -947,7 +1023,7 @@ fun SmsChatScreen(
         pendingSendJob?.cancel()
         pendingSendJob = null
         pendingMessagePayload?.let { restored ->
-            messageText = restored
+            messageTfv = TextFieldValue(text = restored, selection = TextRange(restored.length))
         }
         if (pendingAttachmentPayload.isNotEmpty()) {
             pendingAttachments.addAll(pendingAttachmentPayload)
@@ -965,6 +1041,16 @@ fun SmsChatScreen(
     val topBarPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val bottomBarPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val autoColorContactName = contactName?.takeIf { it.isNotBlank() } ?: matchedContact?.name
+    val customBgColorInt = remember(settingsVer, address, autoColorContactName, isDarkSurface) {
+        SmsChatCustomizationManager.resolveEffectiveBackgroundColorInt(prefs, address, autoColorContactName, isDarkSurface)
+    }
+    val customOutgoingColorInt = remember(settingsVer, address, autoColorContactName, isDarkSurface) {
+        SmsChatCustomizationManager.resolveEffectiveOutgoingColorInt(prefs, address, autoColorContactName, isDarkSurface)
+    }
+    val customIncomingColorInt = remember(settingsVer, address, autoColorContactName, isDarkSurface) {
+        SmsChatCustomizationManager.resolveEffectiveIncomingColorInt(prefs, address, autoColorContactName, isDarkSurface)
+    }
 
     CompositionLocalProvider(
         LocalCustomEmojiFontFamily provides customEmojiFontFamily,
@@ -1067,16 +1153,30 @@ fun SmsChatScreen(
                     }
                     val outgoingShape = remember(isModernBubbleStyle, bubbleCornerRadius, modernBubbleRadius) {
                         if (isModernBubbleStyle) {
-                            ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = modernBubbleRadius)
+                            ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = modernBubbleRadius, showTail = true)
                         } else {
                             WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
                         }
                     }
+                    val outgoingPlainShape = remember(isModernBubbleStyle, bubbleCornerRadius, modernBubbleRadius) {
+                        if (isModernBubbleStyle) {
+                            ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = modernBubbleRadius, showTail = false)
+                        } else {
+                            RoundedCornerShape(bubbleCornerRadius)
+                        }
+                    }
                     val incomingShape = remember(isModernBubbleStyle, bubbleCornerRadius, modernBubbleRadius) {
                         if (isModernBubbleStyle) {
-                            ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = modernBubbleRadius)
+                            ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = modernBubbleRadius, showTail = true)
                         } else {
                             WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+                        }
+                    }
+                    val incomingPlainShape = remember(isModernBubbleStyle, bubbleCornerRadius, modernBubbleRadius) {
+                        if (isModernBubbleStyle) {
+                            ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = modernBubbleRadius, showTail = false)
+                        } else {
+                            RoundedCornerShape(bubbleCornerRadius)
                         }
                     }
                     val rowShape = remember(appCornerRadius) {
@@ -1105,42 +1205,78 @@ fun SmsChatScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
                         contentPadding = PaddingValues(
                             top = statusBarTop + 80.dp + (if (pinnedMessages.isNotEmpty()) 58.dp else 0.dp),
-                            bottom = listBottomPadding
+                            bottom = (listBottomPadding - 7.dp).coerceAtLeast(0.dp)
                         )
                     ) {
-                        items(
+                        // Permanent index-0 anchor prevents Compose from shifting scroll position to the previous newest item when a new message arrives
+                        item(key = "chat_bottom_anchor", contentType = "chatAnchor") {
+                            Spacer(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(1.dp)
+                            )
+                        }
+                        itemsIndexed(
                             items = reversedItems,
-                            key = { item ->
+                            key = { _, item ->
                                 when (item) {
                                     is ChatListItem.DateHeader -> "date_${item.dayKey}"
                                     is ChatListItem.Message -> if (item.message.isMms) "mms_${item.message.id}" else "sms_${item.message.id}"
                                 }
                             },
-                            contentType = { item ->
+                            contentType = { _, item ->
                                 when (item) {
                                     is ChatListItem.DateHeader -> "chatDateHeader"
                                     is ChatListItem.Message -> "chatBubbleFast"
                                 }
                             }
-                        ) { item ->
+                        ) { idx, item ->
                             when (item) {
                                 is ChatListItem.DateHeader -> Box(
                                     modifier = Modifier.animateItem(
-                                        fadeInSpec = null,
-                                        fadeOutSpec = tween(durationMillis = 220),
-                                        placementSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing)
+                                        fadeInSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+                                        fadeOutSpec = tween(durationMillis = 180),
+                                        placementSpec = tween(durationMillis = 240, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
                                     )
                                 ) {
                                     ChatDateHeader(text = item.title)
                                 }
                                 is ChatListItem.Message -> {
                                     val message = item.message
+                                    val prevAbove = reversedItems.getOrNull(idx + 1) as? ChatListItem.Message
+                                    val hasSameAbove = prevAbove != null && prevAbove.message.isOutgoing == message.isOutgoing
+                                    val nextBelow = if (idx > 0) reversedItems.getOrNull(idx - 1) as? ChatListItem.Message else null
+                                    val hasSameBelow = nextBelow != null && nextBelow.message.isOutgoing == message.isOutgoing
+                                    val showTail = if (isModernBubbleStyle || message.isOutgoing) !hasSameBelow else !hasSameAbove
+                                    val bubbleShapeForMsg = if (message.isOutgoing) {
+                                        if (showTail) outgoingShape else outgoingPlainShape
+                                    } else {
+                                        if (showTail) incomingShape else incomingPlainShape
+                                    }
                                     val msgKey = messageDeleteKey(message.id, message.isMms)
                                     val isDeleting = msgKey in deletingMessageKeys
                                     val timeKey = if (message.isMms) -message.id - 1L else message.id
+                                    val visibleState = remember(timeKey) {
+                                        val shouldReveal = liveAnimationArmed && settledMessageKeys.add(timeKey)
+                                        MutableTransitionState(initialState = !shouldReveal).apply {
+                                            targetState = true
+                                        }
+                                    }
+                                    LaunchedEffect(isDeleting, visibleState) {
+                                        visibleState.targetState = !isDeleting
+                                    }
                                     AnimatedVisibility(
-                                        visible = !isDeleting,
-                                        enter = EnterTransition.None,
+                                        visibleState = visibleState,
+                                        enter = fadeIn(
+                                            animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
+                                        ) + scaleIn(
+                                            initialScale = 0.90f,
+                                            transformOrigin = TransformOrigin(if (message.isOutgoing) 1f else 0f, 1f),
+                                            animationSpec = tween(durationMillis = 260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
+                                        ) + expandVertically(
+                                            expandFrom = Alignment.Bottom,
+                                            animationSpec = tween(durationMillis = 260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
+                                        ),
                                         exit = fadeOut(
                                             animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
                                         ) + scaleOut(
@@ -1154,7 +1290,7 @@ fun SmsChatScreen(
                                         modifier = Modifier.animateItem(
                                             fadeInSpec = null,
                                             fadeOutSpec = tween(durationMillis = 180),
-                                            placementSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing)
+                                            placementSpec = tween(durationMillis = 240, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
                                         )
                                     ) {
                                         com.coolappstore.everdialer.by.svhp.view.components.FastChatBubble(
@@ -1169,8 +1305,10 @@ fun SmsChatScreen(
                                             isStarred = message.id in starredMsgIds,
                                             showSimInChat = showSimInChat,
                                             sortedSims = sortedSims,
-                                            bubbleShape = if (message.isOutgoing) outgoingShape else incomingShape,
+                                            subIdToSlotMap = subIdToSlotMap,
+                                            bubbleShape = bubbleShapeForMsg,
                                             isModernBubble = isModernBubbleStyle,
+                                            showTail = showTail,
                                             rowShape = rowShape,
                                             mmsImageShape = mmsImageShape,
                                             isMenuOpen = activeFastMsgMenuId == message.id && !isSelectionMode,
@@ -1478,7 +1616,6 @@ fun SmsChatScreen(
                                     Surface(
                                         shape = contactPillShape,
                                         color = topBarPillColor,
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                         modifier = Modifier
                                             .height(topBarElementHeight)
                                             .onGloballyPositioned { pillCoords = it }
@@ -1834,12 +1971,14 @@ fun SmsChatScreen(
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = if (pinnedMessages.size > 1) "Pinned message (${pinnedMessages.size})" else "Pinned message",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                            if (pinnedMessages.size > 1) "Pinned message (${pinnedMessages.size})" else "Pinned message"
+                                        ),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
-                                    val pinnedBody = pinnedMsg.body.ifBlank { "MMS Message" }
+                                    val pinnedBody = pinnedMsg.body.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("MMS Message") }
                                     val pinnedEmojiFont = LocalCustomEmojiFontFamily.current
                                     val pinnedEmojiMap = LocalCustomEmojiImageMap.current
                                     val pinnedAnnotated = remember(pinnedBody, pinnedEmojiFont, pinnedEmojiMap) {
@@ -1903,8 +2042,7 @@ fun SmsChatScreen(
                             .fillMaxWidth()
                             .padding(bottom = 6.dp),
                         tonalElevation = 2.dp,
-                        shadowElevation = 0.dp,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        shadowElevation = 0.dp
                     ) {
                         Row(
                             modifier = Modifier
@@ -1944,7 +2082,6 @@ fun SmsChatScreen(
                         color = bottomBarPillColor,
                         shape = attachCardShape,
                         tonalElevation = 2.dp,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 8.dp)
@@ -2120,58 +2257,25 @@ fun SmsChatScreen(
                 if (sortedSims.size == 2) {
                     val sim1Color = remember(settingsVer) { Color(prefs.getInt(PreferenceManager.KEY_SIM1_COLOR, PreferenceManager.DEFAULT_SIM1_COLOR)) }
                     val sim2Color = remember(settingsVer) { Color(prefs.getInt(PreferenceManager.KEY_SIM2_COLOR, PreferenceManager.DEFAULT_SIM2_COLOR)) }
-                    Box(
+                    FloatingDualSimPill(
+                        sortedSims = sortedSims,
+                        selectedSubId = selectedSubId,
+                        sim1Color = sim1Color,
+                        sim2Color = sim2Color,
+                        pillColor = bottomBarPillColor,
+                        isDarkSurface = isDarkSurface,
+                        onSelectSim = { sim ->
+                            userSelectedSimManually = true
+                            selectedSubId = sim.subscriptionId
+                            prefs.setInt("last_used_sms_sub_id", sim.subscriptionId)
+                            if (address.isNotBlank()) {
+                                prefs.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
+                            }
+                        },
                         modifier = Modifier
                             .align(Alignment.End)
                             .padding(bottom = 8.dp)
-                            .softDropShadow(shape = CircleShape, elevation = 5.dp, isDark = isDarkSurface)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = bottomBarPillColor,
-                            tonalElevation = 2.dp,
-                            shadowElevation = 0.dp,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                sortedSims.forEach { sim ->
-                                    val isSelected = selectedSubId == sim.subscriptionId
-                                    val simColor = if (sim.simSlotIndex == 0) sim1Color else sim2Color
-                                    Box(
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (isSelected) simColor.copy(alpha = 0.18f)
-                                                else Color.Transparent
-                                            )
-                                            .clickable {
-                                                userSelectedSimManually = true
-                                                selectedSubId = sim.subscriptionId
-                                                prefs.setInt("last_used_sms_sub_id", sim.subscriptionId)
-                                                if (address.isNotBlank()) {
-                                                    prefs.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
-                                                }
-                                            },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        SimSlotBadge(
-                                            slot = sim.simSlotIndex,
-                                            overrideColor = simColor,
-                                            modifier = Modifier
-                                                .size(width = 18.dp, height = 21.dp)
-                                                .alpha(if (isSelected) 1f else 0.45f),
-                                            fontSize = 11.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    )
                 }
 
                 // Floating Input Bar Row
@@ -2181,8 +2285,8 @@ fun SmsChatScreen(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Floating Voice or Emoji Picker Button matching text box container height
-                    if (showStt || replaceVoiceWithEmoji) {
+                    // Floating Additional Button (Voice or Emoji Picker) matching text box container height
+                    if (showStt) {
                         val iconShape = remember(settingsVer) { prefs.getIconShape() }
                         val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                         val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
@@ -2218,8 +2322,7 @@ fun SmsChatScreen(
                                     .fillMaxSize()
                                     .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                                 tonalElevation = 2.dp,
-                                shadowElevation = 0.dp,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                                shadowElevation = 0.dp
                             ) {
                                 IconButton(
                                     onClick = {
@@ -2255,7 +2358,7 @@ fun SmsChatScreen(
                     }
 
                     // Floating Text Box Pill with outer 2D soft shadow matching Voice button height
-                    val isMultiLine = messageText.contains('\n')
+                    val isMultiLine by remember { derivedStateOf { messageTfv.text.contains('\n') } }
                     val inputCornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                     val textPillShape = remember(isMultiLine, inputCornerRadius) {
                         val r = if (isMultiLine) inputCornerRadius * (24f / 28f) else inputCornerRadius * (29f / 28f)
@@ -2275,10 +2378,11 @@ fun SmsChatScreen(
                             shape = textPillShape,
                             color = bottomBarPillColor,
                             tonalElevation = 2.dp,
-                            shadowElevation = 0.dp,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            shadowElevation = 0.dp
                         ) {
-                            val showPlusButton = showAttachButtonSetting && messageText.isEmpty()
+                            val showPlusButton by remember(showAttachButtonSetting) {
+                                derivedStateOf { showAttachButtonSetting && messageTfv.text.isEmpty() }
+                            }
                             val plusVisibleFraction by animateFloatAsState(
                                 targetValue = if (showPlusButton) 1f else 0f,
                                 animationSpec = tween(
@@ -2288,7 +2392,7 @@ fun SmsChatScreen(
                                 label = "plusVisibleFraction"
                             )
                             val textBoxStartPad by animateDpAsState(
-                                targetValue = if (showPlusButton) 8.dp else 18.dp,
+                                targetValue = if (showPlusButton) 6.dp else 18.dp,
                                 animationSpec = tween(
                                     durationMillis = 520,
                                     easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -2303,6 +2407,12 @@ fun SmsChatScreen(
                                 ),
                                 label = "plusRotation"
                             )
+                            val plusBtnShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (22f / 28f)).dp)
+                            val plusBgColor by animateColorAsState(
+                                targetValue = if (showAttachPanel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                                label = "plusBgColor"
+                            )
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -2311,16 +2421,15 @@ fun SmsChatScreen(
                             ) {
                             Box(
                                 modifier = Modifier
-                                    .width(44.dp * plusVisibleFraction)
-                                    .height(40.dp)
+                                    .width(48.dp * plusVisibleFraction)
+                                    .height(44.dp)
                                     .clipToBounds(),
                                 contentAlignment = Alignment.CenterStart
                             ) {
                                 if (plusVisibleFraction > 0.01f) {
                                     Box(
                                         modifier = Modifier
-                                            .requiredSize(40.dp)
-                                            .clip(CircleShape)
+                                            .requiredSize(44.dp)
                                             .graphicsLayer {
                                                 alpha = plusVisibleFraction
                                                 val s = 0.72f + 0.28f * plusVisibleFraction
@@ -2328,6 +2437,8 @@ fun SmsChatScreen(
                                                 scaleY = s
                                                 rotationZ = plusRotation
                                             }
+                                            .clip(plusBtnShape)
+                                            .background(plusBgColor)
                                             .clickable(enabled = showPlusButton) {
                                                 val next = !showAttachPanel
                                                 if (next) {
@@ -2343,7 +2454,7 @@ fun SmsChatScreen(
                                             imageVector = Icons.Default.Add,
                                             contentDescription = "Attach media or file",
                                             tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(24.dp)
+                                            modifier = Modifier.size(23.dp)
                                         )
                                     }
                                 }
@@ -2352,10 +2463,9 @@ fun SmsChatScreen(
                                 CustomEmojiPackManager.emojiFontVisualTransformation(customEmojiFontFamily)
                             }
                             AnimatedTypingBasicTextField(
-                                value = messageText,
+                                value = messageTfv,
                                 onValueChange = {
-                                    messageText = it
-                                    prefs.saveSmsDraft(effectiveThreadId, address, it)
+                                    messageTfv = it
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -2375,7 +2485,7 @@ fun SmsChatScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         contentAlignment = Alignment.CenterStart
                                     ) {
-                                        if (messageText.isEmpty()) {
+                                        if (messageTfv.text.isEmpty()) {
                                             Text(
                                                 text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Text message"),
                                                 style = MaterialTheme.typography.bodyLarge.copy(
@@ -2432,7 +2542,7 @@ fun SmsChatScreen(
                             }
 
                             // Send Button: circular curve matching the pill's circular side with uniform space
-                            val canSend = messageText.isNotBlank() || pendingAttachments.isNotEmpty()
+                            val canSend by remember { derivedStateOf { messageTfv.text.isNotBlank() || pendingAttachments.isNotEmpty() } }
                             val sendBtnShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (25f / 28f)).dp)
                             Box {
                                 Surface(
@@ -2563,23 +2673,15 @@ fun SmsChatScreen(
                                 isEmojiSearchFocused = focused
                             },
                             onEmojiSelected = { emoji ->
-                                val updated = messageText + emoji
-                                messageText = updated
-                                prefs.saveSmsDraft(effectiveThreadId, address, updated)
+                                val updated = insertTextAtCursor(messageTfv, emoji)
+                                messageTfv = updated
+                                prefs.saveSmsDraft(effectiveThreadId, address, updated.text)
                             },
                             onBackspace = {
-                                if (messageText.isNotEmpty()) {
-                                    val bi = java.text.BreakIterator.getCharacterInstance()
-                                    bi.setText(messageText)
-                                    val end = bi.last()
-                                    val prev = bi.previous()
-                                    val updated = if (prev != java.text.BreakIterator.DONE && prev < end) {
-                                        messageText.substring(0, prev)
-                                    } else {
-                                        messageText.dropLast(1)
-                                    }
-                                    messageText = updated
-                                    prefs.saveSmsDraft(effectiveThreadId, address, updated)
+                                val updated = deleteGraphemeAtCursor(messageTfv)
+                                if (updated != messageTfv) {
+                                    messageTfv = updated
+                                    prefs.saveSmsDraft(effectiveThreadId, address, updated.text)
                                 }
                             }
                         )
@@ -2856,7 +2958,7 @@ fun SmsChatScreen(
             },
             title = {
                 Text(
-                    text = if (scheduledDateMillis != null) "Select Time" else "Schedule Message",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (scheduledDateMillis != null) "Select Time" else "Schedule Message"),
                     style = MaterialTheme.typography.titleLarge
                 )
             },
@@ -3165,7 +3267,8 @@ internal class ModernSpeechBubbleShape(
     private val isOutgoing: Boolean,
     private val cornerRadius: Dp = 18.dp,
     private val tailWidth: Dp = 7.dp,
-    private val tailDrop: Dp = 2.dp
+    private val tailDrop: Dp = 2.dp,
+    private val showTail: Boolean = true
 ) : Shape {
     override fun createOutline(
         size: Size,
@@ -3175,7 +3278,7 @@ internal class ModernSpeechBubbleShape(
         val w = size.width
         val h = size.height
         val tw = with(density) { tailWidth.toPx() }.coerceAtMost(w * 0.18f).coerceAtLeast(0f)
-        val th = with(density) { tailDrop.toPx() }.coerceAtMost(h * 0.12f).coerceAtLeast(0f)
+        val th = if (showTail) with(density) { tailDrop.toPx() }.coerceAtMost(h * 0.12f).coerceAtLeast(0f) else 0f
         val bb = (h - th).coerceAtLeast(0f)
         val bw = (w - tw).coerceAtLeast(0f)
         val r = with(density) { cornerRadius.toPx() }
@@ -3192,7 +3295,7 @@ internal class ModernSpeechBubbleShape(
                 } else {
                     lineTo(bw, 0f)
                 }
-                if (tw > 1f) {
+                if (showTail && tw > 1f) {
                     val tailStartY = (bb - r * 0.55f).coerceAtLeast(r)
                     lineTo(bw, tailStartY)
                     cubicTo(
@@ -3242,7 +3345,7 @@ internal class ModernSpeechBubbleShape(
                 } else {
                     lineTo(w, bb)
                 }
-                if (tw > 1f) {
+                if (showTail && tw > 1f) {
                     val bottomJoinX = (bxStart + r * 0.65f).coerceAtMost(w - r)
                     val tailStartY = (bb - r * 0.55f).coerceAtLeast(r)
                     lineTo(bottomJoinX, bb)

@@ -1234,7 +1234,9 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                         .padding(horizontal = 16.dp, vertical = 12.dp)
                                 ) {
                                     Text(
-                                        text = if (settingsHeaderAtBottom) "Back Button Position" else "Header Position",
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                            if (settingsHeaderAtBottom) "Back Button Position" else "Header Position"
+                                        ),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -349,6 +349,54 @@ fun getSimSlotForPhoneAccountId(context: Context, phoneAccountId: String?): Int 
     } catch (_: Exception) { -1 }
 }
 
+/**
+ * Reads the current system-wide outgoing calling SIM preference via [TelecomManager.getUserSelectedOutgoingPhoneAccount].
+ * Returns `0` for "Ask every time", `1` for SIM 1, `2` for SIM 2, or `null` if unavailable / fewer than 2 active accounts.
+ */
+fun getSystemDefaultSimIndex(context: Context): Int? {
+    val hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
+    if (!hasPhoneState) return null
+    val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager ?: return null
+    return try {
+        val accounts = tm.callCapablePhoneAccounts ?: return null
+        if (accounts.size < 2) return null
+        val chosen = tm.userSelectedOutgoingPhoneAccount ?: return 0
+        when (getSimSlotForAccountHandle(context, chosen)) {
+            0 -> 1
+            1 -> 2
+            else -> null
+        }
+    } catch (_: Throwable) {
+        null
+    }
+}
+
+/**
+ * Mirrors changes made to the system-wide default calling SIM in Android System Settings into Ever Dialer's
+ * `KEY_DEFAULT_SIM` preference, while preserving Ever Dialer's own in-app selection whenever system settings haven't changed.
+ */
+fun syncDefaultSimFromSystem(context: Context, prefs: PreferenceManager): Int {
+    val savedRaw = prefs.getInt(PreferenceManager.KEY_DEFAULT_SIM, prefs.getDefaultSimIndexDefault())
+    val effectiveSaved = if (savedRaw == 0 && prefs.getBoolean(PreferenceManager.KEY_USE_SIM_FROM_CALL_LOG, false)) 3 else savedRaw
+    val sysSim = getSystemDefaultSimIndex(context) ?: return effectiveSaved
+
+    val lastSynced = prefs.getInt(PreferenceManager.KEY_LAST_SYNCED_SYSTEM_DEFAULT_SIM, -1)
+    if (lastSynced == -1) {
+        prefs.setInt(PreferenceManager.KEY_LAST_SYNCED_SYSTEM_DEFAULT_SIM, sysSim)
+        if (effectiveSaved != 3 && sysSim != 0 && effectiveSaved != sysSim) {
+            prefs.setInt(PreferenceManager.KEY_DEFAULT_SIM, sysSim)
+            prefs.setBoolean(PreferenceManager.KEY_USE_SIM_FROM_CALL_LOG, false)
+            return sysSim
+        }
+    } else if (lastSynced != sysSim) {
+        prefs.setInt(PreferenceManager.KEY_LAST_SYNCED_SYSTEM_DEFAULT_SIM, sysSim)
+        prefs.setInt(PreferenceManager.KEY_DEFAULT_SIM, sysSim)
+        prefs.setBoolean(PreferenceManager.KEY_USE_SIM_FROM_CALL_LOG, false)
+        return sysSim
+    }
+    return effectiveSaved
+}
+
 fun sanitizeDialNumber(number: String): String {
     val stripped = number.trim().let {
         if (it.startsWith("tel:", ignoreCase = true)) it.substring(4) else it
@@ -845,6 +893,7 @@ fun openLink(context: Context, link: String) {
 }
 
 fun silenceRingingCall(context: Context) {
+    RingPriorityController.stopRinging(context)
     try {
         val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
         tm?.silenceRinger()

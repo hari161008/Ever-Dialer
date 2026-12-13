@@ -312,7 +312,7 @@ fun ContactEditScreen(
             TopAppBar(
                 title = { 
                     Text(
-                        if (isNewContact) "Create Contact" else "Edit Contact",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isNewContact) "Create Contact" else "Edit Contact"),
                         fontWeight = FontWeight.Bold
                     ) 
                 },
@@ -880,7 +880,7 @@ fun ContactEditScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        if (isNewContact) "Save contact to" else "Edit location",
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isNewContact) "Save contact to" else "Edit location"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)

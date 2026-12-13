@@ -20,10 +20,13 @@ import android.provider.ContactsContract
 import android.provider.Settings
 import android.provider.Telephony
 import android.telephony.PhoneNumberUtils
+import android.telephony.SubscriptionManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.R
@@ -56,6 +59,7 @@ class SmsReceiver : BroadcastReceiver() {
             bodyBuilder.append(msg.displayMessageBody ?: msg.messageBody ?: "")
         }
         val fullBody = bodyBuilder.toString()
+        val incomingSubId = extractIncomingSubId(context, intent)
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
@@ -92,6 +96,9 @@ class SmsReceiver : BroadcastReceiver() {
                         put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_INBOX)
                         if (threadId > 0) {
                             put(Telephony.Sms.THREAD_ID, threadId)
+                        }
+                        if (incomingSubId >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                            put(Telephony.Sms.SUBSCRIPTION_ID, incomingSubId)
                         }
                     }
                     val insertedUri = try {
@@ -248,16 +255,60 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun extractIncomingSubId(context: Context, intent: Intent): Int {
+        val extras = intent.extras ?: return -1
+        val subKeys = buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                add(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX)
+            }
+            add("android.telephony.extra.SUBSCRIPTION_INDEX")
+            add("subscription")
+            add("sub_id")
+            add("sim_sub_id")
+            add("android.telecom.extra.SUBSCRIPTION_ID")
+        }
+        for (key in subKeys) {
+            if (extras.containsKey(key)) {
+                val v = try { extras.getInt(key, -1) } catch (_: Throwable) { -1 }
+                if (v >= 0 && v != Int.MAX_VALUE) return v
+            }
+        }
+        val slotKeys = listOf("android.telephony.extra.SLOT_INDEX", "slot", "sim_id", "phone", "simSlot")
+        val slot = slotKeys.firstNotNullOfOrNull { key ->
+            if (extras.containsKey(key)) {
+                val s = try { extras.getInt(key, -1) } catch (_: Throwable) { -1 }
+                if (s in 0..1) s else null
+            } else null
+        } ?: return -1
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 &&
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_PHONE_STATE) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            val sm = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as? SubscriptionManager
+            val sub = try {
+                sm?.activeSubscriptionInfoList?.firstOrNull { it.simSlotIndex == slot }
+            } catch (_: Throwable) { null }
+            if (sub != null && sub.subscriptionId >= 0) return sub.subscriptionId
+        }
+        return -1
+    }
+
     private fun getCircularBitmap(src: Bitmap): Bitmap {
-        val size = Math.min(src.width, src.height)
-        val output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val targetSize = 256
+        val minDim = Math.min(src.width, src.height).coerceAtLeast(1)
+        val srcRect = android.graphics.Rect(
+            (src.width - minDim) / 2,
+            (src.height - minDim) / 2,
+            (src.width + minDim) / 2,
+            (src.height + minDim) / 2
+        )
+        val dstRect = android.graphics.Rect(0, 0, targetSize, targetSize)
+        val output = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawCircle(targetSize / 2f, targetSize / 2f, targetSize / 2f, paint)
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        val left = (size - src.width) / 2f
-        val top = (size - src.height) / 2f
-        canvas.drawBitmap(src, left, top, paint)
+        canvas.drawBitmap(src, srcRect, dstRect, paint)
         return output
     }
 
@@ -426,32 +477,68 @@ class SmsReceiver : BroadcastReceiver() {
             deletePendingIntent
         ).build()
 
-        // 5. Native Material You MessagingStyle
+        // 5. WhatsApp-style Conversation MessagingStyle backed by a long-lived conversation shortcut
         val userPerson = Person.Builder()
             .setName(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Me"))
+            .setKey("ever_dialer_self")
             .build()
 
-        val senderPersonBuilder = Person.Builder()
+        val avatarIcon = IconCompat.createWithBitmap(avatarBitmap)
+        val senderPerson = Person.Builder()
             .setName(displayName)
             .setKey(sender)
-        if (avatarBitmap != null) {
-            senderPersonBuilder.setIcon(IconCompat.createWithBitmap(avatarBitmap))
+            .setIcon(avatarIcon)
+            .setImportant(true)
+            .build()
+
+        val shortcutId = "sms_conv_${if (threadId > 0) threadId else sender.hashCode()}"
+        val shortcutIntent = Intent(context, MainActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("sms_address", sender)
         }
-        val senderPerson = senderPersonBuilder.build()
+        try {
+            val shortcut = ShortcutInfoCompat.Builder(context, shortcutId)
+                .setShortLabel(displayName.ifBlank { sender })
+                .setLongLived(true)
+                .setCategories(setOf("android.shortcut.conversation"))
+                .setPerson(senderPerson)
+                .setIcon(avatarIcon)
+                .setIntent(shortcutIntent)
+                .build()
+            ShortcutManagerCompat.pushDynamicShortcut(context, shortcut)
+        } catch (_: Throwable) {}
 
         val messagingStyle = NotificationCompat.MessagingStyle(userPerson)
             .setConversationTitle(null)
-            .addMessage(
-                NotificationCompat.MessagingStyle.Message(
-                    message,
-                    timestamp,
-                    senderPerson
-                )
+            .setGroupConversation(false)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                val existingNotif = nm.activeNotifications.firstOrNull { it.id == notifId }?.notification
+                val existingStyle = existingNotif?.let {
+                    NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(it)
+                }
+                existingStyle?.messages?.takeLast(4)?.forEach { prevMsg ->
+                    messagingStyle.addMessage(prevMsg)
+                }
+            } catch (_: Throwable) {}
+        }
+
+        messagingStyle.addMessage(
+            NotificationCompat.MessagingStyle.Message(
+                message,
+                timestamp,
+                senderPerson
             )
+        )
 
         val notificationBuilder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notif_sms)
             .setStyle(messagingStyle)
+            .setShortcutId(shortcutId)
+            .addPerson(senderPerson)
+            .setLargeIcon(avatarBitmap)
             .setContentTitle(displayName)
             .setContentText(message)
             .setWhen(timestamp)
@@ -463,10 +550,6 @@ class SmsReceiver : BroadcastReceiver() {
             .addAction(replyAction)
             .addAction(markReadAction)
             .addAction(deleteAction)
-
-        if (avatarBitmap != null) {
-            notificationBuilder.setLargeIcon(avatarBitmap)
-        }
 
         nm.notify(notifId, notificationBuilder.build())
     }

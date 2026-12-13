@@ -1,6 +1,8 @@
 package com.coolappstore.everdialer.by.svhp.view.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,7 +52,8 @@ data class AvatarDisplayConfig(
     val solidBgColor: Color,
     val solidContentColor: Color,
     val pfpShapeKey: String = "circle",
-    val animatePfpShape: Boolean = false
+    val animatePfpShape: Boolean = false,
+    val pfpBgShapeScale: Float = 1.0f
 )
 
 val LocalAvatarDisplayConfig = compositionLocalOf<AvatarDisplayConfig?> { null }
@@ -78,6 +81,7 @@ fun rememberAvatarDisplayConfig(
         val isSaturatedActive = prefs.isSaturatedForTheme(isDark)
         val pfpShapeKey = prefs.getString(shapeKeyPref, "circle") ?: "circle"
         val animatePfpShape = prefs.getBoolean(animateShapePref, false)
+        val pfpBgShapeScale = prefs.getPfpBgShapeScale(shapeKeyPref)
         val (solidBgColor, solidContentColor) = resolveSolidDynamicIconColors(
             primary = primaryColor,
             primaryContainer = primaryContainer,
@@ -99,7 +103,8 @@ fun rememberAvatarDisplayConfig(
             solidBgColor = solidBgColor,
             solidContentColor = solidContentColor,
             pfpShapeKey = pfpShapeKey,
-            animatePfpShape = animatePfpShape
+            animatePfpShape = animatePfpShape,
+            pfpBgShapeScale = pfpBgShapeScale
         )
     }
 }
@@ -111,6 +116,7 @@ val avatarColors = listOf(
     Color(0xFFF9A825), Color(0xFFFF8F00), Color(0xFFE65100), Color(0xFFBF360C)
 )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RivoAvatar(
     name: String,
@@ -123,7 +129,9 @@ fun RivoAvatar(
     obeySolidIcons: Boolean = true,
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
-    size: androidx.compose.ui.unit.Dp? = null
+    size: androidx.compose.ui.unit.Dp? = null,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
     val localConfig = LocalAvatarDisplayConfig.current
 
@@ -139,6 +147,7 @@ fun RivoAvatar(
     val solidContentColor: Color
     val fallbackPfpShape: String
     val fallbackAnimatePfp: Boolean
+    val pfpBgShapeScale: Float
 
     if (localConfig != null) {
         showPicture = localConfig.showPicture
@@ -153,6 +162,7 @@ fun RivoAvatar(
         solidContentColor = localConfig.solidContentColor
         fallbackPfpShape = "circle"
         fallbackAnimatePfp = false
+        pfpBgShapeScale = localConfig.pfpBgShapeScale
     } else {
         val prefs = koinInject<PreferenceManager>()
         val settingsState by prefs.settingsChanged.collectAsState()
@@ -164,6 +174,7 @@ fun RivoAvatar(
         solidIconsDynamic = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false) }
         fallbackPfpShape = remember(settingsState) { prefs.getSelectedPfpShape() }
         fallbackAnimatePfp = remember(settingsState) { prefs.isAnimatePfpShapeRotation() }
+        pfpBgShapeScale = remember(settingsState) { prefs.getPfpBgShapeScale() }
         isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
         solidStyle = remember(settingsState, isDark) { prefs.getSolidIconsStyle(isDark) }
 
@@ -221,6 +232,8 @@ fun RivoAvatar(
     val rotationAngleProvider = com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle.current
     val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
 
+    val effectiveSize = size?.let { it * pfpBgShapeScale }
+
     val (resolvedShape, shouldAnimateRotation) = remember(
         pfpShapeKey,
         animatePfpShape,
@@ -228,7 +241,7 @@ fun RivoAvatar(
         name,
         photoUri,
         shape,
-        size,
+        effectiveSize,
         isExpressive
     ) {
         resolveRivoAvatarShapeAndSpin(
@@ -239,20 +252,30 @@ fun RivoAvatar(
             disableRotation = disableRotation,
             isExpressive = isExpressive,
             explicitShape = shape,
-            size = size
+            size = effectiveSize
         )
     }
 
-    if (size != null) {
-        val letterFontSize = (size.value * 0.40f).coerceIn(14f, 72f).sp
-        val iconSize       = (size.value * 0.55f).coerceIn(16f, 130f).dp
+    val clickModifier = if (onClick != null || onLongClick != null) {
+        Modifier.combinedClickable(
+            onClick = { onClick?.invoke() },
+            onLongClick = onLongClick
+        )
+    } else {
+        Modifier
+    }
+
+    if (effectiveSize != null) {
+        val letterFontSize = (effectiveSize.value * 0.40f).coerceIn(10f, 72f).sp
+        val iconSize       = (effectiveSize.value * 0.55f).coerceIn(14f, 130f).dp
 
         Box(
             modifier = modifier
-                .size(size)
+                .size(effectiveSize)
                 .then(if (shouldAnimateRotation) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                 .background(backgroundColor, resolvedShape)
-                .clip(resolvedShape),
+                .clip(resolvedShape)
+                .then(clickModifier),
             contentAlignment = Alignment.Center
         ) {
             Box(
@@ -299,7 +322,8 @@ fun RivoAvatar(
             modifier = modifier
                 .then(if (shouldAnimateRotation) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
                 .background(backgroundColor, resolvedShape)
-                .clip(resolvedShape),
+                .clip(resolvedShape)
+                .then(clickModifier),
             contentAlignment = Alignment.Center
         ) {
             val letterFontSize = (maxWidth.value * 0.40f).coerceIn(14f, 72f).sp

@@ -63,8 +63,17 @@ fun SimAndCallPlacementScreen(
 
     var showContactsToDisplayDialog by remember { mutableStateOf(false) }
     var defaultSim by remember {
-        val saved = prefs.getInt(PreferenceManager.KEY_DEFAULT_SIM, prefs.getDefaultSimIndexDefault())
-        mutableStateOf(if (saved == 0 && prefs.getBoolean(PreferenceManager.KEY_USE_SIM_FROM_CALL_LOG, false)) 3 else saved)
+        mutableStateOf(com.coolappstore.everdialer.by.svhp.controller.util.syncDefaultSimFromSystem(context, prefs))
+    }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                defaultSim = com.coolappstore.everdialer.by.svhp.controller.util.syncDefaultSimFromSystem(context, prefs)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     var showSimDialog by remember { mutableStateOf(false) }
     val activeSimCount = remember { prefs.getActiveSimCount() }
@@ -85,12 +94,16 @@ fun SimAndCallPlacementScreen(
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATION, false))
     }
     var showDefaultSpeakerMicDialog by remember { mutableStateOf(false) }
+    var showDefaultRingPriorityDialog by remember { mutableStateOf(false) }
     val settingsVersion by prefs.settingsChanged.collectAsState()
     val defaultSpeakerRoute = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EXTERNAL) ?: PreferenceManager.SPEAKER_ROUTE_EXTERNAL
     }
     val usePreviousAudioConfig = remember(settingsVersion) {
         prefs.getBoolean(PreferenceManager.KEY_USE_PREVIOUS_CALL_AUDIO_CONFIG, false)
+    }
+    val defaultRingPriority = remember(settingsVersion) {
+        prefs.getString(PreferenceManager.KEY_DEFAULT_RING_PRIORITY, PreferenceManager.RING_PRIORITY_BOTH) ?: PreferenceManager.RING_PRIORITY_BOTH
     }
 
     if (showContactsToDisplayDialog) {
@@ -136,36 +149,30 @@ fun SimAndCallPlacementScreen(
                 }
             }
         }
+        val simAppRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
         AlertDialog(
             onDismissRequest = { showSimDialog = false },
+            shape = RoundedCornerShape(simAppRoundness.dp),
             title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Default SIM")) },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     simOptions.forEach { (index, label) ->
                         val selectOption = {
                             defaultSim = index
                             prefs.setInt(PreferenceManager.KEY_DEFAULT_SIM, index)
                             prefs.setBoolean(PreferenceManager.KEY_USE_SIM_FROM_CALL_LOG, index == 3)
+                            val currentSysSim = com.coolappstore.everdialer.by.svhp.controller.util.getSystemDefaultSimIndex(context)
+                            if (currentSysSim != null) {
+                                prefs.setInt(PreferenceManager.KEY_LAST_SYNCED_SYSTEM_DEFAULT_SIM, currentSysSim)
+                            }
                             showSimDialog = false
                         }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable(onClick = selectOption)
-                                .padding(vertical = 6.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = defaultSim == index,
-                                onClick = selectOption
-                            )
-                            Text(
-                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(start = 8.dp)
-                            )
-                        }
+                        AppNameStyleRadioOptionRow(
+                            label = label,
+                            selected = defaultSim == index,
+                            cornerRadiusDp = simAppRoundness,
+                            onClick = selectOption
+                        )
                     }
                 }
             },
@@ -334,12 +341,19 @@ fun SimAndCallPlacementScreen(
                 )
             }
 
+            if (showDefaultRingPriorityDialog) {
+                DefaultRingPriorityDialog(
+                    prefs = prefs,
+                    onDismiss = { showDefaultRingPriorityDialog = false }
+                )
+            }
+
             RivoAnimatedSection(delayMs = 30L) {
                 Column {
                     SimCallSectionLabel("Sound & Vibration")
                     RivoExpressiveCard {
                         RivoListItem(
-                            headline = "Default speaker",
+                            headline = "Default Ongoing Call Speaker",
                             supporting = if (usePreviousAudioConfig) {
                                 "Use previously used configuration"
                             } else {
@@ -354,6 +368,23 @@ fun SimAndCallPlacementScreen(
                             trailingIcon = Icons.Default.ChevronRight,
                             modifier = Modifier.settingsSearchHighlight("default_speaker_mic", highlightedKey) { highlightedKey = null },
                             onClick = { showDefaultSpeakerMicDialog = true }
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoListItem(
+                            headline = "Default Ring Priority",
+                            supporting = when (defaultRingPriority) {
+                                PreferenceManager.RING_PRIORITY_EXTERNAL_ONLY -> "External speaker only if connected"
+                                PreferenceManager.RING_PRIORITY_PHONE_ONLY -> "Phone speaker only even if external connected"
+                                else -> "Both External and Phone Speaker"
+                            },
+                            leadingIcon = Icons.Outlined.NotificationsActive,
+                            iconContainerColor = ColorTeal,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("default_ring_priority", highlightedKey) { highlightedKey = null },
+                            onClick = { showDefaultRingPriorityDialog = true }
                         )
                     }
                     Spacer(Modifier.height(12.dp))

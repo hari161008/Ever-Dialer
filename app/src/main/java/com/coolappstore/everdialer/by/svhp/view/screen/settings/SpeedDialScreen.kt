@@ -505,7 +505,7 @@ fun SpeedDialScreenContent(
             },
             title = {
                 Text(
-                    text = if (isEditing) "Configure Voicemail" else "Voicemail (Key 1)",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isEditing) "Configure Voicemail" else "Voicemail (Key 1)"),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
@@ -542,13 +542,13 @@ fun SpeedDialScreenContent(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = if (isCustomSet) "Custom Voicemail Number" else "Carrier Voicemail Number",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isCustomSet) "Custom Voicemail Number" else "Carrier Voicemail Number"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = currentVm ?: "None",
+                                    text = currentVm ?: com.coolappstore.everdialer.by.svhp.controller.util.tr("None"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface

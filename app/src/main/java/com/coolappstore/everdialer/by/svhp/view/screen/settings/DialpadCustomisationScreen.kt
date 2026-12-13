@@ -1264,8 +1264,10 @@ fun DialpadCustomisationScreen(
                                             fontWeight = FontWeight.Medium
                                         )
                                         Text(
-                                            if (isCustomButtons) "Adjust spacing, letter size & shape size"
-                                            else "Adjust letter size, gaps and button size",
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                                if (isCustomButtons) "Adjust spacing, letter size & shape size"
+                                                else "Adjust letter size, gaps and button size"
+                                            ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

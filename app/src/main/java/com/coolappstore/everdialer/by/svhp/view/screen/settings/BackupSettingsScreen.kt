@@ -511,7 +511,7 @@ fun BackupSettingsScreen(
                                         text = if (selectedRestoreFile != null) {
                                             selectedRestoreFile!!.name
                                         } else {
-                                            "No backup file selected"
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("No backup file selected")
                                         },
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
@@ -522,7 +522,7 @@ fun BackupSettingsScreen(
                                         text = if (selectedRestoreFile != null) {
                                             "${selectedRestoreFile!!.length() / 1024} KB"
                                         } else {
-                                            "Tap below to choose a backup file to restore"
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap below to choose a backup file to restore")
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant

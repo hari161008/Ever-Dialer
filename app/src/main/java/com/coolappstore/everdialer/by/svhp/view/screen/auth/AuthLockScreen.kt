@@ -333,7 +333,7 @@ fun AuthLockScreen(
 
                             Text(
                                 text = if (biometricFailedOrCancelled) {
-                                    "Authentication cancelled or not recognized.\nTap the sensor above to retry, or use backup below."
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Authentication cancelled or not recognized.\nTap the sensor above to retry, or use backup below.")
                                 } else {
                                     subtitle
                                 },

@@ -230,7 +230,7 @@ fun UssdCodesScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "My Custom Codes (${customCodes.size})",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("My Custom Codes (${customCodes.size})"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor()
                             )
@@ -538,7 +538,7 @@ fun UssdCodesScreen(
             onDismissRequest = { showAddEditDialog = false },
             title = {
                 Text(
-                    text = if (isEditing) "Edit Custom Code" else "Add Custom Code",
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isEditing) "Edit Custom Code" else "Add Custom Code"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )

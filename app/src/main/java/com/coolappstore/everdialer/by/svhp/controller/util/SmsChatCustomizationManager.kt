@@ -32,6 +32,9 @@ object SmsChatCustomizationManager {
     private const val PREF_KEY_GLOBAL_BG_COLOR = "sms_custom_global_bg_color"
     private const val PREF_KEY_GLOBAL_OUTGOING_COLOR = "sms_custom_global_outgoing_color"
     private const val PREF_KEY_GLOBAL_INCOMING_COLOR = "sms_custom_global_incoming_color"
+    private const val PREF_KEY_GLOBAL_AUTO_COLOR_BG = "sms_custom_global_auto_color_bg"
+    private const val PREF_KEY_GLOBAL_AUTO_COLOR_OUTGOING = "sms_custom_global_auto_color_outgoing"
+    private const val PREF_KEY_GLOBAL_AUTO_COLOR_INCOMING = "sms_custom_global_auto_color_incoming"
     private const val PREF_KEY_GLOBAL_TEXT_SIZE = "sms_custom_global_text_size"
     private const val PREF_KEY_GLOBAL_CONTAINER_STYLE = "sms_custom_global_container_style"
 
@@ -180,6 +183,182 @@ object SmsChatCustomizationManager {
         if (color != null) prefs.setInt(key, color) else prefs.remove(key)
     }
 
+    // ── Automatic Contact Color ─────────────────────────────────────────────────
+
+    fun isAutoContactColorBg(prefs: PreferenceManager, address: String = ""): Boolean {
+        val norm = normalizeAddress(address)
+        if (norm.isNotBlank()) {
+            val key = "sms_custom_auto_color_bg_$norm"
+            if (prefs.contains(key)) return prefs.getBoolean(key, false)
+        }
+        return prefs.getBoolean(PREF_KEY_GLOBAL_AUTO_COLOR_BG, false)
+    }
+
+    fun setAutoContactColorBg(prefs: PreferenceManager, address: String, enabled: Boolean) {
+        val norm = normalizeAddress(address)
+        val key = if (norm.isNotBlank()) "sms_custom_auto_color_bg_$norm" else PREF_KEY_GLOBAL_AUTO_COLOR_BG
+        prefs.setBoolean(key, enabled)
+    }
+
+    fun isAutoContactColorOutgoing(prefs: PreferenceManager, address: String = ""): Boolean {
+        val norm = normalizeAddress(address)
+        if (norm.isNotBlank()) {
+            val key = "sms_custom_auto_color_outgoing_$norm"
+            if (prefs.contains(key)) return prefs.getBoolean(key, false)
+        }
+        return prefs.getBoolean(PREF_KEY_GLOBAL_AUTO_COLOR_OUTGOING, false)
+    }
+
+    fun setAutoContactColorOutgoing(prefs: PreferenceManager, address: String, enabled: Boolean) {
+        val norm = normalizeAddress(address)
+        val key = if (norm.isNotBlank()) "sms_custom_auto_color_outgoing_$norm" else PREF_KEY_GLOBAL_AUTO_COLOR_OUTGOING
+        prefs.setBoolean(key, enabled)
+    }
+
+    fun isAutoContactColorIncoming(prefs: PreferenceManager, address: String = ""): Boolean {
+        val norm = normalizeAddress(address)
+        if (norm.isNotBlank()) {
+            val key = "sms_custom_auto_color_incoming_$norm"
+            if (prefs.contains(key)) return prefs.getBoolean(key, false)
+        }
+        return prefs.getBoolean(PREF_KEY_GLOBAL_AUTO_COLOR_INCOMING, false)
+    }
+
+    fun setAutoContactColorIncoming(prefs: PreferenceManager, address: String, enabled: Boolean) {
+        val norm = normalizeAddress(address)
+        val key = if (norm.isNotBlank()) "sms_custom_auto_color_incoming_$norm" else PREF_KEY_GLOBAL_AUTO_COLOR_INCOMING
+        prefs.setBoolean(key, enabled)
+    }
+
+    private fun contactSeedArgb(contactName: String?, address: String): Int {
+        val trimmedName = contactName?.trim().orEmpty()
+        val colorKey = when {
+            trimmedName.isNotEmpty() -> trimmedName
+            address.trim().isNotEmpty() -> address.trim()
+            else -> "unknown_caller"
+        }
+        val palette = com.coolappstore.everdialer.by.svhp.view.components.avatarColors
+        val chosen = palette[kotlin.math.abs(colorKey.hashCode()) % palette.size]
+        return (0xFF shl 24) or
+            (((chosen.red * 255f).toInt() and 0xFF) shl 16) or
+            (((chosen.green * 255f).toInt() and 0xFF) shl 8) or
+            ((chosen.blue * 255f).toInt() and 0xFF)
+    }
+
+    fun resolveContactAutoBackgroundColorInt(contactName: String?, address: String, isDark: Boolean): Int {
+        val seed = contactSeedArgb(contactName, address)
+        val base = if (isDark) 0xFF121216.toInt() else 0xFFFDFCFE.toInt()
+        val ratio = if (isDark) 0.18f else 0.08f
+        return androidx.core.graphics.ColorUtils.blendARGB(base, seed, ratio)
+    }
+
+    fun resolveContactAutoOutgoingColorInt(contactName: String?, address: String, isDark: Boolean): Int {
+        val seed = contactSeedArgb(contactName, address)
+        return if (isDark) {
+            androidx.core.graphics.ColorUtils.blendARGB(seed, 0xFF000000.toInt(), 0.12f)
+        } else {
+            seed
+        }
+    }
+
+    fun resolveContactAutoIncomingColorInt(contactName: String?, address: String, isDark: Boolean): Int {
+        val seed = contactSeedArgb(contactName, address)
+        val base = if (isDark) 0xFF1E1E24.toInt() else 0xFFFFFFFF.toInt()
+        val ratio = if (isDark) 0.32f else 0.18f
+        return androidx.core.graphics.ColorUtils.blendARGB(base, seed, ratio)
+    }
+
+    /**
+     * Resolves the effective chat canvas solid color ARGB integer, honoring per-chat overrides
+     * (media/solid/auto) before global settings (media/solid/auto). Returns `null` when a media
+     * wallpaper/picture/video takes precedence or when the default theme surface should be used.
+     */
+    fun resolveEffectiveBackgroundColorInt(
+        prefs: PreferenceManager,
+        address: String,
+        contactName: String?,
+        isDark: Boolean
+    ): Int? {
+        val norm = normalizeAddress(address)
+        if (norm.isNotBlank()) {
+            if (getBackgroundSpecForScope(prefs, address).hasCustomBackground) return null
+            val perChatSolid = prefs.getInt("sms_custom_bg_color_$norm", -1)
+            if (perChatSolid != -1) return perChatSolid
+            val perChatAutoKey = "sms_custom_auto_color_bg_$norm"
+            if (prefs.contains(perChatAutoKey)) {
+                return if (prefs.getBoolean(perChatAutoKey, false)) {
+                    resolveContactAutoBackgroundColorInt(contactName, address, isDark)
+                } else null
+            }
+        }
+        if (getBackgroundSpecForScope(prefs, "").hasCustomBackground) return null
+        val globalSolid = prefs.getInt(PREF_KEY_GLOBAL_BG_COLOR, -1)
+        if (globalSolid != -1) return globalSolid
+        if (prefs.getBoolean(PREF_KEY_GLOBAL_AUTO_COLOR_BG, false)) {
+            return resolveContactAutoBackgroundColorInt(contactName, address, isDark)
+        }
+        return null
+    }
+
+    fun shouldSuppressBackgroundMediaForPerChatAutoColor(prefs: PreferenceManager, address: String): Boolean {
+        val norm = normalizeAddress(address)
+        if (norm.isBlank()) return false
+        if (getBackgroundSpecForScope(prefs, address).hasCustomBackground) return false
+        if (prefs.getInt("sms_custom_bg_color_$norm", -1) != -1) return false
+        val perChatAutoKey = "sms_custom_auto_color_bg_$norm"
+        return prefs.contains(perChatAutoKey) && prefs.getBoolean(perChatAutoKey, false)
+    }
+
+    fun resolveEffectiveOutgoingColorInt(
+        prefs: PreferenceManager,
+        address: String,
+        contactName: String?,
+        isDark: Boolean
+    ): Int? {
+        val norm = normalizeAddress(address)
+        if (norm.isNotBlank()) {
+            val perChatSolid = prefs.getInt("sms_custom_outgoing_color_$norm", -1)
+            if (perChatSolid != -1) return perChatSolid
+            val perChatAutoKey = "sms_custom_auto_color_outgoing_$norm"
+            if (prefs.contains(perChatAutoKey)) {
+                return if (prefs.getBoolean(perChatAutoKey, false)) {
+                    resolveContactAutoOutgoingColorInt(contactName, address, isDark)
+                } else null
+            }
+        }
+        val globalSolid = prefs.getInt(PREF_KEY_GLOBAL_OUTGOING_COLOR, -1)
+        if (globalSolid != -1) return globalSolid
+        if (prefs.getBoolean(PREF_KEY_GLOBAL_AUTO_COLOR_OUTGOING, false)) {
+            return resolveContactAutoOutgoingColorInt(contactName, address, isDark)
+        }
+        return null
+    }
+
+    fun resolveEffectiveIncomingColorInt(
+        prefs: PreferenceManager,
+        address: String,
+        contactName: String?,
+        isDark: Boolean
+    ): Int? {
+        val norm = normalizeAddress(address)
+        if (norm.isNotBlank()) {
+            val perChatSolid = prefs.getInt("sms_custom_incoming_color_$norm", -1)
+            if (perChatSolid != -1) return perChatSolid
+            val perChatAutoKey = "sms_custom_auto_color_incoming_$norm"
+            if (prefs.contains(perChatAutoKey)) {
+                return if (prefs.getBoolean(perChatAutoKey, false)) {
+                    resolveContactAutoIncomingColorInt(contactName, address, isDark)
+                } else null
+            }
+        }
+        val globalSolid = prefs.getInt(PREF_KEY_GLOBAL_INCOMING_COLOR, -1)
+        if (globalSolid != -1) return globalSolid
+        if (prefs.getBoolean(PREF_KEY_GLOBAL_AUTO_COLOR_INCOMING, false)) {
+            return resolveContactAutoIncomingColorInt(contactName, address, isDark)
+        }
+        return null
+    }
+
     // ── Text Size (sp) ───────────────────────────────────────────────────────────
 
     fun getTextSize(prefs: PreferenceManager, address: String = ""): Float {
@@ -299,6 +478,9 @@ object SmsChatCustomizationManager {
             prefs.remove("sms_custom_bg_color_$norm")
             prefs.remove("sms_custom_outgoing_color_$norm")
             prefs.remove("sms_custom_incoming_color_$norm")
+            prefs.remove("sms_custom_auto_color_bg_$norm")
+            prefs.remove("sms_custom_auto_color_outgoing_$norm")
+            prefs.remove("sms_custom_auto_color_incoming_$norm")
             prefs.remove("sms_custom_text_size_$norm")
             prefs.remove("sms_custom_container_style_$norm")
             prefs.remove("sms_blur_master_$norm")
@@ -312,6 +494,9 @@ object SmsChatCustomizationManager {
             prefs.remove(PREF_KEY_GLOBAL_BG_COLOR)
             prefs.remove(PREF_KEY_GLOBAL_OUTGOING_COLOR)
             prefs.remove(PREF_KEY_GLOBAL_INCOMING_COLOR)
+            prefs.remove(PREF_KEY_GLOBAL_AUTO_COLOR_BG)
+            prefs.remove(PREF_KEY_GLOBAL_AUTO_COLOR_OUTGOING)
+            prefs.remove(PREF_KEY_GLOBAL_AUTO_COLOR_INCOMING)
             prefs.remove(PREF_KEY_GLOBAL_TEXT_SIZE)
             prefs.remove(PREF_KEY_GLOBAL_CONTAINER_STYLE)
             prefs.remove("sms_blur_master_global")

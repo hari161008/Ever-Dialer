@@ -606,7 +606,6 @@ fun ContactListItem(
                             photoUri = contact.photoUri,
                             size = 48.dp,
                             modifier = Modifier
-                                .size(48.dp)
                                 .onGloballyPositioned { coords -> avatarCoords = coords }
                         )
                     }

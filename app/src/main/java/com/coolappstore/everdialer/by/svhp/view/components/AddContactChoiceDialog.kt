@@ -264,7 +264,7 @@ fun SelectExistingContactDialog(
                                     )
                                     Column(Modifier.weight(1f)) {
                                         Text(
-                                            text = contact.name.ifBlank { "Unknown" },
+                                            text = contact.name.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("Unknown") },
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium,
                                             maxLines = 1,

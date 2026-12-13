@@ -1,12 +1,12 @@
 package com.coolappstore.everdialer.by.svhp.view.components
 
 import android.telecom.PhoneAccountHandle
+import android.telephony.SubscriptionInfo
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,8 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SimAccountInfo
 import com.coolappstore.everdialer.by.svhp.controller.util.getOrderedSimAccounts
+import com.coolappstore.everdialer.by.svhp.view.screen.softDropShadow
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
+import org.koin.compose.koinInject
 
 /**
  * Modern Material 3 Expressive SIM Picker Dialog.
@@ -44,6 +50,14 @@ fun SimPickerDialog(
     contactName: String? = null
 ) {
     val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val iconBgScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
+    val rotationAngleProvider = LocalPfpRotationAngle.current
 
     val simAccounts: List<SimAccountInfo> = remember(availableAccounts) {
         getOrderedSimAccounts(context, availableAccounts)
@@ -58,6 +72,20 @@ fun SimPickerDialog(
             )
         ) {
             com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
+                val cardCorner = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                val dialogShape = RoundedCornerShape((cardCorner * (32f / 28f)).dp)
+                val badgeShape = RoundedCornerShape((cardCorner * (20f / 28f)).dp)
+                val itemShape = RoundedCornerShape((cardCorner * (22f / 28f)).dp)
+                val cancelShape = RoundedCornerShape((cardCorner * (24f / 28f)).dp)
+                val callDefaultShape = RoundedCornerShape((cardCorner * (19f / 28f)).dp)
+                val callShapeKey = remember(iconShape) {
+                    IconShapeRegistry.resolveShapeKey(iconShape, "sim_picker_call")
+                }
+                val callBtnShape = IconShapeRegistry.resolveShape(callShapeKey, callDefaultShape, 0.dp)
+                val shouldAnimateCall = iconAnimate && IconShapeRegistry.isExpressive(callShapeKey)
+                val callContainerSize = (38.dp * iconBgScale).coerceIn(32.dp, 46.dp)
+                val callIconSize = (18.dp * iconSizeScale).coerceIn(14.dp, 24.dp)
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -69,7 +97,7 @@ fun SimPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .wrapContentHeight(),
-                        shape = RoundedCornerShape(32.dp),
+                        shape = dialogShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         tonalElevation = 6.dp,
                         shadowElevation = 16.dp
@@ -86,7 +114,7 @@ fun SimPickerDialog(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(100),
+                                    shape = badgeShape,
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
                                 ) {
                                     Row(
@@ -230,12 +258,9 @@ fun SimPickerDialog(
                                             "Calling account"
                                     }
 
-                                    val badgeContainerColor = if (isKnownSim) simColor.copy(alpha = 0.14f) else MaterialTheme.colorScheme.secondaryContainer
-                                    val fallbackIconTint = MaterialTheme.colorScheme.onSecondaryContainer
-
                                     Surface(
                                         onClick = { onSimSelected(acc.handle) },
-                                        shape = RoundedCornerShape(22.dp),
+                                        shape = itemShape,
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                                         tonalElevation = 0.dp,
                                         modifier = Modifier.fillMaxWidth()
@@ -246,30 +271,21 @@ fun SimPickerDialog(
                                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            // SIM Slot Badge matching Call Logs SIM icon colors
-                                            Surface(
-                                                shape = RoundedCornerShape(16.dp),
-                                                color = badgeContainerColor,
-                                                tonalElevation = 0.dp,
-                                                modifier = Modifier.size(46.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    if (acc.slotIndex in 0..1) {
-                                                        SimSlotBadge(
-                                                            slot = acc.slotIndex,
-                                                            overrideColor = simColor,
-                                                            modifier = Modifier.size(width = 20.dp, height = 24.dp),
-                                                            fontSize = 12.sp
-                                                        )
-                                                    } else {
-                                                        Icon(
-                                                            imageVector = Icons.Default.Phone,
-                                                            contentDescription = null,
-                                                            tint = fallbackIconTint,
-                                                            modifier = Modifier.size(22.dp)
-                                                        )
-                                                    }
-                                                }
+                                            // SIM Slot Badge matching Call Logs SIM icon colors (no background container)
+                                            if (acc.slotIndex in 0..1) {
+                                                SimSlotBadge(
+                                                    slot = acc.slotIndex,
+                                                    overrideColor = simColor,
+                                                    modifier = Modifier.size(width = 28.dp, height = 34.dp),
+                                                    fontSize = 15.sp
+                                                )
+                                            } else {
+                                                Icon(
+                                                    imageVector = Icons.Default.Phone,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(28.dp)
+                                                )
                                             }
 
                                             Spacer(modifier = Modifier.width(16.dp))
@@ -296,19 +312,31 @@ fun SimPickerDialog(
 
                                             Spacer(modifier = Modifier.width(10.dp))
 
-                                            // Action call button container
+                                            // Action call button using dynamic theme color + adaptive icon shape/size
                                             Surface(
-                                                shape = CircleShape,
-                                                color = badgeContainerColor,
+                                                shape = callBtnShape,
+                                                color = MaterialTheme.colorScheme.primaryContainer,
                                                 tonalElevation = 0.dp,
-                                                modifier = Modifier.size(38.dp)
+                                                modifier = Modifier
+                                                    .size(callContainerSize)
+                                                    .then(
+                                                        if (shouldAnimateCall) {
+                                                            Modifier.graphicsLayer { rotationZ = rotationAngleProvider() }
+                                                        } else Modifier
+                                                    )
                                             ) {
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Icon(
                                                         imageVector = Icons.Default.Call,
                                                         contentDescription = "Call via ${acc.displayName}",
-                                                        tint = if (isKnownSim) simColor else fallbackIconTint,
-                                                        modifier = Modifier.size(18.dp)
+                                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                        modifier = Modifier
+                                                            .size(callIconSize)
+                                                            .then(
+                                                                if (shouldAnimateCall) {
+                                                                    Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() }
+                                                                } else Modifier
+                                                            )
                                                     )
                                                 }
                                             }
@@ -326,7 +354,7 @@ fun SimPickerDialog(
                             ) {
                                 FilledTonalButton(
                                     onClick = onDismissRequest,
-                                    shape = CircleShape,
+                                    shape = cancelShape,
                                     colors = ButtonDefaults.filledTonalButtonColors(
                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                         contentColor = MaterialTheme.colorScheme.onSurface
@@ -348,6 +376,84 @@ fun SimPickerDialog(
     } else {
         SideEffect {
             onDismissRequest()
+        }
+    }
+}
+
+@Composable
+fun FloatingDualSimPill(
+    sortedSims: List<SubscriptionInfo>,
+    selectedSubId: Int?,
+    sim1Color: Color,
+    sim2Color: Color,
+    pillColor: Color,
+    isDarkSurface: Boolean,
+    onSelectSim: (SubscriptionInfo) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (sortedSims.size != 2) return
+    val cardCorner = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val outerShape = RoundedCornerShape((cardCorner * (20f / 28f)).dp)
+    val itemShape = RoundedCornerShape((cardCorner * (15f / 28f)).dp)
+
+    Box(
+        modifier = modifier
+            .softDropShadow(shape = outerShape, elevation = 5.dp, isDark = isDarkSurface)
+    ) {
+        Surface(
+            shape = outerShape,
+            color = pillColor,
+            tonalElevation = 2.dp,
+            shadowElevation = 0.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                sortedSims.forEach { sim ->
+                    val isSelected = selectedSubId == sim.subscriptionId
+                    val simColor = if (sim.simSlotIndex == 0) sim1Color else sim2Color
+                    val chipBg by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            simColor.copy(alpha = if (isDarkSurface) 0.26f else 0.16f)
+                        } else {
+                            Color.Transparent
+                        },
+                        label = "floatingSimChipBg"
+                    )
+                    val badgeScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.06f else 0.90f,
+                        label = "floatingSimBadgeScale"
+                    )
+                    val badgeAlpha by animateFloatAsState(
+                        targetValue = if (isSelected) 1f else 0.45f,
+                        label = "floatingSimBadgeAlpha"
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .size(width = 40.dp, height = 30.dp)
+                            .clip(itemShape)
+                            .background(chipBg)
+                            .clickable { onSelectSim(sim) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        SimSlotBadge(
+                            slot = sim.simSlotIndex,
+                            overrideColor = simColor,
+                            modifier = Modifier
+                                .size(width = 17.dp, height = 20.dp)
+                                .graphicsLayer {
+                                    scaleX = badgeScale
+                                    scaleY = badgeScale
+                                    alpha = badgeAlpha
+                                },
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
         }
     }
 }

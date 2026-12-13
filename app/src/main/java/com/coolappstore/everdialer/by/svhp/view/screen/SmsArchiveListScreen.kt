@@ -251,8 +251,8 @@ fun SmsArchiveListScreen(
         AlertDialog(
             onDismissRequest = { threadToDelete = null },
             icon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text(if (moveToTrash) "Move to trash?" else "Delete conversation?") },
-            text = { Text("Delete conversation with ${conv.contactName ?: conv.address}?") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Move to trash?" else "Delete conversation?")) },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete conversation with ${conv.contactName ?: conv.address}?")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -269,7 +269,7 @@ fun SmsArchiveListScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (moveToTrash) "Move to trash" else "Delete")
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (moveToTrash) "Move to trash" else "Delete"))
                 }
             },
             dismissButton = {

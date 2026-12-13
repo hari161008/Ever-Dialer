@@ -731,10 +731,12 @@ private fun FeatureButtonsPreview(
 
     Spacer(Modifier.height(8.dp))
     Text(
-        if (freeformEnabled)
-            "Drag any button — including Hang Up — anywhere in the preview to place it."
-        else
-            "Tap a button, then tap another to swap their positions. Hang Up always stays last.",
+        com.coolappstore.everdialer.by.svhp.controller.util.tr(
+            if (freeformEnabled)
+                "Drag any button — including Hang Up — anywhere in the preview to place it."
+            else
+                "Tap a button, then tap another to swap their positions. Hang Up always stays last."
+        ),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

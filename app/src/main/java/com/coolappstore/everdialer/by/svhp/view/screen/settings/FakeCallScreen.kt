@@ -749,7 +749,7 @@ fun FakeCallAddSheet(
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            if (mode == AddMode.Contact) "Choose Contact" else "Enter Number",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr(if (mode == AddMode.Contact) "Choose Contact" else "Enter Number"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )

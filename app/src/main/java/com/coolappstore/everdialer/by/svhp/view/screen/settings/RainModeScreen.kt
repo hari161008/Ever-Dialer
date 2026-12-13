@@ -298,7 +298,9 @@ fun RainModeScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                                     .background(if (isShakingActive) Color(0xFF2ECC71) else MaterialTheme.colorScheme.outline)
                                             )
                                             Text(
-                                                text = if (isShakingActive) "Shake Gesture Detected!" else "Live test: Shake left-right-left-right to test threshold",
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                                    if (isShakingActive) "Shake Gesture Detected!" else "Live test: Shake left-right-left-right to test threshold"
+                                                ),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = if (isShakingActive) FontWeight.Bold else FontWeight.Normal,
                                                 color = if (isShakingActive) Color(0xFF2ECC71) else MaterialTheme.colorScheme.onSurfaceVariant

@@ -336,7 +336,9 @@ fun VolumeDndScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                 }
 
                                 Text(
-                                    text = "Click volume buttons in this order with under ${volumeDndTimeoutMs}ms delay to trigger DND:",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                        "Click volume buttons in this order with under ${volumeDndTimeoutMs}ms delay to trigger DND:"
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

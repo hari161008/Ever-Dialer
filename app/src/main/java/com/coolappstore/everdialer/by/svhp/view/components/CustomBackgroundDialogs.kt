@@ -811,12 +811,12 @@ fun CustomBackgroundOptionsPopup(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                dialogTitle ?: "Choose Custom Background",
+                                dialogTitle ?: com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose Custom Background"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                dialogSubtitle ?: "${target.title} Screen",
+                                dialogSubtitle ?: com.coolappstore.everdialer.by.svhp.controller.util.tr("${target.title} Screen"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1647,7 +1647,7 @@ fun CustomBackgroundEditorDialog(
                                     )
                                     Spacer(Modifier.width(2.dp))
                                     Text(
-                                        text = if (dimValue > 0f) "${(dimValue * 100).toInt()}%" else "Dim",
+                                        text = if (dimValue > 0f) "${(dimValue * 100).toInt()}%" else com.coolappstore.everdialer.by.svhp.controller.util.tr("Dim"),
                                         color = if (dimValue > 0f || isDimActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
                                         fontWeight = FontWeight.SemiBold,
@@ -1686,7 +1686,7 @@ fun CustomBackgroundEditorDialog(
                                     )
                                     Spacer(Modifier.width(2.dp))
                                     Text(
-                                        text = if (blurValue > 0f) "${blurValue.toInt()}dp" else "Blur",
+                                        text = if (blurValue > 0f) "${blurValue.toInt()}dp" else com.coolappstore.everdialer.by.svhp.controller.util.tr("Blur"),
                                         color = if (blurValue > 0f || isBlurActive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
                                         fontWeight = FontWeight.SemiBold,

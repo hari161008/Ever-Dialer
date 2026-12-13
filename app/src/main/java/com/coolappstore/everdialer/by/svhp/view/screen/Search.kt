@@ -585,7 +585,7 @@ fun ContactSearchContent(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
                             Text(
-                                text = "$totalResults Result${if (totalResults != 1) "s" else ""}",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("$totalResults Result${if (totalResults != 1) "s" else ""}"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,

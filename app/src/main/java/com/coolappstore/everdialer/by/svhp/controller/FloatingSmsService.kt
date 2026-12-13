@@ -1651,7 +1651,7 @@ private fun FloatingChatOverlay(
                 val composerControlHeight = 52.dp
                 val animatedEmojiHeight by animateDpAsState(
                     targetValue = when {
-                        !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
+                        !showStt || !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
                         isEmojiSearchFocused -> 200.dp
                         else -> 250.dp
                     },
@@ -1673,7 +1673,7 @@ private fun FloatingChatOverlay(
                         verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (showStt || replaceVoiceWithEmoji) {
+                        if (showStt) {
                             val iconShape = remember(settingsVer) { prefs?.getIconShape() ?: "circle" }
                             val iconAnimate = remember(settingsVer) { prefs?.getIconShapeAnimate() ?: false }
                             val iconSizeScale = remember(settingsVer) { prefs?.getIconSizeScale() ?: 1f }

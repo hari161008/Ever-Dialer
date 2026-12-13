@@ -15,6 +15,8 @@ import android.telecom.DisconnectCause
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.RingPriorityController
 
 /**
  * Powers the "Fake Call" feature by registering a self-managed [PhoneAccount] and placing a
@@ -122,16 +124,36 @@ class FakeConnection(private val context: Context) : Connection() {
                 ?: RingtoneManager.getValidRingtoneUri(context)
                 ?: return
 
+            val targetDevice = RingPriorityController.resolveOverrideTargetDevice(context, PreferenceManager(context))
+            val usage = if (targetDevice != null) {
+                AudioAttributes.USAGE_MEDIA
+            } else {
+                AudioAttributes.USAGE_NOTIFICATION_RINGTONE
+            }
+            val volumeScalar = if (targetDevice != null) {
+                val vol = audioManager.getStreamVolume(AudioManager.STREAM_RING)
+                if (vol <= 0) return
+                val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_RING).coerceAtLeast(1)
+                (vol.toFloat() / maxVol.toFloat()).coerceIn(0f, 1f)
+            } else 1f
+
             ringtonePlayer = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setUsage(usage)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build()
                 )
                 setDataSource(context, ringtoneUri)
+                if (targetDevice != null) {
+                    setPreferredDevice(targetDevice)
+                    setVolume(volumeScalar, volumeScalar)
+                }
                 isLooping = true
-                setOnPreparedListener { it.start() }
+                setOnPreparedListener {
+                    if (targetDevice != null) it.setPreferredDevice(targetDevice)
+                    it.start()
+                }
                 setOnErrorListener { _, _, _ -> stopRingtonePlayback(); true }
                 prepareAsync()
             }

@@ -3,85 +3,55 @@ package com.coolappstore.everdialer.by.svhp.view.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.HeadsetMic
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.PhoneInTalk
-import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 
 @Composable
-private fun AudioChoiceRow(
-    icon: ImageVector,
+internal fun AppNameStyleRadioOptionRow(
     label: String,
     subLabel: String? = null,
     selected: Boolean,
+    cornerRadiusDp: Float,
     onClick: () -> Unit
 ) {
-    val prefs = org.koin.compose.koinInject<PreferenceManager>()
-    val settingsVer by prefs.settingsChanged.collectAsState()
-    val iconShape = remember(settingsVer) { prefs.getIconShape() }
     Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth()
+        shape = RoundedCornerShape((cornerRadiusDp * (12f / 28f)).dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = IconShapeRegistry.resolveShape(iconShape, RoundedCornerShape(12.dp), 0.dp),
-                color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.size(40.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
+            RadioButton(
+                selected = selected,
+                onClick = onClick
+            )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                    text = tr(label),
+                    style = MaterialTheme.typography.bodyLarge
                 )
                 if (subLabel != null) {
+                    Spacer(Modifier.height(2.dp))
                     Text(
-                        subLabel,
+                        text = tr(subLabel),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
-            if (selected) {
-                Spacer(Modifier.width(8.dp))
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(15.dp))
-                    }
                 }
             }
         }
@@ -94,177 +64,173 @@ fun DefaultSpeakerMicDialog(
     onDismiss: () -> Unit
 ) {
     var selectedSpeaker by remember {
-        mutableStateOf(prefs.getString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EXTERNAL) ?: PreferenceManager.SPEAKER_ROUTE_EXTERNAL)
+        mutableStateOf(
+            prefs.getString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EXTERNAL)
+                ?: PreferenceManager.SPEAKER_ROUTE_EXTERNAL
+        )
     }
     var usePreviousConfig by remember {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_USE_PREVIOUS_CALL_AUDIO_CONFIG, false))
     }
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
-            Surface(
-                shape = RoundedCornerShape(32.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                tonalElevation = 6.dp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(appRoundness.dp),
+        title = { Text(tr("Default Ongoing Call Speaker")) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    // Header
-                    Column(
+                AppNameStyleRadioOptionRow(
+                    label = "External speaker",
+                    subLabel = "Uses connected Bluetooth or headset; falls back to ear speaker",
+                    selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_EXTERNAL,
+                    cornerRadiusDp = appRoundness,
+                    onClick = {
+                        selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_EXTERNAL
+                        prefs.setString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EXTERNAL)
+                    }
+                )
+                AppNameStyleRadioOptionRow(
+                    label = "Ear speaker",
+                    subLabel = "Uses phone earpiece",
+                    selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_EAR,
+                    cornerRadiusDp = appRoundness,
+                    onClick = {
+                        selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_EAR
+                        prefs.setString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EAR)
+                    }
+                )
+                AppNameStyleRadioOptionRow(
+                    label = "Speaker",
+                    subLabel = "Uses phone loudspeaker",
+                    selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_SPEAKER,
+                    cornerRadiusDp = appRoundness,
+                    onClick = {
+                        selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_SPEAKER
+                        prefs.setString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_SPEAKER)
+                    }
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 6.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+
+                Surface(
+                    shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
+                    color = if (usePreviousConfig) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            val next = !usePreviousConfig
+                            usePreviousConfig = next
+                            prefs.setBoolean(PreferenceManager.KEY_USE_PREVIOUS_CALL_AUDIO_CONFIG, next)
+                        }
+                ) {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 16.dp, bottom = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                            modifier = Modifier.size(52.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.VolumeUp,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(26.dp)
-                                )
-                            }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = tr("Use previously used configuration"),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (usePreviousConfig) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = tr("Automatically restore the speaker route used in your previous call"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Default speaker"),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Configure default call audio behavior"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        Spacer(Modifier.width(12.dp))
+                        RivoSwitch(
+                            checked = usePreviousConfig,
+                            onCheckedChange = {
+                                usePreviousConfig = it
+                                prefs.setBoolean(PreferenceManager.KEY_USE_PREVIOUS_CALL_AUDIO_CONFIG, it)
+                            }
                         )
                     }
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        // Section: Speaker
-                        Text(
-                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Default Speaker"),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp)
-                        )
-
-                        AudioChoiceRow(
-                            icon = Icons.Default.Bluetooth,
-                            label = "External speaker",
-                            subLabel = "Uses connected Bluetooth or headset; falls back to ear speaker",
-                            selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_EXTERNAL,
-                            onClick = {
-                                selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_EXTERNAL
-                                prefs.setString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EXTERNAL)
-                            }
-                        )
-
-                        AudioChoiceRow(
-                            icon = Icons.Default.PhoneInTalk,
-                            label = "Ear speaker",
-                            subLabel = "Uses phone earpiece",
-                            selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_EAR,
-                            onClick = {
-                                selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_EAR
-                                prefs.setString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EAR)
-                            }
-                        )
-
-                        AudioChoiceRow(
-                            icon = Icons.AutoMirrored.Filled.VolumeUp,
-                            label = "Speaker",
-                            subLabel = "Uses phone loudspeaker",
-                            selected = selectedSpeaker == PreferenceManager.SPEAKER_ROUTE_SPEAKER,
-                            onClick = {
-                                selectedSpeaker = PreferenceManager.SPEAKER_ROUTE_SPEAKER
-                                prefs.setString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_SPEAKER)
-                            }
-                        )
-
-                        Spacer(Modifier.height(6.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        Spacer(Modifier.height(6.dp))
-
-                        // Section: Last used configuration
-                        Surface(
-                            onClick = {
-                                val next = !usePreviousConfig
-                                usePreviousConfig = next
-                                prefs.setBoolean(PreferenceManager.KEY_USE_PREVIOUS_CALL_AUDIO_CONFIG, next)
-                            },
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (usePreviousConfig) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (usePreviousConfig) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            Icons.Default.Restore,
-                                            contentDescription = null,
-                                            tint = if (usePreviousConfig) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Use previously used configuration"),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = if (usePreviousConfig) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                    Text(
-                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Automatically restore the speaker route used in your previous call"),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Spacer(Modifier.width(8.dp))
-                                RivoSwitch(
-                                    checked = usePreviousConfig,
-                                    onCheckedChange = {
-                                        usePreviousConfig = it
-                                        prefs.setBoolean(PreferenceManager.KEY_USE_PREVIOUS_CALL_AUDIO_CONFIG, it)
-                                    }
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
-                    }
-                    Spacer(Modifier.height(4.dp))
                 }
             }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(tr("Done"))
+            }
         }
+    )
+}
+
+@Composable
+fun DefaultRingPriorityDialog(
+    prefs: PreferenceManager,
+    onDismiss: () -> Unit
+) {
+    var selectedPriority by remember {
+        mutableStateOf(
+            prefs.getString(PreferenceManager.KEY_DEFAULT_RING_PRIORITY, PreferenceManager.RING_PRIORITY_BOTH)
+                ?: PreferenceManager.RING_PRIORITY_BOTH
+        )
     }
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+
+    val options = remember {
+        listOf(
+            Triple(
+                PreferenceManager.RING_PRIORITY_BOTH,
+                "Both External and Phone Speaker",
+                "Ring on both phone speaker and connected Bluetooth or headset"
+            ),
+            Triple(
+                PreferenceManager.RING_PRIORITY_EXTERNAL_ONLY,
+                "External speaker only if connected",
+                "Ring only through connected Bluetooth or headset; falls back to phone speaker"
+            ),
+            Triple(
+                PreferenceManager.RING_PRIORITY_PHONE_ONLY,
+                "Phone speaker only even if external connected",
+                "Always ring through phone speaker even when external audio is connected"
+            )
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(appRoundness.dp),
+        title = { Text(tr("Default Ring Priority")) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                options.forEach { (key, label, subLabel) ->
+                    val select = {
+                        selectedPriority = key
+                        prefs.setString(PreferenceManager.KEY_DEFAULT_RING_PRIORITY, key)
+                        onDismiss()
+                    }
+                    AppNameStyleRadioOptionRow(
+                        label = label,
+                        subLabel = subLabel,
+                        selected = selectedPriority == key,
+                        cornerRadiusDp = appRoundness,
+                        onClick = select
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(tr("Cancel"))
+            }
+        }
+    )
 }

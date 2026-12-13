@@ -7,6 +7,12 @@ import android.telecom.VideoProfile
 import androidx.activity.compose.setContent
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -61,18 +67,33 @@ class BiometricCallActivity : FragmentActivity() {
 
         setContent {
             Rivo4Theme {
-                com.coolappstore.everdialer.by.svhp.view.screen.auth.AuthLockScreen(
-                    title = "Ever Dialer",
-                    subtitle = "Verify your identity to access this call",
-                    onSuccess = {
-                        when (action) {
-                            "ANSWER" -> CallService.answerCall(CallService.AnswerSource.NOTIFICATION)
-                            "DECLINE" -> CallService.declineCall()
-                        }
-                        finish()
-                    },
-                    onDismiss = { finish() }
+                val infiniteTransition = rememberInfiniteTransition(label = "bioPfpRotation")
+                val rot = infiniteTransition.animateFloat(
+                    initialValue = 0f,
+                    targetValue = 360f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 14000, easing = LinearEasing),
+                        repeatMode = RepeatMode.Restart
+                    ),
+                    label = "bioPfpAngle"
                 )
+                val rotationProvider: () -> Float = remember(rot) { { rot.value } }
+                CompositionLocalProvider(
+                    com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle provides rotationProvider
+                ) {
+                    com.coolappstore.everdialer.by.svhp.view.screen.auth.AuthLockScreen(
+                        title = "Ever Dialer",
+                        subtitle = "Verify your identity to access this call",
+                        onSuccess = {
+                            when (action) {
+                                "ANSWER" -> CallService.answerCall(CallService.AnswerSource.NOTIFICATION)
+                                "DECLINE" -> CallService.declineCall()
+                            }
+                            finish()
+                        },
+                        onDismiss = { finish() }
+                    )
+                }
             }
         }
     }

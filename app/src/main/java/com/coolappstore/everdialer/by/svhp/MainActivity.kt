@@ -1745,6 +1745,12 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         isAppInForeground = true
+        try {
+            val prefs = GlobalContext.get().getOrNull<PreferenceManager>()
+            if (prefs != null) {
+                com.coolappstore.everdialer.by.svhp.controller.util.syncDefaultSimFromSystem(this, prefs)
+            }
+        } catch (_: Throwable) {}
         if (DefaultDialerManager.isCallLogAccessAllowed(this) &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
         ) {

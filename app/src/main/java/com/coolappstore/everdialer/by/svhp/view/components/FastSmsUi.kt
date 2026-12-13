@@ -345,23 +345,18 @@ fun FastConversationRow(
                 }
 
                 if (showAvatar) {
-                    Box(
-                        modifier = Modifier
-                            .onGloballyPositioned { avatarCoords = it }
-                            .clip(CircleShape)
-                            .clickable(onClick = {
-                                recordOrigin()
-                                onAvatarClick()
-                            })
-                    ) {
-                        RivoAvatar(
-                            name = row.displayName,
-                            photoUri = conv.photoUri,
-                            autoColorAvatars = autoColor,
-                            obeySolidIcons = false,
-                            size = 48.dp
-                        )
-                    }
+                    RivoAvatar(
+                        name = row.displayName,
+                        photoUri = conv.photoUri,
+                        autoColorAvatars = autoColor,
+                        obeySolidIcons = false,
+                        size = 48.dp,
+                        modifier = Modifier.onGloballyPositioned { avatarCoords = it },
+                        onClick = {
+                            recordOrigin()
+                            onAvatarClick()
+                        }
+                    )
                     Spacer(Modifier.width(14.dp))
                 }
 
@@ -523,8 +518,10 @@ fun FastChatBubble(
     isStarred: Boolean,
     showSimInChat: Boolean,
     sortedSims: List<SubscriptionInfo>,
+    subIdToSlotMap: Map<Int, Int> = emptyMap(),
     bubbleShape: Shape,
     isModernBubble: Boolean = false,
+    showTail: Boolean = true,
     rowShape: Shape,
     mmsImageShape: Shape,
     isMenuOpen: Boolean,
@@ -623,8 +620,8 @@ fun FastChatBubble(
                     modifier = Modifier.padding(
                         start = if (isModernBubble && !isOut) 20.dp else 14.dp,
                         end = if (isModernBubble && isOut) 20.dp else 14.dp,
-                        top = if (isModernBubble) 10.dp else if (isOut) 9.dp else 23.dp,
-                        bottom = if (isModernBubble) 12.dp else if (isOut) 23.dp else 9.dp
+                        top = if (isModernBubble) 10.dp else if (showTail && !isOut) 23.dp else 9.dp,
+                        bottom = if (isModernBubble) (if (showTail) 12.dp else 10.dp) else if (showTail && isOut) 23.dp else 9.dp
                     )
                 ) {
                     if (message.isMms && message.parts.isNotEmpty()) {
@@ -766,15 +763,22 @@ fun FastChatBubble(
                             )
                         }
                         if (showSimInChat) {
-                            val simSlot = if (message.subId != null) {
-                                sortedSims.firstOrNull { it.subscriptionId == message.subId }?.simSlotIndex
-                                    ?: if (message.subId == 1) 0 else if (message.subId == 2) 1 else (message.subId - 1).coerceAtLeast(0)
-                            } else 0
-                            SimSlotBadge(
-                                slot = simSlot,
-                                modifier = Modifier.size(width = 13.dp, height = 15.dp),
-                                fontSize = 8.sp
-                            )
+                            val simSlot = when {
+                                message.subId != null && message.subId >= 0 -> {
+                                    sortedSims.firstOrNull { it.subscriptionId == message.subId }?.simSlotIndex
+                                        ?: subIdToSlotMap[message.subId]
+                                        ?: if (sortedSims.size == 1) sortedSims[0].simSlotIndex else -1
+                                }
+                                sortedSims.size == 1 -> sortedSims[0].simSlotIndex
+                                else -> -1
+                            }
+                            if (simSlot in 0..1) {
+                                SimSlotBadge(
+                                    slot = simSlot,
+                                    modifier = Modifier.size(width = 13.dp, height = 15.dp),
+                                    fontSize = 8.sp
+                                )
+                            }
                         }
                         Text(
                             text = timeStr,

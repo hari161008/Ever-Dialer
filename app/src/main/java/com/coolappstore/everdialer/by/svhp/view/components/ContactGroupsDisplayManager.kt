@@ -503,7 +503,9 @@ fun ContactsToDisplaySheet(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                if (isGroupsExpanded) "Show less" else "Show more (${groupsList.size - 4}+)",
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                    if (isGroupsExpanded) "Show less" else "Show more (${groupsList.size - 4}+)"
+                                ),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
                             )

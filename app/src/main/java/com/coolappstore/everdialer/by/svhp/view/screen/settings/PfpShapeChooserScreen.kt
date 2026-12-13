@@ -34,6 +34,7 @@ import com.coolappstore.everdialer.by.svhp.view.theme.expressive.RotatingPfpShap
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.CustomBackgroundPickerScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 
@@ -87,19 +88,19 @@ fun PfpShapeChooserScreen(
     var chooseMultipleShapes by remember(rawShapePref) {
         mutableStateOf(PfpShapeRegistry.parseShapeKeys(rawShapePref).size > 1)
     }
-    var pfpSize by remember(settingsVer) {
-        mutableStateOf(prefs.getPfpSize(shapePrefKey))
-    }
-    var pfpBgShapeSize by remember(settingsVer) {
-        mutableStateOf(prefs.getPfpBgShapeSize(shapePrefKey))
-    }
+    val isIncomingCallUi = !applyToAll && shapePrefKey == PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHAPE
+    val isOngoingCallUi = !applyToAll && shapePrefKey == PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHAPE
+    val isCallUiCustomPfpScreen = isIncomingCallUi || isOngoingCallUi
 
-    val pfpScaleMultiplier = remember(pfpSize) {
-        if (pfpSize <= 0.50f) {
-            0.65f + (pfpSize - 0.10f) / 0.40f * 0.35f
-        } else {
-            1.0f + (pfpSize - 0.50f) / 0.50f * 0.45f
-        }
+    var pfpBgShapeSize by remember(settingsVer, shapePrefKey, applyToAll) {
+        mutableStateOf(
+            when {
+                isIncomingCallUi -> prefs.getFloat(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SIZE, 0.5f).coerceIn(0.10f, 1.0f)
+                isOngoingCallUi -> prefs.getFloat(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SIZE, 0.5f).coerceIn(0.10f, 1.0f)
+                !applyToAll && shapePrefKey == PreferenceManager.KEY_CONTACT_INFO_PFP_SHAPE -> prefs.getContactInfoPfpSize()
+                else -> prefs.getPfpBgShapeSize(if (applyToAll) null else shapePrefKey)
+            }
+        )
     }
 
     val pfpBgScaleMultiplier = remember(pfpBgShapeSize) {
@@ -158,20 +159,22 @@ fun PfpShapeChooserScreen(
                     ) {
                         Text(
                             text = if (selectedKeys.size == 1) {
-                                PfpShapeRegistry.getShapeItem(selectedKeys.first()).label
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr(PfpShapeRegistry.getShapeItem(selectedKeys.first()).label)
                             } else {
-                                "${selectedKeys.size} shapes selected (randomizes per contact)"
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("${selectedKeys.size} shapes selected (randomizes per contact)")
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = if (selectedKeys.size == 1) {
-                                "Tap any shape below to apply it"
-                            } else {
-                                "Contacts will pick randomly among these selected shapes"
-                            },
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                if (selectedKeys.size == 1) {
+                                    "Tap any shape below to apply it"
+                                } else {
+                                    "Contacts will pick randomly among these selected shapes"
+                                }
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -236,7 +239,7 @@ fun PfpShapeChooserScreen(
                                                         style = MaterialTheme.typography.titleMedium,
                                                         fontWeight = FontWeight.Bold,
                                                         color = color,
-                                                        modifier = Modifier.size(24.dp * pfpScaleMultiplier).wrapContentSize(Alignment.Center)
+                                                        modifier = Modifier.size(24.dp).wrapContentSize(Alignment.Center)
                                                     )
                                                 }
                                             }
@@ -254,133 +257,135 @@ fun PfpShapeChooserScreen(
                 }
             }
 
-            // Sliders for PFP size and Container shape size
+            // Dedicated Call PFP Customization link on Incoming/Ongoing Call UI, or PFP Background Shape slider elsewhere
             item(span = { GridItemSpan(3) }) {
                 RivoAnimatedSection(delayMs = 15L) {
-                    Column {
-                        Text(
-                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Avatar & Container Size"),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = rivoHeadingColor(),
-                            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
-                        )
-                        RivoExpressiveCard {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                            ) {
+                    if (isCallUiCustomPfpScreen) {
+                        Column {
+                            Text(
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size & Customization"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                            )
+                            RivoExpressiveCard {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = Color(0xFF00BCD4).copy(alpha = 0.15f),
-                                            modifier = Modifier.size(36.dp)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    Icons.Outlined.PhotoSizeSelectLarge,
-                                                    contentDescription = null,
-                                                    tint = Color(0xFF00BCD4),
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            navigator.navigate(
+                                                CustomBackgroundPickerScreenDestination(isIncoming = isIncomingCallUi)
+                                            )
                                         }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = Color(0xFF9C27B0).copy(alpha = 0.15f),
+                                        modifier = Modifier.size(40.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.Outlined.Tune,
+                                                contentDescription = null,
+                                                tint = Color(0xFF9C27B0),
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size"),
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                                if (isIncomingCallUi) "Customize Incoming Call PFP" else "Customize Ongoing Call PFP"
+                                            ),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
-                                    }
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                        modifier = Modifier.padding(start = 8.dp)
-                                    ) {
                                         Text(
-                                            "${(pfpSize * 100).roundToInt()}%",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                                "Adjust dedicated PFP size and styling in call customization"
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
+                                    Icon(
+                                        Icons.Outlined.ChevronRight,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
-                                RivoSlider(
-                                    value = pfpSize,
-                                    onValueChange = {
-                                        pfpSize = it
-                                        prefs.setPfpSize(it, shapePrefKey, applyToAll)
-                                    },
-                                    valueRange = 0.10f..1.0f,
-                                    steps = 17,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                                )
-
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(vertical = 12.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                                )
-
-                                // PFP Background Shape Slider
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                            }
+                        }
+                    } else {
+                        Column {
+                            Text(
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Container Size"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                            )
+                            RivoExpressiveCard {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                                 ) {
+                                    // PFP Background Shape Slider
                                     Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = Color(0xFF9C27B0).copy(alpha = 0.15f),
-                                            modifier = Modifier.size(36.dp)
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    Icons.Outlined.AspectRatio,
-                                                    contentDescription = null,
-                                                    tint = Color(0xFF9C27B0),
-                                                    modifier = Modifier.size(20.dp)
-                                                )
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = Color(0xFF9C27B0).copy(alpha = 0.15f),
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        Icons.Outlined.AspectRatio,
+                                                        contentDescription = null,
+                                                        tint = Color(0xFF9C27B0),
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
                                             }
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Background Shape"),
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = FontWeight.Medium
+                                            )
                                         }
-                                        Text(
-                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Background Shape"),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Medium
-                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                                            modifier = Modifier.padding(start = 8.dp)
+                                        ) {
+                                            Text(
+                                                "${(pfpBgShapeSize * 100).roundToInt()}%",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
                                     }
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                        modifier = Modifier.padding(start = 8.dp)
-                                    ) {
-                                        Text(
-                                            "${(pfpBgShapeSize * 100).roundToInt()}%",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
-                                    }
+                                    RivoSlider(
+                                        value = pfpBgShapeSize,
+                                        onValueChange = {
+                                            pfpBgShapeSize = it
+                                            prefs.setPfpBgShapeSize(it, if (applyToAll) null else shapePrefKey, applyToAll)
+                                        },
+                                        valueRange = 0.10f..1.0f,
+                                        steps = 17,
+                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                    )
                                 }
-                                RivoSlider(
-                                    value = pfpBgShapeSize,
-                                    onValueChange = {
-                                        pfpBgShapeSize = it
-                                        prefs.setPfpBgShapeSize(it, shapePrefKey, applyToAll)
-                                    },
-                                    valueRange = 0.10f..1.0f,
-                                    steps = 17,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                                )
                             }
                         }
                     }

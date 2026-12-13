@@ -57,9 +57,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import kotlin.math.hypot
 
 // ─── Utility Shake Animation ──────────────────────────────────────────────────
@@ -447,8 +451,8 @@ fun PatternCredentialView(
             Text(
                 text = when {
                     isVerify -> title
-                    phase == 0 -> "Draw an Unlock Pattern"
-                    else -> "Confirm Pattern"
+                    phase == 0 -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Draw an Unlock Pattern")
+                    else -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Confirm Pattern")
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
@@ -593,6 +597,17 @@ fun PinNumpad(
     val keyFgColor = if (!isDark) Color(0xFF111318) else MaterialTheme.colorScheme.onSurface
     val subTextColor = if (!isDark) Color(0xFF74777F) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
 
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val iconBgScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
+    val rotationAngleProvider = LocalPfpRotationAngle.current
+    val keySize = (78.dp * iconBgScale).coerceIn(58.dp, 92.dp)
+    val backspaceIconSize = (24.dp * iconSizeScale).coerceIn(18.dp, 30.dp)
+    val confirmIconSize = (28.dp * iconSizeScale).coerceIn(20.dp, 34.dp)
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -615,22 +630,38 @@ fun PinNumpad(
                         ),
                         label = "keyScale$key"
                     )
+                    val keyShapeId = when (key) {
+                        "⌫" -> "pin_backspace"
+                        "✓" -> "pin_confirm"
+                        else -> "pin_$key"
+                    }
+                    val resolvedShapeKey = remember(iconShape, keyShapeId) {
+                        IconShapeRegistry.resolveShapeKey(iconShape, keyShapeId)
+                    }
+                    val keyShape = remember(resolvedShapeKey) {
+                        IconShapeRegistry.resolveShape(resolvedShapeKey, CircleShape, 0.dp)
+                    }
+                    val shouldSpin = iconAnimate && IconShapeRegistry.isExpressive(resolvedShapeKey)
 
                     when (key) {
                         "⌫" -> Surface(
                             onClick = onBackspace,
-                            shape = CircleShape,
+                            shape = keyShape,
                             color = keyBgColor,
                             modifier = Modifier
-                                .size(78.dp)
-                                .scale(scale),
+                                .size(keySize)
+                                .scale(scale)
+                                .then(if (shouldSpin) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                             interactionSource = interaction
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = if (shouldSpin) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier
+                            ) {
                                 Icon(
                                     Icons.Default.Backspace,
                                     contentDescription = "Backspace",
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(backspaceIconSize),
                                     tint = keyFgColor
                                 )
                             }
@@ -639,37 +670,44 @@ fun PinNumpad(
                             if (showSubmitButton) {
                                 Surface(
                                     onClick = onSubmit,
-                                    shape = CircleShape,
+                                    shape = keyShape,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
-                                        .size(78.dp)
-                                        .scale(scale),
+                                        .size(keySize)
+                                        .scale(scale)
+                                        .then(if (shouldSpin) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                                     interactionSource = interaction
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = if (shouldSpin) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier
+                                    ) {
                                         Icon(
                                             Icons.Default.Check,
                                             contentDescription = "Confirm",
-                                            modifier = Modifier.size(28.dp),
+                                            modifier = Modifier.size(confirmIconSize),
                                             tint = MaterialTheme.colorScheme.onPrimary
                                         )
                                     }
                                 }
                             } else {
-                                Box(modifier = Modifier.size(78.dp))
+                                Box(modifier = Modifier.size(keySize))
                             }
                         }
                         else -> Surface(
                             onClick = { onDigit(key) },
-                            shape = CircleShape,
+                            shape = keyShape,
                             color = keyBgColor,
                             modifier = Modifier
-                                .size(78.dp)
-                                .scale(scale),
+                                .size(keySize)
+                                .scale(scale)
+                                .then(if (shouldSpin) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                             interactionSource = interaction
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .then(if (shouldSpin) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier),
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
@@ -869,8 +907,8 @@ fun PinCredentialView(
             Text(
                 text = when {
                     isVerify -> title
-                    phase == 0 -> "Set PIN"
-                    else -> "Confirm PIN"
+                    phase == 0 -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Set PIN")
+                    else -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Confirm PIN")
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
@@ -1056,7 +1094,7 @@ fun PasswordCredentialView(
             Spacer(Modifier.height(14.dp))
 
             Text(
-                text = if (isVerify) title else "Set Password",
+                text = if (isVerify) title else com.coolappstore.everdialer.by.svhp.controller.util.tr("Set Password"),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = textPrimary,
@@ -1066,7 +1104,7 @@ fun PasswordCredentialView(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = if (isVerify) "Enter your alphanumeric password" else "Letters, numbers & symbols",
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (isVerify) "Enter your alphanumeric password" else "Letters, numbers & symbols"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = textSecondary,
                 textAlign = TextAlign.Center

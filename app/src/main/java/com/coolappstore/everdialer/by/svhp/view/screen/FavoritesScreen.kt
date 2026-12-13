@@ -847,17 +847,12 @@ private fun FavoriteContactCard(
                         }
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .onGloballyPositioned { avatarCoords = it }
-                    ) {
-                        RivoAvatar(
-                            name = contact.name,
-                            photoUri = contact.photoUri,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
+                    RivoAvatar(
+                        name = contact.name,
+                        photoUri = contact.photoUri,
+                        size = 48.dp,
+                        modifier = Modifier.onGloballyPositioned { avatarCoords = it }
+                    )
 
                     Spacer(modifier = Modifier.width(14.dp))
 

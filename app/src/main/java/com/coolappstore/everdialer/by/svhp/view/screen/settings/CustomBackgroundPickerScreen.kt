@@ -1484,7 +1484,9 @@ fun CustomBackgroundPickerScreen(
                                 Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    if (selectedTab == 0) "Adjust Background Zoom, Blur & Dim" else "Adjust Contact PFP Zoom, Blur & Dim",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                        if (selectedTab == 0) "Adjust Background Zoom, Blur & Dim" else "Adjust Contact PFP Zoom, Blur & Dim"
+                                    ),
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             }

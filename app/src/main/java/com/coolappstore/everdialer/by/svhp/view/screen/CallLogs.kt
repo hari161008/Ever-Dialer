@@ -125,7 +125,9 @@ fun CallLogFullScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            if (contactName != null) "History with $contactName" else "Call History",
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                if (contactName != null) "History with $contactName" else "Call History"
+                            ),
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium
                         )

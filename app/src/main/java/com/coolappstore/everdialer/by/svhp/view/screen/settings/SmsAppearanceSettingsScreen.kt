@@ -138,9 +138,6 @@ fun SmsAppearanceSettingsScreen(
     val settingsVer by prefs.settingsChanged.collectAsState()
     var highlightedKey by remember { mutableStateOf(highlightKey) }
 
-    val showSimInChat = remember(settingsVer) {
-        prefs.isShowSimInChat(context)
-    }
     val showAllUnreadOnTop = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_ALL_UNREAD_ON_TOP, false)
     }
@@ -154,9 +151,6 @@ fun SmsAppearanceSettingsScreen(
     }
     val smsPfpShape = remember(settingsVer) {
         prefs.getString(PreferenceManager.KEY_SMS_PFP_SHAPE, "circle") ?: "circle"
-    }
-    val showStt = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_STT, true)
     }
     val disableScreenshots = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_DISABLE_SCREENSHOTS, false)
@@ -269,17 +263,6 @@ fun SmsAppearanceSettingsScreen(
                             RivoSectionHeader("Display & Text")
                             RivoExpressiveCard {
                                 Column {
-                                    // Show SIM in Chat (moved from sending/receiving)
-                                    RivoSwitchListItem(
-                                        headline = "Show SIM in Chat",
-                                        supporting = "Show SIM 1 or SIM 2 icon beside message time",
-                                        leadingIcon = Icons.Outlined.SimCard,
-                                        iconContainerColor = ColorIndigo,
-                                        checked = showSimInChat,
-                                        onCheckedChange = { prefs.setShowSimInChat(it) }
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
                                     // Show all unread messages on top
                                     RivoSwitchListItem(
                                         headline = "Show all unread messages on top",
@@ -344,17 +327,6 @@ fun SmsAppearanceSettingsScreen(
                             RivoSectionHeader("Composer & Security")
                             RivoExpressiveCard {
                                 Column {
-                                    // Speech to text button
-                                    RivoSwitchListItem(
-                                        headline = "Show Speech-to-Text button",
-                                        supporting = "Display microphone button in message composer",
-                                        leadingIcon = Icons.Outlined.Mic,
-                                        iconContainerColor = ColorAmber,
-                                        checked = showStt,
-                                        onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_SHOW_STT, it) }
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
                                     // Prevent Screenshots
                                     RivoSwitchListItem(
                                         headline = "Prevent screenshots",
@@ -854,7 +826,7 @@ private fun FloatingSmsContactPickerDialog(
                             Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = "Done  ·  $selectedContactCount selected",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Done  ·  $selectedContactCount selected"),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
                             )

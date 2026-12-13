@@ -100,6 +100,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -121,7 +122,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -141,12 +144,15 @@ import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLa
 import com.coolappstore.everdialer.by.svhp.modal.data.ScheduledMmsAttachment
 import com.coolappstore.everdialer.by.svhp.modal.data.ScheduledSmsEntry
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingBasicTextField
+import com.coolappstore.everdialer.by.svhp.view.components.FloatingDualSimPill
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.SmsAttachmentPanel
 import com.coolappstore.everdialer.by.svhp.view.components.SmsEmojiPicker
+import com.coolappstore.everdialer.by.svhp.view.components.deleteGraphemeAtCursor
+import com.coolappstore.everdialer.by.svhp.view.components.insertTextAtCursor
 import com.coolappstore.everdialer.by.svhp.view.components.VoiceRecorderPill
 import com.coolappstore.everdialer.by.svhp.view.components.drawSendBurstOverlay
 import com.coolappstore.everdialer.by.svhp.view.components.rememberSendButtonBurstController
@@ -246,7 +252,7 @@ fun ScheduledMessagesScreen(
         CustomEmojiPackManager.getImageEmojiMap(prefs)
     }
 
-    var messageText by remember { mutableStateOf("") }
+    var messageTfv by remember { mutableStateOf(TextFieldValue("")) }
     var showEmojiPicker by remember { mutableStateOf(false) }
     var isEmojiSearchFocused by remember { mutableStateOf(false) }
     var showAttachPanel by remember { mutableStateOf(false) }
@@ -276,7 +282,7 @@ fun ScheduledMessagesScreen(
     val imeBottomDp = with(density) { WindowInsets.ime.getBottom(density).toDp() }
     val imeAboveNavDp = (imeBottomDp - navBarBottom).coerceAtLeast(0.dp)
     val targetEmojiHeight = when {
-        !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
+        !showStt || !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
         isEmojiSearchFocused -> 248.dp
         else -> 358.dp
     }
@@ -308,13 +314,6 @@ fun ScheduledMessagesScreen(
     } else {
         navBarBottom + (imeAboveNavDp - activeBottomPanelHeight).coerceAtLeast(0.dp)
     }
-    var floatingBottomHeightPx by remember { mutableIntStateOf(0) }
-    val measuredBottomBarDp = with(density) { floatingBottomHeightPx.toDp() }
-    val listBottomPadding = if (floatingBottomHeightPx > 0) {
-        measuredBottomBarDp + 12.dp
-    } else {
-        96.dp + bottomInsetDp
-    }
 
     BackHandler(enabled = showEmojiPicker || showAttachPanel) {
         isEmojiSearchFocused = false
@@ -328,7 +327,9 @@ fun ScheduledMessagesScreen(
     val sendBurstController = rememberSendButtonBurstController()
 
     val sttLauncher = rememberVoiceSearchLauncher { spokenText ->
-        messageText = if (messageText.isBlank()) spokenText else "$messageText $spokenText"
+        val cur = messageTfv.text
+        val updated = if (cur.isBlank()) spokenText else "$cur $spokenText"
+        messageTfv = TextFieldValue(text = updated, selection = TextRange(updated.length))
     }
 
     // Attachment & Voice recording state
@@ -486,6 +487,13 @@ fun ScheduledMessagesScreen(
     val sortedSims: List<SubscriptionInfo> = remember(activeSims) {
         activeSims.sortedBy { it.simSlotIndex }
     }
+    var floatingBottomHeightPx by remember { mutableIntStateOf(0) }
+    val measuredBottomBarDp = with(density) { floatingBottomHeightPx.toDp() }
+    val listBottomPadding = if (floatingBottomHeightPx > 0) {
+        measuredBottomBarDp + 12.dp
+    } else {
+        96.dp + bottomInsetDp + (if (sortedSims.size == 2) 48.dp else 0.dp)
+    }
     val initialSubId = remember(sortedSims) {
         if (sortedSims.isEmpty()) null
         else {
@@ -573,7 +581,7 @@ fun ScheduledMessagesScreen(
         )
         ScheduledSmsManager.addEntry(context, prefs, entry)
         pendingTextToSchedule = ""
-        messageText = ""
+        messageTfv = TextFieldValue("")
         pendingAttachments.clear()
         refreshKey++
         Toast.makeText(
@@ -584,8 +592,8 @@ fun ScheduledMessagesScreen(
     }
 
     fun initiateScheduleSend() {
-        if (messageText.isBlank() && pendingAttachments.isEmpty()) return
-        pendingTextToSchedule = messageText.trim()
+        if (messageTfv.text.isBlank() && pendingAttachments.isEmpty()) return
+        pendingTextToSchedule = messageTfv.text.trim()
         sendBurstController.triggerSendBurst(pendingTextToSchedule)
         coroutineScope.launch {
             launch {
@@ -679,8 +687,10 @@ fun ScheduledMessagesScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = if (isFilterByThread) "No scheduled messages for this conversation."
-                                else "You don't have any scheduled messages across your chats.",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                    if (isFilterByThread) "No scheduled messages for this conversation."
+                                    else "You don't have any scheduled messages across your chats."
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -730,7 +740,6 @@ fun ScheduledMessagesScreen(
                                     shape = RoundedCornerShape(20.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     tonalElevation = 2.dp,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable {
@@ -790,7 +799,7 @@ fun ScheduledMessagesScreen(
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
                                                 Text(
-                                                    text = "${entry.attachments.size} attachment(s): " +
+                                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("${entry.attachments.size} attachment(s): ") +
                                                         entry.attachments.joinToString(", ") { it.fileName },
                                                     style = MaterialTheme.typography.labelMedium,
                                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -929,7 +938,6 @@ fun ScheduledMessagesScreen(
                         color = bottomBarPillColor,
                         shape = attachCardShape,
                         tonalElevation = 2.dp,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 8.dp)
@@ -1093,14 +1101,38 @@ fun ScheduledMessagesScreen(
                     }
                 }
 
+                // Floating Dual-SIM Picker Pill above the text box (only shown when device has exactly 2 SIMs)
+                if (sortedSims.size == 2) {
+                    val sim1Color = remember(settingsVer) { Color(prefs.getInt(PreferenceManager.KEY_SIM1_COLOR, PreferenceManager.DEFAULT_SIM1_COLOR)) }
+                    val sim2Color = remember(settingsVer) { Color(prefs.getInt(PreferenceManager.KEY_SIM2_COLOR, PreferenceManager.DEFAULT_SIM2_COLOR)) }
+                    FloatingDualSimPill(
+                        sortedSims = sortedSims,
+                        selectedSubId = selectedSubId,
+                        sim1Color = sim1Color,
+                        sim2Color = sim2Color,
+                        pillColor = bottomBarPillColor,
+                        isDarkSurface = isDarkSurface,
+                        onSelectSim = { sim ->
+                            selectedSubId = sim.subscriptionId
+                            prefs.setInt("last_used_sms_sub_id", sim.subscriptionId)
+                            if (address.isNotBlank()) {
+                                prefs.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
+                            }
+                        },
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .padding(bottom = 8.dp)
+                    )
+                }
+
                 val bottomBarControlHeight = 58.dp
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Floating Voice or Emoji Picker Button
-                    if (showStt || replaceVoiceWithEmoji) {
+                    // Floating Additional Button (Voice or Emoji Picker)
+                    if (showStt) {
                         val iconShape = remember(settingsVer) { prefs.getIconShape() }
                         val iconAnimate = remember(settingsVer) { prefs.getIconShapeAnimate() }
                         val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
@@ -1136,8 +1168,7 @@ fun ScheduledMessagesScreen(
                                     .fillMaxSize()
                                     .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                                 tonalElevation = 2.dp,
-                                shadowElevation = 0.dp,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                                shadowElevation = 0.dp
                             ) {
                                 IconButton(
                                     onClick = {
@@ -1173,7 +1204,7 @@ fun ScheduledMessagesScreen(
                     }
 
                     // Floating Text Box Pill
-                    val isMultiLine = messageText.contains('\n')
+                    val isMultiLine by remember { derivedStateOf { messageTfv.text.contains('\n') } }
                     val inputCornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                     val textPillShape = remember(isMultiLine, inputCornerRadius) {
                         val r = if (isMultiLine) inputCornerRadius * (24f / 28f) else inputCornerRadius * (29f / 28f)
@@ -1193,10 +1224,11 @@ fun ScheduledMessagesScreen(
                             shape = textPillShape,
                             color = bottomBarPillColor,
                             tonalElevation = 2.dp,
-                            shadowElevation = 0.dp,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            shadowElevation = 0.dp
                         ) {
-                            val showPlusButton = showAttachButtonSetting && messageText.isEmpty()
+                            val showPlusButton by remember(showAttachButtonSetting) {
+                                derivedStateOf { showAttachButtonSetting && messageTfv.text.isEmpty() }
+                            }
                             val plusVisibleFraction by animateFloatAsState(
                                 targetValue = if (showPlusButton) 1f else 0f,
                                 animationSpec = tween(
@@ -1227,18 +1259,23 @@ fun ScheduledMessagesScreen(
                                     .padding(start = textBoxStartPad, end = 4.dp, top = 4.dp, bottom = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                val plusBtnShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (22f / 28f)).dp)
+                                val plusBgColor by androidx.compose.animation.animateColorAsState(
+                                    targetValue = if (showAttachPanel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                    animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                                    label = "schedPlusBgColor"
+                                )
                                 Box(
                                     modifier = Modifier
-                                        .width(44.dp * plusVisibleFraction)
-                                        .height(40.dp)
+                                        .width(48.dp * plusVisibleFraction)
+                                        .height(44.dp)
                                         .clipToBounds(),
                                     contentAlignment = Alignment.CenterStart
                                 ) {
                                     if (plusVisibleFraction > 0.01f) {
                                         Box(
                                             modifier = Modifier
-                                                .requiredSize(40.dp)
-                                                .clip(CircleShape)
+                                                .requiredSize(44.dp)
                                                 .graphicsLayer {
                                                     alpha = plusVisibleFraction
                                                     val s = 0.72f + 0.28f * plusVisibleFraction
@@ -1246,6 +1283,8 @@ fun ScheduledMessagesScreen(
                                                     scaleY = s
                                                     rotationZ = plusRotation
                                                 }
+                                                .clip(plusBtnShape)
+                                                .background(plusBgColor)
                                                 .clickable(enabled = showPlusButton) {
                                                     val next = !showAttachPanel
                                                     if (next) {
@@ -1261,7 +1300,7 @@ fun ScheduledMessagesScreen(
                                                 imageVector = Icons.Default.Add,
                                                 contentDescription = "Attach media or file",
                                                 tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(24.dp)
+                                                modifier = Modifier.size(23.dp)
                                             )
                                         }
                                     }
@@ -1270,8 +1309,8 @@ fun ScheduledMessagesScreen(
                                     CustomEmojiPackManager.emojiFontVisualTransformation(customEmojiFontFamily)
                                 }
                                 AnimatedTypingBasicTextField(
-                                    value = messageText,
-                                    onValueChange = { messageText = it },
+                                    value = messageTfv,
+                                    onValueChange = { messageTfv = it },
                                     modifier = Modifier
                                         .weight(1f)
                                         .padding(vertical = 12.dp),
@@ -1290,7 +1329,7 @@ fun ScheduledMessagesScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             contentAlignment = Alignment.CenterStart
                                         ) {
-                                            if (messageText.isEmpty()) {
+                                            if (messageTfv.text.isEmpty()) {
                                                 Text(
                                                     text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Schedule message"),
                                                     style = MaterialTheme.typography.bodyLarge.copy(
@@ -1306,46 +1345,8 @@ fun ScheduledMessagesScreen(
                                 )
                                 Spacer(Modifier.width(6.dp))
 
-                                // Dual-SIM Picker
-                                if (sortedSims.size == 2) {
-                                    Row(
-                                        modifier = Modifier.padding(end = 6.dp, bottom = 8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        sortedSims.forEach { sim ->
-                                            val isSelected = selectedSubId == sim.subscriptionId
-                                            val slotNumber = (sim.simSlotIndex + 1).toString()
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(34.dp)
-                                                    .clip(RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp))
-                                                    .background(
-                                                        if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                                        else Color.Transparent
-                                                    )
-                                                    .clickable {
-                                                        selectedSubId = sim.subscriptionId
-                                                        prefs.setInt("last_used_sms_sub_id", sim.subscriptionId)
-                                                        if (address.isNotBlank()) {
-                                                            prefs.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
-                                                        }
-                                                    },
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                SimCardIconWithNumber(
-                                                    simSlotNumber = slotNumber,
-                                                    tint = if (isSelected) MaterialTheme.colorScheme.primary
-                                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                                    isLarge = false
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
                                 // Send button -> opens Date & Time picker to schedule
-                                val canSend = messageText.isNotBlank() || pendingAttachments.isNotEmpty()
+                                val canSend by remember { derivedStateOf { messageTfv.text.isNotBlank() || pendingAttachments.isNotEmpty() } }
                                 val sendBtnShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (25f / 28f)).dp)
                                 Surface(
                                     shape = sendBtnShape,
@@ -1436,20 +1437,10 @@ fun ScheduledMessagesScreen(
                                 isEmojiSearchFocused = focused
                             },
                             onEmojiSelected = { emoji ->
-                                messageText += emoji
+                                messageTfv = insertTextAtCursor(messageTfv, emoji)
                             },
                             onBackspace = {
-                                if (messageText.isNotEmpty()) {
-                                    val bi = java.text.BreakIterator.getCharacterInstance()
-                                    bi.setText(messageText)
-                                    val end = bi.last()
-                                    val prev = bi.previous()
-                                    messageText = if (prev != java.text.BreakIterator.DONE && prev < end) {
-                                        messageText.substring(0, prev)
-                                    } else {
-                                        messageText.dropLast(1)
-                                    }
-                                }
+                                messageTfv = deleteGraphemeAtCursor(messageTfv)
                             }
                         )
                     }

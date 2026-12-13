@@ -30,6 +30,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.filled.Close
@@ -112,6 +114,7 @@ fun SmsEmojiPicker(
     var searchQuery by remember { mutableStateOf("") }
     var recentVersion by remember { mutableIntStateOf(0) }
     var programmaticTabIndex by remember { mutableStateOf<Int?>(null) }
+    var gridScrollJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     val customFontFamily: FontFamily? = remember(settingsVer) {
         CustomEmojiPackManager.getCustomEmojiFontFamily(prefs)
@@ -199,6 +202,7 @@ fun SmsEmojiPicker(
     LaunchedEffect(gridState) {
         gridState.interactionSource.interactions.collect { interaction ->
             if (interaction is DragInteraction.Start) {
+                gridScrollJob?.cancel()
                 programmaticTabIndex = null
             }
         }
@@ -221,7 +225,18 @@ fun SmsEmojiPicker(
 
     LaunchedEffect(activeTabIndex, tabs.size, searchQuery) {
         if (searchQuery.isBlank() && tabs.isNotEmpty() && activeTabIndex in tabs.indices) {
-            categoryRowState.animateScrollToItem(activeTabIndex)
+            val layoutInfo = categoryRowState.layoutInfo
+            val visibleItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == activeTabIndex }
+            val viewportWidth = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
+            val edgeMargin = 32
+            val needsScroll = visibleItem == null ||
+                visibleItem.offset < layoutInfo.viewportStartOffset + edgeMargin ||
+                visibleItem.offset + visibleItem.size > layoutInfo.viewportEndOffset - edgeMargin
+            if (needsScroll && viewportWidth > 0) {
+                val itemSize = visibleItem?.size ?: layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 100
+                val centerOffset = -((viewportWidth - itemSize) / 2).coerceAtLeast(0)
+                categoryRowState.animateScrollToItem(activeTabIndex, centerOffset)
+            }
         }
     }
 
@@ -382,40 +397,47 @@ fun SmsEmojiPicker(
                         val selected = index == activeTabIndex
                         val pillBg by animateColorAsState(
                             targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                            animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                            animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
                             label = "emojiTabBg"
                         )
                         val iconTint by animateColorAsState(
                             targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                            animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
                             label = "emojiTabTint"
                         )
                         val iconScale by animateFloatAsState(
-                            targetValue = if (selected) 1.12f else 1f,
-                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                            targetValue = if (selected) 1.08f else 1f,
+                            animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
                             label = "emojiTabScale"
-                        )
-                        val horizPad by animateDpAsState(
-                            targetValue = if (selected) 13.dp else 10.dp,
-                            animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-                            label = "emojiTabPad"
                         )
                         Box(
                             modifier = Modifier
-                                .animateItem(
-                                    fadeInSpec = tween(240, easing = FastOutSlowInEasing),
-                                    placementSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
-                                    fadeOutSpec = tween(200, easing = FastOutLinearInEasing)
-                                )
                                 .clip(CircleShape)
                                 .background(pillBg)
                                 .clickable {
+                                    if (hapticsEnabled) {
+                                        performAppHaptic(context, hapticsStrength, hapticsCustom)
+                                    }
                                     programmaticTabIndex = index
-                                    scope.launch {
-                                        gridState.animateScrollToItem(tab.startGridIndex)
+                                    gridScrollJob?.cancel()
+                                    gridScrollJob = scope.launch {
+                                        val maxIdx = (allGridItems.size - 1).coerceAtLeast(0)
+                                        val target = tab.startGridIndex.coerceIn(0, maxIdx)
+                                        val current = gridState.firstVisibleItemIndex
+                                        val delta = target - current
+                                        // Pre-position close to the destination for long jumps so animateScrollToItem glides smoothly
+                                        if (kotlin.math.abs(delta) > 40) {
+                                            val preJump = if (delta > 0) {
+                                                (target - 32).coerceAtLeast(0)
+                                            } else {
+                                                (target + 32).coerceAtMost(maxIdx)
+                                            }
+                                            gridState.scrollToItem(preJump)
+                                        }
+                                        gridState.animateScrollToItem(target)
                                     }
                                 }
-                                .padding(horizontal = horizPad, vertical = 6.dp),
+                                .padding(horizontal = 11.dp, vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -593,4 +615,41 @@ fun SmsEmojiPicker(
             }
         }
     }
+}
+
+internal fun insertTextAtCursor(current: TextFieldValue, inserted: String): TextFieldValue {
+    val text = current.text
+    val start = current.selection.min.coerceIn(0, text.length)
+    val end = current.selection.max.coerceIn(0, text.length)
+    val newText = buildString(text.length - (end - start) + inserted.length) {
+        append(text, 0, start)
+        append(inserted)
+        append(text, end, text.length)
+    }
+    return TextFieldValue(
+        text = newText,
+        selection = TextRange(start + inserted.length)
+    )
+}
+
+internal fun deleteGraphemeAtCursor(current: TextFieldValue): TextFieldValue {
+    val text = current.text
+    if (text.isEmpty()) return current
+    val start = current.selection.min.coerceIn(0, text.length)
+    val end = current.selection.max.coerceIn(0, text.length)
+    if (end > start) {
+        return TextFieldValue(
+            text = text.removeRange(start, end),
+            selection = TextRange(start)
+        )
+    }
+    if (start == 0) return current
+    val bi = java.text.BreakIterator.getCharacterInstance()
+    bi.setText(text)
+    val prev = bi.preceding(start)
+    val deleteFrom = if (prev != java.text.BreakIterator.DONE && prev < start) prev else (start - 1).coerceAtLeast(0)
+    return TextFieldValue(
+        text = text.removeRange(deleteFrom, start),
+        selection = TextRange(deleteFrom)
+    )
 }

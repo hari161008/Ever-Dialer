@@ -229,10 +229,12 @@ fun UpdateAvailableDialog(
                 fontWeight = FontWeight.Bold
             )
             Text(
-                if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isPlayStore)
-                    "A newer version of Ever Dialer is available on Google Play."
-                else
-                    "A newer build of Ever Dialer is ready to download & explore.",
+                com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                    if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isPlayStore)
+                        "A newer version of Ever Dialer is available on Google Play."
+                    else
+                        "A newer build of Ever Dialer is ready to download & explore."
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -273,7 +275,9 @@ fun UpdateAvailableDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = accent)
             ) {
                 Text(
-                    if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isPlayStore) "Open Playstore" else "View Update",
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                        if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isPlayStore) "Open Playstore" else "View Update"
+                    ),
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.width(8.dp))

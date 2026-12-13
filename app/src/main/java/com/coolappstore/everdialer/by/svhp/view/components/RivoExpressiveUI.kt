@@ -1392,19 +1392,13 @@ fun RivoListItem(
                     forcePersonIcon = avatarForcePersonIcon,
                     obeySolidIcons = avatarObeySolidIcons,
                     size = 48.dp,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .onGloballyPositioned { coords -> avatarCoords = coords }
-                        .then(
-                            if (onAvatarClick != null)
-                                Modifier
-                                     .clip(CircleShape)
-                                     .combinedClickable(onClick = {
-                                         recordAvatarClick()
-                                         onAvatarClick()
-                                     })
-                            else Modifier
-                        )
+                    modifier = Modifier.onGloballyPositioned { coords -> avatarCoords = coords },
+                    onClick = if (onAvatarClick != null) {
+                        {
+                            recordAvatarClick()
+                            onAvatarClick()
+                        }
+                    } else null
                 )
                 Spacer(modifier = Modifier.width(16.dp))
             } else if (leadingIcon != null) {

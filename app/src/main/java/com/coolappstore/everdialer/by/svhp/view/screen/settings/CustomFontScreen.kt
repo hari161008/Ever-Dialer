@@ -794,13 +794,13 @@ fun CustomFontScreen(
                                     }
                             ) {
                                 Text(
-                                    text = if (customFile != null) "Imported Font (${customFile.name})" else "Pick external .ttf file",
+                                    text = if (customFile != null) com.coolappstore.everdialer.by.svhp.controller.util.tr("Imported Font (${customFile.name})") else com.coolappstore.everdialer.by.svhp.controller.util.tr("Pick external .ttf file"),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isCustomFileActive) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isCustomFileActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = if (customFile != null) "Tap to activate or replace" else "Load any TrueType font from device storage",
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (customFile != null) "Tap to activate or replace" else "Load any TrueType font from device storage"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1061,7 +1061,7 @@ fun FontInfoLicenseDialog(
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = if (showFullLicense) "Hide text" else "Show license text",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (showFullLicense) "Hide text" else "Show license text"),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }

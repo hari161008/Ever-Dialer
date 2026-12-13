@@ -562,15 +562,17 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                             }
                                         }
                                         Text(
-                                            text = when (mode) {
-                                                "all" -> "Lock required for every incoming call"
-                                                "specified" -> if (selectedContactCount > 0)
-                                                    "$selectedContactCount contact${if (selectedContactCount != 1) "s" else ""} will require authentication to answer"
-                                                else "Choose contacts that require authentication to answer"
-                                                else -> if (selectedContactCount > 0)
-                                                    "$selectedContactCount contact${if (selectedContactCount != 1) "s" else ""} excluded from lock"
-                                                else "Choose contacts to skip the authentication lock"
-                                            },
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                                when (mode) {
+                                                    "all" -> "Lock required for every incoming call"
+                                                    "specified" -> if (selectedContactCount > 0)
+                                                        "$selectedContactCount contact${if (selectedContactCount != 1) "s" else ""} will require authentication to answer"
+                                                    else "Choose contacts that require authentication to answer"
+                                                    else -> if (selectedContactCount > 0)
+                                                        "$selectedContactCount contact${if (selectedContactCount != 1) "s" else ""} excluded from lock"
+                                                    else "Choose contacts to skip the authentication lock"
+                                                }
+                                            ),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -592,9 +594,11 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        if (selectedContactCount > 0)
-                                            "Edit Selection  ·  $selectedContactCount selected"
-                                        else "Select Contacts"
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                            if (selectedContactCount > 0)
+                                                "Edit Selection  ·  $selectedContactCount selected"
+                                            else "Select Contacts"
+                                        )
                                     )
                                 }
                             }
@@ -939,7 +943,7 @@ private fun ContactPickerDialog(
                             Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = "Done  ·  $selectedContactCount selected",
+                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Done  ·  $selectedContactCount selected"),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
