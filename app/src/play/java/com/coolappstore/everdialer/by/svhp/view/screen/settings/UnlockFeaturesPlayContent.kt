@@ -12,12 +12,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -78,7 +76,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -95,12 +92,14 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
+import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.ScrollHapticsEffect
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
+import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
 import com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape
 import com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.ExpressiveShapeHolder
@@ -135,6 +134,10 @@ fun UnlockFeaturesPlayScreen(
     ScrollHapticsEffect(listState)
 
     val proState by PlayProManager.state.collectAsState()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val showEasterEgg = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, false)
+    }
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Monthly (default), 1 = Forever
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
@@ -190,7 +193,6 @@ fun UnlockFeaturesPlayScreen(
         else -> "Off · Try every feature free for 10 min"
     }
     val isTrialSwitchEnabled = isTrialActive || proState.canStartTrial
-    val isDarkTheme = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
 
     ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
         RivoSettingsScaffold(
@@ -221,10 +223,7 @@ fun UnlockFeaturesPlayScreen(
                 if (proState.isPurchasedPro) {
                     item(key = "unlocked_active_banner") {
                         RivoAnimatedSection(delayMs = 0L) {
-                            UnlockedActiveBannerCard(
-                                cardShape = cardShape,
-                                pillShape = pillShape
-                            )
+                            UnlockedActiveBannerCard(cardShape = cardShape)
                         }
                     }
                 }
@@ -232,12 +231,7 @@ fun UnlockFeaturesPlayScreen(
                 // ── 1. What it unlocks? ────────────────────────────────────────
                 item(key = "what_it_unlocks") {
                     RivoAnimatedSection(delayMs = 0L) {
-                        ColorfulGradientCard(
-                            shape = cardShape,
-                            lightColors = listOf(Color(0xFFF3E2FF), Color(0xFFE3E9FF)),
-                            darkColors = listOf(Color(0xFF332149), Color(0xFF212B4A)),
-                            borderColor = Color(0xFF9C27B0).copy(alpha = if (isDarkTheme) 0.34f else 0.22f)
-                        ) {
+                        RivoExpressiveCard(shape = cardShape) {
                             RivoListItem(
                                 headline = "What it unlocks?",
                                 supporting = "View All The Unlockable Features",
@@ -250,34 +244,40 @@ fun UnlockFeaturesPlayScreen(
                     }
                 }
 
-                // ── 2. Unlock All for 1 hr / 30 min / 10 min ───────────────────
-                item(key = "free_trial_toggle") {
-                    RivoAnimatedSection(delayMs = 30L) {
-                        ColorfulGradientCard(
-                            shape = cardShape,
-                            lightColors = if (isTrialActive) {
-                                listOf(Color(0xFFC5F6E5), Color(0xFFC9ECFF))
-                            } else {
-                                listOf(Color(0xFFD9F7EE), Color(0xFFE0F2FF))
-                            },
-                            darkColors = if (isTrialActive) {
-                                listOf(Color(0xFF103F34), Color(0xFF123247))
-                            } else {
-                                listOf(Color(0xFF14352F), Color(0xFF172C3D))
-                            },
-                            borderColor = Color(0xFF009688).copy(alpha = if (isDarkTheme) 0.36f else 0.24f)
-                        ) {
-                            RivoSwitchListItem(
-                                headline = trialHeadline,
-                                supporting = trialSupporting,
-                                leadingIcon = Icons.Outlined.Timer,
-                                iconContainerColor = Color(0xFF009688),
-                                checked = isTrialActive,
-                                enabled = isTrialSwitchEnabled,
-                                onCheckedChange = { enabled ->
-                                    PlayProManager.setTrialEnabled(context, enabled)
-                                }
-                            )
+                // ── 2. Free trial toggle OR Easter Egg toggle when unlocked ────
+                if (proState.isPurchasedPro) {
+                    item(key = "easter_egg_toggle") {
+                        RivoAnimatedSection(delayMs = 30L) {
+                            RivoExpressiveCard(shape = cardShape) {
+                                RivoSwitchListItem(
+                                    headline = "Show Easter Egg on Settings Screens",
+                                    supporting = "Show a hidden easter egg on settings screens",
+                                    leadingIcon = Icons.Outlined.AutoAwesome,
+                                    iconContainerColor = Color(0xFF7E57C2),
+                                    checked = showEasterEgg,
+                                    onCheckedChange = { enabled ->
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, enabled)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    item(key = "free_trial_toggle") {
+                        RivoAnimatedSection(delayMs = 30L) {
+                            RivoExpressiveCard(shape = cardShape) {
+                                RivoSwitchListItem(
+                                    headline = trialHeadline,
+                                    supporting = trialSupporting,
+                                    leadingIcon = Icons.Outlined.Timer,
+                                    iconContainerColor = Color(0xFF009688),
+                                    checked = isTrialActive,
+                                    enabled = isTrialSwitchEnabled,
+                                    onCheckedChange = { enabled ->
+                                        PlayProManager.setTrialEnabled(context, enabled)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -285,24 +285,11 @@ fun UnlockFeaturesPlayScreen(
                 // ── 3. Pill tabs (Monthly default, Forever) ────────────────────
                 item(key = "plan_pills") {
                     RivoAnimatedSection(delayMs = 60L) {
-                        val pillContainerBrush = Brush.linearGradient(
-                            if (isDarkTheme) {
-                                listOf(Color(0xFF28203D), Color(0xFF1B2E3C))
-                            } else {
-                                listOf(Color(0xFFEDE4FF), Color(0xFFDFF1FF))
-                            }
-                        )
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(pillShape)
-                                .background(pillContainerBrush)
-                                .border(
-                                    width = 1.dp,
-                                    color = if (isDarkTheme) Color(0xFF6B5BA6).copy(alpha = 0.35f)
-                                    else Color(0xFF7C4DFF).copy(alpha = 0.18f),
-                                    shape = pillShape
-                                )
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                 .padding(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
@@ -312,19 +299,13 @@ fun UnlockFeaturesPlayScreen(
                             )
                             tabs.forEachIndexed { index, (label, icon) ->
                                 val isSelected = selectedTab == index
-                                val activeTabColor = if (index == 0) {
-                                    if (isDarkTheme) Color(0xFF7356F0) else Color(0xFF6242E8)
-                                } else {
-                                    if (isDarkTheme) Color(0xFF009E8E) else Color(0xFF00897B)
-                                }
-                                val inactiveFgColor = if (isDarkTheme) Color(0xFFD5CEE8) else Color(0xFF423A59)
                                 val bgAnim by animateColorAsState(
-                                    targetValue = if (isSelected) activeTabColor else Color.Transparent,
+                                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                                     label = "unlockPillBg_$index"
                                 )
                                 val fgAnim by animateColorAsState(
-                                    targetValue = if (isSelected) Color.White else inactiveFgColor,
+                                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                                     label = "unlockPillFg_$index"
                                 )
@@ -427,53 +408,14 @@ fun UnlockFeaturesPlayScreen(
 }
 
 @Composable
-private fun ColorfulGradientCard(
-    shape: RoundedCornerShape,
-    lightColors: List<Color>,
-    darkColors: List<Color>,
-    borderColor: Color,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-    val colors = if (isDark) darkColors else lightColors
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Brush.linearGradient(colors))
-            .border(width = 1.dp, color = borderColor, shape = shape)
-            .padding(contentPadding)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content
-        )
-    }
-}
-
-@Composable
 private fun UnlockedActiveBannerCard(
-    cardShape: RoundedCornerShape,
-    pillShape: RoundedCornerShape
+    cardShape: RoundedCornerShape
 ) {
     val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-    val bgColors = if (isDark) {
-        listOf(Color(0xFF0E3D2F), Color(0xFF10344A), Color(0xFF272252))
-    } else {
-        listOf(Color(0xFFC2F5DC), Color(0xFFB7ECF4), Color(0xFFDAD5FF))
-    }
-    val fgColor = if (isDark) Color(0xFFD7FDE9) else Color(0xFF083525)
-    val badgeBg = if (isDark) Color(0xFF34D399) else Color(0xFF059669)
-    val badgeIconTint = if (isDark) Color(0xFF052E20) else Color.White
-    val statusPillBg = if (isDark) Color(0xFF1D5C47) else Color(0xFFFFFFFF).copy(alpha = 0.72f)
-    val statusPillFg = if (isDark) Color(0xFFA7F3D0) else Color(0xFF065F46)
-    val borderColor = if (isDark) {
-        Color(0xFF4ADE80).copy(alpha = 0.30f)
-    } else {
-        Color(0xFF059669).copy(alpha = 0.24f)
-    }
+    val bgColor = if (isDark) Color(0xFF1B332A) else Color(0xFFDDEEE4)
+    val fgColor = if (isDark) Color(0xFFD5EDE1) else Color(0xFF173D2D)
+    val badgeBg = if (isDark) Color(0xFF5FB08F) else Color(0xFF3E8E6E)
+    val badgeIconTint = if (isDark) Color(0xFF0E241C) else Color.White
 
     val infiniteTransition = rememberInfiniteTransition(label = "unlockedBannerLive")
     val liveScale by infiniteTransition.animateFloat(
@@ -499,13 +441,12 @@ private fun UnlockedActiveBannerCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(Brush.linearGradient(bgColors))
-            .border(width = 1.dp, color = borderColor, shape = cardShape)
+            .background(bgColor)
     ) {
         Icon(
             imageVector = Icons.Outlined.Verified,
             contentDescription = null,
-            tint = fgColor.copy(alpha = 0.11f),
+            tint = fgColor.copy(alpha = 0.10f),
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .offset(x = 16.dp, y = 10.dp)
@@ -515,16 +456,6 @@ private fun UnlockedActiveBannerCard(
                     scaleX = liveScale
                     scaleY = liveScale
                 }
-        )
-
-        Icon(
-            imageVector = Icons.Outlined.AutoAwesome,
-            contentDescription = null,
-            tint = fgColor.copy(alpha = 0.22f),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 14.dp, end = 16.dp)
-                .size(22.dp)
         )
 
         Row(
@@ -551,32 +482,8 @@ private fun UnlockedActiveBannerCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Surface(
-                    shape = pillShape,
-                    color = statusPillBg
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.AutoAwesome,
-                            contentDescription = null,
-                            tint = statusPillFg,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = tr("Unlocked"),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = statusPillFg
-                        )
-                    }
-                }
-
                 Text(
                     text = tr("All Features Unlocked"),
                     style = MaterialTheme.typography.titleMedium.copy(
@@ -589,7 +496,7 @@ private fun UnlockedActiveBannerCard(
                 Text(
                     text = tr("All features are unlocked and ready on this account."),
                     style = MaterialTheme.typography.bodySmall,
-                    color = fgColor.copy(alpha = 0.85f)
+                    color = fgColor.copy(alpha = 0.84f)
                 )
             }
         }
@@ -597,12 +504,10 @@ private fun UnlockedActiveBannerCard(
 }
 
 private data class ExpressiveCardTheme(
-    val lightBgStart: Color,
-    val lightBgEnd: Color,
+    val lightBg: Color,
     val lightFg: Color,
     val lightPillBg: Color,
-    val darkBgStart: Color,
-    val darkBgEnd: Color,
+    val darkBg: Color,
     val darkFg: Color,
     val darkPillBg: Color,
     val icon: ImageVector,
@@ -611,107 +516,91 @@ private data class ExpressiveCardTheme(
 
 private val EXPRESSIVE_CARD_STYLES by lazy {
     listOf(
-        // 0: Tangerine / Warm Amber
+        // 0: Soft Apricot / Warm Sand
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFFFD8A8),
-            lightBgEnd = Color(0xFFFFC285),
-            lightFg = Color(0xFF5A2800),
-            lightPillBg = Color(0xFFF7AF6A),
-            darkBgStart = Color(0xFF4A280D),
-            darkBgEnd = Color(0xFF381E0B),
-            darkFg = Color(0xFFFFE0BA),
-            darkPillBg = Color(0xFF6B3C15),
+            lightBg = Color(0xFFF3E2CE),
+            lightFg = Color(0xFF573818),
+            lightPillBg = Color(0xFFE3CCB0),
+            darkBg = Color(0xFF3B2C1E),
+            darkFg = Color(0xFFF2DFC9),
+            darkPillBg = Color(0xFF4F3C2B),
             icon = Icons.Outlined.WorkspacePremium,
             badgeShape = PetalMaterialShapes.Cookie9Sided
         ),
-        // 1: Rose / Berry Pink
+        // 1: Dusty Rose / Blush
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFFFD1DC),
-            lightBgEnd = Color(0xFFFFB6C9),
-            lightFg = Color(0xFF5E112B),
-            lightPillBg = Color(0xFFF79BB4),
-            darkBgStart = Color(0xFF4A1728),
-            darkBgEnd = Color(0xFF361220),
-            darkFg = Color(0xFFFFD6E2),
-            darkPillBg = Color(0xFF6D243C),
+            lightBg = Color(0xFFF2DCE2),
+            lightFg = Color(0xFF572434),
+            lightPillBg = Color(0xFFE2C3CC),
+            darkBg = Color(0xFF3B242B),
+            darkFg = Color(0xFFF2D9E0),
+            darkPillBg = Color(0xFF4F333C),
             icon = Icons.Outlined.Payments,
             badgeShape = PetalMaterialShapes.Sunny
         ),
-        // 2: Mint / Emerald Green
+        // 2: Soft Sage / Mint
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFC6F5D8),
-            lightBgEnd = Color(0xFFA6EBC1),
-            lightFg = Color(0xFF0B4223),
-            lightPillBg = Color(0xFF8CDCA9),
-            darkBgStart = Color(0xFF123D26),
-            darkBgEnd = Color(0xFF0D2E1D),
-            darkFg = Color(0xFFC7F7DA),
-            darkPillBg = Color(0xFF1C5C39),
+            lightBg = Color(0xFFD8EBE0),
+            lightFg = Color(0xFF1F452E),
+            lightPillBg = Color(0xFFBDD9C9),
+            darkBg = Color(0xFF1F3629),
+            darkFg = Color(0xFFD4EBDD),
+            darkPillBg = Color(0xFF2D4A3A),
             icon = Icons.Outlined.AutoAwesome,
             badgeShape = PetalMaterialShapes.Cookie7Sided
         ),
-        // 3: Sky / Azure Blue
+        // 3: Powder Sky / Slate Blue
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFC8E7FF),
-            lightBgEnd = Color(0xFFA8D8FF),
-            lightFg = Color(0xFF0C3559),
-            lightPillBg = Color(0xFF8CC6F7),
-            darkBgStart = Color(0xFF13314D),
-            darkBgEnd = Color(0xFF0E243B),
-            darkFg = Color(0xFFCBE8FF),
-            darkPillBg = Color(0xFF1D4B75),
+            lightBg = Color(0xFFD7E6F3),
+            lightFg = Color(0xFF1E3B54),
+            lightPillBg = Color(0xFFBCD3E6),
+            darkBg = Color(0xFF1F3040),
+            darkFg = Color(0xFFD4E4F2),
+            darkPillBg = Color(0xFF2C4257),
             icon = Icons.Outlined.Diamond,
             badgeShape = PetalMaterialShapes.Cookie6Sided
         ),
-        // 4: Lavender / Electric Violet
+        // 4: Muted Lavender / Iris
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFE2D4FF),
-            lightBgEnd = Color(0xFFCEBAFF),
-            lightFg = Color(0xFF311666),
-            lightPillBg = Color(0xFFBA9FF7),
-            darkBgStart = Color(0xFF2D1C4F),
-            darkBgEnd = Color(0xFF22153D),
-            darkFg = Color(0xFFE5D9FF),
-            darkPillBg = Color(0xFF432A75),
+            lightBg = Color(0xFFE6DFF2),
+            lightFg = Color(0xFF39295C),
+            lightPillBg = Color(0xFFD1C6E6),
+            darkBg = Color(0xFF2E2640),
+            darkFg = Color(0xFFE4DCF2),
+            darkPillBg = Color(0xFF403657),
             icon = Icons.Outlined.Verified,
             badgeShape = PetalMaterialShapes.Cookie10Sided
         ),
-        // 5: Teal / Aqua Cyan
+        // 5: Soft Seafoam / Teal
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFBDF2F0),
-            lightBgEnd = Color(0xFF9CE7E5),
-            lightFg = Color(0xFF083D3C),
-            lightPillBg = Color(0xFF7FD6D4),
-            darkBgStart = Color(0xFF103B3B),
-            darkBgEnd = Color(0xFF0B2C2C),
-            darkFg = Color(0xFFC2F5F3),
-            darkPillBg = Color(0xFF195959),
+            lightBg = Color(0xFFD4EAE9),
+            lightFg = Color(0xFF194241),
+            lightPillBg = Color(0xFFBAD9D7),
+            darkBg = Color(0xFF1D3535),
+            darkFg = Color(0xFFD2EAE9),
+            darkPillBg = Color(0xFF2A4A4A),
             icon = Icons.Outlined.StarOutline,
             badgeShape = PetalMaterialShapes.VerySunny
         ),
-        // 6: Sunny Gold / Citrus
+        // 6: Buttercream / Soft Amber
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFFFF0A6),
-            lightBgEnd = Color(0xFFFFE27A),
-            lightFg = Color(0xFF4D3900),
-            lightPillBg = Color(0xFFF5CE56),
-            darkBgStart = Color(0xFF42350B),
-            darkBgEnd = Color(0xFF312708),
-            darkFg = Color(0xFFFFF1B5),
-            darkPillBg = Color(0xFF634F12),
+            lightBg = Color(0xFFF3ECC9),
+            lightFg = Color(0xFF4A3D14),
+            lightPillBg = Color(0xFFE3D8AA),
+            darkBg = Color(0xFF38321B),
+            darkFg = Color(0xFFF0E7C5),
+            darkPillBg = Color(0xFF4C4427),
             icon = Icons.Outlined.AutoAwesome,
             badgeShape = PetalMaterialShapes.Cookie12Sided
         ),
-        // 7: Coral / Sunset Peach
+        // 7: Soft Coral / Terracotta Tint
         ExpressiveCardTheme(
-            lightBgStart = Color(0xFFFFD4C4),
-            lightBgEnd = Color(0xFFFFBCA6),
-            lightFg = Color(0xFF5C1C0A),
-            lightPillBg = Color(0xFFF7A188),
-            darkBgStart = Color(0xFF4A1F14),
-            darkBgEnd = Color(0xFF36170F),
-            darkFg = Color(0xFFFFD8CA),
-            darkPillBg = Color(0xFF6E2F1F),
+            lightBg = Color(0xFFF2DDD6),
+            lightFg = Color(0xFF572B1E),
+            lightPillBg = Color(0xFFE3C6BC),
+            darkBg = Color(0xFF3B2721),
+            darkFg = Color(0xFFF2DCD4),
+            darkPillBg = Color(0xFF4F362E),
             icon = Icons.Outlined.Diamond,
             badgeShape = PetalMaterialShapes.Flower
         )
@@ -731,10 +620,7 @@ private fun ExpressivePriceCard(
     val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val style = EXPRESSIVE_CARD_STYLES[index % EXPRESSIVE_CARD_STYLES.size]
 
-    val bgBrush = Brush.linearGradient(
-        if (isDark) listOf(style.darkBgStart, style.darkBgEnd)
-        else listOf(style.lightBgStart, style.lightBgEnd)
-    )
+    val containerBg = if (isDark) style.darkBg else style.lightBg
     val fgColor = if (isDark) style.darkFg else style.lightFg
     val pillBg = if (isDark) style.darkPillBg else style.lightPillBg
 
@@ -771,12 +657,7 @@ private fun ExpressivePriceCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(bgBrush)
-            .border(
-                width = 1.dp,
-                color = fgColor.copy(alpha = if (isDark) 0.16f else 0.12f),
-                shape = cardShape
-            )
+            .background(containerBg)
             .clickable {
                 if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
                     performAppHaptic(
@@ -788,21 +669,6 @@ private fun ExpressivePriceCard(
                 onClick()
             }
     ) {
-        // Soft expressive shape backdrop behind watermark
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .offset(x = 18.dp, y = 10.dp)
-                .size(126.dp)
-                .graphicsLayer {
-                    rotationZ = -liveRotation * 0.5f
-                    scaleX = liveScale
-                    scaleY = liveScale
-                }
-                .clip(style.badgeShape.toShape())
-                .background(fgColor.copy(alpha = 0.06f))
-        )
-
         // Large live animated watermark icon on the right
         Icon(
             imageVector = style.icon,
@@ -1031,50 +897,17 @@ fun WhatItUnlocksPlayScreen(navigator: DestinationsNavigator) {
             ) {
                 item(key = "header") {
                     RivoAnimatedSection(delayMs = 0L) {
-                        ColorfulGradientCard(
-                            shape = cardShape,
-                            lightColors = listOf(Color(0xFFE7DCFF), Color(0xFFD2EEFF), Color(0xFFD5F7EC)),
-                            darkColors = listOf(Color(0xFF2B204A), Color(0xFF17324A), Color(0xFF133B34)),
-                            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = if (isDarkTheme) 0.30f else 0.18f)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(PetalMaterialShapes.Cookie9Sided.toShape())
-                                        .background(
-                                            if (isDarkTheme) Color(0xFF7C5DFA) else Color(0xFF6242E8)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.AutoAwesome,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Text(
-                                        text = tr("Unlockable Features"),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = tr("Tap any feature to open its setting"),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
+                        Column(modifier = Modifier.padding(start = 12.dp, bottom = 2.dp)) {
+                            Text(
+                                text = tr("Unlockable Features"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor()
+                            )
+                            Text(
+                                text = tr("Tap any feature to open its setting"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -1083,19 +916,17 @@ fun WhatItUnlocksPlayScreen(navigator: DestinationsNavigator) {
                     items = unlockableItems,
                     key = { _, item -> item.key }
                 ) { index, item ->
-                    val itemArgb = item.iconColor.toArgb()
-                    val tintStart = Color(
-                        ColorUtils.blendARGB(surfaceBaseArgb, itemArgb, if (isDarkTheme) 0.24f else 0.14f)
-                    )
-                    val tintEnd = Color(
-                        ColorUtils.blendARGB(surfaceBaseArgb, itemArgb, if (isDarkTheme) 0.12f else 0.06f)
+                    val solidTint = Color(
+                        ColorUtils.blendARGB(
+                            surfaceBaseArgb,
+                            item.iconColor.toArgb(),
+                            if (isDarkTheme) 0.11f else 0.06f
+                        )
                     )
                     RivoAnimatedSection(delayMs = (20L + index * 15L).coerceAtMost(240L)) {
-                        ColorfulGradientCard(
+                        RivoExpressiveCard(
                             shape = cardShape,
-                            lightColors = listOf(tintStart, tintEnd),
-                            darkColors = listOf(tintStart, tintEnd),
-                            borderColor = item.iconColor.copy(alpha = if (isDarkTheme) 0.34f else 0.24f)
+                            containerColor = solidTint
                         ) {
                             RivoListItem(
                                 headline = item.title,

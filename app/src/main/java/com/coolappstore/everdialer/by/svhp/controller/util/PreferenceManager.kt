@@ -1804,6 +1804,7 @@ class PreferenceManager(context: Context) {
         const val KEY_LG_SETTINGS_TOP_BAR      = "lg_settings_top_bar"
         const val KEY_SETTINGS_HEADER_AT_BOTTOM = "settings_header_at_bottom"
         const val KEY_SETTINGS_HEADER_ALIGNMENT = "settings_header_alignment"
+        const val KEY_SHOW_EASTER_EGG_ON_SETTINGS = "show_easter_egg_on_settings"
         const val KEY_BLUR_EFFECTS            = "blur_effects_ui"
         // Material Blur effect elements
         const val KEY_BLUR_BOTTOM_NAV          = "blur_bottom_nav"
