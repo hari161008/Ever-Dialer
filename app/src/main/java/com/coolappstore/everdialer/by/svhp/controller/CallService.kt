@@ -393,7 +393,11 @@ class CallService : InCallService() {
         // Fallback list of known third-party VoIP packages in case any OEM/API reports them
         // without PROPERTY_SELF_MANAGED.
         private val SELF_MANAGED_THIRD_PARTY_PACKAGES = WHATSAPP_PACKAGES + setOf(
-            "com.snapchat.android"
+            "com.snapchat.android",
+            // Zoom registers its meetings as an outgoing Telecom call through
+            // us.zoom.videomeetings/com.zipow.zauto.service.PhoneConnectionService; it is not
+            // a phone call and must not open the Ever Dialer call screen.
+            "us.zoom.videomeetings"
         )
 
         /**
