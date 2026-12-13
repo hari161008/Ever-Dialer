@@ -258,6 +258,7 @@ object PlayProManager {
     val state: StateFlow<ProStatusState> = _state.asStateFlow()
 
     private val _isUnlocked = MutableStateFlow(false)
+    private val _isPurchasedPro = MutableStateFlow(false)
 
     @Volatile
     private var appContext: Context? = null
@@ -295,6 +296,11 @@ object PlayProManager {
     fun observeProUnlocked(context: Context): StateFlow<Boolean> {
         syncFromPrefs(context.applicationContext, resetIfLocked = false)
         return _isUnlocked.asStateFlow()
+    }
+
+    fun observePurchasedPro(context: Context): StateFlow<Boolean> {
+        syncFromPrefs(context.applicationContext, resetIfLocked = false)
+        return _isPurchasedPro.asStateFlow()
     }
 
     fun isProUnlocked(context: Context): Boolean {
@@ -434,6 +440,7 @@ object PlayProManager {
             activeTrialMinutes = activeMinutes
         )
         _state.value = updated
+        _isPurchasedPro.value = purchased
         val unlockedNow = updated.isProUnlocked(now)
         _isUnlocked.value = unlockedNow
 

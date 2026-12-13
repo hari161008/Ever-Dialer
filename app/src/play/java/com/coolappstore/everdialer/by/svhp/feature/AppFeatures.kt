@@ -29,6 +29,9 @@ object AppFeatures {
     fun observeProUnlocked(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> =
         com.coolappstore.everdialer.by.svhp.billing.PlayProManager.observeProUnlocked(context)
 
+    fun observeProPurchased(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> =
+        com.coolappstore.everdialer.by.svhp.billing.PlayProManager.observePurchasedPro(context)
+
     fun isProUnlocked(context: Context): Boolean =
         com.coolappstore.everdialer.by.svhp.billing.PlayProManager.isProUnlocked(context)
 

@@ -64,6 +64,7 @@ import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,6 +76,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -95,7 +97,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold
-import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch
 import com.coolappstore.everdialer.by.svhp.view.components.ScrollHapticsEffect
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
@@ -136,7 +138,7 @@ fun UnlockFeaturesPlayScreen(
     val proState by PlayProManager.state.collectAsState()
     val settingsVer by prefs.settingsChanged.collectAsState()
     val showEasterEgg = remember(settingsVer) {
-        prefs.getBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, false)
+        prefs.getBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, true)
     }
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Monthly (default), 1 = Forever
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -231,16 +233,28 @@ fun UnlockFeaturesPlayScreen(
                 // ── 1. What it unlocks? ────────────────────────────────────────
                 item(key = "what_it_unlocks") {
                     RivoAnimatedSection(delayMs = 0L) {
-                        RivoExpressiveCard(shape = cardShape) {
-                            RivoListItem(
-                                headline = "What it unlocks?",
-                                supporting = "View All The Unlockable Features",
-                                leadingIcon = Icons.Outlined.AutoAwesome,
-                                iconContainerColor = Color(0xFF9C27B0),
-                                trailingIcon = Icons.Default.ChevronRight,
-                                onClick = onOpenWhatItUnlocks
-                            )
-                        }
+                        ExpressiveActionRowCard(
+                            headline = "What it unlocks?",
+                            supporting = "View All The Unlockable Features",
+                            icon = Icons.Outlined.AutoAwesome,
+                            badgeShape = PetalMaterialShapes.Cookie7Sided,
+                            lightBg = Color(0xFFECE6F5),
+                            lightFg = Color(0xFF33224D),
+                            lightBadgeBg = Color(0xFF7E57C2),
+                            darkBg = Color(0xFF292336),
+                            darkFg = Color(0xFFE7DDF7),
+                            darkBadgeBg = Color(0xFF9575CD),
+                            cardShape = cardShape,
+                            onClick = onOpenWhatItUnlocks,
+                            trailing = { fgColor ->
+                                Icon(
+                                    imageVector = Icons.Default.ChevronRight,
+                                    contentDescription = null,
+                                    tint = fgColor.copy(alpha = 0.72f),
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        )
                     }
                 }
 
@@ -248,36 +262,79 @@ fun UnlockFeaturesPlayScreen(
                 if (proState.isPurchasedPro) {
                     item(key = "easter_egg_toggle") {
                         RivoAnimatedSection(delayMs = 30L) {
-                            RivoExpressiveCard(shape = cardShape) {
-                                RivoSwitchListItem(
-                                    headline = "Show Easter Egg on Settings Screens",
-                                    supporting = "Show a hidden easter egg on settings screens",
-                                    leadingIcon = Icons.Outlined.AutoAwesome,
-                                    iconContainerColor = Color(0xFF7E57C2),
-                                    checked = showEasterEgg,
-                                    onCheckedChange = { enabled ->
-                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, enabled)
-                                    }
-                                )
-                            }
+                            ExpressiveActionRowCard(
+                                headline = "Show Easter Egg on Settings Screens",
+                                supporting = "Show banner behind top elements",
+                                icon = Icons.Outlined.AutoAwesome,
+                                badgeShape = PetalMaterialShapes.Sunny,
+                                lightBg = Color(0xFFE3EDF5),
+                                lightFg = Color(0xFF1B3347),
+                                lightBadgeBg = Color(0xFF4A7BB8),
+                                darkBg = Color(0xFF202C37),
+                                darkFg = Color(0xFFD7E6F4),
+                                darkBadgeBg = Color(0xFF6B9BD6),
+                                cardShape = cardShape,
+                                onClick = {
+                                    prefs.setBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, !showEasterEgg)
+                                },
+                                trailing = { _ ->
+                                    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+                                    RivoSwitch(
+                                        checked = showEasterEgg,
+                                        onCheckedChange = { enabled ->
+                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, enabled)
+                                        },
+                                        colors = SwitchDefaults.colors(
+                                            checkedThumbColor = if (isDark) Color(0xFF162433) else Color.White,
+                                            checkedTrackColor = if (isDark) Color(0xFF6B9BD6) else Color(0xFF4A7BB8),
+                                            checkedBorderColor = Color.Transparent,
+                                            uncheckedThumbColor = if (isDark) Color(0xFFB0B8C2) else Color(0xFF6B7280),
+                                            uncheckedTrackColor = if (isDark) Color(0xFF2E3A47) else Color(0xFFDCE3EC),
+                                            uncheckedBorderColor = Color.Transparent
+                                        )
+                                    )
+                                }
+                            )
                         }
                     }
                 } else {
                     item(key = "free_trial_toggle") {
                         RivoAnimatedSection(delayMs = 30L) {
-                            RivoExpressiveCard(shape = cardShape) {
-                                RivoSwitchListItem(
-                                    headline = trialHeadline,
-                                    supporting = trialSupporting,
-                                    leadingIcon = Icons.Outlined.Timer,
-                                    iconContainerColor = Color(0xFF009688),
-                                    checked = isTrialActive,
-                                    enabled = isTrialSwitchEnabled,
-                                    onCheckedChange = { enabled ->
-                                        PlayProManager.setTrialEnabled(context, enabled)
-                                    }
-                                )
-                            }
+                            ExpressiveActionRowCard(
+                                headline = trialHeadline,
+                                supporting = trialSupporting,
+                                icon = Icons.Outlined.Timer,
+                                badgeShape = PetalMaterialShapes.Cookie10Sided,
+                                lightBg = Color(0xFFE2EFEA),
+                                lightFg = Color(0xFF163D35),
+                                lightBadgeBg = Color(0xFF2E8B7A),
+                                darkBg = Color(0xFF1D302B),
+                                darkFg = Color(0xFFD2ECE5),
+                                darkBadgeBg = Color(0xFF52A898),
+                                cardShape = cardShape,
+                                enabled = isTrialSwitchEnabled,
+                                onClick = {
+                                    PlayProManager.setTrialEnabled(context, !isTrialActive)
+                                },
+                                trailing = { _ ->
+                                    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+                                    RivoSwitch(
+                                        checked = isTrialActive,
+                                        enabled = isTrialSwitchEnabled,
+                                        onCheckedChange = { enabled ->
+                                            PlayProManager.setTrialEnabled(context, enabled)
+                                        },
+                                        colors = SwitchDefaults.colors(
+                                            checkedThumbColor = if (isDark) Color(0xFF102420) else Color.White,
+                                            checkedTrackColor = if (isDark) Color(0xFF52A898) else Color(0xFF2E8B7A),
+                                            checkedBorderColor = Color.Transparent,
+                                            uncheckedThumbColor = if (isDark) Color(0xFFB0B8B6) else Color(0xFF6B7280),
+                                            uncheckedTrackColor = if (isDark) Color(0xFF2A3B36) else Color(0xFFD8E5E0),
+                                            uncheckedBorderColor = Color.Transparent
+                                        )
+                                    )
+                                }
+                            )
                         }
                     }
                 }
@@ -412,7 +469,7 @@ private fun UnlockedActiveBannerCard(
     cardShape: RoundedCornerShape
 ) {
     val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-    val bgColor = if (isDark) Color(0xFF1B332A) else Color(0xFFDDEEE4)
+    val bgColor = if (isDark) Color(0xFF1B332A) else Color(0xFFE4F2EA)
     val fgColor = if (isDark) Color(0xFFD5EDE1) else Color(0xFF173D2D)
     val badgeBg = if (isDark) Color(0xFF5FB08F) else Color(0xFF3E8E6E)
     val badgeIconTint = if (isDark) Color(0xFF0E241C) else Color.White
@@ -503,6 +560,98 @@ private fun UnlockedActiveBannerCard(
     }
 }
 
+@Composable
+private fun ExpressiveActionRowCard(
+    headline: String,
+    supporting: String,
+    icon: ImageVector,
+    badgeShape: ExpressiveShapeHolder,
+    lightBg: Color,
+    lightFg: Color,
+    lightBadgeBg: Color,
+    darkBg: Color,
+    darkFg: Color,
+    darkBadgeBg: Color,
+    cardShape: RoundedCornerShape,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+    trailing: @Composable (Color) -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val bgColor = if (isDark) darkBg else lightBg
+    val fgColor = if (isDark) darkFg else lightFg
+    val badgeBg = if (isDark) darkBadgeBg else lightBadgeBg
+    val badgeIconTint = if (isDark) Color(0xFF14181F) else Color.White
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(bgColor)
+            .then(if (!enabled) Modifier.alpha(0.45f) else Modifier)
+            .clickable(enabled = enabled) {
+                if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                    performAppHaptic(
+                        context,
+                        prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                        prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                    )
+                }
+                onClick()
+            }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(badgeShape.toShape())
+                    .background(badgeBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = badgeIconTint,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = tr(headline),
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = fgColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = tr(supporting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = fgColor.copy(alpha = 0.78f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            trailing(fgColor)
+        }
+    }
+}
+
 private data class ExpressiveCardTheme(
     val lightBg: Color,
     val lightFg: Color,
@@ -540,9 +689,9 @@ private val EXPRESSIVE_CARD_STYLES by lazy {
         ),
         // 2: Soft Sage / Mint
         ExpressiveCardTheme(
-            lightBg = Color(0xFFD8EBE0),
+            lightBg = Color(0xFFE3F1E8),
             lightFg = Color(0xFF1F452E),
-            lightPillBg = Color(0xFFBDD9C9),
+            lightPillBg = Color(0xFFCAE2D3),
             darkBg = Color(0xFF1F3629),
             darkFg = Color(0xFFD4EBDD),
             darkPillBg = Color(0xFF2D4A3A),
@@ -551,9 +700,9 @@ private val EXPRESSIVE_CARD_STYLES by lazy {
         ),
         // 3: Powder Sky / Slate Blue
         ExpressiveCardTheme(
-            lightBg = Color(0xFFD7E6F3),
+            lightBg = Color(0xFFE2EDF7),
             lightFg = Color(0xFF1E3B54),
-            lightPillBg = Color(0xFFBCD3E6),
+            lightPillBg = Color(0xFFC8DCEE),
             darkBg = Color(0xFF1F3040),
             darkFg = Color(0xFFD4E4F2),
             darkPillBg = Color(0xFF2C4257),
@@ -562,9 +711,9 @@ private val EXPRESSIVE_CARD_STYLES by lazy {
         ),
         // 4: Muted Lavender / Iris
         ExpressiveCardTheme(
-            lightBg = Color(0xFFE6DFF2),
+            lightBg = Color(0xFFEAE4F5),
             lightFg = Color(0xFF39295C),
-            lightPillBg = Color(0xFFD1C6E6),
+            lightPillBg = Color(0xFFD6CBEB),
             darkBg = Color(0xFF2E2640),
             darkFg = Color(0xFFE4DCF2),
             darkPillBg = Color(0xFF403657),
@@ -573,9 +722,9 @@ private val EXPRESSIVE_CARD_STYLES by lazy {
         ),
         // 5: Soft Seafoam / Teal
         ExpressiveCardTheme(
-            lightBg = Color(0xFFD4EAE9),
+            lightBg = Color(0xFFE0F1F0),
             lightFg = Color(0xFF194241),
-            lightPillBg = Color(0xFFBAD9D7),
+            lightPillBg = Color(0xFFC6E2E0),
             darkBg = Color(0xFF1D3535),
             darkFg = Color(0xFFD2EAE9),
             darkPillBg = Color(0xFF2A4A4A),

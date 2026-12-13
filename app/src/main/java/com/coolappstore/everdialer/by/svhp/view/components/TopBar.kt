@@ -4,10 +4,15 @@ import android.content.res.Configuration
 import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.platform.LocalContext
@@ -39,20 +44,25 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
+import com.coolappstore.everdialer.by.svhp.view.theme.SnigletFontFamily
 import com.ramcosta.composedestinations.generated.destinations.SearchScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -583,11 +593,17 @@ fun RivoSettingsScaffold(
     contentWindowInsets: WindowInsets = WindowInsets(0, 0, 0, 0),
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
     val settingsAtBottom = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, false)
     }
+    val isProPurchased by AppFeatures.observeProPurchased(context).collectAsState()
+    val showEasterEggEnabled = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, true)
+    }
+    val showEasterEggBanner = AppFeatures.isPlayStore && isProPurchased && showEasterEggEnabled
     val needTopBarBackdrop = remember(settingsVer) {
         val lg = prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) &&
             prefs.getBoolean(PreferenceManager.KEY_LG_SETTINGS_TOP_BAR, false)
@@ -625,16 +641,14 @@ fun RivoSettingsScaffold(
             contentColor = contentColor,
             contentWindowInsets = contentWindowInsets
         ) { padding ->
-            val effectivePadding = if (settingsAtBottom) {
-                PaddingValues(
-                    start = padding.calculateStartPadding(layoutDir),
-                    top = statusTop,
-                    end = padding.calculateEndPadding(layoutDir),
-                    bottom = padding.calculateBottomPadding()
-                )
-            } else {
-                padding
-            }
+            val baseTopPadding = if (settingsAtBottom) statusTop else padding.calculateTopPadding()
+            val bannerReserve = if (showEasterEggBanner) 52.dp else 0.dp
+            val effectivePadding = PaddingValues(
+                start = padding.calculateStartPadding(layoutDir),
+                top = baseTopPadding + bannerReserve,
+                end = padding.calculateEndPadding(layoutDir),
+                bottom = padding.calculateBottomPadding()
+            )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -648,7 +662,248 @@ fun RivoSettingsScaffold(
                         }
                     )
             ) {
+                if (showEasterEggBanner) {
+                    SettingsUnlockedEasterEggBanner(
+                        textTopPadding = baseTopPadding + 8.dp,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
+                }
                 content(effectivePadding)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsUnlockedEasterEggBanner(
+    textTopPadding: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier
+) {
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(surfaceColor.toArgb()) < 0.5
+    val paleBannerBg = Color(
+        androidx.core.graphics.ColorUtils.blendARGB(
+            surfaceColor.toArgb(),
+            primaryContainer.toArgb(),
+            if (isDark) 0.38f else 0.44f
+        )
+    )
+    val bannerFg = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = if (isDark) 0.88f else 0.84f)
+    val bannerShape = RoundedCornerShape(
+        topStart = 0.dp,
+        topEnd = 0.dp,
+        bottomStart = 36.dp,
+        bottomEnd = 36.dp
+    )
+    val infiniteTransition = rememberInfiniteTransition(label = "settingsEasterEggShapes")
+    val spinCw by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 7000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "easterSpinCw"
+    )
+    val spinCcw by infiniteTransition.animateFloat(
+        initialValue = 360f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 8200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "easterSpinCcw"
+    )
+    val rotSwing by infiniteTransition.animateFloat(
+        initialValue = -32f,
+        targetValue = 34f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "easterRotSwing"
+    )
+    val scaleFast by infiniteTransition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1.18f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "easterScaleFast"
+    )
+    val driftX by infiniteTransition.animateFloat(
+        initialValue = -14f,
+        targetValue = 14f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "easterDriftX"
+    )
+    val driftY by infiniteTransition.animateFloat(
+        initialValue = -11f,
+        targetValue = 11f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "easterDriftY"
+    )
+
+    val primaryShapeColor = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.15f else 0.10f)
+    val secondaryShapeColor = MaterialTheme.colorScheme.secondary.copy(alpha = if (isDark) 0.15f else 0.10f)
+    val tertiaryShapeColor = MaterialTheme.colorScheme.tertiary.copy(alpha = if (isDark) 0.16f else 0.11f)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .fillMaxHeight(0.25f),
+        shape = bannerShape,
+        color = paleBannerBg,
+        contentColor = bannerFg,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = null
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // 1. Top-left Cookie9Sided
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = (-12).dp, y = 20.dp)
+                    .size(72.dp)
+                    .graphicsLayer {
+                        rotationZ = spinCw
+                        scaleX = scaleFast
+                        scaleY = scaleFast
+                        translationX = driftX * 0.6f * density
+                        translationY = driftY * density
+                    }
+                    .clip(PetalMaterialShapes.Cookie9Sided.toShape())
+                    .background(primaryShapeColor)
+            )
+
+            // 2. Top-right Sunny
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 16.dp, y = 14.dp)
+                    .size(88.dp)
+                    .graphicsLayer {
+                        rotationZ = spinCcw
+                        scaleX = 2.03f - scaleFast
+                        scaleY = 2.03f - scaleFast
+                        translationX = -driftX * 0.5f * density
+                        translationY = -driftY * density
+                    }
+                    .clip(PetalMaterialShapes.Sunny.toShape())
+                    .background(tertiaryShapeColor)
+            )
+
+            // 3. Top-center-right SoftBurst
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(x = 64.dp, y = 28.dp)
+                    .size(48.dp)
+                    .graphicsLayer {
+                        rotationZ = rotSwing
+                        scaleX = scaleFast
+                        scaleY = scaleFast
+                        translationX = driftX * density
+                        translationY = -driftY * 0.8f * density
+                    }
+                    .clip(PetalMaterialShapes.SoftBurst.toShape())
+                    .background(secondaryShapeColor)
+            )
+
+            // 4. Center-left Star4Sided
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(x = 24.dp, y = 8.dp)
+                    .size(40.dp)
+                    .graphicsLayer {
+                        rotationZ = -rotSwing * 1.2f
+                        scaleX = 2.03f - scaleFast
+                        scaleY = 2.03f - scaleFast
+                        translationX = -driftX * 0.8f * density
+                        translationY = driftY * 0.7f * density
+                    }
+                    .clip(PetalMaterialShapes.Star4Sided.toShape())
+                    .background(tertiaryShapeColor)
+            )
+
+            // 5. Bottom-left Clover4Leaf
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .offset(x = 48.dp, y = 12.dp)
+                    .size(58.dp)
+                    .graphicsLayer {
+                        rotationZ = spinCcw
+                        scaleX = scaleFast
+                        scaleY = scaleFast
+                        translationX = driftX * density
+                        translationY = -driftY * 0.6f * density
+                    }
+                    .clip(PetalMaterialShapes.Clover4Leaf.toShape())
+                    .background(secondaryShapeColor)
+            )
+
+            // 6. Bottom-center Gem
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(x = (-16).dp, y = 10.dp)
+                    .size(46.dp)
+                    .graphicsLayer {
+                        rotationZ = rotSwing
+                        scaleX = 2.03f - scaleFast
+                        scaleY = 2.03f - scaleFast
+                        translationX = -driftX * density
+                        translationY = driftY * 0.8f * density
+                    }
+                    .clip(PetalMaterialShapes.Gem.toShape())
+                    .background(primaryShapeColor)
+            )
+
+            // 7. Bottom-right Flower
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = (-22).dp, y = 12.dp)
+                    .size(64.dp)
+                    .graphicsLayer {
+                        rotationZ = spinCw
+                        scaleX = scaleFast
+                        scaleY = scaleFast
+                        translationX = driftX * 0.7f * density
+                        translationY = driftY * 0.7f * density
+                    }
+                    .clip(PetalMaterialShapes.Flower.toShape())
+                    .background(primaryShapeColor)
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = textTopPadding, start = 20.dp, end = 20.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Text(
+                    text = "Say to all, \"I use unlocked Ever Dialer btw : ))\"",
+                    fontFamily = SnigletFontFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 19.sp,
+                    lineHeight = 23.sp,
+                    color = bannerFg,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

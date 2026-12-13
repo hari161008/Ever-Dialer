@@ -21,7 +21,9 @@ object AppFeatures {
     val isPlayStore: Boolean = false
 
     private val unlockedFlow = kotlinx.coroutines.flow.MutableStateFlow(true)
+    private val purchasedFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
     fun observeProUnlocked(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> = unlockedFlow
+    fun observeProPurchased(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> = purchasedFlow
     fun isProUnlocked(context: Context): Boolean = true
 
     fun init(application: Application) {
