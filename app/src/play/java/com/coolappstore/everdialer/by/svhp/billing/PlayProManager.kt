@@ -127,6 +127,7 @@ object PlayProManager {
         "CLP" to 0.087, "COP" to 0.0195, "PEN" to 22.6, "UYU" to 2.0, "BOB" to 12.3,
         "PYG" to 0.011, "CRC" to 0.167, "GTQ" to 11.0, "HNL" to 3.38, "NIO" to 2.31,
         "DOP" to 1.41, "JMD" to 0.54, "TTD" to 12.5, "PAB" to 85.0,
+        "BMD" to 85.0, "KYD" to 102.0, "BSD" to 85.0, "BBD" to 42.5, "AWG" to 47.5, "ANG" to 47.5,
         // Europe
         "EUR" to 92.0, "GBP" to 108.0, "CHF" to 97.0, "SEK" to 7.8, "NOK" to 7.7,
         "DKK" to 12.3, "ISK" to 0.61, "PLN" to 21.3, "CZK" to 3.6, "HUF" to 0.22,
@@ -141,7 +142,7 @@ object PlayProManager {
         "TZS" to 0.032, "UGX" to 0.023, "RWF" to 0.062, "XOF" to 0.14, "XAF" to 0.14,
         "MUR" to 1.83, "BWP" to 6.2, "NAD" to 4.7, "ZMW" to 3.1, "AOA" to 0.093,
         // Asia & Oceania
-        "JPY" to 0.56, "CNY" to 11.7, "HKD" to 10.9, "TWD" to 2.62, "KRW" to 0.061,
+        "JPY" to 0.56, "CNY" to 11.7, "HKD" to 10.9, "MOP" to 10.6, "TWD" to 2.62, "KRW" to 0.061,
         "SGD" to 63.0, "MYR" to 19.0, "THB" to 2.45, "IDR" to 0.0053, "PHP" to 1.45,
         "VND" to 0.0033, "KHR" to 0.021, "LAK" to 0.0039, "MMK" to 0.040, "BND" to 63.0,
         "PKR" to 0.30, "BDT" to 0.71, "LKR" to 0.29, "NPR" to 0.625, "BTN" to 1.0,
@@ -177,29 +178,32 @@ object PlayProManager {
     }
 
     /**
-     * Coffee-index-based regional pricing multipliers relative to India (`1.0x`).
-     * Tier-4 / emerging markets and India remain at `1.0x`.
+     * Balanced commercial regional pricing multipliers relative to India (`1.0x`),
+     * capped at `4.0x` for high-conversion utility pricing while keeping Tier-4 & India at `1.0x`.
      */
     private val countryMultipliers: Map<String, Double> = mapOf(
         // Base reference
         "IN" to 1.0,
-        // Switzerland & Liechtenstein (~₹462–₹776 coffee -> 6.0x)
-        "CH" to 6.0, "LI" to 6.0,
-        // Luxembourg, Norway & Nordic/High-cost peers (~₹379–₹656 coffee -> 5.0x)
-        "LU" to 5.0, "NO" to 5.0, "DK" to 5.0, "IS" to 5.0, "IE" to 5.0, "QA" to 5.0, "KW" to 5.0,
-        // USA (~₹351–₹582 coffee -> 4.5x)
-        "US" to 4.5,
-        // France & developed high-PPP peers (~₹314–₹526 coffee -> 4.0x)
-        "FR" to 4.0, "GB" to 4.0, "NL" to 4.0, "BE" to 4.0, "AT" to 4.0, "FI" to 4.0,
-        "SE" to 4.0, "CA" to 4.0, "AU" to 4.0, "NZ" to 4.0, "AE" to 4.0, "BH" to 4.0, "OM" to 4.0,
-        // Germany & peers (~₹231–₹379 coffee -> 3.0x)
-        "DE" to 3.0, "JP" to 3.0, "SA" to 3.0, "IL" to 3.0, "HK" to 3.0, "TW" to 3.0,
-        // Singapore & upper-mid peers (~₹166–₹286 coffee -> 2.5x)
-        "SG" to 2.5, "KR" to 2.5, "ES" to 2.5, "IT" to 2.5, "PT" to 2.5, "GR" to 2.5,
-        "PL" to 2.5, "CZ" to 2.5, "HU" to 2.5, "SK" to 2.5, "SI" to 2.5, "EE" to 2.5,
-        "LV" to 2.5, "LT" to 2.5, "HR" to 2.5, "RO" to 2.0, "BG" to 2.0,
-        "MY" to 2.0, "TH" to 2.0, "CL" to 2.0, "MX" to 2.0, "BR" to 2.0, "CN" to 2.0
-        // All Tier 4 / remaining countries default to 1.0x
+        // Tier 1 — Ultra-high-cost markets (4.0x max)
+        "CH" to 4.0, "LI" to 4.0, "LU" to 4.0, "NO" to 4.0, "DK" to 4.0, "IS" to 4.0,
+        "QA" to 4.0, "KW" to 4.0, "MC" to 4.0, "FO" to 4.0, "BM" to 4.0, "KY" to 4.0,
+        // Tier 1B — USA (3.5x)
+        "US" to 3.5,
+        // Tier 2 — Major developed markets (3.0x)
+        "DE" to 3.0, "FR" to 3.0, "GB" to 3.0, "IE" to 3.0, "NL" to 3.0, "BE" to 3.0,
+        "AT" to 3.0, "FI" to 3.0, "SE" to 3.0, "CA" to 3.0, "AU" to 3.0, "NZ" to 3.0,
+        "AE" to 3.0, "JP" to 3.0, "IL" to 3.0, "HK" to 3.0, "MO" to 3.0,
+        "AD" to 3.0, "SM" to 3.0, "VA" to 3.0, "GI" to 3.0, "IM" to 3.0, "JE" to 3.0, "GG" to 3.0, "GL" to 3.0,
+        // Tier 2B — High-mid developed & Gulf peers (2.5x)
+        "SG" to 2.5, "KR" to 2.5, "ES" to 2.5, "IT" to 2.5, "SA" to 2.5, "BH" to 2.5, "OM" to 2.5,
+        "TW" to 2.5, "BN" to 2.5, "MT" to 2.5, "CY" to 2.5, "SI" to 2.5, "EE" to 2.5, "CZ" to 2.5,
+        "PR" to 2.5, "BS" to 2.5, "VI" to 2.5, "GU" to 2.5, "AW" to 2.5,
+        // Tier 3 — Upper-mid Europe, LatAm & Caribbean (2.0x)
+        "PT" to 2.0, "GR" to 2.0, "PL" to 2.0, "HU" to 2.0, "SK" to 2.0, "LV" to 2.0, "LT" to 2.0,
+        "HR" to 2.0, "CL" to 2.0, "UY" to 2.0, "PA" to 2.0, "CR" to 2.0, "BB" to 2.0, "CW" to 2.0, "TT" to 2.0,
+        // Tier 3B — Price-sensitive upper-mid emerging markets (1.5x)
+        "RO" to 1.5, "BG" to 1.5, "MY" to 1.5, "TH" to 1.5, "MX" to 1.5, "BR" to 1.5, "CN" to 1.5
+        // All Tier 4 / low-tier countries default to 1.0x
     )
 
     private fun resolveMultiplier(regionLocale: java.util.Locale): Double {
