@@ -640,6 +640,7 @@ object PlayProManager {
                 .build()
             val client = BillingClient.newBuilder(context.applicationContext)
                 .setListener(purchasesUpdatedListener)
+                .enableAutoServiceReconnection()
                 .enablePendingPurchases(pendingParams)
                 .build()
             billingClient = client
@@ -684,8 +685,9 @@ object PlayProManager {
         val subsParams = QueryProductDetailsParams.newBuilder()
             .setProductList(listOf(subsProduct))
             .build()
-        client.queryProductDetailsAsync(subsParams) { result, list ->
+        client.queryProductDetailsAsync(subsParams) { result, queryResult ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                val list = queryResult.productDetailsList
                 val details = list.firstOrNull { it.productId == SUBS_PRODUCT_ID }
                 subsProductDetails = details
                 val priceMap = buildMap {
@@ -709,8 +711,9 @@ object PlayProManager {
         val inappParams = QueryProductDetailsParams.newBuilder()
             .setProductList(inappProducts)
             .build()
-        client.queryProductDetailsAsync(inappParams) { result, list ->
+        client.queryProductDetailsAsync(inappParams) { result, queryResult ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                val list = queryResult.productDetailsList
                 val map = list.associateBy { it.productId }
                 foreverProductDetails = map
                 val priceMap = map.mapValues { (_, details) ->
