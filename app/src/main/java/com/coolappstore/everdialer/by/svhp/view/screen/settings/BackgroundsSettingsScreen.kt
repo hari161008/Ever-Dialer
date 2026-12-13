@@ -152,31 +152,40 @@ fun BackgroundsSettingsScreen(
                         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                     )
                     RivoExpressiveCard {
+                        val isProLocked = rememberIsProLocked()
                         val isCustomBgOn = infoBgType != "none"
                         val headerBgLabel = if (isCustomBgOn) {
                             "Disabled while Custom Background is active"
                         } else {
                             formatBgTypeLabel(headerBgType, "None (Blurred Photo)")
                         }
-                        RivoListItem(
-                            headline = "Custom Header",
-                            supporting = if (isCustomBgOn) {
-                                "Disabled (entire page uses Custom Background)"
-                            } else {
-                                "Header banner behind PFP: $headerBgLabel"
+                        ProLockedContainer(
+                            isLocked = isProLocked,
+                            onLockedClick = {
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
                             },
-                            leadingIcon = Icons.Outlined.Panorama,
-                            iconContainerColor = if (isCustomBgOn) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f) else BgColorTeal,
-                            trailingIcon = if (isCustomBgOn) null else Icons.Default.ChevronRight,
-                            modifier = Modifier
-                                .then(if (isCustomBgOn) Modifier.alpha(0.38f) else Modifier)
-                                .settingsSearchHighlight("bg_contact_header", highlightedKey) { highlightedKey = null },
-                            onClick = {
-                                if (!isCustomBgOn) {
-                                    showHeaderOptionsPopup = true
+                            shape = proRowShape()
+                        ) {
+                            RivoListItem(
+                                headline = "Custom Header",
+                                supporting = if (isCustomBgOn) {
+                                    "Disabled (entire page uses Custom Background)"
+                                } else {
+                                    "Header banner behind PFP: $headerBgLabel"
+                                },
+                                leadingIcon = Icons.Outlined.Panorama,
+                                iconContainerColor = if (isCustomBgOn) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f) else BgColorTeal,
+                                trailingIcon = if (isCustomBgOn) null else Icons.Default.ChevronRight,
+                                modifier = Modifier
+                                    .then(if (isCustomBgOn) Modifier.alpha(0.38f) else Modifier)
+                                    .settingsSearchHighlight("bg_contact_header", highlightedKey) { highlightedKey = null },
+                                onClick = {
+                                    if (!isCustomBgOn) {
+                                        showHeaderOptionsPopup = true
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                         CardDivider()
                         RivoListItem(
                             headline = "Custom Background",

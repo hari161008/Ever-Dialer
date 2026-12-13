@@ -257,6 +257,13 @@
         </activity>
 
         <activity
+            android:name=".controller.FloatingSmsHelperActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
             android:name=".view.screen.CallActivity"
             android:exported="true"
             android:launchMode="singleInstance"

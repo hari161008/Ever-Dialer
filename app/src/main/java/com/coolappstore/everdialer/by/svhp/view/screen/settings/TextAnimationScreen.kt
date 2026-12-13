@@ -313,17 +313,25 @@ fun TextAnimationScreen(navigator: DestinationsNavigator, highlightKey: String? 
                     SettingsSearchEntryPoint(navigator = navigator)
 
                     // ── Universal Enable Toggle ──────────────────────────────────────────
+                    val isProLocked = rememberIsProLocked()
                     RivoAnimatedSection(delayMs = 15L) {
-                        RivoExpressiveCard {
-                            RivoSwitchListItem(
-                                headline = "Enable Text Animation",
-                                supporting = "Animate character typing, deletion particles, and cursor effects",
-                                leadingIcon = Icons.Outlined.TextFields,
-                                iconContainerColor = Color(0xFFE91E63),
-                                checked = isEnabled,
-                                modifier = Modifier.settingsSearchHighlight("text_anim_enabled", highlightedKey) { highlightedKey = null },
-                                onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, it) }
-                            )
+                        ProLockedContainer(
+                            isLocked = isProLocked,
+                            onLockedClick = {
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            }
+                        ) {
+                            RivoExpressiveCard {
+                                RivoSwitchListItem(
+                                    headline = "Enable Text Animation",
+                                    supporting = "Animate character typing, deletion particles, and cursor effects",
+                                    leadingIcon = Icons.Outlined.TextFields,
+                                    iconContainerColor = Color(0xFFE91E63),
+                                    checked = isEnabled,
+                                    modifier = Modifier.settingsSearchHighlight("text_anim_enabled", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_TEXT_ANIM_ENABLED, it) }
+                                )
+                            }
                         }
                     }
 

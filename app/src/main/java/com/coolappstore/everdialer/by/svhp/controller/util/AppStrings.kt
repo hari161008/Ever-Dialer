@@ -86,10 +86,12 @@ object AppStrings {
         val map = mapFor(targetLang) ?: return key
 
         map[key]?.let { return it }
+        AppStringsUnlockFeatures.get(key, targetLang)?.let { return it }
         when (key) {
             "CALL" -> map["Call"]?.let { return it }
             "MESSAGE" -> map["Message"]?.let { return it }
         }
+        AppStringsUnlockFeatures.translateDynamic(key, targetLang)?.let { return it }
         translateDynamic(key, targetLang)?.let { return it }
         return key
     }

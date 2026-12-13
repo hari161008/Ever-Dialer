@@ -1,0 +1,811 @@
+package com.coolappstore.everdialer.by.svhp.view.screen.settings
+
+import android.app.Activity
+import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.AllInclusive
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.BlurOn
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Diamond
+import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.InvertColors
+import androidx.compose.material.icons.outlined.Lens
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Panorama
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.PersonOff
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
+import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.ColorUtils
+import com.coolappstore.everdialer.by.svhp.billing.PlayProManager
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
+import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
+import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
+import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
+import com.coolappstore.everdialer.by.svhp.view.components.ScrollHapticsEffect
+import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
+import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
+import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
+import com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape
+import com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.ExpressiveShapeHolder
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes
+import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
+import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.AppSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.AutoBackupSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.BackgroundsSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.BiometricScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ContactsHiderScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.CustomFontScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.DialpadCustomisationScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.InterfaceScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.LiquidGlassElementsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.RingHapticScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SimAndCallPlacementScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.TextAnimationScreenDestination
+import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.delay
+import org.koin.compose.koinInject
+
+@Composable
+fun UnlockFeaturesPlayScreen(
+    navigator: DestinationsNavigator,
+    onOpenWhatItUnlocks: () -> Unit
+) {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val prefs = koinInject<PreferenceManager>()
+    val listState = rememberLazyListState()
+    ScrollHapticsEffect(listState)
+
+    val proState by PlayProManager.state.collectAsState()
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Monthly (default), 1 = Forever
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    val cardRadius = LocalCardCornerRadius.current
+    val cardShape = remember(cardRadius) { RoundedCornerShape(cardRadius) }
+    val pillShape = rivoScaledPillShape()
+
+    LaunchedEffect(Unit) {
+        PlayProManager.refreshState(context)
+    }
+
+    LaunchedEffect(proState.trialExpiryEpochMs) {
+        if (proState.trialExpiryEpochMs > 0L) {
+            while (true) {
+                val current = System.currentTimeMillis()
+                nowMs = current
+                if (current >= proState.trialExpiryEpochMs) {
+                    PlayProManager.refreshState(context)
+                    break
+                }
+                delay(1000L)
+            }
+        } else {
+            nowMs = System.currentTimeMillis()
+        }
+    }
+
+    LaunchedEffect(proState.statusMessage) {
+        val msg = proState.statusMessage
+        if (!msg.isNullOrBlank()) {
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(msg), Toast.LENGTH_SHORT).show()
+            PlayProManager.clearStatusMessage()
+        }
+    }
+
+    val isTrialActive = proState.isTrialActive(nowMs)
+    val trialRemaining = if (isTrialActive) {
+        PlayProManager.formatRemainingTime(proState.trialExpiryEpochMs, nowMs)
+    } else {
+        null
+    }
+    val displayMinutes = proState.currentDisplayMinutes(nowMs)
+    val trialHeadline = when (displayMinutes) {
+        60 -> "Unlock All for 1 hr"
+        30 -> "Unlock All for 30 min"
+        else -> "Unlock All for 10 min"
+    }
+    val trialSupporting = when {
+        isTrialActive && trialRemaining != null -> "Active · $trialRemaining remaining"
+        proState.isPurchasedPro -> "All Pro features are unlocked on this account."
+        displayMinutes == 60 -> "Off · Try all Pro features free for 1 hr"
+        displayMinutes == 30 -> "Off · Try all Pro features free for 30 min"
+        else -> "Off · Try all Pro features free for 10 min"
+    }
+    val isTrialSwitchEnabled = isTrialActive || proState.canStartTrial
+
+    ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
+        RivoSettingsScaffold(
+            modifier = Modifier.settingsMotionBlur(),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                SettingsPillTopAppBar(
+                    title = "Unlock Features",
+                    onBackClick = { closeWithAnimation() }
+                )
+            }
+        ) { padding ->
+            val navBarBottom = maxOf(
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                padding.calculateBottomPadding()
+            )
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(
+                    top = padding.calculateTopPadding() + 12.dp,
+                    bottom = 24.dp + navBarBottom
+                )
+            ) {
+                if (proState.isPurchasedPro) {
+                    item(key = "pro_active_banner") {
+                        RivoAnimatedSection(delayMs = 0L) {
+                            RivoExpressiveCard(
+                                shape = cardShape,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = tr("Pro Active"),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                        Text(
+                                            text = tr("All Pro features are unlocked on this account."),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── 1. What it unlocks? ────────────────────────────────────────
+                item(key = "what_it_unlocks") {
+                    RivoAnimatedSection(delayMs = 0L) {
+                        RivoExpressiveCard(shape = cardShape) {
+                            RivoListItem(
+                                headline = "What it unlocks?",
+                                supporting = "View All The Unlockable Features",
+                                leadingIcon = Icons.Outlined.AutoAwesome,
+                                iconContainerColor = Color(0xFF9C27B0),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = onOpenWhatItUnlocks
+                            )
+                        }
+                    }
+                }
+
+                // ── 2. Unlock All for 1 hr / 30 min / 5 min ────────────────────
+                item(key = "free_trial_toggle") {
+                    RivoAnimatedSection(delayMs = 30L) {
+                        RivoExpressiveCard(shape = cardShape) {
+                            RivoSwitchListItem(
+                                headline = trialHeadline,
+                                supporting = trialSupporting,
+                                leadingIcon = Icons.Outlined.Timer,
+                                iconContainerColor = Color(0xFF009688),
+                                checked = isTrialActive,
+                                enabled = isTrialSwitchEnabled,
+                                onCheckedChange = { enabled ->
+                                    PlayProManager.setTrialEnabled(context, enabled)
+                                }
+                            )
+                        }
+                    }
+                }
+
+                // ── 3. Pill tabs (Monthly default, Forever) ────────────────────
+                item(key = "plan_pills") {
+                    RivoAnimatedSection(delayMs = 60L) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(pillShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            val tabs = listOf(
+                                "Monthly" to Icons.Outlined.CalendarMonth,
+                                "Forever" to Icons.Outlined.AllInclusive
+                            )
+                            tabs.forEachIndexed { index, (label, icon) ->
+                                val isSelected = selectedTab == index
+                                val bgAnim by animateColorAsState(
+                                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                                    label = "unlockPillBg_$index"
+                                )
+                                val fgAnim by animateColorAsState(
+                                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                                    label = "unlockPillFg_$index"
+                                )
+                                Surface(
+                                    shape = pillShape,
+                                    color = bgAnim,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(pillShape)
+                                        .clickable {
+                                            if (selectedTab != index) {
+                                                performAppHaptic(
+                                                    context,
+                                                    prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                                                    prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                                                )
+                                                selectedTab = index
+                                            }
+                                        }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 10.dp, horizontal = 8.dp),
+                                        horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            icon,
+                                            contentDescription = null,
+                                            tint = fgAnim,
+                                            modifier = Modifier.size(17.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            text = tr(label),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = fgAnim,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── 4. Expressive money containers (amount alone) ──────────────
+                if (selectedTab == 0) {
+                    itemsIndexed(
+                        items = PlayProManager.MONTHLY_TIERS,
+                        key = { _, tier -> tier.basePlanId }
+                    ) { index, tier ->
+                        val displayPrice = proState.monthlyPrices[tier.basePlanId]
+                            ?: remember(tier.inrAmount, configuration) {
+                                PlayProManager.formatFallbackPrice(tier.inrAmount, context)
+                            }
+                        RivoAnimatedSection(delayMs = (80L + index * 20L).coerceAtMost(220L)) {
+                            ExpressivePriceCard(
+                                index = index,
+                                amountLabel = displayPrice,
+                                cardShape = cardShape,
+                                onClick = {
+                                    val activity = context as? Activity
+                                    if (activity != null) {
+                                        PlayProManager.launchMonthlyPurchase(activity, tier.basePlanId)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    itemsIndexed(
+                        items = PlayProManager.FOREVER_TIERS,
+                        key = { _, tier -> tier.productId }
+                    ) { index, tier ->
+                        val displayPrice = proState.foreverPrices[tier.productId]
+                            ?: remember(tier.inrAmount, configuration) {
+                                PlayProManager.formatFallbackPrice(tier.inrAmount, context)
+                            }
+                        RivoAnimatedSection(delayMs = (80L + index * 20L).coerceAtMost(220L)) {
+                            ExpressivePriceCard(
+                                index = index,
+                                amountLabel = displayPrice,
+                                cardShape = cardShape,
+                                onClick = {
+                                    val activity = context as? Activity
+                                    if (activity != null) {
+                                        PlayProManager.launchForeverPurchase(activity, tier.productId)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class ExpressiveCardTheme(
+    val lightBg: Color,
+    val lightFg: Color,
+    val lightPillBg: Color,
+    val darkBg: Color,
+    val darkFg: Color,
+    val darkPillBg: Color,
+    val icon: ImageVector,
+    val badgeShape: ExpressiveShapeHolder
+)
+
+private val EXPRESSIVE_CARD_STYLES by lazy {
+    listOf(
+        ExpressiveCardTheme(
+            lightBg = Color(0xFFF6D9BA),
+            lightFg = Color(0xFF5D3408),
+            lightPillBg = Color(0xFFE5C5A3),
+            darkBg = Color(0xFF3E2D1B),
+            darkFg = Color(0xFFF9D9B6),
+            darkPillBg = Color(0xFF523C25),
+            icon = Icons.Outlined.WorkspacePremium,
+            badgeShape = PetalMaterialShapes.Cookie9Sided
+        ),
+        ExpressiveCardTheme(
+            lightBg = Color(0xFFF5D8C0),
+            lightFg = Color(0xFF3E2D20),
+            lightPillBg = Color(0xFFE3C5AC),
+            darkBg = Color(0xFF3A2C22),
+            darkFg = Color(0xFFF3DAC6),
+            darkPillBg = Color(0xFF4E3B2F),
+            icon = Icons.Outlined.Payments,
+            badgeShape = PetalMaterialShapes.Sunny
+        ),
+        ExpressiveCardTheme(
+            lightBg = Color(0xFFDCE9BD),
+            lightFg = Color(0xFF283D12),
+            lightPillBg = Color(0xFFC8D7A7),
+            darkBg = Color(0xFF28351C),
+            darkFg = Color(0xFFD5E9B4),
+            darkPillBg = Color(0xFF374827),
+            icon = Icons.Outlined.AutoAwesome,
+            badgeShape = PetalMaterialShapes.Cookie7Sided
+        ),
+        ExpressiveCardTheme(
+            lightBg = Color(0xFFEEE4DC),
+            lightFg = Color(0xFF2B221B),
+            lightPillBg = Color(0xFFDDD1C7),
+            darkBg = Color(0xFF332B25),
+            darkFg = Color(0xFFECE0D6),
+            darkPillBg = Color(0xFF453B33),
+            icon = Icons.Outlined.Diamond,
+            badgeShape = PetalMaterialShapes.Cookie6Sided
+        ),
+        ExpressiveCardTheme(
+            lightBg = Color(0xFFD2E8F5),
+            lightFg = Color(0xFF143B52),
+            lightPillBg = Color(0xFFBED8E7),
+            darkBg = Color(0xFF1C3240),
+            darkFg = Color(0xFFC6E3F4),
+            darkPillBg = Color(0xFF274456),
+            icon = Icons.Outlined.Verified,
+            badgeShape = PetalMaterialShapes.Cookie10Sided
+        ),
+        ExpressiveCardTheme(
+            lightBg = Color(0xFFE7DDF7),
+            lightFg = Color(0xFF3A2760),
+            lightPillBg = Color(0xFFD4C8EA),
+            darkBg = Color(0xFF2F2642),
+            darkFg = Color(0xFFE0D4FA),
+            darkPillBg = Color(0xFF403459),
+            icon = Icons.Outlined.StarOutline,
+            badgeShape = PetalMaterialShapes.VerySunny
+        )
+    )
+}
+
+@Composable
+private fun ExpressivePriceCard(
+    index: Int,
+    amountLabel: String,
+    cardShape: RoundedCornerShape,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val prefs = koinInject<PreferenceManager>()
+    val pillShape = rivoScaledPillShape()
+    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val style = EXPRESSIVE_CARD_STYLES[index % EXPRESSIVE_CARD_STYLES.size]
+
+    val containerBg = if (isDark) style.darkBg else style.lightBg
+    val fgColor = if (isDark) style.darkFg else style.lightFg
+    val pillBg = if (isDark) style.darkPillBg else style.lightPillBg
+
+    val infiniteTransition = rememberInfiniteTransition(label = "bgIconLive_$index")
+    val liveRotation by infiniteTransition.animateFloat(
+        initialValue = -19f,
+        targetValue = -7f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3800 + (index % 3) * 600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bgIconRot_$index"
+    )
+    val liveScale by infiniteTransition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.07f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3000 + (index % 4) * 500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bgIconScale_$index"
+    )
+    val liveFloatY by infiniteTransition.animateFloat(
+        initialValue = -5f,
+        targetValue = 5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3400 + (index % 3) * 450, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bgIconFloat_$index"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(containerBg)
+            .clickable {
+                if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                    performAppHaptic(
+                        context,
+                        prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                        prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                    )
+                }
+                onClick()
+            }
+    ) {
+        // Large live animated watermark icon on the right
+        Icon(
+            imageVector = style.icon,
+            contentDescription = null,
+            tint = fgColor.copy(alpha = 0.12f),
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .offset(x = 14.dp, y = 12.dp)
+                .size(144.dp)
+                .graphicsLayer {
+                    rotationZ = liveRotation
+                    scaleX = liveScale
+                    scaleY = liveScale
+                    translationY = liveFloatY * density
+                }
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Start
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth(0.75f),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = amountLabel,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    ),
+                    color = fgColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Surface(
+                    shape = pillShape,
+                    color = pillBg
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = tr("Unlock"),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = fgColor,
+                            maxLines = 1
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = fgColor,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class UnlockableFeatureItem(
+    val key: String,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val iconColor: Color,
+    val navigate: (DestinationsNavigator) -> Unit
+)
+
+@Composable
+fun WhatItUnlocksPlayScreen(navigator: DestinationsNavigator) {
+    val listState = rememberLazyListState()
+    ScrollHapticsEffect(listState)
+    val cardShape = RoundedCornerShape(LocalCardCornerRadius.current)
+
+    val unlockableItems = remember {
+        listOf(
+            UnlockableFeatureItem(
+                key = "liquid_blur",
+                title = "Liquid & Blur Effects",
+                subtitle = "Material Liquid You Glass & Material Blur Effects",
+                icon = Icons.Outlined.Lens,
+                iconColor = Color(0xFF00BCD4)
+            ) { it.navigate(LiquidGlassElementsScreenDestination()) },
+            UnlockableFeatureItem(
+                key = "saturated_colors",
+                title = "Saturated Colors",
+                subtitle = "Rich saturated colors behind containers and backgrounds",
+                icon = Icons.Outlined.InvertColors,
+                iconColor = Color(0xFFFF9800)
+            ) { it.navigate(InterfaceScreenDestination(highlightKey = "saturated_colors")) },
+            UnlockableFeatureItem(
+                key = "external_ttf_fonts",
+                title = "External .ttf Fonts",
+                subtitle = "Pick and apply custom TrueType (.ttf) fonts",
+                icon = Icons.Outlined.FontDownload,
+                iconColor = Color(0xFF3F51B5)
+            ) { it.navigate(CustomFontScreenDestination()) },
+            UnlockableFeatureItem(
+                key = "text_animations",
+                title = "Text Animations",
+                subtitle = "Character typing, particle & cursor animations",
+                icon = Icons.Outlined.TextFields,
+                iconColor = Color(0xFFE91E63)
+            ) { it.navigate(TextAnimationScreenDestination(highlightKey = "text_anim_enabled")) },
+            UnlockableFeatureItem(
+                key = "bottom_settings_header",
+                title = "Bottom Settings Header & Back Button",
+                subtitle = "Move back button and settings heading to bottom",
+                icon = Icons.Outlined.VerticalAlignBottom,
+                iconColor = Color(0xFF009688)
+            ) { it.navigate(InterfaceScreenDestination(highlightKey = "settings_header_at_bottom")) },
+            UnlockableFeatureItem(
+                key = "custom_app_names",
+                title = "Custom App Names",
+                subtitle = "Custom launcher names for Dialer, Contacts & SMS",
+                icon = Icons.Outlined.Badge,
+                iconColor = Color(0xFF009688)
+            ) { it.navigate(AppIconsAndNamesScreenDestination()) },
+            UnlockableFeatureItem(
+                key = "motion_blur",
+                title = "Motion Blur in Animation",
+                subtitle = "Dynamic motion blur during zoom page transitions",
+                icon = Icons.Outlined.BlurOn,
+                iconColor = Color(0xFF9C27B0)
+            ) { it.navigate(InterfaceScreenDestination(highlightKey = "motion_blur_animation")) },
+            UnlockableFeatureItem(
+                key = "dialpad_custom_button_style",
+                title = "Custom Dialpad Button Style",
+                subtitle = "Custom button shapes, rotation & letter sizing",
+                icon = Icons.Outlined.Category,
+                iconColor = Color(0xFF4CAF50)
+            ) { it.navigate(DialpadCustomisationScreenDestination()) },
+            UnlockableFeatureItem(
+                key = "custom_contact_header",
+                title = "Custom Contact Header",
+                subtitle = "Custom photo, video or wallpaper header behind PFP",
+                icon = Icons.Outlined.Panorama,
+                iconColor = Color(0xFF009688)
+            ) { it.navigate(BackgroundsSettingsScreenDestination(highlightKey = "bg_contact_header")) },
+            UnlockableFeatureItem(
+                key = "auto_ring_haptic",
+                title = "Auto Ring Haptic",
+                subtitle = "Beat-synced vibration matching your ringtone",
+                icon = Icons.Outlined.GraphicEq,
+                iconColor = Color(0xFF9C27B0)
+            ) { it.navigate(RingHapticScreenDestination()) },
+            UnlockableFeatureItem(
+                key = "pattern_password_lock",
+                title = "Pattern & Password Lock",
+                subtitle = "Pattern and password authentication methods",
+                icon = Icons.Outlined.Lock,
+                iconColor = Color(0xFFFF9800)
+            ) { it.navigate(BiometricScreenDestination(highlightKey = "auth_method_pattern")) },
+            UnlockableFeatureItem(
+                key = "auto_speaker",
+                title = "Auto Speaker",
+                subtitle = "Automatically switch between loudspeaker and earpiece",
+                icon = Icons.Outlined.VolumeUp,
+                iconColor = Color(0xFFE91E63)
+            ) { it.navigate(AppSettingsScreenDestination(highlightKey = "auto_speaker")) },
+            UnlockableFeatureItem(
+                key = "confirm_placing_call",
+                title = "Confirm Placing a Call",
+                subtitle = "Ask for confirmation before placing outgoing calls",
+                icon = Icons.Outlined.Call,
+                iconColor = Color(0xFF3F51B5)
+            ) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "confirm_placing_call")) },
+            UnlockableFeatureItem(
+                key = "contacts_hider",
+                title = "Contacts Hider",
+                subtitle = "Secret dialpad code and hidden contacts privacy tools",
+                icon = Icons.Outlined.PersonOff,
+                iconColor = Color(0xFF607D8B)
+            ) { it.navigate(ContactsHiderScreenDestination()) },
+            UnlockableFeatureItem(
+                key = "auto_backup",
+                title = "Auto Backup",
+                subtitle = "Scheduled automatic local or folder backups",
+                icon = Icons.Outlined.CloudSync,
+                iconColor = Color(0xFF673AB7)
+            ) { it.navigate(AutoBackupSettingsScreenDestination()) }
+        )
+    }
+
+    ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
+        RivoSettingsScaffold(
+            modifier = Modifier.settingsMotionBlur(),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                SettingsPillTopAppBar(
+                    title = "What it unlocks?",
+                    onBackClick = { closeWithAnimation() }
+                )
+            }
+        ) { padding ->
+            val navBarBottom = maxOf(
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                padding.calculateBottomPadding()
+            )
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(
+                    top = padding.calculateTopPadding() + 12.dp,
+                    bottom = 24.dp + navBarBottom
+                )
+            ) {
+                item(key = "header") {
+                    RivoAnimatedSection(delayMs = 0L) {
+                        Column(modifier = Modifier.padding(start = 12.dp, bottom = 2.dp)) {
+                            Text(
+                                text = tr("Pro Features"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor()
+                            )
+                            Text(
+                                text = tr("Tap any feature to open its setting"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                itemsIndexed(
+                    items = unlockableItems,
+                    key = { _, item -> item.key }
+                ) { index, item ->
+                    RivoAnimatedSection(delayMs = (20L + index * 15L).coerceAtMost(240L)) {
+                        RivoExpressiveCard(shape = cardShape) {
+                            RivoListItem(
+                                headline = item.title,
+                                supporting = item.subtitle,
+                                leadingIcon = item.icon,
+                                iconContainerColor = item.iconColor,
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = { item.navigate(navigator) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

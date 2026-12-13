@@ -135,6 +135,9 @@ fun RingHapticScreen(
                                 prefs.setRingHapticCustomSequence(CustomHapticSequence())
                                 navigator.navigate(AutoHapticsSettingsScreenDestination)
                             },
+                            onLockedClick = {
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
                             onClearCustom = {
                                 customSequence = CustomHapticSequence()
                                 prefs.setRingHapticCustomSequence(customSequence)

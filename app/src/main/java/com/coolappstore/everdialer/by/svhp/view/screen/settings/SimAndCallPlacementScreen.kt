@@ -86,7 +86,9 @@ fun SimAndCallPlacementScreen(
     var showSimButtonsInDialpad by remember {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_SIM_BUTTONS_IN_DIALPAD, false))
     }
-    var confirmPlacingCall by remember {
+    val settingsVersion by prefs.settingsChanged.collectAsState()
+    val isProLocked = rememberIsProLocked()
+    var confirmPlacingCall by remember(settingsVersion) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CONFIRM_PLACING_CALL, false))
     }
     var showSimColorDialog by remember { mutableStateOf(false) }
@@ -95,7 +97,6 @@ fun SimAndCallPlacementScreen(
     }
     var showDefaultSpeakerMicDialog by remember { mutableStateOf(false) }
     var showDefaultRingPriorityDialog by remember { mutableStateOf(false) }
-    val settingsVersion by prefs.settingsChanged.collectAsState()
     val defaultSpeakerRoute = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EXTERNAL) ?: PreferenceManager.SPEAKER_ROUTE_EXTERNAL
     }
@@ -237,19 +238,27 @@ fun SimAndCallPlacementScreen(
                             Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                         )
-                        RivoSwitchListItem(
-                            headline = "Confirm placing a call",
-                            supporting = "Ask for confirmation before placing any outgoing call",
-                            leadingIcon = Icons.Outlined.CheckCircle,
-                            iconContainerColor = ColorIndigo,
-                            checked = confirmPlacingCall,
-                            modifier = Modifier.settingsSearchHighlight("confirm_placing_call", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = {
-                                confirmPlacingCall = it
-                                prefs.setBoolean(PreferenceManager.KEY_CONFIRM_PLACING_CALL, it)
-                                try { syncManager.triggerSyncNow() } catch (_: Exception) {}
-                            }
-                        )
+                        ProLockedContainer(
+                            isLocked = isProLocked,
+                            onLockedClick = {
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
+                            shape = proRowShape()
+                        ) {
+                            RivoSwitchListItem(
+                                headline = "Confirm placing a call",
+                                supporting = "Ask for confirmation before placing any outgoing call",
+                                leadingIcon = Icons.Outlined.CheckCircle,
+                                iconContainerColor = ColorIndigo,
+                                checked = confirmPlacingCall,
+                                modifier = Modifier.settingsSearchHighlight("confirm_placing_call", highlightedKey) { highlightedKey = null },
+                                onCheckedChange = {
+                                    confirmPlacingCall = it
+                                    prefs.setBoolean(PreferenceManager.KEY_CONFIRM_PLACING_CALL, it)
+                                    try { syncManager.triggerSyncNow() } catch (_: Exception) {}
+                                }
+                            )
+                        }
                         HorizontalDivider(
                             Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)

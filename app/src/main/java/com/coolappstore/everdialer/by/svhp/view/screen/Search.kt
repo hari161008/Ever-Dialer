@@ -197,6 +197,24 @@ fun ContactSearchContent(
     val isScrollAnimEnabled = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true) }
     val hiddenGroupIds = remember(settingsVer) { prefs.getHiddenContactGroupIds() }
     val enabledAccountKeys by contactsVM.enabledAccountKeys.collectAsState()
+    val contactsAvatarConfig = rememberAvatarDisplayConfig(
+        prefs,
+        settingsVer,
+        PreferenceManager.KEY_CONTACTS_PFP_SHAPE,
+        PreferenceManager.KEY_CONTACTS_PFP_SHAPE_ANIMATE
+    )
+    val callLogsAvatarConfig = rememberAvatarDisplayConfig(
+        prefs,
+        settingsVer,
+        PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE,
+        PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE_ANIMATE
+    )
+    val smsAvatarConfig = rememberAvatarDisplayConfig(
+        prefs,
+        settingsVer,
+        PreferenceManager.KEY_SMS_PFP_SHAPE,
+        PreferenceManager.KEY_SMS_PFP_SHAPE_ANIMATE
+    )
 
     LaunchedEffect(Unit) {
         contactsVM.fetchContactGroups()
@@ -573,6 +591,7 @@ fun ContactSearchContent(
                 // inline search snappy — while still keeping the same look via
                 // [groupedRowShape] (rounded top/bottom only) and the exact same tile
                 // composables/animations already used elsewhere.
+                CompositionLocalProvider(LocalAvatarDisplayConfig provides contactsAvatarConfig) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
@@ -670,6 +689,7 @@ fun ContactSearchContent(
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
                                             Column {
+                                                CompositionLocalProvider(LocalAvatarDisplayConfig provides callLogsAvatarConfig) {
                                                 SingleTile(
                                                     title = entry.name?.ifEmpty { entry.number } ?: entry.number,
                                                     subtitle = if (entry.name.isNullOrEmpty() || entry.name == entry.number) null else entry.number,
@@ -692,6 +712,7 @@ fun ContactSearchContent(
                                                         navigator.navigate(DialPadScreenDestination(initialNumber = entry.number))
                                                     }
                                                 )
+                                                }
                                                 if (index < nonContactResults.size - 1) {
                                                     HorizontalDivider(
                                                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -733,6 +754,7 @@ fun ContactSearchContent(
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
                                             Column {
+                                                CompositionLocalProvider(LocalAvatarDisplayConfig provides smsAvatarConfig) {
                                                 SingleTile(
                                                     title = conv.contactName ?: conv.address,
                                                     subtitle = conv.snippet,
@@ -754,6 +776,7 @@ fun ContactSearchContent(
                                                         )
                                                     }
                                                 )
+                                                }
                                                 if (index < smsResults.size - 1) {
                                                     HorizontalDivider(
                                                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -795,6 +818,7 @@ fun ContactSearchContent(
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
                                             Column {
+                                                CompositionLocalProvider(LocalAvatarDisplayConfig provides callLogsAvatarConfig) {
                                                 SingleTile(
                                                     title = rec.contactName?.ifBlank { rec.phoneNumber } ?: rec.phoneNumber,
                                                     subtitle = rec.phoneNumber,
@@ -815,6 +839,7 @@ fun ContactSearchContent(
                                                         )
                                                     }
                                                 )
+                                                }
                                                 if (index < recordingResults.size - 1) {
                                                     HorizontalDivider(
                                                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -976,6 +1001,7 @@ fun ContactSearchContent(
                                             color = MaterialTheme.colorScheme.surfaceContainerLow
                                         ) {
                                             Column {
+                                                CompositionLocalProvider(LocalAvatarDisplayConfig provides callLogsAvatarConfig) {
                                                 SingleTile(
                                                     title = rec.contactName?.ifBlank { rec.phoneNumber } ?: rec.phoneNumber,
                                                     subtitle = rec.noteText,
@@ -1005,6 +1031,7 @@ fun ContactSearchContent(
                                                         )
                                                     }
                                                 )
+                                                }
                                                 if (index < recordingNoteResults.size - 1) {
                                                     HorizontalDivider(
                                                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -1078,6 +1105,7 @@ fun ContactSearchContent(
                     }
 
                     item { Spacer(modifier = Modifier.height(100.dp)) }
+                }
                 }
                 }
             }

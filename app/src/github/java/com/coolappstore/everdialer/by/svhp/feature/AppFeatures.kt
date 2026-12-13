@@ -28,6 +28,10 @@ object AppFeatures {
     val isDonationAvailable: Boolean = true
     val isPlayStore: Boolean = false
 
+    private val unlockedFlow = kotlinx.coroutines.flow.MutableStateFlow(true)
+    fun observeProUnlocked(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> = unlockedFlow
+    fun isProUnlocked(context: Context): Boolean = true
+
     fun init(application: Application) {
         try {
             AppLogger.init(application.applicationContext)
@@ -282,4 +286,15 @@ object AppFeatures {
             )
         }
     }
+
+    @Composable
+    fun UnlockFeaturesScreenHost(
+        navigator: com.ramcosta.composedestinations.navigation.DestinationsNavigator,
+        onOpenWhatItUnlocks: () -> Unit
+    ) {}
+
+    @Composable
+    fun UnlockFeaturesDetailsScreenHost(
+        navigator: com.ramcosta.composedestinations.navigation.DestinationsNavigator
+    ) {}
 }

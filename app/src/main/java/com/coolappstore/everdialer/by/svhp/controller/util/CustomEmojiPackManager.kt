@@ -44,6 +44,7 @@ data class CustomEmojiEntry(
 
 val LocalCustomEmojiFontFamily = compositionLocalOf<FontFamily?> { null }
 val LocalCustomEmojiImageMap = compositionLocalOf<Map<String, File>> { emptyMap() }
+val LocalCustomEmojiInlineContent = compositionLocalOf<Map<String, InlineTextContent>?> { null }
 
 object CustomEmojiPackManager {
 

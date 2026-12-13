@@ -110,6 +110,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.material.icons.filled.Favorite
 import com.ramcosta.composedestinations.generated.destinations.AboutAppScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AutoBackupSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AutoHapticsSettingsScreenDestination
@@ -545,6 +546,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("App Recommending Channel in Telegram", "Follow for app announcements", "telegram_channel", Icons.Outlined.Info, GsColorBlue) { it.navigate(AboutAppScreenDestination(highlightKey = "telegram_channel")) },
         GlobalSettingsSearchEntry("More Apps (About)", "Check out other apps from the developer", "more_apps", Icons.Default.Apps, GsColorIndigo) { it.navigate(AboutAppScreenDestination(highlightKey = "more_apps")) },
         if (AppFeatures.isPlayStore) GlobalSettingsSearchEntry("Privacy Policy", "Read how Ever Dialer protects your privacy", "privacy_policy", Icons.Outlined.Security, GsColorTeal) { it.navigate(AboutAppScreenDestination(highlightKey = "privacy_policy")) } else null,
+        if (AppFeatures.isPlayStore) GlobalSettingsSearchEntry("Unlock Features", "Monthly, Forever plans & free trial", "unlock_features", Icons.Outlined.WorkspacePremium, GsColorAmber) { it.navigate(UnlockFeaturesScreenDestination()) } else null,
 
         // ── PC Connect & PC Sync ─────────────────────────────────────────────────
         GlobalSettingsSearchEntry("PC Connect", "Connect and sync with Ever Dialer PC over Bluetooth", "pc_connect", Icons.Outlined.Devices, GsColorBlue) { it.navigate(PcConnectScreenDestination()) },

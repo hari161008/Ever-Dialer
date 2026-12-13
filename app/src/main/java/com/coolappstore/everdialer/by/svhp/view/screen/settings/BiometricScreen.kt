@@ -67,19 +67,24 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     val prefs: PreferenceManager = koinInject()
     val contactsRepo: IContactsRepository = koinInject()
     val context = LocalContext.current
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
+    val navigateUnlock: () -> Unit = {
+        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+    }
 
     var highlightedKey by remember { mutableStateOf(highlightKey) }
 
-    var biometricsType by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: "") }
-    var patternVisible by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_PATTERN_VISIBLE, true)) }
-    var pinPadScramble by remember { mutableStateOf(prefs.isPinPadScramble()) }
-    var autoVerify by remember { mutableStateOf(prefs.isAutoVerify()) }
-    var appLockEnabled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)) }
-    var callLockEnabled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK, false)) }
-    var outgoingCallLockEnabled by remember { mutableStateOf(prefs.isLockOutgoingCalls()) }
-    var callLockMode by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK_MODE, "all") ?: "all") }
-    var callLockNumbers by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK_NUMBERS, "") ?: "") }
-    var backupType by remember { mutableStateOf(prefs.getBiometricsBackupType()) }
+    var biometricsType by remember(settingsVer) { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: "") }
+    var patternVisible by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_PATTERN_VISIBLE, true)) }
+    var pinPadScramble by remember(settingsVer) { mutableStateOf(prefs.isPinPadScramble()) }
+    var autoVerify by remember(settingsVer) { mutableStateOf(prefs.isAutoVerify()) }
+    var appLockEnabled by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)) }
+    var callLockEnabled by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK, false)) }
+    var outgoingCallLockEnabled by remember(settingsVer) { mutableStateOf(prefs.isLockOutgoingCalls()) }
+    var callLockMode by remember(settingsVer) { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK_MODE, "all") ?: "all") }
+    var callLockNumbers by remember(settingsVer) { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK_NUMBERS, "") ?: "") }
+    var backupType by remember(settingsVer) { mutableStateOf(prefs.getBiometricsBackupType()) }
     var showBackupChoiceDialog by remember { mutableStateOf(false) }
 
     var showContactPicker by remember { mutableStateOf(false) }
@@ -212,27 +217,33 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 )
 
                 // 3. Password Option
-                RivoListItem(
-                    headline = "Password",
-                    supporting = if (biometricsType == "password") "Active unlock password" else "Set an alphanumeric password",
-                    leadingIcon = Icons.Default.Key,
-                    iconContainerColor = Color(0xFF4CAF50),
-                    trailingIcon = if (biometricsType == "password") Icons.Default.CheckCircle else Icons.Default.ChevronRight,
-                    modifier = Modifier.settingsSearchHighlight("auth_method_password", highlightedKey) { highlightedKey = null },
-                    onClick = {
-                        val hasPass = (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "").isNotEmpty()
-                        if (hasPass && biometricsType != "password") {
-                            biometricsType = "password"
-                            prefs.setString(PreferenceManager.KEY_BIOMETRICS_TYPE, "password")
-                            if (!appLockEnabled) {
-                                appLockEnabled = true
-                                prefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, true)
+                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                    isLocked = isProLocked,
+                    onLockedClick = navigateUnlock,
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.proRowShape()
+                ) {
+                    RivoListItem(
+                        headline = "Password",
+                        supporting = if (biometricsType == "password") "Active unlock password" else "Set an alphanumeric password",
+                        leadingIcon = Icons.Default.Key,
+                        iconContainerColor = Color(0xFF4CAF50),
+                        trailingIcon = if (biometricsType == "password") Icons.Default.CheckCircle else Icons.Default.ChevronRight,
+                        modifier = Modifier.settingsSearchHighlight("auth_method_password", highlightedKey) { highlightedKey = null },
+                        onClick = {
+                            val hasPass = (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "").isNotEmpty()
+                            if (hasPass && biometricsType != "password") {
+                                biometricsType = "password"
+                                prefs.setString(PreferenceManager.KEY_BIOMETRICS_TYPE, "password")
+                                if (!appLockEnabled) {
+                                    appLockEnabled = true
+                                    prefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, true)
+                                }
+                            } else {
+                                activeSetupType = "password"
                             }
-                        } else {
-                            activeSetupType = "password"
                         }
-                    }
-                )
+                    )
+                }
 
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -240,27 +251,33 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                 )
 
                 // 4. Pattern Option
-                RivoListItem(
-                    headline = "Pattern",
-                    supporting = if (biometricsType == "pattern") "Active pattern lock" else "Draw a 3x3 pattern lock",
-                    leadingIcon = Icons.Default.Pattern,
-                    iconContainerColor = Color(0xFFFF9800),
-                    trailingIcon = if (biometricsType == "pattern") Icons.Default.CheckCircle else Icons.Default.ChevronRight,
-                    modifier = Modifier.settingsSearchHighlight("auth_method_pattern", highlightedKey) { highlightedKey = null },
-                    onClick = {
-                        val hasPattern = (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "").isNotEmpty()
-                        if (hasPattern && biometricsType != "pattern") {
-                            biometricsType = "pattern"
-                            prefs.setString(PreferenceManager.KEY_BIOMETRICS_TYPE, "pattern")
-                            if (!appLockEnabled) {
-                                appLockEnabled = true
-                                prefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, true)
+                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                    isLocked = isProLocked,
+                    onLockedClick = navigateUnlock,
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.proRowShape()
+                ) {
+                    RivoListItem(
+                        headline = "Pattern",
+                        supporting = if (biometricsType == "pattern") "Active pattern lock" else "Draw a 3x3 pattern lock",
+                        leadingIcon = Icons.Default.Pattern,
+                        iconContainerColor = Color(0xFFFF9800),
+                        trailingIcon = if (biometricsType == "pattern") Icons.Default.CheckCircle else Icons.Default.ChevronRight,
+                        modifier = Modifier.settingsSearchHighlight("auth_method_pattern", highlightedKey) { highlightedKey = null },
+                        onClick = {
+                            val hasPattern = (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "").isNotEmpty()
+                            if (hasPattern && biometricsType != "pattern") {
+                                biometricsType = "pattern"
+                                prefs.setString(PreferenceManager.KEY_BIOMETRICS_TYPE, "pattern")
+                                if (!appLockEnabled) {
+                                    appLockEnabled = true
+                                    prefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, true)
+                                }
+                            } else {
+                                activeSetupType = "pattern"
                             }
-                        } else {
-                            activeSetupType = "pattern"
                         }
-                    }
-                )
+                    )
+                }
 
                 // Option to Remove Lock when one is set
                 if (biometricsType.isNotEmpty()) {
@@ -624,45 +641,58 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                         Triple("password", "Password", Icons.Default.Key)
                     ).forEach { (typeKey, typeLabel, typeIcon) ->
                         val isSelected = backupType == typeKey
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                val hasCred = when (typeKey) {
-                                    "pin" -> (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PIN, "") ?: "").isNotEmpty()
-                                    "pattern" -> (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "").isNotEmpty()
-                                    "password" -> (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "").isNotEmpty()
-                                    else -> false
-                                }
-                                if (hasCred) {
-                                    backupType = typeKey
-                                    prefs.setString(PreferenceManager.KEY_BIOMETRICS_BACKUP_TYPE, typeKey)
-                                    showBackupChoiceDialog = false
-                                } else {
-                                    showBackupChoiceDialog = false
-                                    activeSetupType = typeKey
-                                }
-                            }
+                        val isBackupLocked = isProLocked && (typeKey == "pattern" || typeKey == "password")
+                        com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                            isLocked = isBackupLocked,
+                            onLockedClick = {
+                                showBackupChoiceDialog = false
+                                navigateUnlock()
+                            },
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.proDialogItemShape(),
+                            badgePadding = PaddingValues(top = 6.dp, end = 6.dp),
+                            badgeSize = 20.dp,
+                            badgeIconSize = 12.dp
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    val hasCred = when (typeKey) {
+                                        "pin" -> (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PIN, "") ?: "").isNotEmpty()
+                                        "pattern" -> (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "").isNotEmpty()
+                                        "password" -> (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "").isNotEmpty()
+                                        else -> false
+                                    }
+                                    if (hasCred) {
+                                        backupType = typeKey
+                                        prefs.setString(PreferenceManager.KEY_BIOMETRICS_BACKUP_TYPE, typeKey)
+                                        showBackupChoiceDialog = false
+                                    } else {
+                                        showBackupChoiceDialog = false
+                                        activeSetupType = typeKey
+                                    }
+                                }
                             ) {
                                 Row(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Icon(typeIcon, contentDescription = null, tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(
-                                        typeLabel,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                if (isSelected) {
-                                    Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Icon(typeIcon, contentDescription = null, tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(
+                                            typeLabel,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                    if (isSelected) {
+                                        Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    }
                                 }
                             }
                         }

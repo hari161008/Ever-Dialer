@@ -337,7 +337,9 @@ val settingsRoutes = setOf(
     "contacts_app_icons_and_names_screen",
     "sms_app_icons_and_names_screen",
     "main_screen_settings_screen",
-    "speed_dial_screen"
+    "speed_dial_screen",
+    "unlock_features_screen",
+    "unlock_features_details_screen"
 )
 
 fun isRecordingsFromSettings(entry: NavBackStackEntry?): Boolean {

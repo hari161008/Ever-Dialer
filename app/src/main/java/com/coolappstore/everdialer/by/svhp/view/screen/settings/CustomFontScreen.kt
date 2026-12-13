@@ -755,80 +755,88 @@ fun CustomFontScreen(
                     RivoSectionHeader(title = "Custom Font File")
 
                     val isCustomFileActive = customFile != null && selectedFontId == customFile.absolutePath
+                    val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
 
-                    RivoExpressiveCard {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(
-                                    if (isCustomFileActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                                    else Color.Transparent
-                                )
-                                .padding(horizontal = 8.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            IconButton(
-                                onClick = { fontPickerLauncher.launch("font/ttf") },
-                                modifier = Modifier.size(38.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.FolderOpen,
-                                    contentDescription = "Pick .ttf file",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-
-                            Spacer(Modifier.width(8.dp))
-
-                            Column(
+                    com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                        isLocked = isProLocked,
+                        onLockedClick = {
+                            navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                        }
+                    ) {
+                        RivoExpressiveCard {
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .clickable {
-                                        if (customFile != null) {
-                                            selectedFontId = customFile.absolutePath
-                                            prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, customFile.absolutePath)
-                                        } else {
-                                            fontPickerLauncher.launch("font/ttf")
-                                        }
-                                    }
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(
+                                        if (isCustomFileActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                        else Color.Transparent
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = if (customFile != null) com.coolappstore.everdialer.by.svhp.controller.util.tr("Imported Font (${customFile.name})") else com.coolappstore.everdialer.by.svhp.controller.util.tr("Pick external .ttf file"),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (isCustomFileActive) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isCustomFileActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (customFile != null) "Tap to activate or replace" else "Load any TrueType font from device storage"),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-
-                            if (customFile != null) {
                                 IconButton(
-                                    onClick = {
-                                        customFile.delete()
-                                        selectedFontId = AppFontConstants.FONT_ID_SYSTEM
-                                        prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, null)
-                                    },
-                                    modifier = Modifier.size(36.dp)
+                                    onClick = { fontPickerLauncher.launch("font/ttf") },
+                                    modifier = Modifier.size(38.dp)
                                 ) {
                                     Icon(
-                                        Icons.Default.DeleteOutline,
-                                        contentDescription = "Delete imported font",
-                                        tint = MaterialTheme.colorScheme.error
+                                        Icons.Default.FolderOpen,
+                                        contentDescription = "Pick .ttf file",
+                                        tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
 
-                                RadioButton(
-                                    selected = isCustomFileActive,
-                                    onClick = {
-                                        selectedFontId = customFile.absolutePath
-                                        prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, customFile.absolutePath)
+                                Spacer(Modifier.width(8.dp))
+
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable {
+                                            if (customFile != null) {
+                                                selectedFontId = customFile.absolutePath
+                                                prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, customFile.absolutePath)
+                                            } else {
+                                                fontPickerLauncher.launch("font/ttf")
+                                            }
+                                        }
+                                ) {
+                                    Text(
+                                        text = if (customFile != null) com.coolappstore.everdialer.by.svhp.controller.util.tr("Imported Font (${customFile.name})") else com.coolappstore.everdialer.by.svhp.controller.util.tr("Pick external .ttf file"),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = if (isCustomFileActive) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isCustomFileActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (customFile != null) "Tap to activate or replace" else "Load any TrueType font from device storage"),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                if (customFile != null) {
+                                    IconButton(
+                                        onClick = {
+                                            customFile.delete()
+                                            selectedFontId = AppFontConstants.FONT_ID_SYSTEM
+                                            prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, null)
+                                        },
+                                        modifier = Modifier.size(36.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.DeleteOutline,
+                                            contentDescription = "Delete imported font",
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
                                     }
-                                )
+
+                                    RadioButton(
+                                        selected = isCustomFileActive,
+                                        onClick = {
+                                            selectedFontId = customFile.absolutePath
+                                            prefs.setString(PreferenceManager.KEY_CUSTOM_FONT_PATH, customFile.absolutePath)
+                                        }
+                                    )
+                                }
                             }
                         }
                     }

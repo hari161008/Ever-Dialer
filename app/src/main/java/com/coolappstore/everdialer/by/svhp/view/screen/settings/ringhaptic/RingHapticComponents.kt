@@ -391,10 +391,12 @@ fun PatternSelectorWithCustom(
     onIntensityCommit: (Float) -> Unit,
     onOpenCustomEditor: () -> Unit,
     onOpenAutoSettings: () -> Unit = {},
+    onLockedClick: () -> Unit = {},
     onClearCustom: () -> Unit = {},
     onDisableAuto: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
     val isCustomActive = !customSequence.isEmpty
     val patterns = remember { HapticPattern.entries }
     Column(modifier.fillMaxWidth()) {
@@ -418,11 +420,20 @@ fun PatternSelectorWithCustom(
                     if (rowItems.size == 1) Box(Modifier.weight(1f).fillMaxHeight())
                 }
             }
-            AutoPatternCard(
-                isSelected = isAutoActive,
-                onClick = { onOpenAutoSettings(); onClearCustom() },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            val autoAppRoundness = petalAppRoundness()
+            val autoShape = RoundedCornerShape((if (isAutoActive) autoAppRoundness * (32f / 28f) else autoAppRoundness * (20f / 28f)).dp)
+            com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                isLocked = isProLocked,
+                onLockedClick = onLockedClick,
+                shape = autoShape,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                AutoPatternCard(
+                    isSelected = isAutoActive,
+                    onClick = { onOpenAutoSettings(); onClearCustom() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             CustomPatternCard(
                 isSelected = isCustomActive && !isAutoActive,
                 beatCount = customSequence.beats.size,

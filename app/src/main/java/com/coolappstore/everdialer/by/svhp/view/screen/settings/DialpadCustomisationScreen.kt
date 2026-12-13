@@ -1681,6 +1681,7 @@ fun DialpadCustomisationScreen(
     }
 
     if (showButtonStyleDialog) {
+        val isProLocked = rememberIsProLocked()
         AlertDialog(
             onDismissRequest = { showButtonStyleDialog = false },
             icon = { Icon(Icons.Outlined.GridView, null, tint = MaterialTheme.colorScheme.primary) },
@@ -1695,6 +1696,7 @@ fun DialpadCustomisationScreen(
                     ).forEach { (key, labelAndIcon, desc) ->
                         val (label, optionIcon) = labelAndIcon
                         val isSelected = buttonStyle == key
+                        val isOptionLocked = isProLocked && key == PreferenceManager.DIALPAD_BUTTON_STYLE_CUSTOM
                         val selectStyle: () -> Unit = {
                             buttonStyle = key
                             prefs.setDialpadButtonStyle(key)
@@ -1703,43 +1705,55 @@ fun DialpadCustomisationScreen(
                                 navigator.navigate(DialpadButtonShapesScreenDestination)
                             }
                         }
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.fillMaxWidth().clickable { selectStyle() }
+                        ProLockedContainer(
+                            isLocked = isOptionLocked,
+                            onLockedClick = {
+                                showButtonStyleDialog = false
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
+                            shape = proDialogItemShape(),
+                            badgePadding = PaddingValues(top = 6.dp, end = 6.dp),
+                            badgeSize = 20.dp,
+                            badgeIconSize = 12.dp
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.fillMaxWidth().clickable { selectStyle() }
                             ) {
-                                Icon(
-                                    imageVector = optionIcon,
-                                    contentDescription = null,
-                                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
-                                           else MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
-                                                else MaterialTheme.colorScheme.onSurface
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = optionIcon,
+                                        contentDescription = null,
+                                        tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                               else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(22.dp)
                                     )
-                                    Text(
-                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(desc),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                                    else MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(desc),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = selectStyle
                                     )
                                 }
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = selectStyle
-                                )
                             }
                         }
                     }

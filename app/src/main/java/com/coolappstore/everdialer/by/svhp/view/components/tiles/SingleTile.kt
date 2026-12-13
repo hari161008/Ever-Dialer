@@ -72,7 +72,6 @@ fun SingleTile(
     val haptic  = LocalHapticFeedback.current
     val prefs   = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
-    val iconShape = remember(settingsVer) { prefs.getIconShape() }
     var showMenu              by remember { mutableStateOf(false) }
     // Sync with external isMenuOpen
     LaunchedEffect(isMenuOpen) { if (isMenuOpen) showMenu = true }
@@ -195,8 +194,7 @@ fun SingleTile(
                                     }
                                 )
                             else Modifier
-                        ),
-                    shape              = IconShapeRegistry.resolveShape(iconShape, RoundedCornerShape(14.dp), 0.dp)
+                        )
                 )
             }
 

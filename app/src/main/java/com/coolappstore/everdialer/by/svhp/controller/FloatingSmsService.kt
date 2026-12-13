@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.PixelFormat
+import android.media.MediaRecorder
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -17,6 +18,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.KeyEvent
+import android.webkit.MimeTypeMap
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
@@ -31,18 +33,24 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,6 +75,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import android.view.HapticFeedbackConstants
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,28 +92,39 @@ import android.widget.Toast
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import com.coolappstore.everdialer.by.svhp.MainActivity
+import com.coolappstore.everdialer.by.svhp.controller.sms.MmsAttachmentInput
 import com.coolappstore.everdialer.by.svhp.controller.sms.SmsEventBus
+import com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.CustomEmojiPackManager
+import com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager
 import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiFontFamily
 import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiImageMap
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiInlineContent
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SmsChatCustomizationManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
+import com.coolappstore.everdialer.by.svhp.modal.data.MmsPart
 import com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.ISmsRepository
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingBasicTextField
+import com.coolappstore.everdialer.by.svhp.view.components.ChatVoiceMessagePlayer
+import com.coolappstore.everdialer.by.svhp.view.components.FloatingDualSimPill
 import com.coolappstore.everdialer.by.svhp.view.components.LocalAvatarDisplayConfig
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenuItem
+import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
+import com.coolappstore.everdialer.by.svhp.view.components.SmsAttachmentPanel
 import com.coolappstore.everdialer.by.svhp.view.components.SmsEmojiPicker
+import com.coolappstore.everdialer.by.svhp.view.components.VoiceRecorderPill
+import com.coolappstore.everdialer.by.svhp.view.components.deleteGraphemeAtCursor
 import com.coolappstore.everdialer.by.svhp.view.components.drawSendBurstOverlay
+import com.coolappstore.everdialer.by.svhp.view.components.insertTextAtCursor
 import com.coolappstore.everdialer.by.svhp.view.components.rememberAvatarDisplayConfig
 import com.coolappstore.everdialer.by.svhp.view.components.rememberSendButtonBurstController
 import com.coolappstore.everdialer.by.svhp.view.components.resolveRivoAvatarShapeAndSpin
 import com.coolappstore.everdialer.by.svhp.view.components.trackSendBurstTarget
 import com.coolappstore.everdialer.by.svhp.view.screen.ModernSpeechBubbleShape
-import com.coolappstore.everdialer.by.svhp.view.screen.SimCardIconWithNumber
 import com.coolappstore.everdialer.by.svhp.view.screen.WindowsPhoneBubbleShape
 import com.coolappstore.everdialer.by.svhp.view.screen.softDropShadow
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
@@ -668,8 +688,10 @@ class FloatingSmsService : Service() {
                             },
                             onOpenFullApp = {
                                 chatOverlayBackHandler = null
+                                FloatingSmsHelperBridge.onOverlaySuspend = null
                                 val intent = Intent(this@FloatingSmsService, MainActivity::class.java).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                    putExtra("sms_address", item.address)
                                     putExtra("navigate_to_sms_thread_id", item.threadId)
                                     putExtra("navigate_to_sms_address", item.address)
                                 }
@@ -689,10 +711,16 @@ class FloatingSmsService : Service() {
             )
         )
         chatView = container
+        FloatingSmsHelperBridge.onOverlaySuspend = { suspended ->
+            container.post {
+                container.visibility = if (suspended) View.GONE else View.VISIBLE
+            }
+        }
         try {
             wm.addView(container, chatParams)
             container.requestFocus()
         } catch (_: Exception) {
+            FloatingSmsHelperBridge.onOverlaySuspend = null
             activeBubbles.forEach {
                 it.view.visibility = View.VISIBLE
                 it.setBubbleVisible(true)
@@ -701,6 +729,7 @@ class FloatingSmsService : Service() {
     }
 
     private fun dismissChatWindow(minimize: Boolean) {
+        FloatingSmsHelperBridge.onOverlaySuspend = null
         try {
             chatView?.let { wm.removeViewImmediate(it) }
         } catch (_: Exception) {}
@@ -890,13 +919,172 @@ private fun FloatingChatOverlay(
 
     var activeMenuMessage by remember { mutableStateOf<SmsMessage?>(null) }
     var showEmojiPicker by remember { mutableStateOf(false) }
+    var showAttachPanel by remember { mutableStateOf(false) }
     var isEmojiSearchFocused by remember { mutableStateOf(false) }
+    var localPrefsVer by remember { mutableIntStateOf(0) }
+    val selectedMessageIds = remember { mutableStateListOf<Long>() }
+    val isSelectionMode = selectedMessageIds.isNotEmpty()
+    val pendingAttachments = remember { mutableStateListOf<MmsAttachmentInput>() }
+    val pendingDownloadParts = remember { mutableStateListOf<MmsPart>() }
 
-    LaunchedEffect(activeMenuMessage, showEmojiPicker) {
+    // Voice recorder state inside floating window
+    var isVoiceRecorderVisible by remember { mutableStateOf(false) }
+    var isVoicePaused by remember { mutableStateOf(false) }
+    var voiceDurationMs by remember { mutableLongStateOf(0L) }
+    val voiceAmplitudes = remember { mutableStateListOf<Float>() }
+    var voiceMediaRecorder by remember { mutableStateOf<MediaRecorder?>(null) }
+    var voiceTempFile by remember { mutableStateOf<java.io.File?>(null) }
+
+    fun releaseVoiceRecorder(deleteFile: Boolean) {
+        val rec = voiceMediaRecorder
+        voiceMediaRecorder = null
+        if (rec != null) {
+            runCatching { rec.stop() }
+            runCatching { rec.release() }
+        }
+        if (deleteFile) {
+            voiceTempFile?.let { runCatching { it.delete() } }
+            voiceTempFile = null
+        }
+    }
+
+    fun startRealTimeVoiceRecording() {
+        releaseVoiceRecorder(deleteFile = true)
+        val outFile = java.io.File(context.cacheDir, "voice_${System.currentTimeMillis()}.m4a")
+        val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            MediaRecorder(context)
+        } else {
+            @Suppress("DEPRECATION")
+            MediaRecorder()
+        }
+        try {
+            recorder.apply {
+                setAudioSource(MediaRecorder.AudioSource.MIC)
+                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioSamplingRate(16000)
+                setAudioEncodingBitRate(32000)
+                setOutputFile(outFile.absolutePath)
+                prepare()
+                start()
+            }
+            voiceMediaRecorder = recorder
+            voiceTempFile = outFile
+            voiceDurationMs = 0L
+            voiceAmplitudes.clear()
+            isVoicePaused = false
+            showAttachPanel = false
+            showEmojiPicker = false
+            isVoiceRecorderVisible = true
+        } catch (_: Throwable) {
+            runCatching { recorder.release() }
+            runCatching { outFile.delete() }
+            Toast.makeText(
+                context,
+                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not start voice recording"),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    fun requestAndStartVoiceRecording() {
+        val hasPerm = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasPerm) {
+            startRealTimeVoiceRecording()
+        } else {
+            FloatingSmsHelperActivity.launchPicker(context, FloatingSmsHelperBridge.Action.REQUEST_MIC_PERMISSION)
+        }
+    }
+
+    fun launchSaveSinglePart(part: MmsPart) {
+        val srcUri = part.uri ?: return
+        val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(part.contentType) ?: "bin"
+        val title = part.fileName?.takeIf { it.isNotBlank() } ?: "attachment_${part.id}.$ext"
+        FloatingSmsHelperActivity.launchSaveAttachment(context, srcUri, part.contentType, title)
+    }
+
+    fun launchSaveParts(parts: List<MmsPart>) {
+        val valid = parts.filter { !it.uri.isNullOrBlank() }
+        if (valid.isEmpty()) return
+        pendingDownloadParts.clear()
+        val first = valid.first()
+        if (valid.size > 1) {
+            pendingDownloadParts.addAll(valid.drop(1))
+        }
+        launchSaveSinglePart(first)
+    }
+
+    LaunchedEffect(Unit) {
+        FloatingSmsHelperBridge.results.collect { res ->
+            when (res) {
+                is FloatingSmsHelperBridge.Result.PickedAttachment -> {
+                    val att = res.attachment
+                    if (att != null && pendingAttachments.none { it.uri == att.uri }) {
+                        pendingAttachments.add(att)
+                    }
+                }
+                is FloatingSmsHelperBridge.Result.MicPermission -> {
+                    if (res.granted) {
+                        startRealTimeVoiceRecording()
+                    } else {
+                        Toast.makeText(
+                            context,
+                            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Microphone permission required"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                is FloatingSmsHelperBridge.Result.SavedAttachment -> {
+                    if (res.success && pendingDownloadParts.isNotEmpty()) {
+                        val next = pendingDownloadParts.removeAt(0)
+                        launchSaveSinglePart(next)
+                    } else {
+                        pendingDownloadParts.clear()
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(isVoiceRecorderVisible, isVoicePaused) {
+        if (isVoiceRecorderVisible && !isVoicePaused) {
+            var lastTick = System.currentTimeMillis()
+            while (isActive && isVoiceRecorderVisible && !isVoicePaused) {
+                delay(80)
+                val now = System.currentTimeMillis()
+                voiceDurationMs += (now - lastTick).coerceAtLeast(0L)
+                lastTick = now
+                val rawAmp = runCatching { voiceMediaRecorder?.maxAmplitude ?: 0 }.getOrDefault(0)
+                val normalized = (rawAmp / 22000f).coerceIn(0.14f, 1f)
+                voiceAmplitudes.add(normalized)
+                if (voiceAmplitudes.size > 32) {
+                    voiceAmplitudes.removeAt(0)
+                }
+            }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            releaseVoiceRecorder(deleteFile = true)
+        }
+    }
+
+    LaunchedEffect(activeMenuMessage, showEmojiPicker, showAttachPanel, isVoiceRecorderVisible, isSelectionMode) {
         isVisible = true
         registerBackHandler?.invoke {
             when {
+                isSelectionMode -> selectedMessageIds.clear()
                 activeMenuMessage != null -> activeMenuMessage = null
+                isVoiceRecorderVisible -> {
+                    isVoiceRecorderVisible = false
+                    isVoicePaused = false
+                    releaseVoiceRecorder(deleteFile = true)
+                }
+                showAttachPanel -> showAttachPanel = false
                 showEmojiPicker -> {
                     isEmojiSearchFocused = false
                     showEmojiPicker = false
@@ -921,8 +1109,9 @@ private fun FloatingChatOverlay(
 
     var effectiveThreadId by remember { mutableLongStateOf(threadId) }
     var messages by remember { mutableStateOf<List<SmsMessage>>(emptyList()) }
-    var inputText by remember(effectiveThreadId, address) {
-        mutableStateOf(prefs?.getSmsDraft(effectiveThreadId, address) ?: "")
+    var inputTfv by remember(effectiveThreadId, address) {
+        val initialDraft = prefs?.getSmsDraft(effectiveThreadId, address) ?: ""
+        mutableStateOf(TextFieldValue(text = initialDraft, selection = TextRange(initialDraft.length)))
     }
     val listState = rememberLazyListState()
 
@@ -942,20 +1131,35 @@ private fun FloatingChatOverlay(
     val replaceVoiceWithEmoji = remember(settingsVer) {
         prefs?.getBoolean(PreferenceManager.KEY_SMS_REPLACE_VOICE_WITH_EMOJI, false) ?: false
     }
+    val showAttachButtonSetting = remember(settingsVer) {
+        prefs?.getBoolean(PreferenceManager.KEY_SMS_SHOW_ATTACH_BUTTON, true) ?: true
+    }
+    val showSimInChat = remember(settingsVer) {
+        prefs?.isShowSimInChat(context) ?: false
+    }
     val chatFontSize = remember(settingsVer, address) {
         if (prefs != null) SmsChatCustomizationManager.getTextSize(prefs, address) else 15.5f
     }
+    val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(
+        MaterialTheme.colorScheme.surface.toArgb()
+    ) < 0.5
     val chatBgSpec = remember(settingsVer, address) {
-        prefs?.let { SmsChatCustomizationManager.getBackgroundSpec(it, address) }
+        prefs?.let {
+            if (SmsChatCustomizationManager.shouldSuppressBackgroundMediaForPerChatAutoColor(it, address)) {
+                com.coolappstore.everdialer.by.svhp.controller.util.ChatBackgroundSpec()
+            } else {
+                SmsChatCustomizationManager.getBackgroundSpec(it, address)
+            }
+        }
     }
-    val customBgColorInt = remember(settingsVer, address) {
-        prefs?.let { SmsChatCustomizationManager.getBackgroundColor(it, address) }
+    val customBgColorInt = remember(settingsVer, address, contactName, isDarkSurface) {
+        prefs?.let { SmsChatCustomizationManager.resolveEffectiveBackgroundColorInt(it, address, contactName, isDarkSurface) }
     }
-    val customOutgoingColorInt = remember(settingsVer, address) {
-        prefs?.let { SmsChatCustomizationManager.getOutgoingBubbleColor(it, address) }
+    val customOutgoingColorInt = remember(settingsVer, address, contactName, isDarkSurface) {
+        prefs?.let { SmsChatCustomizationManager.resolveEffectiveOutgoingColorInt(it, address, contactName, isDarkSurface) }
     }
-    val customIncomingColorInt = remember(settingsVer, address) {
-        prefs?.let { SmsChatCustomizationManager.getIncomingBubbleColor(it, address) }
+    val customIncomingColorInt = remember(settingsVer, address, contactName, isDarkSurface) {
+        prefs?.let { SmsChatCustomizationManager.resolveEffectiveIncomingColorInt(it, address, contactName, isDarkSurface) }
     }
     val containerStyle = remember(settingsVer, address) {
         if (prefs != null) SmsChatCustomizationManager.getContainerStyle(prefs, address)
@@ -972,13 +1176,17 @@ private fun FloatingChatOverlay(
     LaunchedEffect(showEmojiPicker) {
         if (!showEmojiPicker) isEmojiSearchFocused = false
     }
+    LaunchedEffect(showAttachButtonSetting) {
+        if (!showAttachButtonSetting) showAttachPanel = false
+    }
     val keyboardController = LocalSoftwareKeyboardController.current
     val composerInteractionSource = remember { MutableInteractionSource() }
     LaunchedEffect(composerInteractionSource) {
         composerInteractionSource.interactions.collect { interaction ->
-            if (interaction is PressInteraction.Press && showEmojiPicker) {
+            if (interaction is PressInteraction.Press && (showEmojiPicker || showAttachPanel)) {
                 isEmojiSearchFocused = false
                 showEmojiPicker = false
+                showAttachPanel = false
             }
         }
     }
@@ -1005,8 +1213,9 @@ private fun FloatingChatOverlay(
                 isListeningVoice = false
                 val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                 if (!spoken.isNullOrBlank()) {
-                    val updated = if (inputText.isBlank()) spoken else "${inputText.trimEnd()} $spoken"
-                    inputText = updated
+                    val cur = inputTfv.text
+                    val updated = if (cur.isBlank()) spoken else "${cur.trimEnd()} $spoken"
+                    inputTfv = TextFieldValue(text = updated, selection = TextRange(updated.length))
                     prefs?.saveSmsDraft(effectiveThreadId, address, updated)
                 }
             }
@@ -1058,6 +1267,64 @@ private fun FloatingChatOverlay(
         activeSims.sortedBy { it.simSlotIndex }
     }
 
+    val messageSubIds = remember(messages) {
+        messages.mapNotNull { it.subId }.distinct()
+    }
+    val subIdToSlotMap: Map<Int, Int> = remember(activeSims, messageSubIds) {
+        val map = HashMap<Int, Int>()
+        activeSims.forEach { sub ->
+            if (sub.subscriptionId >= 0 && sub.simSlotIndex in 0..1) {
+                map[sub.subscriptionId] = sub.simSlotIndex
+            }
+        }
+        val hasPhoneState = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_PHONE_STATE
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasPhoneState && subscriptionManager != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    subscriptionManager.completeActiveSubscriptionInfoList.forEach { sub ->
+                        if (sub.subscriptionId >= 0 && sub.simSlotIndex in 0..1) {
+                            map.putIfAbsent(sub.subscriptionId, sub.simSlotIndex)
+                        }
+                    }
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    subscriptionManager.accessibleSubscriptionInfoList?.forEach { sub ->
+                        if (sub.subscriptionId >= 0 && sub.simSlotIndex in 0..1) {
+                            map.putIfAbsent(sub.subscriptionId, sub.simSlotIndex)
+                        }
+                    }
+                }
+            } catch (_: Throwable) {}
+        }
+        messageSubIds.forEach { subId ->
+            if (subId >= 0 && !map.containsKey(subId)) {
+                val resolvedSlot = try {
+                    when {
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
+                            val idx = SubscriptionManager.getSlotIndex(subId)
+                            if (idx in 0..1) idx else null
+                        }
+                        hasPhoneState && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 -> {
+                            subscriptionManager?.getActiveSubscriptionInfo(subId)?.simSlotIndex?.takeIf { it in 0..1 }
+                        }
+                        else -> null
+                    }
+                } catch (_: Throwable) {
+                    null
+                }
+                if (resolvedSlot != null) {
+                    map[subId] = resolvedSlot
+                }
+            }
+        }
+        map
+    }
+
+    var userSelectedSimManually by remember { mutableStateOf(false) }
+
     val initialSubId = remember(sortedSims) {
         if (sortedSims.isEmpty()) null
         else {
@@ -1076,6 +1343,17 @@ private fun FloatingChatOverlay(
     }
 
     var selectedSubId by remember(sortedSims) { mutableStateOf(initialSubId) }
+    LaunchedEffect(messages) {
+        val hasStoredPref = address.isNotBlank() && (prefs?.getInt("last_used_sms_sub_id_$address", -1) ?: -1) != -1
+        if (!userSelectedSimManually && !hasStoredPref && messages.isNotEmpty() && sortedSims.size == 2) {
+            val lastUsedInChat = messages.lastOrNull { m ->
+                m.subId != null && sortedSims.any { it.subscriptionId == m.subId }
+            }?.subId
+            if (lastUsedInChat != null) {
+                selectedSubId = lastUsedInChat
+            }
+        }
+    }
     var lastScrolledLatestId by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(effectiveThreadId, address) {
@@ -1140,10 +1418,12 @@ private fun FloatingChatOverlay(
     }
 
     fun sendMessage() {
-        if (inputText.isBlank()) return
-        val rawText = inputText.trim()
+        if (inputTfv.text.isBlank() && pendingAttachments.isEmpty()) return
+        val rawText = inputTfv.text.trim()
+        val attachmentsToSend = pendingAttachments.toList()
         sendBurstController.triggerSendBurst(rawText)
-        inputText = ""
+        inputTfv = TextFieldValue("")
+        pendingAttachments.clear()
         prefs?.clearSmsDraft(effectiveThreadId, address)
 
         coroutineScope.launch {
@@ -1178,13 +1458,43 @@ private fun FloatingChatOverlay(
         }
         val textToSend = finalBody
         coroutineScope.launch {
-            withContext(Dispatchers.IO) {
-                smsRepo?.sendSms(address, textToSend, selectedSubId)
-                if (effectiveThreadId > 0) {
-                    val msgs = smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList()
-                    withContext(Dispatchers.Main) {
+            if (attachmentsToSend.isNotEmpty()) {
+                val error = withContext(Dispatchers.IO) {
+                    smsRepo?.sendMms(address, textToSend, attachmentsToSend, selectedSubId)
+                }
+                if (error != null) {
+                    Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                } else {
+                    val tid = if (effectiveThreadId > 0) effectiveThreadId
+                    else if (address.isNotBlank()) withContext(Dispatchers.IO) {
+                        smsRepo?.getOrCreateThreadId(address)?.takeIf { it > 0 } ?: effectiveThreadId
+                    } else effectiveThreadId
+                    if (tid > 0) {
+                        val msgs = withContext(Dispatchers.IO) { smsRepo?.getMessagesForThread(tid) ?: emptyList() }
+                        if (effectiveThreadId != tid) effectiveThreadId = tid
                         messages = msgs
                         listState.animateScrollToItem(0)
+                        SmsEventBus.notifyNewSms(tid)
+                    }
+                }
+            } else {
+                withContext(Dispatchers.IO) {
+                    val sent = smsRepo?.sendSms(address, textToSend, selectedSubId) ?: false
+                    val tid = if (effectiveThreadId > 0) {
+                        effectiveThreadId
+                    } else if (address.isNotBlank()) {
+                        smsRepo?.getOrCreateThreadId(address)?.takeIf { it > 0 } ?: effectiveThreadId
+                    } else effectiveThreadId
+                    if (tid > 0) {
+                        val msgs = smsRepo?.getMessagesForThread(tid) ?: emptyList()
+                        withContext(Dispatchers.Main) {
+                            if (effectiveThreadId != tid) effectiveThreadId = tid
+                            messages = msgs
+                            listState.animateScrollToItem(0)
+                        }
+                        if (sent) {
+                            SmsEventBus.notifyNewSms(tid)
+                        }
                     }
                 }
             }
@@ -1211,7 +1521,10 @@ private fun FloatingChatOverlay(
         }
     }
 
-    CompositionLocalProvider(LocalUriHandler provides customUriHandler) {
+    CompositionLocalProvider(
+        LocalUriHandler provides customUriHandler,
+        LocalCustomEmojiInlineContent provides inlineEmojiContent
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -1244,116 +1557,312 @@ private fun FloatingChatOverlay(
                 )
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                // Header
+                // Header (switches smoothly to Multi-Select bar when messages are selected)
+                val pinnedMsgIdsHeader = remember(settingsVer, localPrefsVer) { prefs?.getPinnedSmsMessages() ?: emptySet() }
+                val starredMsgIdsHeader = remember(settingsVer, localPrefsVer) { prefs?.getStarredSmsMessages() ?: emptySet() }
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Surface(
-                            onClick = { animateAndClose(onDismiss) },
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.88f),
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                        ) {
-                            Text(
-                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Dismiss"),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-
-                        RivoAvatar(
-                            name = contactName ?: address,
-                            photoUri = photoUri,
-                            obeySolidIcons = false,
-                            size = 40.dp,
-                            modifier = Modifier.size(40.dp)
-                        )
-
-                        Column(modifier = Modifier.weight(1f).padding(start = 2.dp)) {
-                            Text(
-                                text = contactName ?: address,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (!contactName.isNullOrBlank() && address.isNotBlank()) {
-                                Text(
-                                    text = address,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                    AnimatedContent(
+                        targetState = isSelectionMode,
+                        transitionSpec = {
+                            (fadeIn(tween(200)) togetherWith fadeOut(tween(160))).using(SizeTransform(clip = false))
+                        },
+                        label = "FloatingHeaderAnim"
+                    ) { selectionActive ->
+                        if (selectionActive) {
+                            val allSelectedPinned = selectedMessageIds.isNotEmpty() && selectedMessageIds.all { it in pinnedMsgIdsHeader }
+                            val allSelectedStarred = selectedMessageIds.isNotEmpty() && selectedMessageIds.all { it in starredMsgIdsHeader }
+                            val selectedMediaParts = remember(messages, selectedMessageIds.toList()) {
+                                messages.filter { it.id in selectedMessageIds && it.isMms }
+                                    .flatMap { msg -> msg.parts.filter { !it.uri.isNullOrBlank() } }
                             }
-                        }
-
-                        val actionBgColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f)
-
-                        // Call Action
-                        FilledIconButton(
-                            onClick = {
-                                if (address.isNotBlank()) {
-                                    makeCall(context, address)
+                            val hasMediaSelected = selectedMediaParts.isNotEmpty()
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    IconButton(
+                                        onClick = { selectedMessageIds.clear() },
+                                        modifier = Modifier.size(36.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Close,
+                                            contentDescription = "Cancel",
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = "${selectedMessageIds.size}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
                                 }
-                            },
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = actionBgColor,
-                                contentColor = Color(0xFF4CAF50)
-                            ),
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Call,
-                                contentDescription = "Call",
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(0.dp)
+                                ) {
+                                    if (hasMediaSelected) {
+                                        IconButton(
+                                            onClick = {
+                                                launchSaveParts(selectedMediaParts)
+                                                selectedMessageIds.clear()
+                                            },
+                                            modifier = Modifier.size(34.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.Download,
+                                                contentDescription = "Download",
+                                                tint = Color(0xFF4CAF50),
+                                                modifier = Modifier.size(19.dp)
+                                            )
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            val targetPinned = !allSelectedPinned
+                                            val count = selectedMessageIds.size
+                                            selectedMessageIds.forEach { msgId ->
+                                                prefs?.setSmsMessagePinned(msgId, targetPinned)
+                                            }
+                                            localPrefsVer++
+                                            Toast.makeText(
+                                                context,
+                                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(
+                                                    if (targetPinned) "$count message(s) pinned" else "$count message(s) unpinned"
+                                                ),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                            selectedMessageIds.clear()
+                                        },
+                                        modifier = Modifier.size(34.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.PushPin,
+                                            contentDescription = if (allSelectedPinned) "Unpin" else "Pin",
+                                            tint = if (allSelectedPinned) Color(0xFFFF9800) else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            val targetStarred = !allSelectedStarred
+                                            val count = selectedMessageIds.size
+                                            selectedMessageIds.forEach { msgId ->
+                                                prefs?.setSmsMessageStarred(msgId, targetStarred)
+                                            }
+                                            localPrefsVer++
+                                            Toast.makeText(
+                                                context,
+                                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(
+                                                    if (targetStarred) "$count message(s) starred" else "$count message(s) unstarred"
+                                                ),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                            selectedMessageIds.clear()
+                                        },
+                                        modifier = Modifier.size(34.dp)
+                                    ) {
+                                        Icon(
+                                            if (allSelectedStarred) Icons.Default.Star else Icons.Default.StarOutline,
+                                            contentDescription = if (allSelectedStarred) "Unstar" else "Star",
+                                            tint = if (allSelectedStarred) Color(0xFFFFB300) else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            if (selectedMessageIds.size == messages.size) {
+                                                selectedMessageIds.clear()
+                                            } else {
+                                                selectedMessageIds.clear()
+                                                selectedMessageIds.addAll(messages.map { it.id })
+                                            }
+                                        },
+                                        modifier = Modifier.size(34.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.SelectAll,
+                                            contentDescription = "Select All",
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            val selectedBodies = messages
+                                                .filter { selectedMessageIds.contains(it.id) }
+                                                .joinToString("\n") { it.body }
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            clipboard.setPrimaryClip(ClipData.newPlainText("SMS Messages", selectedBodies))
+                                            Toast.makeText(
+                                                context,
+                                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("${selectedMessageIds.size} message(s) copied"),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                            selectedMessageIds.clear()
+                                        },
+                                        modifier = Modifier.size(34.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.ContentCopy,
+                                            contentDescription = "Copy",
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            if (!DefaultSmsManager.isDefaultSms(context)) {
+                                                Toast.makeText(
+                                                    context,
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Set Ever Dialer as default SMS app to delete"),
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            } else {
+                                                val toDelete = selectedMessageIds.map { msgId ->
+                                                    val msg = messages.firstOrNull { it.id == msgId }
+                                                    msgId to (msg?.isMms ?: false)
+                                                }
+                                                selectedMessageIds.clear()
+                                                coroutineScope.launch(Dispatchers.IO) {
+                                                    smsRepo?.deleteMultipleMessages(toDelete)
+                                                    if (effectiveThreadId > 0) {
+                                                        val updated = smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList()
+                                                        withContext(Dispatchers.Main) {
+                                                            messages = updated
+                                                        }
+                                                        SmsEventBus.notifyNewSms(effectiveThreadId)
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.size(34.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Delete,
+                                            contentDescription = "Delete",
+                                            tint = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Surface(
+                                    onClick = { animateAndClose(onDismiss) },
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.88f),
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                ) {
+                                    Text(
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Dismiss"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
+                                }
 
-                        // Open in Full App Action
-                        FilledIconButton(
-                            onClick = onOpenFullApp,
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = actionBgColor,
-                                contentColor = MaterialTheme.colorScheme.primary
-                            ),
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = "Open in app",
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
+                                RivoAvatar(
+                                    name = contactName ?: address,
+                                    photoUri = photoUri,
+                                    obeySolidIcons = false,
+                                    size = 40.dp,
+                                    modifier = Modifier.size(40.dp)
+                                )
 
-                        // "X" Action: hides chat screen and restores bubble
-                        FilledIconButton(
-                            onClick = { animateAndClose(onHide) },
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = actionBgColor,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Hide",
-                                modifier = Modifier.size(19.dp)
-                            )
+                                Column(modifier = Modifier.weight(1f).padding(start = 2.dp)) {
+                                    Text(
+                                        text = contactName ?: address,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (!contactName.isNullOrBlank() && address.isNotBlank()) {
+                                        Text(
+                                            text = address,
+                                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                val actionBgColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f)
+
+                                // Call Action
+                                FilledIconButton(
+                                    onClick = {
+                                        if (address.isNotBlank()) {
+                                            makeCall(context, address)
+                                        }
+                                    },
+                                    shape = CircleShape,
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = actionBgColor,
+                                        contentColor = Color(0xFF4CAF50)
+                                    ),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Call,
+                                        contentDescription = "Call",
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                }
+
+                                // Open in Full App Action
+                                FilledIconButton(
+                                    onClick = onOpenFullApp,
+                                    shape = CircleShape,
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = actionBgColor,
+                                        contentColor = MaterialTheme.colorScheme.primary
+                                    ),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                        contentDescription = "Open in app",
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                }
+
+                                // "X" Action: hides chat screen and restores bubble
+                                FilledIconButton(
+                                    onClick = { animateAndClose(onHide) },
+                                    shape = CircleShape,
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = actionBgColor,
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    ),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Hide",
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -1362,27 +1871,36 @@ private fun FloatingChatOverlay(
 
                 // Messages list with chat customization & optimized scrolling
                 val appCornerRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
-                val isDarkSurface = androidx.core.graphics.ColorUtils.calculateLuminance(
-                    MaterialTheme.colorScheme.surface.toArgb()
-                ) < 0.5
-                val bubbleCornerRadius = remember(appCornerRadius, isModernBubbleStyle) {
-                    if (appCornerRadius <= 2f) 0.dp
-                    else if (isModernBubbleStyle) (appCornerRadius * (18f / 28f)).coerceAtLeast(14f).dp
-                    else (appCornerRadius * (14f / 28f)).dp
+                val bubbleCornerRadius = remember(appCornerRadius) {
+                    if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (14f / 28f)).dp
                 }
-                val outgoingBubbleShape = remember(bubbleCornerRadius, isModernBubbleStyle) {
-                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
+                val modernBubbleRadius = remember(appCornerRadius) {
+                    if (appCornerRadius <= 2f) 0.dp else (appCornerRadius * (18f / 28f)).coerceAtLeast(14f).dp
+                }
+                val outgoingTailShape = remember(bubbleCornerRadius, modernBubbleRadius, isModernBubbleStyle) {
+                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = modernBubbleRadius, showTail = true)
                     else WindowsPhoneBubbleShape(isOutgoing = true, cornerRadius = bubbleCornerRadius)
                 }
-                val incomingBubbleShape = remember(bubbleCornerRadius, isModernBubbleStyle) {
-                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+                val outgoingPlainShape = remember(bubbleCornerRadius, modernBubbleRadius, isModernBubbleStyle) {
+                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = true, cornerRadius = modernBubbleRadius, showTail = false)
+                    else RoundedCornerShape(bubbleCornerRadius)
+                }
+                val incomingTailShape = remember(bubbleCornerRadius, modernBubbleRadius, isModernBubbleStyle) {
+                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = modernBubbleRadius, showTail = true)
                     else WindowsPhoneBubbleShape(isOutgoing = false, cornerRadius = bubbleCornerRadius)
+                }
+                val incomingPlainShape = remember(bubbleCornerRadius, modernBubbleRadius, isModernBubbleStyle) {
+                    if (isModernBubbleStyle) ModernSpeechBubbleShape(isOutgoing = false, cornerRadius = modernBubbleRadius, showTail = false)
+                    else RoundedCornerShape(bubbleCornerRadius)
                 }
                 val mmsImageShape = remember(appCornerRadius) {
                     RoundedCornerShape((appCornerRadius.coerceAtLeast(0f) * (8f / 28f)).dp)
                 }
-                val pinnedMsgIds = remember(settingsVer) { prefs?.getPinnedSmsMessages() ?: emptySet() }
-                val starredMsgIds = remember(settingsVer) { prefs?.getStarredSmsMessages() ?: emptySet() }
+                val pinnedMsgIds = remember(settingsVer, localPrefsVer) { prefs?.getPinnedSmsMessages() ?: emptySet() }
+                val starredMsgIds = remember(settingsVer, localPrefsVer) { prefs?.getStarredSmsMessages() ?: emptySet() }
+                val pinnedMessages = remember(messages, pinnedMsgIds) {
+                    messages.filter { it.id in pinnedMsgIds }
+                }
                 val messageTimes = remember(reversedChatListItems, timeFormat) {
                     HashMap<Long, String>(reversedChatListItems.size).apply {
                         reversedChatListItems.forEach { entry ->
@@ -1469,21 +1987,21 @@ private fun FloatingChatOverlay(
                         contentPadding = PaddingValues(vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom)
                     ) {
-                        items(
+                        itemsIndexed(
                             items = reversedChatListItems,
-                            key = { item ->
+                            key = { _, item ->
                                 when (item) {
                                     is FloatingChatListItem.DateHeader -> "date_${item.dayKey}"
                                     is FloatingChatListItem.Message -> if (item.message.isMms) "mms_${item.message.id}" else "sms_${item.message.id}"
                                 }
                             },
-                            contentType = { item ->
+                            contentType = { _, item ->
                                 when (item) {
                                     is FloatingChatListItem.DateHeader -> "date_header"
                                     is FloatingChatListItem.Message -> if (item.message.isMms) "mms_message" else "sms_message"
                                 }
                             }
-                        ) { item ->
+                        ) { idx, item ->
                             when (item) {
                                 is FloatingChatListItem.DateHeader -> {
                                     Box(
@@ -1493,7 +2011,7 @@ private fun FloatingChatOverlay(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Surface(
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = RoundedCornerShape((appCornerRadius * (12f / 28f)).dp),
                                             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
                                             tonalElevation = 1.dp
                                         ) {
@@ -1509,16 +2027,64 @@ private fun FloatingChatOverlay(
                                 is FloatingChatListItem.Message -> {
                                     val msg = item.message
                                     val isOut = msg.isOutgoing
-                                    val bubbleColor = if (isOut) baseOutgoingBubbleColor else baseIncomingBubbleColor
+                                    val isSelected = selectedMessageIds.contains(msg.id)
+                                    val prevAbove = reversedChatListItems.getOrNull(idx + 1) as? FloatingChatListItem.Message
+                                    val hasSameAbove = prevAbove != null && prevAbove.message.isOutgoing == isOut
+                                    val nextBelow = if (idx > 0) reversedChatListItems.getOrNull(idx - 1) as? FloatingChatListItem.Message else null
+                                    val hasSameBelow = nextBelow != null && nextBelow.message.isOutgoing == isOut
+                                    val showTail = if (isModernBubbleStyle || isOut) !hasSameBelow else !hasSameAbove
+                                    val baseBubbleColor = if (isOut) baseOutgoingBubbleColor else baseIncomingBubbleColor
+                                    val bubbleColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else baseBubbleColor
                                     val textColor = if (isOut) outgoingTextColor else incomingTextColor
                                     val isPinned = pinnedMsgIds.contains(msg.id)
                                     val isStarred = starredMsgIds.contains(msg.id)
-                                    val bubbleShape = if (isOut) outgoingBubbleShape else incomingBubbleShape
+                                    val bubbleShape = if (isOut) {
+                                        if (showTail) outgoingTailShape else outgoingPlainShape
+                                    } else {
+                                        if (showTail) incomingTailShape else incomingPlainShape
+                                    }
+                                    val selFraction by animateFloatAsState(
+                                        targetValue = if (isSelectionMode) 1f else 0f,
+                                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                                        label = "floatingMsgSelAnim"
+                                    )
+                                    val toggleBubbleSelection: () -> Unit = {
+                                        if (isSelected) selectedMessageIds.remove(msg.id)
+                                        else selectedMessageIds.add(msg.id)
+                                    }
 
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        contentAlignment = if (isOut) Alignment.CenterEnd else Alignment.CenterStart
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .then(
+                                                if (isSelected) Modifier.background(
+                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                                    RoundedCornerShape((appCornerRadius * (14f / 28f)).dp)
+                                                ) else Modifier
+                                            ),
+                                        horizontalArrangement = if (isOut) Arrangement.End else Arrangement.Start,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
+                                        if (!isOut && selFraction > 0.01f) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .width(38.dp * selFraction)
+                                                    .height(36.dp)
+                                                    .clipToBounds(),
+                                                contentAlignment = Alignment.CenterStart
+                                            ) {
+                                                Checkbox(
+                                                    checked = isSelected,
+                                                    onCheckedChange = { if (isSelectionMode) toggleBubbleSelection() },
+                                                    modifier = Modifier.graphicsLayer {
+                                                        alpha = selFraction
+                                                        val s = 0.72f + 0.28f * selFraction
+                                                        scaleX = s
+                                                        scaleY = s
+                                                    }
+                                                )
+                                            }
+                                        }
                                         Surface(
                                             shape = bubbleShape,
                                             color = bubbleColor,
@@ -1526,14 +2092,20 @@ private fun FloatingChatOverlay(
                                                 .widthIn(max = 300.dp)
                                                 .combinedClickable(
                                                     onClick = {
-                                                        if (msg.body.isNotBlank()) {
+                                                        if (isSelectionMode) {
+                                                            toggleBubbleSelection()
+                                                        } else if (msg.body.isNotBlank()) {
                                                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                                             clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", msg.body))
                                                             Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
                                                         }
                                                     },
                                                     onLongClick = {
-                                                        activeMenuMessage = msg
+                                                        if (!isSelectionMode) {
+                                                            activeMenuMessage = msg
+                                                        } else {
+                                                            toggleBubbleSelection()
+                                                        }
                                                     }
                                                 )
                                         ) {
@@ -1541,22 +2113,94 @@ private fun FloatingChatOverlay(
                                                 modifier = Modifier.padding(
                                                     start = if (isModernBubbleStyle && !isOut) 20.dp else 14.dp,
                                                     end = if (isModernBubbleStyle && isOut) 20.dp else 14.dp,
-                                                    top = if (isModernBubbleStyle) 10.dp else if (isOut) 9.dp else 23.dp,
-                                                    bottom = if (isModernBubbleStyle) 12.dp else if (isOut) 23.dp else 9.dp
+                                                    top = if (isModernBubbleStyle) 10.dp else if (showTail && !isOut) 23.dp else 9.dp,
+                                                    bottom = if (isModernBubbleStyle) (if (showTail) 12.dp else 10.dp) else if (showTail && isOut) 23.dp else 9.dp
                                                 )
                                             ) {
                                                 if (msg.isMms && msg.parts.isNotEmpty()) {
-                                                    msg.parts.filter { it.isImage && !it.uri.isNullOrBlank() }.forEach { part ->
-                                                        AsyncImage(
-                                                            model = Uri.parse(part.uri),
-                                                            contentDescription = "MMS Image",
-                                                            contentScale = ContentScale.Crop,
-                                                            modifier = Modifier
-                                                                .fillMaxWidth()
-                                                                .heightIn(max = 200.dp)
-                                                                .clip(mmsImageShape)
-                                                                .padding(bottom = 6.dp)
-                                                        )
+                                                    msg.parts.filter { !it.uri.isNullOrBlank() }.forEach { part ->
+                                                        val partUri = remember(part.uri) { Uri.parse(part.uri) }
+                                                        val openPart: () -> Unit = {
+                                                            try {
+                                                                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                                                                    setDataAndType(partUri, part.contentType)
+                                                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                                }
+                                                                context.startActivity(viewIntent)
+                                                            } catch (_: Throwable) {
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("No app found to open attachment"),
+                                                                    Toast.LENGTH_SHORT
+                                                                ).show()
+                                                            }
+                                                        }
+                                                        if (part.isImage) {
+                                                            AsyncImage(
+                                                                model = partUri,
+                                                                contentDescription = "MMS Image",
+                                                                contentScale = ContentScale.Crop,
+                                                                modifier = Modifier
+                                                                    .fillMaxWidth()
+                                                                    .heightIn(max = 200.dp)
+                                                                    .clip(mmsImageShape)
+                                                                    .combinedClickable(
+                                                                        onClick = { if (isSelectionMode) toggleBubbleSelection() else openPart() },
+                                                                        onLongClick = { if (!isSelectionMode) activeMenuMessage = msg else toggleBubbleSelection() }
+                                                                    )
+                                                                    .padding(bottom = 6.dp)
+                                                            )
+                                                        } else if (part.isAudio) {
+                                                            Box(
+                                                                modifier = Modifier
+                                                                    .fillMaxWidth()
+                                                                    .padding(bottom = 6.dp)
+                                                            ) {
+                                                                ChatVoiceMessagePlayer(
+                                                                    uriStr = part.uri!!,
+                                                                    textColor = textColor,
+                                                                    accentColor = MaterialTheme.colorScheme.primary,
+                                                                    isSelectionMode = isSelectionMode,
+                                                                    onSelectionClick = toggleBubbleSelection
+                                                                )
+                                                            }
+                                                        } else {
+                                                            val attachIcon = if (part.isVideo) Icons.Outlined.Videocam else Icons.AutoMirrored.Outlined.InsertDriveFile
+                                                            val attachLabel = part.fileName?.takeIf { it.isNotBlank() } ?: if (part.isVideo) "Video attachment" else part.contentType
+                                                            Surface(
+                                                                shape = mmsImageShape,
+                                                                color = textColor.copy(alpha = 0.08f),
+                                                                modifier = Modifier
+                                                                    .fillMaxWidth()
+                                                                    .padding(bottom = 6.dp)
+                                                                    .clip(mmsImageShape)
+                                                                    .combinedClickable(
+                                                                        onClick = { if (isSelectionMode) toggleBubbleSelection() else openPart() },
+                                                                        onLongClick = { if (!isSelectionMode) activeMenuMessage = msg else toggleBubbleSelection() }
+                                                                    )
+                                                            ) {
+                                                                Row(
+                                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                                ) {
+                                                                    Icon(
+                                                                        imageVector = attachIcon,
+                                                                        contentDescription = null,
+                                                                        tint = textColor,
+                                                                        modifier = Modifier.size(20.dp)
+                                                                    )
+                                                                    Text(
+                                                                        text = attachLabel,
+                                                                        style = MaterialTheme.typography.bodyMedium,
+                                                                        color = textColor,
+                                                                        maxLines = 1,
+                                                                        overflow = TextOverflow.Ellipsis,
+                                                                        modifier = Modifier.weight(1f)
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 }
 
@@ -1599,6 +2243,24 @@ private fun FloatingChatOverlay(
                                                             modifier = Modifier.size(12.dp)
                                                         )
                                                     }
+                                                    if (showSimInChat) {
+                                                        val simSlot = when {
+                                                            msg.subId != null && msg.subId >= 0 -> {
+                                                                sortedSims.firstOrNull { it.subscriptionId == msg.subId }?.simSlotIndex
+                                                                    ?: subIdToSlotMap[msg.subId]
+                                                                    ?: if (sortedSims.size == 1) sortedSims[0].simSlotIndex else -1
+                                                            }
+                                                            sortedSims.size == 1 -> sortedSims[0].simSlotIndex
+                                                            else -> -1
+                                                        }
+                                                        if (simSlot in 0..1) {
+                                                            SimSlotBadge(
+                                                                slot = simSlot,
+                                                                modifier = Modifier.size(width = 13.dp, height = 15.dp),
+                                                                fontSize = 8.sp
+                                                            )
+                                                        }
+                                                    }
                                                     Text(
                                                         text = messageTimes[msg.id] ?: "",
                                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
@@ -1637,18 +2299,105 @@ private fun FloatingChatOverlay(
                                                 }
                                             }
                                         }
+                                        if (isOut && selFraction > 0.01f) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .width(38.dp * selFraction)
+                                                    .height(36.dp)
+                                                    .clipToBounds(),
+                                                contentAlignment = Alignment.CenterEnd
+                                            ) {
+                                                Checkbox(
+                                                    checked = isSelected,
+                                                    onCheckedChange = { if (isSelectionMode) toggleBubbleSelection() },
+                                                    modifier = Modifier.graphicsLayer {
+                                                        alpha = selFraction
+                                                        val s = 0.72f + 0.28f * selFraction
+                                                        scaleX = s
+                                                        scaleY = s
+                                                    }
+                                                )
+                                            }
+                                        }
                                     }
+                                }
+                            }
+                        }
+                    }
+
+                    // Pinned Messages Floating Banner at Top (matching SmsChatScreen)
+                    if (pinnedMessages.isNotEmpty()) {
+                        val latestPinned = pinnedMessages.last()
+                        val pinnedPillShape = RoundedCornerShape((appCornerRadius * (14f / 28f)).dp)
+                        Surface(
+                            shape = pinnedPillShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                            tonalElevation = 2.dp,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .clip(pinnedPillShape)
+                                .clickable {
+                                    val idx = reversedChatListItems.indexOfFirst {
+                                        it is FloatingChatListItem.Message && it.message.id == latestPinned.id
+                                    }
+                                    if (idx >= 0) {
+                                        coroutineScope.launch {
+                                            listState.animateScrollToItem(idx)
+                                        }
+                                    }
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.PushPin,
+                                    contentDescription = null,
+                                    tint = Color(0xFFFF9800),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = latestPinned.body.ifBlank { com.coolappstore.everdialer.by.svhp.controller.util.tr("Pinned attachment") },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = {
+                                        prefs?.setSmsMessagePinned(latestPinned.id, false)
+                                        localPrefsVer++
+                                    },
+                                    modifier = Modifier.size(22.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = "Unpin",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(15.dp)
+                                    )
                                 }
                             }
                         }
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                // Floating Input Bar matching SmsChatScreen composer & emoji panel
+                // Floating Input Bar matching SmsChatScreen composer, + attachment tray, voice recorder, SIM picker & emoji panel
                 val composerPillColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 val composerControlHeight = 52.dp
+                val animatedAttachHeight by animateDpAsState(
+                    targetValue = if (showAttachButtonSetting && showAttachPanel) 136.dp else 0.dp,
+                    animationSpec = tween(
+                        durationMillis = if (showAttachPanel) 320 else 360,
+                        easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                    ),
+                    label = "floatingAttachPanelHeight"
+                )
                 val animatedEmojiHeight by animateDpAsState(
                     targetValue = when {
                         !showStt || !replaceVoiceWithEmoji || !showEmojiPicker -> 0.dp
@@ -1668,6 +2417,191 @@ private fun FloatingChatOverlay(
                         .drawSendBurstOverlay(sendBurstController)
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
+                    // Pending MMS Attachments Preview Strip above composer
+                    AnimatedVisibility(
+                        visible = pendingAttachments.isNotEmpty(),
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        val attachCardShape = RoundedCornerShape((appCornerRadius * (16f / 28f)).dp)
+                        Surface(
+                            color = composerPillColor,
+                            shape = attachCardShape,
+                            tonalElevation = 2.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                        ) {
+                            LazyRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                itemsIndexed(pendingAttachments) { index, att ->
+                                    val itemShape = RoundedCornerShape(12.dp)
+                                    Box(
+                                        modifier = Modifier
+                                            .height(56.dp)
+                                            .clip(itemShape)
+                                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                                    ) {
+                                        if (att.mimeType.startsWith("image/")) {
+                                            AsyncImage(
+                                                model = att.uri,
+                                                contentDescription = att.fileName,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .size(56.dp)
+                                                    .clip(itemShape)
+                                            )
+                                        } else {
+                                            Row(
+                                                modifier = Modifier
+                                                    .height(56.dp)
+                                                    .widthIn(min = 110.dp, max = 180.dp)
+                                                    .padding(start = 10.dp, end = 24.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = when {
+                                                        att.mimeType.startsWith("video/") -> Icons.Outlined.Videocam
+                                                        att.mimeType.startsWith("audio/") -> Icons.Outlined.AudioFile
+                                                        else -> Icons.AutoMirrored.Outlined.InsertDriveFile
+                                                    },
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                                Text(
+                                                    text = att.fileName,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                        Surface(
+                                            onClick = { pendingAttachments.removeAt(index) },
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(3.dp)
+                                                .size(18.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Default.Close,
+                                                    contentDescription = "Remove attachment",
+                                                    modifier = Modifier.size(12.dp),
+                                                    tint = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Pill-style Real-time Voice Recorder above composer
+                    AnimatedVisibility(
+                        visible = isVoiceRecorderVisible,
+                        enter = fadeIn(tween(260)) + expandVertically(expandFrom = Alignment.Bottom),
+                        exit = fadeOut(tween(220)) + shrinkVertically(shrinkTowards = Alignment.Bottom)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .softDropShadow(shape = CircleShape, elevation = 6.dp, isDark = isDarkSurface)
+                        ) {
+                            VoiceRecorderPill(
+                                durationMs = voiceDurationMs,
+                                isPaused = isVoicePaused,
+                                amplitudes = voiceAmplitudes,
+                                onDelete = {
+                                    isVoiceRecorderVisible = false
+                                    isVoicePaused = false
+                                    releaseVoiceRecorder(deleteFile = true)
+                                },
+                                onTogglePause = {
+                                    val rec = voiceMediaRecorder
+                                    if (rec != null) {
+                                        if (isVoicePaused) {
+                                            runCatching { rec.resume() }
+                                            isVoicePaused = false
+                                        } else {
+                                            runCatching { rec.pause() }
+                                            isVoicePaused = true
+                                        }
+                                    }
+                                },
+                                onSend = {
+                                    isVoiceRecorderVisible = false
+                                    isVoicePaused = false
+                                    releaseVoiceRecorder(deleteFile = false)
+                                    val recordedFile = voiceTempFile
+                                    voiceTempFile = null
+                                    if (recordedFile != null && recordedFile.exists() && recordedFile.length() > 0L) {
+                                        val voiceAttachment = MmsAttachmentInput(
+                                            uri = Uri.fromFile(recordedFile),
+                                            mimeType = "audio/mp4",
+                                            fileName = recordedFile.name,
+                                            sizeBytes = recordedFile.length()
+                                        )
+                                        coroutineScope.launch {
+                                            val err = withContext(Dispatchers.IO) {
+                                                smsRepo?.sendMms(address, "", listOf(voiceAttachment), selectedSubId)
+                                            }
+                                            runCatching { recordedFile.delete() }
+                                            if (err != null) {
+                                                Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                                            } else if (effectiveThreadId > 0) {
+                                                val msgs = withContext(Dispatchers.IO) { smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList() }
+                                                messages = msgs
+                                                listState.animateScrollToItem(0)
+                                                SmsEventBus.notifyNewSms(effectiveThreadId)
+                                            }
+                                        }
+                                    } else {
+                                        recordedFile?.let { runCatching { it.delete() } }
+                                    }
+                                }
+                            )
+                        }
+                    }
+                    if (sortedSims.size == 2) {
+                        val sim1Color = remember(settingsVer) {
+                            Color(prefs?.getInt(PreferenceManager.KEY_SIM1_COLOR, PreferenceManager.DEFAULT_SIM1_COLOR) ?: PreferenceManager.DEFAULT_SIM1_COLOR)
+                        }
+                        val sim2Color = remember(settingsVer) {
+                            Color(prefs?.getInt(PreferenceManager.KEY_SIM2_COLOR, PreferenceManager.DEFAULT_SIM2_COLOR) ?: PreferenceManager.DEFAULT_SIM2_COLOR)
+                        }
+                        FloatingDualSimPill(
+                            sortedSims = sortedSims,
+                            selectedSubId = selectedSubId,
+                            sim1Color = sim1Color,
+                            sim2Color = sim2Color,
+                            pillColor = composerPillColor,
+                            isDarkSurface = isDarkSurface,
+                            onSelectSim = { sim ->
+                                userSelectedSimManually = true
+                                selectedSubId = sim.subscriptionId
+                                prefs?.setInt("last_used_sms_sub_id", sim.subscriptionId)
+                                if (address.isNotBlank()) {
+                                    prefs?.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
+                                }
+                            },
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .padding(bottom = 8.dp)
+                        )
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Bottom,
@@ -1700,7 +2634,7 @@ private fun FloatingChatOverlay(
                                         shape = voiceButtonShape,
                                         elevation = 6.dp,
                                         isDark = isDarkSurface,
-                                        alphaMultiplier = 1.2f,
+                                        alphaMultiplier = 1.25f,
                                         rotationDegrees = if (shouldAnimateVoice) rotationAngleProvider else null
                                     )
                             ) {
@@ -1711,8 +2645,7 @@ private fun FloatingChatOverlay(
                                         .fillMaxSize()
                                         .then(if (shouldAnimateVoice) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                                     tonalElevation = 2.dp,
-                                    shadowElevation = 0.dp,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                                    shadowElevation = 0.dp
                                 ) {
                                     IconButton(
                                         onClick = {
@@ -1774,7 +2707,7 @@ private fun FloatingChatOverlay(
                             }
                         }
 
-                        val isMultiLine = inputText.contains('\n')
+                        val isMultiLine by remember { derivedStateOf { inputTfv.text.contains('\n') } }
                         val textPillShape = remember(isMultiLine, appCornerRadius) {
                             val r = if (isMultiLine) appCornerRadius * (22f / 28f) else appCornerRadius * (26f / 28f)
                             RoundedCornerShape(r.dp)
@@ -1793,28 +2726,104 @@ private fun FloatingChatOverlay(
                                 shape = textPillShape,
                                 color = composerPillColor,
                                 tonalElevation = 2.dp,
-                                shadowElevation = 0.dp,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                                shadowElevation = 0.dp
                             ) {
+                                val showPlusButton by remember(showAttachButtonSetting) {
+                                    derivedStateOf { showAttachButtonSetting && inputTfv.text.isEmpty() }
+                                }
+                                val plusVisibleFraction by animateFloatAsState(
+                                    targetValue = if (showPlusButton) 1f else 0f,
+                                    animationSpec = tween(
+                                        durationMillis = 480,
+                                        easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                                    ),
+                                    label = "floatingPlusVisible"
+                                )
+                                val textBoxStartPad by animateDpAsState(
+                                    targetValue = if (showPlusButton) 5.dp else 16.dp,
+                                    animationSpec = tween(
+                                        durationMillis = 480,
+                                        easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                                    ),
+                                    label = "floatingTextBoxStartPad"
+                                )
+                                val plusRotation by animateFloatAsState(
+                                    targetValue = if (showAttachPanel) 45f else 0f,
+                                    animationSpec = tween(
+                                        durationMillis = 340,
+                                        easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                                    ),
+                                    label = "floatingPlusRotation"
+                                )
+                                val plusBtnShape = RoundedCornerShape((appCornerRadius * (22f / 28f)).dp)
+                                val plusBgColor by animateColorAsState(
+                                    targetValue = if (showAttachPanel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary,
+                                    animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                                    label = "floatingPlusBgColor"
+                                )
+                                val plusIconTint = if (showAttachPanel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary
+
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        .padding(start = textBoxStartPad, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(44.dp * plusVisibleFraction)
+                                            .height(42.dp)
+                                            .clipToBounds(),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
+                                        if (plusVisibleFraction > 0.01f) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .requiredSize(42.dp)
+                                                    .graphicsLayer {
+                                                        alpha = plusVisibleFraction
+                                                        val s = 0.72f + 0.28f * plusVisibleFraction
+                                                        scaleX = s
+                                                        scaleY = s
+                                                        rotationZ = plusRotation
+                                                    }
+                                                    .clip(plusBtnShape)
+                                                    .background(plusBgColor)
+                                                    .clickable(enabled = showPlusButton) {
+                                                        val next = !showAttachPanel
+                                                        if (next) {
+                                                            showEmojiPicker = false
+                                                            isEmojiSearchFocused = false
+                                                            keyboardController?.hide()
+                                                        }
+                                                        showAttachPanel = next
+                                                    },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Add,
+                                                    contentDescription = "Attach media or file",
+                                                    tint = plusIconTint,
+                                                    modifier = Modifier.size(22.dp)
+                                                )
+                                            }
+                                        }
+                                    }
                                     val composerVisualTransformation = remember(customEmojiFontFamily) {
                                         CustomEmojiPackManager.emojiFontVisualTransformation(customEmojiFontFamily)
                                     }
                                     AnimatedTypingBasicTextField(
-                                        value = inputText,
+                                        value = inputTfv,
                                         onValueChange = { updated ->
-                                            inputText = updated
-                                            prefs?.saveSmsDraft(effectiveThreadId, address, updated)
+                                            val oldText = inputTfv.text
+                                            inputTfv = updated
+                                            if (updated.text != oldText) {
+                                                prefs?.saveSmsDraft(effectiveThreadId, address, updated.text)
+                                            }
                                         },
                                         modifier = Modifier
                                             .weight(1f)
-                                            .padding(vertical = 10.dp),
+                                            .padding(start = if (showPlusButton) 6.dp else 0.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
                                         textStyle = MaterialTheme.typography.bodyLarge.copy(
                                             color = MaterialTheme.colorScheme.onSurface,
                                             fontSize = 16.sp,
@@ -1830,7 +2839,7 @@ private fun FloatingChatOverlay(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 contentAlignment = Alignment.CenterStart
                                             ) {
-                                                if (inputText.isEmpty()) {
+                                                if (inputTfv.text.isEmpty()) {
                                                     Text(
                                                         text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Text message"),
                                                         style = MaterialTheme.typography.bodyLarge.copy(
@@ -1845,43 +2854,7 @@ private fun FloatingChatOverlay(
                                         }
                                     )
 
-                                    if (sortedSims.size == 2) {
-                                        Row(
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            sortedSims.forEach { sim ->
-                                                val isSelected = selectedSubId == sim.subscriptionId
-                                                val slotNumber = (sim.simSlotIndex + 1).toString()
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(32.dp)
-                                                        .clip(RoundedCornerShape((appCornerRadius * (16f / 28f)).dp))
-                                                        .background(
-                                                            if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                                            else Color.Transparent
-                                                        )
-                                                        .clickable {
-                                                            selectedSubId = sim.subscriptionId
-                                                            prefs?.setInt("last_used_sms_sub_id", sim.subscriptionId)
-                                                            if (address.isNotBlank()) {
-                                                                prefs?.setInt("last_used_sms_sub_id_$address", sim.subscriptionId)
-                                                            }
-                                                        },
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    SimCardIconWithNumber(
-                                                        simSlotNumber = slotNumber,
-                                                        tint = if (isSelected) MaterialTheme.colorScheme.primary
-                                                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                                        isLarge = false
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    val canSend = inputText.isNotBlank()
+                                    val canSend by remember { derivedStateOf { inputTfv.text.isNotBlank() || pendingAttachments.isNotEmpty() } }
                                     val sendBtnShape = RoundedCornerShape((appCornerRadius * (22f / 28f)).dp)
                                     Surface(
                                         shape = sendBtnShape,
@@ -1916,6 +2889,41 @@ private fun FloatingChatOverlay(
                         }
                     }
 
+                    // Smoothly animated Attachment Panel below composer
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(animatedAttachHeight)
+                            .clipToBounds()
+                    ) {
+                        if (animatedAttachHeight > 0.dp) {
+                            SmsAttachmentPanel(
+                                heightOverride = 136.dp,
+                                modifier = Modifier.padding(top = 8.dp),
+                                onPickPictures = {
+                                    showAttachPanel = false
+                                    FloatingSmsHelperActivity.launchPicker(context, FloatingSmsHelperBridge.Action.PICK_IMAGE)
+                                },
+                                onPickVideos = {
+                                    showAttachPanel = false
+                                    FloatingSmsHelperActivity.launchPicker(context, FloatingSmsHelperBridge.Action.PICK_VIDEO)
+                                },
+                                onPickAudio = {
+                                    showAttachPanel = false
+                                    FloatingSmsHelperActivity.launchPicker(context, FloatingSmsHelperBridge.Action.PICK_AUDIO)
+                                },
+                                onPickFiles = {
+                                    showAttachPanel = false
+                                    FloatingSmsHelperActivity.launchPicker(context, FloatingSmsHelperBridge.Action.PICK_FILE)
+                                },
+                                onStartVoiceMessage = {
+                                    requestAndStartVoiceRecording()
+                                },
+                                onScheduleMessage = null
+                            )
+                        }
+                    }
+
                     if (prefs != null) {
                         Box(
                             modifier = Modifier
@@ -1934,24 +2942,14 @@ private fun FloatingChatOverlay(
                                         isEmojiSearchFocused = focused
                                     },
                                     onEmojiSelected = { emoji ->
-                                        val updated = inputText + emoji
-                                        inputText = updated
-                                        prefs.saveSmsDraft(effectiveThreadId, address, updated)
+                                        val updated = insertTextAtCursor(inputTfv, emoji)
+                                        inputTfv = updated
+                                        prefs.saveSmsDraft(effectiveThreadId, address, updated.text)
                                     },
                                     onBackspace = {
-                                        if (inputText.isNotEmpty()) {
-                                            val bi = BreakIterator.getCharacterInstance()
-                                            bi.setText(inputText)
-                                            val end = bi.last()
-                                            val prev = bi.previous()
-                                            val updated = if (prev != BreakIterator.DONE && prev < end) {
-                                                inputText.substring(0, prev)
-                                            } else {
-                                                inputText.dropLast(1)
-                                            }
-                                            inputText = updated
-                                            prefs.saveSmsDraft(effectiveThreadId, address, updated)
-                                        }
+                                        val updated = deleteGraphemeAtCursor(inputTfv)
+                                        inputTfv = updated
+                                        prefs.saveSmsDraft(effectiveThreadId, address, updated.text)
                                     }
                                 )
                             }
@@ -1960,7 +2958,7 @@ private fun FloatingChatOverlay(
                 }
             }
 
-            // Message Actions In-Layout Modal Overlay (Replaces Dialog/Popup to avoid BadTokenException in Service overlay)
+            // Message Actions In-Layout Modal Overlay (Full parity with SmsChatScreen context menu)
             AnimatedVisibility(
                 visible = activeMenuMessage != null,
                 enter = fadeIn(tween(180)),
@@ -1968,8 +2966,20 @@ private fun FloatingChatOverlay(
             ) {
                 val menuMsg = activeMenuMessage
                 if (menuMsg != null) {
-                    val isPinned = remember(menuMsg.id) { prefs?.isSmsMessagePinned(menuMsg.id) ?: false }
-                    val isStarred = remember(menuMsg.id) { prefs?.isSmsMessageStarred(menuMsg.id) ?: false }
+                    val isPinned = remember(menuMsg.id, localPrefsVer) { prefs?.isSmsMessagePinned(menuMsg.id) ?: false }
+                    val isStarred = remember(menuMsg.id, localPrefsVer) { prefs?.isSmsMessageStarred(menuMsg.id) ?: false }
+                    val hasDownloadableAttachments = menuMsg.isMms && menuMsg.parts.any { !it.uri.isNullOrBlank() }
+                    val visibleMsgKeys = remember(settingsVer) {
+                        if (prefs != null) {
+                            ContextMenuPrefs.resolvedKeys(
+                                prefs,
+                                ContextMenuPrefs.SECTION_SMS_CHAT,
+                                listOf("pin_message", "star_message", "select", "copy_text", "delete")
+                            )
+                        } else {
+                            listOf("pin_message", "star_message", "select", "copy_text", "delete")
+                        }
+                    }
 
                     Box(
                         modifier = Modifier
@@ -1983,7 +2993,7 @@ private fun FloatingChatOverlay(
                         contentAlignment = Alignment.Center
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(24.dp),
+                            shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (24f / 28f)).dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shadowElevation = 12.dp,
                             modifier = Modifier
@@ -1997,39 +3007,64 @@ private fun FloatingChatOverlay(
                             Column(
                                 modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
                             ) {
-                                RivoDropdownMenuItem(
-                                    text = if (isPinned) "Unpin message" else "Pin message",
-                                    icon = Icons.Default.PushPin,
-                                    iconTint = Color(0xFFFF9800),
-                                    onClick = {
-                                        activeMenuMessage = null
-                                        prefs?.setSmsMessagePinned(menuMsg.id, !isPinned)
+                                if (hasDownloadableAttachments) {
+                                    RivoDropdownMenuItem(
+                                        text = "Download",
+                                        icon = Icons.Outlined.Download,
+                                        iconTint = Color(0xFF4CAF50),
+                                        onClick = {
+                                            activeMenuMessage = null
+                                            launchSaveParts(menuMsg.parts.filter { !it.uri.isNullOrBlank() })
+                                        }
+                                    )
+                                }
+                                visibleMsgKeys.forEach { key ->
+                                    when (key) {
+                                        "pin_message" -> RivoDropdownMenuItem(
+                                            text = if (isPinned) "Unpin message" else "Pin message",
+                                            icon = Icons.Default.PushPin,
+                                            iconTint = Color(0xFFFF9800),
+                                            onClick = {
+                                                activeMenuMessage = null
+                                                prefs?.setSmsMessagePinned(menuMsg.id, !isPinned)
+                                                localPrefsVer++
+                                            }
+                                        )
+                                        "star_message" -> RivoDropdownMenuItem(
+                                            text = if (isStarred) "Unstar message" else "Star message",
+                                            icon = if (isStarred) Icons.Default.StarOutline else Icons.Default.Star,
+                                            iconTint = Color(0xFFFFB300),
+                                            onClick = {
+                                                activeMenuMessage = null
+                                                prefs?.setSmsMessageStarred(menuMsg.id, !isStarred)
+                                                localPrefsVer++
+                                            }
+                                        )
+                                        "select" -> RivoDropdownMenuItem(
+                                            text = "Select",
+                                            icon = Icons.Default.SelectAll,
+                                            iconTint = Color(0xFF2196F3),
+                                            onClick = {
+                                                activeMenuMessage = null
+                                                if (!selectedMessageIds.contains(menuMsg.id)) {
+                                                    selectedMessageIds.add(menuMsg.id)
+                                                }
+                                            }
+                                        )
+                                        "copy_text" -> RivoDropdownMenuItem(
+                                            text = "Copy text",
+                                            icon = Icons.Default.ContentCopy,
+                                            iconTint = Color(0xFF009688),
+                                            onClick = {
+                                                activeMenuMessage = null
+                                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", menuMsg.body))
+                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
+                                            }
+                                        )
+                                        "delete" -> Unit // handled below Share divider
                                     }
-                                )
-                                RivoDropdownMenuItem(
-                                    text = if (isStarred) "Unstar message" else "Star message",
-                                    icon = if (isStarred) Icons.Default.StarOutline else Icons.Default.Star,
-                                    iconTint = Color(0xFFFFB300),
-                                    onClick = {
-                                        activeMenuMessage = null
-                                        prefs?.setSmsMessageStarred(menuMsg.id, !isStarred)
-                                    }
-                                )
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                )
-                                RivoDropdownMenuItem(
-                                    text = "Copy text",
-                                    icon = Icons.Default.ContentCopy,
-                                    iconTint = Color(0xFF009688),
-                                    onClick = {
-                                        activeMenuMessage = null
-                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("SMS Message", menuMsg.body))
-                                        Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
-                                    }
-                                )
+                                }
                                 RivoDropdownMenuItem(
                                     text = "Share",
                                     icon = Icons.Default.Share,
@@ -2046,28 +3081,39 @@ private fun FloatingChatOverlay(
                                         })
                                     }
                                 )
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                )
-                                RivoDropdownMenuItem(
-                                    text = "Delete",
-                                    icon = Icons.Outlined.Delete,
-                                    iconTint = MaterialTheme.colorScheme.error,
-                                    isDestructive = true,
-                                    onClick = {
-                                        activeMenuMessage = null
-                                        coroutineScope.launch(Dispatchers.IO) {
-                                            smsRepo?.deleteMessage(menuMsg.id, menuMsg.isMms)
-                                            if (effectiveThreadId > 0) {
-                                                val updated = smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList()
-                                                withContext(Dispatchers.Main) {
-                                                    messages = updated
+                                if ("delete" in visibleMsgKeys) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                    RivoDropdownMenuItem(
+                                        text = "Delete",
+                                        icon = Icons.Outlined.Delete,
+                                        iconTint = MaterialTheme.colorScheme.error,
+                                        isDestructive = true,
+                                        onClick = {
+                                            activeMenuMessage = null
+                                            if (!DefaultSmsManager.isDefaultSms(context)) {
+                                                Toast.makeText(
+                                                    context,
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Set Ever Dialer as default SMS app to delete"),
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            } else {
+                                                coroutineScope.launch(Dispatchers.IO) {
+                                                    smsRepo?.deleteMessage(menuMsg.id, menuMsg.isMms)
+                                                    if (effectiveThreadId > 0) {
+                                                        val updated = smsRepo?.getMessagesForThread(effectiveThreadId) ?: emptyList()
+                                                        withContext(Dispatchers.Main) {
+                                                            messages = updated
+                                                        }
+                                                        SmsEventBus.notifyNewSms(effectiveThreadId)
+                                                    }
                                                 }
                                             }
                                         }
-                                    }
-                                )
+                                    )
+                                }
                             }
                         }
                     }

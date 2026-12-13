@@ -9,6 +9,7 @@ import android.telephony.SubscriptionInfo
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -336,12 +337,30 @@ fun FastConversationRow(
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (isSelectionMode) {
-                    Checkbox(
-                        checked = isSelected,
-                        onCheckedChange = { onClick() },
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
+                val selectionFraction by animateFloatAsState(
+                    targetValue = if (isSelectionMode) 1f else 0f,
+                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                    label = "smsListSelectionCheckbox"
+                )
+                if (selectionFraction > 0.01f) {
+                    Box(
+                        modifier = Modifier
+                            .width(44.dp * selectionFraction)
+                            .height(40.dp)
+                            .clipToBounds(),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Checkbox(
+                            checked = isSelected,
+                            onCheckedChange = { onClick() },
+                            modifier = Modifier.graphicsLayer {
+                                alpha = selectionFraction
+                                val s = 0.72f + (0.28f * selectionFraction)
+                                scaleX = s
+                                scaleY = s
+                            }
+                        )
+                    }
                 }
 
                 if (showAvatar) {
@@ -726,10 +745,11 @@ fun FastChatBubble(
                         val linkColor = MaterialTheme.colorScheme.primary
                         val customFontFamily = LocalCustomEmojiFontFamily.current
                         val customImageMap = LocalCustomEmojiImageMap.current
+                        val providedInlineContent = com.coolappstore.everdialer.by.svhp.controller.util.LocalCustomEmojiInlineContent.current
                         val annotatedBody = remember(message.body, linkColor, customFontFamily, customImageMap) {
                             buildClickableMessageText(message.body, linkColor, customFontFamily, customImageMap)
                         }
-                        val inlineContent = remember(customImageMap) {
+                        val inlineContent = providedInlineContent ?: remember(customImageMap) {
                             CustomEmojiPackManager.buildEmojiInlineContent(customImageMap)
                         }
                         Text(

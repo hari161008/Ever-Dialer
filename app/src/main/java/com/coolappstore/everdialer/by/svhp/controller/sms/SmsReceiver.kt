@@ -64,53 +64,35 @@ class SmsReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Check if this identical message has already been written (deduplication)
-                var alreadyExists = false
-                try {
-                    context.contentResolver.query(
-                        Telephony.Sms.Inbox.CONTENT_URI,
-                        arrayOf(Telephony.Sms._ID),
-                        "${Telephony.Sms.ADDRESS} = ? AND ${Telephony.Sms.BODY} = ? AND ${Telephony.Sms.DATE} >= ? AND ${Telephony.Sms.DATE} <= ?",
-                        arrayOf(address, fullBody, (timestamp - 4000L).toString(), (timestamp + 4000L).toString()),
-                        null
-                    )?.use { cursor ->
-                        if (cursor.count > 0) {
-                            alreadyExists = true
-                        }
-                    }
-                } catch (_: Throwable) {}
-
-                var threadId = try {
+                val threadId = try {
                     Telephony.Threads.getOrCreateThreadId(context, address)
                 } catch (_: Throwable) {
                     -1L
                 }
 
                 var insertedMessageId = -1L
-                if (!alreadyExists) {
-                    val values = ContentValues().apply {
-                        put(Telephony.Sms.ADDRESS, address)
-                        put(Telephony.Sms.BODY, fullBody)
-                        put(Telephony.Sms.DATE, timestamp)
-                        put(Telephony.Sms.READ, 0)
-                        put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_INBOX)
-                        if (threadId > 0) {
-                            put(Telephony.Sms.THREAD_ID, threadId)
-                        }
-                        if (incomingSubId >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                            put(Telephony.Sms.SUBSCRIPTION_ID, incomingSubId)
-                        }
+                val values = ContentValues().apply {
+                    put(Telephony.Sms.ADDRESS, address)
+                    put(Telephony.Sms.BODY, fullBody)
+                    put(Telephony.Sms.DATE, timestamp)
+                    put(Telephony.Sms.READ, 0)
+                    put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_INBOX)
+                    if (threadId > 0) {
+                        put(Telephony.Sms.THREAD_ID, threadId)
                     }
-                    val insertedUri = try {
-                        context.contentResolver.insert(Telephony.Sms.Inbox.CONTENT_URI, values)
-                    } catch (_: Throwable) {
-                        null
+                    if (incomingSubId >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                        put(Telephony.Sms.SUBSCRIPTION_ID, incomingSubId)
                     }
-                    insertedMessageId = try {
-                        insertedUri?.lastPathSegment?.toLongOrNull() ?: -1L
-                    } catch (_: Throwable) {
-                        -1L
-                    }
+                }
+                val insertedUri = try {
+                    context.contentResolver.insert(Telephony.Sms.Inbox.CONTENT_URI, values)
+                } catch (_: Throwable) {
+                    null
+                }
+                insertedMessageId = try {
+                    insertedUri?.lastPathSegment?.toLongOrNull() ?: -1L
+                } catch (_: Throwable) {
+                    -1L
                 }
 
                 // Explicitly notify content resolver so all observers pick it up

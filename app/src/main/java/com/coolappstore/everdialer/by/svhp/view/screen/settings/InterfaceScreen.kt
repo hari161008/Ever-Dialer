@@ -157,7 +157,11 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var themeMode           by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_THEME_MODE, "auto") ?: "auto") }
     var dynamicColors       by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)) }
     var showFloatingColorPicker by remember { mutableStateOf(false) }
-    var saturatedColors     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SATURATED_COLORS, false)) }
+    var saturatedColors     by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SATURATED_COLORS, false)) }
+    val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
+    val navigateUnlock: () -> Unit = {
+        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+    }
     var saturatedTarget     by remember { mutableStateOf(prefs.getSaturatedTarget()) }
     var saturatedModes      by remember { mutableStateOf(prefs.getSaturatedModesSet()) }
     var saturationLevelLight by remember { mutableFloatStateOf(prefs.getSaturationLevel(false)) }
@@ -206,7 +210,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var animationStyle      by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_ANIMATION_STYLE, PreferenceManager.ANIMATION_STYLE_ZOOM) ?: PreferenceManager.ANIMATION_STYLE_ZOOM) }
     var showAnimationStyleDialog by remember { mutableStateOf(false) }
     var animationScale      by remember { mutableStateOf(prefs.getAnimationScale()) }
-    var motionBlurAnimation by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MOTION_BLUR_ANIMATION, false)) }
+    var motionBlurAnimation by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MOTION_BLUR_ANIMATION, false)) }
     val liquidGlass = remember(rateReviewToggleSettingsVersion) { prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) }
     val blurEffects = remember(rateReviewToggleSettingsVersion) { prefs.getBoolean(PreferenceManager.KEY_BLUR_EFFECTS, false) }
 
@@ -754,23 +758,29 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
-                                RivoSwitchListItem(
-                                    headline = "Saturated Colors",
-                                    supporting = "Apply rich saturated colors behind containers",
-                                    leadingIcon = Icons.Outlined.InvertColors,
-                                    iconContainerColor = Color(0xFFFF9800),
-                                    checked = saturatedColors,
-                                    modifier = Modifier.settingsSearchHighlight("saturated_colors", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = {
-                                        saturatedColors = it
-                                        prefs.setBoolean(PreferenceManager.KEY_SATURATED_COLORS, it)
-                                        val newDarkStyle = if (it) PreferenceManager.SOLID_ICONS_STYLE_BRIGHT else PreferenceManager.SOLID_ICONS_STYLE_DIM
-                                        val newLightStyle = PreferenceManager.SOLID_ICONS_STYLE_DIM
-                                        prefs.setString(PreferenceManager.KEY_SOLID_ICONS_DARK, newDarkStyle)
-                                        prefs.setString(PreferenceManager.KEY_SOLID_ICONS_LIGHT, newLightStyle)
-                                        triggerRestartPrompt(scope, snackbarHostState, context)
-                                    }
-                                )
+                                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                                    isLocked = isProLocked,
+                                    onLockedClick = navigateUnlock,
+                                    shape = com.coolappstore.everdialer.by.svhp.view.components.proRowShape()
+                                ) {
+                                    RivoSwitchListItem(
+                                        headline = "Saturated Colors",
+                                        supporting = "Apply rich saturated colors behind containers",
+                                        leadingIcon = Icons.Outlined.InvertColors,
+                                        iconContainerColor = Color(0xFFFF9800),
+                                        checked = saturatedColors,
+                                        modifier = Modifier.settingsSearchHighlight("saturated_colors", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = {
+                                            saturatedColors = it
+                                            prefs.setBoolean(PreferenceManager.KEY_SATURATED_COLORS, it)
+                                            val newDarkStyle = if (it) PreferenceManager.SOLID_ICONS_STYLE_BRIGHT else PreferenceManager.SOLID_ICONS_STYLE_DIM
+                                            val newLightStyle = PreferenceManager.SOLID_ICONS_STYLE_DIM
+                                            prefs.setString(PreferenceManager.KEY_SOLID_ICONS_DARK, newDarkStyle)
+                                            prefs.setString(PreferenceManager.KEY_SOLID_ICONS_LIGHT, newLightStyle)
+                                            triggerRestartPrompt(scope, snackbarHostState, context)
+                                        }
+                                    )
+                                }
                                 AnimatedVisibility(
                                     visible = saturatedColors,
                                     enter = expandVertically() + fadeIn(),
@@ -1212,18 +1222,24 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
-                                RivoSwitchListItem(
-                                    headline = "Show Back button and settings heading at bottom",
-                                    supporting = "Move header pill to bottom center",
-                                    leadingIcon = Icons.Outlined.VerticalAlignBottom,
-                                    iconContainerColor = ColorTeal,
-                                    checked = settingsHeaderAtBottom,
-                                    modifier = Modifier.settingsSearchHighlight("settings_header_at_bottom", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = {
-                                        settingsHeaderAtBottom = it
-                                        prefs.setBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, it)
-                                    }
-                                )
+                                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                                    isLocked = isProLocked,
+                                    onLockedClick = navigateUnlock,
+                                    shape = com.coolappstore.everdialer.by.svhp.view.components.proRowShape()
+                                ) {
+                                    RivoSwitchListItem(
+                                        headline = "Show Back button and settings heading at bottom",
+                                        supporting = "Move header pill to bottom center",
+                                        leadingIcon = Icons.Outlined.VerticalAlignBottom,
+                                        iconContainerColor = ColorTeal,
+                                        checked = settingsHeaderAtBottom,
+                                        modifier = Modifier.settingsSearchHighlight("settings_header_at_bottom", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = {
+                                            settingsHeaderAtBottom = it
+                                            prefs.setBoolean(PreferenceManager.KEY_SETTINGS_HEADER_AT_BOTTOM, it)
+                                        }
+                                    )
+                                }
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -1448,18 +1464,24 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             }
                             Spacer(Modifier.height(12.dp))
                             RivoExpressiveCard {
-                                RivoSwitchListItem(
-                                    headline = "Motion Blur in Animation",
-                                    supporting = "Apply dynamic motion blur during zoom page transitions",
-                                    leadingIcon = Icons.Outlined.BlurOn,
-                                    iconContainerColor = ColorPurple,
-                                    checked = motionBlurAnimation,
-                                    modifier = Modifier.settingsSearchHighlight("motion_blur_animation", highlightedKey) { highlightedKey = null },
-                                    onCheckedChange = {
-                                        motionBlurAnimation = it
-                                        prefs.setBoolean(PreferenceManager.KEY_MOTION_BLUR_ANIMATION, it)
-                                    }
-                                )
+                                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                                    isLocked = isProLocked,
+                                    onLockedClick = navigateUnlock,
+                                    shape = com.coolappstore.everdialer.by.svhp.view.components.proRowShape()
+                                ) {
+                                    RivoSwitchListItem(
+                                        headline = "Motion Blur in Animation",
+                                        supporting = "Apply dynamic motion blur during zoom page transitions",
+                                        leadingIcon = Icons.Outlined.BlurOn,
+                                        iconContainerColor = ColorPurple,
+                                        checked = motionBlurAnimation,
+                                        modifier = Modifier.settingsSearchHighlight("motion_blur_animation", highlightedKey) { highlightedKey = null },
+                                        onCheckedChange = {
+                                            motionBlurAnimation = it
+                                            prefs.setBoolean(PreferenceManager.KEY_MOTION_BLUR_ANIMATION, it)
+                                        }
+                                    )
+                                }
                                 HorizontalDivider(Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 RivoSwitchListItem(

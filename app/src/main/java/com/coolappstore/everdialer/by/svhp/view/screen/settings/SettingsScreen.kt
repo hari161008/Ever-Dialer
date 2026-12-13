@@ -139,6 +139,7 @@ private val settingsSectionKeyGroups: List<List<String>> = listOf(
     listOf("create_backup", "restore_backup"),
     listOf("app_language"),
     listOf("about_app"),
+    listOf("unlock_features"),
     listOf("debug_settings")
 )
 
@@ -1542,6 +1543,28 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                         SectionLabel("About")
                         RivoExpressiveCard {
                             RivoListItem(headline = "About Ever Dialer", supporting = "Version $APP_VERSION · Developer info", leadingIcon = Icons.Outlined.Info, iconContainerColor = ColorBluGrey, trailingIcon = Icons.Default.ChevronRight, modifier = Modifier.settingsSearchHighlight("about_app", highlightedSettingKey) { highlightedSettingKey = null }, onClick = { navigator.navigate(AboutAppScreenDestination()) })
+                        }
+                    }
+                }
+            }
+
+            // ── Unlock Features (Play Store only) ────────────────────────────
+            if (AppFeatures.isPlayStore) {
+                item {
+                    RivoAnimatedSection(delayMs = 320L) {
+                        Column {
+                            SectionLabel("Unlock Features")
+                            RivoExpressiveCard {
+                                RivoListItem(
+                                    headline = "Unlock Features",
+                                    supporting = "Monthly, Forever plans & free trial",
+                                    leadingIcon = Icons.Outlined.WorkspacePremium,
+                                    iconContainerColor = ColorAmber,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("unlock_features", highlightedSettingKey) { highlightedSettingKey = null },
+                                    onClick = { navigator.navigate(UnlockFeaturesScreenDestination()) }
+                                )
+                            }
                         }
                     }
                 }

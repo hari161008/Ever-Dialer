@@ -24,7 +24,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.Collections
 
 class SmsViewModel(
     application: Application,
@@ -74,8 +77,22 @@ class SmsViewModel(
     val starredMessages: StateFlow<List<com.coolappstore.everdialer.by.svhp.modal.data.StarredMessage>> = _starredMessages.asStateFlow()
 
     private var activeThreadId: Long? = null
+    private var activeThreadSessionId: Long = 0L
+    private val nextThreadSessionId = java.util.concurrent.atomic.AtomicLong(1L)
     private var debounceJob: Job? = null
     private var threadObserverDebounceJob: Job? = null
+    private val sendQueueMutex = Mutex()
+    private val threadSyncMutex = Mutex()
+    private val hiddenDeletedKeys = Collections.synchronizedSet(HashSet<Pair<Long, Boolean>>())
+    @Volatile
+    private var threadStateGeneration = 0L
+
+    private fun filterOutDeleted(msgs: List<SmsMessage>): List<SmsMessage> {
+        val snapshot = synchronized(hiddenDeletedKeys) {
+            if (hiddenDeletedKeys.isEmpty()) return msgs else hiddenDeletedKeys.toSet()
+        }
+        return msgs.filterNot { (it.id to it.isMms) in snapshot }
+    }
 
     private val prefs: com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager by lazy {
         org.koin.core.context.GlobalContext.get().get()
@@ -115,18 +132,23 @@ class SmsViewModel(
 
     private suspend fun syncActiveThreadFromDb(tid: Long, addressHint: String? = null) {
         if (tid <= 0 || activeThreadId != tid) return
-        val msgs = smsRepository.getMessagesForThread(tid)
-        withContext(Dispatchers.Main) {
-            if (activeThreadId == tid) {
-                if (_currentThreadMessages.value != msgs) {
-                    _currentThreadMessages.value = msgs
+        threadSyncMutex.withLock {
+            if (tid <= 0 || activeThreadId != tid) return
+            val captureGen = threadStateGeneration
+            val rawMsgs = smsRepository.getMessagesForThread(tid)
+            val msgs = filterOutDeleted(rawMsgs)
+            withContext(Dispatchers.Main) {
+                if (activeThreadId == tid && threadStateGeneration == captureGen) {
+                    if (_currentThreadMessages.value != msgs) {
+                        _currentThreadMessages.value = msgs
+                    }
+                    SmsCache.setThreadMessages(tid, msgs, addressHint)
+                    _isThreadLoading.value = false
                 }
-                SmsCache.setThreadMessages(tid, msgs, addressHint)
-                _isThreadLoading.value = false
             }
-        }
-        if (msgs.any { !it.isRead }) {
-            smsRepository.markThreadAsRead(tid)
+            if (msgs.any { !it.isRead }) {
+                smsRepository.markThreadAsRead(tid)
+            }
         }
     }
 
@@ -166,10 +188,14 @@ class SmsViewModel(
                 activeThreadId?.let { tid ->
                     if (eventThreadId == null || eventThreadId == tid) {
                         threadObserverDebounceJob?.cancel()
-                        syncActiveThreadFromDb(tid)
+                        viewModelScope.launch(Dispatchers.IO) {
+                            syncActiveThreadFromDb(tid)
+                        }
                     }
                 }
-                fetchConversations()
+                viewModelScope.launch(Dispatchers.IO) {
+                    fetchConversations()
+                }
             }
         }
     }
@@ -237,17 +263,40 @@ class SmsViewModel(
     private var loadThreadJob: Job? = null
     private var loadingThreadId: Long? = null
 
-    fun prepareThread(threadId: Long, address: String? = null) {
+    fun prepareThread(threadId: Long, address: String? = null): Long {
+        val sessionId = nextThreadSessionId.getAndIncrement()
+        activeThreadSessionId = sessionId
+        val isSameActiveThread = threadId > 0 && activeThreadId == threadId
         activeThreadId = if (threadId > 0) threadId else null
+        if (isSameActiveThread &&
+            (_currentThreadMessages.value.any { it.threadId == threadId } ||
+                (loadThreadJob?.isActive == true && loadingThreadId == threadId))
+        ) {
+            val filteredExisting = filterOutDeleted(_currentThreadMessages.value)
+            if (filteredExisting != _currentThreadMessages.value) {
+                _currentThreadMessages.value = filteredExisting
+            }
+            if (_currentThreadMessages.value.isNotEmpty()) {
+                _isThreadLoading.value = false
+            }
+            return sessionId
+        }
+
+        threadStateGeneration++
+        loadThreadJob?.cancel()
+        loadThreadJob = null
+        loadingThreadId = null
         val cached = (if (threadId > 0) SmsCache.getThreadMessages(threadId) else null)
             ?: (if (!address.isNullOrBlank()) SmsCache.getThreadMessagesByAddress(address) else null)
-        if (!cached.isNullOrEmpty()) {
-            _currentThreadMessages.value = cached
+        val filteredCached = cached?.let { filterOutDeleted(it) }
+        if (!filteredCached.isNullOrEmpty()) {
+            _currentThreadMessages.value = filteredCached
             _isThreadLoading.value = false
         } else {
             _currentThreadMessages.value = emptyList()
-            _isThreadLoading.value = true
+            _isThreadLoading.value = threadId > 0
         }
+        return sessionId
     }
 
     fun refreshThreadIfIdle(threadId: Long, address: String? = null) {
@@ -270,8 +319,9 @@ class SmsViewModel(
             _isThreadLoading.value = false
             true
         } else {
-            val cached = SmsCache.getThreadMessages(threadId)
-                ?: (if (!address.isNullOrBlank()) SmsCache.getThreadMessagesByAddress(address) else null)
+            val cached = (SmsCache.getThreadMessages(threadId)
+                ?: (if (!address.isNullOrBlank()) SmsCache.getThreadMessagesByAddress(address) else null))
+                ?.let { filterOutDeleted(it) }
             if (!cached.isNullOrEmpty()) {
                 if (_currentThreadMessages.value != cached) {
                     _currentThreadMessages.value = cached
@@ -286,16 +336,18 @@ class SmsViewModel(
             }
         }
 
+        val isDifferentThread = loadingThreadId != null && loadingThreadId != threadId
         loadThreadJob?.cancel()
         loadingThreadId = threadId
+        val expectedGen = if (isDifferentThread) ++threadStateGeneration else threadStateGeneration
         loadThreadJob = viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Stage 1: Show recent 80 messages immediately so big chats open in <100ms
                 if (!hasImmediateMessages) {
-                    val recent = smsRepository.getMessagesForThreadRecent(threadId, 80)
+                    val recent = filterOutDeleted(smsRepository.getMessagesForThreadRecent(threadId, 80))
                     if (recent.isNotEmpty()) {
                         withContext(Dispatchers.Main) {
-                            if (activeThreadId == threadId) {
+                            if (activeThreadId == threadId && threadStateGeneration == expectedGen) {
                                 if (_currentThreadMessages.value != recent) {
                                     _currentThreadMessages.value = recent
                                 }
@@ -305,36 +357,42 @@ class SmsViewModel(
                     }
                 }
 
-                // Stage 2: Load full history cleanly without getting cancelled
-                val msgs = smsRepository.getMessagesForThread(threadId)
-                withContext(Dispatchers.Main) {
-                    if (activeThreadId == threadId) {
-                        if (_currentThreadMessages.value != msgs) {
-                            _currentThreadMessages.value = msgs
+                // Stage 2: Load full history cleanly serialized with syncActiveThreadFromDb
+                threadSyncMutex.withLock {
+                    if (activeThreadId != threadId || threadStateGeneration != expectedGen) return@withLock
+                    val msgs = filterOutDeleted(smsRepository.getMessagesForThread(threadId))
+                    withContext(Dispatchers.Main) {
+                        if (activeThreadId == threadId && threadStateGeneration == expectedGen) {
+                            if (_currentThreadMessages.value != msgs) {
+                                _currentThreadMessages.value = msgs
+                            }
+                            SmsCache.setThreadMessages(threadId, msgs, address)
+                            _isThreadLoading.value = false
                         }
-                        SmsCache.setThreadMessages(threadId, msgs, address)
-                        _isThreadLoading.value = false
+                    }
+                    if (msgs.any { !it.isRead }) {
+                        smsRepository.markThreadAsRead(threadId)
                     }
                 }
-                if (msgs.any { !it.isRead }) {
-                    smsRepository.markThreadAsRead(threadId)
-                }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 withContext(Dispatchers.Main) {
-                    if (activeThreadId == threadId) {
+                    if (activeThreadId == threadId && threadStateGeneration == expectedGen) {
                         _isThreadLoading.value = false
                     }
                 }
             } finally {
-                if (loadingThreadId == threadId) {
+                if (loadingThreadId == threadId && threadStateGeneration == expectedGen) {
                     loadingThreadId = null
                 }
             }
         }
     }
 
-    fun clearActiveThread(forThreadId: Long? = null) {
+    fun clearActiveThread(forThreadId: Long? = null, sessionId: Long? = null) {
+        if (sessionId != null && activeThreadSessionId != sessionId) return
         if (forThreadId == null || activeThreadId == forThreadId) {
+            threadStateGeneration++
             loadThreadJob?.cancel()
             loadThreadJob = null
             loadingThreadId = null
@@ -352,20 +410,27 @@ class SmsViewModel(
 
     fun sendMessage(address: String, body: String, subId: Int? = null, onResult: ((Boolean) -> Unit)? = null) {
         viewModelScope.launch(Dispatchers.IO) {
-            val success = smsRepository.sendSms(address, body, subId)
-            if (success) {
-                threadObserverDebounceJob?.cancel()
-                val tid = activeThreadId ?: smsRepository.getOrCreateThreadId(address).takeIf { it > 0 }
-                if (tid != null && tid > 0) {
-                    activeThreadId = tid
-                    syncActiveThreadFromDb(tid, address)
+            sendQueueMutex.withLock {
+                val success = smsRepository.sendSms(address, body, subId)
+                if (success) {
+                    threadObserverDebounceJob?.cancel()
+                    loadThreadJob?.cancel()
+                    val tid = activeThreadId ?: smsRepository.getOrCreateThreadId(address).takeIf { it > 0 }
+                    if (tid != null && tid > 0) {
+                        activeThreadId = tid
+                        threadStateGeneration++
+                        syncActiveThreadFromDb(tid, address)
+                        SmsEventBus.notifyNewSms(tid)
+                    } else {
+                        SmsEventBus.notifyNewSms(null)
+                    }
+                    viewModelScope.launch(Dispatchers.IO) {
+                        fetchConversations()
+                    }
                 }
-                launch(Dispatchers.IO) {
-                    fetchConversations()
+                withContext(Dispatchers.Main) {
+                    onResult?.invoke(success)
                 }
-            }
-            withContext(Dispatchers.Main) {
-                onResult?.invoke(success)
             }
         }
     }
@@ -378,20 +443,27 @@ class SmsViewModel(
         onResult: ((String?) -> Unit)? = null
     ) {
         viewModelScope.launch(Dispatchers.IO) {
-            val error = smsRepository.sendMms(address, body, attachments, subId)
-            if (error == null) {
-                threadObserverDebounceJob?.cancel()
-                val tid = activeThreadId ?: smsRepository.getOrCreateThreadId(address).takeIf { it > 0 }
-                if (tid != null && tid > 0) {
-                    activeThreadId = tid
-                    syncActiveThreadFromDb(tid, address)
+            sendQueueMutex.withLock {
+                val error = smsRepository.sendMms(address, body, attachments, subId)
+                if (error == null) {
+                    threadObserverDebounceJob?.cancel()
+                    loadThreadJob?.cancel()
+                    val tid = activeThreadId ?: smsRepository.getOrCreateThreadId(address).takeIf { it > 0 }
+                    if (tid != null && tid > 0) {
+                        activeThreadId = tid
+                        threadStateGeneration++
+                        syncActiveThreadFromDb(tid, address)
+                        SmsEventBus.notifyNewSms(tid)
+                    } else {
+                        SmsEventBus.notifyNewSms(null)
+                    }
+                    viewModelScope.launch(Dispatchers.IO) {
+                        fetchConversations()
+                    }
                 }
-                launch(Dispatchers.IO) {
-                    fetchConversations()
+                withContext(Dispatchers.Main) {
+                    onResult?.invoke(error)
                 }
-            }
-            withContext(Dispatchers.Main) {
-                onResult?.invoke(error)
             }
         }
     }
@@ -454,17 +526,34 @@ class SmsViewModel(
     }
 
     fun deleteMessage(messageId: Long, threadId: Long, isMms: Boolean = false, onResult: ((Boolean) -> Unit)? = null) {
+        val effectiveTid = if (threadId > 0) threadId else (activeThreadId ?: 0L)
+        val keyPair = messageId to isMms
+        synchronized(hiddenDeletedKeys) { hiddenDeletedKeys.add(keyPair) }
+        threadStateGeneration++
+        loadThreadJob?.cancel()
+        threadObserverDebounceJob?.cancel()
+
         val current = _currentThreadMessages.value.filterNot { it.id == messageId && it.isMms == isMms }
         _currentThreadMessages.value = current
-        SmsCache.setThreadMessages(threadId, current)
+        if (effectiveTid > 0) {
+            SmsCache.setThreadMessages(effectiveTid, current)
+        }
         viewModelScope.launch(Dispatchers.IO) {
             val success = try {
                 smsRepository.deleteMessage(messageId, isMms)
             } catch (_: Exception) {
                 false
             }
-            loadThreadMessages(threadId, forceRefresh = true)
-            fetchConversations()
+            if (!success) {
+                synchronized(hiddenDeletedKeys) { hiddenDeletedKeys.remove(keyPair) }
+            }
+            if (effectiveTid > 0) {
+                threadStateGeneration++
+                syncActiveThreadFromDb(effectiveTid)
+            }
+            viewModelScope.launch(Dispatchers.IO) {
+                fetchConversations()
+            }
             withContext(Dispatchers.Main) {
                 onResult?.invoke(success)
             }
@@ -472,18 +561,34 @@ class SmsViewModel(
     }
 
     fun deleteMultipleMessages(messagesToDelete: List<Pair<Long, Boolean>>, threadId: Long, onResult: ((Boolean) -> Unit)? = null) {
+        val effectiveTid = if (threadId > 0) threadId else (activeThreadId ?: 0L)
         val pairSet = messagesToDelete.toSet()
+        synchronized(hiddenDeletedKeys) { hiddenDeletedKeys.addAll(pairSet) }
+        threadStateGeneration++
+        loadThreadJob?.cancel()
+        threadObserverDebounceJob?.cancel()
+
         val current = _currentThreadMessages.value.filterNot { (it.id to it.isMms) in pairSet }
         _currentThreadMessages.value = current
-        SmsCache.setThreadMessages(threadId, current)
+        if (effectiveTid > 0) {
+            SmsCache.setThreadMessages(effectiveTid, current)
+        }
         viewModelScope.launch(Dispatchers.IO) {
             val success = try {
                 smsRepository.deleteMultipleMessages(messagesToDelete)
             } catch (_: Exception) {
                 false
             }
-            loadThreadMessages(threadId, forceRefresh = true)
-            fetchConversations()
+            if (!success) {
+                synchronized(hiddenDeletedKeys) { hiddenDeletedKeys.removeAll(pairSet) }
+            }
+            if (effectiveTid > 0) {
+                threadStateGeneration++
+                syncActiveThreadFromDb(effectiveTid)
+            }
+            viewModelScope.launch(Dispatchers.IO) {
+                fetchConversations()
+            }
             withContext(Dispatchers.Main) {
                 onResult?.invoke(success)
             }

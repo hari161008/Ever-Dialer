@@ -237,6 +237,7 @@ fun DialerAppIconsAndNamesScreen(
     }
 
     if (showAppNameDialog) {
+        val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
             title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("App Name")) },
@@ -244,35 +245,48 @@ fun DialerAppIconsAndNamesScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNamePresets.forEach { entry ->
                         val isSelected = selectedAppNameKey == entry.key
-                        Surface(
-                            shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    selectedAppNameKey = entry.key
-                                    prefs.setString(PreferenceManager.KEY_APP_NAME_PRESET, entry.key)
-                                    applyAppNamePreset(context, prefs, entry)
-                                    showAppNameDialog = false
-                                }
+                        val isEntryLocked = isProLocked && entry.key != "default"
+                        com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                            isLocked = isEntryLocked,
+                            onLockedClick = {
+                                showAppNameDialog = false
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.proDialogItemShape(),
+                            badgePadding = PaddingValues(top = 6.dp, end = 6.dp),
+                            badgeSize = 20.dp,
+                            badgeIconSize = 12.dp
                         ) {
-                            Row(
+                            Surface(
+                                shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = {
+                                    .clickable {
                                         selectedAppNameKey = entry.key
                                         prefs.setString(PreferenceManager.KEY_APP_NAME_PRESET, entry.key)
                                         applyAppNamePreset(context, prefs, entry)
                                         showAppNameDialog = false
                                     }
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Text(entry.label, style = MaterialTheme.typography.bodyLarge)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = {
+                                            selectedAppNameKey = entry.key
+                                            prefs.setString(PreferenceManager.KEY_APP_NAME_PRESET, entry.key)
+                                            applyAppNamePreset(context, prefs, entry)
+                                            showAppNameDialog = false
+                                        }
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(entry.label, style = MaterialTheme.typography.bodyLarge)
+                                }
                             }
                         }
                     }
@@ -396,6 +410,7 @@ internal fun ContactsAppDrawerSection(navigator: DestinationsNavigator) {
     }
 
     if (showAppNameDialog) {
+        val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
         val appNameOptions = listOf("Ever Contacts", "Contacts", "Phonebook", "People", "Address Book")
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
@@ -403,33 +418,46 @@ internal fun ContactsAppDrawerSection(navigator: DestinationsNavigator) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNameOptions.forEach { nameOption ->
-                        Surface(
-                            shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
-                            color = if (contactsAppName == nameOption) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    prefs.setString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, nameOption)
-                                    updateContactsLauncherAliasFull(context, contactsLauncherIconEnabled, nameOption, contactsAppIcon)
-                                    showAppNameDialog = false
-                                }
+                        val isOptionLocked = isProLocked && nameOption != "Ever Contacts"
+                        com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                            isLocked = isOptionLocked,
+                            onLockedClick = {
+                                showAppNameDialog = false
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.proDialogItemShape(),
+                            badgePadding = PaddingValues(top = 6.dp, end = 6.dp),
+                            badgeSize = 20.dp,
+                            badgeIconSize = 12.dp
                         ) {
-                            Row(
+                            Surface(
+                                shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
+                                color = if (contactsAppName == nameOption) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = contactsAppName == nameOption,
-                                    onClick = {
+                                    .clickable {
                                         prefs.setString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, nameOption)
                                         updateContactsLauncherAliasFull(context, contactsLauncherIconEnabled, nameOption, contactsAppIcon)
                                         showAppNameDialog = false
                                     }
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = contactsAppName == nameOption,
+                                        onClick = {
+                                            prefs.setString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, nameOption)
+                                            updateContactsLauncherAliasFull(context, contactsLauncherIconEnabled, nameOption, contactsAppIcon)
+                                            showAppNameDialog = false
+                                        }
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                                }
                             }
                         }
                     }
@@ -529,6 +557,7 @@ internal fun SmsAppDrawerIntegrationSection(navigator: DestinationsNavigator) {
     val appNameOptions = remember { listOf("Ever SMS", "Ever Messages", "SMS", "Messages", "Chats") }
 
     if (showAppNameDialog) {
+        val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
         AlertDialog(
             onDismissRequest = { showAppNameDialog = false },
             title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("App Name in App Drawer")) },
@@ -536,33 +565,46 @@ internal fun SmsAppDrawerIntegrationSection(navigator: DestinationsNavigator) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     appNameOptions.forEach { nameOption ->
                         val isSelected = smsAppName == nameOption
-                        Surface(
-                            shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    prefs.setString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, nameOption)
-                                    updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
-                                    showAppNameDialog = false
-                                }
+                        val isOptionLocked = isProLocked && nameOption != "Ever SMS"
+                        com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                            isLocked = isOptionLocked,
+                            onLockedClick = {
+                                showAppNameDialog = false
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.proDialogItemShape(),
+                            badgePadding = PaddingValues(top = 6.dp, end = 6.dp),
+                            badgeSize = 20.dp,
+                            badgeIconSize = 12.dp
                         ) {
-                            Row(
+                            Surface(
+                                shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = {
+                                    .clickable {
                                         prefs.setString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, nameOption)
                                         updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
                                         showAppNameDialog = false
                                     }
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = {
+                                            prefs.setString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, nameOption)
+                                            updateSmsLauncherAlias(context, smsLauncherIconEnabled, nameOption, smsAppIcon)
+                                            showAppNameDialog = false
+                                        }
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(nameOption, style = MaterialTheme.typography.bodyLarge)
+                                }
                             }
                         }
                     }

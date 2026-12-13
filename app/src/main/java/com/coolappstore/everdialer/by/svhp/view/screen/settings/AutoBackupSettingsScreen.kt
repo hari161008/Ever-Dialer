@@ -61,6 +61,8 @@ fun AutoBackupSettingsScreen(
 ) {
     val context = LocalContext.current
     val prefs: PreferenceManager = koinInject()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
 
     DisposableEffect(Unit) {
         NavBarVisibilityState.hideForSettingsEntry = true
@@ -70,7 +72,7 @@ fun AutoBackupSettingsScreen(
     }
 
     // Auto backup master state
-    var autoBackupEnabled by remember { mutableStateOf(prefs.isAutoBackupEnabled()) }
+    var autoBackupEnabled by remember(settingsVer) { mutableStateOf(prefs.isAutoBackupEnabled()) }
     var folderUriStr by remember { mutableStateOf(prefs.getAutoBackupFolderUri()) }
 
     // Frequency state
@@ -171,23 +173,30 @@ fun AutoBackupSettingsScreen(
             // ── Master Switch Container ───────────────────────────────────────
             item {
                 RivoAnimatedSection(delayMs = 0L) {
-                    RivoExpressiveCard {
-                        RivoSwitchListItem(
-                            headline = "Auto Backup",
-                            supporting = if (autoBackupEnabled) "Automatic backup is turned on" else "Turn on to automatically backup app data",
-                            leadingIcon = Icons.Outlined.CloudSync,
-                            iconContainerColor = Color(0xFF673AB7),
-                            checked = autoBackupEnabled,
-                            onCheckedChange = { checked ->
-                                autoBackupEnabled = checked
-                                prefs.setAutoBackupEnabled(checked)
-                                if (checked) {
-                                    AutoBackupManager.scheduleAutoBackup(context)
-                                } else {
-                                    AutoBackupManager.cancelAutoBackup(context)
+                    com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                        isLocked = isProLocked,
+                        onLockedClick = {
+                            navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                        }
+                    ) {
+                        RivoExpressiveCard {
+                            RivoSwitchListItem(
+                                headline = "Auto Backup",
+                                supporting = if (autoBackupEnabled) "Automatic backup is turned on" else "Turn on to automatically backup app data",
+                                leadingIcon = Icons.Outlined.CloudSync,
+                                iconContainerColor = Color(0xFF673AB7),
+                                checked = autoBackupEnabled,
+                                onCheckedChange = { checked ->
+                                    autoBackupEnabled = checked
+                                    prefs.setAutoBackupEnabled(checked)
+                                    if (checked) {
+                                        AutoBackupManager.scheduleAutoBackup(context)
+                                    } else {
+                                        AutoBackupManager.cancelAutoBackup(context)
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }

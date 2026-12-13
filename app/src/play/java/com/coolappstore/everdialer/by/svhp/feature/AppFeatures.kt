@@ -20,7 +20,17 @@ object AppFeatures {
     val isDonationAvailable: Boolean = false
     val isPlayStore: Boolean = true
 
-    fun init(application: Application) {}
+    fun init(application: Application) {
+        try {
+            com.coolappstore.everdialer.by.svhp.billing.PlayProManager.init(application)
+        } catch (_: Throwable) {}
+    }
+
+    fun observeProUnlocked(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> =
+        com.coolappstore.everdialer.by.svhp.billing.PlayProManager.observeProUnlocked(context)
+
+    fun isProUnlocked(context: Context): Boolean =
+        com.coolappstore.everdialer.by.svhp.billing.PlayProManager.isProUnlocked(context)
 
     fun onCallAnswered(context: Context) {}
 
@@ -157,4 +167,24 @@ object AppFeatures {
     fun NetworkSwitchSettingsHost(
         sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
     ) {}
+
+    @Composable
+    fun UnlockFeaturesScreenHost(
+        navigator: com.ramcosta.composedestinations.navigation.DestinationsNavigator,
+        onOpenWhatItUnlocks: () -> Unit
+    ) {
+        com.coolappstore.everdialer.by.svhp.view.screen.settings.UnlockFeaturesPlayScreen(
+            navigator = navigator,
+            onOpenWhatItUnlocks = onOpenWhatItUnlocks
+        )
+    }
+
+    @Composable
+    fun UnlockFeaturesDetailsScreenHost(
+        navigator: com.ramcosta.composedestinations.navigation.DestinationsNavigator
+    ) {
+        com.coolappstore.everdialer.by.svhp.view.screen.settings.WhatItUnlocksPlayScreen(
+            navigator = navigator
+        )
+    }
 }

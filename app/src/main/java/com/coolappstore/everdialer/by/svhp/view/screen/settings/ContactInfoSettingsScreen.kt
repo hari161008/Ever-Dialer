@@ -475,6 +475,7 @@ fun ContactInfoSettingsScreen(
                         CardDivider()
 
                         // Custom Header
+                        val isProLockedHeader = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
                         val isCustomBgOn = infoBgType != "none"
                         val headerBgLabel = when {
                             isCustomBgOn -> "Disabled while Custom Background is active"
@@ -483,19 +484,27 @@ fun ContactInfoSettingsScreen(
                             headerBgType == "video" -> "Custom Video"
                             else -> "None (Blurred Photo)"
                         }
-                        RivoListItem(
-                            headline = "Custom Header",
-                            supporting = if (isCustomBgOn) "Disabled (entire page uses Custom Background)" else "Header banner behind PFP: $headerBgLabel",
-                            leadingIcon = Icons.Outlined.Panorama,
-                            iconContainerColor = if (isCustomBgOn) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f) else Color(0xFF009688),
-                            trailingIcon = if (isCustomBgOn) null else Icons.Default.ChevronRight,
-                            modifier = if (isCustomBgOn) Modifier.alpha(0.38f) else Modifier,
-                            onClick = {
-                                if (!isCustomBgOn) {
-                                    showHeaderOptionsPopup = true
+                        com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                            isLocked = isProLockedHeader,
+                            onLockedClick = {
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.proRowShape()
+                        ) {
+                            RivoListItem(
+                                headline = "Custom Header",
+                                supporting = if (isCustomBgOn) "Disabled (entire page uses Custom Background)" else "Header banner behind PFP: $headerBgLabel",
+                                leadingIcon = Icons.Outlined.Panorama,
+                                iconContainerColor = if (isCustomBgOn) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f) else Color(0xFF009688),
+                                trailingIcon = if (isCustomBgOn) null else Icons.Default.ChevronRight,
+                                modifier = if (isCustomBgOn) Modifier.alpha(0.38f) else Modifier,
+                                onClick = {
+                                    if (!isCustomBgOn) {
+                                        showHeaderOptionsPopup = true
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
 
                         CardDivider()
 

@@ -44,21 +44,26 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
     val prefs = koinInject<PreferenceManager>()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val allContacts by contactsVM.allContacts.collectAsState()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
+    val navigateUnlock: () -> Unit = {
+        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+    }
 
-    var secretCode by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: "") }
+    var secretCode by remember(settingsVer) { mutableStateOf(prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: "") }
     val isEnabled = secretCode.isNotEmpty()
 
-    val hiddenIds by remember(prefs) {
+    val hiddenIds by remember(prefs, settingsVer) {
         derivedStateOf {
             val raw = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_IDS, "") ?: ""
             if (raw.isBlank()) emptySet() else raw.split(",").filter { it.isNotBlank() }.toSet()
         }
     }
-    var hiddenIdsState by remember { mutableStateOf(hiddenIds) }
+    var hiddenIdsState by remember(hiddenIds) { mutableStateOf(hiddenIds) }
 
-    var hideNames by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CONTACTS_HIDER_HIDE_NAMES, false)) }
-    var hideMenu  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CONTACTS_HIDER_HIDE_MENU, false)) }
-    var hideEverywhere by remember {
+    var hideNames by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CONTACTS_HIDER_HIDE_NAMES, false)) }
+    var hideMenu  by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CONTACTS_HIDER_HIDE_MENU, false)) }
+    var hideEverywhere by remember(settingsVer) {
         mutableStateOf(
             prefs.getBoolean(
                 PreferenceManager.KEY_CONTACTS_HIDER_HIDE_EVERYWHERE,
@@ -101,6 +106,10 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
             // ── Secret Code ──────────────────────────────────────────────────
             item {
                 com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                    isLocked = isProLocked,
+                    onLockedClick = navigateUnlock
+                ) {
                 RivoExpressiveCard {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -179,11 +188,16 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                     }
                 }
                 }
+                }
             }
 
             // ── Hidden Contacts ───────────────────────────────────────────────
             item {
                 com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                    isLocked = isProLocked,
+                    onLockedClick = navigateUnlock
+                ) {
                 RivoExpressiveCard {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
@@ -271,11 +285,16 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                     }
                 }
                 }
+                }
             }
 
             // ── Hide name & menu options ───────────────────────────────────────
             item {
                 com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                    isLocked = isProLocked,
+                    onLockedClick = navigateUnlock
+                ) {
                 RivoExpressiveCard {
                     Column {
                         Row(
@@ -402,6 +421,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                             )
                         }
                     }
+                }
                 }
                 }
             }

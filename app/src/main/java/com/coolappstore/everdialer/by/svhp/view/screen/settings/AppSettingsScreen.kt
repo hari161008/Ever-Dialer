@@ -123,7 +123,9 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
     var pocketModePrevention by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_POCKET_MODE_PREVENTION, false)) }
     var floatingCall by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_FLOATING_CALL, false)) }
     var directCallOnTap by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DIRECT_CALL_ON_TAP, true)) }
-    var autoSpeaker by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AUTO_SPEAKER, false)) }
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isProLocked = rememberIsProLocked()
+    var autoSpeaker by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AUTO_SPEAKER, false)) }
     var liftToReduceVolume by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_LIFT_TO_REDUCE_VOLUME, false)) }
     var liftSensitivity by remember {
         mutableFloatStateOf(
@@ -489,18 +491,26 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                             }
                         }
                         CardDivider()
-                        RivoSwitchListItem(
-                            headline   = "Auto Speaker",
-                            supporting = "Automatically switch to loudspeaker when phone is away from ear, and back to earpiece when near",
-                            leadingIcon = Icons.Outlined.VolumeUp,
-                            iconContainerColor = ColorPink,
-                            checked = autoSpeaker,
-                            modifier = Modifier.settingsSearchHighlight("auto_speaker", highlightedKey) { highlightedKey = null },
-                            onCheckedChange = {
-                                autoSpeaker = it
-                                prefs.setBoolean(PreferenceManager.KEY_AUTO_SPEAKER, it)
-                            }
-                        )
+                        ProLockedContainer(
+                            isLocked = isProLocked,
+                            onLockedClick = {
+                                navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+                            },
+                            shape = proRowShape()
+                        ) {
+                            RivoSwitchListItem(
+                                headline   = "Auto Speaker",
+                                supporting = "Automatically switch to loudspeaker when phone is away from ear, and back to earpiece when near",
+                                leadingIcon = Icons.Outlined.VolumeUp,
+                                iconContainerColor = ColorPink,
+                                checked = autoSpeaker,
+                                modifier = Modifier.settingsSearchHighlight("auto_speaker", highlightedKey) { highlightedKey = null },
+                                onCheckedChange = {
+                                    autoSpeaker = it
+                                    prefs.setBoolean(PreferenceManager.KEY_AUTO_SPEAKER, it)
+                                }
+                            )
+                        }
                     }
                 }
             }

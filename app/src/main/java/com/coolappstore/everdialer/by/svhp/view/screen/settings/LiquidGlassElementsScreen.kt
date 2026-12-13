@@ -170,13 +170,18 @@ fun LiquidGlassElementsScreen(
 ) {
     val prefs = koinInject<PreferenceManager>()
     val context = LocalContext.current
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isProLocked = com.coolappstore.everdialer.by.svhp.view.components.rememberIsProLocked()
+    val navigateUnlock: () -> Unit = {
+        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination())
+    }
 
     var selectedTab by remember { mutableIntStateOf(initialTab) }
 
-    var isLgMainEnabled by remember {
+    var isLgMainEnabled by remember(settingsVer) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false))
     }
-    var isBlurMainEnabled by remember {
+    var isBlurMainEnabled by remember(settingsVer) {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BLUR_EFFECTS, false))
     }
 
@@ -289,27 +294,32 @@ fun LiquidGlassElementsScreen(
                 // ── Liquid Glass Tab ──────────────────────────────────────────
                 item(key = "lg_master") {
                     RivoAnimatedSection(delayMs = 20L) {
-                        RivoExpressiveCard {
-                            RivoSwitchListItem(
-                                headline = "Material Liquid You Glass",
-                                supporting = "Apply a liquid glass refraction effect across selected UI elements",
-                                leadingIcon = Icons.Outlined.Lens,
-                                iconContainerColor = Color(0xFF00BCD4),
-                                checked = isLgMainEnabled,
-                                onCheckedChange = { newValue ->
-                                    isLgMainEnabled = newValue
-                                    prefs.setBoolean(PreferenceManager.KEY_LIQUID_GLASS, newValue)
-                                    if (newValue) {
-                                        (LG_ELEMENTS + LG_SETTINGS_ELEMENT).forEach { el ->
-                                            lgStates[el.key]!!.value = true
-                                            el.groupKeys.forEach { k -> prefs.setBoolean(k, true) }
+                        com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                            isLocked = isProLocked,
+                            onLockedClick = navigateUnlock
+                        ) {
+                            RivoExpressiveCard {
+                                RivoSwitchListItem(
+                                    headline = "Material Liquid You Glass",
+                                    supporting = "Apply a liquid glass refraction effect across selected UI elements",
+                                    leadingIcon = Icons.Outlined.Lens,
+                                    iconContainerColor = Color(0xFF00BCD4),
+                                    checked = isLgMainEnabled,
+                                    onCheckedChange = { newValue ->
+                                        isLgMainEnabled = newValue
+                                        prefs.setBoolean(PreferenceManager.KEY_LIQUID_GLASS, newValue)
+                                        if (newValue) {
+                                            (LG_ELEMENTS + LG_SETTINGS_ELEMENT).forEach { el ->
+                                                lgStates[el.key]!!.value = true
+                                                el.groupKeys.forEach { k -> prefs.setBoolean(k, true) }
+                                            }
                                         }
+                                    },
+                                    onArrowClick = {
+                                        configuringAllLg = true
                                     }
-                                },
-                                onArrowClick = {
-                                    configuringAllLg = true
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }
@@ -366,27 +376,32 @@ fun LiquidGlassElementsScreen(
                 // ── Blur Effects Tab ──────────────────────────────────────────
                 item(key = "blur_master") {
                     RivoAnimatedSection(delayMs = 20L) {
-                        RivoExpressiveCard {
-                            RivoSwitchListItem(
-                                headline = "Material Blur Effects",
-                                supporting = "Apply frosted glass blur across selected UI elements",
-                                leadingIcon = Icons.Outlined.BlurOn,
-                                iconContainerColor = Color(0xFF5C6BC0),
-                                checked = isBlurMainEnabled,
-                                onCheckedChange = { newValue ->
-                                    isBlurMainEnabled = newValue
-                                    prefs.setBoolean(PreferenceManager.KEY_BLUR_EFFECTS, newValue)
-                                    if (newValue) {
-                                        (BLUR_ELEMENTS + BLUR_SETTINGS_ELEMENT).forEach { el ->
-                                            blurStates[el.key]!!.value = true
-                                            el.groupKeys.forEach { k -> prefs.setBoolean(k, true) }
+                        com.coolappstore.everdialer.by.svhp.view.components.ProLockedContainer(
+                            isLocked = isProLocked,
+                            onLockedClick = navigateUnlock
+                        ) {
+                            RivoExpressiveCard {
+                                RivoSwitchListItem(
+                                    headline = "Material Blur Effects",
+                                    supporting = "Apply frosted glass blur across selected UI elements",
+                                    leadingIcon = Icons.Outlined.BlurOn,
+                                    iconContainerColor = Color(0xFF5C6BC0),
+                                    checked = isBlurMainEnabled,
+                                    onCheckedChange = { newValue ->
+                                        isBlurMainEnabled = newValue
+                                        prefs.setBoolean(PreferenceManager.KEY_BLUR_EFFECTS, newValue)
+                                        if (newValue) {
+                                            (BLUR_ELEMENTS + BLUR_SETTINGS_ELEMENT).forEach { el ->
+                                                blurStates[el.key]!!.value = true
+                                                el.groupKeys.forEach { k -> prefs.setBoolean(k, true) }
+                                            }
                                         }
+                                    },
+                                    onArrowClick = {
+                                        configuringAllBlur = true
                                     }
-                                },
-                                onArrowClick = {
-                                    configuringAllBlur = true
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }
