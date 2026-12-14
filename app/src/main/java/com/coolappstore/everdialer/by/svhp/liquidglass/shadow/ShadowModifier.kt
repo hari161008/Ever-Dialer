@@ -4,6 +4,7 @@ import android.graphics.BlurMaskFilter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -141,3 +142,18 @@ internal class ShadowNode(
 private val ShadowMaskPaint = Paint().apply {
     blendMode = BlendMode.Clear
 }
+
+/**
+ * Draws a soft, clipped-out exterior shadow behind [shape] using an offscreen GraphicsLayer
+ * and [BlurMaskFilter], avoiding hardware RenderNode shadow popping or bleed-through on
+ * translucent surfaces and animated transitions.
+ */
+fun Modifier.rivoSoftShadow(
+    shape: Shape,
+    shadow: Shadow = Shadow.Default
+): Modifier = this.then(
+    ShadowElement(
+        shapeProvider = ShapeProvider { shape },
+        shadow = { shadow }
+    )
+)

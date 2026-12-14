@@ -77,6 +77,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -1319,9 +1321,20 @@ fun ContactDetailsScreen(
                                                 tint = if (isContactBlocked) MaterialTheme.colorScheme.error else topFloatingContentColor
                                             )
                                         }
-                                        IconButton(onClick = {
-                                            navigator.navigate(ContactEditScreenDestination(contactId = contact.id))
-                                        }) { Icon(Icons.Default.Edit, "Edit", tint = topFloatingContentColor) }
+                                        var editButtonCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                                        IconButton(
+                                            modifier = Modifier.onGloballyPositioned { editButtonCoords = it },
+                                            onClick = {
+                                                editButtonCoords?.let { coords ->
+                                                    val center = coords.boundsInRoot().center
+                                                    val rootSize = coords.findRootCoordinates().size
+                                                    com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(
+                                                        center.x, center.y, rootSize.width.toFloat(), rootSize.height.toFloat()
+                                                    )
+                                                } ?: com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.92f, 0.08f)
+                                                navigator.navigate(ContactEditScreenDestination(contactId = contact.id))
+                                            }
+                                        ) { Icon(Icons.Default.Edit, "Edit", tint = topFloatingContentColor) }
                                     } else if (phoneNumber != null && phoneNumber != "Unknown") {
                                         IconButton(onClick = { showBlockConfirm = true }) {
                                             Icon(

@@ -29,6 +29,8 @@ import com.coolappstore.everdialer.by.svhp.liquidglass.effects.blur
 import com.coolappstore.everdialer.by.svhp.liquidglass.effects.colorControls
 import com.coolappstore.everdialer.by.svhp.liquidglass.effects.lens
 import com.coolappstore.everdialer.by.svhp.liquidglass.highlight.Highlight
+import com.coolappstore.everdialer.by.svhp.liquidglass.shadow.Shadow
+import com.coolappstore.everdialer.by.svhp.liquidglass.shadow.rivoSoftShadow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -592,6 +594,7 @@ fun RivoSettingsScaffold(
     containerColor: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = contentColorFor(containerColor),
     contentWindowInsets: WindowInsets = WindowInsets(0, 0, 0, 0),
+    showEasterEgg: Boolean = true,
     content: @Composable (PaddingValues) -> Unit
 ) {
     val context = LocalContext.current
@@ -604,7 +607,7 @@ fun RivoSettingsScaffold(
     val showEasterEggEnabled = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, true)
     }
-    val showEasterEggBanner = AppFeatures.isPlayStore && isProPurchased && showEasterEggEnabled
+    val showEasterEggBanner = showEasterEgg && AppFeatures.isPlayStore && isProPurchased && showEasterEggEnabled
     val needTopBarBackdrop = remember(settingsVer) {
         val lg = prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) &&
             prefs.getBoolean(PreferenceManager.KEY_LG_SETTINGS_TOP_BAR, false)
@@ -921,7 +924,10 @@ fun SettingsPillTopAppBar(
     modifier: Modifier = Modifier,
     onBackClick: (() -> Unit)? = null,
     actions: @Composable (RowScope.() -> Unit)? = null,
-    endActions: @Composable (RowScope.() -> Unit)? = null
+    endActions: @Composable (RowScope.() -> Unit)? = null,
+    wrapEndActionsInPill: Boolean = true,
+    pillShadow: com.coolappstore.everdialer.by.svhp.liquidglass.shadow.Shadow? = null,
+    enablePillShadow: Boolean = true
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
@@ -990,6 +996,20 @@ fun SettingsPillTopAppBar(
         useLgPill -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f)
         useBlurPill -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.25f)
         else -> solidPillBackground
+    }
+    val effectivePillShadow = pillShadow ?: if (enablePillShadow) {
+        com.coolappstore.everdialer.by.svhp.liquidglass.shadow.Shadow(
+            radius = 14.dp,
+            offset = androidx.compose.ui.unit.DpOffset(0.dp, 4.dp),
+            color = Color.Black.copy(alpha = if (isDark) 0.44f else 0.18f)
+        )
+    } else {
+        null
+    }
+    val pillShadowModifier: Modifier = if (effectivePillShadow != null) {
+        Modifier.rivoSoftShadow(pillShape, effectivePillShadow)
+    } else {
+        Modifier
     }
 
     val mainPill: @Composable (Modifier) -> Unit = { pillModifier ->
@@ -1067,6 +1087,7 @@ fun SettingsPillTopAppBar(
             modifier = pillModifier
                 .wrapContentSize()
                 .wpTurnstileHeader()
+                .then(pillShadowModifier)
                 .then(pillEffectModifier),
             shape = pillShape,
             color = effectivePillColor,
@@ -1119,21 +1140,31 @@ fun SettingsPillTopAppBar(
 
     val endActionsPill: @Composable (Modifier) -> Unit = { pillModifier ->
         if (endActions != null) {
-            Surface(
-                modifier = pillModifier
-                    .wrapContentSize()
-                    .then(pillEffectModifier),
-                shape = pillShape,
-                color = effectivePillColor,
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
-                border = null
-            ) {
+            if (wrapEndActionsInPill) {
+                Surface(
+                    modifier = pillModifier
+                        .wrapContentSize()
+                        .then(pillShadowModifier)
+                        .then(pillEffectModifier),
+                    shape = pillShape,
+                    color = effectivePillColor,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                    border = null
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .wrapContentWidth()
+                            .heightIn(min = 58.dp)
+                            .padding(horizontal = 7.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        endActions()
+                    }
+                }
+            } else {
                 Row(
-                    modifier = Modifier
-                        .wrapContentWidth()
-                        .heightIn(min = 58.dp)
-                        .padding(horizontal = 7.dp, vertical = 6.dp),
+                    modifier = pillModifier.wrapContentSize(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     endActions()
@@ -1201,7 +1232,10 @@ fun SettingsPillTopAppBar(
     modifier: Modifier = Modifier,
     onBackClick: (() -> Unit)? = null,
     actions: @Composable (RowScope.() -> Unit)? = null,
-    endActions: @Composable (RowScope.() -> Unit)? = null
+    endActions: @Composable (RowScope.() -> Unit)? = null,
+    wrapEndActionsInPill: Boolean = true,
+    pillShadow: Shadow? = null,
+    enablePillShadow: Boolean = true
 ) {
     SettingsPillTopAppBar(
         title = {
@@ -1217,7 +1251,10 @@ fun SettingsPillTopAppBar(
         modifier = modifier,
         onBackClick = onBackClick,
         actions = actions,
-        endActions = endActions
+        endActions = endActions,
+        wrapEndActionsInPill = wrapEndActionsInPill,
+        pillShadow = pillShadow,
+        enablePillShadow = enablePillShadow
     )
 }
 
