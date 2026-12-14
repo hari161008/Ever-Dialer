@@ -179,7 +179,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var showAvatarSms         by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SMS_SHOW_AVATAR, true)) }
     var showPicture         by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_PICTURE, true)) }
     var iconOnlyNav         by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)) }
-    var scrollIndication    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, true)) }
+    var scrollIndication    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, false)) }
     var pillNav             by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PILL_NAV, true)) }
     var groupCallsByLatest  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GROUP_CALLS_BY_LATEST, false)) }
     var showSimsInCallLogs  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_SIMS_IN_CALL_LOGS, prefs.getShowSimsInCallLogsDefault())) }
@@ -228,6 +228,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var tabShowVoicemail  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)) }
     var tabShowGroups     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)) }
     var tabShowRecordings by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)) }
+    var tabShowSearch     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)) }
     var tabShowNotes      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)) }
     var tabShowDialpad    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)) }
     data class TabOption(val key: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
@@ -241,6 +242,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
             add(TabOption("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
         }
+        add(TabOption("search",     "Search",     Icons.Outlined.Search))
         add(TabOption("notes",      "Note",       Icons.Outlined.Note))
         add(TabOption("dialpad",    "Dialpad",    Icons.Outlined.Dialpad))
     }
@@ -258,6 +260,14 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                     if (key == "voicemail") {
                         val smsIdx = indexOf("sms")
                         if (smsIdx >= 0) add(smsIdx + 1, key) else add(key)
+                    } else if (key == "search") {
+                        val recIdx = indexOf("recordings")
+                        val grpIdx = indexOf("groups")
+                        when {
+                            recIdx >= 0 -> add(recIdx + 1, key)
+                            grpIdx >= 0 -> add(grpIdx + 1, key)
+                            else -> add(key)
+                        }
                     } else {
                         add(key)
                     }
@@ -280,6 +290,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         tabShowVoicemail  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)
         tabShowGroups     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)
         tabShowRecordings = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+        tabShowSearch     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)
         tabShowNotes      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)
         tabShowDialpad    = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)
     }

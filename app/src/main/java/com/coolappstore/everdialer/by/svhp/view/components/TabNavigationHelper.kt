@@ -54,6 +54,7 @@ object TabNavigationHelper {
         "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
         "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
         "recordings" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+        "search"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH, false)
         "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)
         "dialpad"    -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD, false)
         else         -> false

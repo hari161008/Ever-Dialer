@@ -281,6 +281,8 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
 
     val callLogViewModel: CallLogViewModel = koinActivityViewModel()
     val allCallLogs by callLogViewModel.allCallLogs.collectAsState()
+    val blockedCallLogs by callLogViewModel.blockedCallLogs.collectAsState()
+    val selectedCategoryIdOuter by callLogViewModel.selectedCategoryId.collectAsState()
     val contactsViewModel: ContactsViewModel = koinActivityViewModel()
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
@@ -620,7 +622,8 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                         leadingIcon = { Icon(Icons.Default.SelectAll, null) },
                                         onClick = {
                                             showSelectionMenuOuter = false
-                                            selectedLogs = allCallLogs.map { "${it.number}|${it.date}" }.toSet()
+                                            val sourceLogs = if (selectedCategoryIdOuter == "blocked") blockedCallLogs else allCallLogs
+                                            selectedLogs = sourceLogs.map { "${it.number}|${it.date}" }.toSet()
                                         }
                                     )
                                     DropdownMenuItem(
@@ -839,6 +842,7 @@ fun CallLogFullContent(
         val viewModel: CallLogViewModel = koinActivityViewModel()
         val contactsViewModel: com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel = koinActivityViewModel()
         val logs by viewModel.allCallLogs.collectAsState()
+        val blockedLogs by viewModel.blockedCallLogs.collectAsState()
         val isFullHistoryLoaded by viewModel.isFullHistoryLoaded.collectAsState()
         val isLoadingMore by viewModel.isLoadingMore.collectAsState()
         val contacts by contactsViewModel.allContacts.collectAsState()
@@ -935,10 +939,11 @@ fun CallLogFullContent(
             )
         }
 
+        val effectiveLogs = if (selectedCategoryId == "blocked") blockedLogs else logs
         val fastSnapshotState = remember { mutableStateOf(com.coolappstore.everdialer.by.svhp.view.components.FastCallLogSnapshot()) }
-        LaunchedEffect(logs, contacts, selectedCategoryId, hiddenIds, customCategories, callLogDisplayConfig) {
+        LaunchedEffect(effectiveLogs, contacts, selectedCategoryId, hiddenIds, customCategories, callLogDisplayConfig) {
             fastSnapshotState.value = com.coolappstore.everdialer.by.svhp.view.components.buildFastCallLogSnapshot(
-                logs = logs,
+                logs = effectiveLogs,
                 contacts = contacts,
                 selectedCategoryId = selectedCategoryId,
                 hiddenIds = hiddenIds,
@@ -1107,7 +1112,7 @@ fun CallLogFullContent(
             )
         }
 
-        if (logs.isEmpty()) {
+        if (logs.isEmpty() && blockedLogs.isEmpty()) {
             // Only show a spinner on the very first launch when no disk cache exists.
             // On subsequent opens the disk cache fills instantly so this won't be seen.
             var showSpinner by remember { mutableStateOf(false) }
@@ -1576,6 +1581,22 @@ fun CallLogFullContent(
                         }
 
                         val directCall = prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_DIRECT_CALL_ON_TAP, true)
+                        if (selectedCategoryId == "blocked" && fastSnapshot.sections.isEmpty()) {
+                            item(key = "blocked_empty_state") {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 24.dp, vertical = 64.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No blocked calls"),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                         fastSnapshot.sections.forEach { section ->
                             if (section.header.isNotBlank()) {
                                 item(key = "fast_header_${section.header}", contentType = "sectionHeader") {

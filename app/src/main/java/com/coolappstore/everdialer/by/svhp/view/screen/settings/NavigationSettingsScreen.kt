@@ -47,7 +47,7 @@ fun NavigationSettingsScreen(
     var showTabSectionsDialog by remember { mutableStateOf(false) }
 
     var scrollIndication by remember {
-        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, true))
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, false))
     }
     var pillNav by remember {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PILL_NAV, true))
@@ -71,6 +71,7 @@ fun NavigationSettingsScreen(
             if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
                 add(TabOption("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
             }
+            add(TabOption("search",     "Search",     Icons.Outlined.Search))
             add(TabOption("notes",      "Note",       Icons.Outlined.Note))
             add(TabOption("dialpad",    "Dialpad",    Icons.Outlined.Dialpad))
         }
@@ -85,6 +86,7 @@ fun NavigationSettingsScreen(
             "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
             "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
             "recordings" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+            "search"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH, false)
             "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)
             "dialpad"    -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD, false)
             else         -> true
@@ -93,7 +95,7 @@ fun NavigationSettingsScreen(
 
     val availableTabOptions = remember(settingsVer) {
         allTabOptions.filter { option ->
-            option.key != "dialpad" && isTabEnabled(option.key)
+            option.key != "dialpad" && option.key != "search" && isTabEnabled(option.key)
         }
     }
 

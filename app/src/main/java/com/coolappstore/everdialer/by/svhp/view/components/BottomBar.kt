@@ -56,6 +56,7 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Note
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FiberManualRecord
@@ -63,6 +64,7 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Note
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -101,7 +103,9 @@ import com.ramcosta.composedestinations.generated.destinations.GroupsScreenDesti
 import com.ramcosta.composedestinations.generated.destinations.NotesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecentScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecordingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SearchScreenDestination
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
+import com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker
 import com.ramcosta.composedestinations.generated.destinations.SmsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.VoicemailScreenDestination
 import androidx.compose.material.icons.filled.Chat
@@ -163,7 +167,7 @@ fun BottomBar(navController: NavController) {
     val settingsState by prefs.settingsChanged.collectAsState()
 
     val pillNav          = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_PILL_NAV, true) }
-    val scrollIndication = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, true) }
+    val scrollIndication = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, false) }
     val iconOnly         = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false) }
     val liquidGlass  = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_LIQUID_GLASS, false) }
     val lgBottomNav  = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_LG_BOTTOM_NAV, true) }
@@ -184,6 +188,7 @@ fun BottomBar(navController: NavController) {
     val showRecordingsTab = remember(settingsState) {
         AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
     }
+    val showSearchTab     = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false) }
     val showNotesTab      = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true) }
     val showDialpadTab    = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false) }
     val tabOrder          = remember(settingsState) { parseTabOrder(prefs.getString(PreferenceManager.KEY_TAB_ORDER, null)) }
@@ -200,6 +205,7 @@ fun BottomBar(navController: NavController) {
     val isVoicemailSelected  = currentDestination?.hierarchy?.any { it.route == VoicemailScreenDestination.route } == true
     val isGroupsSelected     = currentDestination?.hierarchy?.any { it.route == GroupsScreenDestination.route } == true
     val isRecordingsSelected = currentDestination?.hierarchy?.any { it.route == RecordingsScreenDestination.route } == true
+    val isSearchSelected     = currentDestination?.hierarchy?.any { it.route == SearchScreenDestination.route } == true
     val isNotesSelected      = currentDestination?.hierarchy?.any { it.route == NotesScreenDestination.route } == true
     val isDialpadSelected    = currentDestination?.hierarchy?.any { it.route == DialPadScreenDestination.route } == true
 
@@ -299,8 +305,8 @@ fun BottomBar(navController: NavController) {
 
     val appLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
     val orderedTabs: List<TabSpec> = remember(
-        tabOrder, showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showVoicemailTab, showGroupsTab, showRecordingsTab, showNotesTab, showDialpadTab,
-        isFavoritesSelected, isRecentsSelected, isContactsSelected, isSmsSelected, isVoicemailSelected, isGroupsSelected, isRecordingsSelected, isNotesSelected, isDialpadSelected,
+        tabOrder, showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showVoicemailTab, showGroupsTab, showRecordingsTab, showSearchTab, showNotesTab, showDialpadTab,
+        isFavoritesSelected, isRecentsSelected, isContactsSelected, isSmsSelected, isVoicemailSelected, isGroupsSelected, isRecordingsSelected, isSearchSelected, isNotesSelected, isDialpadSelected,
         appLang
     ) {
         tabOrder.mapNotNull { key ->
@@ -346,6 +352,18 @@ fun BottomBar(navController: NavController) {
                     selectedIcon = Icons.Filled.FiberManualRecord, unselectedIcon = Icons.Outlined.FiberManualRecord,
                     selected = isRecordingsSelected,
                     onClick = { doHaptic(); navigate(RecordingsScreenDestination.route) }
+                ) else null
+                "search" -> if (showSearchTab) TabSpec(
+                    key = key, route = SearchScreenDestination.route, label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Search", appLang),
+                    selectedIcon = Icons.Filled.Search, unselectedIcon = Icons.Outlined.Search,
+                    selected = isSearchSelected,
+                    onClick = {
+                        doHaptic()
+                        SettingsClickTracker.isSearchOpening = true
+                        SettingsClickTracker.triggerSearchBounce()
+                        SettingsClickTracker.recordNormalized(0.50f, 0.92f)
+                        navController.navigate(SearchScreenDestination().route)
+                    }
                 ) else null
                 "notes" -> if (showNotesTab) TabSpec(
                     key = key, route = NotesScreenDestination.route, label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Notes", appLang),

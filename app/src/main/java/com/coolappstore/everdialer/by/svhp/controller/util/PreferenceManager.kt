@@ -861,7 +861,8 @@ class PreferenceManager(context: Context) {
             "unknown" to "Unknown",
             "missed" to "Missed",
             "incoming" to "Incoming",
-            "outgoing" to "Outgoing"
+            "outgoing" to "Outgoing",
+            "blocked" to "Blocked"
         )
         val order = getCallCategoryOrder()
         val result = mutableListOf<CallCategoryItem>()
@@ -875,7 +876,17 @@ class PreferenceManager(context: Context) {
         }
         for ((id, name) in builtin) {
             if (result.none { it.id == id }) {
-                result.add(CallCategoryItem(id, name, isCustom = false))
+                if (id == "blocked") {
+                    val outgoingIdx = result.indexOfFirst { it.id == "outgoing" }
+                    val item = CallCategoryItem(id, name, isCustom = false)
+                    if (outgoingIdx >= 0) {
+                        result.add(outgoingIdx + 1, item)
+                    } else {
+                        result.add(item)
+                    }
+                } else {
+                    result.add(CallCategoryItem(id, name, isCustom = false))
+                }
             }
         }
         for ((id, c) in custom) {
@@ -1486,6 +1497,14 @@ class PreferenceManager(context: Context) {
                     if (key == "voicemail") {
                         val smsIdx = merged.indexOf("sms")
                         if (smsIdx >= 0) merged.add(smsIdx + 1, key) else merged.add(key)
+                    } else if (key == "search") {
+                        val recIdx = merged.indexOf("recordings")
+                        val grpIdx = merged.indexOf("groups")
+                        when {
+                            recIdx >= 0 -> merged.add(recIdx + 1, key)
+                            grpIdx >= 0 -> merged.add(grpIdx + 1, key)
+                            else -> merged.add(key)
+                        }
                     } else {
                         merged.add(key)
                     }
@@ -1854,15 +1873,16 @@ class PreferenceManager(context: Context) {
         const val KEY_TAB_SHOW_VOICEMAIL       = "tab_show_voicemail"
         const val KEY_TAB_SHOW_GROUPS          = "tab_show_groups"
         const val KEY_TAB_SHOW_RECORDINGS      = "tab_show_recordings"
+        const val KEY_TAB_SHOW_SEARCH          = "tab_show_search"
         const val KEY_TAB_SHOW_NOTES           = "tab_show_notes"
         const val KEY_TAB_SHOW_DIALPAD         = "tab_show_dialpad"
-        // Comma-separated list of tab keys (favorites, calls, contacts, sms, voicemail, groups, recordings, notes, dialpad)
+        // Comma-separated list of tab keys (favorites, calls, contacts, sms, voicemail, groups, recordings, search, notes, dialpad)
         // describing the order tabs appear in the bottom navigation bar.
         const val KEY_TAB_ORDER                = "tab_order"
         const val KEY_MISSED_CALL_RESET_TIME   = "missed_call_reset_time"
         const val KEY_NEW_CALL_LOGS_LOGIC      = "new_call_logs_logic"
         const val KEY_NEW_CONTACTS_LOGIC       = "new_contacts_logic"
-        const val DEFAULT_TAB_ORDER            = "favorites,calls,contacts,sms,voicemail,groups,recordings,notes,dialpad"
+        const val DEFAULT_TAB_ORDER            = "favorites,calls,contacts,sms,voicemail,groups,recordings,search,notes,dialpad"
 
         // Voicemail settings
         const val KEY_VOICEMAIL_NUMBER         = "voicemail_number"
@@ -2234,7 +2254,7 @@ class PreferenceManager(context: Context) {
         const val KEY_CALL_CATEGORY_HIDDEN         = "call_category_hidden"
         const val KEY_CALL_CUSTOM_CATEGORIES       = "call_custom_categories"
         const val KEY_DEFAULT_CALL_CATEGORY        = "default_call_category"
-        val DEFAULT_CALL_CATEGORY_ORDER            = listOf("all", "favourites", "contacts", "unknown", "missed", "incoming", "outgoing")
+        val DEFAULT_CALL_CATEGORY_ORDER            = listOf("all", "favourites", "contacts", "unknown", "missed", "incoming", "outgoing", "blocked")
 
         // Speed Dial (Keys 1-9)
         const val KEY_SPEED_DIAL_PREFIX            = "speed_dial_"

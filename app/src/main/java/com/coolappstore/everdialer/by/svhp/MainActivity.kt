@@ -61,6 +61,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -136,6 +137,7 @@ import com.ramcosta.composedestinations.generated.destinations.GroupsScreenDesti
 import com.ramcosta.composedestinations.generated.destinations.NotesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecentScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecordingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SearchScreenDestination
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.ramcosta.composedestinations.generated.destinations.SmsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsChatScreenDestination
@@ -827,7 +829,7 @@ class MainActivity : FragmentActivity() {
                             ) {
                                 val railScrollState = rememberScrollState()
                                 val scrollIndication = remember(settingsVer) {
-                                    prefs2.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, true)
+                                    prefs2.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION, false)
                                 }
                                 var railScrollMeasured by remember { mutableStateOf(false) }
                                 LaunchedEffect(railScrollState.maxValue) {
@@ -877,6 +879,7 @@ class MainActivity : FragmentActivity() {
                                         val showSmsRail       = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_SMS, true) }
                                         val showVoicemailRail = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false) }
                                         val showGroupsRail    = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false) }
+                                        val showSearchRail    = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH, false) }
                                         val showDialpadRail   = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD, false) }
                                         val railTabOrder = remember(settingsVer) {
                                             PreferenceManager.parseTabOrder(prefs2.getString(PreferenceManager.KEY_TAB_ORDER, null))
@@ -965,6 +968,22 @@ class MainActivity : FragmentActivity() {
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(RecordingsScreenDestination.route) },
+                                                        onLongClick = {
+                                                            doHaptic()
+                                                            showTabSectionsDialog = true
+                                                        }
+                                                    )
+                                                    "search" -> if (showSearchRail) RailItem(
+                                                        selected = currentDest?.hierarchy?.any { it.route == SearchScreenDestination.route } == true,
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.Search else Icons.Outlined.Search, "Search", modifier = Modifier.size(24.dp)) },
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Search", railAppLang),
+                                                        paddingStart = railPaddingStart,
+                                                        paddingEnd = railPaddingEnd,
+                                                        onClick = {
+                                                            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isSearchOpening = true
+                                                            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.triggerSearchBounce()
+                                                            navController.navigate(SearchScreenDestination().route)
+                                                        },
                                                         onLongClick = {
                                                             doHaptic()
                                                             showTabSectionsDialog = true

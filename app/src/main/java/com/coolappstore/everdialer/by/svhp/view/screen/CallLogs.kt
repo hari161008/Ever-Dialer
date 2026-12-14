@@ -61,6 +61,7 @@ fun CallLogFullScreen(
     val viewModel: CallLogViewModel = koinActivityViewModel()
     val contactsViewModel: ContactsViewModel = koinActivityViewModel()
     val allLogs by viewModel.allCallLogs.collectAsState()
+    val blockedLogs by viewModel.blockedCallLogs.collectAsState()
     val contacts by contactsViewModel.allContacts.collectAsState()
     val allRecordings by AppFeatures.rememberRecordings()
     val selectedFilter by viewModel.selectedFilter.collectAsState()
@@ -94,6 +95,21 @@ fun CallLogFullScreen(
             if (!phoneNumber.isNullOrBlank() && phoneNumber != "null") allTargetNumbers.add(phoneNumber)
 
             allLogs.filter { log ->
+                (matchedContact != null && log.contactId == matchedContact.id) ||
+                (contactId != null && contactId != "null" && log.contactId == contactId) ||
+                allTargetNumbers.any { target -> numbersLikelyMatch(log.number, target) }
+            }
+        }
+    }
+
+    val filteredBlockedLogsByContact = remember(blockedLogs, matchedContact, contactId, phoneNumber) {
+        if (contactId == null && phoneNumber == null) blockedLogs
+        else {
+            val allTargetNumbers = mutableSetOf<String>()
+            matchedContact?.phoneNumbers?.forEach { if (it.isNotBlank()) allTargetNumbers.add(it) }
+            if (!phoneNumber.isNullOrBlank() && phoneNumber != "null") allTargetNumbers.add(phoneNumber)
+
+            blockedLogs.filter { log ->
                 (matchedContact != null && log.contactId == matchedContact.id) ||
                 (contactId != null && contactId != "null" && log.contactId == contactId) ||
                 allTargetNumbers.any { target -> numbersLikelyMatch(log.number, target) }
@@ -220,12 +236,12 @@ fun CallLogFullScreen(
                     }
                 }
 
-                if (filteredLogsByContact.isEmpty()) {
+                if (filteredLogsByContact.isEmpty() && filteredBlockedLogsByContact.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("No call history found"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
-                    val finalLogs = remember(filteredLogsByContact, selectedCategoryId, customCategories) {
+                    val finalLogs = remember(filteredLogsByContact, filteredBlockedLogsByContact, selectedCategoryId, customCategories) {
                         val custom = customCategories.firstOrNull { it.id == selectedCategoryId }
                         if (custom != null) {
                             filteredLogsByContact.filter { entry ->
@@ -247,6 +263,7 @@ fun CallLogFullScreen(
                                 "missed" -> filteredLogsByContact.filter { it.type == CallLog.Calls.MISSED_TYPE }
                                 "incoming" -> filteredLogsByContact.filter { it.type == CallLog.Calls.INCOMING_TYPE }
                                 "outgoing" -> filteredLogsByContact.filter { it.type == CallLog.Calls.OUTGOING_TYPE }
+                                "blocked" -> filteredBlockedLogsByContact.filter { it.type == CallLog.Calls.BLOCKED_TYPE }
                                 else -> filteredLogsByContact
                             }
                         }

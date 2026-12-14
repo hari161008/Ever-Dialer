@@ -51,6 +51,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.NoteEntry
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SearchHistoryManager
+import com.coolappstore.everdialer.by.svhp.controller.util.formatCallLogDate
+import com.coolappstore.everdialer.by.svhp.controller.util.formatTimeOnly
 import com.coolappstore.everdialer.by.svhp.controller.util.normalizeNumberDigits
 import com.coolappstore.everdialer.by.svhp.controller.util.numbersLikelyMatch
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
@@ -195,6 +197,7 @@ fun ContactSearchContent(
 
     val settingsVer by prefs.settingsChanged.collectAsState()
     val isScrollAnimEnabled = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true) }
+    val use24HourTime = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CALL_TIME_FORMAT_24H, false) }
     val hiddenGroupIds = remember(settingsVer) { prefs.getHiddenContactGroupIds() }
     val enabledAccountKeys by contactsVM.enabledAccountKeys.collectAsState()
     val contactsAvatarConfig = rememberAvatarDisplayConfig(
@@ -824,6 +827,27 @@ fun ContactSearchContent(
                                                     subtitle = rec.phoneNumber,
                                                     icon = Icons.Default.Mic,
                                                     phoneNumber = rec.phoneNumber,
+                                                    trailingContent = rec.date?.let { recDate ->
+                                                        {
+                                                            Column(
+                                                                horizontalAlignment = Alignment.End,
+                                                                verticalArrangement = Arrangement.Center
+                                                            ) {
+                                                                Text(
+                                                                    text = formatTimeOnly(recDate.time, use24HourTime),
+                                                                    style = MaterialTheme.typography.bodySmall,
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    maxLines = 1
+                                                                )
+                                                                Text(
+                                                                    text = formatCallLogDate(recDate.time),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                                                    maxLines = 1
+                                                                )
+                                                            }
+                                                        }
+                                                    },
                                                     onAvatarClick = {
                                                         keyboardController?.hide()
                                                         navigator.navigate(ContactDetailsScreenDestination(phoneNumber = rec.phoneNumber))

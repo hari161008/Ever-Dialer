@@ -172,6 +172,7 @@ suspend fun buildFastCallLogSnapshot(
             "missed" -> base.filter { it.type == CallLog.Calls.MISSED_TYPE }
             "incoming" -> base.filter { it.type == CallLog.Calls.INCOMING_TYPE }
             "outgoing" -> base.filter { it.type == CallLog.Calls.OUTGOING_TYPE }
+            "blocked" -> base.filter { it.type == CallLog.Calls.BLOCKED_TYPE }
             else -> base
         }
     }

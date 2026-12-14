@@ -40,6 +40,9 @@ class CallLogViewModel(
     )
     val allCallLogs: StateFlow<List<CallLogEntry>> = _allCallLogs.asStateFlow()
 
+    private val _blockedCallLogs = MutableStateFlow<List<CallLogEntry>>(emptyList())
+    val blockedCallLogs: StateFlow<List<CallLogEntry>> = _blockedCallLogs.asStateFlow()
+
     private val _selectedFilter = MutableStateFlow(CallLogFilter.All)
     val selectedFilter = _selectedFilter.asStateFlow()
 
@@ -152,7 +155,9 @@ class CallLogViewModel(
             if (diskCache.isNotEmpty() && CallLogsCache.isFullCacheSaved(application)) {
                 val latestDate = callLogRepo.getLatestCallDate()
                 if (latestDate != null && diskCache.firstOrNull()?.date == latestDate) {
+                    val blocked = callLogRepo.getBlockedCallLogs()
                     withContext(Dispatchers.Main) {
+                        _blockedCallLogs.value = blocked
                         _isFullHistoryLoaded.value = true
                     }
                     // Full cache is already up to date with latest call log; skip heavy reload on launch
@@ -229,6 +234,7 @@ class CallLogViewModel(
             "missed" -> CallLogFilter.Missed
             "incoming" -> CallLogFilter.Incoming
             "outgoing" -> CallLogFilter.Outgoing
+            "blocked" -> CallLogFilter.Blocked
             else -> CallLogFilter.All
         }
         _selectedFilter.value = filter
@@ -244,6 +250,7 @@ class CallLogViewModel(
             CallLogFilter.Missed -> "missed"
             CallLogFilter.Incoming -> "incoming"
             CallLogFilter.Outgoing -> "outgoing"
+            CallLogFilter.Blocked -> "blocked"
         }
     }
 
@@ -283,8 +290,8 @@ class CallLogViewModel(
 
     fun deleteCallLogsByKeys(keys: Set<String>) {
         viewModelScope.launch(Dispatchers.IO) {
-            val currentLogs = _allCallLogs.value
-            val entriesToDelete = currentLogs.filter { "${it.number}|${it.date}" in keys }
+            val currentLogs = _allCallLogs.value + _blockedCallLogs.value
+            val entriesToDelete = currentLogs.filter { "${it.number}|${it.date}" in keys }.distinctBy { "${it.number}|${it.date}|${it.type}" }
             if (entriesToDelete.isNotEmpty()) {
                 callLogRepo.deleteCallLogs(entriesToDelete)
             } else if (com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(getApplication())) {
@@ -340,6 +347,9 @@ class CallLogViewModel(
                 if (_allCallLogs.value.isNotEmpty()) {
                     _allCallLogs.value = emptyList()
                 }
+                if (_blockedCallLogs.value.isNotEmpty()) {
+                    _blockedCallLogs.value = emptyList()
+                }
             }
             return
         }
@@ -366,6 +376,7 @@ class CallLogViewModel(
                     }
                 }
                 val result = callLogRepo.getCallLogs(limit = null)
+                val blockedResult = callLogRepo.getBlockedCallLogs()
                 val prevCached = cachedLogs
                 cachedLogs = result
                 val changed = result.size != prevCached.size ||
@@ -382,6 +393,11 @@ class CallLogViewModel(
                     CallLogsCache.markFullCacheSaved(getApplication(), true)
                     withContext(Dispatchers.Main) {
                         _allCallLogs.value = result
+                    }
+                }
+                if (blockedResult != _blockedCallLogs.value) {
+                    withContext(Dispatchers.Main) {
+                        _blockedCallLogs.value = blockedResult
                     }
                 }
                 withContext(Dispatchers.Main) {

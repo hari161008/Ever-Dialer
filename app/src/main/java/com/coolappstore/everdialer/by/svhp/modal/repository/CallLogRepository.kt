@@ -87,6 +87,7 @@ class CallLogRepository(
     // can be invoked from different coroutine dispatchers across refreshes.
     @Volatile private var cachedContactIndex: Pair<Map<String, ContactMatch>, Map<String, MutableList<ContactMatch>>>? = null
     @Volatile private var contactIndexDirty = true
+    @Volatile private var lastBlockedCallLogs: List<CallLogEntry>? = null
     private var contactsObserverRegistered = false
 
     private val contactsObserver = object : android.database.ContentObserver(
@@ -130,6 +131,7 @@ class CallLogRepository(
 
     override fun getCallLogs(limit: Int?): List<CallLogEntry> = try {
         if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
+            lastBlockedCallLogs = emptyList()
             emptyList()
         } else {
             val effectiveLimit = limit
@@ -138,6 +140,21 @@ class CallLogRepository(
     } catch (_: SecurityException) {
         // READ_CALL_LOG / READ_CONTACTS not granted (e.g. right after a fresh install before
         // the user answers the permission prompt) - fail safe instead of crashing.
+        emptyList()
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    override fun getBlockedCallLogs(): List<CallLogEntry> = try {
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
+            emptyList()
+        } else {
+            lastBlockedCallLogs ?: run {
+                getCallLogsInternal(limit = null)
+                lastBlockedCallLogs ?: emptyList()
+            }
+        }
+    } catch (_: SecurityException) {
         emptyList()
     } catch (_: Exception) {
         emptyList()
@@ -214,43 +231,20 @@ class CallLogRepository(
         val showBlockedInCallLogs = prefs.getBoolean(PreferenceManager.KEY_SHOW_BLOCKED_CALLS_IN_CALL_LOGS, false)
 
         val callLogs = mutableListOf<CallLogEntry>()
-        for (raw in dedupedCalls) {
-            if (!showBlockedInCallLogs && raw.type == CallLog.Calls.BLOCKED_TYPE) {
-                continue
-            }
-            val match = resolveContact(raw.digits, exactIndex, suffixIndex)
-            val contactIdStr = match?.contactId?.toString()
-            if (hiddenIds.isNotEmpty() && contactIdStr != null && contactIdStr in hiddenIds) {
-                continue
-            }
-            val resolvedMatchName = match?.name?.takeIf { it.isNotBlank() }
-            val displayName = resolvedMatchName ?: raw.number
-            val isCallerIdName = false
+        val blockedLogs = if (limit == null) mutableListOf<CallLogEntry>() else null
 
-            val lastEntry = callLogs.lastOrNull()
-            // Only merge consecutive rows into one grouped entry when they're the same number
-            // AND fall on the same calendar day. Without the day check, e.g. 2 calls to a
-            // contact yesterday immediately followed (in the query, since there's nothing else
-            // in between for that number) by 1 call to the same contact today would all collapse
-            // into a single "3 calls" entry stamped with today's date.
-            //
-            // Bug fix: a withheld/private/blocked caller has a blank NUMBER in the provider, which
-            // readRawCallLogRows() displays as the literal string "Unknown" - but two calls from
-            // two DIFFERENT unidentifiable callers on the same day both show that same "Unknown"
-            // string, and without this guard they'd wrongly merge into one inflated entry (e.g.
-            // "3 missed calls" from "Unknown" when they were 3 unrelated private callers). Since
-            // there's no real number to tell them apart, never merge blank-number rows - always
-            // show each as its own entry.
+        fun appendGroupedEntry(target: MutableList<CallLogEntry>, raw: RawCall, displayName: String, match: ContactMatch?) {
+            val lastEntry = target.lastOrNull()
             val canMerge = raw.digits.isNotEmpty() &&
                 lastEntry != null && lastEntry.number == raw.number && isSameCalendarDay(lastEntry.date, raw.date)
             if (canMerge && lastEntry != null) {
-                callLogs[callLogs.size - 1] = lastEntry.copy(
+                target[target.size - 1] = lastEntry.copy(
                     types = lastEntry.types + raw.type,
                     callIds = lastEntry.callIds + raw.callIds,
                     dates = lastEntry.dates + raw.date
                 )
             } else {
-                callLogs.add(
+                target.add(
                     CallLogEntry(
                         number = raw.number,
                         name = displayName,
@@ -260,13 +254,38 @@ class CallLogRepository(
                         photoUri = match?.photoUri,
                         contactId = match?.contactId?.toString(),
                         types = listOf(raw.type),
-                        isCallerIdName = isCallerIdName,
+                        isCallerIdName = false,
                         simSlot = raw.simSlot,
                         callIds = raw.callIds,
                         dates = listOf(raw.date)
                     )
                 )
             }
+        }
+
+        for (raw in dedupedCalls) {
+            val isBlockedRow = raw.type == CallLog.Calls.BLOCKED_TYPE
+            if (!showBlockedInCallLogs && isBlockedRow && blockedLogs == null) {
+                continue
+            }
+            val match = resolveContact(raw.digits, exactIndex, suffixIndex)
+            val contactIdStr = match?.contactId?.toString()
+            if (hiddenIds.isNotEmpty() && contactIdStr != null && contactIdStr in hiddenIds) {
+                continue
+            }
+            val resolvedMatchName = match?.name?.takeIf { it.isNotBlank() }
+            val displayName = resolvedMatchName ?: raw.number
+
+            if (isBlockedRow && blockedLogs != null) {
+                appendGroupedEntry(blockedLogs, raw, displayName, match)
+            }
+            if (!showBlockedInCallLogs && isBlockedRow) {
+                continue
+            }
+            appendGroupedEntry(callLogs, raw, displayName, match)
+        }
+        if (blockedLogs != null) {
+            lastBlockedCallLogs = blockedLogs
         }
 
         val combineGroupCalls = prefs.getBoolean(PreferenceManager.KEY_COMBINE_GROUP_CALLS, true)

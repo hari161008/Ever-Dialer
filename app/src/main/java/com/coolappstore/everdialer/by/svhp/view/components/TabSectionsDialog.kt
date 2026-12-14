@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material.icons.outlined.*
@@ -58,9 +59,10 @@ fun TabSectionsDialog(
     var tabShowVoicemail  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)) }
     var tabShowGroups     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)) }
     var tabShowRecordings by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)) }
+    var tabShowSearch     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)) }
     var tabShowNotes      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)) }
     var tabShowDialpad    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)) }
-    var scrollIndication  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION,     true)) }
+    var scrollIndication  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCROLL_INDICATION,     false)) }
     var pillNav           by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PILL_NAV,              true)) }
     var slideToOpen       by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SLIDE_TO_OPEN,         true)) }
     var showDefaultTabDialog by remember { mutableStateOf(false) }
@@ -77,6 +79,7 @@ fun TabSectionsDialog(
             if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
                 add(TabSectionItem("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
             }
+            add(TabSectionItem("search",     "Search",     Icons.Default.Search))
             add(TabSectionItem("notes",      "Note",       Icons.Outlined.Note))
             add(TabSectionItem("dialpad",    "Dialpad",    Icons.Outlined.Dialpad))
         }
@@ -93,6 +96,14 @@ fun TabSectionsDialog(
                     if (key == "voicemail") {
                         val smsIdx = indexOf("sms")
                         if (smsIdx >= 0) add(smsIdx + 1, key) else add(key)
+                    } else if (key == "search") {
+                        val recIdx = indexOf("recordings")
+                        val grpIdx = indexOf("groups")
+                        when {
+                            recIdx >= 0 -> add(recIdx + 1, key)
+                            grpIdx >= 0 -> add(grpIdx + 1, key)
+                            else -> add(key)
+                        }
                     } else {
                         add(key)
                     }
@@ -113,6 +124,7 @@ fun TabSectionsDialog(
         "voicemail"  -> tabShowVoicemail
         "groups"     -> tabShowGroups
         "recordings" -> tabShowRecordings
+        "search"     -> tabShowSearch
         "notes"      -> tabShowNotes
         "dialpad"    -> tabShowDialpad
         else         -> true
@@ -127,6 +139,7 @@ fun TabSectionsDialog(
             "voicemail"  -> { tabShowVoicemail = value;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  value) }
             "groups"     -> { tabShowGroups = value;     prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     value) }
             "recordings" -> { tabShowRecordings = value; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, value) }
+            "search"     -> { tabShowSearch = value;     prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     value) }
             "notes"      -> { tabShowNotes = value;      prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      value) }
             "dialpad"    -> { tabShowDialpad = value;    prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    value) }
         }
@@ -144,9 +157,10 @@ fun TabSectionsDialog(
         tabShowVoicemail  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)
         tabShowGroups     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)
         tabShowRecordings = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+        tabShowSearch     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)
         tabShowNotes      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)
         tabShowDialpad    = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)
-        scrollIndication  = true;  prefs.setBoolean(PreferenceManager.KEY_SCROLL_INDICATION,  true)
+        scrollIndication  = false; prefs.setBoolean(PreferenceManager.KEY_SCROLL_INDICATION,  false)
         pillNav           = true;  prefs.setBoolean(PreferenceManager.KEY_PILL_NAV,           true)
         slideToOpen       = true;  prefs.setBoolean(PreferenceManager.KEY_SLIDE_TO_OPEN,         true)
         defaultTab        = "calls"; prefs.setString(PreferenceManager.KEY_DEFAULT_TAB,          "calls")

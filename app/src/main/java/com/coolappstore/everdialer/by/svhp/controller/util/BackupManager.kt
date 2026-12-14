@@ -54,7 +54,8 @@ object BackupManager {
     const val PREFS_VVM_CONFIG = "vvm_config_override"
 
     private val ENCRYPTED_PREFS_EXCLUDE = setOf(
-        "vvm_credentials_prefs"
+        "vvm_credentials_prefs",
+        "play_pro_prefs"
     )
 
     val KNOWN_PREFS = listOf(
@@ -100,6 +101,12 @@ object BackupManager {
                 key.startsWith("dialpad_bg_") ||
                 key.startsWith("dialpad_button_") ||
                 key.startsWith("dialpad_custom_") ||
+                key == PreferenceManager.KEY_DIALPAD_HEIGHT_SCALE ||
+                key == PreferenceManager.KEY_DIALPAD_ICON_SPACING_HEIGHT ||
+                key == PreferenceManager.KEY_DIALPAD_ICON_SPACING_WIDTH ||
+                key == PreferenceManager.KEY_DIALPAD_LETTER_SIZE ||
+                key == PreferenceManager.KEY_DIALPAD_SHOW_ALPHABETS ||
+                key == PreferenceManager.KEY_DIALPAD_CIRCLE_BUTTONS ||
                 key.startsWith("sms_custom_") ||
                 key.startsWith("sms_chat_") ||
                 key.startsWith("pfp_") ||
@@ -366,6 +373,21 @@ object BackupManager {
                             if (file.isFile && file.name.startsWith("hidden_contact_") && file.name.endsWith(".jpg")) {
                                 zip.putNextEntry(ZipEntry("hidden_contacts/${file.name}"))
                                 FileInputStream(file).use { it.copyTo(zip) }
+                                zip.closeEntry()
+                            }
+                        }
+                    } catch (_: Exception) {}
+                }
+
+                // 4.6. Backup scheduled MMS attachments
+                if (backupSettings || backupSms) {
+                    try {
+                        val schedMmsDir = File(context.filesDir, "scheduled_mms")
+                        if (schedMmsDir.exists() && schedMmsDir.isDirectory) {
+                            schedMmsDir.walkTopDown().filter { it.isFile }.forEach { f ->
+                                val relPath = f.relativeTo(schedMmsDir).invariantSeparatorsPath
+                                zip.putNextEntry(ZipEntry("scheduled_mms/$relPath"))
+                                FileInputStream(f).use { it.copyTo(zip) }
                                 zip.closeEntry()
                             }
                         }
@@ -723,6 +745,10 @@ object BackupManager {
                             hasSettings = true
                             hasContacts = true
                         }
+                        name.startsWith("scheduled_mms/") && !name.endsWith("/") -> {
+                            hasSettings = true
+                            hasSms = true
+                        }
                     }
                     zip.closeEntry()
                     entry = zip.nextEntry
@@ -894,6 +920,21 @@ object BackupManager {
                                     photoFile.parentFile?.mkdirs()
                                     FileOutputStream(photoFile).use { zip.copyTo(it) }
                                     restoredAny = true
+                                }
+                            }
+                        }
+                        name.startsWith("scheduled_mms/") -> {
+                            if (restoreSettings || restoreSms) {
+                                val relPath = name.removePrefix("scheduled_mms/")
+                                if (relPath.isNotEmpty() && !relPath.contains("..") && !name.endsWith("/")) {
+                                    val schedDir = File(context.filesDir, "scheduled_mms").apply { if (!exists()) mkdirs() }
+                                    val outFile = File(schedDir, relPath)
+                                    val canonicalDir = schedDir.canonicalPath + File.separator
+                                    if (outFile.canonicalPath.startsWith(canonicalDir)) {
+                                        outFile.parentFile?.mkdirs()
+                                        FileOutputStream(outFile).use { zip.copyTo(it) }
+                                        restoredAny = true
+                                    }
                                 }
                             }
                         }
@@ -1366,6 +1407,36 @@ object BackupManager {
                     // Re-schedule Auto Backup if configured
                     runCatching {
                         AutoBackupManager.scheduleAutoBackup(context)
+                    }
+
+                    val activePrefs = prefMgr ?: PreferenceManager(context)
+
+                    // Re-schedule Fake Calls, Scheduled SMS & Update Notification checks
+                    runCatching {
+                        FakeCallManager.rescheduleAll(context, activePrefs)
+                    }
+                    runCatching {
+                        ScheduledSmsManager.rescheduleAll(context, activePrefs)
+                    }
+                    runCatching {
+                        UpdateNotificationManager.scheduleUpdateCheck(context)
+                    }
+
+                    // Sync restored blocked numbers to system block list when permitted
+                    runCatching {
+                        if (BlockedNumbersManager.canUseSystemBlockList(context)) {
+                            val blocked = activePrefs.getString(PreferenceManager.KEY_BLOCKED_CONTACTS, "")
+                                ?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() }.orEmpty()
+                            blocked.forEach { num ->
+                                BlockedNumbersManager.block(context, activePrefs, num)
+                            }
+                        }
+                    }
+
+                    // Refresh PC Sync notification visibility if active
+                    runCatching {
+                        val showPcNotif = activePrefs.getBoolean(PreferenceManager.KEY_PC_SYNC_SHOW_NOTIFICATION, true)
+                        com.coolappstore.everdialer.by.svhp.controller.PcSyncService.updateNotificationVisibility(context, showPcNotif)
                     }
                 }
             } catch (_: Throwable) {}
