@@ -4,6 +4,7 @@ import android.app.Activity
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -16,11 +17,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -72,12 +76,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -86,6 +92,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
@@ -211,6 +218,8 @@ fun UnlockFeaturesPlayScreen(
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                 padding.calculateBottomPadding()
             )
+            val monthlyRows = remember { buildPriceBentoRows(PlayProManager.MONTHLY_TIERS.size) }
+            val foreverRows = remember { buildPriceBentoRows(PlayProManager.FOREVER_TIERS.size) }
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -230,111 +239,49 @@ fun UnlockFeaturesPlayScreen(
                     }
                 }
 
-                // ── 1. What it unlocks? ────────────────────────────────────────
-                item(key = "what_it_unlocks") {
-                    RivoAnimatedSection(delayMs = 0L) {
-                        ExpressiveActionRowCard(
-                            headline = "What it unlocks?",
-                            supporting = "View All The Unlockable Features",
-                            icon = Icons.Outlined.AutoAwesome,
-                            badgeShape = PetalMaterialShapes.Cookie7Sided,
-                            lightBg = Color(0xFFECE6F5),
-                            lightFg = Color(0xFF33224D),
-                            lightBadgeBg = Color(0xFF7E57C2),
-                            darkBg = Color(0xFF292336),
-                            darkFg = Color(0xFFE7DDF7),
-                            darkBadgeBg = Color(0xFF9575CD),
-                            cardShape = cardShape,
-                            onClick = onOpenWhatItUnlocks,
-                            trailing = { fgColor ->
-                                Icon(
-                                    imageVector = Icons.Default.ChevronRight,
-                                    contentDescription = null,
-                                    tint = fgColor.copy(alpha = 0.72f),
-                                    modifier = Modifier.size(22.dp)
+                // ── 1 & 2. Bento 2-column row: What it unlocks? + Easter Egg / Trial ──
+                item(key = "bento_top_row") {
+                    RivoAnimatedSection(delayMs = 20L) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Max),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            WhatItUnlocksBentoCard(
+                                cardShape = cardShape,
+                                pillShape = pillShape,
+                                onClick = onOpenWhatItUnlocks,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                            )
+                            if (proState.isPurchasedPro) {
+                                EasterEggBentoCard(
+                                    checked = showEasterEgg,
+                                    cardShape = cardShape,
+                                    onCheckedChange = { enabled ->
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, enabled)
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                )
+                            } else {
+                                FreeTrialBentoCard(
+                                    headline = trialHeadline,
+                                    supporting = trialSupporting,
+                                    checked = isTrialActive,
+                                    enabled = isTrialSwitchEnabled,
+                                    cardShape = cardShape,
+                                    onCheckedChange = { enabled ->
+                                        PlayProManager.setTrialEnabled(context, enabled)
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
                                 )
                             }
-                        )
-                    }
-                }
-
-                // ── 2. Free trial toggle OR Easter Egg toggle when unlocked ────
-                if (proState.isPurchasedPro) {
-                    item(key = "easter_egg_toggle") {
-                        RivoAnimatedSection(delayMs = 30L) {
-                            ExpressiveActionRowCard(
-                                headline = "Show Easter Egg on Settings Screens",
-                                supporting = "Show banner behind top elements",
-                                icon = Icons.Outlined.AutoAwesome,
-                                badgeShape = PetalMaterialShapes.Sunny,
-                                lightBg = Color(0xFFE3EDF5),
-                                lightFg = Color(0xFF1B3347),
-                                lightBadgeBg = Color(0xFF4A7BB8),
-                                darkBg = Color(0xFF202C37),
-                                darkFg = Color(0xFFD7E6F4),
-                                darkBadgeBg = Color(0xFF6B9BD6),
-                                cardShape = cardShape,
-                                onClick = {
-                                    prefs.setBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, !showEasterEgg)
-                                },
-                                trailing = { _ ->
-                                    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-                                    RivoSwitch(
-                                        checked = showEasterEgg,
-                                        onCheckedChange = { enabled ->
-                                            prefs.setBoolean(PreferenceManager.KEY_SHOW_EASTER_EGG_ON_SETTINGS, enabled)
-                                        },
-                                        colors = SwitchDefaults.colors(
-                                            checkedThumbColor = if (isDark) Color(0xFF162433) else Color.White,
-                                            checkedTrackColor = if (isDark) Color(0xFF6B9BD6) else Color(0xFF4A7BB8),
-                                            checkedBorderColor = Color.Transparent,
-                                            uncheckedThumbColor = if (isDark) Color(0xFFB0B8C2) else Color(0xFF6B7280),
-                                            uncheckedTrackColor = if (isDark) Color(0xFF2E3A47) else Color(0xFFDCE3EC),
-                                            uncheckedBorderColor = Color.Transparent
-                                        )
-                                    )
-                                }
-                            )
-                        }
-                    }
-                } else {
-                    item(key = "free_trial_toggle") {
-                        RivoAnimatedSection(delayMs = 30L) {
-                            ExpressiveActionRowCard(
-                                headline = trialHeadline,
-                                supporting = trialSupporting,
-                                icon = Icons.Outlined.Timer,
-                                badgeShape = PetalMaterialShapes.Cookie10Sided,
-                                lightBg = Color(0xFFE2EFEA),
-                                lightFg = Color(0xFF163D35),
-                                lightBadgeBg = Color(0xFF2E8B7A),
-                                darkBg = Color(0xFF1D302B),
-                                darkFg = Color(0xFFD2ECE5),
-                                darkBadgeBg = Color(0xFF52A898),
-                                cardShape = cardShape,
-                                enabled = isTrialSwitchEnabled,
-                                onClick = {
-                                    PlayProManager.setTrialEnabled(context, !isTrialActive)
-                                },
-                                trailing = { _ ->
-                                    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-                                    RivoSwitch(
-                                        checked = isTrialActive,
-                                        enabled = isTrialSwitchEnabled,
-                                        onCheckedChange = { enabled ->
-                                            PlayProManager.setTrialEnabled(context, enabled)
-                                        },
-                                        colors = SwitchDefaults.colors(
-                                            checkedThumbColor = if (isDark) Color(0xFF102420) else Color.White,
-                                            checkedTrackColor = if (isDark) Color(0xFF52A898) else Color(0xFF2E8B7A),
-                                            checkedBorderColor = Color.Transparent,
-                                            uncheckedThumbColor = if (isDark) Color(0xFFB0B8B6) else Color(0xFF6B7280),
-                                            uncheckedTrackColor = if (isDark) Color(0xFF2A3B36) else Color(0xFFD8E5E0),
-                                            uncheckedBorderColor = Color.Transparent
-                                        )
-                                    )
-                                }
-                            )
                         }
                     }
                 }
@@ -411,56 +358,286 @@ fun UnlockFeaturesPlayScreen(
                     }
                 }
 
-                // ── 4. Expressive money containers (amount alone) ──────────────
+                // ── 4. Expressive bento money containers (2-col + 1-wide) ──────
                 if (selectedTab == 0) {
                     itemsIndexed(
-                        items = PlayProManager.MONTHLY_TIERS,
-                        key = { _, tier -> tier.basePlanId }
-                    ) { index, tier ->
-                        val displayPrice = proState.monthlyPrices[tier.basePlanId]
-                            ?: remember(tier.inrAmount, configuration) {
-                                PlayProManager.formatFallbackPrice(tier.inrAmount, context)
-                            }
-                        RivoAnimatedSection(delayMs = (80L + index * 20L).coerceAtMost(220L)) {
-                            ExpressivePriceCard(
-                                index = index,
-                                amountLabel = displayPrice,
-                                cardShape = cardShape,
-                                onClick = {
-                                    val activity = context as? Activity
-                                    if (activity != null) {
-                                        PlayProManager.launchMonthlyPurchase(activity, tier.basePlanId)
+                        items = monthlyRows,
+                        key = { rowIndex, _ -> "monthly_row_$rowIndex" }
+                    ) { rowIndex, row ->
+                        RivoAnimatedSection(delayMs = (80L + rowIndex * 25L).coerceAtMost(220L)) {
+                            when (row) {
+                                is PriceBentoRow.Pair -> {
+                                    val firstTier = PlayProManager.MONTHLY_TIERS[row.firstIdx]
+                                    val secondTier = PlayProManager.MONTHLY_TIERS[row.secondIdx]
+                                    val firstPrice = proState.monthlyPrices[firstTier.basePlanId]
+                                        ?: remember(firstTier.inrAmount, configuration) {
+                                            PlayProManager.formatFallbackPrice(firstTier.inrAmount, context)
+                                        }
+                                    val secondPrice = proState.monthlyPrices[secondTier.basePlanId]
+                                        ?: remember(secondTier.inrAmount, configuration) {
+                                            PlayProManager.formatFallbackPrice(secondTier.inrAmount, context)
+                                        }
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(IntrinsicSize.Max),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CompactPriceBentoCard(
+                                            index = row.firstIdx,
+                                            amountLabel = firstPrice,
+                                            isUnlocked = proState.isPurchasedPro,
+                                            cardShape = cardShape,
+                                            onClick = {
+                                                (context as? Activity)?.let {
+                                                    PlayProManager.launchMonthlyPurchase(it, firstTier.basePlanId)
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight()
+                                        )
+                                        CompactPriceBentoCard(
+                                            index = row.secondIdx,
+                                            amountLabel = secondPrice,
+                                            isUnlocked = proState.isPurchasedPro,
+                                            cardShape = cardShape,
+                                            onClick = {
+                                                (context as? Activity)?.let {
+                                                    PlayProManager.launchMonthlyPurchase(it, secondTier.basePlanId)
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight()
+                                        )
                                     }
                                 }
-                            )
+                                is PriceBentoRow.Wide -> {
+                                    val tier = PlayProManager.MONTHLY_TIERS[row.idx]
+                                    val displayPrice = proState.monthlyPrices[tier.basePlanId]
+                                        ?: remember(tier.inrAmount, configuration) {
+                                            PlayProManager.formatFallbackPrice(tier.inrAmount, context)
+                                        }
+                                    WidePriceBentoCard(
+                                        index = row.idx,
+                                        amountLabel = displayPrice,
+                                        isUnlocked = proState.isPurchasedPro,
+                                        cardShape = cardShape,
+                                        onClick = {
+                                            (context as? Activity)?.let {
+                                                PlayProManager.launchMonthlyPurchase(it, tier.basePlanId)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 } else {
                     itemsIndexed(
-                        items = PlayProManager.FOREVER_TIERS,
-                        key = { _, tier -> tier.productId }
-                    ) { index, tier ->
-                        val displayPrice = proState.foreverPrices[tier.productId]
-                            ?: remember(tier.inrAmount, configuration) {
-                                PlayProManager.formatFallbackPrice(tier.inrAmount, context)
-                            }
-                        RivoAnimatedSection(delayMs = (80L + index * 20L).coerceAtMost(220L)) {
-                            ExpressivePriceCard(
-                                index = index,
-                                amountLabel = displayPrice,
-                                cardShape = cardShape,
-                                onClick = {
-                                    val activity = context as? Activity
-                                    if (activity != null) {
-                                        PlayProManager.launchForeverPurchase(activity, tier.productId)
+                        items = foreverRows,
+                        key = { rowIndex, _ -> "forever_row_$rowIndex" }
+                    ) { rowIndex, row ->
+                        RivoAnimatedSection(delayMs = (80L + rowIndex * 25L).coerceAtMost(220L)) {
+                            when (row) {
+                                is PriceBentoRow.Pair -> {
+                                    val firstTier = PlayProManager.FOREVER_TIERS[row.firstIdx]
+                                    val secondTier = PlayProManager.FOREVER_TIERS[row.secondIdx]
+                                    val firstPrice = proState.foreverPrices[firstTier.productId]
+                                        ?: remember(firstTier.inrAmount, configuration) {
+                                            PlayProManager.formatFallbackPrice(firstTier.inrAmount, context)
+                                        }
+                                    val secondPrice = proState.foreverPrices[secondTier.productId]
+                                        ?: remember(secondTier.inrAmount, configuration) {
+                                            PlayProManager.formatFallbackPrice(secondTier.inrAmount, context)
+                                        }
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(IntrinsicSize.Max),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CompactPriceBentoCard(
+                                            index = row.firstIdx,
+                                            amountLabel = firstPrice,
+                                            isUnlocked = proState.isPurchasedPro,
+                                            cardShape = cardShape,
+                                            onClick = {
+                                                (context as? Activity)?.let {
+                                                    PlayProManager.launchForeverPurchase(it, firstTier.productId)
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight()
+                                        )
+                                        CompactPriceBentoCard(
+                                            index = row.secondIdx,
+                                            amountLabel = secondPrice,
+                                            isUnlocked = proState.isPurchasedPro,
+                                            cardShape = cardShape,
+                                            onClick = {
+                                                (context as? Activity)?.let {
+                                                    PlayProManager.launchForeverPurchase(it, secondTier.productId)
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight()
+                                        )
                                     }
                                 }
-                            )
+                                is PriceBentoRow.Wide -> {
+                                    val tier = PlayProManager.FOREVER_TIERS[row.idx]
+                                    val displayPrice = proState.foreverPrices[tier.productId]
+                                        ?: remember(tier.inrAmount, configuration) {
+                                            PlayProManager.formatFallbackPrice(tier.inrAmount, context)
+                                        }
+                                    WidePriceBentoCard(
+                                        index = row.idx,
+                                        amountLabel = displayPrice,
+                                        isUnlocked = proState.isPurchasedPro,
+                                        cardShape = cardShape,
+                                        onClick = {
+                                            (context as? Activity)?.let {
+                                                PlayProManager.launchForeverPurchase(it, tier.productId)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+private sealed interface PriceBentoRow {
+    data class Pair(val firstIdx: Int, val secondIdx: Int) : PriceBentoRow
+    data class Wide(val idx: Int) : PriceBentoRow
+}
+
+private fun buildPriceBentoRows(count: Int): List<PriceBentoRow> {
+    val rows = mutableListOf<PriceBentoRow>()
+    var i = 0
+    while (i < count) {
+        if (i + 1 < count) {
+            rows += PriceBentoRow.Pair(i, i + 1)
+            i += 2
+            if (i < count) {
+                rows += PriceBentoRow.Wide(i)
+                i += 1
+            }
+        } else {
+            rows += PriceBentoRow.Wide(i)
+            i += 1
+        }
+    }
+    return rows
+}
+
+@Composable
+private fun LivelyCardBackdrop(
+    icon: ImageVector,
+    shapeA: ExpressiveShapeHolder,
+    shapeB: ExpressiveShapeHolder,
+    tint: Color,
+    seed: Int,
+    iconSize: androidx.compose.ui.unit.Dp = 104.dp,
+    iconAlignment: Alignment = Alignment.BottomEnd,
+    iconOffsetX: androidx.compose.ui.unit.Dp = 14.dp,
+    iconOffsetY: androidx.compose.ui.unit.Dp = 14.dp
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "livelyCardBg_$seed")
+    val spinSlow by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 12000 + (seed % 4) * 1400, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "livelySpin_$seed"
+    )
+    val rotSwing by infiniteTransition.animateFloat(
+        initialValue = -18f,
+        targetValue = 16f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3200 + (seed % 3) * 500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "livelyRot_$seed"
+    )
+    val scalePulse by infiniteTransition.animateFloat(
+        initialValue = 0.90f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2600 + (seed % 4) * 400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "livelyScale_$seed"
+    )
+    val driftY by infiniteTransition.animateFloat(
+        initialValue = -7f,
+        targetValue = 7f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2900 + (seed % 3) * 400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "livelyDriftY_$seed"
+    )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Lively shape A (top corner)
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 18.dp, y = (-18).dp)
+                .size(66.dp)
+                .graphicsLayer {
+                    rotationZ = spinSlow
+                    scaleX = scalePulse
+                    scaleY = scalePulse
+                    translationY = driftY * 0.6f * density
+                }
+                .clip(shapeA.toShape())
+                .background(tint.copy(alpha = 0.065f))
+        )
+
+        // Lively shape B (opposite corner)
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = (-14).dp, y = 16.dp)
+                .size(54.dp)
+                .graphicsLayer {
+                    rotationZ = -spinSlow * 0.8f
+                    scaleX = 2.02f - scalePulse
+                    scaleY = 2.02f - scalePulse
+                    translationX = driftY * 0.7f * density
+                }
+                .clip(shapeB.toShape())
+                .background(tint.copy(alpha = 0.055f))
+        )
+
+        // Lively animated watermark icon
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint.copy(alpha = 0.11f),
+            modifier = Modifier
+                .align(iconAlignment)
+                .offset(x = iconOffsetX, y = iconOffsetY)
+                .size(iconSize)
+                .graphicsLayer {
+                    rotationZ = rotSwing
+                    scaleX = scalePulse
+                    scaleY = scalePulse
+                    translationY = driftY * density
+                }
+        )
     }
 }
 
@@ -474,24 +651,15 @@ private fun UnlockedActiveBannerCard(
     val badgeBg = if (isDark) Color(0xFF5FB08F) else Color(0xFF3E8E6E)
     val badgeIconTint = if (isDark) Color(0xFF0E241C) else Color.White
 
-    val infiniteTransition = rememberInfiniteTransition(label = "unlockedBannerLive")
-    val liveScale by infiniteTransition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.07f,
+    val sparkleTransition = rememberInfiniteTransition(label = "unlockedSparkle")
+    val sparkleScale by sparkleTransition.animateFloat(
+        initialValue = 0.82f,
+        targetValue = 1.18f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "unlockedBannerScale"
-    )
-    val liveRotation by infiniteTransition.animateFloat(
-        initialValue = -14f,
-        targetValue = -4f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "unlockedBannerRot"
+        label = "unlockedSparkleScale"
     )
 
     Box(
@@ -500,40 +668,66 @@ private fun UnlockedActiveBannerCard(
             .clip(cardShape)
             .background(bgColor)
     ) {
-        Icon(
-            imageVector = Icons.Outlined.Verified,
-            contentDescription = null,
-            tint = fgColor.copy(alpha = 0.10f),
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .offset(x = 16.dp, y = 10.dp)
-                .size(132.dp)
-                .graphicsLayer {
-                    rotationZ = liveRotation
-                    scaleX = liveScale
-                    scaleY = liveScale
-                }
+        LivelyCardBackdrop(
+            icon = Icons.Outlined.Verified,
+            shapeA = PetalMaterialShapes.Circle,
+            shapeB = PetalMaterialShapes.SoftBurst,
+            tint = fgColor,
+            seed = 101,
+            iconSize = 112.dp,
+            iconAlignment = Alignment.CenterEnd,
+            iconOffsetX = 18.dp,
+            iconOffsetY = 12.dp
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 18.dp),
+                .padding(horizontal = 18.dp, vertical = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(PetalMaterialShapes.Cookie9Sided.toShape())
-                    .background(badgeBg),
+                modifier = Modifier.size(64.dp),
                 contentAlignment = Alignment.Center
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(PetalMaterialShapes.Cookie9Sided.toShape())
+                        .background(badgeBg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = badgeIconTint,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
                 Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
+                    imageVector = Icons.Outlined.AutoAwesome,
                     contentDescription = null,
-                    tint = badgeIconTint,
-                    modifier = Modifier.size(26.dp)
+                    tint = badgeBg,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(16.dp)
+                        .graphicsLayer {
+                            scaleX = sparkleScale
+                            scaleY = sparkleScale
+                        }
+                )
+                Icon(
+                    imageVector = Icons.Outlined.AutoAwesome,
+                    contentDescription = null,
+                    tint = badgeBg,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .size(13.dp)
+                        .graphicsLayer {
+                            scaleX = 2.0f - sparkleScale
+                            scaleY = 2.0f - sparkleScale
+                        }
                 )
             }
 
@@ -561,33 +755,249 @@ private fun UnlockedActiveBannerCard(
 }
 
 @Composable
-private fun ExpressiveActionRowCard(
-    headline: String,
-    supporting: String,
-    icon: ImageVector,
-    badgeShape: ExpressiveShapeHolder,
-    lightBg: Color,
-    lightFg: Color,
-    lightBadgeBg: Color,
-    darkBg: Color,
-    darkFg: Color,
-    darkBadgeBg: Color,
+private fun WhatItUnlocksBentoCard(
     cardShape: RoundedCornerShape,
-    enabled: Boolean = true,
+    pillShape: RoundedCornerShape,
     onClick: () -> Unit,
-    trailing: @Composable (Color) -> Unit
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-    val bgColor = if (isDark) darkBg else lightBg
-    val fgColor = if (isDark) darkFg else lightFg
-    val badgeBg = if (isDark) darkBadgeBg else lightBadgeBg
-    val badgeIconTint = if (isDark) Color(0xFF14181F) else Color.White
+    val bgColor = if (isDark) Color(0xFF292336) else Color(0xFFECE6F5)
+    val fgColor = if (isDark) Color(0xFFE7DDF7) else Color(0xFF33224D)
+    val badgeBg = if (isDark) Color(0xFF9575CD) else Color(0xFF7E57C2)
+    val badgeIconTint = if (isDark) Color(0xFF1A1424) else Color.White
+    val pillBg = if (isDark) Color(0xFF3E3452) else Color(0xFFDAD0EE)
 
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
+            .clip(cardShape)
+            .background(bgColor)
+            .clickable {
+                if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                    performAppHaptic(
+                        context,
+                        prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                        prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                    )
+                }
+                onClick()
+            }
+    ) {
+        LivelyCardBackdrop(
+            icon = Icons.Outlined.AutoAwesome,
+            shapeA = PetalMaterialShapes.Cookie7Sided,
+            shapeB = PetalMaterialShapes.Clover4Leaf,
+            tint = fgColor,
+            seed = 102,
+            iconSize = 86.dp,
+            iconAlignment = Alignment.BottomEnd,
+            iconOffsetX = 14.dp,
+            iconOffsetY = 12.dp
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(PetalMaterialShapes.Cookie9Sided.toShape())
+                        .background(badgeBg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = badgeIconTint,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = tr("What it unlocks?"),
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = fgColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = tr("View All The Unlockable Features"),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                        color = fgColor.copy(alpha = 0.78f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Surface(
+                shape = pillShape,
+                color = pillBg
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = tr("View All"),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = fgColor,
+                        maxLines = 1
+                    )
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = fgColor,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EasterEggBentoCard(
+    checked: Boolean,
+    cardShape: RoundedCornerShape,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val bgColor = if (isDark) Color(0xFF202C37) else Color(0xFFE3EDF5)
+    val fgColor = if (isDark) Color(0xFFD7E6F4) else Color(0xFF1B3347)
+    val badgeBg = if (isDark) Color(0xFF6B9BD6) else Color(0xFF4A7BB8)
+    val badgeIconTint = if (isDark) Color(0xFF121E2B) else Color.White
+
+    Box(
+        modifier = modifier
+            .clip(cardShape)
+            .background(bgColor)
+            .clickable {
+                if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                    performAppHaptic(
+                        context,
+                        prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                        prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                    )
+                }
+                onCheckedChange(!checked)
+            }
+    ) {
+        LivelyCardBackdrop(
+            icon = Icons.Outlined.AutoAwesome,
+            shapeA = PetalMaterialShapes.Sunny,
+            shapeB = PetalMaterialShapes.Gem,
+            tint = fgColor,
+            seed = 103,
+            iconSize = 84.dp,
+            iconAlignment = Alignment.TopEnd,
+            iconOffsetX = 16.dp,
+            iconOffsetY = (-10).dp
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(PetalMaterialShapes.Sunny.toShape())
+                        .background(badgeBg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = badgeIconTint,
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = tr("Easter Egg"),
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = fgColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = tr("Show banner in settings"),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                        color = fgColor.copy(alpha = 0.78f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                RivoSwitch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = if (isDark) Color(0xFF162433) else Color.White,
+                        checkedTrackColor = badgeBg,
+                        checkedBorderColor = Color.Transparent,
+                        uncheckedThumbColor = if (isDark) Color(0xFFB0B8C2) else Color(0xFF6B7280),
+                        uncheckedTrackColor = if (isDark) Color(0xFF2E3A47) else Color(0xFFD0DBE6),
+                        uncheckedBorderColor = Color.Transparent
+                    )
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FreeTrialBentoCard(
+    headline: String,
+    supporting: String,
+    checked: Boolean,
+    enabled: Boolean,
+    cardShape: RoundedCornerShape,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val bgColor = if (isDark) Color(0xFF1D302B) else Color(0xFFE2EFEA)
+    val fgColor = if (isDark) Color(0xFFD2ECE5) else Color(0xFF163D35)
+    val badgeBg = if (isDark) Color(0xFF52A898) else Color(0xFF2E8B7A)
+    val badgeIconTint = if (isDark) Color(0xFF0E231E) else Color.White
+
+    Box(
+        modifier = modifier
             .clip(cardShape)
             .background(bgColor)
             .then(if (!enabled) Modifier.alpha(0.45f) else Modifier)
@@ -599,55 +1009,84 @@ private fun ExpressiveActionRowCard(
                         prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
                     )
                 }
-                onClick()
+                onCheckedChange(!checked)
             }
     ) {
-        Row(
+        LivelyCardBackdrop(
+            icon = Icons.Outlined.Timer,
+            shapeA = PetalMaterialShapes.Cookie10Sided,
+            shapeB = PetalMaterialShapes.Clover4Leaf,
+            tint = fgColor,
+            seed = 104,
+            iconSize = 84.dp,
+            iconAlignment = Alignment.TopEnd,
+            iconOffsetX = 16.dp,
+            iconOffsetY = (-10).dp
+        )
+
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(PetalMaterialShapes.Cookie10Sided.toShape())
+                        .background(badgeBg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Timer,
+                        contentDescription = null,
+                        tint = badgeIconTint,
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = tr(headline),
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = fgColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = tr(supporting),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                        color = fgColor.copy(alpha = 0.78f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
             Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(badgeShape.toShape())
-                    .background(badgeBg),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = badgeIconTint,
-                    modifier = Modifier.size(22.dp)
+                RivoSwitch(
+                    checked = checked,
+                    enabled = enabled,
+                    onCheckedChange = onCheckedChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = if (isDark) Color(0xFF102420) else Color.White,
+                        checkedTrackColor = badgeBg,
+                        checkedBorderColor = Color.Transparent,
+                        uncheckedThumbColor = if (isDark) Color(0xFFB0B8B6) else Color(0xFF6B7280),
+                        uncheckedTrackColor = if (isDark) Color(0xFF2A3B36) else Color(0xFFCDE0D9),
+                        uncheckedBorderColor = Color.Transparent
+                    )
                 )
             }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = tr(headline),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = fgColor,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = tr(supporting),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = fgColor.copy(alpha = 0.78f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            trailing(fgColor)
         }
     }
 }
@@ -756,10 +1195,170 @@ private val EXPRESSIVE_CARD_STYLES by lazy {
     )
 }
 
+private val TRAILING_DOT_ZERO_ZERO_REGEX = Regex("""(\d)\.00(?![\d,])""")
+
+private fun stripTrailingDotZeroZero(price: String): String =
+    price.replace(TRAILING_DOT_ZERO_ZERO_REGEX, "$1")
+
 @Composable
-private fun ExpressivePriceCard(
+private fun AutoFitPriceText(
+    text: String,
+    color: Color,
+    maxFontSize: TextUnit,
+    minFontSize: TextUnit = 10.sp,
+    modifier: Modifier = Modifier
+) {
+    val cleanText = remember(text) { stripTrailingDotZeroZero(text) }
+    val configuration = LocalConfiguration.current
+    var fittedFontSize by remember(cleanText, maxFontSize, configuration.fontScale, configuration.screenWidthDp) {
+        mutableStateOf(maxFontSize)
+    }
+    var readyToDraw by remember(cleanText, maxFontSize, configuration.fontScale, configuration.screenWidthDp) {
+        mutableStateOf(false)
+    }
+
+    Text(
+        text = cleanText,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontSize = fittedFontSize,
+            lineHeight = (fittedFontSize.value * 1.12f).sp,
+            fontWeight = FontWeight.ExtraBold
+        ),
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Visible,
+        onTextLayout = { result ->
+            if (result.didOverflowWidth && fittedFontSize > minFontSize) {
+                val nextSize = (fittedFontSize.value * 0.9f).coerceAtLeast(minFontSize.value).sp
+                if (nextSize < fittedFontSize) {
+                    fittedFontSize = nextSize
+                } else {
+                    readyToDraw = true
+                }
+            } else {
+                readyToDraw = true
+            }
+        },
+        modifier = modifier.drawWithContent {
+            if (readyToDraw) drawContent()
+        }
+    )
+}
+
+@Composable
+private fun CompactPriceBentoCard(
     index: Int,
     amountLabel: String,
+    isUnlocked: Boolean,
+    cardShape: RoundedCornerShape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val pillShape = rivoScaledPillShape()
+    val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+    val style = EXPRESSIVE_CARD_STYLES[index % EXPRESSIVE_CARD_STYLES.size]
+
+    val containerBg = if (isDark) style.darkBg else style.lightBg
+    val fgColor = if (isDark) style.darkFg else style.lightFg
+    val pillBg = if (isDark) style.darkPillBg else style.lightPillBg
+
+    Box(
+        modifier = modifier
+            .clip(cardShape)
+            .background(containerBg)
+            .clickable {
+                if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                    performAppHaptic(
+                        context,
+                        prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                        prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                    )
+                }
+                onClick()
+            }
+    ) {
+        LivelyCardBackdrop(
+            icon = style.icon,
+            shapeA = style.badgeShape,
+            shapeB = EXPRESSIVE_CARD_STYLES[(index + 2) % EXPRESSIVE_CARD_STYLES.size].badgeShape,
+            tint = fgColor,
+            seed = index + 200,
+            iconSize = 86.dp,
+            iconAlignment = Alignment.CenterEnd,
+            iconOffsetX = 16.dp,
+            iconOffsetY = 6.dp
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AutoFitPriceText(
+                    text = amountLabel,
+                    color = fgColor,
+                    maxFontSize = 34.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = style.icon,
+                    contentDescription = null,
+                    tint = fgColor.copy(alpha = 0.65f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            Surface(
+                shape = pillShape,
+                color = pillBg,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = tr(if (isUnlocked) "Unlocked" else "Unlock"),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = fgColor,
+                        maxLines = 1
+                    )
+                    if (!isUnlocked) {
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = fgColor,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidePriceBentoCard(
+    index: Int,
+    amountLabel: String,
+    isUnlocked: Boolean,
     cardShape: RoundedCornerShape,
     onClick: () -> Unit
 ) {
@@ -772,35 +1371,6 @@ private fun ExpressivePriceCard(
     val containerBg = if (isDark) style.darkBg else style.lightBg
     val fgColor = if (isDark) style.darkFg else style.lightFg
     val pillBg = if (isDark) style.darkPillBg else style.lightPillBg
-
-    val infiniteTransition = rememberInfiniteTransition(label = "bgIconLive_$index")
-    val liveRotation by infiniteTransition.animateFloat(
-        initialValue = -19f,
-        targetValue = -7f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3800 + (index % 3) * 600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bgIconRot_$index"
-    )
-    val liveScale by infiniteTransition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.07f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3000 + (index % 4) * 500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bgIconScale_$index"
-    )
-    val liveFloatY by infiniteTransition.animateFloat(
-        initialValue = -5f,
-        targetValue = 5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3400 + (index % 3) * 450, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bgIconFloat_$index"
-    )
 
     Box(
         modifier = Modifier
@@ -818,62 +1388,67 @@ private fun ExpressivePriceCard(
                 onClick()
             }
     ) {
-        // Large live animated watermark icon on the right
-        Icon(
-            imageVector = style.icon,
-            contentDescription = null,
-            tint = fgColor.copy(alpha = 0.14f),
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .offset(x = 14.dp, y = 12.dp)
-                .size(144.dp)
-                .graphicsLayer {
-                    rotationZ = liveRotation
-                    scaleX = liveScale
-                    scaleY = liveScale
-                    translationY = liveFloatY * density
-                }
+        LivelyCardBackdrop(
+            icon = style.icon,
+            shapeA = style.badgeShape,
+            shapeB = EXPRESSIVE_CARD_STYLES[(index + 3) % EXPRESSIVE_CARD_STYLES.size].badgeShape,
+            tint = fgColor,
+            seed = index + 300,
+            iconSize = 112.dp,
+            iconAlignment = Alignment.CenterStart,
+            iconOffsetX = 40.dp,
+            iconOffsetY = 12.dp
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 22.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(0.75f),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = amountLabel,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    ),
-                    color = fgColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            AutoFitPriceText(
+                text = amountLabel,
+                color = fgColor,
+                maxFontSize = 38.sp,
+                modifier = Modifier.weight(1f)
+            )
 
-                Surface(
-                    shape = pillShape,
-                    color = pillBg
+            Spacer(Modifier.width(10.dp))
+
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(style.badgeShape.toShape())
+                    .background(pillBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = style.icon,
+                    contentDescription = null,
+                    tint = fgColor,
+                    modifier = Modifier.size(21.dp)
+                )
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Surface(
+                shape = pillShape,
+                color = pillBg
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = tr("Unlock"),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = fgColor,
-                            maxLines = 1
-                        )
+                    Text(
+                        text = tr(if (isUnlocked) "Unlocked" else "Unlock"),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = fgColor,
+                        maxLines = 1
+                    )
+                    if (!isUnlocked) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,

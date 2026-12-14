@@ -363,6 +363,7 @@ class MainActivity : FragmentActivity() {
                 var showTelegramChannelDialog by remember { mutableStateOf(false) }
                 var showFullScreenIntentDialog by remember { mutableStateOf(false) }
                 var showDonateDialog by remember { mutableStateOf(false) }
+                var donateWaitSeconds by remember { mutableIntStateOf(10) }
                 var showChannelAfterDonate by remember { mutableStateOf(false) }
                 var forceShowTelegramAfterPlaySkip by remember { mutableStateOf(false) }
 
@@ -598,18 +599,21 @@ class MainActivity : FragmentActivity() {
                         prefs.setString(PreferenceManager.KEY_LAST_APP_VERSION, APP_VERSION)
                         if (prefs.getBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, false)) {
                             if (AppFeatures.isDonationAvailable) {
+                                donateWaitSeconds = 10
                                 showDonateDialog = true
                                 showChannelAfterDonate = true
                             } else {
                                 showTelegramChannelDialog = true
                             }
                         } else if (AppFeatures.isDonationAvailable && openCount == 4 && !prefs.getBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, false)) {
+                            donateWaitSeconds = 0
                             showDonateDialog = true
                         }
                     } else if (lastVersion != APP_VERSION) {
                         // App update from any previous version
                         prefs.setString(PreferenceManager.KEY_LAST_APP_VERSION, APP_VERSION)
                         if (AppFeatures.isDonationAvailable) {
+                            donateWaitSeconds = 10
                             showDonateDialog = true
                             showChannelAfterDonate = true
                         } else {
@@ -618,6 +622,7 @@ class MainActivity : FragmentActivity() {
                     } else {
                         // Same version
                         if (AppFeatures.isDonationAvailable && openCount == 4 && !prefs.getBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, false)) {
+                            donateWaitSeconds = 0
                             showDonateDialog = true
                         }
                     }
@@ -640,6 +645,7 @@ class MainActivity : FragmentActivity() {
                 // ── Donate Popup Dialog (shows on update or 4th launch; if in call, waits until call ends) ──
                 if (AppFeatures.isDonationAvailable && showDonateDialog && !isCallActive && !showPlayPermissionsPage && !showWelcomeDialog && !showTelegramDialog && !showFullScreenIntentDialog) {
                     com.coolappstore.everdialer.by.svhp.view.components.DonateDialog(
+                        initialWaitSeconds = donateWaitSeconds,
                         onDonate = {
                             prefs.setBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, true)
                             showDonateDialog = false

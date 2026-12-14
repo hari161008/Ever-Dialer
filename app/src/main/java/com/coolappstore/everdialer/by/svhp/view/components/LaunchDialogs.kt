@@ -507,12 +507,13 @@ private fun FeatureChip(icon: ImageVector, label: String) {
 
 @Composable
 fun DonateDialog(
+    initialWaitSeconds: Int = 10,
     onDonate: () -> Unit,
     onLater: () -> Unit
 ) {
-    var secondsRemaining by remember { mutableIntStateOf(10) }
+    var secondsRemaining by remember(initialWaitSeconds) { mutableIntStateOf(initialWaitSeconds) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(initialWaitSeconds) {
         while (secondsRemaining > 0) {
             delay(1000L)
             secondsRemaining--
