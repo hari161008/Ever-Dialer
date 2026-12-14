@@ -183,10 +183,11 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val prefs = koinInject<PreferenceManager>()
-    // In landscape, Settings is reachable from the NavigationRail, and each tab screen hosts
-    // its own search bar inline within its scrollable content (so it scrolls away with the
-    // rest of the list instead of staying pinned) — so the shared top bar renders nothing here.
-    if (isLandscape) {
+    val standaloneMode = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current
+    // In landscape (when not standalone), Settings is reachable from the NavigationRail, and each
+    // tab screen hosts its own search bar inline within its scrollable content (so it scrolls away
+    // with the rest of the list instead of staying pinned) — so the shared top bar renders nothing here.
+    if (isLandscape && standaloneMode == com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE) {
         // Reserve the same top inset the fixed bar used to occupy so page content lines up
         // the same as before, without pinning a non-scrolling search bar on screen.
         Spacer(modifier = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars))

@@ -22,12 +22,15 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +41,7 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,6 +70,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -1307,6 +1312,7 @@ private fun rememberBasicFieldAnimDriver(
         label = "basicCursorRainbowColor"
     )
     val liveCursorColor by rememberUpdatedState(animatedCursorColor)
+    val liveFocused by rememberUpdatedState(isFocused)
 
     val lastBurstEpoch = remember { mutableLongStateOf(sendBurstController?.burstEpoch ?: 0L) }
     if (sendBurstController != null && sendBurstController.burstEpoch != lastBurstEpoch.longValue) {
@@ -1317,6 +1323,10 @@ private fun rememberBasicFieldAnimDriver(
         val oldText = driver.lastText
         val newText = text
         if (oldText == newText) return@LaunchedEffect
+        if (!liveFocused && oldText.isEmpty() && newText.length > 1) {
+            driver.lastText = newText
+            return@LaunchedEffect
+        }
         val now = System.currentTimeMillis()
         driver.lastEditMs = now
         driver.rainbowCharStep++
@@ -1659,17 +1669,7 @@ fun AnimatedTypingBasicTextField(
         return
     }
 
-    var tfv by remember { mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length))) }
-    LaunchedEffect(value) {
-        if (value != tfv.text) {
-            val prevCursor = tfv.selection.start.coerceIn(0, value.length)
-            val newCursor = if (value.isEmpty()) 0 else value.length.coerceAtMost(prevCursor + max(0, value.length - tfv.text.length))
-            tfv = TextFieldValue(
-                text = value,
-                selection = TextRange(if (value.length > tfv.text.length && tfv.text.isEmpty()) value.length else newCursor)
-            )
-        }
-    }
+    var tfv by rememberSyncedTextFieldValue(value)
     AnimatedTypingBasicTextField(
         value = tfv,
         onValueChange = { updated ->
@@ -1824,10 +1824,29 @@ fun AnimatedTypingBasicTextField(
     )
 }
 
+@Composable
+private fun rememberSyncedTextFieldValue(value: String): MutableState<TextFieldValue> {
+    val state = remember { mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length))) }
+    LaunchedEffect(value) {
+        val cur = state.value
+        if (value != cur.text) {
+            val prevCursor = cur.selection.start.coerceIn(0, value.length)
+            val newCursor = if (value.isEmpty()) 0 else value.length.coerceAtMost(prevCursor + max(0, value.length - cur.text.length))
+            state.value = TextFieldValue(
+                text = value,
+                selection = TextRange(if (value.length > cur.text.length && cur.text.isEmpty()) value.length else newCursor)
+            )
+        }
+    }
+    return state
+}
+
 /**
- * Drop-in Material 3 [TextField] wrapper adding Text Animation entrance shimmer, deletion particles,
- * haptic ticks, and liquid/rainbow cursor halo without altering M3 decoration behavior.
+ * Drop-in Material 3 [TextField] wrapper adding full per-character Text Animation
+ * (entrance blur/slide/grow/rotate, deletion ghosts/particles, smooth/liquid/rainbow caret,
+ * liquid selection, and typing haptics) while keeping all M3 decoration behavior intact.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnimatedTypingTextField(
     value: String,
@@ -1886,45 +1905,68 @@ fun AnimatedTypingTextField(
         return
     }
 
+    var tfv by rememberSyncedTextFieldValue(value)
     val isFocused by resolvedInteraction.collectIsFocusedAsState()
-    AnimatedTypingFieldOverlay(
-        text = value,
-        isFocused = isFocused,
-        textStyle = effectiveTextStyle,
-        hasLeadingIcon = leadingIcon != null,
-        hasLabel = label != null
-    ) { animMod ->
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier.then(animMod),
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = effectiveTextStyle,
-            label = label,
-            placeholder = placeholder,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            prefix = prefix,
-            suffix = suffix,
-            supportingText = supportingText,
-            isError = isError,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            interactionSource = resolvedInteraction,
-            shape = shape,
-            colors = colors
-        )
+    val textColor = effectiveTextStyle.color.takeOrElse {
+        when {
+            !enabled -> colors.disabledTextColor
+            isError -> colors.errorTextColor
+            isFocused -> colors.focusedTextColor
+            else -> colors.unfocusedTextColor
+        }
     }
+    val mergedTextStyle = effectiveTextStyle.merge(TextStyle(color = textColor))
+
+    AnimatedTypingBasicTextField(
+        value = tfv,
+        onValueChange = { updated ->
+            tfv = updated
+            if (updated.text != value) {
+                onValueChange(updated.text)
+            }
+        },
+        modifier = modifier.defaultMinSize(
+            minWidth = TextFieldDefaults.MinWidth,
+            minHeight = TextFieldDefaults.MinHeight
+        ),
+        enabled = enabled,
+        readOnly = readOnly,
+        textStyle = mergedTextStyle,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        visualTransformation = visualTransformation,
+        interactionSource = resolvedInteraction,
+        cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
+        decorationBox = { innerTextField ->
+            TextFieldDefaults.DecorationBox(
+                value = tfv.text,
+                visualTransformation = visualTransformation,
+                innerTextField = innerTextField,
+                placeholder = placeholder,
+                label = label,
+                leadingIcon = leadingIcon,
+                trailingIcon = trailingIcon,
+                prefix = prefix,
+                suffix = suffix,
+                supportingText = supportingText,
+                shape = shape,
+                singleLine = singleLine,
+                enabled = enabled,
+                isError = isError,
+                interactionSource = resolvedInteraction,
+                colors = colors
+            )
+        }
+    )
 }
 
 /**
- * Drop-in Material 3 [OutlinedTextField] wrapper adding Text Animation deletion particles,
- * typing haptics, and liquid/rainbow caret feedback while keeping all M3 outline/label/password features intact.
+ * Drop-in Material 3 [OutlinedTextField] wrapper adding full per-character Text Animation
+ * (entrance blur/slide/grow/rotate, deletion ghosts/particles, smooth/liquid/rainbow caret,
+ * liquid selection, and typing haptics) while keeping all M3 outline/label features intact.
  */
 @Composable
 fun AnimatedTypingOutlinedTextField(
@@ -1984,45 +2026,43 @@ fun AnimatedTypingOutlinedTextField(
         return
     }
 
-    val isFocused by resolvedInteraction.collectIsFocusedAsState()
-    AnimatedTypingFieldOverlay(
-        text = value,
-        isFocused = isFocused,
-        textStyle = effectiveTextStyle,
-        hasLeadingIcon = leadingIcon != null,
-        hasLabel = label != null
-    ) { animMod ->
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier.then(animMod),
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = effectiveTextStyle,
-            label = label,
-            placeholder = placeholder,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            prefix = prefix,
-            suffix = suffix,
-            supportingText = supportingText,
-            isError = isError,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            interactionSource = resolvedInteraction,
-            shape = shape,
-            colors = colors
-        )
-    }
+    var tfv by rememberSyncedTextFieldValue(value)
+    AnimatedTypingOutlinedTextField(
+        value = tfv,
+        onValueChange = { updated ->
+            tfv = updated
+            if (updated.text != value) {
+                onValueChange(updated.text)
+            }
+        },
+        modifier = modifier,
+        enabled = enabled,
+        readOnly = readOnly,
+        textStyle = textStyle,
+        label = label,
+        placeholder = placeholder,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        prefix = prefix,
+        suffix = suffix,
+        supportingText = supportingText,
+        isError = isError,
+        visualTransformation = visualTransformation,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        interactionSource = resolvedInteraction,
+        shape = shape,
+        colors = colors
+    )
 }
 
 /**
  * [TextFieldValue] overload of [AnimatedTypingOutlinedTextField].
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnimatedTypingOutlinedTextField(
     value: TextFieldValue,
@@ -2082,173 +2122,65 @@ fun AnimatedTypingOutlinedTextField(
     }
 
     val isFocused by resolvedInteraction.collectIsFocusedAsState()
-    AnimatedTypingFieldOverlay(
-        text = value.text,
-        isFocused = isFocused,
-        textStyle = effectiveTextStyle,
-        hasLeadingIcon = leadingIcon != null,
-        hasLabel = label != null
-    ) { animMod ->
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier.then(animMod),
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = effectiveTextStyle,
-            label = label,
-            placeholder = placeholder,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            prefix = prefix,
-            suffix = suffix,
-            supportingText = supportingText,
-            isError = isError,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            interactionSource = resolvedInteraction,
-            shape = shape,
-            colors = colors
+    val textColor = effectiveTextStyle.color.takeOrElse {
+        when {
+            !enabled -> colors.disabledTextColor
+            isError -> colors.errorTextColor
+            isFocused -> colors.focusedTextColor
+            else -> colors.unfocusedTextColor
+        }
+    }
+    val mergedTextStyle = effectiveTextStyle.merge(TextStyle(color = textColor))
+    val fieldModifier = modifier
+        .then(if (label != null) Modifier.padding(top = 8.dp) else Modifier)
+        .defaultMinSize(
+            minWidth = OutlinedTextFieldDefaults.MinWidth,
+            minHeight = OutlinedTextFieldDefaults.MinHeight
         )
-    }
-}
 
-@Composable
-private fun AnimatedTypingFieldOverlay(
-    text: String,
-    isFocused: Boolean,
-    textStyle: TextStyle,
-    hasLeadingIcon: Boolean,
-    hasLabel: Boolean,
-    content: @Composable (Modifier) -> Unit
-) {
-    val config = rememberTextAnimationConfig()
-    val haptic = LocalHapticFeedback.current
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
-    val textMeasurer = rememberTextMeasurer()
-    val textVisuals = rememberResolvedTextVisuals(textStyle)
-    val effectiveStyle = textVisuals.style
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val accentColor = MaterialTheme.colorScheme.tertiary
-    val inkColor = if (effectiveStyle.color != Color.Unspecified) effectiveStyle.color else MaterialTheme.colorScheme.onSurface
-
-    var prevText by remember { mutableStateOf(text) }
-    var nextId by remember { mutableLongStateOf(1L) }
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var lastPopMs by remember { mutableLongStateOf(0L) }
-    var rainbowCharStep by remember { mutableIntStateOf(0) }
-    var popPoint by remember { mutableStateOf(Offset.Zero) }
-    var boxWidthPx by remember { mutableStateOf(300f) }
-    var boxHeightPx by remember { mutableStateOf(56f) }
-    val particles = remember { mutableStateListOf<AnimParticle>() }
-
-    val targetFieldColor = resolveCursorColor(config, primaryColor, accentColor, rainbowCharStep)
-    val animatedFieldColor by animateColorAsState(
-        targetValue = targetFieldColor,
-        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
-        label = "fieldRainbowColor"
-    )
-
-    LaunchedEffect(text) {
-        if (text == prevText) return@LaunchedEffect
-        val now = System.currentTimeMillis()
-        val old = prevText
-        prevText = text
-        rainbowCharStep++
-
-        if (config.hapticFeedback) {
-            runCatching { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-        }
-
-        val lastLine = text.substringAfterLast('\n')
-        val measured = runCatching {
-            textMeasurer.measure(AnnotatedString(lastLine.ifEmpty { " " }), style = effectiveStyle)
-        }.getOrNull()
-        val densityScale = density.density
-        val startOffsetPx = (if (hasLeadingIcon) 48f else 16f) * densityScale
-        val measuredWidth = measured?.size?.width?.toFloat() ?: 0f
-        val isRtlLine = textHasStrongRtl(lastLine) || (lastLine.isBlank() && layoutDirection == LayoutDirection.Rtl)
-        val rawX = if (isRtlLine) {
-            boxWidthPx - 16f * densityScale - measuredWidth
-        } else {
-            startOffsetPx + measuredWidth
-        }
-        val minBound = min(startOffsetPx, max(16f * densityScale, boxWidthPx - 48f))
-        val maxBound = max(startOffsetPx + 8f, boxWidthPx - 48f)
-        val cx = rawX.coerceIn(minBound, maxBound)
-        val cy = if (hasLabel) boxHeightPx * 0.54f else boxHeightPx * 0.50f
-
-        if (text.length > old.length) {
-            lastPopMs = now
-            popPoint = Offset(cx, cy)
-        } else if (text.length < old.length && old.isNotEmpty()) {
-            val allSlices = graphemeSlicesInRange(old, 0, old.length)
-            val removed = allSlices.takeLast(min(4, max(1, (old.length - text.length))))
-            removed.forEachIndexed { idx, slice ->
-                val (ctxText, ctxStart, ctxEnd) = lineContextForSlice(old, slice.start, slice.end)
-                spawnCharParticles(
-                    targetList = particles,
-                    glyph = slice.glyph,
-                    box = Rect(cx - idx * 8f, cy - 12f, cx + 10f, cy + 14f),
-                    config = config,
-                    baseColor = inkColor,
-                    nowMs = now,
-                    nextId = { nextId++ },
-                    contextText = ctxText,
-                    startInContext = ctxStart,
-                    endInContext = ctxEnd,
-                    isRtl = textHasStrongRtl(ctxText) || layoutDirection == LayoutDirection.Rtl
-                )
-            }
-        }
-    }
-
-    val animateLoop = particles.isNotEmpty() || (nowMs - lastPopMs < config.characterDurationMs)
-    LaunchedEffect(animateLoop, lastPopMs) {
-        if (!animateLoop) return@LaunchedEffect
-        while (particles.isNotEmpty() || System.currentTimeMillis() - lastPopMs < config.characterDurationMs) {
-            withFrameMillis {
-                val t = System.currentTimeMillis()
-                nowMs = t
-                particles.removeAll { t - it.startMs >= it.lifetimeMs }
-            }
-        }
-    }
-
-    content(
-        Modifier
-            .onGloballyPositioned { coords ->
-                boxWidthPx = coords.size.width.toFloat()
-                boxHeightPx = coords.size.height.toFloat()
-            }
-            .drawWithContent {
-                drawContent()
-                val elapsedPop = nowMs - lastPopMs
-                if (isFocused && elapsedPop in 0L..config.characterDurationMs.toLong() &&
-                    (config.growFromPoint || config.fromBlur)
-                ) {
-                    val t = 1f - (elapsedPop.toFloat() / config.characterDurationMs.toFloat()).coerceIn(0f, 1f)
-                    drawCircle(
-                        color = animatedFieldColor.copy(alpha = 0.25f * t),
-                        radius = 12.dp.toPx() * (1.2f - 0.5f * t),
-                        center = popPoint
+    AnimatedTypingBasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = fieldModifier,
+        enabled = enabled,
+        readOnly = readOnly,
+        textStyle = mergedTextStyle,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        visualTransformation = visualTransformation,
+        interactionSource = resolvedInteraction,
+        cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
+        decorationBox = { innerTextField ->
+            OutlinedTextFieldDefaults.DecorationBox(
+                value = value.text,
+                visualTransformation = visualTransformation,
+                innerTextField = innerTextField,
+                placeholder = placeholder,
+                label = label,
+                leadingIcon = leadingIcon,
+                trailingIcon = trailingIcon,
+                prefix = prefix,
+                suffix = suffix,
+                supportingText = supportingText,
+                singleLine = singleLine,
+                enabled = enabled,
+                isError = isError,
+                interactionSource = resolvedInteraction,
+                colors = colors,
+                container = {
+                    OutlinedTextFieldDefaults.Container(
+                        enabled = enabled,
+                        isError = isError,
+                        interactionSource = resolvedInteraction,
+                        colors = colors,
+                        shape = shape
                     )
                 }
-                if (particles.isNotEmpty()) {
-                    drawDeletionParticles(
-                        particles,
-                        nowMs,
-                        typeface = textVisuals.typeface,
-                        textScaleX = textVisuals.textScaleX,
-                        textSkewX = textVisuals.textSkewX
-                    )
-                }
-            }
+            )
+        }
     )
 }
 

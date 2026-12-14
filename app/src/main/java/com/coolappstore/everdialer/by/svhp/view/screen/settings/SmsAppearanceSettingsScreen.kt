@@ -515,7 +515,11 @@ fun SmsAppearanceSettingsScreen(
                 // Section 4: App Drawer Integration
                 item {
                     RivoAnimatedSection(delayMs = 80L) {
-                        SmsAppDrawerIntegrationSection(navigator = navigator)
+                        SmsAppDrawerIntegrationSection(
+                            navigator = navigator,
+                            highlightKey = highlightedKey,
+                            onClearHighlight = { highlightedKey = null }
+                        )
                     }
                 }
                 item {

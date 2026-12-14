@@ -195,7 +195,11 @@ fun ContactsSettingsScreen(
 
             // Launcher / App Drawer Section
             RivoAnimatedSection(delayMs = 40L) {
-                ContactsAppDrawerSection(navigator = navigator)
+                ContactsAppDrawerSection(
+                    navigator = navigator,
+                    highlightKey = highlightedKey,
+                    onClearHighlight = { highlightedKey = null }
+                )
             }
         }
         }

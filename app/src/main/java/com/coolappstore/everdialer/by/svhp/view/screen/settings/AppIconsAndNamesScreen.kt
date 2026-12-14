@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Badge
@@ -134,7 +135,7 @@ fun AppIconsAndNamesScreen(
                                 leadingIcon = Icons.Outlined.Contacts,
                                 iconContainerColor = ColorTeal,
                                 trailingIcon = Icons.Default.ChevronRight,
-                                onClick = { navigator.navigate(ContactsAppIconsAndNamesScreenDestination) }
+                                onClick = { navigator.navigate(ContactsAppIconsAndNamesScreenDestination()) }
                             )
                         }
                     }
@@ -149,7 +150,7 @@ fun AppIconsAndNamesScreen(
                                 leadingIcon = Icons.AutoMirrored.Outlined.Chat,
                                 iconContainerColor = ColorPurple,
                                 trailingIcon = Icons.Default.ChevronRight,
-                                onClick = { navigator.navigate(SmsAppIconsAndNamesScreenDestination) }
+                                onClick = { navigator.navigate(SmsAppIconsAndNamesScreenDestination()) }
                             )
                         }
                     }
@@ -303,8 +304,10 @@ fun DialerAppIconsAndNamesScreen(
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun ContactsAppIconsAndNamesScreen(
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
+    highlightKey: String? = null
 ) {
+    var highlightedKey by remember { mutableStateOf(highlightKey) }
     ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
         RivoSettingsScaffold(
             modifier = Modifier.settingsMotionBlur(),
@@ -336,7 +339,11 @@ fun ContactsAppIconsAndNamesScreen(
 
                 item {
                     RivoAnimatedSection(delayMs = 20L) {
-                        ContactsAppDrawerSection(navigator = navigator)
+                        ContactsAppDrawerSection(
+                            navigator = navigator,
+                            highlightKey = highlightedKey,
+                            onClearHighlight = { highlightedKey = null }
+                        )
                     }
                 }
             }
@@ -348,8 +355,10 @@ fun ContactsAppIconsAndNamesScreen(
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun SmsAppIconsAndNamesScreen(
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
+    highlightKey: String? = null
 ) {
+    var highlightedKey by remember { mutableStateOf(highlightKey) }
     ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
         RivoSettingsScaffold(
             modifier = Modifier.settingsMotionBlur(),
@@ -381,7 +390,11 @@ fun SmsAppIconsAndNamesScreen(
 
                 item {
                     RivoAnimatedSection(delayMs = 20L) {
-                        SmsAppDrawerIntegrationSection(navigator = navigator)
+                        SmsAppDrawerIntegrationSection(
+                            navigator = navigator,
+                            highlightKey = highlightedKey,
+                            onClearHighlight = { highlightedKey = null }
+                        )
                     }
                 }
             }
@@ -391,7 +404,11 @@ fun SmsAppIconsAndNamesScreen(
 
 /** Shared Contacts "App Drawer" section shown in Contacts Settings and App Icons And Names. */
 @Composable
-internal fun ContactsAppDrawerSection(navigator: DestinationsNavigator) {
+internal fun ContactsAppDrawerSection(
+    navigator: DestinationsNavigator,
+    highlightKey: String? = null,
+    onClearHighlight: () -> Unit = {}
+) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
@@ -407,6 +424,9 @@ internal fun ContactsAppDrawerSection(navigator: DestinationsNavigator) {
     }
     val contactsAppIcon = remember(settingsVer) {
         prefs.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
+    }
+    val contactsSeparateApp = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_CONTACTS_SEPARATE_APP, PreferenceManager.DEFAULT_CONTACTS_SEPARATE_APP)
     }
 
     if (showAppNameDialog) {
@@ -532,12 +552,30 @@ internal fun ContactsAppDrawerSection(navigator: DestinationsNavigator) {
                 }
             )
         }
+        Spacer(Modifier.height(12.dp))
+        RivoExpressiveCard {
+            RivoSwitchListItem(
+                headline = "Open Contacts as separate app",
+                supporting = "Launch Contacts in its own standalone window with a separate Recents card, no bottom bar, and Contacts-only search",
+                leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                iconContainerColor = ColorIndigo,
+                checked = contactsSeparateApp,
+                modifier = Modifier.settingsSearchHighlight("contacts_separate_app", highlightKey, onClearHighlight),
+                onCheckedChange = { enabled ->
+                    prefs.setBoolean(PreferenceManager.KEY_CONTACTS_SEPARATE_APP, enabled)
+                }
+            )
+        }
     }
 }
 
 /** Shared SMS "App Drawer Integration" section shown in SMS Appearance Settings and App Icons And Names. */
 @Composable
-internal fun SmsAppDrawerIntegrationSection(navigator: DestinationsNavigator) {
+internal fun SmsAppDrawerIntegrationSection(
+    navigator: DestinationsNavigator,
+    highlightKey: String? = null,
+    onClearHighlight: () -> Unit = {}
+) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
@@ -551,6 +589,9 @@ internal fun SmsAppDrawerIntegrationSection(navigator: DestinationsNavigator) {
     }
     val smsAppIcon = remember(settingsVer) {
         prefs.getString(PreferenceManager.KEY_SMS_SELECTED_APP_ICON, "default") ?: "default"
+    }
+    val smsSeparateApp = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)
     }
 
     var showAppNameDialog by remember { mutableStateOf(false) }
@@ -679,6 +720,20 @@ internal fun SmsAppDrawerIntegrationSection(navigator: DestinationsNavigator) {
                     }
                 )
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        RivoExpressiveCard {
+            RivoSwitchListItem(
+                headline = "Open SMS as separate app",
+                supporting = "Launch SMS in its own standalone window from the app drawer, notifications, or floating chat — with a separate Recents card, no bottom bar, and SMS-only search",
+                leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                iconContainerColor = ColorIndigo,
+                checked = smsSeparateApp,
+                modifier = Modifier.settingsSearchHighlight("sms_separate_app", highlightKey, onClearHighlight),
+                onCheckedChange = { enabled ->
+                    prefs.setBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, enabled)
+                }
+            )
         }
     }
 }

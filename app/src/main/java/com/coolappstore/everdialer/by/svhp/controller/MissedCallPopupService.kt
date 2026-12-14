@@ -601,11 +601,16 @@ fun MissedCallPopupContent(
                 onPreAction?.invoke()
                 performAppHaptic(context, "light")
                 val clean = phoneNumber.filter { it.isDigit() || it == '+' }
+                val useSeparateSms = com.coolappstore.everdialer.by.svhp.controller.util.DefaultSmsManager.isDefaultSms(context) &&
+                    PreferenceManager(context).getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)
                 val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$clean")).apply {
+                    if (useSeparateSms) {
+                        setClass(context, com.coolappstore.everdialer.by.svhp.SmsActivity::class.java)
+                    }
                     if (!msg.isNullOrBlank() && msg != "Type custom...") {
                         putExtra("sms_body", msg)
                     }
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }
                 try { context.startActivity(intent) } catch (_: Exception) {}
                 triggerDismiss()

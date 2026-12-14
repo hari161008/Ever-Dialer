@@ -689,11 +689,19 @@ class FloatingSmsService : Service() {
                             onOpenFullApp = {
                                 chatOverlayBackHandler = null
                                 FloatingSmsHelperBridge.onOverlaySuspend = null
-                                val intent = Intent(this@FloatingSmsService, MainActivity::class.java).apply {
+                                val useSeparateSmsApp = PreferenceManager(this@FloatingSmsService)
+                                    .getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)
+                                val targetClass = if (useSeparateSmsApp) {
+                                    com.coolappstore.everdialer.by.svhp.SmsActivity::class.java
+                                } else {
+                                    MainActivity::class.java
+                                }
+                                val intent = Intent(this@FloatingSmsService, targetClass).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                     putExtra("sms_address", item.address)
                                     putExtra("navigate_to_sms_thread_id", item.threadId)
                                     putExtra("navigate_to_sms_address", item.address)
+                                    putExtra("from_floating_sms", true)
                                 }
                                 startActivity(intent)
                                 dismissChatWindow(minimize = false)

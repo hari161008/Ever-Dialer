@@ -106,6 +106,8 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
     val prefs_ui = koinInject<PreferenceManager>()
     val pillNav = remember { prefs_ui.getBoolean(PreferenceManager.KEY_PILL_NAV, true) }
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val standaloneMode = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current
+    val isStandalone = standaloneMode != com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE
     var selectionMode by remember { mutableStateOf(false) }
     var selectedContacts by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showSelectionMenu by remember { mutableStateOf(false) }
@@ -161,7 +163,9 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(isRtl) {
+            .then(
+                if (isStandalone) Modifier
+                else Modifier.pointerInput(isRtl) {
                 awaitPointerEventScope {
                     while (true) {
                         val down = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull() ?: continue
@@ -192,7 +196,8 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
                         }
                     }
                 }
-            },
+            }
+            ),
         topBar = { TopBar(navController, navigator) },
         floatingActionButton = {
             val settingsVer by prefs_ui.settingsChanged.collectAsState()
@@ -214,8 +219,8 @@ fun ContactScreen(navController: NavController, navigator: DestinationsNavigator
             val baseModifier = Modifier
                 .scale(fabScale)
                 .then(
-                    if (isLandscape) {
-                        Modifier.navigationBarsPadding().padding(bottom = 12.dp, end = 16.dp)
+                    if (isLandscape || isStandalone) {
+                        Modifier.navigationBarsPadding().padding(bottom = 12.dp, end = if (isLandscape) 16.dp else 0.dp)
                     } else if (pillNav) {
                         Modifier.navigationBarsPadding().padding(bottom = 92.dp)
                     } else {
@@ -394,6 +399,9 @@ fun ContactContent(
         label = "contentAlpha"
     )
     LaunchedEffect(Unit) { visible = true }
+
+    val showInlineLandscapeSearch = isLandscape &&
+        com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current == com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE
 
     Column(modifier = Modifier.fillMaxSize().alpha(alpha)) {
         if (isGranted) {
@@ -672,10 +680,12 @@ fun ContactContent(
             if (isLoadingContacts) {
                 if (isLandscape) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
-                            navigator = navigator,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                        )
+                        if (showInlineLandscapeSearch) {
+                            com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
+                                navigator = navigator,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
                         groupsContent()
                         displayButtonContent()
                     }
@@ -684,10 +694,12 @@ fun ContactContent(
             } else if (contacts.isEmpty()) {
                 if (isLandscape) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
-                            navigator = navigator,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                        )
+                        if (showInlineLandscapeSearch) {
+                            com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
+                                navigator = navigator,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
                         groupsContent()
                         displayButtonContent()
                     }
@@ -723,10 +735,12 @@ fun ContactContent(
                     topContent = if (isLandscape) {
                         {
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
-                                    navigator = navigator,
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                                )
+                                if (showInlineLandscapeSearch) {
+                                    com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
+                                        navigator = navigator,
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                                    )
+                                }
                                 groupsContent()
                                 displayButtonContent()
                             }
@@ -735,7 +749,7 @@ fun ContactContent(
                 )
             }
         } else {
-            if (isLandscape) {
+            if (showInlineLandscapeSearch) {
                 com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
                     navigator = navigator,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)

@@ -306,8 +306,18 @@ object MissedCallBadgeManager {
                                 callPendingIntent
                             )
 
-                            val msgIntent = Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", entry.number, null)).apply {
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            val useSeparateSms = DefaultSmsManager.isDefaultSms(context) &&
+                                PreferenceManager(context).getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)
+                            val msgIntent = if (useSeparateSms) {
+                                Intent(context, com.coolappstore.everdialer.by.svhp.SmsActivity::class.java).apply {
+                                    action = Intent.ACTION_SENDTO
+                                    data = Uri.fromParts("smsto", entry.number, null)
+                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                }
+                            } else {
+                                Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", entry.number, null)).apply {
+                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                }
                             }
                             val msgPendingIntent = PendingIntent.getActivity(
                                 context,

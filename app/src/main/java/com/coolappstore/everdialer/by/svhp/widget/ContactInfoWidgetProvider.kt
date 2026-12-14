@@ -81,7 +81,14 @@ class ContactInfoWidgetProvider : AppWidgetProvider() {
             val avatarBitmap = ContactShortcutUtils.buildIconBitmap(context, name, photoUri)
             views.setImageViewBitmap(R.id.widget_avatar, avatarBitmap)
 
-            val openIntent = Intent(context, MainActivity::class.java).apply {
+            val useSeparateContacts = com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager(context)
+                .getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CONTACTS_SEPARATE_APP, com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.DEFAULT_CONTACTS_SEPARATE_APP)
+            val targetClass = if (useSeparateContacts) {
+                com.coolappstore.everdialer.by.svhp.ContactsActivity::class.java
+            } else {
+                MainActivity::class.java
+            }
+            val openIntent = Intent(context, targetClass).apply {
                 action = Intent.ACTION_VIEW
                 putExtra("contact_id", contactId)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

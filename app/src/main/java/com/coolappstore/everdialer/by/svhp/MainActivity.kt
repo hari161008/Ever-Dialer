@@ -151,7 +151,61 @@ import org.koin.core.context.GlobalContext
 import com.coolappstore.everdialer.by.svhp.view.components.TabSectionsDialog
 import com.coolappstore.everdialer.by.svhp.view.components.performAppHaptic
 
-class MainActivity : FragmentActivity() {
+open class MainActivity : FragmentActivity() {
+
+    protected open val standaloneMode: StandaloneAppMode
+        get() = StandaloneAppMode.NONE
+
+    private var isThisActivityInSmsSection: Boolean = false
+
+    private fun applyStandaloneTaskDescription(prefs: PreferenceManager) {
+        val mode = standaloneMode
+        if (mode == StandaloneAppMode.NONE) return
+        val (label, iconRes) = when (mode) {
+            StandaloneAppMode.SMS -> {
+                val appName = prefs.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
+                val iconKey = prefs.getString(PreferenceManager.KEY_SMS_SELECTED_APP_ICON, "default") ?: "default"
+                val res = com.coolappstore.everdialer.by.svhp.view.screen.settings
+                    .buildSmsIcons(this)
+                    .firstOrNull { it.key == iconKey }
+                    ?.previewRes
+                    ?.takeIf { it != 0 }
+                    ?: R.mipmap.ic_launcher_sms
+                appName to res
+            }
+            StandaloneAppMode.CONTACTS -> {
+                val appName = prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
+                val iconKey = prefs.getString(PreferenceManager.KEY_CONTACTS_SELECTED_APP_ICON, "default") ?: "default"
+                val res = com.coolappstore.everdialer.by.svhp.view.screen.settings
+                    .buildContactsIcons(this)
+                    .firstOrNull { it.key == iconKey }
+                    ?.previewRes
+                    ?.takeIf { it != 0 }
+                    ?: R.mipmap.ic_launcher_contacts
+                appName to res
+            }
+            StandaloneAppMode.NONE -> return
+        }
+        try {
+            val td = when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                    android.app.ActivityManager.TaskDescription.Builder()
+                        .setLabel(label)
+                        .setIcon(iconRes)
+                        .build()
+                }
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> {
+                    @Suppress("DEPRECATION")
+                    android.app.ActivityManager.TaskDescription(label, iconRes)
+                }
+                else -> {
+                    @Suppress("DEPRECATION")
+                    android.app.ActivityManager.TaskDescription(label)
+                }
+            }
+            setTaskDescription(td)
+        } catch (_: Throwable) {}
+    }
 
     override fun attachBaseContext(newBase: Context) {
         val prefs = PreferenceManager(newBase)
@@ -233,30 +287,53 @@ class MainActivity : FragmentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         val prefs = GlobalContext.get().get<PreferenceManager>()
+        val currentStandaloneMode = standaloneMode
+
+        if (currentStandaloneMode == StandaloneAppMode.NONE &&
+            isTaskRoot &&
+            (intent?.getBooleanExtra("from_sms_notification", false) == true ||
+                intent?.getBooleanExtra("from_floating_sms", false) == true) &&
+            prefs.getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)
+        ) {
+            val forward = Intent(intent).apply {
+                setClass(this@MainActivity, SmsActivity::class.java)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            startActivity(forward)
+            finish()
+            return
+        }
+
+        if (currentStandaloneMode != StandaloneAppMode.NONE) {
+            applyStandaloneTaskDescription(prefs)
+        }
+
         val biometricType = prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: ""
         val appLockEnabled = prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)
         isAppUnlocked = !(biometricType.isNotEmpty() && appLockEnabled)
 
-        val hasBasicPermissions = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED &&
-            (AppFeatures.isPlayStore || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED)
+        if (currentStandaloneMode == StandaloneAppMode.NONE) {
+            val hasBasicPermissions = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED &&
+                (AppFeatures.isPlayStore || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED)
 
-        val isFirstLaunch = !prefs.getBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, false)
-        val needsWelcome = AppFeatures.showAndroid14WelcomeDialog &&
-            !DefaultDialerManager.isDefaultDialer(this) &&
-            (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+            val isFirstLaunch = !prefs.getBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, false)
+            val needsWelcome = AppFeatures.showAndroid14WelcomeDialog &&
+                !DefaultDialerManager.isDefaultDialer(this) &&
+                (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 
-        val isDirectCallLaunch = isDirectCallIntent(intent)
-        if (AppFeatures.isPlayStore) {
-            val needsPlayOnboarding = !DefaultDialerManager.isDefaultDialer(this) ||
-                ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
-            if (needsPlayOnboarding) {
-                showPlayPermissionsPage = true
+            val isDirectCallLaunch = isDirectCallIntent(intent)
+            if (AppFeatures.isPlayStore) {
+                val needsPlayOnboarding = !DefaultDialerManager.isDefaultDialer(this) ||
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
+                if (needsPlayOnboarding) {
+                    showPlayPermissionsPage = true
+                }
+            } else if (!hasBasicPermissions && !isDirectCallLaunch) {
+                requestRequiredPermissions()
+            } else if (!DefaultDialerManager.isDefaultDialer(this) && !needsWelcome && !isDirectCallLaunch) {
+                requestDefaultDialer()
             }
-        } else if (!hasBasicPermissions && !isDirectCallLaunch) {
-            requestRequiredPermissions()
-        } else if (!DefaultDialerManager.isDefaultDialer(this) && !needsWelcome && !isDirectCallLaunch) {
-            requestDefaultDialer()
         }
 
         // Auto refresh system wallpaper if enabled
@@ -303,6 +380,9 @@ class MainActivity : FragmentActivity() {
                     if (biometricType.isEmpty() || !appLockEnabled) {
                         isAppUnlocked = true
                     }
+                    if (currentStandaloneMode != StandaloneAppMode.NONE) {
+                        applyStandaloneTaskDescription(prefs)
+                    }
                 }
 
                 val infiniteTransition = rememberInfiniteTransition(label = "globalPfpRotation")
@@ -318,34 +398,43 @@ class MainActivity : FragmentActivity() {
                 val globalPfpRotationAngle: () -> Float = remember(rot) { { rot.value } }
 
                 CompositionLocalProvider(
-                    com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle provides globalPfpRotationAngle
+                    com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle provides globalPfpRotationAngle,
+                    LocalStandaloneAppMode provides currentStandaloneMode
                 ) {
                 // Pre-warm SMS ViewModel on launch so SMS tab is instant
                 val smsVM: com.coolappstore.everdialer.by.svhp.controller.SmsViewModel = org.koin.compose.viewmodel.koinActivityViewModel()
 
                 val launchedFromSmsAlias = remember {
-                    intent?.component?.className?.contains("SmsLauncherAlias") == true
+                    intent?.component?.className?.contains("SmsLauncherAlias") == true ||
+                        intent?.getStringExtra(EXTRA_LAUNCH_ALIAS_SECTION) == SECTION_SMS
                 }
                 val launchedFromContactsAlias = remember {
-                    intent?.component?.className?.contains("ContactsLauncherAlias") == true
+                    intent?.component?.className?.contains("ContactsLauncherAlias") == true ||
+                        intent?.getStringExtra(EXTRA_LAUNCH_ALIAS_SECTION) == SECTION_CONTACTS
                 }
 
                 // Compute start destination from prefs — done once so no flash
                 val startDestination = remember {
-                    if (launchedFromSmsAlias) {
-                        SmsScreenDestination()
-                    } else if (launchedFromContactsAlias) {
-                        ContactScreenDestination
-                    } else {
-                        when (prefs.getString(PreferenceManager.KEY_DEFAULT_TAB, "calls") ?: "calls") {
-                            "favorites"  -> FavoritesScreenDestination
-                            "contacts"   -> ContactScreenDestination
-                            "sms"        -> SmsScreenDestination()
-                            "voicemail"  -> VoicemailScreenDestination
-                            "groups"     -> GroupsScreenDestination
-                            "recordings" -> if (AppFeatures.isCallRecorderAvailable) RecordingsScreenDestination() else RecentScreenDestination
-                            "notes"      -> NotesScreenDestination()
-                            else         -> RecentScreenDestination
+                    when (currentStandaloneMode) {
+                        StandaloneAppMode.SMS -> SmsScreenDestination()
+                        StandaloneAppMode.CONTACTS -> ContactScreenDestination
+                        StandaloneAppMode.NONE -> {
+                            if (launchedFromSmsAlias) {
+                                SmsScreenDestination()
+                            } else if (launchedFromContactsAlias) {
+                                ContactScreenDestination
+                            } else {
+                                when (prefs.getString(PreferenceManager.KEY_DEFAULT_TAB, "calls") ?: "calls") {
+                                    "favorites"  -> FavoritesScreenDestination
+                                    "contacts"   -> ContactScreenDestination
+                                    "sms"        -> SmsScreenDestination()
+                                    "voicemail"  -> VoicemailScreenDestination
+                                    "groups"     -> GroupsScreenDestination
+                                    "recordings" -> if (AppFeatures.isCallRecorderAvailable) RecordingsScreenDestination() else RecentScreenDestination
+                                    "notes"      -> NotesScreenDestination()
+                                    else         -> RecentScreenDestination
+                                }
+                            }
                         }
                     }
                 }
@@ -354,6 +443,7 @@ class MainActivity : FragmentActivity() {
                     !prefs.getBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, false)
                 }
                 val needsWelcomeDialog = remember {
+                    currentStandaloneMode == StandaloneAppMode.NONE &&
                     AppFeatures.showAndroid14WelcomeDialog &&
                     !DefaultDialerManager.isDefaultDialer(this@MainActivity) &&
                     (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -370,6 +460,7 @@ class MainActivity : FragmentActivity() {
                 var forceShowTelegramAfterPlaySkip by remember { mutableStateOf(false) }
 
                 LaunchedEffect(showPlayPermissionsPage) {
+                    if (currentStandaloneMode != StandaloneAppMode.NONE) return@LaunchedEffect
                     if (showPlayPermissionsPage) return@LaunchedEffect
                     if (needsWelcomeDialog) {
                         kotlinx.coroutines.delay(400)
@@ -502,6 +593,7 @@ class MainActivity : FragmentActivity() {
                 ) { }
 
                 LaunchedEffect(Unit) {
+                    if (currentStandaloneMode != StandaloneAppMode.NONE) return@LaunchedEffect
                     val autoCheck = prefs.getBoolean(PreferenceManager.KEY_AUTO_UPDATE_CHECK, true)
                     if (AppFeatures.isUpdaterAvailable && autoCheck) {
                         if (AppFeatures.isPlayStore) {
@@ -592,6 +684,7 @@ class MainActivity : FragmentActivity() {
 
                 // ── Donate & App Update popups ──────────────────────────────
                 LaunchedEffect(Unit) {
+                    if (currentStandaloneMode != StandaloneAppMode.NONE) return@LaunchedEffect
                     val lastVersion = prefs.getString(PreferenceManager.KEY_LAST_APP_VERSION, null)
                     val openCount = prefs.getInt(PreferenceManager.KEY_APP_OPEN_COUNT, 0) + 1
                     prefs.setInt(PreferenceManager.KEY_APP_OPEN_COUNT, openCount)
@@ -751,7 +844,8 @@ class MainActivity : FragmentActivity() {
                             route.startsWith("sms_settings_screen") ||
                             route.startsWith("blocked_sms_screen")
                         )
-                        isCurrentRouteSmsSection = isSmsSection
+                        isThisActivityInSmsSection = isSmsSection
+                        updateSmsForegroundState()
                         if (disableSmsScreenshots && isSmsSection) {
                             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
                         } else {
@@ -811,7 +905,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
 
-                    if (isLandscape) {
+                    if (isLandscape && currentStandaloneMode == StandaloneAppMode.NONE) {
                         // The rail's own windowInsetsPadding(displayCutout) below already keeps
                         // the whole column clear of the camera cutout — no need for any per-item
                         // horizontal padding, which was both throwing off centering and eating
@@ -1076,7 +1170,11 @@ class MainActivity : FragmentActivity() {
                         val liquidGlassBackdrop = rememberLayerBackdrop()
                         CompositionLocalProvider(LocalLiquidGlassBackdrop provides liquidGlassBackdrop) {
                             Scaffold(
-                                bottomBar = { BottomBar(navController) },
+                                bottomBar = {
+                                    if (currentStandaloneMode == StandaloneAppMode.NONE) {
+                                        BottomBar(navController)
+                                    }
+                                },
                                 containerColor = scaffoldBgColor,
                                 contentWindowInsets = WindowInsets(0)
                             ) { scaffoldPadding ->
@@ -1117,8 +1215,17 @@ class MainActivity : FragmentActivity() {
                             }
                         }
                         if (biometricType.isNotEmpty()) {
+                            val lockTitle = if (callAuthRequired) {
+                                "Place Call"
+                            } else {
+                                when (currentStandaloneMode) {
+                                    StandaloneAppMode.SMS -> prefs.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
+                                    StandaloneAppMode.CONTACTS -> prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
+                                    StandaloneAppMode.NONE -> "Ever Dialer"
+                                }
+                            }
                             com.coolappstore.everdialer.by.svhp.view.screen.auth.AuthLockScreen(
-                                title = if (callAuthRequired) "Place Call" else "Ever Dialer",
+                                title = lockTitle,
                                 subtitle = if (callAuthRequired) "Verify your identity to place call" else "Verify your identity to continue",
                                 onSuccess = {
                                     isAppUnlocked = true
@@ -1485,6 +1592,21 @@ class MainActivity : FragmentActivity() {
         val data = intent.data
         val action = intent.action
 
+        if (standaloneMode == StandaloneAppMode.NONE &&
+            (intent.getBooleanExtra("from_sms_notification", false) ||
+                intent.getBooleanExtra("from_floating_sms", false))
+        ) {
+            val prefs = GlobalContext.get().get<PreferenceManager>()
+            if (prefs.getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)) {
+                val forward = Intent(intent).apply {
+                    setClass(this@MainActivity, SmsActivity::class.java)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                }
+                startActivity(forward)
+                return
+            }
+        }
+
         if (intent.getBooleanExtra("NAV_TO_RECENTS", false) && action != "com.coolappstore.everdialer.OPEN_CALL_LOGS_DETAIL") {
             navController.navigate(RecentScreenDestination.route) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -1510,18 +1632,23 @@ class MainActivity : FragmentActivity() {
             }
         }
 
-        if (intent.component?.className?.contains("SmsLauncherAlias") == true) {
-            navController.navigate(SmsScreenDestination().route) {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
+        val launchSectionExtra = intent.getStringExtra(EXTRA_LAUNCH_ALIAS_SECTION)
+        if (intent.component?.className?.contains("SmsLauncherAlias") == true || launchSectionExtra == SECTION_SMS) {
+            if (navController.currentDestination?.route?.startsWith("sms_screen") != true) {
+                navController.navigate(SmsScreenDestination().route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
             }
             return
         }
 
-        if (intent.component?.className?.contains("ContactsLauncherAlias") == true) {
-            navController.navigate(ContactScreenDestination.route) {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
+        if (intent.component?.className?.contains("ContactsLauncherAlias") == true || launchSectionExtra == SECTION_CONTACTS) {
+            if (navController.currentDestination?.route?.startsWith("contact_screen") != true) {
+                navController.navigate(ContactScreenDestination.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
             }
             return
         }
@@ -1769,14 +1896,21 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        isAppInForeground = true
+        synchronized(resumedActivities) {
+            resumedActivities.add(this)
+        }
+        updateSmsForegroundState()
         try {
             val prefs = GlobalContext.get().getOrNull<PreferenceManager>()
             if (prefs != null) {
                 com.coolappstore.everdialer.by.svhp.controller.util.syncDefaultSimFromSystem(this, prefs)
+                if (standaloneMode != StandaloneAppMode.NONE) {
+                    applyStandaloneTaskDescription(prefs)
+                }
             }
         } catch (_: Throwable) {}
-        if (DefaultDialerManager.isCallLogAccessAllowed(this) &&
+        if (standaloneMode == StandaloneAppMode.NONE &&
+            DefaultDialerManager.isCallLogAccessAllowed(this) &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
         ) {
             com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsReadAsync(this)
@@ -1788,7 +1922,19 @@ class MainActivity : FragmentActivity() {
 
     override fun onPause() {
         super.onPause()
-        isAppInForeground = false
+        synchronized(resumedActivities) {
+            resumedActivities.remove(this)
+        }
+        updateSmsForegroundState()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        synchronized(resumedActivities) {
+            resumedActivities.remove(this)
+        }
+        isThisActivityInSmsSection = false
+        updateSmsForegroundState()
     }
 
     private var touchDownX = 0f
@@ -1845,6 +1991,19 @@ class MainActivity : FragmentActivity() {
     }
 
     companion object {
+        const val EXTRA_LAUNCH_ALIAS_SECTION = "extra_launch_alias_section"
+        const val SECTION_SMS = "sms"
+        const val SECTION_CONTACTS = "contacts"
+
+        private val resumedActivities = mutableSetOf<MainActivity>()
+
+        private fun updateSmsForegroundState() {
+            synchronized(resumedActivities) {
+                isAppInForeground = resumedActivities.isNotEmpty()
+                isCurrentRouteSmsSection = resumedActivities.any { it.isThisActivityInSmsSection }
+            }
+        }
+
         @Volatile
         var isAppInForeground: Boolean = false
             private set
@@ -1854,7 +2013,9 @@ class MainActivity : FragmentActivity() {
             private set
 
         val isSmsSectionActive: Boolean
-            get() = isAppInForeground && isCurrentRouteSmsSection
+            get() = synchronized(resumedActivities) {
+                resumedActivities.any { it.isThisActivityInSmsSection }
+            }
     }
 }
 

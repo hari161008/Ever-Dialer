@@ -174,7 +174,9 @@ fun ContactSearchContent(
     searchBarProgress: Float = 1f,
     contentAlpha: Float = 1f
 ) {
-    if (!isGranted) {
+    val standaloneMode = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current
+    val effectiveGranted = isGranted || standaloneMode == com.coolappstore.everdialer.by.svhp.StandaloneAppMode.SMS
+    if (!effectiveGranted) {
         PermissionDeniedView(
             icon = Icons.Default.Person,
             title = "Contacts Permission Required",
@@ -230,7 +232,34 @@ fun ContactSearchContent(
         }
     }
 
-    val filterState = remember(settingsVer) { prefs.getSearchFilterState() }
+    val rawFilterState = remember(settingsVer) { prefs.getSearchFilterState() }
+    val filterState = remember(rawFilterState, standaloneMode) {
+        when (standaloneMode) {
+            com.coolappstore.everdialer.by.svhp.StandaloneAppMode.SMS -> SearchFilterState(
+                contacts = false,
+                nonContacts = false,
+                sms = true,
+                recordings = false,
+                groups = false,
+                contactNotes = false,
+                recordingNotes = false,
+                settings = false,
+                order = listOf("sms")
+            )
+            com.coolappstore.everdialer.by.svhp.StandaloneAppMode.CONTACTS -> SearchFilterState(
+                contacts = true,
+                nonContacts = false,
+                sms = false,
+                recordings = false,
+                groups = false,
+                contactNotes = false,
+                recordingNotes = false,
+                settings = false,
+                order = listOf("contacts")
+            )
+            com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE -> rawFilterState
+        }
+    }
 
     // TextFieldValue (not a plain String) so the cursor position survives this screen being
     // recreated — e.g. navigating into a contact's details and pressing back. With a plain
@@ -448,14 +477,16 @@ fun ContactSearchContent(
                 },
                 animProgress = searchBarProgress
             )
-            Box(
-                modifier = Modifier.graphicsLayer {
-                    alpha = contentAlpha
-                    scaleX = (0.5f + 0.5f * contentAlpha).coerceIn(0f, 1f)
-                    scaleY = (0.5f + 0.5f * contentAlpha).coerceIn(0f, 1f)
+            if (standaloneMode == com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE) {
+                Box(
+                    modifier = Modifier.graphicsLayer {
+                        alpha = contentAlpha
+                        scaleX = (0.5f + 0.5f * contentAlpha).coerceIn(0f, 1f)
+                        scaleY = (0.5f + 0.5f * contentAlpha).coerceIn(0f, 1f)
+                    }
+                ) {
+                    SearchFilterButton()
                 }
-            ) {
-                SearchFilterButton()
             }
         }
 
@@ -466,7 +497,9 @@ fun ContactSearchContent(
                 .graphicsLayer { alpha = contentAlpha }
         ) {
             // Call this number chip
-        if (query.isNotEmpty() && query.all { it.isDigit() || it == '+' || it == '-' || it == ' ' }) {
+        if (standaloneMode == com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE &&
+            query.isNotEmpty() && query.all { it.isDigit() || it == '+' || it == '-' || it == ' ' }
+        ) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -501,8 +534,10 @@ fun ContactSearchContent(
         // switching between them (e.g. blank prompt → results appearing as you type) gets the
         // same kind of sliding/fading reveal as the Dialpad's search results panel, instead of
         // just instantly swapping.
+        val needsContactsLoading = (filterState.contacts || filterState.groups) &&
+            contacts.isEmpty() && visibleContactGroups.isEmpty()
         val searchUiState = when {
-            contacts.isEmpty() && visibleContactGroups.isEmpty() -> "loading"
+            needsContactsLoading -> "loading"
             query.isBlank() && !hasAnyResults -> "blank"
             !hasAnyResults -> "empty"
             else -> "results"
@@ -551,8 +586,13 @@ fun ContactSearchContent(
                                     modifier = Modifier.size(48.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                 )
+                                val blankTitle = when (standaloneMode) {
+                                    com.coolappstore.everdialer.by.svhp.StandaloneAppMode.SMS -> "Search Messages"
+                                    com.coolappstore.everdialer.by.svhp.StandaloneAppMode.CONTACTS -> "Search Contacts"
+                                    com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE -> "Universal Search"
+                                }
                                 Text(
-                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Universal Search"),
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(blankTitle),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

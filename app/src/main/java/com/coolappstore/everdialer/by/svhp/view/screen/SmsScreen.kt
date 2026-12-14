@@ -660,6 +660,7 @@ fun SmsScreen(
                 val useBlur = blurEffects && blurSmsFab && !useLiquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 val pillNav = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_PILL_NAV, true) }
                 val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+                val isStandalone = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current != com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route ?: ""
                 val isNewMessageOpen = (currentRoute.contains("new_message", ignoreCase = true) || com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageOpening) && !com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.isNewMessageClosing
@@ -687,8 +688,8 @@ fun SmsScreen(
                     }
                     .scale(newMessageExpandScale)
                     .then(
-                        if (isLandscape) {
-                            Modifier.navigationBarsPadding().padding(bottom = 12.dp, end = 8.dp)
+                        if (isLandscape || isStandalone) {
+                            Modifier.navigationBarsPadding().padding(bottom = 12.dp, end = if (isLandscape) 8.dp else 0.dp)
                         } else if (pillNav) {
                             Modifier.navigationBarsPadding().padding(bottom = 92.dp)
                         } else {
@@ -815,6 +816,7 @@ fun SmsScreen(
             com.coolappstore.everdialer.by.svhp.view.components.LocalAvatarDisplayConfig provides smsAvatarConfig
         ) {
             val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            val isStandaloneSms = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current != com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE
         val needBackdropContent = remember(settingsVer) {
             val lgSms = prefs.getBoolean(PreferenceManager.KEY_LG_SMS_FAB, prefs.getBoolean(PreferenceManager.KEY_LG_CONTACTS_FAB, true))
             val blurSms = prefs.getBoolean(PreferenceManager.KEY_BLUR_SMS_FAB, prefs.getBoolean(PreferenceManager.KEY_BLUR_CONTACTS_FAB, true))
@@ -914,7 +916,7 @@ fun SmsScreen(
             LazyColumn(
                 state = currentListState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp + navBarBottom),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = (if (isStandaloneSms) 88.dp else 120.dp) + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 // Default SMS App Warning Banner

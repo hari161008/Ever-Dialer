@@ -207,20 +207,6 @@
                 <data android:host="com.android.contacts" />
             </intent-filter>
             <intent-filter>
-                <action android:name="android.intent.action.INSERT" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="vnd.android.cursor.dir/contact" />
-                <data android:mimeType="vnd.android.cursor.dir/person" />
-                <data android:mimeType="vnd.android.cursor.dir/raw_contact" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.EDIT" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="vnd.android.cursor.item/contact" />
-                <data android:mimeType="vnd.android.cursor.item/person" />
-                <data android:mimeType="vnd.android.cursor.item/phone_v2" />
-            </intent-filter>
-            <intent-filter>
                 <action android:name="android.intent.action.SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -253,6 +239,70 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SmsActivity"
+            android:exported="false"
+            android:label="Ever SMS"
+            android:icon="@mipmap/ic_launcher_sms"
+            android:roundIcon="@mipmap/ic_launcher_sms_round"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.sms"
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.RivoPhone" />
+
+        <activity
+            android:name=".ContactsActivity"
+            android:exported="false"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts"
+            android:roundIcon="@mipmap/ic_launcher_contacts_round"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.contacts"
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.RivoPhone" />
+
+        <activity
+            android:name=".SmsLauncherEntryActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity
+            android:name=".ContactsLauncherEntryActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity
+            android:name=".ContactIntentEntryActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.INSERT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.dir/contact" />
+                <data android:mimeType="vnd.android.cursor.dir/person" />
+                <data android:mimeType="vnd.android.cursor.dir/raw_contact" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/contact" />
+                <data android:mimeType="vnd.android.cursor.item/person" />
+                <data android:mimeType="vnd.android.cursor.item/phone_v2" />
             </intent-filter>
         </activity>
 
@@ -331,7 +381,7 @@
         <!-- SMS Launcher Aliases: Default Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms"
             android:roundIcon="@mipmap/ic_launcher_sms_round"
@@ -345,7 +395,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms"
             android:roundIcon="@mipmap/ic_launcher_sms_round"
@@ -359,7 +409,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms"
             android:roundIcon="@mipmap/ic_launcher_sms_round"
@@ -373,7 +423,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms"
             android:roundIcon="@mipmap/ic_launcher_sms_round"
@@ -387,7 +437,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms"
             android:roundIcon="@mipmap/ic_launcher_sms_round"
@@ -402,7 +452,7 @@
         <!-- SMS Launcher Aliases: Google Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_google"
             android:roundIcon="@mipmap/ic_launcher_sms_google_round"
@@ -416,7 +466,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_google"
             android:roundIcon="@mipmap/ic_launcher_sms_google_round"
@@ -430,7 +480,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_google"
             android:roundIcon="@mipmap/ic_launcher_sms_google_round"
@@ -444,7 +494,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_google"
             android:roundIcon="@mipmap/ic_launcher_sms_google_round"
@@ -458,7 +508,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_google"
             android:roundIcon="@mipmap/ic_launcher_sms_google_round"
@@ -473,7 +523,7 @@
         <!-- SMS Launcher Aliases: NOTHING Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_nothing"
             android:roundIcon="@mipmap/ic_launcher_sms_nothing_round"
@@ -487,7 +537,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_nothing"
             android:roundIcon="@mipmap/ic_launcher_sms_nothing_round"
@@ -501,7 +551,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_nothing"
             android:roundIcon="@mipmap/ic_launcher_sms_nothing_round"
@@ -515,7 +565,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_nothing"
             android:roundIcon="@mipmap/ic_launcher_sms_nothing_round"
@@ -529,7 +579,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_nothing"
             android:roundIcon="@mipmap/ic_launcher_sms_nothing_round"
@@ -544,7 +594,7 @@
         <!-- SMS Launcher Aliases: LineageOS Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_LineageOS"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_lineageos"
             android:roundIcon="@mipmap/ic_launcher_sms_lineageos_round"
@@ -558,7 +608,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_LineageOS"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_lineageos"
             android:roundIcon="@mipmap/ic_launcher_sms_lineageos_round"
@@ -572,7 +622,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_LineageOS"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_lineageos"
             android:roundIcon="@mipmap/ic_launcher_sms_lineageos_round"
@@ -586,7 +636,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_LineageOS"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_lineageos"
             android:roundIcon="@mipmap/ic_launcher_sms_lineageos_round"
@@ -600,7 +650,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_LineageOS"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_lineageos"
             android:roundIcon="@mipmap/ic_launcher_sms_lineageos_round"
@@ -615,7 +665,7 @@
         <!-- SMS Launcher Aliases: Windows Phone Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_sms_windows_phone_round"
@@ -629,7 +679,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_sms_windows_phone_round"
@@ -643,7 +693,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_sms_windows_phone_round"
@@ -657,7 +707,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_sms_windows_phone_round"
@@ -671,7 +721,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_sms_windows_phone_round"
@@ -686,7 +736,7 @@
         <!-- SMS Launcher Aliases: Bubble Blue Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_sms_bubble_blue_round"
@@ -700,7 +750,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_sms_bubble_blue_round"
@@ -714,7 +764,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_sms_bubble_blue_round"
@@ -728,7 +778,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_sms_bubble_blue_round"
@@ -742,7 +792,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_sms_bubble_blue_round"
@@ -757,7 +807,7 @@
         <!-- SMS Launcher Aliases: Purple Velvet Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_purple"
             android:roundIcon="@mipmap/ic_launcher_sms_purple_round"
@@ -771,7 +821,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_purple"
             android:roundIcon="@mipmap/ic_launcher_sms_purple_round"
@@ -785,7 +835,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_purple"
             android:roundIcon="@mipmap/ic_launcher_sms_purple_round"
@@ -799,7 +849,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_purple"
             android:roundIcon="@mipmap/ic_launcher_sms_purple_round"
@@ -813,7 +863,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_purple"
             android:roundIcon="@mipmap/ic_launcher_sms_purple_round"
@@ -828,7 +878,7 @@
         <!-- SMS Launcher Aliases: AMOLED Dark Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_amoled"
             android:roundIcon="@mipmap/ic_launcher_sms_amoled_round"
@@ -842,7 +892,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_amoled"
             android:roundIcon="@mipmap/ic_launcher_sms_amoled_round"
@@ -856,7 +906,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_amoled"
             android:roundIcon="@mipmap/ic_launcher_sms_amoled_round"
@@ -870,7 +920,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_amoled"
             android:roundIcon="@mipmap/ic_launcher_sms_amoled_round"
@@ -884,7 +934,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_amoled"
             android:roundIcon="@mipmap/ic_launcher_sms_amoled_round"
@@ -899,7 +949,7 @@
         <!-- SMS Launcher Aliases: Coral Sunset Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_coral"
             android:roundIcon="@mipmap/ic_launcher_sms_coral_round"
@@ -913,7 +963,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_coral"
             android:roundIcon="@mipmap/ic_launcher_sms_coral_round"
@@ -927,7 +977,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_coral"
             android:roundIcon="@mipmap/ic_launcher_sms_coral_round"
@@ -941,7 +991,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_coral"
             android:roundIcon="@mipmap/ic_launcher_sms_coral_round"
@@ -955,7 +1005,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_coral"
             android:roundIcon="@mipmap/ic_launcher_sms_coral_round"
@@ -970,7 +1020,7 @@
         <!-- SMS Launcher Aliases: Neon Mint Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_neon_green"
             android:roundIcon="@mipmap/ic_launcher_sms_neon_green_round"
@@ -984,7 +1034,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_neon_green"
             android:roundIcon="@mipmap/ic_launcher_sms_neon_green_round"
@@ -998,7 +1048,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_neon_green"
             android:roundIcon="@mipmap/ic_launcher_sms_neon_green_round"
@@ -1012,7 +1062,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_neon_green"
             android:roundIcon="@mipmap/ic_launcher_sms_neon_green_round"
@@ -1026,7 +1076,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_neon_green"
             android:roundIcon="@mipmap/ic_launcher_sms_neon_green_round"
@@ -1041,7 +1091,7 @@
         <!-- SMS Launcher Aliases: Yellow Icon -->
         <activity-alias
             android:name=".SmsLauncherAliasEverSms_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever SMS"
             android:icon="@mipmap/ic_launcher_sms_yellow"
             android:roundIcon="@mipmap/ic_launcher_sms_yellow_round"
@@ -1055,7 +1105,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasEverMessages_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Ever Messages"
             android:icon="@mipmap/ic_launcher_sms_yellow"
             android:roundIcon="@mipmap/ic_launcher_sms_yellow_round"
@@ -1069,7 +1119,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasSms_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="SMS"
             android:icon="@mipmap/ic_launcher_sms_yellow"
             android:roundIcon="@mipmap/ic_launcher_sms_yellow_round"
@@ -1083,7 +1133,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasMessages_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms_yellow"
             android:roundIcon="@mipmap/ic_launcher_sms_yellow_round"
@@ -1097,7 +1147,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAliasChats_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Chats"
             android:icon="@mipmap/ic_launcher_sms_yellow"
             android:roundIcon="@mipmap/ic_launcher_sms_yellow_round"
@@ -1111,7 +1161,7 @@
 
         <activity-alias
             android:name=".SmsLauncherAlias"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".SmsLauncherEntryActivity"
             android:label="Messages"
             android:icon="@mipmap/ic_launcher_sms"
             android:roundIcon="@mipmap/ic_launcher_sms_round"
@@ -1126,7 +1176,7 @@
         <!-- Contacts Launcher Aliases: Default Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"
@@ -1140,7 +1190,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"
@@ -1154,7 +1204,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"
@@ -1168,7 +1218,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"
@@ -1182,7 +1232,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"
@@ -1197,7 +1247,7 @@
         <!-- Contacts Launcher Aliases: Google Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_google"
             android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
@@ -1211,7 +1261,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_google"
             android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
@@ -1225,7 +1275,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_google"
             android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
@@ -1239,7 +1289,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_google"
             android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
@@ -1253,7 +1303,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_Google"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_google"
             android:roundIcon="@mipmap/ic_launcher_contacts_google_round"
@@ -1268,7 +1318,7 @@
         <!-- Contacts Launcher Aliases: NOTHING Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_nothing"
             android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
@@ -1282,7 +1332,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_nothing"
             android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
@@ -1296,7 +1346,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_nothing"
             android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
@@ -1310,7 +1360,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_nothing"
             android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
@@ -1324,7 +1374,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_Nothing"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_nothing"
             android:roundIcon="@mipmap/ic_launcher_contacts_nothing_round"
@@ -1339,7 +1389,7 @@
         <!-- Contacts Launcher Aliases: Blue Contacts Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_BlueContacts"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
@@ -1353,7 +1403,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_BlueContacts"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
@@ -1367,7 +1417,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_BlueContacts"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
@@ -1381,7 +1431,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_BlueContacts"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
@@ -1395,7 +1445,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_BlueContacts"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_blue_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_blue_contacts_round"
@@ -1410,7 +1460,7 @@
         <!-- Contacts Launcher Aliases: Windows Phone Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
@@ -1424,7 +1474,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
@@ -1438,7 +1488,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
@@ -1452,7 +1502,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
@@ -1466,7 +1516,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_WindowsPhone"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_windows_phone"
             android:roundIcon="@mipmap/ic_launcher_contacts_windows_phone_round"
@@ -1481,7 +1531,7 @@
         <!-- Contacts Launcher Aliases: Bubble Blue Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
@@ -1495,7 +1545,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
@@ -1509,7 +1559,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
@@ -1523,7 +1573,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
@@ -1537,7 +1587,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_BubbleBlue"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_bubble_blue"
             android:roundIcon="@mipmap/ic_launcher_contacts_bubble_blue_round"
@@ -1552,7 +1602,7 @@
         <!-- Contacts Launcher Aliases: Purple Velvet Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_purple"
             android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
@@ -1566,7 +1616,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_purple"
             android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
@@ -1580,7 +1630,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_purple"
             android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
@@ -1594,7 +1644,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_purple"
             android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
@@ -1608,7 +1658,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_Purple"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_purple"
             android:roundIcon="@mipmap/ic_launcher_contacts_purple_round"
@@ -1623,7 +1673,7 @@
         <!-- Contacts Launcher Aliases: Amoled / GrapheneOS Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_amoled"
             android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
@@ -1637,7 +1687,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_amoled"
             android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
@@ -1651,7 +1701,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_amoled"
             android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
@@ -1665,7 +1715,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_amoled"
             android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
@@ -1679,7 +1729,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_Amoled"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_amoled"
             android:roundIcon="@mipmap/ic_launcher_contacts_amoled_round"
@@ -1694,7 +1744,7 @@
         <!-- Contacts Launcher Aliases: Coral Sunset Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_coral"
             android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
@@ -1708,7 +1758,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_coral"
             android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
@@ -1722,7 +1772,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_coral"
             android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
@@ -1736,7 +1786,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_coral"
             android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
@@ -1750,7 +1800,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_Coral"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_coral"
             android:roundIcon="@mipmap/ic_launcher_contacts_coral_round"
@@ -1765,7 +1815,7 @@
         <!-- Contacts Launcher Aliases: Neon Mint Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_neon_green"
             android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
@@ -1779,7 +1829,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_neon_green"
             android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
@@ -1793,7 +1843,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_neon_green"
             android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
@@ -1807,7 +1857,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_neon_green"
             android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
@@ -1821,7 +1871,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_NeonGreen"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_neon_green"
             android:roundIcon="@mipmap/ic_launcher_contacts_neon_green_round"
@@ -1836,7 +1886,7 @@
         <!-- Contacts Launcher Aliases: Yellow Icon -->
         <activity-alias
             android:name=".ContactsLauncherAliasContacts_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts_yellow"
             android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
@@ -1850,7 +1900,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasEverContacts_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Ever Contacts"
             android:icon="@mipmap/ic_launcher_contacts_yellow"
             android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
@@ -1864,7 +1914,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPhonebook_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Phonebook"
             android:icon="@mipmap/ic_launcher_contacts_yellow"
             android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
@@ -1878,7 +1928,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasPeople_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="People"
             android:icon="@mipmap/ic_launcher_contacts_yellow"
             android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
@@ -1892,7 +1942,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAliasAddressBook_Yellow"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Address Book"
             android:icon="@mipmap/ic_launcher_contacts_yellow"
             android:roundIcon="@mipmap/ic_launcher_contacts_yellow_round"
@@ -1906,7 +1956,7 @@
 
         <activity-alias
             android:name=".ContactsLauncherAlias"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".ContactsLauncherEntryActivity"
             android:label="Contacts"
             android:icon="@mipmap/ic_launcher_contacts"
             android:roundIcon="@mipmap/ic_launcher_contacts_round"

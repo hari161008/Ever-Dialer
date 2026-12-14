@@ -360,11 +360,19 @@ class SmsReceiver : BroadcastReceiver() {
 
         val notifId = if (threadId > 0) threadId.toInt() else sender.hashCode()
         val displayName = contactName ?: sender
+        val prefs = PreferenceManager(context)
+        val useSeparateSmsApp = prefs.getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)
+        val smsTargetActivityClass = if (useSeparateSmsApp) {
+            com.coolappstore.everdialer.by.svhp.SmsActivity::class.java
+        } else {
+            MainActivity::class.java
+        }
 
-        // 1. Content PendingIntent -> Opens conversation in Ever Dialer
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        // 1. Content PendingIntent -> Opens conversation in Ever Dialer (or standalone SMS task)
+        val launchIntent = Intent(context, smsTargetActivityClass).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("sms_address", sender)
+            putExtra("from_sms_notification", true)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
@@ -385,7 +393,6 @@ class SmsReceiver : BroadcastReceiver() {
         } catch (_: Throwable) {
             null
         } ?: run {
-            val prefs = PreferenceManager(context)
             val autoColor = prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
             createAvatarBitmap(context, displayName, autoColor)
         }
@@ -474,10 +481,11 @@ class SmsReceiver : BroadcastReceiver() {
             .build()
 
         val shortcutId = "sms_conv_${if (threadId > 0) threadId else sender.hashCode()}"
-        val shortcutIntent = Intent(context, MainActivity::class.java).apply {
+        val shortcutIntent = Intent(context, smsTargetActivityClass).apply {
             action = Intent.ACTION_VIEW
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("sms_address", sender)
+            putExtra("from_sms_notification", true)
         }
         try {
             val shortcut = ShortcutInfoCompat.Builder(context, shortcutId)

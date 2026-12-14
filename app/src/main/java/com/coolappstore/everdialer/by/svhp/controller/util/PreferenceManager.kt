@@ -1999,9 +1999,13 @@ class PreferenceManager(context: Context) {
         const val KEY_SMS_LAUNCHER_ICON_ENABLED     = "sms_launcher_icon_enabled"
         const val KEY_SMS_LAUNCHER_APP_NAME         = "sms_launcher_app_name"
         const val KEY_SMS_SELECTED_APP_ICON         = "sms_selected_app_icon"
+        const val KEY_SMS_SEPARATE_APP              = "sms_separate_app"
+        const val DEFAULT_SMS_SEPARATE_APP          = true
         const val KEY_CONTACTS_LAUNCHER_ICON_ENABLED = "contacts_launcher_icon_enabled"
         const val KEY_CONTACTS_LAUNCHER_APP_NAME     = "contacts_launcher_app_name"
         const val KEY_CONTACTS_SELECTED_APP_ICON     = "contacts_selected_app_icon"
+        const val KEY_CONTACTS_SEPARATE_APP          = "contacts_separate_app"
+        const val DEFAULT_CONTACTS_SEPARATE_APP      = true
         const val KEY_PINNED_SMS_THREADS            = "pinned_sms_threads"
         const val KEY_PINNED_SMS_MESSAGES           = "pinned_sms_messages"
         const val KEY_STARRED_SMS_MESSAGES          = "starred_sms_messages"

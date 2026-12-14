@@ -51,7 +51,7 @@ fun AppSearchBar(
     isEditable: Boolean = false,
     query: TextFieldValue = TextFieldValue(""),
     onQueryChange: (TextFieldValue) -> Unit = {},
-    placeholderText: String = tr("Search in Ever Dialer"),
+    placeholderText: String? = null,
     onSearchBarClick: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     onClearClick: (() -> Unit)? = null,
@@ -64,6 +64,21 @@ fun AppSearchBar(
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
+    val standaloneMode = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current
+    val rawDefaultPlaceholder = remember(standaloneMode, settingsVer) {
+        when (standaloneMode) {
+            com.coolappstore.everdialer.by.svhp.StandaloneAppMode.SMS -> {
+                val appName = prefs.getString(PreferenceManager.KEY_SMS_LAUNCHER_APP_NAME, "Ever SMS") ?: "Ever SMS"
+                "Search in $appName"
+            }
+            com.coolappstore.everdialer.by.svhp.StandaloneAppMode.CONTACTS -> {
+                val appName = prefs.getString(PreferenceManager.KEY_CONTACTS_LAUNCHER_APP_NAME, "Ever Contacts") ?: "Ever Contacts"
+                "Search in $appName"
+            }
+            com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE -> "Search in Ever Dialer"
+        }
+    }
+    val resolvedPlaceholder = placeholderText ?: tr(rawDefaultPlaceholder)
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
     val isSaturatedContainer = remember(settingsVer) { prefs.getSaturatedTarget() == PreferenceManager.SATURATED_TARGET_CONTAINER }
@@ -135,7 +150,7 @@ fun AppSearchBar(
                     tint = searchBarFg
                 )
                 AlternatingSearchPlaceholderText(
-                    baseText = placeholderText,
+                    baseText = resolvedPlaceholder,
                     color = searchBarFg,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f)
@@ -193,7 +208,7 @@ fun AppSearchBar(
                         ) {
                             if (query.text.isEmpty()) {
                                 AlternatingSearchPlaceholderText(
-                                    baseText = if (animProgress < 0.35f) placeholderText else tr("Search in Ever Dialer"),
+                                    baseText = resolvedPlaceholder,
                                     color = searchBarPlaceholder,
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         platformStyle = PlatformTextStyle(includeFontPadding = false)
