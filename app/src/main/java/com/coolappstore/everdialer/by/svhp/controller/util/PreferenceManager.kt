@@ -1475,6 +1475,8 @@ class PreferenceManager(context: Context) {
         const val LANGUAGE_BENGALI = "bn"
         const val LANGUAGE_URDU = "ur"
         const val LANGUAGE_ODIA = "or"
+        const val LANGUAGE_POLISH = "pl"
+        const val LANGUAGE_PERSIAN = "fa"
 
         const val KEY_HIDDEN_CONTACT_GROUPS = "hidden_contact_groups"
         const val KEY_GROUPS_SORT_ORDER = "groups_sort_order"
@@ -2146,6 +2148,7 @@ class PreferenceManager(context: Context) {
         const val KEY_INCOMING_CUSTOM_PFP_EXCEPT_PFP        = "incoming_custom_pfp_except_pfp"
         const val KEY_INCOMING_CUSTOM_PFP_SHOW_FOR_NO_PFP   = "incoming_custom_pfp_show_for_no_pfp"
         const val KEY_INCOMING_CUSTOM_PFP_SIZE              = "incoming_custom_pfp_size"         // Float 0.1f..1.0f, default 0.5f (50%)
+        const val KEY_INCOMING_CUSTOM_PFP_VERTICAL_OFFSET   = "incoming_custom_pfp_vertical_offset" // Float -1.0f..1.0f, default 0.0f
         const val KEY_INCOMING_CUSTOM_PFP_SHAPE             = "incoming_custom_pfp_shape"        // "circle" | "square" | expressive shape key, default "circle"
         const val KEY_INCOMING_CUSTOM_PFP_SHAPE_ANIMATE     = "incoming_custom_pfp_shape_animate"// Boolean, default false
 
@@ -2161,6 +2164,7 @@ class PreferenceManager(context: Context) {
         const val KEY_ONGOING_CUSTOM_PFP_EXCEPT_PFP         = "ongoing_custom_pfp_except_pfp"
         const val KEY_ONGOING_CUSTOM_PFP_SHOW_FOR_NO_PFP    = "ongoing_custom_pfp_show_for_no_pfp"
         const val KEY_ONGOING_CUSTOM_PFP_SIZE               = "ongoing_custom_pfp_size"          // Float 0.1f..1.0f, default 0.5f (50%)
+        const val KEY_ONGOING_CUSTOM_PFP_VERTICAL_OFFSET    = "ongoing_custom_pfp_vertical_offset" // Float -1.0f..1.0f, default 0.0f
         const val KEY_ONGOING_CUSTOM_PFP_SHAPE              = "ongoing_custom_pfp_shape"         // "circle" | "square" | expressive shape key, default "circle"
         const val KEY_ONGOING_CUSTOM_PFP_SHAPE_ANIMATE      = "ongoing_custom_pfp_shape_animate" // Boolean, default false
 
@@ -2198,8 +2202,10 @@ class PreferenceManager(context: Context) {
         const val DEFAULT_VOLUME_DND_SEQUENCE      = "UUDD"
         const val DEFAULT_VOLUME_DND_TIMEOUT_MS    = 600
 
-        // Favorites display mode (grid vs list)
+        // Favorites display mode (grid vs list) & grid customization
         const val KEY_FAVORITES_IN_LIST            = "favorites_in_list"
+        const val KEY_FAVORITES_GRID_COLUMNS       = "favorites_grid_columns" // Int: 0 = Auto, 2..5 = fixed columns
+        const val KEY_FAVORITES_GRID_SIZE          = "favorites_grid_size"    // Float: 0.70f..1.30f, default 1.0f
 
         // Missed Call Notification — false = off, true = on (default on)
         const val KEY_MISSED_CALL_NOTIFICATION      = "missed_call_notification"

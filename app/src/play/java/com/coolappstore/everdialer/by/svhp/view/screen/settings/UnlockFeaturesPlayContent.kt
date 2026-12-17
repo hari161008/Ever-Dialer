@@ -203,6 +203,44 @@ fun UnlockFeaturesPlayScreen(
     }
     val isTrialSwitchEnabled = isTrialActive || proState.canStartTrial
 
+    val unlockedPlanLabel = remember(
+        proState.isPurchasedPro,
+        proState.unlockedProductId,
+        proState.unlockedBasePlanId,
+        proState.monthlyPrices,
+        proState.foreverPrices,
+        configuration
+    ) {
+        if (!proState.isPurchasedPro) {
+            null
+        } else {
+            val productId = proState.unlockedProductId
+            val foreverTier = productId?.let { id ->
+                PlayProManager.FOREVER_TIERS.firstOrNull { it.productId == id }
+            }
+            when {
+                foreverTier != null -> {
+                    val price = proState.foreverPrices[foreverTier.productId]
+                        ?: PlayProManager.formatFallbackPrice(foreverTier.inrAmount, context)
+                    "${stripTrailingDotZeroZero(price)} · Forever"
+                }
+                productId == PlayProManager.SUBS_PRODUCT_ID -> {
+                    val monthlyTier = proState.unlockedBasePlanId?.let { bp ->
+                        PlayProManager.MONTHLY_TIERS.firstOrNull { it.basePlanId == bp }
+                    }
+                    if (monthlyTier != null) {
+                        val price = proState.monthlyPrices[monthlyTier.basePlanId]
+                            ?: PlayProManager.formatFallbackPrice(monthlyTier.inrAmount, context)
+                        "${stripTrailingDotZeroZero(price)}/month"
+                    } else {
+                        "Monthly Plan"
+                    }
+                }
+                else -> null
+            }
+        }
+    }
+
     ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
         RivoSettingsScaffold(
             modifier = Modifier.settingsMotionBlur(),
@@ -234,7 +272,10 @@ fun UnlockFeaturesPlayScreen(
                 if (proState.isPurchasedPro) {
                     item(key = "unlocked_active_banner") {
                         RivoAnimatedSection(delayMs = 0L) {
-                            UnlockedActiveBannerCard(cardShape = cardShape)
+                            UnlockedActiveBannerCard(
+                                cardShape = cardShape,
+                                unlockedPlanLabel = unlockedPlanLabel
+                            )
                         }
                     }
                 }
@@ -643,7 +684,8 @@ private fun LivelyCardBackdrop(
 
 @Composable
 private fun UnlockedActiveBannerCard(
-    cardShape: RoundedCornerShape
+    cardShape: RoundedCornerShape,
+    unlockedPlanLabel: String? = null
 ) {
     val isDark = ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val bgColor = if (isDark) Color(0xFF1B332A) else Color(0xFFE4F2EA)
@@ -749,6 +791,16 @@ private fun UnlockedActiveBannerCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = fgColor.copy(alpha = 0.84f)
                 )
+
+                if (!unlockedPlanLabel.isNullOrBlank()) {
+                    Text(
+                        text = tr("Unlocked using: $unlockedPlanLabel"),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = fgColor.copy(alpha = 0.95f)
+                    )
+                }
             }
         }
     }

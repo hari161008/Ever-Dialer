@@ -923,7 +923,7 @@ fun CustomBackgroundOptionsPopup(
                     ) {
                         TextButton(
                             onClick = onDismiss,
-                            shape = RoundedCornerShape(12.dp)
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape()
                         ) {
                             Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), fontWeight = FontWeight.Medium)
                         }
@@ -946,11 +946,9 @@ internal fun BackgroundOptionItem(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
+        shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                 else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

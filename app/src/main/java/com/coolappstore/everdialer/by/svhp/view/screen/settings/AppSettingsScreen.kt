@@ -876,7 +876,7 @@ private fun UnboundedLiftSlider(
     if (showValueDialog) {
         AlertDialog(
             onDismissRequest = { showValueDialog = false },
-            title = { Text("Set $label") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Set $label")) },
             text = {
                 OutlinedTextField(
                     value = textInput,

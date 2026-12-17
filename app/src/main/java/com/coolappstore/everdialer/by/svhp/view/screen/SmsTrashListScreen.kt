@@ -251,7 +251,7 @@ fun SmsTrashListScreen(
             onDismissRequest = { threadToDeletePermanently = null },
             icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete permanently?")) },
-            text = { Text("This will permanently delete the conversation with ${conv.contactName ?: conv.address}. This action cannot be undone.") },
+            text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("This will permanently delete the conversation with ${conv.contactName ?: conv.address}. This action cannot be undone.")) },
             confirmButton = {
                 TextButton(
                     onClick = {

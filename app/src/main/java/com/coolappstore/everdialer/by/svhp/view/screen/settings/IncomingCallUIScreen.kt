@@ -218,7 +218,20 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                             iconContainerColor = Color(0xFF9C27B0),
                             trailingIcon = Icons.Default.ChevronRight,
                             modifier = Modifier.settingsSearchHighlight("incoming_custom_background", highlightedKey) { highlightedKey = null },
-                            onClick = { navigator.navigate(CustomBackgroundPickerScreenDestination(isIncoming = true)) }
+                            onClick = { navigator.navigate(CustomBackgroundPickerScreenDestination(isIncoming = true, initialTab = 0)) }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoListItem(
+                            headline = "Contact PFP Customisation",
+                            supporting = "Size, height position, custom avatar & text styling",
+                            leadingIcon = Icons.Outlined.PhotoSizeSelectLarge,
+                            iconContainerColor = Color(0xFF009688),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            modifier = Modifier.settingsSearchHighlight("incoming_contact_pfp_customisation", highlightedKey) { highlightedKey = null },
+                            onClick = { navigator.navigate(CustomBackgroundPickerScreenDestination(isIncoming = true, initialTab = 1)) }
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),

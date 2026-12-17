@@ -328,6 +328,7 @@ fun TabSectionsDialog(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
+                                    Spacer(Modifier.width(12.dp))
                                     RivoSwitch(
                                         checked = scrollIndication,
                                         onCheckedChange = {
@@ -373,6 +374,7 @@ fun TabSectionsDialog(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
+                                    Spacer(Modifier.width(12.dp))
                                     RivoSwitch(
                                         checked = pillNav,
                                         onCheckedChange = {
@@ -418,6 +420,7 @@ fun TabSectionsDialog(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
+                                    Spacer(Modifier.width(12.dp))
                                     RivoSwitch(
                                         checked = slideToOpen,
                                         onCheckedChange = {

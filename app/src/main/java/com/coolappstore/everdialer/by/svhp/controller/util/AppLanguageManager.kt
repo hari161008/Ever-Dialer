@@ -174,6 +174,14 @@ object AppLanguageManager {
             countries = listOf("Saudi Arabia", "UAE", "Egypt", "Iraq")
         ),
         AppLanguage(
+            code = PreferenceManager.LANGUAGE_PERSIAN,
+            title = "Persian",
+            nativeTitle = "فارسی",
+            subtitle = "Iran / Afghanistan / Tajikistan",
+            category = LanguageCategory.MIDDLE_EAST,
+            countries = listOf("Iran")
+        ),
+        AppLanguage(
             code = PreferenceManager.LANGUAGE_TURKISH,
             title = "Turkish",
             nativeTitle = "Türkçe",
@@ -239,6 +247,14 @@ object AppLanguageManager {
             countries = listOf("Italy", "Switzerland")
         ),
         AppLanguage(
+            code = PreferenceManager.LANGUAGE_POLISH,
+            title = "Polish",
+            nativeTitle = "Polski",
+            subtitle = "Poland",
+            category = LanguageCategory.EUROPE_AMERICAS,
+            countries = listOf("Poland")
+        ),
+        AppLanguage(
             code = PreferenceManager.LANGUAGE_RUSSIAN,
             title = "Russian",
             nativeTitle = "Русский",
@@ -282,6 +298,7 @@ object AppLanguageManager {
     fun isRtl(context: Context? = null, langCode: String): Boolean {
         return when (langCode.lowercase(Locale.ROOT)) {
             PreferenceManager.LANGUAGE_ARABIC,
+            PreferenceManager.LANGUAGE_PERSIAN,
             PreferenceManager.LANGUAGE_URDU -> true
             PreferenceManager.LANGUAGE_SYSTEM -> {
                 val locale = Locale.getDefault()

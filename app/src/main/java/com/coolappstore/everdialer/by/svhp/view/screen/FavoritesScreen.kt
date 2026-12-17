@@ -336,6 +336,12 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                 val favoritesInList = remember(settingsVer) {
                     prefs.getBoolean(PreferenceManager.KEY_FAVORITES_IN_LIST, false)
                 }
+                val favoritesGridColumns = remember(settingsVer) {
+                    prefs.getInt(PreferenceManager.KEY_FAVORITES_GRID_COLUMNS, 0)
+                }
+                val favoritesGridSize = remember(settingsVer) {
+                    prefs.getFloat(PreferenceManager.KEY_FAVORITES_GRID_SIZE, 1.0f).coerceIn(0.70f, 1.30f)
+                }
 
                 Row(
                     modifier = Modifier
@@ -357,10 +363,21 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                 }
 
                 ScrollHapticsGridEffect(gridState = gridState)
-                val gridColumns = if (favoritesInList) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 100.dp)
-                val contentPadding = if (favoritesInList) PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp) else PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 100.dp)
-                val verticalSpacing = if (favoritesInList) 8.dp else 12.dp
-                val horizontalSpacing = if (favoritesInList) 0.dp else 12.dp
+                val gridColumns = when {
+                    favoritesInList -> GridCells.Fixed(1)
+                    favoritesGridColumns in 2..5 -> GridCells.Fixed(favoritesGridColumns)
+                    else -> GridCells.Adaptive(minSize = (100f * favoritesGridSize).dp)
+                }
+                val sizeSpacingFactor = ((1.30f - favoritesGridSize) / 0.60f).coerceIn(0f, 1f)
+                val gridGap = (6f + 10f * sizeSpacingFactor).dp
+                val gridEdgePad = (8f + 8f * sizeSpacingFactor).dp
+                val contentPadding = if (favoritesInList) {
+                    PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp)
+                } else {
+                    PaddingValues(start = gridEdgePad, end = gridEdgePad, top = gridEdgePad, bottom = 100.dp)
+                }
+                val verticalSpacing = if (favoritesInList) 8.dp else gridGap
+                val horizontalSpacing = if (favoritesInList) 0.dp else gridGap
 
                 LazyVerticalGrid(
                     columns = gridColumns,
@@ -385,12 +402,19 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                     }
                     items(orderedFavorites, key = { it.id }) { contact ->
                         RivoScrollAnimatedItem {
+                            val cellWidthFraction = if (!favoritesInList && favoritesGridSize < 1.0f) favoritesGridSize else 1f
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                            Box(modifier = Modifier.fillMaxWidth(cellWidthFraction)) {
                             FavoriteContactCard(
                                 contact = contact,
                                 contactsVM = contactsVM,
                                 navigator = navigator,
                                 context = context,
                                 isListView = favoritesInList,
+                                gridSizeScale = favoritesGridSize,
                                 isSelected = selectedFavorites.contains(contact.id),
                                 selectionMode = selectionMode,
                                 isDragging = draggedContactId == contact.id,
@@ -477,6 +501,8 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                                     }
                                 }
                             )
+                            }
+                            }
                         }
                     }
                 }
@@ -553,6 +579,7 @@ private fun FavoriteContactCard(
     navigator: DestinationsNavigator,
     context: android.content.Context,
     isListView: Boolean = false,
+    gridSizeScale: Float = 1.0f,
     isSelected: Boolean = false,
     selectionMode: Boolean = false,
     isDragging: Boolean = false,
@@ -687,10 +714,20 @@ private fun FavoriteContactCard(
         animationSpec = spring(stiffness = Spring.StiffnessMedium, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "cardScale"
     )
-    // Selection highlight
+    val favoritesPfpShape = remember(settingsVer) {
+        prefs.getString(PreferenceManager.KEY_FAVORITES_PFP_SHAPE, "circle") ?: "circle"
+    }
+    val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
+    val isUsingPfpShape = (favoritesPfpShape != "circle") || isExpressive
+    val hideGridBoxForPfpShape = !isListView && isUsingPfpShape
+
+    // Selection highlight (no rectangular card box behind PFP when custom PFP shapes are active in grid mode)
     val cardBgColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                      else MaterialTheme.colorScheme.surfaceContainerLow,
+        targetValue = when {
+            isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (hideGridBoxForPfpShape) 0.35f else 0.5f)
+            hideGridBoxForPfpShape -> Color.Transparent
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        },
         animationSpec = tween(200),
         label = "cardBg"
     )
@@ -706,7 +743,7 @@ private fun FavoriteContactCard(
     Surface(
         shape = RoundedCornerShape(cardCorner),
         color = cardBgColor,
-        tonalElevation = if (isDragging) 8.dp else 2.dp,
+        tonalElevation = if (isDragging) 8.dp else if (hideGridBoxForPfpShape) 0.dp else 2.dp,
         modifier = Modifier
             .fillMaxWidth()
             .alpha(alpha)
@@ -898,36 +935,48 @@ private fun FavoriteContactCard(
                 }
             }
         } else {
+            val avatarPadding = (8f - ((gridSizeScale - 1.0f) * 14f)).coerceIn(2f, 12f).dp
+            val badgeSize = (24f * gridSizeScale.coerceIn(0.8f, 1.15f)).dp
+            val badgeIconSize = (12f * gridSizeScale.coerceIn(0.8f, 1.15f)).dp
+            val nameFontSp = (11f * gridSizeScale.coerceIn(0.82f, 1.25f)).sp
+            val namePadV = (8f * gridSizeScale.coerceIn(0.75f, 1.25f)).dp
             Box {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
+                    val avatarBoxModifier = if (hideGridBoxForPfpShape) {
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .padding(start = avatarPadding, top = avatarPadding, end = avatarPadding)
+                            .onGloballyPositioned { avatarCoords = it }
+                    } else {
+                        Modifier
                             .fillMaxWidth()
                             .aspectRatio(1f)
                             .onGloballyPositioned { avatarCoords = it }
-                    ) {
+                    }
+                    Box(modifier = avatarBoxModifier) {
                         RivoAvatar(
                             name = contact.name,
                             photoUri = contact.photoUri,
-                            modifier = Modifier.fillMaxSize(),
-                            shape = RoundedCornerShape(topStart = cardCorner, topEnd = cardCorner)
+                            shape = if (isUsingPfpShape) CircleShape else RoundedCornerShape(topStart = cardCorner, topEnd = cardCorner),
+                            modifier = Modifier.fillMaxSize()
                         )
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .padding(6.dp)
+                                .padding(4.dp)
                                 .clip(gridCallPillShape)
                         ) {
                             Surface(
                                 shape = gridCallPillShape,
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(badgeSize)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         Icons.Default.Call,
                                         contentDescription = null,
-                                        modifier = Modifier.size(12.dp),
+                                        modifier = Modifier.size(badgeIconSize),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
@@ -936,9 +985,9 @@ private fun FavoriteContactCard(
                     }
                     Text(
                         text = contact.name,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = namePadV),
                         style = MaterialTheme.typography.labelMedium,
-                        fontSize = 11.sp,
+                        fontSize = nameFontSp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,

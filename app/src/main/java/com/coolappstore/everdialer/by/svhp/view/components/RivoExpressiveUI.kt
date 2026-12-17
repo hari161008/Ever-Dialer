@@ -1743,6 +1743,8 @@ fun RivoSwitchListItem(
                 }
             }
 
+            Spacer(modifier = Modifier.width(16.dp))
+
             val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
             val isSaturatedActive = remember(settingsVersion, isDark) { prefs.isSaturatedForTheme(isDark) }
             val solidIcons = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_SOLID_ICONS, false) }
@@ -1891,6 +1893,8 @@ fun RivoCheckboxListItem(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.width(12.dp))
 
             val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
             val isSaturatedActive = remember(settingsVersion, isDark) { prefs.isSaturatedForTheme(isDark) }

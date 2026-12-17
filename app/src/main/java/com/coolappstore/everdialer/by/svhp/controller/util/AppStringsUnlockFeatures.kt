@@ -6,6 +6,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 internal object AppStringsUnlockFeatures {
 
     private val dynamicActiveRegex = Regex("""^Active · (.+) remaining$""")
+    private val dynamicUnlockedUsingRegex = Regex("""^Unlocked using: (.+)$""")
 
     fun get(key: String, targetLang: String): String? =
         maps[targetLang]?.get(key)
@@ -15,6 +16,26 @@ internal object AppStringsUnlockFeatures {
             val time = m.groupValues[1]
             val tpl = maps[targetLang]?.get("_dyn_active_remaining") ?: return null
             return tpl.replace("{0}", time)
+        }
+        dynamicUnlockedUsingRegex.matchEntire(key)?.let { m ->
+            val rawPlan = m.groupValues[1]
+            val langMap = maps[targetLang] ?: return null
+            val tpl = langMap["_dyn_unlocked_using"] ?: "Unlocked using: {0}"
+            val localizedPlan = when {
+                rawPlan.endsWith(" · Forever") -> {
+                    val amount = rawPlan.removeSuffix(" · Forever")
+                    val foreverLabel = langMap["Forever"] ?: "Forever"
+                    "$amount · $foreverLabel"
+                }
+                rawPlan.endsWith("/month") -> {
+                    val amount = rawPlan.removeSuffix("/month")
+                    val unit = langMap["_dyn_per_month"] ?: "month"
+                    "$amount/$unit"
+                }
+                rawPlan == "Monthly Plan" -> langMap["Monthly Plan"] ?: rawPlan
+                else -> rawPlan
+            }
+            return tpl.replace("{0}", localizedPlan)
         }
         if (key.endsWith("/month")) {
             val amount = key.removeSuffix("/month")
@@ -907,6 +928,134 @@ internal object AppStringsUnlockFeatures {
                 "Tap any feature to open its setting" to "Nhấn vào bất kỳ tính năng nào để mở cài đặt",
                 "_dyn_active_remaining" to "Đang bật · còn {0}",
                 "_dyn_per_month" to "tháng"
+            ),
+            "pl" to mapOf(
+                "Unlock" to "Odblokuj",
+                "Unlock Features" to "Odblokuj funkcje",
+                "Monthly, Forever plans & free trial" to "Plany miesięczne, na zawsze i darmowy okres próbny",
+                "What it unlocks?" to "Co to odblokowuje?",
+                "View All The Unlockable Features" to "Zobacz wszystkie funkcje do odblokowania",
+                "Unlock All for 1 hr" to "Odblokuj wszystko na 1 godz.",
+                "Unlock All for 30 min" to "Odblokuj wszystko na 30 min",
+                "Unlock All for 10 min" to "Odblokuj wszystko na 10 min",
+                "Off · Try every feature free for 1 hr" to "Wył. · Wypróbuj każdą funkcję za darmo przez 1 godz.",
+                "Off · Try every feature free for 30 min" to "Wył. · Wypróbuj każdą funkcję za darmo przez 30 min",
+                "Off · Try every feature free for 10 min" to "Wył. · Wypróbuj każdą funkcję za darmo przez 10 min",
+                "Free trial limit reached" to "Osiągnięto limit okresu próbnego",
+                "Monthly" to "Miesięczny",
+                "Forever" to "Na zawsze",
+                "Monthly Plan" to "Plan miesięczny",
+                "Forever Plan" to "Plan na zawsze",
+                "Billed monthly" to "Rozliczane co miesiąc",
+                "One-time purchase · Forever" to "Jednorazowy zakup · Na zawsze",
+                "Unlocked" to "Odblokowano",
+                "All Features Unlocked" to "Wszystkie funkcje odblokowane",
+                "All features are unlocked and ready on this account." to "Wszystkie funkcje są odblokowane i gotowe na tym koncie.",
+                "Show Easter Egg on Settings Screens" to "Pokaż niespodziankę na ekranach ustawień",
+                "Show banner behind top elements" to "Pokaż baner za górnymi elementami",
+                "View All" to "Zobacz wszystko",
+                "Easter Egg" to "Niespodzianka",
+                "Show banner in settings" to "Pokaż baner w ustawieniach",
+                "Locked" to "Zablokowane",
+                "Unlockable Features" to "Funkcje do odblokowania",
+                "Tap any feature to open its setting" to "Dotknij dowolnej funkcji, aby otworzyć jej ustawienie",
+                "Liquid & Blur Effects" to "Efekty płynnego szkła i rozmycia",
+                "Material Liquid You Glass & Material Blur Effects" to "Material Liquid You Glass i efekty rozmycia Material",
+                "Saturated Colors" to "Nasycone kolory",
+                "Rich saturated colors behind containers and backgrounds" to "Bogate nasycone kolory za kontenerami i tłami",
+                "External .ttf Fonts" to "Zewnętrzne czcionki .ttf",
+                "Pick and apply custom TrueType (.ttf) fonts" to "Wybieraj i stosuj własne czcionki TrueType (.ttf)",
+                "Text Animations" to "Animacje tekstu",
+                "Character typing, particle & cursor effects" to "Efekty pisania znaków, cząsteczek i kursora",
+                "Bottom Settings Header & Back Button" to "Nagłówek i przycisk Wstecz u dołu",
+                "Move back button and settings heading to bottom" to "Przenieś przycisk Wstecz i nagłówek ustawień na dół",
+                "Custom App Names" to "Własne nazwy aplikacji",
+                "Custom launcher names for Dialer, Contacts & SMS" to "Własne nazwy w launcherze dla Telefonu, Kontaktów i SMS",
+                "Motion Blur in Animation" to "Rozmycie ruchu w animacjach",
+                "Dynamic motion blur during zoom page transitions" to "Dynamiczne rozmycie ruchu podczas przejść z powiększeniem",
+                "Custom Dialpad Button Style" to "Własny styl przycisków klawiatury",
+                "Custom button shapes, rotation & letter sizing" to "Własne kształty przycisków, obrót i rozmiar liter",
+                "Custom Contact Header" to "Własny nagłówek kontaktu",
+                "Custom photo, video or wallpaper header behind PFP" to "Własne zdjęcie, film lub tapeta w nagłówku za zdjęciem",
+                "Auto Ring Haptic" to "Automatyczne wibracje dzwonka",
+                "Beat-synced vibration matching your ringtone" to "Wibracje zsynchronizowane z rytmem dzwonka",
+                "Pattern & Password Lock" to "Blokada wzorem i hasłem",
+                "Pattern and password authentication methods" to "Metody uwierzytelniania wzorem i hasłem",
+                "Auto Speaker" to "Automatyczny głośnik",
+                "Automatically switch between loudspeaker and earpiece" to "Automatycznie przełączaj między głośnikiem a słuchawką",
+                "Confirm Placing a Call" to "Potwierdź wykonanie połączenia",
+                "Ask for confirmation before placing outgoing calls" to "Pytaj o potwierdzenie przed wykonaniem połączeń wychodzących",
+                "Contacts Hider" to "Ukrywanie kontaktów",
+                "Secret dialpad code and hidden contacts privacy tools" to "Tajny kod na klawiaturze i narzędzia prywatności kontaktów",
+                "Auto Backup" to "Automatyczna kopia zapasowa",
+                "Scheduled automatic local or folder backups" to "Zaplanowane automatyczne kopie lokalne lub w folderze",
+                "_dyn_active_remaining" to "Aktywne · pozostało {0}",
+                "_dyn_unlocked_using" to "Odblokowano za pomocą: {0}",
+                "_dyn_per_month" to "miesiąc"
+            ),
+            "fa" to mapOf(
+                "Unlock" to "بازگشایی",
+                "Unlock Features" to "بازگشایی قابلیت‌ها",
+                "Monthly, Forever plans & free trial" to "طرح‌های ماهانه، همیشگی و آزمایشی رایگان",
+                "What it unlocks?" to "چه چیزهایی باز می‌شود؟",
+                "View All The Unlockable Features" to "مشاهده تمام قابلیت‌های قابل بازگشایی",
+                "Unlock All for 1 hr" to "بازگشایی همه به مدت ۱ ساعت",
+                "Unlock All for 30 min" to "بازگشایی همه به مدت ۳۰ دقیقه",
+                "Unlock All for 10 min" to "بازگشایی همه به مدت ۱۰ دقیقه",
+                "Off · Try every feature free for 1 hr" to "خاموش · امتحان رایگان همه قابلیت‌ها برای ۱ ساعت",
+                "Off · Try every feature free for 30 min" to "خاموش · امتحان رایگان همه قابلیت‌ها برای ۳۰ دقیقه",
+                "Off · Try every feature free for 10 min" to "خاموش · امتحان رایگان همه قابلیت‌ها برای ۱۰ دقیقه",
+                "Free trial limit reached" to "محدودیت دوره آزمایشی رایگان به پایان رسید",
+                "Monthly" to "ماهانه",
+                "Forever" to "همیشگی",
+                "Monthly Plan" to "طرح ماهانه",
+                "Forever Plan" to "طرح همیشگی",
+                "Billed monthly" to "پرداخت ماهانه",
+                "One-time purchase · Forever" to "خرید یک‌باره · همیشگی",
+                "Unlocked" to "بازگشایی شد",
+                "All Features Unlocked" to "همه قابلیت‌ها بازگشایی شدند",
+                "All features are unlocked and ready on this account." to "همه قابلیت‌ها روی این حساب باز و آماده استفاده هستند.",
+                "Show Easter Egg on Settings Screens" to "نمایش سورپرایز در صفحات تنظیمات",
+                "Show banner behind top elements" to "نمایش بنر پشت عناصر بالایی",
+                "View All" to "مشاهده همه",
+                "Easter Egg" to "سورپرایز",
+                "Show banner in settings" to "نمایش بنر در تنظیمات",
+                "Locked" to "قفل‌شده",
+                "Unlockable Features" to "قابلیت‌های قابل بازگشایی",
+                "Tap any feature to open its setting" to "برای باز کردن تنظیمات روی هر قابلیت ضربه بزنید",
+                "Liquid & Blur Effects" to "جلوه‌های شیشه مایع و تاری",
+                "Material Liquid You Glass & Material Blur Effects" to "شیشه مایع Material You و جلوه‌های تاری Material",
+                "Saturated Colors" to "رنگ‌های اشباع",
+                "Rich saturated colors behind containers and backgrounds" to "رنگ‌های غنی و اشباع‌شده پشت کادرها و پس‌زمینه‌ها",
+                "External .ttf Fonts" to "فونت‌های خارجی .ttf",
+                "Pick and apply custom TrueType (.ttf) fonts" to "انتخاب و اعمال فونت‌های سفارشی TrueType (.ttf)",
+                "Text Animations" to "انیمیشن‌های متن",
+                "Character typing, particle & cursor effects" to "جلوه‌های تایپ حروف، ذرات و مکان‌نما",
+                "Bottom Settings Header & Back Button" to "سربرگ و دکمه بازگشت در پایین",
+                "Move back button and settings heading to bottom" to "انتقال دکمه بازگشت و عنوان تنظیمات به پایین",
+                "Custom App Names" to "نام‌های سفارشی برنامه",
+                "Custom launcher names for Dialer, Contacts & SMS" to "نام‌های سفارشی لانچر برای شماره‌گیر، مخاطبین و پیامک",
+                "Motion Blur in Animation" to "تاری حرکت در انیمیشن",
+                "Dynamic motion blur during zoom page transitions" to "تاری حرکتی پویا هنگام انتقال بزرگ‌نمایی صفحات",
+                "Custom Dialpad Button Style" to "سبک سفارشی دکمه‌های شماره‌گیر",
+                "Custom button shapes, rotation & letter sizing" to "شکل دکمه سفارشی، چرخش و اندازه حروف",
+                "Custom Contact Header" to "سربرگ سفارشی مخاطب",
+                "Custom photo, video or wallpaper header behind PFP" to "سربرگ عکس، ویدیو یا تصویر زمینه سفارشی پشت پروفایل",
+                "Auto Ring Haptic" to "لرزش خودکار زنگ",
+                "Beat-synced vibration matching your ringtone" to "لرزش هماهنگ با ضرب آهنگ زنگ شما",
+                "Pattern & Password Lock" to "قفل الگو و رمز عبور",
+                "Pattern and password authentication methods" to "روش‌های احراز هویت با الگو و رمز عبور",
+                "Auto Speaker" to "بلندگوی خودکار",
+                "Automatically switch between loudspeaker and earpiece" to "جابه‌جایی خودکار بین بلندگو و گوشی تلفن",
+                "Confirm Placing a Call" to "تایید برقراری تماس",
+                "Ask for confirmation before placing outgoing calls" to "درخواست تایید پیش از برقراری تماس‌های خروجی",
+                "Contacts Hider" to "پنهان‌کننده مخاطبین",
+                "Secret dialpad code and hidden contacts privacy tools" to "کد مخفی شماره‌گیر و ابزارهای حریم خصوصی مخاطبین",
+                "Auto Backup" to "پشتیبان‌گیری خودکار",
+                "Scheduled automatic local or folder backups" to "پشتیبان‌گیری خودکار زمان‌بندی‌شده محلی یا در پوشه",
+                "_dyn_active_remaining" to "فعال · {0} باقی‌مانده",
+                "_dyn_unlocked_using" to "بازگشایی‌شده با: {0}",
+                "_dyn_per_month" to "ماه"
             )
         )
     }

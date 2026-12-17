@@ -508,7 +508,7 @@ fun IconShapesScreen(
                                                 onClick = { showSolidIconsLightDialog = true },
                                                 label = {
                                                     val labelStr = if (solidIconsLightStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) "Bright" else "Dim"
-                                                    Text("Light: $labelStr")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Light: $labelStr"))
                                                 },
                                                 leadingIcon = {
                                                     Icon(
@@ -524,7 +524,7 @@ fun IconShapesScreen(
                                                 onClick = { showSolidIconsDarkDialog = true },
                                                 label = {
                                                     val labelStr = if (solidIconsDarkStyle == PreferenceManager.SOLID_ICONS_STYLE_BRIGHT) "Bright" else "Dim"
-                                                    Text("Dark: $labelStr")
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Dark: $labelStr"))
                                                 },
                                                 leadingIcon = {
                                                     Icon(

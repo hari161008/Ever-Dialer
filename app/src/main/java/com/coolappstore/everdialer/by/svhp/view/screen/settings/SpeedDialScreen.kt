@@ -337,7 +337,7 @@ fun SpeedDialScreenContent(
                 pendingContactForNumberChoice = null
                 selectedKeyToAssign = null
             },
-            title = { Text("Choose Number for ${contact.name}") },
+            title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose Number for ${contact.name}")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     contact.phoneNumbers.forEach { numOption ->
@@ -435,7 +435,7 @@ fun SpeedDialScreenContent(
                         ) {
                             Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Call $number")
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Call $number"))
                         }
                     }
 

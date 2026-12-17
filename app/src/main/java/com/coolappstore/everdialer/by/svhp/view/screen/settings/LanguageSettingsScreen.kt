@@ -241,7 +241,7 @@ fun LanguageSettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = tr("Selecting Arabic or Urdu activates Right-to-Left layout throughout the app, mirroring navigation and swipes while preserving standard dialpad keys."),
+                                text = tr("Selecting Arabic, Persian or Urdu activates Right-to-Left layout throughout the app, mirroring navigation and swipes while preserving standard dialpad keys."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 18.sp

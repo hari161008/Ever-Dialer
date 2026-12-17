@@ -687,17 +687,11 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
     val settingsSearchEntries = globalSettingsSearchEntries
     val currentAppLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
     val filteredSettingsResults = remember(settingsSearchQuery, currentAppLang) {
-        val q = settingsSearchQuery.trim()
-        if (q.isBlank()) emptyList()
-        else settingsSearchEntries.filter {
-            val trTitle = if (it.translateTitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.title, currentAppLang) else it.title
-            val trSubtitle = if (it.translateSubtitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.subtitle, currentAppLang) else it.subtitle
-            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.title, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.subtitle, q) ||
-                    (it.searchKeywords.isNotEmpty() && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.searchKeywords, q)) ||
-                    (it.translateTitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trTitle, q)) ||
-                    (it.translateSubtitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trSubtitle, q))
-        }
+        com.coolappstore.everdialer.by.svhp.view.components.filterAndRankSettingsEntries(
+            entries = settingsSearchEntries,
+            query = settingsSearchQuery,
+            appLang = currentAppLang
+        )
     }
     // The key of the setting row that should scroll into view and flash, most recently
     // requested from a search result tap. Rows read this via settingsSearchHighlight().

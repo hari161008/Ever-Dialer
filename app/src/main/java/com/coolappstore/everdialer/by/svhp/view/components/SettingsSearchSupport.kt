@@ -505,6 +505,8 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Icon-Only Bottom Bar", "UI Elements: Hide labels on the bottom navigation bar", "icon_only_bottom_bar", Icons.Outlined.Palette, GsColorIndigo) { it.navigate(NavigationSettingsScreenDestination(highlightKey = "icon_only_bottom_bar")) },
         GlobalSettingsSearchEntry("Open Dialpad by Default", "UI Elements: Launch straight into the dialpad", "open_dialpad_default", Icons.Outlined.Palette, GsColorBlue) { it.navigate(DialpadSettingsScreenDestination(highlightKey = "open_dialpad_default")) },
         GlobalSettingsSearchEntry("Show favourites in list", "UI Elements: Display favourites in a vertical list instead of grid", "favorites_in_list", Icons.Outlined.Palette, GsColorPink) { it.navigate(FavouritesSettingsScreenDestination(highlightKey = "favorites_in_list")) },
+        GlobalSettingsSearchEntry("Number of grids", "Favourites: Choose columns per row in grid view", "favorites_grid_columns", Icons.Outlined.ViewStream, GsColorBlue) { it.navigate(FavouritesSettingsScreenDestination(highlightKey = "favorites_grid_columns")) },
+        GlobalSettingsSearchEntry("Grid size", "Favourites: Adjust card and avatar size in grid view", "favorites_grid_size", Icons.Outlined.PhotoSizeSelectLarge, GsColorTeal) { it.navigate(FavouritesSettingsScreenDestination(highlightKey = "favorites_grid_size")) },
         GlobalSettingsSearchEntry("Hide Rate and Review", "Hide Rate and Review tile in settings", "hide_rate_and_review", Icons.Outlined.Palette, GsColorTeal) { it.navigate(InterfaceScreenDestination(highlightKey = "hide_rate_and_review")) },
         GlobalSettingsSearchEntry("Avatars", "Appearance: Avatar visibility, pictures, initials, colorful avatars & PFP shapes", "avatars_settings_link", Icons.Outlined.AccountCircle, GsColorPurple) { it.navigate(AvatarsSettingsScreenDestination) },
         GlobalSettingsSearchEntry("Show First Letter in Avatar", "Avatars: Fallback avatar shows a contact's initial", "avatar_first_letter", Icons.Outlined.Palette, GsColorAmber) { it.navigate(AvatarsSettingsScreenDestination) },
@@ -534,6 +536,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show Navigation Bar", "Display the system navigation bar on the incoming call screen", "incoming_show_nav_bar", Icons.Outlined.Menu, GsColorIndigo) { it.navigate(IncomingCallUIScreenDestination(highlightKey = "incoming_show_nav_bar")) },
         GlobalSettingsSearchEntry("Answer Style", "Choose between modern and classic incoming call answer style", "answer_style", Icons.Outlined.SwipeVertical, GsColorGreen) { it.navigate(AnswerStyleScreenDestination) },
         GlobalSettingsSearchEntry("Background And Contact PFP Customisation (Incoming)", "Customize background and avatar photo for incoming calls", "incoming_custom_background", Icons.Outlined.Wallpaper, GsColorPurple) { it.navigate(IncomingCallUIScreenDestination(highlightKey = "incoming_custom_background")) },
+        GlobalSettingsSearchEntry("Contact PFP Customisation (Incoming)", "Size, height position, custom avatar & text styling for incoming calls", "incoming_contact_pfp_customisation", Icons.Outlined.PhotoSizeSelectLarge, GsColorTeal, searchKeywords = "pfp height position size vertical") { it.navigate(com.ramcosta.composedestinations.generated.destinations.CustomBackgroundPickerScreenDestination(isIncoming = true, initialTab = 1)) },
         GlobalSettingsSearchEntry("Show Contact PFP", "Display caller's avatar photo over incoming call screen", "incoming_show_contact_pfp", Icons.Outlined.Contacts, GsColorCyan) { it.navigate(IncomingCallUIScreenDestination(highlightKey = "incoming_show_contact_pfp")) },
         GlobalSettingsSearchEntry("Show PFP for Non-Contacts (Incoming)", "Display avatar for incoming callers without photo", "incoming_custom_pfp_show_for_no_pfp", Icons.Outlined.Contacts, GsColorCyan) { it.navigate(IncomingCallUIScreenDestination(highlightKey = "incoming_custom_pfp_show_for_no_pfp")) },
         GlobalSettingsSearchEntry("Show Phone Number", "Display caller's phone number on incoming call screen", "incoming_show_phone_number", Icons.Outlined.Call, GsColorGreen) { it.navigate(IncomingCallUIScreenDestination(highlightKey = "incoming_show_phone_number")) },
@@ -546,6 +549,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Show Status Bar", "Display the system status bar on the ongoing call screen", "ongoing_show_status_bar", Icons.Outlined.Visibility, GsColorTeal) { it.navigate(CallerUIScreenDestination(highlightKey = "ongoing_show_status_bar")) },
         GlobalSettingsSearchEntry("Show Navigation Bar", "Display the system navigation bar on the ongoing call screen", "ongoing_show_nav_bar", Icons.Outlined.Menu, GsColorIndigo) { it.navigate(CallerUIScreenDestination(highlightKey = "ongoing_show_nav_bar")) },
         GlobalSettingsSearchEntry("Background And Contact PFP Customisation (Ongoing)", "Customize background and avatar photo for ongoing in-call screen", "ongoing_custom_background", Icons.Outlined.Wallpaper, GsColorPurple) { it.navigate(CallerUIScreenDestination(highlightKey = "ongoing_custom_background")) },
+        GlobalSettingsSearchEntry("Contact PFP Customisation (Ongoing)", "Size, height position, custom avatar & text styling for ongoing calls", "ongoing_contact_pfp_customisation", Icons.Outlined.PhotoSizeSelectLarge, GsColorTeal, searchKeywords = "pfp height position size vertical") { it.navigate(com.ramcosta.composedestinations.generated.destinations.CustomBackgroundPickerScreenDestination(isIncoming = false, initialTab = 1)) },
         GlobalSettingsSearchEntry("Show Contact PFP in Ongoing Call", "Display contact avatar photo on ongoing call screen", "ongoing_show_contact_pfp", Icons.Outlined.Contacts, GsColorCyan) { it.navigate(CallerUIScreenDestination(highlightKey = "ongoing_show_contact_pfp")) },
         GlobalSettingsSearchEntry("Show PFP for Non-Contacts (Ongoing)", "Display avatar on ongoing call screen for callers without photo", "ongoing_custom_pfp_show_for_no_pfp", Icons.Outlined.Contacts, GsColorCyan) { it.navigate(CallerUIScreenDestination(highlightKey = "ongoing_custom_pfp_show_for_no_pfp")) },
         GlobalSettingsSearchEntry("Show Phone Number in Ongoing Call", "Display phone number on ongoing call screen", "ongoing_show_phone_number", Icons.Outlined.Call, GsColorGreen) { it.navigate(CallerUIScreenDestination(highlightKey = "ongoing_show_phone_number")) },
@@ -553,7 +557,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         // ── Languages ────────────────────────────────────────────────────────
         GlobalSettingsSearchEntry(
             title = "Languages",
-            subtitle = "System default, English, Hindi, Spanish, Russian, Chinese & 20 more",
+            subtitle = "System default, English, Hindi, Spanish, Russian, Chinese & 22 more",
             key = "app_language",
             icon = Icons.Outlined.Translate,
             iconContainerColor = GsColorTeal,
@@ -651,6 +655,53 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
  *  so the same search box can be dropped onto any settings page. */
 fun buildGlobalSettingsSearchEntries(): List<GlobalSettingsSearchEntry> = globalSettingsSearchEntries
 
+fun filterAndRankSettingsEntries(
+    entries: List<GlobalSettingsSearchEntry>,
+    query: String,
+    appLang: String
+): List<GlobalSettingsSearchEntry> {
+    val q = query.trim()
+    if (q.isBlank()) return emptyList()
+    val indexedQuery = com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchQuery(q)
+    if (indexedQuery.norm.isEmpty()) return emptyList()
+
+    return entries.mapNotNull { entry ->
+        val trTitle = if (entry.translateTitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(entry.title, appLang) else entry.title
+        val trSubtitle = if (entry.translateSubtitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(entry.subtitle, appLang) else entry.subtitle
+
+        val titleScore = com.coolappstore.everdialer.by.svhp.controller.util.fuzzySearchScore(
+            com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchText(entry.title),
+            indexedQuery
+        )
+        val trTitleScore = if (entry.translateTitle && trTitle != entry.title) {
+            com.coolappstore.everdialer.by.svhp.controller.util.fuzzySearchScore(
+                com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchText(trTitle),
+                indexedQuery
+            )
+        } else null
+        val subScore = com.coolappstore.everdialer.by.svhp.controller.util.fuzzySearchScore(
+            com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchText(entry.subtitle),
+            indexedQuery
+        )?.let { (it - 400).coerceAtLeast(1) }
+        val trSubScore = if (entry.translateSubtitle && trSubtitle != entry.subtitle) {
+            com.coolappstore.everdialer.by.svhp.controller.util.fuzzySearchScore(
+                com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchText(trSubtitle),
+                indexedQuery
+            )?.let { (it - 400).coerceAtLeast(1) }
+        } else null
+        val kwScore = if (entry.searchKeywords.isNotEmpty()) {
+            com.coolappstore.everdialer.by.svhp.controller.util.fuzzySearchScore(
+                com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchText(entry.searchKeywords),
+                indexedQuery
+            )?.let { (it - 600).coerceAtLeast(1) }
+        } else null
+
+        val best = maxOf(titleScore ?: -1, trTitleScore ?: -1, subScore ?: -1, trSubScore ?: -1, kwScore ?: -1)
+        if (best >= 0) entry to best else null
+    }.sortedByDescending { it.second }
+        .map { it.first }
+}
+
 /**
  * A "Search settings" box that can be dropped as the first item on any settings page (main
  * Settings screen included, in principle, though it has its own richer local search). Typing
@@ -663,17 +714,7 @@ fun SettingsSearchEntryPoint(navigator: DestinationsNavigator, modifier: Modifie
     val appLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
     val entries = globalSettingsSearchEntries
     val filtered = remember(query, appLang) {
-        val q = query.trim()
-        if (q.isBlank()) emptyList()
-        else entries.filter {
-            val trTitle = if (it.translateTitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.title, appLang) else it.title
-            val trSubtitle = if (it.translateSubtitle) com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(it.subtitle, appLang) else it.subtitle
-            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.title, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.subtitle, q) ||
-                    (it.searchKeywords.isNotEmpty() && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(it.searchKeywords, q)) ||
-                    (it.translateTitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trTitle, q)) ||
-                    (it.translateSubtitle && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(trSubtitle, q))
-        }.take(16)
+        filterAndRankSettingsEntries(entries, query, appLang)
     }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current

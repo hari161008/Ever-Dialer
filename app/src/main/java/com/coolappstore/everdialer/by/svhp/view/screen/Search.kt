@@ -47,14 +47,25 @@ import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
 import com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
+import com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
+import com.coolappstore.everdialer.by.svhp.controller.util.ContactsHiderManager
+import com.coolappstore.everdialer.by.svhp.controller.util.IndexedSearchText
+import com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteEntry
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.SearchHistoryManager
 import com.coolappstore.everdialer.by.svhp.controller.util.formatCallLogDate
 import com.coolappstore.everdialer.by.svhp.controller.util.formatTimeOnly
+import com.coolappstore.everdialer.by.svhp.controller.util.fuzzySearchScore
 import com.coolappstore.everdialer.by.svhp.controller.util.normalizeNumberDigits
+import com.coolappstore.everdialer.by.svhp.controller.util.normalizePhoneCleanWithPlus
+import com.coolappstore.everdialer.by.svhp.controller.util.normalizePhoneDigitsOnly
 import com.coolappstore.everdialer.by.svhp.controller.util.numbersLikelyMatch
+import com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchQuery
+import com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchText
+import com.coolappstore.everdialer.by.svhp.controller.util.scoreNoteOrSnippet
+import com.coolappstore.everdialer.by.svhp.controller.util.scorePhoneNumberMatch
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.view.components.*
@@ -83,20 +94,6 @@ import org.koin.compose.viewmodel.koinActivityViewModel
 
 import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLauncher
-
-/**
- * Matches note text against a query loosely: words can appear in any order and punctuation is
- * ignored, so a note like "today 5:30 pm" is still found by "pm today" or "5 30". Falls back to
- * a plain substring check for a single-token query so simple searches behave as before.
- */
-private fun matchesNoteQuery(text: String, query: String): Boolean {
-    if (query.isBlank()) return false
-    fun normalize(s: String) = s.lowercase().map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("")
-    val normalizedText = normalize(text)
-    val tokens = normalize(query).split(" ").filter { it.isNotBlank() }
-    if (tokens.isEmpty()) return text.contains(query, ignoreCase = true)
-    return tokens.all { normalizedText.contains(it) }
-}
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Destination<RootGraph>(style = com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle::class)
@@ -191,13 +188,17 @@ fun ContactSearchContent(
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val callLogVM: CallLogViewModel = koinActivityViewModel()
     val smsVM: SmsViewModel = koinActivityViewModel()
-    val contacts by contactsVM.displayedContacts.collectAsState()
+    val allContacts by contactsVM.allContacts.collectAsState()
     val callLogs by callLogVM.allCallLogs.collectAsState()
     val recordings by AppFeatures.rememberRecordings()
     val contactGroups by contactsVM.contactGroups.collectAsState()
     val smsConversations by smsVM.conversations.collectAsState()
 
     val settingsVer by prefs.settingsChanged.collectAsState()
+    val hiddenContactIds = remember(settingsVer) { ContactsHiderManager.getHiddenIds(prefs) }
+    val contacts = remember(allContacts, hiddenContactIds) {
+        if (hiddenContactIds.isEmpty()) allContacts else allContacts.filter { it.id !in hiddenContactIds }
+    }
     val isScrollAnimEnabled = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true) }
     val use24HourTime = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CALL_TIME_FORMAT_24H, false) }
     val hiddenGroupIds = remember(settingsVer) { prefs.getHiddenContactGroupIds() }
@@ -308,17 +309,24 @@ fun ContactSearchContent(
 
     // ── Precomputed search index over `contacts` ────────────────────────────────────────────
     // Built only when the contacts list itself changes (cold start / cache refresh) instead of
-    // on every keystroke. This is what keeps typing instant even with 2,500+ contacts — a
-    // keystroke now does a cheap `contains` over already-lowercased/normalized strings instead
-    // of re-lowercasing every contact's name and re-stripping spaces from every phone number on
-    // every single character typed.
-    data class IndexedContact(val contact: Contact, val nameLower: String, val numbersNormalized: List<String>)
+    // on every keystroke, keeping typing instant even with 2,500+ contacts.
+    data class IndexedPhone(val digitsOnly: String, val cleanWithPlus: String)
+    data class IndexedContact(
+        val contact: Contact,
+        val nameIndex: IndexedSearchText,
+        val phones: List<IndexedPhone>
+    )
     val contactIndex = remember(contacts) {
         contacts.map { c ->
             IndexedContact(
                 contact = c,
-                nameLower = c.name.lowercase(),
-                numbersNormalized = c.phoneNumbers.map { it.replace(" ", "") }
+                nameIndex = precomputeSearchText(c.name),
+                phones = c.phoneNumbers.map { num ->
+                    IndexedPhone(
+                        digitsOnly = normalizePhoneDigitsOnly(num),
+                        cleanWithPlus = normalizePhoneCleanWithPlus(num)
+                    )
+                }
             )
         }
     }
@@ -332,17 +340,47 @@ fun ContactSearchContent(
         }
     }
 
+    val appLang = LocalAppLanguage.current
     val globalSettings = remember { buildGlobalSettingsSearchEntries() }
+    data class IndexedSettingEntry(
+        val entry: GlobalSettingsSearchEntry,
+        val titleIndex: IndexedSearchText,
+        val subtitleIndex: IndexedSearchText,
+        val keywordsIndex: IndexedSearchText?,
+        val trTitleIndex: IndexedSearchText?,
+        val trSubtitleIndex: IndexedSearchText?
+    )
+    val settingsIndex = remember(globalSettings, appLang) {
+        globalSettings.map { entry ->
+            val trTitle = if (entry.translateTitle) AppStrings.get(entry.title, appLang) else entry.title
+            val trSubtitle = if (entry.translateSubtitle) AppStrings.get(entry.subtitle, appLang) else entry.subtitle
+            IndexedSettingEntry(
+                entry = entry,
+                titleIndex = precomputeSearchText(entry.title),
+                subtitleIndex = precomputeSearchText(entry.subtitle),
+                keywordsIndex = if (entry.searchKeywords.isNotBlank()) precomputeSearchText(entry.searchKeywords) else null,
+                trTitleIndex = if (entry.translateTitle && trTitle != entry.title) precomputeSearchText(trTitle) else null,
+                trSubtitleIndex = if (entry.translateSubtitle && trSubtitle != entry.subtitle) precomputeSearchText(trSubtitle) else null
+            )
+        }
+    }
+
+    var prevQueryForScroll by rememberSaveable { mutableStateOf(query) }
+    LaunchedEffect(query) {
+        if (query != prevQueryForScroll) {
+            prevQueryForScroll = query
+            if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) {
+                listState.scrollToItem(0)
+            }
+        }
+    }
 
     // ── Synchronous, same-frame search ──────────────────────────────────────────────────────
     // Deliberately NOT a LaunchedEffect/coroutine + mutableStateOf combo: that pattern always
     // renders one extra frame with the *previous* (often empty) results before the new ones
-    // land, which is exactly the "flashes no results for a moment" bug. Filtering here runs
-    // directly inside composition via `remember`, keyed on the query and data it depends on, so
-    // the results list used below is always correct on the very first frame that reflects the
-    // new keystroke — nothing to await, nothing to flicker. It's cheap enough to be instant even
-    // for large contact lists because it reuses the precomputed, already-lowercased/normalized
-    // `contactIndex` above instead of re-processing every contact on every character.
+    // land, which is exactly the "flashes no results for a moment" bug. Filtering & relevance
+    // ranking run directly inside composition via `remember`, keyed on the query and precomputed
+    // indexes so every result is returned and ranked by relevance on the very first frame.
     data class SearchResults(
         val contacts: List<Contact>,
         val nonContacts: List<CallLogEntry>,
@@ -354,9 +392,9 @@ fun ContactSearchContent(
         val settings: List<GlobalSettingsSearchEntry>
     )
     val emptySearchResults = remember { SearchResults(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList()) }
-    val searchResults = remember(query, contactIndex, callLogs, smsConversations, allNotes, recordings, visibleContactGroups, globalSettings, filterState) {
-        val q = query
-        if (q.isBlank()) {
+    val searchResults = remember(query, contactIndex, callLogs, smsConversations, allNotes, recordings, visibleContactGroups, settingsIndex, filterState) {
+        val q = query.trim()
+        if (q.isEmpty()) {
             return@remember if (filterState.groups && visibleContactGroups.isNotEmpty()) {
                 SearchResults(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), visibleContactGroups, emptyList())
             } else {
@@ -364,14 +402,29 @@ fun ContactSearchContent(
             }
         }
 
-        val qLower = q.lowercase()
-        val qDigits = q.replace(" ", "")
+        val indexedQuery = precomputeSearchQuery(q)
+        if (indexedQuery.norm.isEmpty()) {
+            return@remember emptySearchResults
+        }
 
         val fc = if (!filterState.contacts) emptyList()
-        else contactIndex.filter { entry ->
-            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.contact.name, q) ||
-                    entry.numbersNormalized.any { it.contains(qDigits) }
-        }.map { it.contact }
+        else contactIndex.mapNotNull { entry ->
+            val nameScore = fuzzySearchScore(entry.nameIndex, indexedQuery)
+            var bestPhoneScore: Int? = null
+            if (indexedQuery.isPhoneLike) {
+                for (p in entry.phones) {
+                    val ps = scorePhoneNumberMatch(p.digitsOnly, p.cleanWithPlus, indexedQuery)
+                    if (ps != null && (bestPhoneScore == null || ps > bestPhoneScore)) {
+                        bestPhoneScore = ps
+                    }
+                }
+            }
+            val score = maxOf(nameScore ?: -1, bestPhoneScore ?: -1)
+            if (score >= 0) Pair(entry, score) else null
+        }.sortedWith(
+            compareByDescending<Pair<IndexedContact, Int>> { it.second }
+                .thenBy { it.first.nameIndex.norm }
+        ).map { it.first.contact }
 
         // Numbers that show up in the call log but aren't saved as a contact — i.e. what
         // "Non contacts" in the Filter menu refers to. Deduplicated by normalized number,
@@ -386,52 +439,102 @@ fun ContactSearchContent(
                         .ifBlank { entry.number }
                     seen.putIfAbsent(key, entry)
                 }
-            seen.values.filter { entry ->
-                entry.number.replace(" ", "").contains(qDigits) ||
-                        (entry.isCallerIdName && entry.name != null && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.name, q))
-            }
+            seen.values.mapNotNull { entry ->
+                val phoneScore = scorePhoneNumberMatch(
+                    phoneDigitsOnly = normalizePhoneDigitsOnly(entry.number),
+                    phoneCleanWithPlus = normalizePhoneCleanWithPlus(entry.number),
+                    query = indexedQuery
+                )
+                val nameScore = if (entry.isCallerIdName && !entry.name.isNullOrBlank()) {
+                    fuzzySearchScore(precomputeSearchText(entry.name), indexedQuery)
+                } else null
+                val score = maxOf(phoneScore ?: -1, nameScore ?: -1)
+                if (score >= 0) entry to score else null
+            }.sortedByDescending { it.second }
+                .map { it.first }
         }
 
         val srSms = if (!filterState.sms) emptyList()
-        else smsConversations.filter { conv ->
-            (conv.contactName != null && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(conv.contactName, q)) ||
-                    conv.address.replace(" ", "").contains(qDigits) ||
-                    conv.snippet.contains(q, ignoreCase = true)
-        }
+        else smsConversations.mapNotNull { conv ->
+            val nameScore = conv.contactName?.let { fuzzySearchScore(precomputeSearchText(it), indexedQuery) }
+            val addrPhoneScore = scorePhoneNumberMatch(
+                phoneDigitsOnly = normalizePhoneDigitsOnly(conv.address),
+                phoneCleanWithPlus = normalizePhoneCleanWithPlus(conv.address),
+                query = indexedQuery
+            )
+            // Alphanumeric sender IDs (e.g. bank/service names) when query is text
+            val addrTextScore = if (!indexedQuery.isPhoneLike) {
+                fuzzySearchScore(precomputeSearchText(conv.address), indexedQuery)
+            } else null
+            val snippetScore = scoreNoteOrSnippet(conv.snippet, indexedQuery)?.let { (it - 1_500).coerceAtLeast(1) }
+            val score = maxOf(nameScore ?: -1, addrPhoneScore ?: -1, addrTextScore ?: -1, snippetScore ?: -1)
+            if (score >= 0) conv to score else null
+        }.sortedByDescending { it.second }
+            .map { it.first }
 
         // Notes attached to a contact/number (from the call screen or contact info screen).
         val cnr = if (!filterState.contactNotes) emptyList()
-        else allNotes.filter { note ->
-            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(note.contactName, q) ||
-                    note.phoneNumber.contains(q.filter { c -> c.isDigit() || c == '+' }.ifEmpty { q }, ignoreCase = true) ||
-                    matchesNoteQuery(note.content, q)
-        }
+        else allNotes.mapNotNull { note ->
+            val nameScore = fuzzySearchScore(precomputeSearchText(note.contactName), indexedQuery)
+            val phoneScore = scorePhoneNumberMatch(
+                phoneDigitsOnly = normalizePhoneDigitsOnly(note.phoneNumber),
+                phoneCleanWithPlus = normalizePhoneCleanWithPlus(note.phoneNumber),
+                query = indexedQuery
+            )
+            val contentScore = scoreNoteOrSnippet(note.content, indexedQuery)?.let { (it - 1_000).coerceAtLeast(1) }
+            val score = maxOf(nameScore ?: -1, phoneScore ?: -1, contentScore ?: -1)
+            if (score >= 0) note to score else null
+        }.sortedByDescending { it.second }
+            .map { it.first }
 
         // Notes attached to individual call recordings (call recorder's playback screen).
-        val rnr = if (!filterState.recordingNotes) emptyList()
-        else recordings.filter { it.noteText.isNotBlank() && matchesNoteQuery(it.noteText, q) }
+        val rnrScored = if (!filterState.recordingNotes) emptyList()
+        else recordings.mapNotNull { rec ->
+            if (rec.noteText.isBlank()) null
+            else scoreNoteOrSnippet(rec.noteText, indexedQuery)?.let { rec to it }
+        }.sortedByDescending { it.second }
+        val rnr = rnrScored.map { it.first }
+        val rnrUris = rnr.mapTo(HashSet(rnr.size)) { it.uri }
 
         // The call recordings themselves — matched by the caller's name/number rather than
         // by note content (that's `rnr` above). Excludes anything already counted there so
         // the same recording doesn't show up twice under two different headings.
         val rr = if (!filterState.recordings) emptyList()
-        else recordings.filter { rec ->
-            val cName = rec.contactName
-            rec !in rnr &&
-                    ((cName != null && com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(cName, q)) ||
-                            rec.phoneNumber.replace(" ", "").contains(qDigits))
-        }
+        else recordings.mapNotNull { rec ->
+            if (rec.uri in rnrUris) null
+            else {
+                val cName = rec.contactName
+                val nameScore = if (!cName.isNullOrBlank()) fuzzySearchScore(precomputeSearchText(cName), indexedQuery) else null
+                val phoneScore = scorePhoneNumberMatch(
+                    phoneDigitsOnly = normalizePhoneDigitsOnly(rec.phoneNumber),
+                    phoneCleanWithPlus = normalizePhoneCleanWithPlus(rec.phoneNumber),
+                    query = indexedQuery
+                )
+                val score = maxOf(nameScore ?: -1, phoneScore ?: -1)
+                if (score >= 0) rec to score else null
+            }
+        }.sortedByDescending { it.second }
+            .map { it.first }
 
         val gr = if (!filterState.groups) emptyList()
-        else visibleContactGroups.filter { group ->
-            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(group.name, q)
-        }
+        else visibleContactGroups.mapNotNull { group ->
+            fuzzySearchScore(precomputeSearchText(group.name), indexedQuery)?.let { group to it }
+        }.sortedWith(
+            compareByDescending<Pair<com.coolappstore.everdialer.by.svhp.modal.data.ContactGroup, Int>> { it.second }
+                .thenBy { it.first.name.lowercase() }
+        ).map { it.first }
 
         val sr = if (!filterState.settings) emptyList()
-        else globalSettings.filter { entry ->
-            com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.title, q) ||
-                    com.coolappstore.everdialer.by.svhp.controller.util.matchesFuzzySearch(entry.subtitle, q)
-        }
+        else settingsIndex.mapNotNull { item ->
+            val titleScore = fuzzySearchScore(item.titleIndex, indexedQuery)
+            val trTitleScore = item.trTitleIndex?.let { fuzzySearchScore(it, indexedQuery) }
+            val subScore = fuzzySearchScore(item.subtitleIndex, indexedQuery)?.let { (it - 400).coerceAtLeast(1) }
+            val trSubScore = item.trSubtitleIndex?.let { fuzzySearchScore(it, indexedQuery)?.let { s -> (s - 400).coerceAtLeast(1) } }
+            val kwScore = item.keywordsIndex?.let { fuzzySearchScore(it, indexedQuery)?.let { s -> (s - 600).coerceAtLeast(1) } }
+            val score = maxOf(titleScore ?: -1, trTitleScore ?: -1, subScore ?: -1, trSubScore ?: -1, kwScore ?: -1)
+            if (score >= 0) item.entry to score else null
+        }.sortedByDescending { it.second }
+            .map { it.first }
 
         SearchResults(fc, ncr, srSms, cnr, rnr, rr, gr, sr)
     }

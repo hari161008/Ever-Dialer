@@ -67,15 +67,6 @@ class CallService : InCallService() {
     private val contactsRepository: IContactsRepository by inject()
     private val prefs: PreferenceManager by inject()
 
-    // Bug fix: the ongoing-call notification's elapsed-time display was driven off whatever
-    // System.currentTimeMillis() happened to be at the moment updateNotification() rebuilt the
-    // notification (setWhen() was never set, so NotificationCompat.Builder defaulted it to
-    // "now"). updateNotification() gets called for lots of things besides the call actually
-    // connecting — mute toggle, speaker toggle, held-call updates — so every one of those
-    // silently reset the notification's start time and made the displayed call duration drift
-    // away from the real one. This map remembers the real moment each call became ACTIVE once,
-    // so every later rebuild reuses that same timestamp instead of a fresh "now".
-    private val callConnectTimes = mutableMapOf<Call, Long>()
     private val callRingStartTimes = mutableMapOf<Call, Long>()
     private val callAnsweredSet = mutableSetOf<Call>()
     private val handledCallEndedPopups = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Call, Boolean>())
@@ -432,6 +423,44 @@ class CallService : InCallService() {
         private var instance: CallService? = null
 
         @Volatile private var isMerging = false
+
+        private val callConnectTimes = java.util.concurrent.ConcurrentHashMap<Call, Long>()
+
+        /**
+         * Records the moment a call first enters a connected state (ACTIVE/HOLDING) if not already
+         * recorded. Never records during DIALING, CONNECTING, or RINGING so pre-answer ring time
+         * never leaks into talk duration.
+         */
+        fun recordCallConnectedIfNeeded(call: Call) {
+            val state = call.state
+            if (state != Call.STATE_ACTIVE && state != Call.STATE_HOLDING) return
+            if (callConnectTimes.containsKey(call)) return
+            val detailsConnect = call.details?.connectTimeMillis?.takeIf { it > 0L }
+            val childConnect = call.children
+                .mapNotNull { it.details?.connectTimeMillis?.takeIf { t -> t > 0L } ?: callConnectTimes[it] }
+                .minOrNull()
+            callConnectTimes.putIfAbsent(call, detailsConnect ?: childConnect ?: System.currentTimeMillis())
+        }
+
+        /**
+         * Single authoritative connect timestamp (in [System.currentTimeMillis] wall-clock ms) used
+         * by [CallActivity], the ongoing-call notification chronometer, and the system status-bar
+         * call pill so all three display the exact same talk duration. Returns `0L` while the call
+         * has not connected yet (ringing, dialing, connecting).
+         */
+        fun getConnectTimeMillis(call: Call): Long {
+            val state = call.state
+            if (state != Call.STATE_ACTIVE && state != Call.STATE_HOLDING) return 0L
+            val detailsConnect = call.details?.connectTimeMillis?.takeIf { it > 0L }
+            if (detailsConnect != null) {
+                callConnectTimes[call] = detailsConnect
+                return detailsConnect
+            }
+            val childConnect = call.children
+                .mapNotNull { it.details?.connectTimeMillis?.takeIf { t -> t > 0L } ?: callConnectTimes[it] }
+                .minOrNull()
+            return callConnectTimes.getOrPut(call) { childConnect ?: System.currentTimeMillis() }
+        }
 
         fun setMuted(muted: Boolean) {
             instance?.let { service ->
@@ -973,7 +1002,7 @@ class CallService : InCallService() {
                 com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
                 if (state == Call.STATE_ACTIVE) {
                     callAnsweredSet.add(call)
-                    callConnectTimes.getOrPut(call) { System.currentTimeMillis() }
+                    recordCallConnectedIfNeeded(call)
                     com.coolappstore.everdialer.by.svhp.feature.AppFeatures.onCallAnswered(this@CallService)
                 }
                 applyDefaultAudioRouting(call)
@@ -1060,7 +1089,7 @@ class CallService : InCallService() {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             } else if (state == Call.STATE_ACTIVE) {
                 callAnsweredSet.add(call)
-                callConnectTimes.getOrPut(call) { System.currentTimeMillis() }
+                recordCallConnectedIfNeeded(call)
             }
             _heldCallSession.value = CallSession(call, state)
             if (state == Call.STATE_DISCONNECTED) {
@@ -1094,7 +1123,7 @@ class CallService : InCallService() {
             } else if (state == Call.STATE_ACTIVE) {
                 com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
                 callAnsweredSet.add(call)
-                callConnectTimes.getOrPut(call) { System.currentTimeMillis() }
+                recordCallConnectedIfNeeded(call)
                 _incomingCallSession.value = null
                 _currentCallSession.value = CallSession(call, state)
                 updateNotification(call)
@@ -1431,6 +1460,9 @@ class CallService : InCallService() {
             return
         }
         if (call.state == Call.STATE_DIALING || call.state == Call.STATE_CONNECTING || call.state == Call.STATE_ACTIVE) {
+            if (call.state == Call.STATE_ACTIVE) {
+                recordCallConnectedIfNeeded(call)
+            }
             applyDefaultAudioRouting(call)
         }
         updateNotification(call)
@@ -1597,12 +1629,12 @@ class CallService : InCallService() {
         val isFullScreenIncoming = isRinging && prefs.getBoolean(PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS, false)
         val channelId = if (isRinging && !isFullScreenIncoming) CHANNEL_INCOMING_ID else CHANNEL_ID
 
-        // Use the call's real, authoritative connect time from Telecom (the same source
-        // CallActivity's on-screen timer already trusts) — not "now" — so the notification's
-        // elapsed-time chronometer stays correct across every later rebuild (mute/speaker
-        // toggles, held-call updates, etc.) instead of restarting from zero each time.
-        val connectTime = call.details?.connectTimeMillis?.takeIf { it > 0L }
-            ?: callConnectTimes.getOrPut(call) { System.currentTimeMillis() }
+        // Only show a running chronometer once the call is actually connected (ACTIVE/HOLDING),
+        // using the shared authoritative connect timestamp so the call screen, notification, and
+        // system status-bar call pill stay completely synchronized.
+        val isConnected = call.state == Call.STATE_ACTIVE || call.state == Call.STATE_HOLDING
+        val connectTime = if (isConnected) getConnectTimeMillis(call) else 0L
+        val showChronometer = isConnected && connectTime > 0L
 
         val silencePi = PendingIntent.getService(this, 8,
             Intent(this, CallService::class.java).apply { action = "SILENCE_CALL" },
@@ -1610,7 +1642,7 @@ class CallService : InCallService() {
 
         val isDualSim = prefs.getActiveSimCount() >= 2
         val simSlot = if (isDualSim) getSimSlotForCall(this, call) else -1
-        val contentText = buildCallNotificationContentText(this, isRinging, isDualSim, simSlot)
+        val contentText = buildCallNotificationContentText(this, call.state, isDualSim, simSlot)
 
         val builder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(currentCallSmallIcon())
@@ -1636,9 +1668,9 @@ class CallService : InCallService() {
             .setDefaults(0)
             .setVibrate(longArrayOf(0L))
             .setOnlyAlertOnce(true)
-            .setWhen(connectTime)
-            .setShowWhen(!isRinging)
-            .setUsesChronometer(!isRinging)
+            .setWhen(if (showChronometer) connectTime else 0L)
+            .setShowWhen(showChronometer)
+            .setUsesChronometer(showChronometer)
             .setStyle(
                 if (isRinging) NotificationCompat.CallStyle.forIncomingCall(person, declinePi, answerPi)
                 else           NotificationCompat.CallStyle.forOngoingCall(person, declinePi)
@@ -1765,13 +1797,17 @@ class CallService : InCallService() {
 
     private fun buildCallNotificationContentText(
         context: Context,
-        isRinging: Boolean,
+        callState: Int,
         isDualSim: Boolean,
         simSlot: Int
     ): CharSequence {
-        val baseText = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(
-            if (isRinging) "Incoming call" else "Active call"
-        )
+        val statusLabel = when (callState) {
+            Call.STATE_RINGING -> "Incoming call"
+            Call.STATE_DIALING, Call.STATE_CONNECTING -> "Calling"
+            Call.STATE_HOLDING -> "On Hold"
+            else -> "Active call"
+        }
+        val baseText = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(statusLabel)
         if (!isDualSim || simSlot !in 0..1) return baseText
 
         val simTag = "SIM ${simSlot + 1}"

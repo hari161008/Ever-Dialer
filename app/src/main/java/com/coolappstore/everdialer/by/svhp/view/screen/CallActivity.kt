@@ -922,6 +922,7 @@ private data class CallBackgroundConfig(
     val pfpExceptPfp: Boolean = true,
     val pfpShowForNoPfp: Boolean = true,
     val pfpSize: Float = 0.5f,
+    val pfpVerticalOffset: Float = 0f,
     val pfpShape: String = "circle",
     val animatePfpShape: Boolean = false
 )
@@ -1865,11 +1866,22 @@ fun ExpressiveCallScreen(
     val acceptScale = if (wasRinging && callAnswered) lerp(0.97f, 1f, answerProgress) else 1f
     val acceptAlpha = if (wasRinging && callAnswered) lerp(0.88f, 1f, answerProgress) else 1f
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            val connectTime = call.details?.connectTimeMillis ?: 0L
-            callDuration = if (connectTime > 0L) (System.currentTimeMillis() - connectTime) / 1000L else 0L
-            delay(500)
+    LaunchedEffect(call, callState) {
+        if (callState == Call.STATE_ACTIVE || callState == Call.STATE_HOLDING) {
+            while (true) {
+                val connectTime = CallService.getConnectTimeMillis(call)
+                if (connectTime > 0L) {
+                    val elapsedMs = (System.currentTimeMillis() - connectTime).coerceAtLeast(0L)
+                    callDuration = elapsedMs / 1000L
+                    val nextTickDelay = (1000L - (elapsedMs % 1000L)).coerceIn(50L, 1000L)
+                    delay(nextTickDelay)
+                } else {
+                    callDuration = 0L
+                    delay(250L)
+                }
+            }
+        } else {
+            callDuration = 0L
         }
     }
 
@@ -1992,6 +2004,7 @@ fun ExpressiveCallScreen(
         val defaultPfpExceptPfp = if (isForIncoming) prefs?.getBoolean(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_EXCEPT_PFP, false) else prefs?.getBoolean(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_EXCEPT_PFP, false)
         val defaultPfpShowForNoPfp = if (isForIncoming) prefs?.getBoolean(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHOW_FOR_NO_PFP, true) else prefs?.getBoolean(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHOW_FOR_NO_PFP, true)
         val defaultPfpSize = if (isForIncoming) prefs?.getFloat(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SIZE, 0.5f) else prefs?.getFloat(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SIZE, 0.5f)
+        val defaultPfpVerticalOffset = if (isForIncoming) prefs?.getFloat(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_VERTICAL_OFFSET, 0f) else prefs?.getFloat(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_VERTICAL_OFFSET, 0f)
         val defaultPfpShape = if (isForIncoming) prefs?.getString(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHAPE, "circle") else prefs?.getString(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHAPE, "circle")
         val defaultPfpShapeAnimate = if (isForIncoming) prefs?.getBoolean(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHAPE_ANIMATE, false) ?: false else prefs?.getBoolean(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHAPE_ANIMATE, false) ?: false
 
@@ -2009,6 +2022,7 @@ fun ExpressiveCallScreen(
         val pfpExceptPfp = if (isContactSpecific && prefs?.contains("${prefix}_custom_pfp_except_pfp") == true) prefs.getBoolean("${prefix}_custom_pfp_except_pfp", defaultPfpExceptPfp ?: false) else (defaultPfpExceptPfp ?: false)
         val pfpShowForNoPfp = if (isContactSpecific && prefs?.contains("${prefix}_custom_pfp_show_for_no_pfp") == true) prefs.getBoolean("${prefix}_custom_pfp_show_for_no_pfp", defaultPfpShowForNoPfp ?: true) else (defaultPfpShowForNoPfp ?: true)
         val pfpSize = if (isContactSpecific && prefs?.contains("${prefix}_custom_pfp_size") == true) prefs.getFloat("${prefix}_custom_pfp_size", defaultPfpSize ?: 0.5f) else (defaultPfpSize ?: 0.5f)
+        val pfpVerticalOffset = (if (isContactSpecific && prefs?.contains("${prefix}_custom_pfp_vertical_offset") == true) prefs.getFloat("${prefix}_custom_pfp_vertical_offset", defaultPfpVerticalOffset ?: 0f) else (defaultPfpVerticalOffset ?: 0f)).coerceIn(-1f, 1f)
         val pfpShape = if (isContactSpecific && prefs?.contains("${prefix}_custom_pfp_shape") == true) prefs.getString("${prefix}_custom_pfp_shape", defaultPfpShape ?: "circle") ?: (defaultPfpShape ?: "circle") else (defaultPfpShape ?: "circle")
         val pfpShapeAnimate = if (isContactSpecific && prefs?.contains("${prefix}_custom_pfp_shape_animate") == true) prefs.getBoolean("${prefix}_custom_pfp_shape_animate", defaultPfpShapeAnimate) else defaultPfpShapeAnimate
 
@@ -2050,6 +2064,7 @@ fun ExpressiveCallScreen(
             pfpExceptPfp = pfpExceptPfp,
             pfpShowForNoPfp = pfpShowForNoPfp,
             pfpSize = pfpSize,
+            pfpVerticalOffset = pfpVerticalOffset,
             pfpShape = pfpShape,
             animatePfpShape = pfpShapeAnimate
         )
@@ -2527,8 +2542,10 @@ fun ExpressiveCallScreen(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentAlignment = Alignment.Center
                     ) {
+                        val lsShouldShowAvatar = showContactPfp && (!photoUri.isNullOrEmpty() || currentBgConfig.pfpShowForNoPfp || currentBgConfig.hasCustomPfp || isMultiCallDisplay)
+                        val lsVOffset = if (lsShouldShowAvatar) (currentBgConfig.pfpVerticalOffset.coerceIn(-1f, 1f) * 60f).dp else 0.dp
                         Column(
-                            modifier = Modifier.fillMaxSize().padding(24.dp),
+                            modifier = Modifier.fillMaxSize().padding(24.dp).offset(y = lsVOffset),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -2794,14 +2811,25 @@ fun ExpressiveCallScreen(
                         .scale(acceptScale)
                         .alpha(acceptAlpha)
                 ) {
-                    // ── Top: caller info — absolutely top-anchored, never affected by bottom content ──
+                    // ── Top: caller info — top-anchored, with user-adjustable PFP height ──
                     val isIncomingRinging = isIncomingMode
+                    val baseTopPadding = if (isIncomingRinging) (if (showContactPfp) 130.dp else 180.dp) else (if (showContactPfp) 100.dp else 140.dp)
+                    val pfpVOffset = currentBgConfig.pfpVerticalOffset.coerceIn(-1f, 1f)
+                    val callerTopPadding = if (showContactPfp) {
+                        if (pfpVOffset < 0f) {
+                            androidx.compose.ui.unit.lerp(baseTopPadding, 12.dp, -pfpVOffset)
+                        } else {
+                            baseTopPadding + (140.dp * pfpVOffset)
+                        }
+                    } else {
+                        baseTopPadding
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .wrapContentHeight()
                             .align(Alignment.TopCenter)
-                            .padding(top = if (isIncomingRinging) (if (showContactPfp) 130.dp else 180.dp) else (if (showContactPfp) 100.dp else 140.dp)),
+                            .padding(top = callerTopPadding),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Top
                     ) {
@@ -4432,8 +4460,12 @@ fun NewSwipeToAnswer(
 }
 
 private fun formatDuration(seconds: Long): String {
-    val h = seconds / 3600; val m = (seconds % 3600) / 60; val s = seconds % 60
-    return if (h > 0) String.format("%02d:%02d:%02d", h, m, s) else String.format("%02d:%02d", m, s)
+    val safeSeconds = seconds.coerceAtLeast(0L)
+    val h = safeSeconds / 3600
+    val m = (safeSeconds % 3600) / 60
+    val s = safeSeconds % 60
+    return if (h > 0) String.format(java.util.Locale.US, "%02d:%02d:%02d", h, m, s)
+    else String.format(java.util.Locale.US, "%02d:%02d", m, s)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

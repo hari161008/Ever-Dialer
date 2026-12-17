@@ -67,6 +67,8 @@ object AppStrings {
             PreferenceManager.LANGUAGE_MALAYALAM -> AppStringsMl.map
             PreferenceManager.LANGUAGE_MARATHI -> AppStringsMr.map
             PreferenceManager.LANGUAGE_ODIA -> AppStringsOr.map
+            PreferenceManager.LANGUAGE_PERSIAN -> AppStringsFa.map
+            PreferenceManager.LANGUAGE_POLISH -> AppStringsPl.map
             PreferenceManager.LANGUAGE_PORTUGUESE -> AppStringsPt.map
             PreferenceManager.LANGUAGE_RUSSIAN -> AppStringsRu.map
             PreferenceManager.LANGUAGE_SPANISH -> AppStringsEs.map

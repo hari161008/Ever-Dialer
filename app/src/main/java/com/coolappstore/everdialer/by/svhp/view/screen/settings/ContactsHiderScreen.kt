@@ -322,6 +322,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                            Spacer(Modifier.width(12.dp))
                             com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                 checked = hideNames,
                                 onCheckedChange = { v ->
@@ -362,6 +363,7 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                            Spacer(Modifier.width(12.dp))
                             com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                                 checked = hideEverywhere,
                                 onCheckedChange = { v ->
@@ -404,12 +406,15 @@ fun ContactsHiderScreen(navigator: DestinationsNavigator) {
                                     color = if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                                 )
                                 Text(
-                                    if (isEnabled) "The Contacts Hider entry in Settings will be hidden"
-                                    else "Set a secret code first to enable this",
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                        if (isEnabled) "The Contacts Hider entry in Settings will be hidden"
+                                        else "Set a secret code first to enable this"
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (isEnabled) 1f else 0.5f)
                                 )
                             }
+                            Spacer(Modifier.width(12.dp))
                             Checkbox(
                                 checked = hideMenu,
                                 onCheckedChange = if (isEnabled) { v ->

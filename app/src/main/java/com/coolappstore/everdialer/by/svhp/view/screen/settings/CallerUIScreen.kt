@@ -294,7 +294,20 @@ fun CallerUIScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                                     iconContainerColor = Color(0xFF9C27B0),
                                     trailingIcon = Icons.Default.ChevronRight,
                                     modifier = Modifier.settingsSearchHighlight("ongoing_custom_background", highlightedKey) { highlightedKey = null },
-                                    onClick = { navigator.navigate(CustomBackgroundPickerScreenDestination(isIncoming = false)) }
+                                    onClick = { navigator.navigate(CustomBackgroundPickerScreenDestination(isIncoming = false, initialTab = 0)) }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                com.coolappstore.everdialer.by.svhp.view.components.RivoListItem(
+                                    headline = "Contact PFP Customisation",
+                                    supporting = "Size, height position, custom avatar & text styling",
+                                    leadingIcon = Icons.Outlined.PhotoSizeSelectLarge,
+                                    iconContainerColor = Color(0xFF009688),
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("ongoing_contact_pfp_customisation", highlightedKey) { highlightedKey = null },
+                                    onClick = { navigator.navigate(CustomBackgroundPickerScreenDestination(isIncoming = false, initialTab = 1)) }
                                 )
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),

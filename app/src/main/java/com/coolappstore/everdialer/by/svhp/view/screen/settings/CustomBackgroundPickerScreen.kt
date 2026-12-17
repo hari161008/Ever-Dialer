@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.io.File
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import java.io.FileOutputStream
 
@@ -80,6 +81,7 @@ fun CustomBackgroundPickerScreen(
 
     var selectedTab by remember { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
     var isEditingPfp by remember { mutableStateOf(false) }
+    var pendingPickerIsPfp by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         BackgroundMediaManager.autoCleanInBackground(context, prefs)
@@ -117,6 +119,7 @@ fun CustomBackgroundPickerScreen(
     val defaultPfpExceptPfp = if (isIncoming) prefs.getBoolean(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_EXCEPT_PFP, false) else prefs.getBoolean(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_EXCEPT_PFP, false)
     val defaultPfpShowForNoPfp = if (isIncoming) prefs.getBoolean(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHOW_FOR_NO_PFP, true) else prefs.getBoolean(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHOW_FOR_NO_PFP, true)
     val defaultPfpSize = (if (isIncoming) prefs.getFloat(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SIZE, 0.5f) else prefs.getFloat(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SIZE, 0.5f)).coerceIn(0.1f, 1.0f)
+    val defaultPfpVerticalOffset = (if (isIncoming) prefs.getFloat(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_VERTICAL_OFFSET, 0f) else prefs.getFloat(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_VERTICAL_OFFSET, 0f)).coerceIn(-1f, 1f)
     val defaultPfpShape = (if (isIncoming) prefs.getString(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHAPE, "circle") else prefs.getString(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHAPE, "circle")) ?: "circle"
     val defaultPfpShapeAnimate = if (isIncoming) prefs.getBoolean(PreferenceManager.KEY_INCOMING_CUSTOM_PFP_SHAPE_ANIMATE, false) else prefs.getBoolean(PreferenceManager.KEY_ONGOING_CUSTOM_PFP_SHAPE_ANIMATE, false)
 
@@ -186,13 +189,17 @@ fun CustomBackgroundPickerScreen(
             else prefs.getFloat("${prefix}_bg_video_speed", 1.0f)
         )
     }
-    val showContactPfp = remember(settingsVersion) {
-        if (isIncoming) prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_CONTACT_PFP, true)
-        else prefs.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_CONTACT_PFP, true)
+    var showContactPfp by remember(settingsVersion) {
+        mutableStateOf(
+            if (isIncoming) prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_CONTACT_PFP, true)
+            else prefs.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_CONTACT_PFP, true)
+        )
     }
-    val showPhoneNumber = remember(settingsVersion) {
-        if (isIncoming) prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_PHONE_NUMBER, true)
-        else prefs.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_PHONE_NUMBER, true)
+    var showPhoneNumber by remember(settingsVersion) {
+        mutableStateOf(
+            if (isIncoming) prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_PHONE_NUMBER, true)
+            else prefs.getBoolean(PreferenceManager.KEY_ONGOING_SHOW_PHONE_NUMBER, true)
+        )
     }
     val isDualSim = remember { prefs.getActiveSimCount() >= 2 }
     val currentAnswerStyle = remember(settingsVersion) {
@@ -281,6 +288,13 @@ fun CustomBackgroundPickerScreen(
             (if (isContactSpecific && prefs.contains("${prefix}_custom_pfp_size")) prefs.getFloat("${prefix}_custom_pfp_size", defaultPfpSize)
             else if (isContactSpecific) defaultPfpSize
             else prefs.getFloat("${prefix}_custom_pfp_size", defaultPfpSize)).coerceIn(0.1f, 1.0f)
+        )
+    }
+    var pfpVerticalOffset by remember(settingsVersion) {
+        mutableFloatStateOf(
+            (if (isContactSpecific && prefs.contains("${prefix}_custom_pfp_vertical_offset")) prefs.getFloat("${prefix}_custom_pfp_vertical_offset", defaultPfpVerticalOffset)
+            else if (isContactSpecific) defaultPfpVerticalOffset
+            else prefs.getFloat("${prefix}_custom_pfp_vertical_offset", defaultPfpVerticalOffset)).coerceIn(-1f, 1f)
         )
     }
     var pfpShape by remember(settingsVersion) {
@@ -386,6 +400,7 @@ fun CustomBackgroundPickerScreen(
                         }
                     }
                     withContext(Dispatchers.Main) {
+                        isEditingPfp = pendingPickerIsPfp
                         editorMediaState = Triple(tempFile, false, "picture")
                     }
                 } catch (e: Exception) {
@@ -410,6 +425,7 @@ fun CustomBackgroundPickerScreen(
                         }
                     }
                     withContext(Dispatchers.Main) {
+                        isEditingPfp = pendingPickerIsPfp
                         editorMediaState = Triple(tempFile, true, "video")
                     }
                 } catch (e: Exception) {
@@ -440,6 +456,7 @@ fun CustomBackgroundPickerScreen(
                     }
                     withContext(Dispatchers.Main) {
                         if (tempFile.exists() && tempFile.length() > 0) {
+                            isEditingPfp = pendingPickerIsPfp
                             editorMediaState = Triple(tempFile, isVideo, if (isVideo) "video" else "picture")
                         } else {
                             Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not open selected file"), Toast.LENGTH_SHORT).show()
@@ -612,6 +629,7 @@ fun CustomBackgroundPickerScreen(
                                     "${prefix}_custom_pfp_except_pfp",
                                     "${prefix}_custom_pfp_show_for_no_pfp",
                                     "${prefix}_custom_pfp_size",
+                                    "${prefix}_custom_pfp_vertical_offset",
                                     "${prefix}_custom_pfp_shape",
                                     "${prefix}_custom_pfp_shape_animate",
                                     "${prefix}_font_color_mode",
@@ -643,6 +661,7 @@ fun CustomBackgroundPickerScreen(
                                 exceptPfp = defaultPfpExceptPfp
                                 showForNoPfp = defaultPfpShowForNoPfp
                                 pfpSize = defaultPfpSize
+                                pfpVerticalOffset = defaultPfpVerticalOffset
                                 pfpShape = defaultPfpShape
                                 pfpShapeAnimate = defaultPfpShapeAnimate
 
@@ -700,6 +719,9 @@ fun CustomBackgroundPickerScreen(
         containerColor = MaterialTheme.colorScheme.surface
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
+        val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+        val roundScale = appRoundness / 28f
+        val pillShape = rivoScaledPillShape()
 
         LazyColumn(
             modifier = Modifier
@@ -720,14 +742,14 @@ fun CustomBackgroundPickerScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(32.dp),
+                            shape = RoundedCornerShape((32f * roundScale).dp),
                             color = Color(0xFF101216),
                             border = androidx.compose.foundation.BorderStroke(2.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                             shadowElevation = 12.dp,
                             modifier = Modifier
                                 .width(185.dp)
                                 .height(370.dp)
-                                .clip(RoundedCornerShape(32.dp))
+                                .clip(RoundedCornerShape((32f * roundScale).dp))
                                 .clickable {
                                     if (selectedTab == 0) {
                                         if (hasCustomBg && bgType != "wallpaper" && bgFile != null) {
@@ -875,17 +897,25 @@ fun CustomBackgroundPickerScreen(
                                 // Real UI Overlay matching CallActivity
                                 if (isIncoming) {
                                     // ── INCOMING CALL SCREEN REAL PREVIEW ──────────────
+                                    val previewIncomingTopPad = if (showContactPfp) {
+                                        if (pfpVerticalOffset < 0f) {
+                                            androidx.compose.ui.unit.lerp(28.dp, 12.dp, -pfpVerticalOffset)
+                                        } else {
+                                            28.dp + (64.dp * pfpVerticalOffset)
+                                        }
+                                    } else {
+                                        28.dp
+                                    }
                                     Column(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .padding(top = 22.dp, bottom = 14.dp, start = if (pfpSize >= 0.95f) 0.dp else 8.dp, end = if (pfpSize >= 0.95f) 0.dp else 8.dp),
+                                            .padding(top = previewIncomingTopPad, bottom = 14.dp, start = if (pfpSize >= 0.95f) 0.dp else 8.dp, end = if (pfpSize >= 0.95f) 0.dp else 8.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         // Caller Info Area
                                         Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            modifier = Modifier.padding(top = 6.dp)
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             val isPfpLarge = showContactPfp && pfpSize >= 0.85f
                                             if (showContactPfp) {
@@ -988,7 +1018,7 @@ fun CustomBackgroundPickerScreen(
                                                             ) {
                                                                 if (isDualSim) {
                                                                     Surface(
-                                                                        shape = RoundedCornerShape(3.dp),
+                                                                        shape = RoundedCornerShape((3f * roundScale).dp),
                                                                         color = Color(0xFF1E88E5),
                                                                         modifier = Modifier.size(width = 12.dp, height = 14.dp)
                                                                     ) {
@@ -1044,7 +1074,7 @@ fun CustomBackgroundPickerScreen(
                                                 ) {
                                                     if (isDualSim) {
                                                         Surface(
-                                                            shape = RoundedCornerShape(3.dp),
+                                                            shape = RoundedCornerShape((3f * roundScale).dp),
                                                             color = Color(0xFF1E88E5),
                                                             modifier = Modifier.size(width = 12.dp, height = 14.dp)
                                                         ) {
@@ -1178,9 +1208,18 @@ fun CustomBackgroundPickerScreen(
                                         verticalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         // Top info
+                                        val previewOngoingTopPad = if (showContactPfp) {
+                                            if (pfpVerticalOffset < 0f) {
+                                                androidx.compose.ui.unit.lerp(26.dp, 12.dp, -pfpVerticalOffset)
+                                            } else {
+                                                26.dp + (64.dp * pfpVerticalOffset)
+                                            }
+                                        } else {
+                                            26.dp
+                                        }
                                         Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                            modifier = Modifier.padding(top = 26.dp, start = if (pfpSize >= 0.95f) 0.dp else 8.dp, end = if (pfpSize >= 0.95f) 0.dp else 8.dp)
+                                            modifier = Modifier.padding(top = previewOngoingTopPad, start = if (pfpSize >= 0.95f) 0.dp else 8.dp, end = if (pfpSize >= 0.95f) 0.dp else 8.dp)
                                         ) {
                                             val isPfpLarge = showContactPfp && pfpSize >= 0.85f
                                             if (showContactPfp) {
@@ -1283,7 +1322,7 @@ fun CustomBackgroundPickerScreen(
                                                             ) {
                                                                 if (isDualSim) {
                                                                     Surface(
-                                                                        shape = RoundedCornerShape(3.dp),
+                                                                        shape = RoundedCornerShape((3f * roundScale).dp),
                                                                         color = Color(0xFF1E88E5),
                                                                         modifier = Modifier.size(width = 12.dp, height = 14.dp)
                                                                     ) {
@@ -1339,7 +1378,7 @@ fun CustomBackgroundPickerScreen(
                                                 ) {
                                                     if (isDualSim) {
                                                         Surface(
-                                                            shape = RoundedCornerShape(3.dp),
+                                                            shape = RoundedCornerShape((3f * roundScale).dp),
                                                             color = Color(0xFF1E88E5),
                                                             modifier = Modifier.size(width = 12.dp, height = 14.dp)
                                                         ) {
@@ -1366,7 +1405,7 @@ fun CustomBackgroundPickerScreen(
                                             val freeformButtonIds = activeButtons + CallButtonPrefs.ID_HANGUP
                                             val density = androidx.compose.ui.platform.LocalDensity.current
                                             Surface(
-                                                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                                                shape = RoundedCornerShape(topStart = (20f * roundScale).dp, topEnd = (20f * roundScale).dp),
                                                 color = if (hasCustomBg) Color.Black.copy(alpha = 0.50f) else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
@@ -1412,7 +1451,7 @@ fun CustomBackgroundPickerScreen(
                                             }
                                         } else {
                                             Surface(
-                                                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                                                shape = RoundedCornerShape(topStart = (20f * roundScale).dp, topEnd = (20f * roundScale).dp),
                                                 color = if (hasCustomBg) Color.Black.copy(alpha = 0.50f) else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
@@ -1445,7 +1484,7 @@ fun CustomBackgroundPickerScreen(
                                                     // Real Hang Up Button with configured width
                                                     val isCircleHangup = hangupWidthFraction <= 0.1f
                                                     Surface(
-                                                        shape = if (isCircleHangup) CircleShape else RoundedCornerShape(16.dp),
+                                                        shape = if (isCircleHangup) CircleShape else pillShape,
                                                         color = Color(0xFFD32F2F),
                                                         modifier = if (isCircleHangup) Modifier.size(32.dp)
                                                                    else Modifier
@@ -1478,7 +1517,7 @@ fun CustomBackgroundPickerScreen(
                                         editorMediaState = Triple(pfpFile, pfpType == "video", pfpType)
                                     }
                                 },
-                                shape = RoundedCornerShape(16.dp),
+                                shape = pillShape,
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                             ) {
                                 Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1495,11 +1534,11 @@ fun CustomBackgroundPickerScreen(
                 }
             }
 
-            // ── Two Pills: Ongoing / Incoming Call Background & Contact PFP Customisation ────
+            // ── Two Pills: Call Background & Contact PFP ────
             item {
                 RivoAnimatedSection(delayMs = 5L) {
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = pillShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1511,13 +1550,13 @@ fun CustomBackgroundPickerScreen(
                                 .padding(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            val bgTabLabel = if (isIncoming) "Incoming Call Background" else "Ongoing Call Background"
+                            val bgTabLabel = if (isIncoming) "Incoming Background" else "Ongoing Background"
                             val isBgSelected = selectedTab == 0
                             val isPfpSelected = selectedTab == 1
 
                             Surface(
                                 onClick = { selectedTab = 0 },
-                                shape = RoundedCornerShape(20.dp),
+                                shape = pillShape,
                                 color = if (isBgSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 modifier = Modifier
                                     .weight(1f)
@@ -1536,7 +1575,7 @@ fun CustomBackgroundPickerScreen(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = bgTabLabel,
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(bgTabLabel),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isBgSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isBgSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1548,7 +1587,7 @@ fun CustomBackgroundPickerScreen(
 
                             Surface(
                                 onClick = { selectedTab = 1 },
-                                shape = RoundedCornerShape(20.dp),
+                                shape = pillShape,
                                 color = if (isPfpSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 modifier = Modifier
                                     .weight(1f)
@@ -1567,7 +1606,7 @@ fun CustomBackgroundPickerScreen(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact PFP Customisation"),
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact PFP"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isPfpSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isPfpSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1581,104 +1620,25 @@ fun CustomBackgroundPickerScreen(
                 }
             }
 
-            // ── TAB 0: Background Source (and Elements Theme for Incoming) ───
+            // ── TAB 0: Background Source & Elements Theme ───
             if (selectedTab == 0) {
-                // ── Incoming UI Elements Theme ────────────────────────────────
-                if (isIncoming) {
-                    item {
-                        RivoAnimatedSection(delayMs = 10L) {
-                            Column {
-                                Text(
-                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming UI Elements Theme"),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
-                                )
-
-                                RivoExpressiveCard {
-                                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                        val currentThemeTitle = when (elementsThemeMode) {
-                                            "light" -> "Light mode"
-                                            "dark" -> "Dark mode"
-                                            else -> "App preference (Default)"
-                                        }
-                                        val currentThemeSubtitle = when (elementsThemeMode) {
-                                            "light" -> "Force light styling for slider & message button"
-                                            "dark" -> "Force dark styling for slider & message button"
-                                            else -> "Follows appearance settings"
-                                        }
-                                        val currentThemeIcon = when (elementsThemeMode) {
-                                            "light" -> Icons.Outlined.LightMode
-                                            "dark" -> Icons.Outlined.DarkMode
-                                            else -> Icons.Outlined.BrightnessAuto
-                                        }
-
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                                        ) {
-                                            Surface(
-                                                shape = CircleShape,
-                                                color = MaterialTheme.colorScheme.primaryContainer,
-                                                modifier = Modifier.size(48.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    Icon(
-                                                        currentThemeIcon,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.size(24.dp)
-                                                    )
-                                                }
-                                            }
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    currentThemeTitle,
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Text(
-                                                    currentThemeSubtitle,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                        }
-
-                                        Button(
-                                            onClick = { showElementsThemePopup = true },
-                                            shape = RoundedCornerShape(16.dp),
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                            ),
-                                            modifier = Modifier.fillMaxWidth().height(48.dp)
-                                        ) {
-                                            Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Change Elements Theme"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // ── Background Source Options ─────────────────────────────
+                // ── Background Source Card (1-tap quick grid + adjust) ────────
                 item {
-                    RivoAnimatedSection(delayMs = 15L) {
+                    RivoAnimatedSection(delayMs = 10L) {
                         Column {
                             Text(
                                 com.coolappstore.everdialer.by.svhp.controller.util.tr("Background Source"),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                             )
 
                             RivoExpressiveCard {
-                                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    // Status summary row
                                     val currentSourceIcon = when (bgType) {
                                         "wallpaper" -> Icons.Outlined.PhoneAndroid
                                         "picture" -> Icons.Outlined.Image
@@ -1692,59 +1652,161 @@ fun CustomBackgroundPickerScreen(
                                         else -> "None (Default)"
                                     }
                                     val currentSourceSubtitle = when (bgType) {
-                                        "wallpaper" -> "Active device system wallpaper"
+                                        "wallpaper" -> "Live Android system wallpaper"
                                         "picture" -> "Custom photo selected"
                                         "video" -> "Custom looping video selected"
                                         else -> "Using default solid background"
                                     }
-                                    val currentContainerColor = MaterialTheme.colorScheme.primaryContainer
-                                    val currentIconColor = MaterialTheme.colorScheme.primary
-
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         Surface(
                                             shape = CircleShape,
-                                            color = currentContainerColor,
-                                            modifier = Modifier.size(48.dp)
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            modifier = Modifier.size(44.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
                                                 Icon(
                                                     currentSourceIcon,
                                                     contentDescription = null,
-                                                    tint = currentIconColor,
-                                                    modifier = Modifier.size(24.dp)
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(22.dp)
                                                 )
                                             }
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                currentSourceTitle,
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(currentSourceTitle),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                currentSourceSubtitle,
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(currentSourceSubtitle),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
+                                        if (hasCustomBg && !isContactSpecific) {
+                                            FilledTonalIconButton(
+                                                onClick = {
+                                                    prefs.remove("${prefix}_bg_type")
+                                                    prefs.remove("${prefix}_bg_path")
+                                                    bgType = "none"
+                                                    bgPath = ""
+                                                    BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
+                                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Background reset to default"), Toast.LENGTH_SHORT).show()
+                                                },
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.DeleteOutline,
+                                                    contentDescription = "Reset Background",
+                                                    tint = MaterialTheme.colorScheme.error,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
                                     }
 
-                                    Button(
-                                        onClick = { showOptionsPopup = true },
-                                        shape = RoundedCornerShape(16.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = MaterialTheme.colorScheme.primary,
-                                            contentColor = MaterialTheme.colorScheme.onPrimary
-                                        ),
-                                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                                    // 2x2 Quick-Pick Grid for 1-tap background switching
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Choose Background"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.NotInterested,
+                                            label = "None",
+                                            selected = bgType == "none" || bgType.isEmpty(),
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                bgType = "none"
+                                                bgPath = ""
+                                                prefs.setString("${prefix}_bg_type", "none")
+                                                prefs.setString("${prefix}_bg_path", "")
+                                                BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
+                                            }
+                                        )
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.PhoneAndroid,
+                                            label = "Wallpaper",
+                                            selected = bgType == "wallpaper",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                bgType = "wallpaper"
+                                                bgPath = ""
+                                                prefs.setString("${prefix}_bg_type", "wallpaper")
+                                                prefs.setString("${prefix}_bg_path", "")
+                                                BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
+                                            }
+                                        )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.Image,
+                                            label = "Picture",
+                                            selected = bgType == "picture",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                pendingPickerIsPfp = false
+                                                imagePickerLauncher.launch("image/*")
+                                            }
+                                        )
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.Videocam,
+                                            label = "Video",
+                                            selected = bgType == "video",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                pendingPickerIsPfp = false
+                                                videoPickerLauncher.launch("video/*")
+                                            }
+                                        )
+                                    }
+
+                                    // Quick action buttons: Browse Files + Adjust (when media active)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                pendingPickerIsPfp = false
+                                                systemFilePickerLauncher.launch(arrayOf("image/*", "video/*", "*/*"))
+                                            },
+                                            shape = pillShape,
+                                            modifier = Modifier.weight(1f).height(42.dp)
+                                        ) {
+                                            Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Files"),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                maxLines = 1
+                                            )
+                                        }
+                                        if (hasCustomBg && bgType != "wallpaper" && bgFile != null) {
+                                            FilledTonalButton(
+                                                onClick = {
+                                                    isEditingPfp = false
+                                                    editorMediaState = Triple(bgFile, bgType == "video", bgType)
+                                                },
+                                                shape = pillShape,
+                                                modifier = Modifier.weight(1.4f).height(42.dp)
+                                            ) {
+                                                Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                Spacer(Modifier.width(6.dp))
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Zoom, Blur & Dim"),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
                                     }
 
                                     if (bgType == "wallpaper") {
@@ -1753,41 +1815,134 @@ fun CustomBackgroundPickerScreen(
                                             modifier = Modifier.padding(vertical = 2.dp)
                                         )
                                         Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                            Icon(
+                                                Icons.Outlined.Info,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer uses native Android window wallpaper rendering so your active device wallpaper (including live/dynamic wallpapers) is displayed in real-time."),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── Incoming UI Elements Theme (1-tap segmented pills) ───────
+                if (isIncoming) {
+                    item {
+                        RivoAnimatedSection(delayMs = 15L) {
+                            Column {
+                                Text(
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming UI Elements Theme"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = rivoHeadingColor(),
+                                    modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                                )
+
+                                RivoExpressiveCard {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        val isAutoMode = elementsThemeMode == "auto" || elementsThemeMode == "app" || elementsThemeMode.isEmpty()
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = MaterialTheme.colorScheme.primaryContainer,
+                                                modifier = Modifier.size(40.dp)
                                             ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        when (elementsThemeMode) {
+                                                            "light" -> Icons.Outlined.LightMode
+                                                            "dark" -> Icons.Outlined.DarkMode
+                                                            else -> Icons.Outlined.BrightnessAuto
+                                                        },
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Controls & Slider Theme"),
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                                        when (elementsThemeMode) {
+                                                            "light" -> "Always use light styling for answer slider & quick reply"
+                                                            "dark" -> "Always use dark styling for answer slider & quick reply"
+                                                            else -> "Follows app appearance settings"
+                                                        }
+                                                    ),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            val themeOptions = listOf(
+                                                Triple("auto", "Auto", Icons.Outlined.BrightnessAuto),
+                                                Triple("light", "Light", Icons.Outlined.LightMode),
+                                                Triple("dark", "Dark", Icons.Outlined.DarkMode)
+                                            )
+                                            themeOptions.forEach { (key, label, icon) ->
+                                                val selected = if (key == "auto") isAutoMode else elementsThemeMode == key
                                                 Surface(
-                                                    shape = CircleShape,
-                                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                                    modifier = Modifier.size(36.dp)
+                                                    onClick = {
+                                                        elementsThemeMode = key
+                                                        val prefKey = if (!contactKey.isNullOrEmpty()) "contact_${contactKey}_incoming_elements_theme" else PreferenceManager.KEY_INCOMING_ELEMENTS_THEME
+                                                        prefs.setString(prefKey, key)
+                                                    },
+                                                    shape = pillShape,
+                                                    color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(42.dp)
                                                 ) {
-                                                    Box(contentAlignment = Alignment.Center) {
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.Center,
+                                                        modifier = Modifier.padding(horizontal = 6.dp)
+                                                    ) {
                                                         Icon(
-                                                            Icons.Outlined.PhoneAndroid,
+                                                            icon,
                                                             contentDescription = null,
-                                                            tint = MaterialTheme.colorScheme.primary,
-                                                            modifier = Modifier.size(20.dp)
+                                                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.size(16.dp)
+                                                        )
+                                                        Spacer(Modifier.width(5.dp))
+                                                        Text(
+                                                            com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1
                                                         )
                                                     }
-                                                }
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Live System Wallpaper Active"),
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        fontWeight = FontWeight.SemiBold
-                                                    )
-                                                    Text(
-                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer uses native Android window wallpaper rendering so your active device wallpaper (including live/dynamic wallpapers) is displayed in real-time."),
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
                                                 }
                                             }
                                         }
@@ -1799,229 +1954,207 @@ fun CustomBackgroundPickerScreen(
                 }
             }
 
-            // ── TAB 1: Contact PFP Customisation (Caller Info Font Color + Contact PFP Options) ───
+            // ── TAB 1: Contact PFP Customisation (Neatly grouped into focused cards) ───
             if (selectedTab == 1) {
-                // ── Text & Font Color Customizer ─────────────────────────────
+                // ── Card 1: Contact PFP Source & Visibility ──────────────────────
                 item {
                     RivoAnimatedSection(delayMs = 10L) {
                         Column {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
-                            ) {
-                                Icon(
-                                    Icons.Outlined.FormatColorText,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Caller Info Font Color"),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            Text(
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact PFP Source"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                            )
 
                             RivoExpressiveCard {
-                                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    // 2 Options: Default vs Custom
+                                if (!isContactSpecific) {
+                                    RivoSwitchListItem(
+                                        headline = "Show Contact PFP",
+                                        supporting = if (isIncoming) "Display caller avatar on incoming call screen" else "Display caller avatar on ongoing call screen",
+                                        leadingIcon = Icons.Outlined.Visibility,
+                                        iconContainerColor = Color(0xFF00BCD4),
+                                        checked = showContactPfp,
+                                        onCheckedChange = { enabled ->
+                                            showContactPfp = enabled
+                                            val key = if (isIncoming) PreferenceManager.KEY_INCOMING_SHOW_CONTACT_PFP else PreferenceManager.KEY_ONGOING_SHOW_CONTACT_PFP
+                                            prefs.setBoolean(key, enabled)
+                                        }
+                                    )
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                }
+
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            modifier = Modifier.size(44.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    when (pfpType) {
+                                                        "wallpaper" -> Icons.Outlined.PhoneAndroid
+                                                        "picture" -> Icons.Outlined.Image
+                                                        "video" -> Icons.Outlined.Videocam
+                                                        else -> Icons.Outlined.AccountCircle
+                                                    },
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(22.dp)
+                                                )
+                                            }
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Contact PFP"),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr(pfpLabel),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        if (hasCustomPfp && !isContactSpecific) {
+                                            FilledTonalIconButton(
+                                                onClick = {
+                                                    pfpType = "none"
+                                                    pfpPath = ""
+                                                    prefs.setString("${prefix}_custom_pfp_type", "none")
+                                                    prefs.setString("${prefix}_custom_pfp_path", "")
+                                                    BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
+                                                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Contact PFP reset to default"), Toast.LENGTH_SHORT).show()
+                                                },
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.DeleteOutline,
+                                                    contentDescription = "Reset Contact PFP",
+                                                    tint = MaterialTheme.colorScheme.error,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    // 2x2 Quick-Pick Grid for Contact PFP
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        // Default Option
-                                        Surface(
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.NotInterested,
+                                            label = "None",
+                                            selected = pfpType == "none" || pfpType.isEmpty(),
+                                            modifier = Modifier.weight(1f),
                                             onClick = {
-                                                fontColorMode = "default"
-                                                prefs.setString(fontColorModeKey, "default")
-                                            },
-                                            shape = RoundedCornerShape(16.dp),
-                                            color = if (fontColorMode == "default") MaterialTheme.colorScheme.primaryContainer
-                                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                            border = if (fontColorMode == "default") androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-                                            modifier = Modifier.weight(1f).height(48.dp)
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.Center
-                                            ) {
-                                                Icon(
-                                                    Icons.Outlined.AutoAwesome,
-                                                    contentDescription = null,
-                                                    tint = if (fontColorMode == "default") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(
-                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Default (Adaptive)"),
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = if (fontColorMode == "default") FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (fontColorMode == "default") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                                )
+                                                pfpType = "none"
+                                                pfpPath = ""
+                                                prefs.setString("${prefix}_custom_pfp_type", "none")
+                                                prefs.setString("${prefix}_custom_pfp_path", "")
+                                                BackgroundMediaManager.pruneOrphanedBackgrounds(context, prefs)
                                             }
-                                        }
-
-                                        // Custom Option
-                                        Surface(
+                                        )
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.PhoneAndroid,
+                                            label = if (isLoadingWallpaper) "Loading..." else "Wallpaper",
+                                            selected = pfpType == "wallpaper",
+                                            modifier = Modifier.weight(1f),
                                             onClick = {
-                                                fontColorMode = "custom"
-                                                prefs.setString(fontColorModeKey, "custom")
-                                                prefs.setInt(fontColorKey, customFontColorInt)
-                                            },
-                                            shape = RoundedCornerShape(16.dp),
-                                            color = if (fontColorMode == "custom") MaterialTheme.colorScheme.primaryContainer
-                                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                            border = if (fontColorMode == "custom") androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-                                            modifier = Modifier.weight(1f).height(48.dp)
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.Center
-                                            ) {
-                                                Surface(
-                                                    shape = CircleShape,
-                                                    color = Color(customFontColorInt),
-                                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.5f)),
-                                                    modifier = Modifier.size(16.dp)
-                                                ) {}
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(
-                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Color"),
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = if (fontColorMode == "custom") FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (fontColorMode == "custom") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // Interactive Color Picker (Visible when "custom" selected)
-                                    AnimatedVisibility(
-                                        visible = fontColorMode == "custom",
-                                        enter = fadeIn() + expandVertically(),
-                                        exit = fadeOut() + shrinkVertically()
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                                        ) {
-                                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                                            InteractiveColorPicker(
-                                                initialColor = Color(customFontColorInt),
-                                                onColorChanged = { newColor ->
-                                                    val argb = newColor.toArgb()
-                                                    customFontColorInt = argb
-                                                    prefs.setString(fontColorModeKey, "custom")
-                                                    prefs.setInt(fontColorKey, argb)
+                                                if (!isLoadingWallpaper) {
+                                                    isLoadingWallpaper = true
+                                                    scope.launch(Dispatchers.IO) {
+                                                        val wallpaperFile = WallpaperExportHelper.extractWallpaperToFile(context)
+                                                        withContext(Dispatchers.Main) {
+                                                            isLoadingWallpaper = false
+                                                            if (wallpaperFile != null) {
+                                                                isEditingPfp = true
+                                                                editorMediaState = Triple(wallpaperFile, false, "wallpaper")
+                                                            } else {
+                                                                Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Could not extract system wallpaper"), Toast.LENGTH_SHORT).show()
+                                                            }
+                                                        }
+                                                    }
                                                 }
-                                            )
-                                        }
+                                            }
+                                        )
                                     }
-
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                                    // Font Shadow Checkbox
                                     Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .clickable {
-                                                fontShadow = !fontShadow
-                                                prefs.setBoolean(fontShadowKey, fontShadow)
-                                            }
-                                            .padding(vertical = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.Layers,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                            Column {
-                                                Text(
-                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Text Shadow"),
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                                Text(
-                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Add shadow behind caller text for better readability"),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.Image,
+                                            label = "Picture",
+                                            selected = pfpType == "picture",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                pendingPickerIsPfp = true
+                                                imagePickerLauncher.launch("image/*")
                                             }
-                                        }
-                                        Checkbox(
-                                            checked = fontShadow,
-                                            onCheckedChange = { isChecked ->
-                                                fontShadow = isChecked
-                                                prefs.setBoolean(fontShadowKey, isChecked)
+                                        )
+                                        MediaSourceQuickTile(
+                                            icon = Icons.Outlined.Videocam,
+                                            label = "Video",
+                                            selected = pfpType == "video",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                pendingPickerIsPfp = true
+                                                videoPickerLauncher.launch("video/*")
                                             }
                                         )
                                     }
 
-                                    // Font Size Scale Slider
-                                    Column(
+                                    Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                        OutlinedButton(
+                                            onClick = {
+                                                pendingPickerIsPfp = true
+                                                systemFilePickerLauncher.launch(arrayOf("image/*", "video/*", "*/*"))
+                                            },
+                                            shape = pillShape,
+                                            modifier = Modifier.weight(1f).height(42.dp)
                                         ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Files"),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                maxLines = 1
+                                            )
+                                        }
+                                        if (hasCustomPfp && pfpFile != null) {
+                                            FilledTonalButton(
+                                                onClick = {
+                                                    isEditingPfp = true
+                                                    editorMediaState = Triple(pfpFile, pfpType == "video", pfpType)
+                                                },
+                                                shape = pillShape,
+                                                modifier = Modifier.weight(1.4f).height(42.dp)
                                             ) {
-                                                Icon(
-                                                    Icons.Outlined.FormatSize,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
+                                                Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                Spacer(Modifier.width(6.dp))
                                                 Text(
-                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Text Size"),
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                            }
-                                            Surface(
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                                            ) {
-                                                Text(
-                                                    "${(fontSizeScale * 100).roundToInt()}%",
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Zoom, Blur & Dim"),
                                                     style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                    maxLines = 1
                                                 )
                                             }
                                         }
-
-                                        RivoSlider(
-                                            value = fontSizeScale,
-                                            onValueChange = { newScale ->
-                                                fontSizeScale = newScale
-                                                prefs.setFloat(fontSizeScaleKey, newScale)
-                                            },
-                                            valueRange = 0.70f..1.50f,
-                                            steps = 15,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
                                     }
                                 }
                             }
@@ -2029,120 +2162,55 @@ fun CustomBackgroundPickerScreen(
                     }
                 }
 
-                // ── Contact PFP Container & Options ──────────────────────────────
+                // ── Card 2: PFP Layout & Shape (Size, Vertical Height, Shape) ────
                 item {
                     RivoAnimatedSection(delayMs = 15L) {
                         Column {
                             Text(
-                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact PFP Customisation"),
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size, Height & Shape"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = rivoHeadingColor(),
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                             )
 
                             RivoExpressiveCard {
-                                // Clickable container for Contact PFP
-                                RivoListItem(
-                                    headline = "Contact PFP",
-                                    supporting = "Currently: $pfpLabel",
-                                    leadingIcon = Icons.Outlined.AccountCircle,
-                                    iconContainerColor = Color(0xFF00BCD4),
-                                    trailingIcon = Icons.Default.ChevronRight,
-                                    onClick = { showPfpOptionsPopup = true }
-                                )
-
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                )
-
-                                // Checkbox 1: Override if contact has a PFP (default: checked)
-                                RivoCheckboxListItem(
-                                    headline = "Override if the contact has a PFP",
-                                    supporting = "Show custom contact PFP or apply custom styles even when the contact has their own photo",
-                                    leadingIcon = Icons.Outlined.AccountCircle,
-                                    iconContainerColor = Color(0xFF9C27B0),
-                                    checked = overrideExisting,
-                                    onCheckedChange = {
-                                        overrideExisting = it
-                                        prefs.setBoolean("${prefix}_custom_pfp_override_existing", it)
-                                    }
-                                )
-
-                                // Indented Sub-Checkbox: All configurations Except the custom pfp
-                                AnimatedVisibility(
-                                    visible = overrideExisting,
-                                    enter = fadeIn() + expandVertically(),
-                                    exit = fadeOut() + shrinkVertically()
-                                ) {
-                                    Column {
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(start = 32.dp, end = 16.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                                        )
-                                        RivoCheckboxListItem(
-                                            headline = "All configurations Except the custom pfp",
-                                            supporting = "Apply size, shape, zoom, blur, and font styling to the contact's original photo without replacing it",
-                                            leadingIcon = Icons.Outlined.AutoAwesome,
-                                            iconContainerColor = Color(0xFF009688),
-                                            checked = exceptPfp,
-                                            onCheckedChange = {
-                                                exceptPfp = it
-                                                prefs.setBoolean("${prefix}_custom_pfp_except_pfp", it)
-                                            },
-                                            modifier = Modifier.padding(start = 24.dp)
-                                        )
-                                    }
-                                }
-
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                )
-
-                                // Checkbox 2: If contact/number has no PFP then show custom contact PFP
-                                RivoCheckboxListItem(
-                                    headline = "If the number or contact has no PFP then show the custom contact PFP",
-                                    supporting = "Apply custom contact PFP for callers and numbers without a profile photo",
-                                    leadingIcon = Icons.Outlined.Face,
-                                    iconContainerColor = Color(0xFF4CAF50),
-                                    checked = showForNoPfp,
-                                    onCheckedChange = {
-                                        showForNoPfp = it
-                                        prefs.setBoolean("${prefix}_custom_pfp_show_for_no_pfp", it)
-                                    }
-                                )
-
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                )
-
-                                // Feature 3: PFP Size Slider
+                                // PFP Size Slider
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                                        .padding(horizontal = 16.dp, vertical = 14.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size"),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurface
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.PhotoSizeSelectLarge,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
                                             )
-                                            Text(
-                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust display size (50% is standard, 100% touches screen edges)"),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                            Column {
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Size"),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust display size (50% is standard, 100% fills width)"),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
                                         }
                                         Surface(
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = pillShape,
                                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                                             modifier = Modifier.padding(start = 8.dp)
                                         ) {
@@ -2172,12 +2240,140 @@ fun CustomBackgroundPickerScreen(
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
 
-                                // Feature 4: PFP Shape Chooser
+                                // PFP Height Position Slider (move PFP up and down)
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.Height,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                            Column {
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Height Position"),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Move the contact PFP up or down on the call screen"),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.padding(start = 8.dp)
+                                        ) {
+                                            if (abs(pfpVerticalOffset) >= 0.02f) {
+                                                Surface(
+                                                    onClick = {
+                                                        pfpVerticalOffset = 0f
+                                                        prefs.setFloat("${prefix}_custom_pfp_vertical_offset", 0f)
+                                                    },
+                                                    shape = pillShape,
+                                                    color = MaterialTheme.colorScheme.surfaceVariant
+                                                ) {
+                                                    Icon(
+                                                        Icons.Default.Refresh,
+                                                        contentDescription = "Reset PFP Height",
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.padding(4.dp).size(16.dp)
+                                                    )
+                                                }
+                                            }
+                                            Surface(
+                                                shape = pillShape,
+                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                                            ) {
+                                                val heightLabel = if (abs(pfpVerticalOffset) < 0.02f) {
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Default")
+                                                } else {
+                                                    val pct = (pfpVerticalOffset * 100).roundToInt()
+                                                    if (pct > 0) "+$pct%" else "$pct%"
+                                                }
+                                                Text(
+                                                    heightLabel,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    RivoSlider(
+                                        value = pfpVerticalOffset,
+                                        onValueChange = { raw ->
+                                            val snapped = if (abs(raw) < 0.04f) 0f else raw
+                                            pfpVerticalOffset = snapped
+                                            prefs.setFloat("${prefix}_custom_pfp_vertical_offset", snapped)
+                                        },
+                                        valueRange = -1.0f..1.0f,
+                                        steps = 19,
+                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Higher"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Lower"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+
+                                // PFP Shape Chooser with live mini preview
                                 RivoListItem(
                                     headline = "PFP Shape",
                                     supporting = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.getDisplayLabel(pfpShape),
                                     leadingIcon = if (pfpShape.contains("square")) Icons.Outlined.CropSquare else Icons.Outlined.AccountCircle,
                                     iconContainerColor = Color(0xFF673AB7),
+                                    trailingStartContent = {
+                                        val firstKey = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.parseShapeKeys(pfpShape).firstOrNull() ?: "circle"
+                                        val miniShape = com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry.getShape(firstKey)
+                                        Box(
+                                            modifier = Modifier
+                                                .size(30.dp)
+                                                .clip(miniShape)
+                                                .background(Color(0xFF673AB7).copy(alpha = 0.18f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Person,
+                                                contentDescription = null,
+                                                tint = Color(0xFF673AB7),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    },
                                     trailingIcon = Icons.Default.ChevronRight,
                                     onClick = {
                                         navigator.navigate(
@@ -2194,11 +2390,301 @@ fun CustomBackgroundPickerScreen(
                     }
                 }
 
-                // ── Information & Explanation Box ────────────────────────────────────
+                // ── Card 3: PFP Display Rules ───────────────────────────────────
                 item {
                     RivoAnimatedSection(delayMs = 20L) {
+                        Column {
+                            Text(
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("PFP Display Rules"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                            )
+
+                            RivoExpressiveCard {
+                                RivoCheckboxListItem(
+                                    headline = "Override if the contact has a PFP",
+                                    supporting = "Show custom contact PFP or apply custom styles even when the contact has their own photo",
+                                    leadingIcon = Icons.Outlined.AccountCircle,
+                                    iconContainerColor = Color(0xFF9C27B0),
+                                    checked = overrideExisting,
+                                    onCheckedChange = {
+                                        overrideExisting = it
+                                        prefs.setBoolean("${prefix}_custom_pfp_override_existing", it)
+                                    }
+                                )
+
+                                AnimatedVisibility(
+                                    visible = overrideExisting,
+                                    enter = fadeIn() + expandVertically(),
+                                    exit = fadeOut() + shrinkVertically()
+                                ) {
+                                    Column {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(start = 32.dp, end = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                        )
+                                        RivoCheckboxListItem(
+                                            headline = "All configurations Except the custom pfp",
+                                            supporting = "Apply size, height, shape, zoom, blur, and font styling to the contact's original photo without replacing it",
+                                            leadingIcon = Icons.Outlined.AutoAwesome,
+                                            iconContainerColor = Color(0xFF009688),
+                                            checked = exceptPfp,
+                                            onCheckedChange = {
+                                                exceptPfp = it
+                                                prefs.setBoolean("${prefix}_custom_pfp_except_pfp", it)
+                                            },
+                                            modifier = Modifier.padding(start = 24.dp)
+                                        )
+                                    }
+                                }
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+
+                                RivoCheckboxListItem(
+                                    headline = "If the number or contact has no PFP then show the custom contact PFP",
+                                    supporting = "Apply custom contact PFP for callers and numbers without a profile photo",
+                                    leadingIcon = Icons.Outlined.Face,
+                                    iconContainerColor = Color(0xFF4CAF50),
+                                    checked = showForNoPfp,
+                                    onCheckedChange = {
+                                        showForNoPfp = it
+                                        prefs.setBoolean("${prefix}_custom_pfp_show_for_no_pfp", it)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // ── Card 4: Caller Info & Text Styling ──────────────────────────
+                item {
+                    RivoAnimatedSection(delayMs = 25L) {
+                        Column {
+                            Text(
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Caller Info & Text"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = rivoHeadingColor(),
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                            )
+
+                            RivoExpressiveCard {
+                                if (!isContactSpecific) {
+                                    RivoSwitchListItem(
+                                        headline = "Show Phone Number",
+                                        supporting = if (isIncoming) "Display caller phone number on incoming call screen" else "Display caller phone number on ongoing call screen",
+                                        leadingIcon = Icons.Outlined.Call,
+                                        iconContainerColor = Color(0xFF4CAF50),
+                                        checked = showPhoneNumber,
+                                        onCheckedChange = { enabled ->
+                                            showPhoneNumber = enabled
+                                            val key = if (isIncoming) PreferenceManager.KEY_INCOMING_SHOW_PHONE_NUMBER else PreferenceManager.KEY_ONGOING_SHOW_PHONE_NUMBER
+                                            prefs.setBoolean(key, enabled)
+                                        }
+                                    )
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                }
+
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.FormatColorText,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Caller Info Font Color"),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+
+                                    // 2 Options: Default vs Custom
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Surface(
+                                            onClick = {
+                                                fontColorMode = "default"
+                                                prefs.setString(fontColorModeKey, "default")
+                                            },
+                                            shape = pillShape,
+                                            color = if (fontColorMode == "default") MaterialTheme.colorScheme.primaryContainer
+                                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                            modifier = Modifier.weight(1f).height(46.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.AutoAwesome,
+                                                    contentDescription = null,
+                                                    tint = if (fontColorMode == "default") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Default (Adaptive)"),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = if (fontColorMode == "default") FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (fontColorMode == "default") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+
+                                        Surface(
+                                            onClick = {
+                                                fontColorMode = "custom"
+                                                prefs.setString(fontColorModeKey, "custom")
+                                                prefs.setInt(fontColorKey, customFontColorInt)
+                                            },
+                                            shape = pillShape,
+                                            color = if (fontColorMode == "custom") MaterialTheme.colorScheme.primaryContainer
+                                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                            modifier = Modifier.weight(1f).height(46.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center
+                                            ) {
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = Color(customFontColorInt),
+                                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.5f)),
+                                                    modifier = Modifier.size(16.dp)
+                                                ) {}
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Custom Color"),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = if (fontColorMode == "custom") FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (fontColorMode == "custom") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    AnimatedVisibility(
+                                        visible = fontColorMode == "custom",
+                                        enter = fadeIn() + expandVertically(),
+                                        exit = fadeOut() + shrinkVertically()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                                        ) {
+                                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                                            InteractiveColorPicker(
+                                                initialColor = Color(customFontColorInt),
+                                                onColorChanged = { newColor ->
+                                                    val argb = newColor.toArgb()
+                                                    customFontColorInt = argb
+                                                    prefs.setString(fontColorModeKey, "custom")
+                                                    prefs.setInt(fontColorKey, argb)
+                                                }
+                                            )
+                                        }
+                                    }
+
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                                    // Text Size Scale Slider
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.FormatSize,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Text Size"),
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                            Surface(
+                                                shape = pillShape,
+                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                                            ) {
+                                                Text(
+                                                    "${(fontSizeScale * 100).roundToInt()}%",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
+
+                                        RivoSlider(
+                                            value = fontSizeScale,
+                                            onValueChange = { newScale ->
+                                                fontSizeScale = newScale
+                                                prefs.setFloat(fontSizeScaleKey, newScale)
+                                            },
+                                            valueRange = 0.70f..1.50f,
+                                            steps = 15,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                }
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+
+                                RivoCheckboxListItem(
+                                    headline = "Text Shadow",
+                                    supporting = "Add shadow behind caller text for better readability",
+                                    leadingIcon = Icons.Outlined.Layers,
+                                    iconContainerColor = Color(0xFF3F51B5),
+                                    checked = fontShadow,
+                                    onCheckedChange = { isChecked ->
+                                        fontShadow = isChecked
+                                        prefs.setBoolean(fontShadowKey, isChecked)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // ── Information & Explanation Box ────────────────────────────────────
+                item {
+                    RivoAnimatedSection(delayMs = 30L) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape((20f * roundScale).dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -2278,6 +2764,8 @@ fun CustomBackgroundPickerScreen(
     }
 
     if (showElementsThemePopup) {
+        val dialogRoundScale = LocalCardCornerRadius.current.value.coerceAtLeast(0f) / 28f
+        val dialogPillShape = rivoScaledPillShape()
         androidx.compose.ui.window.Dialog(
             onDismissRequest = { showElementsThemePopup = false },
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
@@ -2290,7 +2778,7 @@ fun CustomBackgroundPickerScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape((28f * dialogRoundScale).dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     tonalElevation = 6.dp,
                     shadowElevation = 12.dp,
@@ -2309,7 +2797,7 @@ fun CustomBackgroundPickerScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape((14f * dialogRoundScale).dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 modifier = Modifier.size(44.dp)
                             ) {
@@ -2389,7 +2877,7 @@ fun CustomBackgroundPickerScreen(
                         Spacer(Modifier.height(8.dp))
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { showElementsThemePopup = false }) {
+                            TextButton(onClick = { showElementsThemePopup = false }, shape = dialogPillShape) {
                                 Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), fontWeight = FontWeight.Medium)
                             }
                         }
@@ -2401,6 +2889,45 @@ fun CustomBackgroundPickerScreen(
 }
 
 private fun colorLerp(start: Color, stop: Color, fraction: Float): Color = androidx.compose.ui.graphics.lerp(start, stop, fraction)
+
+@Composable
+private fun MediaSourceQuickTile(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = rivoScaledPillShape(),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        modifier = modifier.height(52.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
 
 /**
  * Miniature Feature Button for Ongoing Call Screen Preview
@@ -2465,6 +2992,9 @@ internal fun InteractiveColorPicker(
     val currentColor = remember(hue, saturation, value) {
         Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, value)))
     }
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val pickerCanvasCorner = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
+    val pillShape = rivoScaledPillShape()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // 2D Saturation-Value Canvas with pointer
@@ -2472,8 +3002,8 @@ internal fun InteractiveColorPicker(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(150.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                .clip(pickerCanvasCorner)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), pickerCanvasCorner)
         ) {
             Canvas(
                 modifier = Modifier
@@ -2536,7 +3066,7 @@ internal fun InteractiveColorPicker(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(26.dp)
-                    .clip(CircleShape)
+                    .clip(pillShape)
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
@@ -2636,11 +3166,9 @@ private fun BackgroundChoiceCard(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = rivoScaledPillShape(),
         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                 else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

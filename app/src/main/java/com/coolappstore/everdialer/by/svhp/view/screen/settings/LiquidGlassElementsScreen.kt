@@ -894,6 +894,7 @@ private fun LiquidGlassConfigDialog(
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Chromatic Aberration"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Color dispersion on refraction edges"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    Spacer(Modifier.width(12.dp))
                     com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                         checked = chromaticAberration,
                         onCheckedChange = {
@@ -913,6 +914,7 @@ private fun LiquidGlassConfigDialog(
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Depth Effect"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Simulates 3D curved lens refraction"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    Spacer(Modifier.width(12.dp))
                     com.coolappstore.everdialer.by.svhp.view.components.RivoSwitch(
                         checked = depthEffect,
                         onCheckedChange = {

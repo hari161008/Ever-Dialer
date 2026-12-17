@@ -60,7 +60,9 @@ data class ProStatusState(
     val monthlyPrices: Map<String, String> = emptyMap(),
     val foreverPrices: Map<String, String> = emptyMap(),
     val billingConnected: Boolean = false,
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    val unlockedProductId: String? = null,
+    val unlockedBasePlanId: String? = null
 ) {
     fun isTrialActive(nowMs: Long = System.currentTimeMillis()): Boolean =
         trialExpiryEpochMs > nowMs
@@ -92,6 +94,10 @@ object PlayProManager {
     private const val KEY_TRIAL_EXPIRY_MS = "trial_expiry_epoch_ms"
     private const val KEY_TRIAL_USED_TRIES = "trial_used_tries"
     private const val KEY_TRIAL_ACTIVE_MINUTES = "trial_active_minutes"
+    private const val KEY_UNLOCKED_PRODUCT_ID = "unlocked_product_id"
+    private const val KEY_UNLOCKED_BASE_PLAN_ID = "unlocked_base_plan_id"
+    private const val KEY_PENDING_PRODUCT_ID = "pending_purchase_product_id"
+    private const val KEY_PENDING_BASE_PLAN_ID = "pending_purchase_base_plan_id"
     private const val TRIAL_WORK_NAME = "play_pro_trial_expiry"
 
     const val SUBS_PRODUCT_ID = "pro_monthly"
@@ -374,6 +380,10 @@ object PlayProManager {
             )
             return
         }
+        prefs(ctx).edit()
+            .putString(KEY_PENDING_PRODUCT_ID, SUBS_PRODUCT_ID)
+            .putString(KEY_PENDING_BASE_PLAN_ID, basePlanId)
+            .apply()
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
             .setOfferToken(offer.offerToken)
@@ -402,6 +412,10 @@ object PlayProManager {
             )
             return
         }
+        prefs(ctx).edit()
+            .putString(KEY_PENDING_PRODUCT_ID, productId)
+            .remove(KEY_PENDING_BASE_PLAN_ID)
+            .apply()
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
             .build()
@@ -426,6 +440,8 @@ object PlayProManager {
         var expiry = p.getLong(KEY_TRIAL_EXPIRY_MS, 0L)
         val usedTries = p.getInt(KEY_TRIAL_USED_TRIES, 0)
         val activeMinutes = p.getInt(KEY_TRIAL_ACTIVE_MINUTES, 60)
+        val unlockedProduct = if (purchased) p.getString(KEY_UNLOCKED_PRODUCT_ID, null)?.takeIf { it.isNotBlank() } else null
+        val unlockedBasePlan = if (purchased) p.getString(KEY_UNLOCKED_BASE_PLAN_ID, null)?.takeIf { it.isNotBlank() } else null
         val now = System.currentTimeMillis()
         var justExpired = false
         if (expiry in 1L..now) {
@@ -437,7 +453,9 @@ object PlayProManager {
             isPurchasedPro = purchased,
             trialExpiryEpochMs = expiry,
             trialUsedTries = usedTries,
-            activeTrialMinutes = activeMinutes
+            activeTrialMinutes = activeMinutes,
+            unlockedProductId = unlockedProduct,
+            unlockedBasePlanId = unlockedBasePlan
         )
         _state.value = updated
         _isPurchasedPro.value = purchased
@@ -737,16 +755,30 @@ object PlayProManager {
 
         var subsActive = false
         var inappActive = false
+        var activeSubsList: List<Purchase> = emptyList()
+        var activeInappList: List<Purchase> = emptyList()
         var completedCalls = 0
 
         fun onQueryFinished(purchases: List<Purchase>, isSubs: Boolean) {
             val active = purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
             acknowledgeIfNeeded(client, active)
-            if (isSubs) subsActive = active.isNotEmpty() else inappActive = active.isNotEmpty()
+            if (isSubs) {
+                subsActive = active.isNotEmpty()
+                activeSubsList = active
+            } else {
+                inappActive = active.isNotEmpty()
+                activeInappList = active
+            }
             completedCalls++
             if (completedCalls >= 2) {
                 val isPro = subsActive || inappActive
-                prefs(context).edit().putBoolean(KEY_IS_PURCHASED_PRO, isPro).apply()
+                val editor = prefs(context).edit().putBoolean(KEY_IS_PURCHASED_PRO, isPro)
+                if (isPro) {
+                    applyUnlockedPlanToPrefs(context, editor, activeInappList + activeSubsList, fromNewPurchase = false)
+                } else {
+                    editor.remove(KEY_UNLOCKED_PRODUCT_ID).remove(KEY_UNLOCKED_BASE_PLAN_ID)
+                }
+                editor.apply()
                 syncFromPrefs(context, resetIfLocked = !isPro)
             }
         }
@@ -777,8 +809,41 @@ object PlayProManager {
         val purchased = purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
         acknowledgeIfNeeded(client, purchased)
         if (purchased.isNotEmpty()) {
-            prefs(context).edit().putBoolean(KEY_IS_PURCHASED_PRO, true).apply()
+            val editor = prefs(context).edit().putBoolean(KEY_IS_PURCHASED_PRO, true)
+            applyUnlockedPlanToPrefs(context, editor, purchased, fromNewPurchase = true)
+            editor.apply()
             syncFromPrefs(context, resetIfLocked = false)
+        }
+    }
+
+    private fun applyUnlockedPlanToPrefs(
+        context: Context,
+        editor: SharedPreferences.Editor,
+        purchases: List<Purchase>,
+        fromNewPurchase: Boolean
+    ) {
+        val p = prefs(context)
+        val allProductIds = purchases.flatMap { it.products }
+        val foreverProductId = FOREVER_TIERS.firstOrNull { tier -> tier.productId in allProductIds }?.productId
+        if (foreverProductId != null) {
+            editor.putString(KEY_UNLOCKED_PRODUCT_ID, foreverProductId)
+            editor.remove(KEY_UNLOCKED_BASE_PLAN_ID)
+            return
+        }
+        if (SUBS_PRODUCT_ID in allProductIds) {
+            editor.putString(KEY_UNLOCKED_PRODUCT_ID, SUBS_PRODUCT_ID)
+            val pendingProduct = p.getString(KEY_PENDING_PRODUCT_ID, null)
+            val pendingBasePlan = p.getString(KEY_PENDING_BASE_PLAN_ID, null)
+            val existingBasePlan = p.getString(KEY_UNLOCKED_BASE_PLAN_ID, null)
+            val resolvedBasePlan = when {
+                fromNewPurchase && pendingProduct == SUBS_PRODUCT_ID && !pendingBasePlan.isNullOrBlank() -> pendingBasePlan
+                !existingBasePlan.isNullOrBlank() -> existingBasePlan
+                pendingProduct == SUBS_PRODUCT_ID && !pendingBasePlan.isNullOrBlank() -> pendingBasePlan
+                else -> null
+            }
+            if (resolvedBasePlan != null) {
+                editor.putString(KEY_UNLOCKED_BASE_PLAN_ID, resolvedBasePlan)
+            }
         }
     }
 

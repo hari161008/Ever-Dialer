@@ -32,10 +32,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -55,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -108,8 +107,19 @@ import com.coolappstore.everdialer.by.svhp.controller.util.DialpadTonePlayer
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
-import com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll
 import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
+import com.coolappstore.everdialer.by.svhp.view.components.ScrollHapticsEffect
+import com.coolappstore.everdialer.by.svhp.controller.util.IndexedSearchText
+import com.coolappstore.everdialer.by.svhp.controller.util.PrecomputedT9Index
+import com.coolappstore.everdialer.by.svhp.controller.util.convertTextToT9Digits
+import com.coolappstore.everdialer.by.svhp.controller.util.fuzzySearchScore
+import com.coolappstore.everdialer.by.svhp.controller.util.normalizePhoneCleanWithPlus
+import com.coolappstore.everdialer.by.svhp.controller.util.normalizePhoneDigitsOnly
+import com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchQuery
+import com.coolappstore.everdialer.by.svhp.controller.util.precomputeSearchText
+import com.coolappstore.everdialer.by.svhp.controller.util.precomputeT9Index
+import com.coolappstore.everdialer.by.svhp.controller.util.scorePhoneNumberMatch
+import com.coolappstore.everdialer.by.svhp.controller.util.scoreT9Match
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -788,14 +798,45 @@ fun DialPadContent(
     // up while dialing a number too, not just while using the text search field. The name/note
     // based sections (contact notes, recordings, recording notes) stay text-query-only since
     // there's nothing meaningful to match against a bare typed number for those.
-    val extraSearchResults = remember(searchQuery, number, callLogsForSearch, searchFilterState) {
+    val isScrollAnimEnabled = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true) }
+    val hiddenIdsRawForSearch = remember(settingsState) {
+        prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_IDS, "") ?: ""
+    }
+    data class DialpadIndexedPhone(val digitsOnly: String, val cleanWithPlus: String)
+    data class DialpadIndexedContact(
+        val contact: Contact,
+        val nameIndex: IndexedSearchText,
+        val t9Index: PrecomputedT9Index,
+        val phones: List<DialpadIndexedPhone>
+    )
+    val dialpadContactIndex = remember(allContacts, hiddenIdsRawForSearch) {
+        val hiddenIds = if (hiddenIdsRawForSearch.isBlank()) emptySet()
+        else hiddenIdsRawForSearch.split(",").filter { it.isNotBlank() }.toSet()
+        val visibleContacts = if (hiddenIds.isEmpty()) allContacts else allContacts.filter { it.id !in hiddenIds }
+        visibleContacts.map { c ->
+            DialpadIndexedContact(
+                contact = c,
+                nameIndex = precomputeSearchText(c.name),
+                t9Index = precomputeT9Index(c.name),
+                phones = c.phoneNumbers.map { num ->
+                    DialpadIndexedPhone(
+                        digitsOnly = normalizePhoneDigitsOnly(num),
+                        cleanWithPlus = normalizePhoneCleanWithPlus(num)
+                    )
+                }
+            )
+        }
+    }
+
+    val extraSearchResults: List<DialpadExtraResult> = remember(searchQuery, number, callLogsForSearch, searchFilterState) {
         val q = searchQuery.trim()
         val numberQuery = number.trim()
         val effectiveQuery = q.ifEmpty { numberQuery }
-        if (effectiveQuery.isEmpty()) emptyList()
+        if (effectiveQuery.isEmpty() || !searchFilterState.nonContacts) emptyList()
         else {
-            val results = mutableListOf<DialpadExtraResult>()
-            if (searchFilterState.nonContacts) {
+            val indexedQuery = precomputeSearchQuery(effectiveQuery)
+            if (indexedQuery.norm.isEmpty()) emptyList()
+            else {
                 val seen = LinkedHashMap<String, CallLogEntry>()
                 callLogsForSearch.asSequence()
                     .filter { it.contactId.isNullOrBlank() }
@@ -804,15 +845,20 @@ fun DialPadContent(
                             .ifBlank { entry.number }
                         seen.putIfAbsent(key, entry)
                     }
-                seen.values.filter { entry ->
-                    entry.number.replace(" ", "").contains(effectiveQuery.replace(" ", "")) ||
-                            (q.isNotEmpty() && entry.isCallerIdName && (entry.name?.contains(q, ignoreCase = true) == true))
-                }.take(3).forEach { results.add(DialpadExtraResult.NonContact(it)) }
+                seen.values.mapNotNull { entry ->
+                    val phoneScore = scorePhoneNumberMatch(
+                        phoneDigitsOnly = normalizePhoneDigitsOnly(entry.number),
+                        phoneCleanWithPlus = normalizePhoneCleanWithPlus(entry.number),
+                        query = indexedQuery
+                    )
+                    val nameScore = if (q.isNotEmpty() && entry.isCallerIdName && !entry.name.isNullOrBlank()) {
+                        fuzzySearchScore(precomputeSearchText(entry.name), indexedQuery)
+                    } else null
+                    val score = maxOf(phoneScore ?: -1, nameScore ?: -1)
+                    if (score >= 0) entry to score else null
+                }.sortedByDescending { it.second }
+                    .map { DialpadExtraResult.NonContact(it.first) }
             }
-            // Notes and call recordings are intentionally excluded from the dialpad's search
-            // list — it only ever shows contacts, phone numbers, or unknown (non-contact)
-            // numbers. Notes/recordings still show up in the dedicated Search screen.
-            results
         }
     }
 
@@ -870,32 +916,57 @@ fun DialPadContent(
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_OPEN_DIALPAD_DEFAULT, true))
     }
 
-    // Search results from search bar
-    val searchResults by remember(searchQuery, number, allContacts, t9Enabled, searchFilterState) {
+    // Search results from search bar or dialpad input — all matches returned, ranked by relevance
+    val searchResults by remember(searchQuery, number, dialpadContactIndex, t9Enabled, searchFilterState) {
         derivedStateOf {
             val q = searchQuery.trim()
-            val n = number
+            val n = number.trim()
             if (!searchFilterState.contacts) emptyList()
-            else {
-                val hiddenIdsRaw = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_IDS, "") ?: ""
-                val hiddenIds = if (hiddenIdsRaw.isBlank()) emptySet() else hiddenIdsRaw.split(",").filter { it.isNotBlank() }.toSet()
-                val contactsToSearch = if (hiddenIds.isEmpty()) allContacts else allContacts.filter { it.id !in hiddenIds }
-
-                when {
-                    q.isNotEmpty() -> contactsToSearch.filter { c ->
-                        c.name.contains(q, ignoreCase = true) ||
-                        c.phoneNumbers.any { it.contains(q) }
-                    }.take(5)
-                    n.isNotEmpty() -> contactsToSearch.filter { contact ->
-                        val matchesNumber = contact.phoneNumbers.any { it.replace(" ", "").contains(n) }
-                        val matchesName = if (t9Enabled) {
-                            val t9Name = T9Matcher.convertNameToT9(contact.name)
-                            t9Name.contains(n)
-                        } else false
-                        matchesNumber || matchesName
-                    }.take(3)
-                    else -> emptyList()
+            else when {
+                q.isNotEmpty() -> {
+                    val indexedQuery = precomputeSearchQuery(q)
+                    if (indexedQuery.norm.isEmpty()) emptyList()
+                    else dialpadContactIndex.mapNotNull { entry ->
+                        val nameScore = fuzzySearchScore(entry.nameIndex, indexedQuery)
+                        var bestPhoneScore: Int? = null
+                        if (indexedQuery.isPhoneLike) {
+                            for (p in entry.phones) {
+                                val ps = scorePhoneNumberMatch(p.digitsOnly, p.cleanWithPlus, indexedQuery)
+                                if (ps != null && (bestPhoneScore == null || ps > bestPhoneScore)) {
+                                    bestPhoneScore = ps
+                                }
+                            }
+                        }
+                        val score = maxOf(nameScore ?: -1, bestPhoneScore ?: -1)
+                        if (score >= 0) entry to score else null
+                    }.sortedWith(
+                        compareByDescending<Pair<DialpadIndexedContact, Int>> { it.second }
+                            .thenBy { it.first.nameIndex.norm }
+                    ).map { it.first.contact }
                 }
+                n.isNotEmpty() -> {
+                    val indexedNumberQuery = precomputeSearchQuery(n)
+                    val t9DigitsOnly = n.filter { it in '0'..'9' }
+                    val canUseT9 = t9Enabled && t9DigitsOnly.isNotEmpty() && t9DigitsOnly.length == n.length
+                    dialpadContactIndex.mapNotNull { entry ->
+                        var bestPhoneScore: Int? = null
+                        if (indexedNumberQuery.isPhoneLike) {
+                            for (p in entry.phones) {
+                                val ps = scorePhoneNumberMatch(p.digitsOnly, p.cleanWithPlus, indexedNumberQuery)
+                                if (ps != null && (bestPhoneScore == null || ps > bestPhoneScore)) {
+                                    bestPhoneScore = ps
+                                }
+                            }
+                        }
+                        val t9Score = if (canUseT9) scoreT9Match(entry.t9Index, t9DigitsOnly) else null
+                        val score = maxOf(bestPhoneScore ?: -1, t9Score ?: -1)
+                        if (score >= 0) entry to score else null
+                    }.sortedWith(
+                        compareByDescending<Pair<DialpadIndexedContact, Int>> { it.second }
+                            .thenBy { it.first.nameIndex.norm }
+                    ).map { it.first.contact }
+                }
+                else -> emptyList()
             }
         }
     }
@@ -1472,13 +1543,17 @@ fun DialPadContent(
                 }
 
                 // Scrollable container for search results / call logs / action chips
-                val leftScrollState = rememberScrollState()
-                ProvideRivoVerticalScroll(leftScrollState) { leftScrollModifier ->
+                val landscapeResultsListState = rememberLazyListState()
+                val landscapeRecentListState = rememberLazyListState()
+                LaunchedEffect(searchQuery, number) {
+                    if (landscapeResultsListState.firstVisibleItemIndex > 0 || landscapeResultsListState.firstVisibleItemScrollOffset > 0) {
+                        landscapeResultsListState.scrollToItem(0)
+                    }
+                }
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth()
-                        .then(leftScrollModifier),
+                        .fillMaxWidth(),
                     verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -1490,6 +1565,7 @@ fun DialPadContent(
                     }
                     AnimatedVisibility(
                         visible = showResultsPanelLandscape,
+                        modifier = Modifier.weight(1f, fill = false),
                         enter = fadeIn(tween(220, easing = FastOutSlowInEasing)) +
                                 expandVertically(tween(240, easing = FastOutSlowInEasing)),
                         exit  = fadeOut(tween(180, easing = FastOutLinearInEasing)) +
@@ -1498,7 +1574,7 @@ fun DialPadContent(
                         Surface(
                             shape = RoundedCornerShape((appRoundness * (20f / 28f)).dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy))
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             AnimatedContent(
                                 targetState = isSearching,
@@ -1509,77 +1585,73 @@ fun DialPadContent(
                                         fadeOut(animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)) +
                                         slideOutVertically(animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)) { h -> if (targetState) -28 else 28 }
                                     )
-                                    .using(
-                                        SizeTransform(
-                                            clip = false,
-                                            sizeAnimationSpec = { _, _ ->
-                                                spring(
-                                                    stiffness = Spring.StiffnessMediumLow,
-                                                    dampingRatio = Spring.DampingRatioNoBouncy
-                                                )
-                                            }
-                                        )
-                                    )
                                 },
                                 label = "DialpadResultsSwitchAnimationLandscape",
                                 modifier = Modifier.fillMaxWidth()
                             ) { searching ->
                                 if (searching) {
-                                    AnimatedContent(
-                                        targetState = searchResults to extraSearchResults,
-                                        transitionSpec = {
-                                            (fadeIn(tween(380, easing = FastOutSlowInEasing)) +
-                                             slideInVertically(tween(380, easing = FastOutSlowInEasing)) { it / 6 } +
-                                             expandVertically(tween(380, easing = FastOutSlowInEasing), expandFrom = Alignment.Top))
-                                            .togetherWith(
-                                                fadeOut(tween(220, easing = FastOutLinearInEasing)) +
-                                                shrinkVertically(tween(220, easing = FastOutLinearInEasing), shrinkTowards = Alignment.Top)
-                                            )
-                                            .using(
-                                                SizeTransform(
-                                                    clip = false,
-                                                    sizeAnimationSpec = { _, _ ->
-                                                        spring(
-                                                            stiffness = Spring.StiffnessMediumLow,
-                                                            dampingRatio = Spring.DampingRatioNoBouncy
+                                    ScrollHapticsEffect(listState = landscapeResultsListState)
+                                    LazyColumn(
+                                        state = landscapeResultsListState,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(vertical = 4.dp)
+                                    ) {
+                                        itemsIndexed(
+                                            items = searchResults,
+                                            key = { index, contact -> "ld_contact_${contact.id}_$index" }
+                                        ) { index, contact ->
+                                            val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
+                                            val contactNum = primaryNum ?: contact.phoneNumbers.firstOrNull()
+                                            RivoScrollAnimatedItem(
+                                                enabled = isScrollAnimEnabled,
+                                                modifier = Modifier.animateItem(
+                                                    fadeInSpec = tween(220, easing = FastOutSlowInEasing),
+                                                    placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy),
+                                                    fadeOutSpec = tween(160, easing = FastOutLinearInEasing)
+                                                )
+                                            ) {
+                                                Column(modifier = Modifier.fillMaxWidth()) {
+                                                    SingleTile(
+                                                        title    = contact.name,
+                                                        subtitle = contactNum,
+                                                        photoUri = contact.photoUri,
+                                                        onAvatarClick = {
+                                                            navigateToContact(contactId = contact.id)
+                                                        },
+                                                        onClick  = {
+                                                            if (showSimButtons && !contactNum.isNullOrEmpty()) {
+                                                                replaceNumber(contactNum)
+                                                                searchQuery = ""
+                                                                focusManager.clearFocus()
+                                                            } else if (directCallOnTap) {
+                                                                val num = contactNum ?: return@SingleTile
+                                                                initiateCall(num)
+                                                            } else {
+                                                                navigateToContact(contactId = contact.id)
+                                                            }
+                                                        }
+                                                    )
+                                                    if (index < searchResults.size - 1 || extraSearchResults.isNotEmpty()) {
+                                                        HorizontalDivider(
+                                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                                         )
                                                     }
-                                                )
-                                            )
-                                        },
-                                        label = "DialpadSearchResultsItemsAnimationLandscape",
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) { (contacts, extras) ->
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                                        ) {
-                                            contacts.forEach { contact ->
-                                                val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
-                                                val contactNum = primaryNum ?: contact.phoneNumbers.firstOrNull()
-                                                RivoScrollAnimatedItem {
-                                                SingleTile(
-                                                    title    = contact.name,
-                                                    subtitle = contactNum,
-                                                    photoUri = contact.photoUri,
-                                                    onAvatarClick = {
-                                                        navigateToContact(contactId = contact.id)
-                                                    },
-                                                    onClick  = {
-                                                        if (showSimButtons && !contactNum.isNullOrEmpty()) {
-                                                            replaceNumber(contactNum)
-                                                            searchQuery = ""
-                                                            focusManager.clearFocus()
-                                                        } else if (directCallOnTap) {
-                                                            val num = contactNum ?: return@SingleTile
-                                                            initiateCall(num)
-                                                        } else {
-                                                            navigateToContact(contactId = contact.id)
-                                                        }
-                                                    }
-                                                )
                                                 }
                                             }
-                                            extras.forEach { extra ->
+                                        }
+                                        itemsIndexed(
+                                            items = extraSearchResults,
+                                            key = { index, extra ->
+                                                when (extra) {
+                                                    is DialpadExtraResult.NonContact -> "ld_nc_${extra.entry.number}_${extra.entry.date}_$index"
+                                                    is DialpadExtraResult.Recording -> "ld_rec_${extra.item.uri}_$index"
+                                                    is DialpadExtraResult.ContactNote -> "ld_cn_${extra.note.file.absolutePath}_$index"
+                                                    is DialpadExtraResult.RecordingNote -> "ld_rn_${extra.item.uri}_$index"
+                                                }
+                                            }
+                                        ) { index, extra ->
+                                            Column(modifier = Modifier.fillMaxWidth()) {
                                                 DialpadExtraResultTile(
                                                     result = extra,
                                                     onCallNumber = { num ->
@@ -1597,25 +1669,38 @@ fun DialPadContent(
                                                         navigateToContact(phoneNumber = num)
                                                     }
                                                 )
+                                                if (index < extraSearchResults.size - 1) {
+                                                    HorizontalDivider(
+                                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 } else if (showCallLogsInDialpadSearchList) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                    ScrollHapticsEffect(listState = landscapeRecentListState)
+                                    LazyColumn(
+                                        state = landscapeRecentListState,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(vertical = 4.dp)
                                     ) {
-                                        DialpadRecentCallLogsList(
-                                            recentLogs = recentCallLogs,
-                                            showSimButtons = showSimButtons,
-                                            directCallOnTap = directCallOnTap,
-                                            context = context,
-                                            prefs = prefs,
-                                            replaceNumber = { replaceNumber(it) },
-                                            clearSearch = { searchQuery = ""; focusManager.clearFocus() },
-                                            navigateToContact = { cid, pnum -> navigateToContact(contactId = cid, phoneNumber = pnum) },
-                                            onShowSimPickerForNumber = { num -> pendingSearchCallNumber = num; showSimPicker = true },
-                                            navigator = navigator
-                                        )
+                                        item(key = "landscape_recent_logs") {
+                                            Column(modifier = Modifier.fillMaxWidth()) {
+                                                DialpadRecentCallLogsList(
+                                                    recentLogs = recentCallLogs,
+                                                    showSimButtons = showSimButtons,
+                                                    directCallOnTap = directCallOnTap,
+                                                    context = context,
+                                                    prefs = prefs,
+                                                    replaceNumber = { replaceNumber(it) },
+                                                    clearSearch = { searchQuery = ""; focusManager.clearFocus() },
+                                                    navigateToContact = { cid, pnum -> navigateToContact(contactId = cid, phoneNumber = pnum) },
+                                                    onShowSimPickerForNumber = { num -> pendingSearchCallNumber = num; showSimPicker = true },
+                                                    navigator = navigator
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1676,7 +1761,6 @@ fun DialPadContent(
                             }
                         }
                     }
-                }
                 }
             }
 
@@ -2055,44 +2139,52 @@ fun DialPadContent(
             }
         }
 
-        // ── Middle section: results / pills / clipboard (scrollable, fills space) ──
+        // ── Middle section: results / pills / clipboard (virtualized LazyColumn inside card) ──
         // Swallow leftover scroll delta while the list is mid-scroll so a fast fling back up to
         // the top result doesn't bleed residual velocity into the parent ModalBottomSheet and
         // get misread as swipe-to-dismiss on that same gesture. Only once the finger is lifted
         // and a fresh gesture starts while already resting at the top do we allow that next
         // gesture's overscroll to reach the sheet again — so a second, deliberate pull is needed
         // to close it, exactly like before.
-        val dialpadResultsScrollState = rememberScrollState()
+        val portraitResultsListState = rememberLazyListState()
+        val portraitRecentListState = rememberLazyListState()
+        val activePortraitListState = if (isSearching) portraitResultsListState else portraitRecentListState
+        LaunchedEffect(searchQuery, number) {
+            if (portraitResultsListState.firstVisibleItemIndex > 0 || portraitResultsListState.firstVisibleItemScrollOffset > 0) {
+                portraitResultsListState.scrollToItem(0)
+            }
+        }
         var canDismissAtTop by remember { mutableStateOf(true) }
-        val swallowOverscroll = remember {
+        val swallowOverscroll = remember(activePortraitListState) {
             object : NestedScrollConnection {
                 override fun onPostScroll(
                     consumed: Offset,
                     available: Offset,
                     source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
                 ): Offset {
-                    if (dialpadResultsScrollState.value > 0) return available
+                    val isScrolled = activePortraitListState.firstVisibleItemIndex > 0 ||
+                            activePortraitListState.firstVisibleItemScrollOffset > 0
+                    if (isScrolled) return available
                     return if (canDismissAtTop) Offset.Zero else available
                 }
             }
         }
-        ProvideRivoVerticalScroll(dialpadResultsScrollState) { portraitResultsScrollModifier ->
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .pointerInput(Unit) {
+                .pointerInput(activePortraitListState) {
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             if (event.changes.any { it.changedToDown() }) {
-                                canDismissAtTop = dialpadResultsScrollState.value == 0
+                                canDismissAtTop = activePortraitListState.firstVisibleItemIndex == 0 &&
+                                        activePortraitListState.firstVisibleItemScrollOffset == 0
                             }
                         }
                     }
                 }
-                .nestedScroll(swallowOverscroll)
-                .then(portraitResultsScrollModifier),
+                .nestedScroll(swallowOverscroll),
             verticalArrangement = Arrangement.Top
         ) {
 
@@ -2133,6 +2225,7 @@ fun DialPadContent(
         }
         AnimatedVisibility(
             visible = showResultsPanelPortrait,
+            modifier = Modifier.weight(1f, fill = false),
             enter = fadeIn(tween(220, easing = FastOutSlowInEasing)) +
                     expandVertically(tween(240, easing = FastOutSlowInEasing)),
             exit  = fadeOut(tween(180, easing = FastOutLinearInEasing)) +
@@ -2143,7 +2236,7 @@ fun DialPadContent(
                     shape = RoundedCornerShape((appRoundness * (24f / 28f)).dp),
                     color = if (hasCustomBg) (if (isDark) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.65f)) else MaterialTheme.colorScheme.surfaceContainerLow,
                     border = if (hasCustomBg) androidx.compose.foundation.BorderStroke(0.5.dp, if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.12f)) else null,
-                    modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy))
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     AnimatedContent(
                         targetState = isSearching,
@@ -2154,77 +2247,75 @@ fun DialPadContent(
                                 fadeOut(animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)) +
                                 slideOutVertically(animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)) { h -> if (targetState) -28 else 28 }
                             )
-                            .using(
-                                SizeTransform(
-                                    clip = false,
-                                    sizeAnimationSpec = { _, _ ->
-                                        spring(
-                                            stiffness = Spring.StiffnessMediumLow,
-                                            dampingRatio = Spring.DampingRatioNoBouncy
-                                        )
-                                    }
-                                )
-                            )
                         },
                         label = "DialpadResultsSwitchAnimationPortrait",
                         modifier = Modifier.fillMaxWidth()
                     ) { searching ->
                         if (searching) {
-                            AnimatedContent(
-                                targetState = searchResults to extraSearchResults,
-                                transitionSpec = {
-                                    (fadeIn(tween(380, easing = FastOutSlowInEasing)) +
-                                     slideInVertically(tween(380, easing = FastOutSlowInEasing)) { it / 6 } +
-                                     expandVertically(tween(380, easing = FastOutSlowInEasing), expandFrom = Alignment.Top))
-                                    .togetherWith(
-                                        fadeOut(tween(220, easing = FastOutLinearInEasing)) +
-                                        shrinkVertically(tween(220, easing = FastOutLinearInEasing), shrinkTowards = Alignment.Top)
-                                    )
-                                    .using(
-                                        SizeTransform(
-                                            clip = false,
-                                            sizeAnimationSpec = { _, _ ->
-                                                spring(
-                                                    stiffness = Spring.StiffnessMediumLow,
-                                                    dampingRatio = Spring.DampingRatioNoBouncy
+                            ScrollHapticsEffect(listState = portraitResultsListState)
+                            LazyColumn(
+                                state = portraitResultsListState,
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(vertical = 8.dp)
+                            ) {
+                                itemsIndexed(
+                                    items = searchResults,
+                                    key = { index, contact -> "pt_contact_${contact.id}_$index" }
+                                ) { index, contact ->
+                                    val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
+                                    val contactNum = primaryNum ?: contact.phoneNumbers.firstOrNull()
+                                    RivoScrollAnimatedItem(
+                                        enabled = isScrollAnimEnabled,
+                                        modifier = Modifier.animateItem(
+                                            fadeInSpec = tween(220, easing = FastOutSlowInEasing),
+                                            placementSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy),
+                                            fadeOutSpec = tween(160, easing = FastOutLinearInEasing)
+                                        )
+                                    ) {
+                                        Column(modifier = Modifier.fillMaxWidth()) {
+                                            SingleTile(
+                                                title    = contact.name,
+                                                subtitle = contactNum,
+                                                photoUri = contact.photoUri,
+                                                onAvatarClick = {
+                                                    saveDialpadSearchQuery()
+                                                    navigateToContact(contactId = contact.id)
+                                                },
+                                                onClick  = {
+                                                    saveDialpadSearchQuery()
+                                                    if (showSimButtons && !contactNum.isNullOrEmpty()) {
+                                                        replaceNumber(contactNum)
+                                                        searchQuery = ""
+                                                        focusManager.clearFocus()
+                                                    } else if (directCallOnTap) {
+                                                        val num = contactNum ?: return@SingleTile
+                                                        initiateCall(num)
+                                                    } else {
+                                                        navigateToContact(contactId = contact.id)
+                                                    }
+                                                }
+                                            )
+                                            if (index < searchResults.size - 1 || extraSearchResults.isNotEmpty()) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                                 )
                                             }
-                                        )
-                                    )
-                                },
-                                label = "DialpadSearchResultsItemsAnimationPortrait",
-                                modifier = Modifier.fillMaxWidth()
-                            ) { (contacts, extras) ->
-                                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                                    contacts.forEach { contact ->
-                                        val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
-                                        val contactNum = primaryNum ?: contact.phoneNumbers.firstOrNull()
-                                        RivoScrollAnimatedItem {
-                                        SingleTile(
-                                            title    = contact.name,
-                                            subtitle = contactNum,
-                                            photoUri = contact.photoUri,
-                                            onAvatarClick = {
-                                                saveDialpadSearchQuery()
-                                                navigateToContact(contactId = contact.id)
-                                            },
-                                            onClick  = {
-                                                saveDialpadSearchQuery()
-                                                if (showSimButtons && !contactNum.isNullOrEmpty()) {
-                                                    replaceNumber(contactNum)
-                                                    searchQuery = ""
-                                                    focusManager.clearFocus()
-                                                } else if (directCallOnTap) {
-                                                    val num = contactNum ?: return@SingleTile
-                                                    initiateCall(num)
-                                                } else {
-                                                    navigateToContact(contactId = contact.id)
-                                                }
-                                            }
-                                        )
                                         }
                                     }
-                                    extras.forEach { extra ->
+                                }
+                                itemsIndexed(
+                                    items = extraSearchResults,
+                                    key = { index, extra ->
+                                        when (extra) {
+                                            is DialpadExtraResult.NonContact -> "pt_nc_${extra.entry.number}_${extra.entry.date}_$index"
+                                            is DialpadExtraResult.Recording -> "pt_rec_${extra.item.uri}_$index"
+                                            is DialpadExtraResult.ContactNote -> "pt_cn_${extra.note.file.absolutePath}_$index"
+                                            is DialpadExtraResult.RecordingNote -> "pt_rn_${extra.item.uri}_$index"
+                                        }
+                                    }
+                                ) { index, extra ->
+                                    Column(modifier = Modifier.fillMaxWidth()) {
                                         DialpadExtraResultTile(
                                             result = extra,
                                             onCallNumber = { num ->
@@ -2244,23 +2335,38 @@ fun DialPadContent(
                                                 navigateToContact(phoneNumber = num)
                                             }
                                         )
+                                        if (index < extraSearchResults.size - 1) {
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = 16.dp),
+                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                            )
+                                        }
                                     }
                                 }
                             }
                         } else if (showCallLogsInDialpadSearchList) {
-                            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                                DialpadRecentCallLogsList(
-                                    recentLogs = recentCallLogs,
-                                    showSimButtons = showSimButtons,
-                                    directCallOnTap = directCallOnTap,
-                                    context = context,
-                                    prefs = prefs,
-                                    replaceNumber = { replaceNumber(it) },
-                                    clearSearch = { searchQuery = ""; focusManager.clearFocus() },
-                                    navigateToContact = { cid, pnum -> navigateToContact(contactId = cid, phoneNumber = pnum) },
-                                    onShowSimPickerForNumber = { num -> pendingSearchCallNumber = num; showSimPicker = true },
-                                    navigator = navigator
-                                )
+                            ScrollHapticsEffect(listState = portraitRecentListState)
+                            LazyColumn(
+                                state = portraitRecentListState,
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(vertical = 8.dp)
+                            ) {
+                                item(key = "portrait_recent_logs") {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        DialpadRecentCallLogsList(
+                                            recentLogs = recentCallLogs,
+                                            showSimButtons = showSimButtons,
+                                            directCallOnTap = directCallOnTap,
+                                            context = context,
+                                            prefs = prefs,
+                                            replaceNumber = { replaceNumber(it) },
+                                            clearSearch = { searchQuery = ""; focusManager.clearFocus() },
+                                            navigateToContact = { cid, pnum -> navigateToContact(contactId = cid, phoneNumber = pnum) },
+                                            onShowSimPickerForNumber = { num -> pendingSearchCallNumber = num; showSimPicker = true },
+                                            navigator = navigator
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -2350,8 +2456,7 @@ fun DialPadContent(
             }
         }
 
-        } // end scrollable middle Column
-        }
+        } // end middle Column
 
         // ── Dialpad card — hides with animation when search is active ──
         val showDialpad = !searchFieldFocused && searchQuery.isEmpty()
@@ -3927,21 +4032,7 @@ private fun DialpadNumberDisplay(
 }
 
 object T9Matcher {
-    fun convertNameToT9(name: String): String {
-        return name.uppercase(Locale.getDefault()).map { char ->
-            when (char) {
-                'A', 'B', 'C' -> '2'
-                'D', 'E', 'F' -> '3'
-                'G', 'H', 'I' -> '4'
-                'J', 'K', 'L' -> '5'
-                'M', 'N', 'O' -> '6'
-                'P', 'Q', 'R', 'S' -> '7'
-                'T', 'U', 'V' -> '8'
-                'W', 'X', 'Y', 'Z' -> '9'
-                else -> '0'
-            }
-        }.joinToString("")
-    }
+    fun convertNameToT9(name: String): String = convertTextToT9Digits(name)
 }
 
 private fun buildDtmfSoundPool(context: Context): SoundPool {

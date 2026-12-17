@@ -247,7 +247,7 @@ fun CustomHapticEditorScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("Beats (${beats.size})", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Beats (${beats.size})"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Tap to edit"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -416,7 +416,7 @@ private fun RecordingControls(
                             Text("REC  ${"%.1f".format(elapsedMs / 1000f)}s", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontWeight = FontWeight.Bold)
                         }
                         "countdown" -> Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = petalContainerShape(16f / 28f)) {
-                            Text("Starting in  $countdownValue", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontWeight = FontWeight.Bold)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Starting in  $countdownValue"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontWeight = FontWeight.Bold)
                         }
                         else -> Spacer(Modifier.size(0.dp))
                     }
@@ -563,7 +563,7 @@ private fun BeatEditorRow(
                 }
                 Column(Modifier.weight(1f)) {
                     Text("${beat.offsetMs}ms", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
-                    Text("Strength ${(beat.amplitude / 255f * 100f).roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Strength ${(beat.amplitude / 255f * 100f).roundToInt()}%"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = onPreview, modifier = Modifier.size(34.dp)) { Icon(PetalIcons.Vibration, "Preview", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) }
                 IconButton(onClick = onToggleExpand, modifier = Modifier.size(34.dp)) { Icon(if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
