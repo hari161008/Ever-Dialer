@@ -303,6 +303,25 @@ class PreferenceManager(context: Context) {
     fun isLockOutgoingCalls(): Boolean = getBoolean(KEY_BIOMETRICS_OUTGOING_CALL_LOCK, false)
     fun setLockOutgoingCalls(enable: Boolean) = setBoolean(KEY_BIOMETRICS_OUTGOING_CALL_LOCK, enable)
 
+    fun isLockUssdTrigger(): Boolean = getBoolean(KEY_BIOMETRICS_USSD_LOCK, false)
+    fun setLockUssdTrigger(enable: Boolean) = setBoolean(KEY_BIOMETRICS_USSD_LOCK, enable)
+
+    fun isUssdOrSecretCode(input: String?): Boolean {
+        val code = input?.trim() ?: return false
+        if (code.length < 3) return false
+        if (code == "*#06#" || code == "*#07#") return true
+        if (Regex("^\\*#\\*#(\\d+)#\\*#\\*$").matches(code)) return true
+        val decoded = try { android.net.Uri.decode(code).trim() } catch (_: Throwable) { code }
+        return decoded.length >= 3 && (decoded.startsWith("*") || decoded.startsWith("#")) && decoded.endsWith("#")
+    }
+
+    /** Returns true if triggering a USSD/secret code should be gated behind authentication. */
+    fun shouldGateUssdWithBiometric(code: String? = null): Boolean {
+        if (!getBoolean(KEY_BIOMETRICS_USSD_LOCK, false)) return false
+        if ((getString(KEY_BIOMETRICS_TYPE, "") ?: "").isEmpty()) return false
+        return code == null || isUssdOrSecretCode(code)
+    }
+
     /** Returns true if an outgoing call to [phoneNumber] should be gated behind biometric. */
     fun shouldGateOutgoingCallWithBiometric(phoneNumber: String?): Boolean {
         if (!getBoolean(KEY_BIOMETRICS_OUTGOING_CALL_LOCK, false)) return false
@@ -2207,6 +2226,8 @@ class PreferenceManager(context: Context) {
 
         // Outgoing call lock
         const val KEY_BIOMETRICS_OUTGOING_CALL_LOCK         = "biometrics_outgoing_call_lock"    // Boolean, default false
+        // USSD code trigger lock
+        const val KEY_BIOMETRICS_USSD_LOCK                  = "biometrics_ussd_lock"             // Boolean, default false
 
         // Volume DND — toggle system DND via volume button sequence using Accessibility
         const val KEY_VOLUME_DND_ENABLED           = "volume_dnd_enabled"

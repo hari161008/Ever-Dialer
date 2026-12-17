@@ -59,6 +59,8 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
         mutableStateOf(prefs.getBlockerEngine())
     }
 
+    val blockedVer by BlockedNumbersManager.blockedStateVersion.collectAsState()
+
     var blockedList by remember {
         mutableStateOf(BlockedNumbersManager.getBlockedList(context, prefs))
     }
@@ -73,11 +75,25 @@ fun BlockedNumbersScreen(navigator: DestinationsNavigator) {
 
     var canUseSystem by remember { mutableStateOf(BlockedNumbersManager.canUseSystemBlockList(context)) }
 
+    LaunchedEffect(blockedVer) {
+        withContext(Dispatchers.IO) {
+            val freshCanUse = BlockedNumbersManager.canUseSystemBlockList(context)
+            withContext(Dispatchers.Main) {
+                canUseSystem = freshCanUse
+            }
+        }
+    }
+
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                canUseSystem = BlockedNumbersManager.canUseSystemBlockList(context)
+                coroutineScope.launch(Dispatchers.IO) {
+                    val freshCanUse = BlockedNumbersManager.canUseSystemBlockList(context)
+                    withContext(Dispatchers.Main) {
+                        canUseSystem = freshCanUse
+                    }
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

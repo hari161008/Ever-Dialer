@@ -2,9 +2,10 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 import android.content.Context
 import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
-import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
 import java.io.File
 
 /**
@@ -21,8 +22,10 @@ object CallLogsCache {
 
     private val json = Json {
         ignoreUnknownKeys = true
-        encodeDefaults = true
+        encodeDefaults = false
     }
+
+    private val writeLock = Any()
 
     @Volatile
     private var inMemoryCache: List<CallLogEntry>? = null
@@ -36,6 +39,14 @@ object CallLogsCache {
     private fun cacheFile(context: Context): File =
         File(context.filesDir, CACHE_FILE_NAME)
 
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun decodeFileStreaming(file: File): List<CallLogEntry> {
+        if (!file.exists() || file.length() == 0L) return emptyList()
+        return file.inputStream().buffered().use { stream ->
+            json.decodeFromStream<List<CallLogEntry>>(stream)
+        }
+    }
+
     /**
      * Reads the cached call logs from memory or disk. Safe to call from background thread.
      * Migrates from legacy cacheDir if present.
@@ -48,39 +59,50 @@ object CallLogsCache {
                 // Check legacy cache in cacheDir if present
                 val legacyFile = File(context.cacheDir, CACHE_FILE_NAME)
                 if (legacyFile.exists()) {
-                    val text = legacyFile.readText()
-                    if (text.isNotBlank()) {
-                        val parsed = json.decodeFromString<List<CallLogEntry>>(text)
+                    val parsed = decodeFileStreaming(legacyFile)
+                    if (parsed.isNotEmpty()) {
                         inMemoryCache = parsed
                         write(context, parsed)
-                        try { legacyFile.delete() } catch (_: Exception) {}
-                        return parsed
                     }
+                    try { legacyFile.delete() } catch (_: Throwable) {}
+                    return parsed
                 }
                 return emptyList()
             }
-            val text = file.readText()
-            if (text.isBlank()) return emptyList()
-            val logs = json.decodeFromString<List<CallLogEntry>>(text)
+            val logs = decodeFileStreaming(file)
             inMemoryCache = logs
             logs
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             emptyList()
         }
     }
 
     /**
-     * Writes [logs] to disk and memory atomically.
+     * Writes [logs] to disk and memory atomically using streaming I/O so large histories
+     * never allocate a single multi-megabyte JSON string in memory.
      */
     fun write(context: Context, logs: List<CallLogEntry>) {
         inMemoryCache = logs
-        try {
-            val text = json.encodeToString(logs)
+        synchronized(writeLock) {
             val tmp = File(context.filesDir, "$CACHE_FILE_NAME.tmp")
-            tmp.writeText(text)
-            tmp.renameTo(cacheFile(context))
-        } catch (_: Exception) {
-            // Best-effort
+            try {
+                tmp.outputStream().bufferedWriter(Charsets.UTF_8).use { writer ->
+                    writer.write("[")
+                    for (i in logs.indices) {
+                        if (i > 0) writer.write(",")
+                        writer.write(json.encodeToString(logs[i]))
+                    }
+                    writer.write("]")
+                }
+                val dest = cacheFile(context)
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+            } catch (_: Throwable) {
+                try { tmp.delete() } catch (_: Throwable) {}
+                // Best-effort
+            }
         }
     }
 

@@ -580,6 +580,7 @@ object PlayProManager {
             appPrefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)
             appPrefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK, false)
             appPrefs.setLockOutgoingCalls(false)
+            appPrefs.setLockUssdTrigger(false)
             appPrefs.setAutoVerify(false)
         }
         val backupType = appPrefs.getBiometricsBackupType()

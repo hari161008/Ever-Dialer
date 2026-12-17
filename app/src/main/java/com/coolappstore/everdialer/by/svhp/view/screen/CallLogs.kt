@@ -48,7 +48,11 @@ import java.util.Locale
 import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.numbersLikelyMatch
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
+import com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository
+import com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry
 import com.ramcosta.composedestinations.generated.destinations.RecordingsScreenDestination
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Destination<RootGraph>(route = "call_log_detail_screen", style = SettingsTransitionStyle::class)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,6 +76,7 @@ fun CallLogFullScreen(
         derivedStateOf { listState.firstVisibleItemIndex > 2 }
     }
     val telecomManager = remember { context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager }
+    val callLogRepo: ICallLogRepository = koinInject()
     val prefs = koinInject<PreferenceManager>()
     val settingsVersion by prefs.settingsChanged.collectAsState()
     val simPref = remember { prefs.getInt(PreferenceManager.KEY_DEFAULT_SIM, prefs.getDefaultSimIndexDefault()) }
@@ -87,9 +92,29 @@ fun CallLogFullScreen(
         } else null
     }
 
-    val filteredLogsByContact = remember(allLogs, matchedContact, contactId, phoneNumber) {
-        if (contactId == null && phoneNumber == null) allLogs
-        else {
+    var individualAllLogs by remember { mutableStateOf<List<CallLogEntry>>(emptyList()) }
+    var individualLogsLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(matchedContact, contactId, phoneNumber, allLogs, blockedLogs) {
+        val targetNumbers = buildList {
+            matchedContact?.phoneNumbers?.forEach { if (it.isNotBlank()) add(it) }
+            if (!phoneNumber.isNullOrBlank() && phoneNumber != "null") add(phoneNumber)
+        }
+        val result = withContext(Dispatchers.IO) {
+            callLogRepo.getIndividualCallLogsForContact(
+                contactId = matchedContact?.id ?: contactId?.takeIf { it.isNotBlank() && it != "null" },
+                phoneNumbers = targetNumbers
+            )
+        }
+        individualAllLogs = result
+        individualLogsLoaded = true
+    }
+
+    val filteredLogsByContact = remember(individualAllLogs, individualLogsLoaded, allLogs, matchedContact, contactId, phoneNumber) {
+        if (individualLogsLoaded) {
+            individualAllLogs.filter { it.type != CallLog.Calls.BLOCKED_TYPE }
+        } else if (contactId == null && phoneNumber == null) {
+            allLogs
+        } else {
             val allTargetNumbers = mutableSetOf<String>()
             matchedContact?.phoneNumbers?.forEach { if (it.isNotBlank()) allTargetNumbers.add(it) }
             if (!phoneNumber.isNullOrBlank() && phoneNumber != "null") allTargetNumbers.add(phoneNumber)
@@ -102,9 +127,12 @@ fun CallLogFullScreen(
         }
     }
 
-    val filteredBlockedLogsByContact = remember(blockedLogs, matchedContact, contactId, phoneNumber) {
-        if (contactId == null && phoneNumber == null) blockedLogs
-        else {
+    val filteredBlockedLogsByContact = remember(individualAllLogs, individualLogsLoaded, blockedLogs, matchedContact, contactId, phoneNumber) {
+        if (individualLogsLoaded) {
+            individualAllLogs.filter { it.type == CallLog.Calls.BLOCKED_TYPE }
+        } else if (contactId == null && phoneNumber == null) {
+            blockedLogs
+        } else {
             val allTargetNumbers = mutableSetOf<String>()
             matchedContact?.phoneNumbers?.forEach { if (it.isNotBlank()) allTargetNumbers.add(it) }
             if (!phoneNumber.isNullOrBlank() && phoneNumber != "null") allTargetNumbers.add(phoneNumber)
@@ -204,13 +232,16 @@ fun CallLogFullScreen(
                 val activeChipBg = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
                 val activeChipFg = if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
 
-                val selectedCategoryId by viewModel.selectedCategoryId.collectAsState()
-                val allCategories = remember(settingsVersion) { prefs.getAllCallCategories() }
-                val hiddenCategories = remember(settingsVersion) { prefs.getHiddenCallCategories() }
-                val visibleCategories = remember(allCategories, hiddenCategories) {
-                    allCategories.filterNot { hiddenCategories.contains(it.id) }
+                var selectedCategoryId by remember { mutableStateOf("all") }
+                val historyCategories = remember {
+                    listOf(
+                        "all" to "All",
+                        "missed" to "Missed",
+                        "incoming" to "Incoming",
+                        "outgoing" to "Outgoing",
+                        "blocked" to "Blocked"
+                    )
                 }
-                val customCategories = remember(settingsVersion) { prefs.getCustomCallCategories() }
 
                 val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                 val chipShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
@@ -221,11 +252,11 @@ fun CallLogFullScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(visibleCategories, key = { it.id }) { cat ->
+                    items(historyCategories, key = { it.first }) { (catId, catName) ->
                         FilterChip(
-                            selected = selectedCategoryId == cat.id,
-                            onClick = { viewModel.setCategoryId(cat.id) },
-                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(cat.name)) },
+                            selected = selectedCategoryId == catId,
+                            onClick = { selectedCategoryId = catId },
+                            label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(catName)) },
                             shape = chipShape,
                             border = null,
                             colors = FilterChipDefaults.filterChipColors(
@@ -241,31 +272,14 @@ fun CallLogFullScreen(
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("No call history found"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
-                    val finalLogs = remember(filteredLogsByContact, filteredBlockedLogsByContact, selectedCategoryId, customCategories) {
-                        val custom = customCategories.firstOrNull { it.id == selectedCategoryId }
-                        if (custom != null) {
-                            filteredLogsByContact.filter { entry ->
-                                custom.contactPhones.any { numbersLikelyMatch(entry.number, it) }
-                            }
-                        } else {
-                            when (selectedCategoryId) {
-                                "all" -> filteredLogsByContact
-                                "contacts" -> filteredLogsByContact.filter { it.name != null && it.name != it.number && !it.isCallerIdName }
-                                "favourites" -> {
-                                    val favoriteContactIds = contacts.filter { it.isFavorite }.map { it.id }.toSet()
-                                    val favoritePhoneNumbers = contacts.filter { it.isFavorite }.flatMap { it.phoneNumbers }.toSet()
-                                    filteredLogsByContact.filter { log ->
-                                        (log.contactId != null && log.contactId in favoriteContactIds) ||
-                                        log.number in favoritePhoneNumbers
-                                    }
-                                }
-                                "unknown" -> filteredLogsByContact.filter { it.contactId.isNullOrBlank() || it.name.isNullOrEmpty() || it.name == it.number || it.isCallerIdName }
-                                "missed" -> filteredLogsByContact.filter { it.type == CallLog.Calls.MISSED_TYPE }
-                                "incoming" -> filteredLogsByContact.filter { it.type == CallLog.Calls.INCOMING_TYPE }
-                                "outgoing" -> filteredLogsByContact.filter { it.type == CallLog.Calls.OUTGOING_TYPE }
-                                "blocked" -> filteredBlockedLogsByContact.filter { it.type == CallLog.Calls.BLOCKED_TYPE }
-                                else -> filteredLogsByContact
-                            }
+                    val finalLogs = remember(filteredLogsByContact, filteredBlockedLogsByContact, selectedCategoryId) {
+                        when (selectedCategoryId) {
+                            "all" -> filteredLogsByContact
+                            "missed" -> filteredLogsByContact.filter { it.type == CallLog.Calls.MISSED_TYPE }
+                            "incoming" -> filteredLogsByContact.filter { it.type == CallLog.Calls.INCOMING_TYPE }
+                            "outgoing" -> filteredLogsByContact.filter { it.type == CallLog.Calls.OUTGOING_TYPE }
+                            "blocked" -> filteredBlockedLogsByContact.filter { it.type == CallLog.Calls.BLOCKED_TYPE }
+                            else -> filteredLogsByContact
                         }
                     }
 
@@ -273,13 +287,21 @@ fun CallLogFullScreen(
                     val fastSectionsState = remember { mutableStateOf<List<FastSimpleCallLogSection>>(emptyList()) }
                     val showMissedCallDuration = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_SHOW_MISSED_CALL_DURATION, false) }
                     val contactNumbers = remember(matchedContact) { matchedContact?.phoneNumbers ?: emptyList() }
-                    LaunchedEffect(finalLogs, allRecordings, contactNumbers, use24HourTime, showMissedCallDuration) {
+                    LaunchedEffect(finalLogs, allRecordings, contactNumbers, use24HourTime, showMissedCallDuration, matchedContact, contactName) {
                         fastSectionsState.value = buildFastSimpleCallLogSections(
                             logs = finalLogs,
                             recordings = allRecordings,
                             contactPhoneNumbers = contactNumbers,
                             use24HourTime = use24HourTime,
-                            showMissedCallDuration = showMissedCallDuration
+                            showMissedCallDuration = showMissedCallDuration,
+                            contactNameOverride = matchedContact?.name ?: contactName,
+                            contactPhotoOverride = matchedContact?.photoUri,
+                            isKnownContactOverride = when {
+                                matchedContact != null -> true
+                                !contactId.isNullOrBlank() && contactId != "null" -> false
+                                !phoneNumber.isNullOrBlank() && phoneNumber != "null" -> false
+                                else -> null
+                            }
                         )
                     }
                     val avatarConfig = com.coolappstore.everdialer.by.svhp.view.components.rememberAvatarDisplayConfig(
@@ -351,6 +373,7 @@ fun CallLogFullScreen(
                                                 isSaturatedActive = isSaturatedActive,
                                                 actionButtonShape = actionButtonShape,
                                                 badgeShape = badgeShape,
+                                                showContactAvatarOnRight = true,
                                                 onRecordingClick = { rec ->
                                                     NavBarVisibilityState.hideForSettingsEntry = true
                                                     navigator.navigate(

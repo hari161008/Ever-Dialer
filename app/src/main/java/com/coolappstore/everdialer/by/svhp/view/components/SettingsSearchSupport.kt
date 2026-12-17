@@ -412,6 +412,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Verify without clicking enter", "Automatically verify PIN or password without pressing enter", "auth_auto_verify", Icons.Default.CheckCircle, GsColorGreen) { it.navigate(BiometricScreenDestination(highlightKey = "auth_auto_verify")) },
         GlobalSettingsSearchEntry("Lock App on Open", "Require authentication whenever the app opens", "lock_app_open", Icons.Default.Fingerprint, GsColorRed) { it.navigate(BiometricScreenDestination(highlightKey = "lock_app_open")) },
         GlobalSettingsSearchEntry("Lock incoming call actions", "Require authentication to answer or reject incoming calls", "lock_call_actions", Icons.Default.Fingerprint, GsColorTeal, searchKeywords = "lock call actions incoming") { it.navigate(BiometricScreenDestination(highlightKey = "lock_call_actions")) },
+        GlobalSettingsSearchEntry("Lock USSD code trigger", "Require authentication before triggering USSD or secret codes", "lock_ussd_trigger", Icons.Default.Dialpad, GsColorOrange, searchKeywords = "ussd secret code lock protection scope") { it.navigate(BiometricScreenDestination(highlightKey = "lock_ussd_trigger")) },
         GlobalSettingsSearchEntry("Lock outgoing call actions", "Require authentication before placing an outgoing call", "lock_outgoing_call_actions", Icons.Default.PhoneForwarded, GsColorTeal) { it.navigate(BiometricScreenDestination()) },
 
         // ── Interface screen ──────────────────────────────────────────────────────

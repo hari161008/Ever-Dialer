@@ -82,6 +82,7 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var appLockEnabled by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)) }
     var callLockEnabled by remember(settingsVer) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK, false)) }
     var outgoingCallLockEnabled by remember(settingsVer) { mutableStateOf(prefs.isLockOutgoingCalls()) }
+    var ussdLockEnabled by remember(settingsVer) { mutableStateOf(prefs.isLockUssdTrigger()) }
     var callLockMode by remember(settingsVer) { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK_MODE, "all") ?: "all") }
     var callLockNumbers by remember(settingsVer) { mutableStateOf(prefs.getString(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK_NUMBERS, "") ?: "") }
     var backupType by remember(settingsVer) { mutableStateOf(prefs.getBiometricsBackupType()) }
@@ -301,10 +302,12 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             prefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)
                             prefs.setBoolean(PreferenceManager.KEY_BIOMETRICS_CALL_LOCK, false)
                             prefs.setLockOutgoingCalls(false)
+                            prefs.setLockUssdTrigger(false)
                             prefs.setAutoVerify(false)
                             appLockEnabled = false
                             callLockEnabled = false
                             outgoingCallLockEnabled = false
+                            ussdLockEnabled = false
                             autoVerify = false
                         }
                     )
@@ -499,6 +502,22 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                             onCheckedChange = {
                                 outgoingCallLockEnabled = it
                                 prefs.setLockOutgoingCalls(it)
+                            }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Lock USSD code trigger",
+                            supporting = "Require authentication before triggering USSD or secret codes",
+                            leadingIcon = Icons.Default.Dialpad,
+                            iconContainerColor = Color(0xFFFF9800),
+                            checked = ussdLockEnabled,
+                            modifier = Modifier.settingsSearchHighlight("lock_ussd_trigger", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = {
+                                ussdLockEnabled = it
+                                prefs.setLockUssdTrigger(it)
                             }
                         )
                     }

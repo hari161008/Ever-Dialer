@@ -54,6 +54,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.ramcosta.composedestinations.generated.destinations.CallLogDetailScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactInfoSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CustomBackgroundPickerScreenDestination
@@ -414,19 +415,35 @@ fun ContactDetailsScreen(
         ).filter { it in setOf("copy_number", "share_contact", "move_contact", "delete_contact") }
     }
 
-    val contactLogs = remember(contact, phoneNumber, allLogs) {
-        // Same numbersLikelyMatch rule as the contact lookup above — plain `.contains()` would
-        // pull in call log entries for unrelated short numbers/codes that merely appear as a
-        // substring of this contact's/number's digits.
+    val callLogRepo: com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository = koinInject()
+    val groupedFallbackLogs = remember(contact, phoneNumber, allLogs) {
         allLogs.filter { log ->
             (contact != null && (log.contactId == contact.id ||
                 contact.phoneNumbers.any { n -> numbersLikelyMatch(log.number, n) })) ||
             (phoneNumber != null && numbersLikelyMatch(log.number, phoneNumber))
         }
     }
+    var contactLogs by remember(contact, phoneNumber, allLogs) {
+        mutableStateOf(groupedFallbackLogs)
+    }
+    LaunchedEffect(contact, phoneNumber, allLogs, settingsVer) {
+        val showBlockedInLogs = prefs.getBoolean(PreferenceManager.KEY_SHOW_BLOCKED_CALLS_IN_CALL_LOGS, false)
+        val numbers = buildList {
+            contact?.phoneNumbers?.forEach { if (it.isNotBlank()) add(it) }
+            if (!phoneNumber.isNullOrBlank() && phoneNumber != "null") add(phoneNumber)
+        }
+        val individual = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            callLogRepo.getIndividualCallLogsForContact(
+                contactId = contact?.id ?: contactId?.takeIf { it.isNotBlank() && it != "null" },
+                phoneNumbers = numbers
+            ).filter { showBlockedInLogs || it.type != android.provider.CallLog.Calls.BLOCKED_TYPE }
+        }
+        contactLogs = individual
+    }
 
     val isFavorite = contact?.isFavorite ?: false
-    val isContactBlocked = remember(settingsVer, contact, phoneNumber) {
+    val blockedVer by BlockedNumbersManager.blockedStateVersion.collectAsState()
+    val isContactBlocked = remember(settingsVer, blockedVer, contact, phoneNumber) {
         if (contact != null) {
             contact.phoneNumbers.any { BlockedNumbersManager.isBlocked(context, prefs, it) }
         } else if (phoneNumber != null && phoneNumber != "Unknown") {
@@ -2846,7 +2863,17 @@ fun ContactDetailsScreen(
                                             }
                                         }
                                         if (contactLogs.size > 3) {
-                                            TextButton(onClick = { navController.navigate("call_log_detail_screen?contactId=${contactId ?: "null"}&phoneNumber=${phoneNumber ?: "null"}") }, modifier = Modifier.fillMaxWidth()) {
+                                            TextButton(
+                                                onClick = {
+                                                    navigator.navigate(
+                                                        CallLogDetailScreenDestination(
+                                                            contactId = contactId?.takeIf { it.isNotBlank() && it != "null" },
+                                                            phoneNumber = phoneNumber?.takeIf { it.isNotBlank() && it != "null" }
+                                                        )
+                                                    )
+                                                },
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
                                                 Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Show full history"))
                                             }
                                         }

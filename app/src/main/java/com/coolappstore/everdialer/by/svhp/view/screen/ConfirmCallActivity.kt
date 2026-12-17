@@ -84,7 +84,7 @@ class ConfirmCallActivity : FragmentActivity() {
                     accountHandle = accountHandle,
                     prefs = prefs,
                     onConfirm = { chosenHandle ->
-                        makeCall(this, number, chosenHandle, skipConfirm = true)
+                        makeCall(this, number, chosenHandle, skipConfirm = true, skipUssdAuth = true)
                         finish()
                     },
                     onDismiss = { finish() }

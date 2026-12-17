@@ -1,6 +1,7 @@
 package com.coolappstore.everdialer.by.svhp.haptics
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.audiofx.Visualizer
 import android.os.Build
 import android.os.VibrationAttributes
@@ -8,6 +9,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import kotlinx.coroutines.*
 import java.util.concurrent.atomic.AtomicBoolean
@@ -65,35 +67,44 @@ object RingHapticManager {
         return !isSystemRingVibrationEnabled(context)
     }
 
-    private fun getHapticAttributes(context: Context, isPreview: Boolean = false): VibrationAttributes? {
-        val useTouch = isPreview || shouldUseTouchRouting(context)
-        val usage = if (useTouch) {
-            VibrationAttributes.USAGE_TOUCH
-        } else {
-            VibrationAttributes.USAGE_RINGTONE
-        }
-
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            VibrationAttributes.Builder().setUsage(usage).build()
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            VibrationAttributes.createForUsage(usage)
-        } else {
-            null
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private object Api33Vibration {
+        fun vibrate(vibrator: Vibrator, effect: VibrationEffect, useTouch: Boolean) {
+            val usage = if (useTouch) {
+                VibrationAttributes.USAGE_TOUCH
+            } else {
+                VibrationAttributes.USAGE_RINGTONE
+            }
+            val attrs = VibrationAttributes.Builder().setUsage(usage).build()
+            vibrator.vibrate(effect, attrs)
         }
     }
 
-    private fun doVibrate(vibrator: Vibrator, effect: VibrationEffect, attrs: VibrationAttributes?) {
+    private fun buildLegacyAudioAttributes(useTouch: Boolean): AudioAttributes {
+        val usage = if (useTouch) {
+            AudioAttributes.USAGE_ASSISTANCE_SONIFICATION
+        } else {
+            AudioAttributes.USAGE_NOTIFICATION_RINGTONE
+        }
+        return AudioAttributes.Builder()
+            .setUsage(usage)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+    }
+
+    private fun doVibrate(vibrator: Vibrator, effect: VibrationEffect, useTouch: Boolean) {
         try {
-            if (attrs != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                vibrator.vibrate(effect, attrs)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Api33Vibration.vibrate(vibrator, effect, useTouch)
             } else {
-                vibrator.vibrate(effect)
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(effect, buildLegacyAudioAttributes(useTouch))
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to vibrate with attributes, attempting direct vibrate", e)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Failed to vibrate with attributes, attempting direct vibrate", t)
             try {
                 vibrator.vibrate(effect)
-            } catch (_: Exception) {}
+            } catch (_: Throwable) {}
         }
     }
 
@@ -120,14 +131,14 @@ object RingHapticManager {
         isRingingActive.set(true)
 
         val vibrator = getVibrator(appContext)
-        val attrs = getHapticAttributes(appContext, isPreview = false)
+        val useTouch = shouldUseTouchRouting(appContext)
 
         if (isAuto) {
-            startAutoVisualizer(appContext, vibrator, sensitivity, strength, attrs)
+            startAutoVisualizer(appContext, vibrator, sensitivity, strength, useTouch)
         } else {
             ringingJob = scope.launch {
                 while (isActive && isRingingActive.get()) {
-                    fireHaptic(vibrator, pattern, intensity, customSequence, attrs)
+                    fireHaptic(vibrator, pattern, intensity, customSequence, useTouch)
                     val duration = if (!customSequence.isEmpty) customSequence.durationMs + 800L else 1500L
                     delay(duration.coerceAtLeast(1200L))
                 }
@@ -154,21 +165,19 @@ object RingHapticManager {
         val customSequence = prefs.getRingHapticCustomSequence()
 
         val vibrator = getVibrator(appContext)
-        val attrs = getHapticAttributes(appContext, isPreview = true)
 
         scope.launch {
-            fireHaptic(vibrator, pattern, intensity, customSequence, attrs)
+            fireHaptic(vibrator, pattern, intensity, customSequence, useTouch = true)
         }
     }
 
     fun playSinglePattern(context: Context, pattern: HapticPattern, intensity: Float) {
         val appContext = context.applicationContext
         val vibrator = getVibrator(appContext)
-        val attrs = getHapticAttributes(appContext, isPreview = true)
         scope.launch {
             val effect = buildEffect(vibrator, pattern, intensity)
             withContext(Dispatchers.Main) {
-                doVibrate(vibrator, effect, attrs)
+                doVibrate(vibrator, effect, useTouch = true)
             }
         }
     }
@@ -176,9 +185,8 @@ object RingHapticManager {
     fun playSequence(context: Context, sequence: CustomHapticSequence) {
         val appContext = context.applicationContext
         val vibrator = getVibrator(appContext)
-        val attrs = getHapticAttributes(appContext, isPreview = true)
         scope.launch {
-            playCustomSequence(vibrator, sequence, attrs)
+            playCustomSequence(vibrator, sequence, useTouch = true)
         }
     }
 
@@ -187,25 +195,24 @@ object RingHapticManager {
         pattern: HapticPattern,
         intensity: Float,
         customSequence: CustomHapticSequence,
-        attrs: VibrationAttributes?
+        useTouch: Boolean
     ) {
         if (!customSequence.isEmpty) {
-            playCustomSequence(vibrator, customSequence, attrs)
+            playCustomSequence(vibrator, customSequence, useTouch)
             return
         }
         val effect = buildEffect(vibrator, pattern, intensity)
         withContext(Dispatchers.Main) {
-            doVibrate(vibrator, effect, attrs)
+            doVibrate(vibrator, effect, useTouch)
         }
     }
 
-    private fun buildEffect(vibrator: Vibrator, pattern: HapticPattern, intensity: Float): VibrationEffect {
-        val hasComp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)
-        val hasAmp = vibrator.hasAmplitudeControl()
-        val amp = (intensity * 255f).toInt().coerceIn(1, 255)
-
-        if (hasComp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    @RequiresApi(Build.VERSION_CODES.R)
+    private object Api30Composition {
+        fun tryBuild(vibrator: Vibrator, pattern: HapticPattern, intensity: Float): VibrationEffect? {
+            if (!vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                return null
+            }
             return VibrationEffect.startComposition().apply {
                 when (pattern) {
                     HapticPattern.CLICK -> addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, intensity)
@@ -232,6 +239,20 @@ object RingHapticManager {
                 }
             }.compose()
         }
+    }
+
+    private fun buildEffect(vibrator: Vibrator, pattern: HapticPattern, intensity: Float): VibrationEffect {
+        val hasAmp = vibrator.hasAmplitudeControl()
+        val amp = (intensity * 255f).toInt().coerceIn(1, 255)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val composed = try {
+                Api30Composition.tryBuild(vibrator, pattern, intensity)
+            } catch (_: Throwable) {
+                null
+            }
+            if (composed != null) return composed
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return when (pattern) {
@@ -249,7 +270,7 @@ object RingHapticManager {
         return VibrationEffect.createOneShot(50L, amp)
     }
 
-    private suspend fun playCustomSequence(vibrator: Vibrator, seq: CustomHapticSequence, attrs: VibrationAttributes?) {
+    private suspend fun playCustomSequence(vibrator: Vibrator, seq: CustomHapticSequence, useTouch: Boolean) {
         val sorted = seq.beats.sortedBy { it.offsetMs }
         val startMs = System.currentTimeMillis()
         for (beat in sorted) {
@@ -258,7 +279,7 @@ object RingHapticManager {
             if (wait > 0) delay(wait)
             withContext(Dispatchers.Main) {
                 val effect = VibrationEffect.createOneShot(80L, beat.amplitude.coerceIn(1, 255))
-                doVibrate(vibrator, effect, attrs)
+                doVibrate(vibrator, effect, useTouch)
             }
         }
     }
@@ -268,7 +289,7 @@ object RingHapticManager {
         vibrator: Vibrator,
         sensitivity: Float,
         strength: Float,
-        attrs: VibrationAttributes?
+        useTouch: Boolean
     ) {
         stopAutoVisualizer()
         try {
@@ -305,7 +326,7 @@ object RingHapticManager {
                             val dur = (35L + (bs * 55f).toLong()).coerceIn(30L, 90L)
                             runCatching {
                                 val effect = VibrationEffect.createOneShot(dur, amp)
-                                doVibrate(vibrator, effect, attrs)
+                                doVibrate(vibrator, effect, useTouch)
                             }
                         }
                     }

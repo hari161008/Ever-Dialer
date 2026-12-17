@@ -3,8 +3,18 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.database.ContentObserver
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.BlockedNumberContract
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * Single source of truth for Ever Dialer's number-blocking feature.
@@ -17,25 +27,123 @@ import android.provider.BlockedNumberContract
  */
 object BlockedNumbersManager {
 
-    private fun normalize(number: String) = number.replace(" ", "").replace("-", "").trim().lowercase()
+    private const val CACHE_TTL_MS = 15_000L
 
-    /** True when the OS lets this app read/write the system blocked-number list (default dialer role on API 24+). */
-    fun canUseSystemBlockList(context: Context): Boolean = try {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
-            BlockedNumberContract.canCurrentUserBlockNumbers(context)
-    } catch (_: Exception) {
-        false
+    private val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val refreshLock = Any()
+
+    @Volatile private var cachedCanUseSystem: Boolean? = null
+    @Volatile private var cachedCanUseSystemAtMs: Long = 0L
+    @Volatile private var cachedSystemList: List<String>? = null
+    @Volatile private var cachedSystemListAtMs: Long = 0L
+    @Volatile private var refreshInFlight = false
+    @Volatile private var observerRegistered = false
+
+    private val _blockedStateVersion = MutableStateFlow(0)
+    val blockedStateVersion: StateFlow<Int> = _blockedStateVersion.asStateFlow()
+
+    private fun isMainThread(): Boolean = Looper.myLooper() == Looper.getMainLooper()
+
+    private fun bumpVersion() {
+        _blockedStateVersion.value = _blockedStateVersion.value + 1
     }
 
-    /**
-     * Reads all blocked numbers from the Android system BlockedNumberContract provider.
-     */
-    fun getSystemBlockedList(context: Context): List<String> {
-        if (!canUseSystemBlockList(context)) return emptyList()
-        val result = mutableListOf<String>()
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                val cursor = context.contentResolver.query(
+    private fun ensureObserverRegistered(appContext: Context) {
+        if (observerRegistered || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        synchronized(refreshLock) {
+            if (observerRegistered) return
+            try {
+                val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        invalidateCacheAndRefreshAsync(appContext)
+                    }
+                }
+                appContext.contentResolver.registerContentObserver(
+                    BlockedNumberContract.BlockedNumbers.CONTENT_URI,
+                    true,
+                    observer
+                )
+                observerRegistered = true
+            } catch (_: Throwable) {
+                // Provider may be unavailable for non-default-dialer / restricted profiles.
+            }
+        }
+    }
+
+    private fun invalidateCacheAndRefreshAsync(appContext: Context) {
+        cachedCanUseSystemAtMs = 0L
+        cachedSystemListAtMs = 0L
+        refreshAsync(appContext, force = true)
+    }
+
+    private fun refreshAsync(context: Context, force: Boolean = false) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        if (refreshInFlight && !force) return
+        val appContext = context.applicationContext
+        refreshInFlight = true
+        ioScope.launch {
+            try {
+                val prevCanUse = cachedCanUseSystem
+                val prevList = cachedSystemList
+                val newCanUse = queryCanUseSystemInternal(appContext, force = true)
+                val newList = if (newCanUse) querySystemBlockedListInternal(appContext, force = true) else emptyList()
+                if (newCanUse != prevCanUse || newList != prevList) {
+                    bumpVersion()
+                }
+            } finally {
+                refreshInFlight = false
+            }
+        }
+    }
+
+    private fun queryCanUseSystemInternal(appContext: Context, force: Boolean): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
+        val now = System.currentTimeMillis()
+        val cached = cachedCanUseSystem
+        if (!force && cached != null && (now - cachedCanUseSystemAtMs) < CACHE_TTL_MS) {
+            return cached
+        }
+        return synchronized(refreshLock) {
+            val recheckNow = System.currentTimeMillis()
+            val recheckCached = cachedCanUseSystem
+            if (!force && recheckCached != null && (recheckNow - cachedCanUseSystemAtMs) < CACHE_TTL_MS) {
+                return@synchronized recheckCached
+            }
+            val value = try {
+                BlockedNumberContract.canCurrentUserBlockNumbers(appContext)
+            } catch (_: Throwable) {
+                false
+            }
+            cachedCanUseSystem = value
+            cachedCanUseSystemAtMs = System.currentTimeMillis()
+            if (value) {
+                ensureObserverRegistered(appContext)
+            }
+            value
+        }
+    }
+
+    private fun querySystemBlockedListInternal(appContext: Context, force: Boolean): List<String> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return emptyList()
+        val now = System.currentTimeMillis()
+        val cached = cachedSystemList
+        if (!force && cached != null && (now - cachedSystemListAtMs) < CACHE_TTL_MS) {
+            return cached
+        }
+        return synchronized(refreshLock) {
+            val recheckNow = System.currentTimeMillis()
+            val recheckCached = cachedSystemList
+            if (!force && recheckCached != null && (recheckNow - cachedSystemListAtMs) < CACHE_TTL_MS) {
+                return@synchronized recheckCached
+            }
+            if (!queryCanUseSystemInternal(appContext, force = false)) {
+                cachedSystemList = emptyList()
+                cachedSystemListAtMs = System.currentTimeMillis()
+                return@synchronized emptyList()
+            }
+            val result = mutableListOf<String>()
+            try {
+                val cursor = appContext.contentResolver.query(
                     BlockedNumberContract.BlockedNumbers.CONTENT_URI,
                     arrayOf(
                         BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER,
@@ -57,9 +165,52 @@ object BlockedNumbersManager {
                         }
                     }
                 }
+            } catch (_: Throwable) {}
+            val snapshot = result.toList()
+            cachedSystemList = snapshot
+            cachedSystemListAtMs = System.currentTimeMillis()
+            snapshot
+        }
+    }
+
+    private fun normalize(number: String) = number.replace(" ", "").replace("-", "").trim().lowercase()
+
+    /**
+     * True when the OS lets this app read/write the system blocked-number list (default dialer role on API 24+).
+     * Never performs blocking Binder IPC when called on the main thread; returns cached value and refreshes asynchronously.
+     */
+    fun canUseSystemBlockList(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
+        val appContext = context.applicationContext
+        val now = System.currentTimeMillis()
+        val cached = cachedCanUseSystem
+        val isFresh = cached != null && (now - cachedCanUseSystemAtMs) < CACHE_TTL_MS
+        if (isMainThread()) {
+            if (!isFresh) {
+                refreshAsync(appContext)
             }
-        } catch (_: Exception) {}
-        return result
+            return cached ?: false
+        }
+        return queryCanUseSystemInternal(appContext, force = false)
+    }
+
+    /**
+     * Reads all blocked numbers from the Android system BlockedNumberContract provider.
+     * Never performs blocking Binder/ContentResolver IPC when called on the main thread.
+     */
+    fun getSystemBlockedList(context: Context): List<String> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return emptyList()
+        val appContext = context.applicationContext
+        val now = System.currentTimeMillis()
+        val cached = cachedSystemList
+        val isFresh = cached != null && (now - cachedSystemListAtMs) < CACHE_TTL_MS
+        if (isMainThread()) {
+            if (!isFresh) {
+                refreshAsync(appContext)
+            }
+            return cached ?: emptyList()
+        }
+        return querySystemBlockedListInternal(appContext, force = false)
     }
 
     fun isEverDialerBlocker(prefs: PreferenceManager): Boolean =
@@ -119,18 +270,7 @@ object BlockedNumbersManager {
 
         val isEverDialer = isEverDialerBlocker(prefs)
 
-        // 1. Check system-wide BlockedNumberContract if available
-        if (context != null && canUseSystemBlockList(context) && number.any { it.isDigit() }) {
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
-                    BlockedNumberContract.isBlocked(context, number)
-                ) {
-                    return true
-                }
-            } catch (_: Exception) {}
-        }
-
-        // 2. Check active block list
+        // 1. Check active block list (uses in-memory cached system list on main thread)
         val activeList = if (isEverDialer) {
             getBlockedList(context, prefs)
         } else {
@@ -142,7 +282,7 @@ object BlockedNumbersManager {
             }
         }
 
-        return activeList.any { blocked ->
+        val matchedInList = activeList.any { blocked ->
             val cb = normalize(blocked)
             if (cb.isEmpty()) false
             else if (target == cb) true
@@ -156,6 +296,21 @@ object BlockedNumbersManager {
                 }
             }
         }
+        if (matchedInList) return true
+
+        // 2. On background threads only, fall back to system BlockedNumberContract.isBlocked
+        // for carrier/E.164 normalization edge cases.
+        if (!isMainThread() && context != null && canUseSystemBlockList(context) && number.any { it.isDigit() }) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                    BlockedNumberContract.isBlocked(context, number)
+                ) {
+                    return true
+                }
+            } catch (_: Throwable) {}
+        }
+
+        return false
     }
 
     /** Overload without context. */
@@ -169,7 +324,18 @@ object BlockedNumbersManager {
         if (current.none { normalize(it) == normalize(trimmed) }) {
             prefs.setString(PreferenceManager.KEY_BLOCKED_CONTACTS, (current + trimmed).joinToString(","))
         }
-        syncToSystem(context, trimmed, block = true)
+        cachedSystemList = cachedSystemList?.let { list ->
+            if (list.any { normalize(it) == normalize(trimmed) }) list else list + trimmed
+        }
+        bumpVersion()
+        val appContext = context.applicationContext
+        if (isMainThread()) {
+            ioScope.launch {
+                syncToSystem(appContext, trimmed, block = true)
+            }
+        } else {
+            syncToSystem(appContext, trimmed, block = true)
+        }
     }
 
     fun unblock(context: Context, prefs: PreferenceManager, number: String) {
@@ -179,7 +345,16 @@ object BlockedNumbersManager {
         if (updated.size != current.size) {
             prefs.setString(PreferenceManager.KEY_BLOCKED_CONTACTS, updated.joinToString(","))
         }
-        syncToSystem(context, number, block = false)
+        cachedSystemList = cachedSystemList?.filterNot { normalize(it) == normalize(number) }
+        bumpVersion()
+        val appContext = context.applicationContext
+        if (isMainThread()) {
+            ioScope.launch {
+                syncToSystem(appContext, number, block = false)
+            }
+        } else {
+            syncToSystem(appContext, number, block = false)
+        }
     }
 
     fun toggle(context: Context, prefs: PreferenceManager, number: String) {
@@ -223,8 +398,10 @@ object BlockedNumbersManager {
                     )
                 }
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             // Best-effort.
+        } finally {
+            cachedSystemListAtMs = 0L
         }
     }
 }

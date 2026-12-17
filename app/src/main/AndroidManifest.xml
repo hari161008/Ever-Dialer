@@ -349,6 +349,14 @@
             android:taskAffinity=""
             android:theme="@style/Theme.BiometricCallFloat" />
 
+        <activity
+            android:name=".view.screen.UssdAuthActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.BiometricCallFloat" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"

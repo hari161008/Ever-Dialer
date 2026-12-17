@@ -36,6 +36,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.everdialer.by.svhp.controller.UssdCategory
 import com.coolappstore.everdialer.by.svhp.controller.UssdCodeItem
 import com.coolappstore.everdialer.by.svhp.controller.UssdCountry
@@ -102,9 +104,34 @@ fun UssdCodesScreen(
         Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied $code"), Toast.LENGTH_SHORT).show()
     }
 
+    var pendingAuthCode by remember { mutableStateOf<String?>(null) }
+
     fun onExecuteCode(code: String) {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        UssdRepository.executeCode(context, code)
+        if (prefs.shouldGateUssdWithBiometric()) {
+            pendingAuthCode = code
+        } else {
+            UssdRepository.executeCode(context, code, skipUssdAuth = true)
+        }
+    }
+
+    if (pendingAuthCode != null) {
+        val codeToRun = pendingAuthCode!!
+        Dialog(
+            onDismissRequest = { pendingAuthCode = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            com.coolappstore.everdialer.by.svhp.view.screen.auth.AuthLockScreen(
+                title = "USSD Code",
+                subtitle = "Verify your identity to run $codeToRun",
+                onSuccess = {
+                    pendingAuthCode = null
+                    UssdRepository.grantOneShotAuth(codeToRun)
+                    UssdRepository.executeCode(context, codeToRun, skipUssdAuth = true)
+                },
+                onDismiss = { pendingAuthCode = null }
+            )
+        }
     }
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(

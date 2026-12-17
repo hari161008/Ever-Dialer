@@ -732,7 +732,10 @@ data class FastSimpleCallLogRowUi(
     val count: Int,
     val supporting: String,
     val matchingRecording: RecordingItem?,
-    val isMissedOrBlocked: Boolean
+    val isMissedOrBlocked: Boolean,
+    val avatarName: String = "",
+    val avatarPhotoUri: String? = null,
+    val avatarForcePersonIcon: Boolean = true
 )
 
 @Immutable
@@ -746,7 +749,10 @@ suspend fun buildFastSimpleCallLogSections(
     recordings: List<RecordingItem>,
     contactPhoneNumbers: List<String>,
     use24HourTime: Boolean,
-    showMissedCallDuration: Boolean
+    showMissedCallDuration: Boolean,
+    contactNameOverride: String? = null,
+    contactPhotoOverride: String? = null,
+    isKnownContactOverride: Boolean? = null
 ): List<FastSimpleCallLogSection> = withContext(Dispatchers.Default) {
     if (logs.isEmpty()) return@withContext emptyList()
     val grouped = logs.groupBy { formatDateHeader(it.date) }
@@ -768,6 +774,11 @@ suspend fun buildFastSimpleCallLogSections(
                 CallLog.Calls.BLOCKED_TYPE -> "Blocked"
                 else -> "Call"
             }
+            val resolvedName = contactNameOverride?.takeIf { it.isNotBlank() }
+                ?: lg.name?.takeIf { it.isNotBlank() && it != lg.number && !lg.isCallerIdName }
+            val isContact = isKnownContactOverride ?: (resolvedName != null && !lg.contactId.isNullOrBlank())
+            val avatarSourceName = resolvedName ?: lg.number
+            val avatarPhoto = contactPhotoOverride ?: lg.photoUri
             val baseKey = lg.callIds.firstOrNull()?.toString() ?: "${lg.number}_${lg.date}"
             val key = if (seenKeys.add(baseKey)) baseKey else "${baseKey}_$idx"
             FastSimpleCallLogRowUi(
@@ -777,7 +788,10 @@ suspend fun buildFastSimpleCallLogSections(
                 count = count,
                 supporting = "${formatDate(lg.date, use24HourTime)}${if (durationText != null) " • $durationText" else ""}",
                 matchingRecording = findMatchingRecording(lg, recordings, contactPhoneNumbers),
-                isMissedOrBlocked = isMissed || isBlocked
+                isMissedOrBlocked = isMissed || isBlocked,
+                avatarName = avatarSourceName,
+                avatarPhotoUri = avatarPhoto,
+                avatarForcePersonIcon = !isContact
             )
         }
         FastSimpleCallLogSection(header = header, items = rows)
@@ -790,6 +804,7 @@ fun FastCallLogSimpleRow(
     isSaturatedActive: Boolean,
     actionButtonShape: Shape,
     badgeShape: Shape,
+    showContactAvatarOnRight: Boolean = false,
     onRecordingClick: ((RecordingItem) -> Unit)? = null,
     onCallClick: ((CallLogEntry) -> Unit)? = null
 ) {
@@ -917,6 +932,16 @@ fun FastCallLogSimpleRow(
                     modifier = Modifier.size(17.dp)
                 )
             }
+        }
+
+        if (showContactAvatarOnRight) {
+            Spacer(modifier = Modifier.width(8.dp))
+            RivoAvatar(
+                name = row.avatarName,
+                photoUri = row.avatarPhotoUri,
+                forcePersonIcon = row.avatarForcePersonIcon,
+                size = 34.dp
+            )
         }
     }
 }

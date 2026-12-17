@@ -109,6 +109,7 @@ import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
 import com.coolappstore.everdialer.by.svhp.view.theme.TabTransitionStyle
 import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
+import com.ramcosta.composedestinations.generated.destinations.CallLogDetailScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
@@ -1541,12 +1542,17 @@ open class MainActivity : FragmentActivity() {
 
         val prefs = GlobalContext.get().get<PreferenceManager>()
         val biometricType = prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: ""
-        val isCallGated = biometricType.isNotEmpty() && (prefs.shouldGateCallWithBiometric(cleanNumber) || prefs.shouldGateOutgoingCallWithBiometric(cleanNumber))
+        val isCallGated = biometricType.isNotEmpty() && (
+            prefs.shouldGateCallWithBiometric(cleanNumber) ||
+                prefs.shouldGateOutgoingCallWithBiometric(cleanNumber) ||
+                prefs.shouldGateUssdWithBiometric(cleanNumber)
+            )
         val appLockEnabled = prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)
         val isAppGated = biometricType.isNotEmpty() && appLockEnabled && !isAppUnlocked
 
         if (isCallGated || isAppGated) {
             pendingDirectCallAction = {
+                com.coolappstore.everdialer.by.svhp.controller.UssdRepository.grantOneShotAuth(cleanNumber)
                 executeDirectCall(cleanNumber, contactKey, accountHandle)
             }
             if (isCallGated) {
@@ -1589,6 +1595,34 @@ open class MainActivity : FragmentActivity() {
         }
     }
 
+    private fun safeNavigate(
+        navController: androidx.navigation.NavController,
+        route: String,
+        popUpToStart: Boolean = false
+    ) {
+        try {
+            if (popUpToStart) {
+                val startId = try {
+                    navController.graph.findStartDestination().id
+                } catch (_: IllegalStateException) {
+                    null
+                }
+                navController.navigate(route) {
+                    if (startId != null) {
+                        popUpTo(startId) { saveState = true }
+                    }
+                    launchSingleTop = true
+                }
+            } else {
+                navController.navigate(route)
+            }
+        } catch (e: IllegalArgumentException) {
+            android.util.Log.w("EverDialerCall", "Ignoring unroutable navigation route=$route", e)
+        } catch (e: IllegalStateException) {
+            android.util.Log.w("EverDialerCall", "Ignoring navigation before graph ready route=$route", e)
+        }
+    }
+
     private fun handleIntent(intent: Intent?, navController: androidx.navigation.NavController) {
         intent ?: return
         android.util.Log.d("EverDialerCall", "handleIntent action=${intent.action} data=${intent.data}")
@@ -1611,25 +1645,25 @@ open class MainActivity : FragmentActivity() {
         }
 
         if (intent.getBooleanExtra("NAV_TO_RECENTS", false) && action != "com.coolappstore.everdialer.OPEN_CALL_LOGS_DETAIL") {
-            navController.navigate(RecentScreenDestination.route) {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
-            }
+            safeNavigate(navController, RecentScreenDestination.route, popUpToStart = true)
             return
         }
 
-        val smsAddressExtra = intent.getStringExtra("sms_address")
+        val smsAddressExtra = intent.getStringExtra("sms_address")?.trim()
         if (!smsAddressExtra.isNullOrBlank()) {
-            navController.navigate(SmsChatScreenDestination(threadId = -1L, address = smsAddressExtra, contactName = null).route)
+            safeNavigate(navController, SmsChatScreenDestination(threadId = -1L, address = smsAddressExtra, contactName = null).route)
             return
         }
 
         if (action == Intent.ACTION_SENDTO || action == Intent.ACTION_SEND) {
             val scheme = data?.scheme
             if (scheme == "sms" || scheme == "smsto" || scheme == "mms" || scheme == "mmsto") {
-                val targetNumber = data.schemeSpecificPart?.substringBefore("?")?.trim() ?: ""
+                val targetNumber = data.schemeSpecificPart
+                    ?.substringBefore("?")
+                    ?.let { Uri.decode(it) }
+                    ?.trim() ?: ""
                 if (targetNumber.isNotBlank()) {
-                    navController.navigate(SmsChatScreenDestination(threadId = -1L, address = targetNumber, contactName = null).route)
+                    safeNavigate(navController, SmsChatScreenDestination(threadId = -1L, address = targetNumber, contactName = null).route)
                     return
                 }
             }
@@ -1638,53 +1672,38 @@ open class MainActivity : FragmentActivity() {
         val launchSectionExtra = intent.getStringExtra(EXTRA_LAUNCH_ALIAS_SECTION)
         if (intent.component?.className?.contains("SmsLauncherAlias") == true || launchSectionExtra == SECTION_SMS) {
             if (navController.currentDestination?.route?.startsWith("sms_screen") != true) {
-                navController.navigate(SmsScreenDestination().route) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                }
+                safeNavigate(navController, SmsScreenDestination().route, popUpToStart = true)
             }
             return
         }
 
         if (intent.component?.className?.contains("ContactsLauncherAlias") == true || launchSectionExtra == SECTION_CONTACTS) {
             if (navController.currentDestination?.route?.startsWith("contact_screen") != true) {
-                navController.navigate(ContactScreenDestination.route) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                }
+                safeNavigate(navController, ContactScreenDestination.route, popUpToStart = true)
             }
             return
         }
 
         when (action) {
             "com.coolappstore.everdialer.OPEN_UPDATES" -> {
-                navController.navigate(UpdatesScreenDestination.route) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                }
+                safeNavigate(navController, UpdatesScreenDestination.route, popUpToStart = true)
             }
             "com.coolappstore.everdialer.OPEN_RECENTS" -> {
-                navController.navigate(RecentScreenDestination.route) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                }
+                safeNavigate(navController, RecentScreenDestination.route, popUpToStart = true)
             }
             com.coolappstore.everdialer.by.svhp.controller.vvm.VvmNotifier.ACTION_VIEW_VOICEMAIL -> {
-                navController.navigate(VoicemailScreenDestination.route) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                }
+                safeNavigate(navController, VoicemailScreenDestination.route, popUpToStart = true)
             }
             "com.coolappstore.everdialer.OPEN_CALL_LOGS_DETAIL" -> {
-                val contactId = intent.getStringExtra("contact_id")
-                val phoneNumber = intent.getStringExtra("phone_number")
-                if (!contactId.isNullOrBlank() || !phoneNumber.isNullOrBlank()) {
-                    navController.navigate("call_log_detail_screen?contactId=${contactId ?: "null"}&phoneNumber=${phoneNumber ?: "null"}")
+                val contactId = intent.getStringExtra("contact_id")?.takeIf { it.isNotBlank() && it != "null" }
+                val phoneNumber = intent.getStringExtra("phone_number")?.takeIf { it.isNotBlank() && it != "null" }
+                if (contactId != null || phoneNumber != null) {
+                    safeNavigate(
+                        navController,
+                        CallLogDetailScreenDestination(contactId = contactId, phoneNumber = phoneNumber).route
+                    )
                 } else {
-                    navController.navigate(RecentScreenDestination.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                    }
+                    safeNavigate(navController, RecentScreenDestination.route, popUpToStart = true)
                 }
             }
             Intent.ACTION_VIEW -> {
@@ -1692,10 +1711,7 @@ open class MainActivity : FragmentActivity() {
                 if (mimeType == "vnd.android.cursor.dir/calls" ||
                     data?.toString()?.contains("call_log") == true ||
                     data?.toString()?.contains("calls") == true) {
-                    navController.navigate(RecentScreenDestination.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                    }
+                    safeNavigate(navController, RecentScreenDestination.route, popUpToStart = true)
                 } else if (mimeType == "vnd.android.cursor.item/phone" ||
                     mimeType == "vnd.android.cursor.item/phone_v2" ||
                     intent.getBooleanExtra("android.intent.extra.CALL_NOW", false) ||
@@ -1705,22 +1721,25 @@ open class MainActivity : FragmentActivity() {
                         placeDirectCall(target.number, target.contactId)
                     } else if (data?.scheme == "tel") {
                         val number = data.schemeSpecificPart?.let { Uri.decode(it) }?.trim() ?: ""
-                        navController.navigate(DialPadScreenDestination(initialNumber = number).route)
+                        safeNavigate(navController, DialPadScreenDestination(initialNumber = number).route)
                     }
                 } else if (data?.scheme == "tel") {
                     val number = data.schemeSpecificPart?.let { Uri.decode(it) }?.trim() ?: ""
-                    navController.navigate(DialPadScreenDestination(initialNumber = number).route)
+                    safeNavigate(navController, DialPadScreenDestination(initialNumber = number).route)
                 } else if (data?.toString()?.contains("contacts") == true ||
                     data?.toString()?.contains("com.android.contacts") == true ||
                     intent.hasExtra("contact_id")) {
-                    val id = data?.lastPathSegment ?: intent.getStringExtra("contact_id")
-                    if (id != null) {
-                        navController.navigate(ContactDetailsScreenDestination(contactId = id).route)
+                    val id = (data?.lastPathSegment ?: intent.getStringExtra("contact_id"))?.takeIf { it.isNotBlank() }
+                    if (id == "contacts") {
+                        safeNavigate(navController, ContactScreenDestination.route, popUpToStart = true)
+                    } else if (id != null) {
+                        safeNavigate(navController, ContactDetailsScreenDestination(contactId = id).route)
                     }
                 } else if (data?.scheme in listOf("sms", "smsto", "mms", "mmsto")) {
                     val (address, text) = extractSmsData(intent)
                     if (!address.isNullOrBlank()) {
-                        navController.navigate(
+                        safeNavigate(
+                            navController,
                             SmsChatScreenDestination(
                                 threadId = -1L,
                                 address = address,
@@ -1728,7 +1747,8 @@ open class MainActivity : FragmentActivity() {
                             ).route
                         )
                     } else {
-                        navController.navigate(
+                        safeNavigate(
+                            navController,
                             SmsScreenDestination(
                                 initialSharedText = text
                             ).route
@@ -1739,7 +1759,8 @@ open class MainActivity : FragmentActivity() {
             Intent.ACTION_SENDTO -> {
                 val (address, text) = extractSmsData(intent)
                 if (!address.isNullOrBlank()) {
-                    navController.navigate(
+                    safeNavigate(
+                        navController,
                         SmsChatScreenDestination(
                             threadId = -1L,
                             address = address,
@@ -1747,7 +1768,8 @@ open class MainActivity : FragmentActivity() {
                         ).route
                     )
                 } else {
-                    navController.navigate(
+                    safeNavigate(
+                        navController,
                         SmsScreenDestination(
                             initialSharedText = text
                         ).route
@@ -1757,7 +1779,8 @@ open class MainActivity : FragmentActivity() {
             Intent.ACTION_SEND -> {
                 val (address, text) = extractSmsData(intent)
                 if (!address.isNullOrBlank()) {
-                    navController.navigate(
+                    safeNavigate(
+                        navController,
                         SmsChatScreenDestination(
                             threadId = -1L,
                             address = address,
@@ -1765,7 +1788,8 @@ open class MainActivity : FragmentActivity() {
                         ).route
                     )
                 } else {
-                    navController.navigate(
+                    safeNavigate(
+                        navController,
                         SmsScreenDestination(
                             initialSharedText = text
                         ).route
@@ -1783,11 +1807,11 @@ open class MainActivity : FragmentActivity() {
                 }
                 if (data?.scheme == "tel") {
                     val number = data.schemeSpecificPart?.let { Uri.decode(it) }?.trim() ?: ""
-                    navController.navigate(DialPadScreenDestination(initialNumber = number).route)
+                    safeNavigate(navController, DialPadScreenDestination(initialNumber = number).route)
                 } else if (data != null) {
                     val target = resolveCallTargetFromUri(this, data)
                     if (target != null && target.number.isNotBlank()) {
-                        navController.navigate(DialPadScreenDestination(initialNumber = target.number).route)
+                        safeNavigate(navController, DialPadScreenDestination(initialNumber = target.number).route)
                     }
                 }
             }
@@ -1807,12 +1831,12 @@ open class MainActivity : FragmentActivity() {
             Intent.ACTION_INSERT -> {
                 val name = intent.getStringExtra(ContactsContract.Intents.Insert.NAME)
                 val phone = intent.getStringExtra(ContactsContract.Intents.Insert.PHONE)
-                navController.navigate(ContactEditScreenDestination(initialName = name, initialPhone = phone).route)
+                safeNavigate(navController, ContactEditScreenDestination(initialName = name, initialPhone = phone).route)
             }
             Intent.ACTION_EDIT -> {
-                val id = data?.lastPathSegment
+                val id = data?.lastPathSegment?.takeIf { it.isNotBlank() }
                 if (id != null) {
-                    navController.navigate(ContactEditScreenDestination(contactId = id).route)
+                    safeNavigate(navController, ContactEditScreenDestination(contactId = id).route)
                 }
             }
         }

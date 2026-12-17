@@ -147,6 +147,7 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
     DisposableEffect(recentsLifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsReadAsync(context)
                 val allowed = com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)
                 if (allowed != isCallLogAllowed) {
                     isCallLogAllowed = allowed
@@ -177,6 +178,12 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
 
     val currentNavEntry by navController.currentBackStackEntryAsState()
     val isRecentsTop = currentNavEntry?.destination?.route?.contains(RecentScreenDestination.baseRoute, ignoreCase = true) == true
+
+    LaunchedEffect(isRecentsTop) {
+        if (isRecentsTop) {
+            com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsReadAsync(context)
+        }
+    }
 
     SideEffect {
         if (showDialpad && !dialpadClosing) {

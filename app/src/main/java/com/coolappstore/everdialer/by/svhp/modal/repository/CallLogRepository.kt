@@ -194,20 +194,17 @@ class CallLogRepository(
         null
     }
 
-    private fun getCallLogsInternal(limit: Int? = null): List<CallLogEntry> {
+    private fun getOrBuildContactIndex(): Pair<Map<String, ContactMatch>, Map<String, MutableList<ContactMatch>>> {
         ensureContactsObserver()
         val hasContactsPermission = androidx.core.content.ContextCompat.checkSelfPermission(
             context, android.Manifest.permission.READ_CONTACTS
         ) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
-        // Reuse the cached "number -> contact" index unless a contact was actually added, edited,
-        // or removed since it was built. If permission wasn't granted when previously built,
-        // force a rebuild now so contact photos and names can be properly resolved.
         val existing = cachedContactIndex
         val canUseExisting = !contactIndexDirty && existing != null &&
             (!hasContactsPermission || existing.first.isNotEmpty())
 
-        val (exactIndex, suffixIndex) = if (canUseExisting) {
+        return if (canUseExisting) {
             existing
         } else {
             val built = buildContactIndex()
@@ -220,6 +217,61 @@ class CallLogRepository(
             }
             built
         }
+    }
+
+    override fun getIndividualCallLogsForContact(
+        contactId: String?,
+        phoneNumbers: Collection<String>
+    ): List<CallLogEntry> = try {
+        if (!com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager.isCallLogAccessAllowed(context)) {
+            emptyList()
+        } else {
+            val (exactIndex, suffixIndex) = getOrBuildContactIndex()
+            val dedupedCalls = dedupeDuplicateProviderRows(readRawCallLogRows(limit = null))
+            val hiddenIds = ContactsHiderManager.getHiddenIds(prefs)
+            val cleanContactId = contactId?.takeIf { it.isNotBlank() && it != "null" }
+            val targetNumbers = phoneNumbers.map { it.trim() }.filter { it.isNotEmpty() && it != "null" }
+
+            dedupedCalls.mapNotNull { raw ->
+                val match = resolveContact(raw.digits, exactIndex, suffixIndex)
+                val matchId = match?.contactId?.toString()
+                if (hiddenIds.isNotEmpty() && matchId != null && matchId in hiddenIds) {
+                    return@mapNotNull null
+                }
+                val matchesContact = if (cleanContactId == null && targetNumbers.isEmpty()) {
+                    true
+                } else {
+                    (cleanContactId != null && matchId == cleanContactId) ||
+                        targetNumbers.any { target ->
+                            com.coolappstore.everdialer.by.svhp.controller.util.numbersLikelyMatch(raw.number, target)
+                        }
+                }
+                if (!matchesContact) return@mapNotNull null
+                val displayName = match?.name?.takeIf { it.isNotBlank() } ?: raw.number
+                CallLogEntry(
+                    number = raw.number,
+                    name = displayName,
+                    type = raw.type,
+                    date = raw.date,
+                    duration = raw.duration,
+                    photoUri = match?.photoUri,
+                    contactId = matchId,
+                    types = listOf(raw.type),
+                    isCallerIdName = false,
+                    simSlot = raw.simSlot,
+                    callIds = raw.callIds,
+                    dates = listOf(raw.date)
+                )
+            }
+        }
+    } catch (_: SecurityException) {
+        emptyList()
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private fun getCallLogsInternal(limit: Int? = null): List<CallLogEntry> {
+        val (exactIndex, suffixIndex) = getOrBuildContactIndex()
 
         pruneAutoDeletedUnknownCalls(exactIndex, suffixIndex)
         com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.checkAutoReset(context, prefs)

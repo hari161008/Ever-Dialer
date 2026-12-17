@@ -439,7 +439,8 @@ fun SmsChatScreen(
     var isMuted by remember(settingsVer, address) {
         mutableStateOf(prefs.isSmsMuted(address))
     }
-    var isBlocked by remember(settingsVer, address) {
+    val blockedVer by BlockedNumbersManager.blockedStateVersion.collectAsState()
+    var isBlocked by remember(settingsVer, blockedVer, address) {
         mutableStateOf(BlockedNumbersManager.isBlocked(context, prefs, address))
     }
     var messageToDelete by remember { mutableStateOf<SmsMessage?>(null) }

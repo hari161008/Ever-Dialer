@@ -72,7 +72,8 @@ fun BlockedSmsScreen(navigator: DestinationsNavigator) {
         else blockedList.filter { it.contains(searchQuery.trim(), ignoreCase = true) }
     }
 
-    val canUseSystem = remember(context) { BlockedNumbersManager.canUseSystemBlockList(context) }
+    val blockedVer by BlockedNumbersManager.blockedStateVersion.collectAsState()
+    val canUseSystem = remember(context, blockedVer) { BlockedNumbersManager.canUseSystemBlockList(context) }
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),

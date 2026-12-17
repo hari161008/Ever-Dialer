@@ -23,9 +23,13 @@ import kotlinx.coroutines.launch
 
 object MissedCallBadgeManager {
     const val CHANNEL_MISSED_CALLS_ID = "channel_missed_calls"
+    const val MISSED_CALLS_NOTIFICATION_GROUP = "ever_dialer_missed_calls_group"
+    const val MISSED_CALLS_SUMMARY_NOTIF_ID = 4000
     const val MISSED_CALLS_NOTIF_ID = 4001
     private val badgeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val badgeLock = Any()
 
+    @Volatile private var lastReadResetAtMs: Long = 0L
     @Volatile private var cachedLauncherClassName: String? = null
     @Volatile private var secBadgeAvailable: Boolean? = null
     @Volatile private var huaweiBadgeAvailable: Boolean? = null
@@ -118,13 +122,19 @@ object MissedCallBadgeManager {
     }
 
     fun dismissCallerNotification(context: Context, callerKey: String) {
-        val activeMap = getActiveMissedCalls(context)
-        activeMap.remove(callerKey)
-        saveActiveMissedCalls(context, activeMap)
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-        nm?.cancel(getNotifIdForKey(callerKey))
-        val remainingTotal = activeMap.values.sumOf { it.count }
-        applyOemBadges(context, remainingTotal)
+        synchronized(badgeLock) {
+            val activeMap = getActiveMissedCalls(context)
+            activeMap.remove(callerKey)
+            saveActiveMissedCalls(context, activeMap)
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            nm?.cancel(getNotifIdForKey(callerKey))
+            if (activeMap.size <= 1) {
+                nm?.cancel(MISSED_CALLS_SUMMARY_NOTIF_ID)
+            }
+            val remainingTotal = activeMap.values.sumOf { it.count }
+            PreferenceManager(context).setInt("active_ever_dialer_missed_count", remainingTotal)
+            applyOemBadges(context, remainingTotal)
+        }
     }
 
     fun clearAllMissedCallNotifications(context: Context) {
@@ -137,7 +147,21 @@ object MissedCallBadgeManager {
         saveActiveMissedCalls(context, activeMap)
         val prefs = PreferenceManager(context)
         prefs.setInt("active_ever_dialer_missed_count", 0)
+        nm?.cancel(MISSED_CALLS_SUMMARY_NOTIF_ID)
         nm?.cancel(MISSED_CALLS_NOTIF_ID)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && nm != null) {
+            try {
+                nm.activeNotifications.forEach { sbn ->
+                    val isMissedChannel = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                        sbn.notification.channelId == CHANNEL_MISSED_CALLS_ID
+                    val isMissedGroup = sbn.notification.group == MISSED_CALLS_NOTIFICATION_GROUP
+                    val isMissedCategory = sbn.notification.category == NotificationCompat.CATEGORY_MISSED_CALL
+                    if (isMissedChannel || isMissedGroup || isMissedCategory) {
+                        nm.cancel(sbn.tag, sbn.id)
+                    }
+                }
+            } catch (_: Throwable) {}
+        }
     }
 
     fun updateBadge(context: Context, explicitCount: Int? = null) {
@@ -148,8 +172,16 @@ object MissedCallBadgeManager {
         }
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
 
-        try {
-            val count = explicitCount ?: getUnreadMissedCallsCount(context)
+        synchronized(badgeLock) {
+            try {
+                // If user just opened the app / Call Logs section, do not let a concurrent
+                // CallLogViewModel refresh re-post cleared missed-call notifications.
+                if (System.currentTimeMillis() - lastReadResetAtMs < 3_000L) {
+                    clearAllMissedCallNotifications(context)
+                    applyOemBadges(context, 0)
+                    return
+                }
+                val count = explicitCount ?: getUnreadMissedCallsCount(context)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
@@ -280,6 +312,8 @@ object MissedCallBadgeManager {
                             .setContentText(contentText)
                             .setNumber(entry.count)
                             .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
+                            .setGroup(MISSED_CALLS_NOTIFICATION_GROUP)
+                            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
                             .setAutoCancel(true)
                             .setContentIntent(openPendingIntent)
                             .setDeleteIntent(dismissPendingIntent)
@@ -342,31 +376,69 @@ object MissedCallBadgeManager {
 
                         nm.notify(notifId, notification)
                     }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activeMap.size >= 2) {
+                        val summaryIntent = Intent(context, MainActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            putExtra("NAV_TO_RECENTS", true)
+                        }
+                        val summaryPi = PendingIntent.getActivity(
+                            context,
+                            MISSED_CALLS_SUMMARY_NOTIF_ID,
+                            summaryIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        val summaryNotif = NotificationCompat.Builder(context, CHANNEL_MISSED_CALLS_ID)
+                            .setSmallIcon(android.R.drawable.stat_notify_missed_call)
+                            .setContentTitle(AppStrings.t("Missed calls ($totalCount)"))
+                            .setContentText(AppStrings.t("${activeMap.size} callers"))
+                            .setNumber(totalCount)
+                            .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
+                            .setGroup(MISSED_CALLS_NOTIFICATION_GROUP)
+                            .setGroupSummary(true)
+                            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+                            .setAutoCancel(true)
+                            .setContentIntent(summaryPi)
+                            .build()
+                        nm.notify(MISSED_CALLS_SUMMARY_NOTIF_ID, summaryNotif)
+                    } else {
+                        nm.cancel(MISSED_CALLS_SUMMARY_NOTIF_ID)
+                    }
+                } else {
+                    nm.cancel(MISSED_CALLS_SUMMARY_NOTIF_ID)
                 }
+                prefs.setInt("active_ever_dialer_missed_count", totalCount)
                 applyOemBadges(context, totalCount)
             } else {
                 clearAllMissedCallNotifications(context)
                 applyOemBadges(context, count)
             }
         } catch (_: Throwable) {}
+        }
     }
 
     fun markMissedCallsAsRead(context: Context) {
-        clearAllMissedCallNotifications(context)
-        markCallLogMissedAsReadSilently(context)
-        cancelSystemMissedCallNotification(context)
-        applyOemBadges(context, 0)
+        synchronized(badgeLock) {
+            lastReadResetAtMs = System.currentTimeMillis()
+            clearAllMissedCallNotifications(context)
+            markCallLogMissedAsReadSilently(context)
+            cancelSystemMissedCallNotification(context)
+            applyOemBadges(context, 0)
+        }
     }
 
     fun markMissedCallsAsReadAsync(context: Context) {
         val appContext = context.applicationContext
+        lastReadResetAtMs = System.currentTimeMillis()
         badgeScope.launch {
-            clearAllMissedCallNotifications(appContext)
-            if (getUnreadMissedCallsCount(appContext) > 0) {
-                markCallLogMissedAsReadSilently(appContext)
+            synchronized(badgeLock) {
+                lastReadResetAtMs = System.currentTimeMillis()
+                clearAllMissedCallNotifications(appContext)
+                if (getUnreadMissedCallsCount(appContext) > 0) {
+                    markCallLogMissedAsReadSilently(appContext)
+                }
+                cancelSystemMissedCallNotificationFast(appContext)
+                applyOemBadges(appContext, 0)
             }
-            cancelSystemMissedCallNotificationFast(appContext)
-            applyOemBadges(appContext, 0)
         }
     }
 

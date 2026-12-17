@@ -735,25 +735,36 @@ class CallActivity : FragmentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        releaseActivityProxWakeLock()
-        sensorManager?.unregisterListener(proxSensorListener)
+        val wl = activityProxWakeLock
+        activityProxWakeLock = null
+        try {
+            sensorManager?.unregisterListener(proxSensorListener)
+        } catch (_: Throwable) {}
         keepAliveForRedial.value = false
         keepAliveForCallingCard.value = false
         if (isNearScreenOff.value) {
             isNearScreenOff.value = false
             window.attributes = window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
         }
-        try {
-            if (!CallService.hasLiveTelecomCall()) {
-                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-                if (am != null && am.mode != AudioManager.MODE_RINGTONE) {
-                    am.mode = AudioManager.MODE_NORMAL
+        val appContext = applicationContext
+        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            try {
+                if (wl?.isHeld == true) {
+                    wl.release()
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    am?.clearCommunicationDevice()
+            } catch (_: Throwable) {}
+            try {
+                if (!CallService.hasLiveTelecomCall()) {
+                    val am = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                    if (am != null && am.mode != AudioManager.MODE_RINGTONE) {
+                        am.mode = AudioManager.MODE_NORMAL
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        am?.clearCommunicationDevice()
+                    }
                 }
-            }
-        } catch (_: Throwable) {}
+            } catch (_: Throwable) {}
+        }
     }
 
     override fun onPause() {

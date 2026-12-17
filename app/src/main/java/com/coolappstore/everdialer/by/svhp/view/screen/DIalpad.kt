@@ -89,6 +89,8 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import android.view.WindowManager
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
@@ -1118,19 +1120,9 @@ fun DialPadContent(
     }
 
 
-    fun initiateCall(num: String) {
-        val cleanNum = num.trim()
-        if (cleanNum.isEmpty() || cleanNum == "Unknown") return
-        // Check Contacts Hider secret code first
-        val secretCode = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: ""
-        if (secretCode.isNotEmpty() && cleanNum == secretCode) {
-            replaceNumber("")
-            navigator?.navigate(HiddenContactsScreenDestination)
-            return
-        }
-        // MMI/USSD codes (*#06#, *#*#4636#*#*, *21*1234#, *124#, ##002#, etc.) are handled
-        // by processSecretCodeIfNeeded which uses telecomManager.placeCall() with the raw URI
-        // for proper carrier-stack routing without looping back to this app.
+    var pendingAuthUssdCode by remember { mutableStateOf<String?>(null) }
+
+    fun executeSecretOrDial(cleanNum: String) {
         if (processSecretCodeIfNeeded(cleanNum)) {
             replaceNumber("")
             return
@@ -1147,6 +1139,26 @@ fun DialPadContent(
             pendingSearchCallNumber = cleanNum
             callPermissionLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE))
         }
+    }
+
+    fun initiateCall(num: String) {
+        val cleanNum = num.trim()
+        if (cleanNum.isEmpty() || cleanNum == "Unknown") return
+        // Check Contacts Hider secret code first
+        val secretCode = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: ""
+        if (secretCode.isNotEmpty() && cleanNum == secretCode) {
+            replaceNumber("")
+            navigator?.navigate(HiddenContactsScreenDestination)
+            return
+        }
+        if (prefs.shouldGateUssdWithBiometric(cleanNum)) {
+            pendingAuthUssdCode = cleanNum
+            return
+        }
+        // MMI/USSD codes (*#06#, *#*#4636#*#*, *21*1234#, *124#, ##002#, etc.) are handled
+        // by processSecretCodeIfNeeded which uses telecomManager.placeCall() with the raw URI
+        // for proper carrier-stack routing without looping back to this app.
+        executeSecretOrDial(cleanNum)
     }
 
     fun handleSpeedDial(digit: String) {
@@ -1171,15 +1183,9 @@ fun DialPadContent(
         }
     }
 
-    fun initiateCallWithSim(num: String, simSlotIndex: Int) {
-        val cleanNum = num.trim()
-        if (cleanNum.isEmpty() || cleanNum == "Unknown") return
-        val secretCode = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: ""
-        if (secretCode.isNotEmpty() && cleanNum == secretCode) {
-            replaceNumber("")
-            navigator?.navigate(HiddenContactsScreenDestination)
-            return
-        }
+    var pendingAuthUssdSimSlot by remember { mutableStateOf<Int?>(null) }
+
+    fun executeWithSim(cleanNum: String, simSlotIndex: Int) {
         if (processSecretCodeIfNeeded(cleanNum)) {
             replaceNumber("")
             return
@@ -1193,6 +1199,54 @@ fun DialPadContent(
         } else {
             pendingSearchCallNumber = cleanNum
             callPermissionLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE))
+        }
+    }
+
+    fun initiateCallWithSim(num: String, simSlotIndex: Int) {
+        val cleanNum = num.trim()
+        if (cleanNum.isEmpty() || cleanNum == "Unknown") return
+        val secretCode = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: ""
+        if (secretCode.isNotEmpty() && cleanNum == secretCode) {
+            replaceNumber("")
+            navigator?.navigate(HiddenContactsScreenDestination)
+            return
+        }
+        if (prefs.shouldGateUssdWithBiometric(cleanNum)) {
+            pendingAuthUssdSimSlot = simSlotIndex
+            pendingAuthUssdCode = cleanNum
+            return
+        }
+        executeWithSim(cleanNum, simSlotIndex)
+    }
+
+    if (pendingAuthUssdCode != null) {
+        val gatedCode = pendingAuthUssdCode!!
+        val gatedSim = pendingAuthUssdSimSlot
+        Dialog(
+            onDismissRequest = {
+                pendingAuthUssdCode = null
+                pendingAuthUssdSimSlot = null
+            },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            com.coolappstore.everdialer.by.svhp.view.screen.auth.AuthLockScreen(
+                title = "USSD Code",
+                subtitle = "Verify your identity to run $gatedCode",
+                onSuccess = {
+                    pendingAuthUssdCode = null
+                    pendingAuthUssdSimSlot = null
+                    UssdRepository.grantOneShotAuth(gatedCode)
+                    if (gatedSim != null) {
+                        executeWithSim(gatedCode, gatedSim)
+                    } else {
+                        executeSecretOrDial(gatedCode)
+                    }
+                },
+                onDismiss = {
+                    pendingAuthUssdCode = null
+                    pendingAuthUssdSimSlot = null
+                }
+            )
         }
     }
 

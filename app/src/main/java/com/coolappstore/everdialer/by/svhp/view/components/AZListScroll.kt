@@ -651,7 +651,8 @@ fun ContactListItem(
 
         if (showMenu && !selectionMode) {
             val hasNumber = !contact.phoneNumbers.firstOrNull().isNullOrEmpty()
-            val contactNumberBlocked = remember(settingsVer, hasNumber, contact.phoneNumbers) {
+            val blockedVer by BlockedNumbersManager.blockedStateVersion.collectAsState()
+            val contactNumberBlocked = remember(settingsVer, blockedVer, hasNumber, contact.phoneNumbers) {
                 hasNumber && BlockedNumbersManager.isBlocked(context, prefs, contact.phoneNumbers.firstOrNull())
             }
             val hasWhatsApp = remember(context) { isAnyPackageInstalled(context, WHATSAPP_PACKAGES) }

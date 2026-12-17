@@ -907,7 +907,8 @@ internal fun CallLogContextMenuDropdown(
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
-    val isNumberBlocked = remember(settingsVer, log.number) { BlockedNumbersManager.isBlocked(context, prefs, log.number) }
+    val blockedVer by BlockedNumbersManager.blockedStateVersion.collectAsState()
+    val isNumberBlocked = remember(settingsVer, blockedVer, log.number) { BlockedNumbersManager.isBlocked(context, prefs, log.number) }
     val hasWhatsApp = remember(context) { isAnyPackageInstalled(context, WHATSAPP_PACKAGES) }
     val hasTelegram = remember(context) { isTelegramInstalled(context) }
     val hasGoogleMeet = remember(context) { isGoogleMeetInstalled(context) }

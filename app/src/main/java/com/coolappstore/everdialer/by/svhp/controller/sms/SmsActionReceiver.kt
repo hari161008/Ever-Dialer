@@ -39,6 +39,17 @@ class SmsActionReceiver : BroadcastReceiver() {
         if (notifId != 0) {
             nm.cancel(notifId)
         }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+            try {
+                val sysNm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+                val remainingSms = sysNm?.activeNotifications?.count {
+                    it.id != SmsReceiver.SMS_SUMMARY_NOTIF_ID && it.notification.group == SmsReceiver.SMS_NOTIFICATION_GROUP
+                } ?: 0
+                if (remainingSms <= 1) {
+                    nm.cancel(SmsReceiver.SMS_SUMMARY_NOTIF_ID)
+                }
+            } catch (_: Throwable) {}
+        }
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {

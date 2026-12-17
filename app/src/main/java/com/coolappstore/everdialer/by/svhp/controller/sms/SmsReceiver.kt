@@ -38,6 +38,12 @@ import kotlinx.coroutines.launch
 
 class SmsReceiver : BroadcastReceiver() {
 
+    companion object {
+        const val SMS_CHANNEL_ID = "ever_sms_channel"
+        const val SMS_NOTIFICATION_GROUP = "ever_dialer_sms_group"
+        const val SMS_SUMMARY_NOTIF_ID = 3999
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         if (action != Telephony.Sms.Intents.SMS_DELIVER_ACTION) {
@@ -344,7 +350,7 @@ class SmsReceiver : BroadcastReceiver() {
         timestamp: Long
     ) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        val channelId = "ever_sms_channel"
+        val channelId = SMS_CHANNEL_ID
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -535,6 +541,8 @@ class SmsReceiver : BroadcastReceiver() {
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setGroup(SMS_NOTIFICATION_GROUP)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .addAction(replyAction)
@@ -542,5 +550,27 @@ class SmsReceiver : BroadcastReceiver() {
             .addAction(deleteAction)
 
         nm.notify(notifId, notificationBuilder.build())
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                val activeSmsCount = nm.activeNotifications.count {
+                    it.id != SMS_SUMMARY_NOTIF_ID && it.notification.group == SMS_NOTIFICATION_GROUP
+                }
+                if (activeSmsCount >= 2) {
+                    val summary = NotificationCompat.Builder(context, channelId)
+                        .setSmallIcon(R.drawable.ic_notif_sms)
+                        .setContentTitle(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Messages"))
+                        .setContentText(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$activeSmsCount new messages"))
+                        .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                        .setGroup(SMS_NOTIFICATION_GROUP)
+                        .setGroupSummary(true)
+                        .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+                        .setAutoCancel(true)
+                        .setContentIntent(pendingIntent)
+                        .build()
+                    nm.notify(SMS_SUMMARY_NOTIF_ID, summary)
+                }
+            } catch (_: Throwable) {}
+        }
     }
 }

@@ -450,11 +450,34 @@ fun launchActivitySafely(context: Context, intent: Intent): Boolean {
     }
 }
 
-fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle? = null, skipConfirm: Boolean = false) {
+fun makeCall(
+    context: Context,
+    number: String,
+    accountHandle: PhoneAccountHandle? = null,
+    skipConfirm: Boolean = false,
+    skipUssdAuth: Boolean = false
+) {
     val sanitized = sanitizeDialNumber(number)
     if (sanitized.isEmpty()) {
         android.util.Log.w("EverDialerCall", "makeCall: empty number after sanitizing '$number', aborting")
         return
+    }
+
+    if (!skipUssdAuth && !com.coolappstore.everdialer.by.svhp.controller.UssdRepository.consumeOneShotAuth(sanitized)) {
+        val prefs = PreferenceManager(context)
+        if (prefs.shouldGateUssdWithBiometric(sanitized)) {
+            val intent = Intent(context, com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity::class.java).apply {
+                putExtra(com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity.EXTRA_CODE, sanitized)
+                if (accountHandle != null) {
+                    putExtra(com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity.EXTRA_ACCOUNT_HANDLE, accountHandle)
+                }
+                putExtra(com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity.EXTRA_SKIP_CONFIRM, skipConfirm)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            if (launchActivitySafely(context, intent)) {
+                return
+            }
+        }
     }
 
     if (!skipConfirm) {

@@ -3,6 +3,7 @@ package com.coolappstore.everdialer.by.svhp.controller
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.telecom.PhoneAccountHandle
 import android.telephony.TelephonyManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -42,6 +43,25 @@ object UssdRepository {
 
     fun post(request: String, response: String) {
         _response.value = request to response
+    }
+
+    @Volatile private var oneShotAuthCode: String? = null
+    @Volatile private var oneShotAuthAtMs: Long = 0L
+
+    fun grantOneShotAuth(code: String) {
+        oneShotAuthCode = code.trim()
+        oneShotAuthAtMs = System.currentTimeMillis()
+    }
+
+    fun consumeOneShotAuth(code: String): Boolean {
+        val granted = oneShotAuthCode ?: return false
+        val age = System.currentTimeMillis() - oneShotAuthAtMs
+        if (age <= 15_000L && granted == code.trim()) {
+            oneShotAuthCode = null
+            oneShotAuthAtMs = 0L
+            return true
+        }
+        return false
     }
 
     fun clear() {
@@ -351,9 +371,32 @@ object UssdRepository {
      * - *#*#DIGITS#*#* broadcasts secret code
      * - USSD / MMI / phone numbers placed through Telecom makeCall
      */
-    fun executeCode(context: Context, code: String) {
+    fun executeCode(
+        context: Context,
+        code: String,
+        accountHandle: PhoneAccountHandle? = null,
+        skipConfirm: Boolean = false,
+        skipUssdAuth: Boolean = false
+    ) {
         val trimmed = code.trim()
         if (trimmed.isEmpty()) return
+
+        if (!skipUssdAuth && !consumeOneShotAuth(trimmed)) {
+            val prefs = PreferenceManager(context)
+            if (prefs.shouldGateUssdWithBiometric()) {
+                val intent = Intent(context, com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity::class.java).apply {
+                    putExtra(com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity.EXTRA_CODE, trimmed)
+                    if (accountHandle != null) {
+                        putExtra(com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity.EXTRA_ACCOUNT_HANDLE, accountHandle)
+                    }
+                    putExtra(com.coolappstore.everdialer.by.svhp.view.screen.UssdAuthActivity.EXTRA_SKIP_CONFIRM, skipConfirm)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+                if (com.coolappstore.everdialer.by.svhp.controller.util.launchActivitySafely(context, intent)) {
+                    return
+                }
+            }
+        }
 
         if (trimmed == "*#06#") {
             try {
@@ -395,6 +438,6 @@ object UssdRepository {
             return
         }
 
-        makeCall(context, trimmed)
+        makeCall(context, trimmed, accountHandle = accountHandle, skipConfirm = skipConfirm, skipUssdAuth = true)
     }
 }

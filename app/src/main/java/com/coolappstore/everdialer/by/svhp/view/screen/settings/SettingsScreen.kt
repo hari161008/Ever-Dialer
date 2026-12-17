@@ -152,6 +152,7 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
     val prefs: PreferenceManager = koinInject()
     val scope = rememberCoroutineScope()
 
+    val blockedVer by com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.blockedStateVersion.collectAsState()
     var blockedContactsList by remember {
         mutableStateOf(
             com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.getBlockedList(context, prefs)
@@ -170,7 +171,12 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 SettingsClickTracker.isSettingsOpening = true
-                blockedContactsList = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.getBlockedList(context, prefs)
+                scope.launch(Dispatchers.IO) {
+                    val fresh = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.getBlockedList(context, prefs)
+                    withContext(Dispatchers.Main) {
+                        blockedContactsList = fresh
+                    }
+                }
                 ringHapticEnabled = prefs.getBoolean(PreferenceManager.KEY_RING_HAPTIC_ENABLED, false)
                 ringPattern = prefs.getString(PreferenceManager.KEY_RING_HAPTIC_PATTERN, "Heavy") ?: "Heavy"
                 isRingAuto = prefs.getBoolean(PreferenceManager.KEY_RING_HAPTIC_AUTO, false)
@@ -216,8 +222,13 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
 
     // Keep this in sync if a number gets blocked/unblocked elsewhere (Calls tab or Contacts tab
     // context menus) while this screen is alive in the back stack.
-    LaunchedEffect(rateReviewSettingsVersion) {
-        blockedContactsList = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.getBlockedList(context, prefs)
+    LaunchedEffect(rateReviewSettingsVersion, blockedVer) {
+        withContext(Dispatchers.IO) {
+            val fresh = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.getBlockedList(context, prefs)
+            withContext(Dispatchers.Main) {
+                blockedContactsList = fresh
+            }
+        }
     }
 
     var backupState       by remember { mutableStateOf<BackupDialogState>(BackupDialogState.Idle) }
