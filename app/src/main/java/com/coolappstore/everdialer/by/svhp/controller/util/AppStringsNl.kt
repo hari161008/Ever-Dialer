@@ -2411,6 +2411,8 @@ internal object AppStringsNl {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "Je apparaat ondersteunt geen systeemblokkering of standaard kiezer-machtiging ontbreekt. Schakel over naar Ever Dialer-blokkering hierboven."
         m["Zoom (in/out)"] = "Zoom (in/uit)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "Zoom (in/uit), Kaarten of Windows Phone-overgang"
+        m["No Animation"] = "Geen animatie"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "Zoom (in/uit), Kaarten, Windows Phone of Geen animatie"
         m["backups"] = "back-ups"
         m["e.g. *123#, 1800123456"] = "bijv. *123#, 1800123456"
         m["e.g. *86 or phone number"] = "bijv. *86 of telefoonnummer"

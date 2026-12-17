@@ -2411,6 +2411,8 @@ internal object AppStringsTa {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "உங்கள் சாதனம் கணினி அழைப்புத் தடுப்பை ஆதரிக்கவில்லை. உறுதியான தடுப்பிற்கு மேலே Ever Dialer தடுப்பானுக்கு மாறவும்."
         m["Zoom (in/out)"] = "ஜூம் (உள்/வெளி)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "ஜூம் (உள்/வெளி), அட்டைகள் அல்லது விண்டோஸ் போன் மாற்றம்"
+        m["No Animation"] = "அனிமேஷன் இல்லை"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "ஜூம் (உள்/வெளி), அட்டைகள், விண்டோஸ் போன் அல்லது அனிமேஷன் இல்லை"
         m["backups"] = "காப்புப்பிரதிகள்"
         m["e.g. *123#, 1800123456"] = "எ.கா. *123#, 1800123456"
         m["e.g. *86 or phone number"] = "எ.கா. *86 அல்லது தொலைபேசி எண்"

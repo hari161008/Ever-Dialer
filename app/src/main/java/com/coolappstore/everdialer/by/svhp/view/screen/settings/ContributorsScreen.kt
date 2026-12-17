@@ -47,6 +47,7 @@ fun ContributorsScreen(
 ) {
     val context = LocalContext.current
     var socialExpanded by remember { mutableStateOf(false) }
+    var nhAsifExpanded by remember { mutableStateOf(true) }
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
@@ -110,6 +111,43 @@ fun ContributorsScreen(
                                 label = "GitHub",
                                 icon = Icons.Rounded.Code,
                                 url = "https://github.com/modiprincekr-07",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+                }
+            }
+
+            item {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                RivoExpressiveCard {
+                    RivoListItem(
+                        headline = "@nhAsif",
+                        supporting = "Contributor • SIP Calling & Root Call Recording",
+                        leadingIcon = Icons.Outlined.Code,
+                        iconContainerColor = Color(0xFF00897B),
+                        trailingIcon = if (nhAsifExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                        trailingIconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        onClick = { nhAsifExpanded = !nhAsifExpanded }
+                    )
+
+                    AnimatedVisibility(
+                        visible = nhAsifExpanded,
+                        enter = expandVertically(animationSpec = tween(200, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(160)),
+                        exit = shrinkVertically(animationSpec = tween(150, easing = FastOutLinearInEasing)) + fadeOut(animationSpec = tween(110))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            SocialPlatformPill(
+                                label = "GitHub",
+                                icon = Icons.Rounded.Code,
+                                url = "https://github.com/nhAsif/Ever-Dialer/",
                                 modifier = Modifier.weight(1f)
                             )
                         }

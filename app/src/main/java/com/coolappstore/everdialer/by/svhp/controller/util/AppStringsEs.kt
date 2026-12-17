@@ -2411,6 +2411,8 @@ internal object AppStringsEs {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "Tu dispositivo no admite el bloqueo de llamadas del sistema o falta el permiso de marcador predeterminado. Cambia al Bloqueador de Ever Dialer arriba para un bloqueo garantizado."
         m["Zoom (in/out)"] = "Zoom (acercar/alejar)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "Transición de Zoom (acercar/alejar), Tarjetas o Windows Phone"
+        m["No Animation"] = "Sin animación"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "Zoom (entrar/salir), Tarjetas, Windows Phone o Sin animación"
         m["backups"] = "copias"
         m["e.g. *123#, 1800123456"] = "p. ej. *123#, 1800123456"
         m["e.g. *86 or phone number"] = "p. ej. *86 o número de teléfono"

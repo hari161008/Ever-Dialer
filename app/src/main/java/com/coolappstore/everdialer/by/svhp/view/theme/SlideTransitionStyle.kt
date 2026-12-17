@@ -14,18 +14,22 @@ import com.ramcosta.composedestinations.animations.NavHostAnimatedDestinationSty
 object SlideTransitionStyle : NavHostAnimatedDestinationStyle() {
 
     override val enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        slideInHorizontally(tween(280)) { it } + fadeIn(tween(280))
+        if (isNoAnimation()) EnterTransition.None
+        else slideInHorizontally(tween(animDuration(280))) { it } + fadeIn(tween(animDuration(280)))
     }
 
     override val exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        slideOutHorizontally(tween(280)) { -it } + fadeOut(tween(280))
+        if (isNoAnimation()) ExitTransition.None
+        else slideOutHorizontally(tween(animDuration(280))) { -it } + fadeOut(tween(animDuration(280)))
     }
 
     override val popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        slideInHorizontally(tween(280)) { -it } + fadeIn(tween(280))
+        if (isNoAnimation()) EnterTransition.None
+        else slideInHorizontally(tween(animDuration(280))) { -it } + fadeIn(tween(animDuration(280)))
     }
 
     override val popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        slideOutHorizontally(tween(280)) { it } + fadeOut(tween(280))
+        if (isNoAnimation()) ExitTransition.None
+        else slideOutHorizontally(tween(animDuration(280))) { it } + fadeOut(tween(animDuration(280)))
     }
 }

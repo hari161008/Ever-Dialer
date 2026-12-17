@@ -58,17 +58,18 @@ private fun LaunchDialogSurface(
     onDismissRequest: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    var visible by remember { mutableStateOf(false) }
+    val noAnim = com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.currentAnimationsDisabled
+    var visible by remember { mutableStateOf(noAnim) }
     LaunchedEffect(Unit) { visible = true }
 
     val scale by animateFloatAsState(
         targetValue = if (visible) 1f else 0.82f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = if (noAnim) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "ldScale"
     )
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        animationSpec = if (noAnim) snap() else tween(220, easing = FastOutSlowInEasing),
         label = "ldAlpha"
     )
 

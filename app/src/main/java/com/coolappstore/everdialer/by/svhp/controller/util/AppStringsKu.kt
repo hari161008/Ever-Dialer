@@ -2411,6 +2411,8 @@ internal object AppStringsKu {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "Cîhaza te astengkirina bangê ya pergalê piştgirî nake an destûra lêgerînera standard kêm e. Ji bo astengkirina teqez li jor derbasî Astengkerê Ever Dialer bibe."
         m["Zoom (in/out)"] = "Mezin/Biçûk (hundir/derve)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "Veguhastina Mezin/Biçûk, Kart, an Windows Phone"
+        m["No Animation"] = "Bê anîmasyon"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "Mezin/Biçûk, Kart, Windows Phone an Bê anîmasyon"
         m["backups"] = "hilanîn"
         m["e.g. *123#, 1800123456"] = "mînak *123#, 1800123456"
         m["e.g. *86 or phone number"] = "mînak *86 an hejmara telefonê"

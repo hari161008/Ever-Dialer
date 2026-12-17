@@ -2411,6 +2411,8 @@ internal object AppStringsTe {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "మీ పరికరం సిస్టమ్ కాల్ బ్లాకింగ్‌కు మద్దతు ఇవ్వదు లేదా డిఫాల్ట్ డయలర్ అనుమతి లేదు. ఖచ్చితమైన బ్లాకింగ్ కోసం పైనున్న Ever Dialer బ్లాకర్‌కు మారండి."
         m["Zoom (in/out)"] = "జూమ్ (లోపలికి/బయటకు)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "జూమ్ (లోపలికి/బయటకు), కార్డులు, లేదా Windows Phone పరివర్తన"
+        m["No Animation"] = "యానిమేషన్ లేదు"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "జూమ్ (ఇన్/అవుట్), కార్డులు, Windows Phone లేదా యానిమేషన్ లేదు"
         m["backups"] = "బ్యాకప్‌లు"
         m["e.g. *123#, 1800123456"] = "ఉదా. *123#, 1800123456"
         m["e.g. *86 or phone number"] = "ఉదా. *86 లేదా ఫోన్ నంబర్"

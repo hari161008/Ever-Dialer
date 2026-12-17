@@ -1135,6 +1135,10 @@ fun DialPadContent(
             replaceNumber("")
             return
         }
+        if (com.coolappstore.everdialer.by.svhp.controller.util.isSipTarget(cleanNum)) {
+            placeCallWithSimPreference(cleanNum)
+            return
+        }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
             val hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
             if (hasPhoneState) {
@@ -1182,6 +1186,10 @@ fun DialPadContent(
         }
         if (processSecretCodeIfNeeded(cleanNum)) {
             replaceNumber("")
+            return
+        }
+        if (com.coolappstore.everdialer.by.svhp.controller.util.isSipTarget(cleanNum)) {
+            placeCallWithSimPreference(cleanNum)
             return
         }
         val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager

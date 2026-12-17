@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
 import kotlinx.coroutines.delay
@@ -136,14 +137,18 @@ private fun FloatingNoteOverlay(
 
     // ── Animation state ───────────────────────────────────────────────────────
     // `showing` drives both enter and exit. Flip to false to play exit then call onDismiss.
-    var showing by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(40); showing = true }
+    val noAnim = PreferenceManager.currentAnimationsDisabled
+    var showing by remember { mutableStateOf(noAnim) }
+    LaunchedEffect(Unit) {
+        if (!noAnim) delay(40)
+        showing = true
+    }
 
     fun saveAndDismiss() {
         coroutineScope.launch {
             NoteManager.writeNote(context, contactName, phoneNumber, text)
             showing = false                    // trigger exit animation
-            delay(420)                         // wait for it to finish
+            if (!PreferenceManager.currentAnimationsDisabled) delay(420)
             onDismiss()
         }
     }

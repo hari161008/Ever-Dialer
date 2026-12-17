@@ -21,6 +21,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import kotlinx.coroutines.CancellationException
@@ -362,9 +364,13 @@ private const val RIVO_SCROLL_REVEAL_DURATION_MS = 320
 
 @Composable
 private fun rememberScrollAnimationEnabled(): Boolean {
-    LocalRivoScrollAnimationEnabled.current?.let { return it }
     val prefs = koinInject<PreferenceManager>()
     val settingsVersion by prefs.settingsChanged.collectAsState()
+    val animationsDisabled = remember(settingsVersion) {
+        PreferenceManager.currentAnimationsDisabled || prefs.isAnimationDisabled()
+    }
+    if (animationsDisabled) return false
+    LocalRivoScrollAnimationEnabled.current?.let { return it }
     return remember(settingsVersion) {
         prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
     }
@@ -436,6 +442,15 @@ fun RivoAnimatedSection(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVersion by prefs.settingsChanged.collectAsState()
+    val animationsDisabled = remember(settingsVersion) {
+        PreferenceManager.currentAnimationsDisabled || prefs.isAnimationDisabled()
+    }
+    if (animationsDisabled) {
+        Box(modifier = modifier) { content() }
+        return
+    }
     val scrollAnimEnabled = rememberScrollAnimationEnabled()
     val scrollCtx = LocalRivoVerticalScrollContext.current
 
@@ -1939,7 +1954,12 @@ fun RivoScrollAnimatedItem(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val scrollAnimEnabled = enabled ?: rememberScrollAnimationEnabled()
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVersion by prefs.settingsChanged.collectAsState()
+    val animationsDisabled = remember(settingsVersion) {
+        PreferenceManager.currentAnimationsDisabled || prefs.isAnimationDisabled()
+    }
+    val scrollAnimEnabled = !animationsDisabled && (enabled ?: rememberScrollAnimationEnabled())
 
     if (!scrollAnimEnabled) {
         Box(modifier = modifier) { content() }
@@ -2066,9 +2086,13 @@ fun RivoDropdownMenu(
     val lgDropdownConfig = remember(settingsVer) { prefs.getLiquidGlassConfig(PreferenceManager.KEY_LG_DROPDOWN_MENU) }
     val blurDropdownConfig = remember(settingsVer) { prefs.getBlurConfig(PreferenceManager.KEY_BLUR_DROPDOWN_MENU) }
     var showContent by remember { mutableStateOf(false) }
+    val animationsDisabled = remember(settingsVer) {
+        PreferenceManager.currentAnimationsDisabled || prefs.isAnimationDisabled()
+    }
 
-    LaunchedEffect(expanded) {
+    LaunchedEffect(expanded, animationsDisabled) {
         if (expanded) showContent = true
+        else if (animationsDisabled) showContent = false
     }
 
     if (showContent) {
@@ -2102,7 +2126,7 @@ fun RivoDropdownMenu(
 
                 val dimAlpha by animateFloatAsState(
                     targetValue = if (expanded) 0.45f else 0f,
-                    animationSpec = tween(320),
+                    animationSpec = tween(if (animationsDisabled) 0 else 320),
                     label = "dimAlpha",
                     finishedListener = { if (!expanded) showContent = false }
                 )
@@ -2120,19 +2144,23 @@ fun RivoDropdownMenu(
                 ) {
                     AnimatedVisibility(
                         visible = expanded,
-                        enter = scaleIn(
-                            animationSpec = spring(
-                                stiffness = Spring.StiffnessLow,
-                                dampingRatio = Spring.DampingRatioMediumBouncy
-                            ),
-                            initialScale = 0.75f,
-                            transformOrigin = TransformOrigin(0.5f, 0.5f)
-                        ) + fadeIn(tween(280)),
-                        exit = scaleOut(
-                            animationSpec = tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                            targetScale = 0.85f,
-                            transformOrigin = TransformOrigin(0.5f, 0.5f)
-                        ) + fadeOut(tween(200))
+                        enter = if (animationsDisabled) EnterTransition.None else (
+                            scaleIn(
+                                animationSpec = spring(
+                                    stiffness = Spring.StiffnessLow,
+                                    dampingRatio = Spring.DampingRatioMediumBouncy
+                                ),
+                                initialScale = 0.75f,
+                                transformOrigin = TransformOrigin(0.5f, 0.5f)
+                            ) + fadeIn(tween(280))
+                        ),
+                        exit = if (animationsDisabled) ExitTransition.None else (
+                            scaleOut(
+                                animationSpec = tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                                targetScale = 0.85f,
+                                transformOrigin = TransformOrigin(0.5f, 0.5f)
+                            ) + fadeOut(tween(200))
+                        )
                     ) {
                         val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                         val menuShape = RoundedCornerShape((appRoundness * (35f / 28f)).dp)

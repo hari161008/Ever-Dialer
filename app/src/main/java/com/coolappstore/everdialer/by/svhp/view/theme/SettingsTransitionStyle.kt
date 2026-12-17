@@ -76,8 +76,19 @@ val ContactDetailsSmoothEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 val ContactDetailsSmoothEaseExit = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 fun animDuration(baseMillis: Int): Int {
+    if (isNoAnimation()) return 0
     val speed = PreferenceManager.currentAnimationScale.coerceIn(0.1f, 10.0f)
     return (baseMillis / speed).roundToInt().coerceAtLeast(10)
+}
+
+fun isNoAnimation(): Boolean {
+    if (PreferenceManager.currentAnimationsDisabled) return true
+    return try {
+        val prefs = GlobalContext.getOrNull()?.getOrNull<PreferenceManager>()
+        prefs?.getString(PreferenceManager.KEY_ANIMATION_STYLE, PreferenceManager.ANIMATION_STYLE_ZOOM) == PreferenceManager.ANIMATION_STYLE_NONE
+    } catch (_: Throwable) {
+        false
+    }
 }
 
 const val SETTINGS_SCALE_ENTER_FROM = 0.88f
@@ -391,6 +402,9 @@ fun isExpandingRoute(entry: NavBackStackEntry?): Boolean {
 object SettingsTransitionStyle : NavHostAnimatedDestinationStyle() {
 
     override val enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        if (isNoAnimation()) {
+            EnterTransition.None
+        } else {
         val isContact = isContactOrChatRoute(targetState.destination.route)
         val isExpanding = isExpandingRoute(targetState)
         val duration = animDuration(when {
@@ -439,9 +453,13 @@ object SettingsTransitionStyle : NavHostAnimatedDestinationStyle() {
                 transformOrigin = origin
             ) + fadeIn(tween(duration, easing = easingOut))
         }
+        }
     }
 
     override val exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        if (isNoAnimation()) {
+            ExitTransition.None
+        } else {
         val isContact = isContactOrChatRoute(initialState.destination.route)
         val duration = animDuration(when {
             isContact -> CONTACT_DETAILS_ANIM_DURATION_EXIT
@@ -474,9 +492,13 @@ object SettingsTransitionStyle : NavHostAnimatedDestinationStyle() {
                 transformOrigin = TransformOrigin.Center
             ) + fadeOut(tween(duration, easing = easingIn))
         }
+        }
     }
 
     override val popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        if (isNoAnimation()) {
+            EnterTransition.None
+        } else {
         val isContact = isContactOrChatRoute(targetState.destination.route)
         val duration = animDuration(when {
             isContact -> CONTACT_DETAILS_ANIM_DURATION_ENTER
@@ -518,9 +540,13 @@ object SettingsTransitionStyle : NavHostAnimatedDestinationStyle() {
                 initialAlpha = 0.95f
             )
         }
+        }
     }
 
     override val popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        if (isNoAnimation()) {
+            ExitTransition.None
+        } else {
         val isContact = isContactOrChatRoute(initialState.destination.route)
         val isExpanding = isExpandingRoute(initialState)
         val duration = animDuration(when {
@@ -574,6 +600,7 @@ object SettingsTransitionStyle : NavHostAnimatedDestinationStyle() {
                 targetScale = targetScale,
                 transformOrigin = origin
             ) + fadeOut(tween(duration, easing = fadeEasing))
+        }
         }
     }
 }
@@ -632,7 +659,7 @@ fun Modifier.settingsMotionBlur(maxBlurDp: Float = 10f): Modifier {
 
     var mod: Modifier = this.nestedScroll(nestedScrollConnection)
 
-    if (motionBlurEnabled) {
+    if (!isNoAnimation() && motionBlurEnabled) {
         var isSettled by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             isSettled = true
@@ -648,7 +675,7 @@ fun Modifier.settingsMotionBlur(maxBlurDp: Float = 10f): Modifier {
         }
     }
 
-    if (isCardsAnimation()) {
+    if (!isNoAnimation() && isCardsAnimation()) {
         var isSettled by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             isSettled = true

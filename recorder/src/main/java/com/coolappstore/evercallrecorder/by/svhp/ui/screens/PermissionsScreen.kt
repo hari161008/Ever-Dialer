@@ -83,7 +83,9 @@ fun PermissionsScreen(
         onPermissionGranted()
     }
 
-    if (status.shizukuPermissionGranted && ShizukuConnectionManager.hasPermission(activityContext)) {
+    if (status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU &&
+        status.shizukuPermissionGranted && ShizukuConnectionManager.hasPermission(activityContext)
+    ) {
         if (ShizukuConnectionManager.isAvailable()) {
             val requiredPermissions = listOf(Manifest.permission.CAPTURE_AUDIO_OUTPUT)
             val missingPermissions = requiredPermissions.filter { !ShizukuConnectionManager.checkServerPermission(it) }
@@ -110,8 +112,13 @@ fun PermissionsScreen(
         )
     }
 
-    // Auto-pop next permission when Shizuku is ready and a runtime permission is still missing
-    val autoGrantable = status.shizukuRunning && status.shizukuPermissionGranted &&
+    val elevatedReady = when (status.privilegeMode) {
+        AppPreferences.PrivilegeMode.ROOT    -> status.rootGranted
+        AppPreferences.PrivilegeMode.SHIZUKU -> status.shizukuRunning && status.shizukuPermissionGranted
+    }
+
+    // Auto-pop next permission when elevated access is ready and a runtime permission is still missing
+    val autoGrantable = elevatedReady &&
         (!status.notificationsGranted || !status.contactsGranted ||
          !status.phoneStateGranted   || !status.callLogGranted ||
          !status.batteryExempted     || !status.storageSelected)
@@ -126,6 +133,9 @@ fun PermissionsScreen(
         status = status,
         onGrantAccessButtonClick = grantAccess,
         onSkipButtonClick = onSkip,
+        onPrivilegeModeSelected = { mode ->
+            viewModel.setPrivilegeMode(mode, onPermissionGranted)
+        },
         modifier = modifier
     )
 
@@ -150,6 +160,7 @@ fun PermissionsContent(
     status: OnboardingStatus.Status,
     onGrantAccessButtonClick: () -> Unit,
     onSkipButtonClick: (() -> Unit)? = null,
+    onPrivilegeModeSelected: (AppPreferences.PrivilegeMode) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val primary       = MaterialTheme.colorScheme.primary
@@ -158,8 +169,13 @@ fun PermissionsContent(
     val tertiaryCont  = MaterialTheme.colorScheme.tertiaryContainer
     val onPrimaryCont = MaterialTheme.colorScheme.onPrimaryContainer
 
+    val elevatedGranted = when (status.privilegeMode) {
+        AppPreferences.PrivilegeMode.ROOT    -> status.rootGranted
+        AppPreferences.PrivilegeMode.SHIZUKU -> status.shizukuRunning && status.shizukuPermissionGranted
+    }
+
     val grantedCount = listOf(
-        status.shizukuRunning && status.shizukuPermissionGranted,
+        elevatedGranted,
         status.notificationsGranted, status.contactsGranted,
         status.phoneStateGranted,    status.callLogGranted,
         status.batteryExempted,      status.storageSelected
@@ -340,17 +356,49 @@ fun PermissionsContent(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                PermissionRow(
-                    icon = Icons.Outlined.DeveloperMode,
-                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_label),
-                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_description),
-                    granted = status.shizukuRunning && status.shizukuPermissionGranted,
-                    statusOverride = when {
-                        !status.shizukuRunning           -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_not_running)
-                        !status.shizukuPermissionGranted -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_status_required)
-                        else                             -> null
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+                ) {
+                    val modes = AppPreferences.PrivilegeMode.entries
+                    modes.forEachIndexed { index, mode ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
+                            selected = status.privilegeMode == mode,
+                            onClick = { onPrivilegeModeSelected(mode) },
+                            label = {
+                                Text(
+                                    text = when (mode) {
+                                        AppPreferences.PrivilegeMode.SHIZUKU -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.privilege_mode_shizuku)
+                                        AppPreferences.PrivilegeMode.ROOT    -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.privilege_mode_root)
+                                    },
+                                    maxLines = 1
+                                )
+                            }
+                        )
                     }
-                )
+                }
+
+                if (status.privilegeMode == AppPreferences.PrivilegeMode.ROOT) {
+                    PermissionRow(
+                        icon = Icons.Outlined.AdminPanelSettings,
+                        label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_root_label),
+                        description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_root_description),
+                        granted = status.rootGranted,
+                        statusOverride = if (!status.rootGranted) com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_status_required) else null
+                    )
+                } else {
+                    PermissionRow(
+                        icon = Icons.Outlined.DeveloperMode,
+                        label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_label),
+                        description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_description),
+                        granted = status.shizukuRunning && status.shizukuPermissionGranted,
+                        statusOverride = when {
+                            !status.shizukuRunning           -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_not_running)
+                            !status.shizukuPermissionGranted -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_status_required)
+                            else                             -> null
+                        }
+                    )
+                }
                 PermissionRow(Icons.Outlined.Notifications,       com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_notifications_label), com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_notifications_description), status.notificationsGranted)
                 PermissionRow(Icons.Outlined.Contacts,            com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_contacts_label),      com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_contacts_description),      status.contactsGranted)
                 PermissionRow(Icons.Outlined.Phone,               com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_phone_state_label),   com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_phone_state_description),   status.phoneStateGranted)
@@ -368,18 +416,19 @@ fun PermissionsContent(
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
+                        val openShizuku = status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU && !status.shizukuRunning
                         val icon = when {
-                            status.isComplete()    -> Icons.Outlined.Check
-                            !status.shizukuRunning -> Icons.Outlined.OpenInNew
-                            else                   -> Icons.Outlined.LockOpen
+                            status.isComplete() -> Icons.Outlined.Check
+                            openShizuku         -> Icons.Outlined.OpenInNew
+                            else                -> Icons.Outlined.LockOpen
                         }
                         Icon(icon, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = when {
-                                status.isComplete()    -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_continue)
-                                !status.shizukuRunning -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_open)
-                                else                   -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_grant_access)
+                                status.isComplete() -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.general_continue)
+                                openShizuku         -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_shizuku_open)
+                                else                -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permissions_grant_access)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold

@@ -262,4 +262,8 @@ dependencies {
     // Shizuku
     implementation(libs.shizukuApi)
     implementation(libs.shizukuProvider)
+
+    // Root (libsu)
+    implementation(libs.libsuCore)
+    implementation(libs.libsuService)
 }

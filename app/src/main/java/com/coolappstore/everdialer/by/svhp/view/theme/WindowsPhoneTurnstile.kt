@@ -77,7 +77,7 @@ fun Modifier.wpTurnstile(
     customDelayMs: Int? = null,
     durationMs: Int = SETTINGS_WP_ANIM_DURATION_ENTER
 ): Modifier {
-    if (!isWindowsPhoneAnimation()) return this
+    if (isNoAnimation() || !isWindowsPhoneAnimation()) return this
 
     val isBack = TurnstileNavigationTracker.lastNavigationIsBack
     val generation = TurnstileNavigationTracker.navigationGeneration

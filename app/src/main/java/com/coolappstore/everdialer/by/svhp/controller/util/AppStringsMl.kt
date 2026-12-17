@@ -2411,6 +2411,8 @@ internal object AppStringsMl {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "നിങ്ങളുടെ ഉപകരണം സിസ്റ്റം കോൾ ബ്ലോക്കിംഗിനെ പിന്തുണയ്ക്കുന്നില്ല അല്ലെങ്കിൽ ഡിഫോൾട്ട് ഡയലർ അനുമതി കാണാനില്ല. ഉറപ്പായ ബ്ലോക്കിംഗിനായി മുകളിലുള്ള Ever Dialer ബ്ലോക്കറിലേക്ക് മാറുക."
         m["Zoom (in/out)"] = "സൂം (അകത്തേക്ക്/പുറത്തേക്ക്)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "സൂം (അകത്തേക്ക്/പുറത്തേക്ക്), കാർഡുകൾ, അല്ലെങ്കിൽ Windows Phone പരിവർത്തനം"
+        m["No Animation"] = "ആനിമേഷൻ ഇല്ല"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "സൂം (അകത്തേക്ക്/പുറത്തേക്ക്), കാർഡുകൾ, Windows Phone അല്ലെങ്കിൽ ആനിമേഷൻ ഇല്ല"
         m["backups"] = "ബാക്കപ്പുകൾ"
         m["e.g. *123#, 1800123456"] = "ഉദാ. *123#, 1800123456"
         m["e.g. *86 or phone number"] = "ഉദാ. *86 അല്ലെങ്കിൽ ഫോൺ നമ്പർ"

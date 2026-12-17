@@ -92,6 +92,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.fetchLatestRelease
 import com.coolappstore.everdialer.by.svhp.controller.util.fetchPlayStoreLatestRelease
 import com.coolappstore.everdialer.by.svhp.controller.util.getApkDestinationFile
 import com.coolappstore.everdialer.by.svhp.controller.util.installApkAndScheduleDelete
+import com.coolappstore.everdialer.by.svhp.controller.util.isApkArchiveValid
+import com.coolappstore.everdialer.by.svhp.controller.util.resolveDownloadedApkFile
 import com.coolappstore.everdialer.by.svhp.controller.util.isNewerVersion
 import com.coolappstore.everdialer.by.svhp.controller.util.openLink
 import com.coolappstore.everdialer.by.svhp.view.screen.CallActivity
@@ -209,6 +211,7 @@ open class MainActivity : FragmentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         val prefs = PreferenceManager(newBase)
+        com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.syncWithSystemAppLocale(newBase, prefs)
         val lang = prefs.getAppLanguage()
         val wrapped = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.wrapContext(newBase, lang)
         super.attachBaseContext(wrapped)
@@ -637,7 +640,7 @@ open class MainActivity : FragmentActivity() {
                                     DownloadManager.STATUS_SUCCESSFUL -> {
                                         showAutoDownloadProgress = false
                                         autoDownloadId = null
-                                        val file = getApkDestinationFile()
+                                        val file = resolveDownloadedApkFile(this@MainActivity, dlId, dm)
                                         installApkAndScheduleDelete(this@MainActivity, file)
                                         break
                                     }
@@ -1903,6 +1906,10 @@ open class MainActivity : FragmentActivity() {
         try {
             val prefs = GlobalContext.get().getOrNull<PreferenceManager>()
             if (prefs != null) {
+                if (com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.syncWithSystemAppLocale(this, prefs)) {
+                    recreate()
+                    return
+                }
                 com.coolappstore.everdialer.by.svhp.controller.util.syncDefaultSimFromSystem(this, prefs)
                 if (standaloneMode != StandaloneAppMode.NONE) {
                     applyStandaloneTaskDescription(prefs)

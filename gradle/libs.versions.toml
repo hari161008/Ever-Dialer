@@ -16,6 +16,9 @@ composeBom = "2026.05.01"
 shizuku-api = "13.1.5"
 shizuku-provider = "13.1.5"
 
+# Root (libsu)
+libsu = "5.0.4"
+
 # Media3
 media3 = "1.6.1"
 
@@ -49,6 +52,10 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 # Shizuku
 shizukuApi = { module = "dev.rikka.shizuku:api", version.ref = "shizuku-api" }
 shizukuProvider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku-provider" }
+
+# Root (libsu)
+libsuCore = { module = "com.github.topjohnwu.libsu:core", version.ref = "libsu" }
+libsuService = { module = "com.github.topjohnwu.libsu:service", version.ref = "libsu" }
 
 # AboutLibraries
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }

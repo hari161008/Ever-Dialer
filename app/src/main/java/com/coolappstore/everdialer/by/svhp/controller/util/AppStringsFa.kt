@@ -2400,6 +2400,8 @@ internal object AppStringsFa {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "دستگاه شما از مسدودسازی تماس سیستم پشتیبانی نمی‌کند یا مجوز شماره‌گیر پیش‌فرض وجود ندارد. مسدودکننده Ever Dialer را در بالا انتخاب کنید."
         m["Zoom (in/out)"] = "بزرگ‌نمایی (ورود/خروج)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "انتقال بزرگ‌نمایی، کارت‌ها یا Windows Phone"
+        m["No Animation"] = "بدون انیمیشن"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "بزرگ‌نمایی (ورود/خروج)، کارت‌ها، Windows Phone یا بدون انیمیشن"
         m["backups"] = "نسخه پشتیبان"
         m["e.g. *123#, 1800123456"] = "مثلاً *123#، 09123456789"
         m["e.g. *86 or phone number"] = "مثلاً *86 یا شماره تلفن"

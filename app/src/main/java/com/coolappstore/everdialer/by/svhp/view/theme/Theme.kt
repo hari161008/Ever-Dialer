@@ -507,8 +507,11 @@ fun Rivo4Theme(
     }
 
     val materialThemeStyle = prefs.getMaterialTheme()
+    val animationsDisabled = remember(settingsState) {
+        prefs.isAnimationDisabled()
+    }
     val scrollAnimEnabled = remember(settingsState) {
-        prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
+        !animationsDisabled && prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
     }
 
     CompositionLocalProvider(

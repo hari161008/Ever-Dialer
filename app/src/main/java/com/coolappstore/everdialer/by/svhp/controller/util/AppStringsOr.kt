@@ -2411,6 +2411,8 @@ internal object AppStringsOr {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "ଆପଣଙ୍କ ଡିଭାଇସ୍ ସିଷ୍ଟମ୍ କଲ୍ ବ୍ଲକିଂ ସମର୍ଥନ କରେ ନାହିଁ କିମ୍ବା ଡିଫଲ୍ଟ ଡାଏଲର୍ ଅନୁମତି ନାହିଁ। ନିଶ୍ଚିତ ବ୍ଲକିଂ ପାଇଁ ଉପରର Ever Dialer ବ୍ଲକର୍‌କୁ ବଦଳାନ୍ତୁ।"
         m["Zoom (in/out)"] = "ଜୁମ୍ (ଭିତର/ବାହାର)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "ଜୁମ୍ (ଭିତର/ବାହାର), କାର୍ଡ, କିମ୍ବା Windows Phone ପରିବର୍ତ୍ତନ"
+        m["No Animation"] = "କୌଣସି ଆନିମେସନ୍ ନାହିଁ"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "ଜୁମ୍ (ଭିତର/ବାହାର), କାର୍ଡ, Windows Phone କିମ୍ବା କୌଣସି ଆନିମେସନ୍ ନାହିଁ"
         m["backups"] = "ବ୍ୟାକଅପ୍"
         m["e.g. *123#, 1800123456"] = "ଯଥା *123#, 1800123456"
         m["e.g. *86 or phone number"] = "ଯଥା *86 କିମ୍ବା ଫୋନ୍ ନମ୍ବର"

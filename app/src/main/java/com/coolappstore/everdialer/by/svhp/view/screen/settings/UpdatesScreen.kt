@@ -80,6 +80,8 @@ import com.coolappstore.everdialer.by.svhp.controller.util.fetchPlayStoreLatestR
 import com.coolappstore.everdialer.by.svhp.controller.util.fetchReleaseForVersion
 import com.coolappstore.everdialer.by.svhp.controller.util.getApkDestinationFile
 import com.coolappstore.everdialer.by.svhp.controller.util.installApkAndScheduleDelete
+import com.coolappstore.everdialer.by.svhp.controller.util.isApkArchiveValid
+import com.coolappstore.everdialer.by.svhp.controller.util.resolveDownloadedApkFile
 import com.coolappstore.everdialer.by.svhp.controller.util.isNewerVersion
 import com.coolappstore.everdialer.by.svhp.controller.util.openLink
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
@@ -233,7 +235,7 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                     triggerHaptic()
                     if (ds.readyToInstall) {
                         downloadState = DownloadState.Idle
-                        installApkAndScheduleDelete(context, getApkDestinationFile())
+                        installApkAndScheduleDelete(context, getApkDestinationFile(context))
                     } else {
                         val url = ds.release.apkUrl
                         if (url != null) {
@@ -261,9 +263,16 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                     cursor.close()
                     when (status) {
                         DownloadManager.STATUS_SUCCESSFUL -> {
-                            prefs.setString(PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION, ds.release.tagName)
-                            downloadState = DownloadState.Idle
-                            installApkAndScheduleDelete(context, getApkDestinationFile())
+                            val resolvedFile = resolveDownloadedApkFile(context, ds.downloadId, dm)
+                            if (isApkArchiveValid(context, resolvedFile)) {
+                                prefs.setString(PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION, ds.release.tagName)
+                                downloadState = DownloadState.Idle
+                                installApkAndScheduleDelete(context, resolvedFile)
+                            } else {
+                                try { resolvedFile.delete() } catch (_: Exception) {}
+                                prefs.remove(PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION)
+                                downloadState = DownloadState.Failed
+                            }
                             break
                         }
                         DownloadManager.STATUS_FAILED -> {
@@ -385,9 +394,9 @@ fun UpdatesScreen(navigator: DestinationsNavigator) {
                                         openLink(context, PLAYSTORE_APP_DETAILS_URL)
                                     }
                                 } else {
-                                    val apkFile = getApkDestinationFile()
+                                    val apkFile = getApkDestinationFile(context)
                                     val downloadedVersion = prefs.getString(PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION, null)
-                                    val readyToInstall = apkFile.exists() && apkFile.length() > 0L && downloadedVersion == latest.tagName
+                                    val readyToInstall = isApkArchiveValid(context, apkFile) && downloadedVersion == latest.tagName
                                     downloadState = DownloadState.Confirm(latest, readyToInstall)
                                 }
                             }

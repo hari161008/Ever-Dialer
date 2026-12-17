@@ -123,6 +123,7 @@ class CallActivity : FragmentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         val prefs = PreferenceManager(newBase)
+        com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.syncWithSystemAppLocale(newBase, prefs)
         val lang = prefs.getAppLanguage()
         val wrapped = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.wrapContext(newBase, lang)
         super.attachBaseContext(wrapped)

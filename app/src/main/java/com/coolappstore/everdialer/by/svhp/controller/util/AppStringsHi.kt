@@ -2411,6 +2411,8 @@ internal object AppStringsHi {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "आपका डिवाइस सिस्टम कॉल ब्लॉकिंग समर्थित नहीं करता। पक्की ब्लॉकिंग के लिए ऊपर Ever Dialer ब्लॉकर चुनें।"
         m["Zoom (in/out)"] = "ज़ूम (इन/आउट)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "ज़ूम (इन/आउट), कार्ड्स या विंडोज़ फ़ोन ट्रांज़िशन"
+        m["No Animation"] = "कोई एनीमेशन नहीं"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "ज़ूम (इन/आउट), कार्ड्स, विंडोज़ फ़ोन या कोई एनीमेशन नहीं"
         m["backups"] = "बैकअप"
         m["e.g. *123#, 1800123456"] = "जैसे *123#, 1800123456"
         m["e.g. *86 or phone number"] = "जैसे *86 या फ़ोन नंबर"

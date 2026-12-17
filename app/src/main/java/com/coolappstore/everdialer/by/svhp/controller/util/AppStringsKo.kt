@@ -2411,6 +2411,8 @@ internal object AppStringsKo {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "기기에서 시스템 통화 차단을 지원하지 않거나 기본 전화 앱 권한이 없습니다. 확실한 차단을 위해 위의 Ever Dialer 차단기로 전환하세요."
         m["Zoom (in/out)"] = "확대/축소"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "확대/축소, 카드 또는 Windows Phone 전환"
+        m["No Animation"] = "애니메이션 없음"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "확대/축소, 카드, Windows Phone 또는 애니메이션 없음"
         m["backups"] = "백업"
         m["e.g. *123#, 1800123456"] = "예: *123#, 1800123456"
         m["e.g. *86 or phone number"] = "예: *86 또는 전화번호"

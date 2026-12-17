@@ -2411,6 +2411,8 @@ internal object AppStringsKn {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "ನಿಮ್ಮ ಸಾಧನವು ಸಿಸ್ಟಮ್ ಕರೆ ನಿರ್ಬಂಧಿಸುವಿಕೆಯನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ ಅಥವಾ ಡೀಫಾಲ್ಟ್ ಡಯಲರ್ ಅನುಮತಿ ಇಲ್ಲ. ಖಚಿತ ನಿರ್ಬಂಧಕ್ಕಾಗಿ ಮೇಲಿನ Ever Dialer ಬ್ಲಾಕರ್‌ಗೆ ಬದಲಾಯಿಸಿ."
         m["Zoom (in/out)"] = "ಜೂಮ್ (ಒಳಗೆ/ಹೊರಗೆ)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "ಜೂಮ್ (ಒಳಗೆ/ಹೊರಗೆ), ಕಾರ್ಡ್‌ಗಳು, ಅಥವಾ Windows Phone ಪರಿವರ್ತನೆ"
+        m["No Animation"] = "ಅನಿಮೇಷನ್ ಇಲ್ಲ"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "ಜೂಮ್ (ಒಳಗೆ/ಹೊರಗೆ), ಕಾರ್ಡ್‌ಗಳು, Windows Phone ಅಥವಾ ಅನಿಮೇಷನ್ ಇಲ್ಲ"
         m["backups"] = "ಬ್ಯಾಕಪ್‌ಗಳು"
         m["e.g. *123#, 1800123456"] = "ಉದಾ. *123#, 1800123456"
         m["e.g. *86 or phone number"] = "ಉದಾ. *86 ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ"

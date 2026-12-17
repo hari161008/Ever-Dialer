@@ -329,11 +329,82 @@ object AppLanguageManager {
     }
 
     /**
+     * Maps a system [Locale] (e.g. "hi-IN", "zh-Hans-CN", "pt-BR") to one of the
+     * supported language codes in [SUPPORTED_LANGUAGES].
+     */
+    fun mapOsLocaleToSupportedCode(locale: Locale): String {
+        val tag = locale.toLanguageTag()
+        SUPPORTED_LANGUAGES.firstOrNull {
+            it.code != PreferenceManager.LANGUAGE_SYSTEM && it.code.equals(tag, ignoreCase = true)
+        }?.let { return it.code }
+
+        val lang = locale.language.lowercase(Locale.ROOT)
+        if (lang == "zh") return PreferenceManager.LANGUAGE_CHINESE
+        SUPPORTED_LANGUAGES.firstOrNull {
+            it.code != PreferenceManager.LANGUAGE_SYSTEM && it.code.equals(lang, ignoreCase = true)
+        }?.let { return it.code }
+
+        return PreferenceManager.LANGUAGE_SYSTEM
+    }
+
+    /**
+     * Reads the per-app language configured in Android 13+ System Settings -> App Info.
+     * Returns `null` on Android 12 and below where System App Info per-app language does not apply.
+     */
+    fun getSystemAppLocaleCode(context: Context): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        return try {
+            val locales = context.getSystemService(LocaleManager::class.java)?.applicationLocales
+                ?: return null
+            if (locales.isEmpty) {
+                PreferenceManager.LANGUAGE_SYSTEM
+            } else {
+                mapOsLocaleToSupportedCode(locales.get(0))
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * Synchronizes external changes made in Android System Settings -> App info -> Language
+     * into [PreferenceManager] so OS selections are never overwritten by stale local prefs.
+     * Returns `true` if the effective language changed.
+     */
+    fun syncWithSystemAppLocale(
+        context: Context,
+        prefs: PreferenceManager = PreferenceManager(context)
+    ): Boolean {
+        val osCode = getSystemAppLocaleCode(context) ?: return false
+        val previousPref = prefs.getAppLanguage()
+        val lastSynced = prefs.getString(PreferenceManager.KEY_LAST_SYNCED_SYSTEM_LOCALE, null)
+
+        val nextCode: String? = when {
+            lastSynced == null -> {
+                if (osCode != PreferenceManager.LANGUAGE_SYSTEM) osCode else null
+            }
+            !osCode.equals(lastSynced, ignoreCase = true) -> osCode
+            else -> null
+        }
+
+        if (nextCode != null) {
+            prefs.setString(PreferenceManager.KEY_LAST_SYNCED_SYSTEM_LOCALE, osCode)
+            if (!nextCode.equals(previousPref, ignoreCase = true)) {
+                prefs.setAppLanguage(nextCode)
+                return true
+            }
+        }
+        return false
+    }
+
+    /**
      * Applies the desired app language across both Android OS level (Android 13+ LocaleManager
      * and AppCompatDelegate) and the current Activity/Context.
      */
     fun applyLocale(context: Context, langCode: String, recreateActivity: Boolean = true) {
         try {
+            val prefs = PreferenceManager(context)
+            AppStrings.currentLanguage = langCode
             if (langCode == PreferenceManager.LANGUAGE_SYSTEM) {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -353,6 +424,7 @@ object AppLanguageManager {
                     } catch (_: Throwable) {}
                 }
             }
+            prefs.setString(PreferenceManager.KEY_LAST_SYNCED_SYSTEM_LOCALE, langCode)
         } catch (_: Throwable) {}
 
         if (recreateActivity && context is Activity) {

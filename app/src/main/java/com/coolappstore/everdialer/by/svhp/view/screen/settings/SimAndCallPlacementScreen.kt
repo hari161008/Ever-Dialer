@@ -1,11 +1,15 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,7 +27,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.coolappstore.everdialer.by.svhp.controller.sip.SipManager
+import com.coolappstore.everdialer.by.svhp.controller.sip.SipRegistrationService
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import com.coolappstore.everdialer.by.svhp.modal.data.SipAccount
 import com.coolappstore.everdialer.by.svhp.view.components.*
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
@@ -33,6 +41,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.ContactGroup
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.ramcosta.composedestinations.generated.destinations.CallAccountsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SpeedDialScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SoundVibrationScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
@@ -105,6 +114,49 @@ fun SimAndCallPlacementScreen(
     }
     val defaultRingPriority = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_DEFAULT_RING_PRIORITY, PreferenceManager.RING_PRIORITY_BOTH) ?: PreferenceManager.RING_PRIORITY_BOTH
+    }
+
+    val sipManager = koinInject<SipManager>()
+    val sipAccounts = remember(settingsVersion) { prefs.getSipAccounts() }
+    val incomingSipEnabled = remember(settingsVersion) { prefs.isSipIncomingCallsEnabled() }
+    val registrationStates by sipManager.registrationStates.collectAsState()
+    var editingSipAccount by remember { mutableStateOf<SipAccount?>(null) }
+    var showSipEditorDialog by remember { mutableStateOf(false) }
+
+    val sipMicPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { /* Best-effort prompt before SIP calling */ }
+
+    fun saveAndSyncSipAccounts(updated: List<SipAccount>) {
+        prefs.saveSipAccounts(updated)
+        SipRegistrationService.syncServiceState(context)
+        if (updated.any { it.enabled } &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+        ) {
+            sipMicPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    if (showSipEditorDialog) {
+        SipAccountEditorDialog(
+            initial = editingSipAccount,
+            onDismiss = {
+                showSipEditorDialog = false
+                editingSipAccount = null
+            },
+            onSave = { saved ->
+                saveAndSyncSipAccounts(upsertSipAccount(sipAccounts, saved))
+                showSipEditorDialog = false
+                editingSipAccount = null
+            },
+            onDelete = editingSipAccount?.let { target ->
+                {
+                    saveAndSyncSipAccounts(sipAccounts.filterNot { it.id == target.id })
+                    showSipEditorDialog = false
+                    editingSipAccount = null
+                }
+            }
+        )
     }
 
     if (showContactsToDisplayDialog) {
@@ -357,6 +409,76 @@ fun SimAndCallPlacementScreen(
                 )
             }
 
+            RivoAnimatedSection(delayMs = 20L) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SimCallSectionLabel(tr("SIP Calling (VoIP)"))
+                    RivoExpressiveCard(
+                        modifier = Modifier.settingsSearchHighlight("sip_accounts", highlightedKey) { highlightedKey = null }
+                    ) {
+                        RivoListItem(
+                            headline = "SIP & Calling Accounts",
+                            supporting = if (sipAccounts.isEmpty()) {
+                                "Add and manage VoIP / SIP accounts"
+                            } else {
+                                "${sipAccounts.count { it.enabled }} enabled of ${sipAccounts.size} SIP account(s)"
+                            },
+                            leadingIcon = Icons.Outlined.PhoneInTalk,
+                            iconContainerColor = ColorBlue,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = { navigator.navigate(CallAccountsScreenDestination()) }
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Incoming SIP calls",
+                            supporting = "Stay connected to SIP server in the background for incoming calls",
+                            leadingIcon = Icons.Outlined.BatterySaver,
+                            iconContainerColor = ColorGreen,
+                            checked = incomingSipEnabled,
+                            onCheckedChange = { checked ->
+                                prefs.setSipIncomingCallsEnabled(checked)
+                                SipRegistrationService.syncServiceState(context)
+                            }
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoListItem(
+                            headline = "Add SIP Account",
+                            supporting = "Configure a new SIP/VoIP account (TLS, TCP, or UDP)",
+                            leadingIcon = Icons.Outlined.Add,
+                            iconContainerColor = ColorTeal,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = {
+                                editingSipAccount = null
+                                showSipEditorDialog = true
+                            }
+                        )
+                    }
+                    sipAccounts.forEach { account ->
+                        SipAccountStatusCard(
+                            account = account,
+                            regState = registrationStates[account.id],
+                            incomingSipEnabled = incomingSipEnabled,
+                            onEditClick = {
+                                editingSipAccount = account
+                                showSipEditorDialog = true
+                            },
+                            onToggleEnabled = { checked ->
+                                saveAndSyncSipAccounts(
+                                    sipAccounts.map {
+                                        if (it.id == account.id) it.copy(enabled = checked) else it
+                                    }
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+
             RivoAnimatedSection(delayMs = 30L) {
                 Column {
                     SimCallSectionLabel("Sound & Vibration")
@@ -448,7 +570,7 @@ fun SimAndCallPlacementScreen(
 @Composable
 private fun SimCallSectionLabel(text: String) {
     Text(
-        text = text,
+        text = tr(text),
         style = MaterialTheme.typography.titleMedium,
         color = rivoHeadingColor(),
         modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)

@@ -40,17 +40,18 @@ fun UpdateDialogSurface(
     dismissOnClickOutside: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    var visible by remember { mutableStateOf(false) }
+    val noAnim = com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.currentAnimationsDisabled
+    var visible by remember { mutableStateOf(noAnim) }
     LaunchedEffect(Unit) { visible = true }
 
     val scale by animateFloatAsState(
         targetValue = if (visible) 1f else 0.82f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = if (noAnim) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "updateDialogScale"
     )
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        animationSpec = if (noAnim) snap() else tween(220, easing = FastOutSlowInEasing),
         label = "updateDialogAlpha"
     )
 
@@ -136,12 +137,13 @@ fun UpdateCheckingDialog() {
 @Composable
 fun UpdateUpToDateDialog(currentVersion: String, onDismiss: () -> Unit) {
     UpdateDialogSurface(onDismissRequest = onDismiss, dismissOnBack = true, dismissOnClickOutside = true) {
-        var appeared by remember { mutableStateOf(false) }
+        val noAnim = com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.currentAnimationsDisabled
+        var appeared by remember { mutableStateOf(noAnim) }
         LaunchedEffect(Unit) { appeared = true }
 
         val checkScale by animateFloatAsState(
             targetValue = if (appeared) 1f else 0.4f,
-            animationSpec = spring(
+            animationSpec = if (noAnim) snap() else spring(
                 stiffness = Spring.StiffnessLow,
                 dampingRatio = Spring.DampingRatioMediumBouncy
             ),
@@ -196,12 +198,13 @@ fun UpdateAvailableDialog(
     onDismiss: () -> Unit
 ) {
     UpdateDialogSurface(onDismissRequest = onDismiss, dismissOnBack = true, dismissOnClickOutside = false) {
-        var appeared by remember { mutableStateOf(false) }
+        val noAnim = com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.currentAnimationsDisabled
+        var appeared by remember { mutableStateOf(noAnim) }
         LaunchedEffect(Unit) { appeared = true }
 
         val iconScale by animateFloatAsState(
             targetValue = if (appeared) 1f else 0.5f,
-            animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+            animationSpec = if (noAnim) snap() else spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
             label = "availIconScale"
         )
 

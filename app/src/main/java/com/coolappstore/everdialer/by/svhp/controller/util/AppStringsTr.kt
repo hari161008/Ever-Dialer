@@ -2411,6 +2411,8 @@ internal object AppStringsTr {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "Cihazınız sistem arama engellemeyi desteklemiyor veya varsayılan çevirici izni eksik. Kesin engelleme için yukarıdan Ever Dialer Engelleyici'ye geçin."
         m["Zoom (in/out)"] = "Yakınlaştır (içeri/dışarı)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "Yakınlaştır (içeri/dışarı), Kartlar veya Windows Phone geçişi"
+        m["No Animation"] = "Animasyon Yok"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "Yakınlaştır (içeri/dışarı), Kartlar, Windows Phone veya Animasyon Yok"
         m["backups"] = "yedekler"
         m["e.g. *123#, 1800123456"] = "örn. *123#, 1800123456"
         m["e.g. *86 or phone number"] = "örn. *86 veya telefon numarası"

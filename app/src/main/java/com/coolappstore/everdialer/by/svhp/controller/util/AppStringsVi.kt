@@ -2411,6 +2411,8 @@ internal object AppStringsVi {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "Thiết bị không hỗ trợ chặn cuộc gọi hệ thống hoặc thiếu quyền trình quay số mặc định. Hãy chuyển sang Trình chặn Ever Dialer ở trên."
         m["Zoom (in/out)"] = "Thu phóng (vào/ra)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "Hiệu ứng Thu phóng, Thẻ hoặc Windows Phone"
+        m["No Animation"] = "Không có hoạt ảnh"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "Thu phóng, Thẻ, Windows Phone hoặc Không có hoạt ảnh"
         m["backups"] = "bản sao lưu"
         m["e.g. *123#, 1800123456"] = "vd: *123#, 1800123456"
         m["e.g. *86 or phone number"] = "vd: *86 hoặc số điện thoại"

@@ -2411,6 +2411,8 @@ internal object AppStringsTh {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "อุปกรณ์ของคุณไม่รองรับการบล็อกสายของระบบหรือขาดสิทธิ์แอปโทรเริ่มต้น กรุณาเปลี่ยนไปใช้ตัวบล็อกของ Ever Dialer ด้านบน"
         m["Zoom (in/out)"] = "ซูม (เข้า/ออก)"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "แอนิเมชันซูม การ์ด หรือ Windows Phone"
+        m["No Animation"] = "ไม่มีแอนิเมชัน"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "ซูม (เข้า/ออก), การ์ด, Windows Phone หรือไม่มีแอนิเมชัน"
         m["backups"] = "ไฟล์สำรอง"
         m["e.g. *123#, 1800123456"] = "เช่น *123#, 1800123456"
         m["e.g. *86 or phone number"] = "เช่น *86 หรือหมายเลขโทรศัพท์"

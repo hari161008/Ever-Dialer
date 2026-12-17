@@ -2411,6 +2411,8 @@ internal object AppStringsJa {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "お使いの端末はシステムの通話ブロックに対応していないか、デフォルト電話アプリの権限がありません。確実にブロックするには上の Ever Dialer ブロッカーに切り替えてください。"
         m["Zoom (in/out)"] = "ズーム（イン/アウト）"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "ズーム（イン/アウト）、カード、または Windows Phone トランジション"
+        m["No Animation"] = "アニメーションなし"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "ズーム（イン/アウト）、カード、Windows Phone、またはアニメーションなし"
         m["backups"] = "件のバックアップ"
         m["e.g. *123#, 1800123456"] = "例: *123#、1800123456"
         m["e.g. *86 or phone number"] = "例: *86 または電話番号"

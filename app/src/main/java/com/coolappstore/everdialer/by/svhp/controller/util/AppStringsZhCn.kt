@@ -2411,6 +2411,8 @@ internal object AppStringsZhCn {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "您的设备不支持系统通话拦截，或缺少默认拨号应用权限。请切换至上方的 Ever Dialer 拦截器以确保可靠拦截。"
         m["Zoom (in/out)"] = "缩放（放大/缩小）"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "缩放（放大/缩小）、卡片或 Windows Phone 过渡效果"
+        m["No Animation"] = "无动画"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "缩放（放大/缩小）、卡片、Windows Phone 或无动画"
         m["backups"] = "个备份"
         m["e.g. *123#, 1800123456"] = "例如 *123#、1800123456"
         m["e.g. *86 or phone number"] = "例如 *86 或电话号码"

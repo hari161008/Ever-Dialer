@@ -152,6 +152,9 @@ dependencies {
     implementation 'com.sun.mail:android-mail:1.6.7'
     implementation 'com.sun.mail:android-activation:1.6.7'
 
+    // SIP Calling (Linphone voice-only SDK — no video codecs, full audio & SIP/TLS support)
+    implementation 'org.linphone.no-video:linphone-sdk-android:5.5.45'
+
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'

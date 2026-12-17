@@ -102,6 +102,8 @@ class AppPreferences(private val context: Context) {
         val CALL_DETECTION_MODE = CallDetectionMode.PHONE_STATE
         // Post-call file-actions notification (Open/Share/Delete) — on by default, purely additive.
         const val POST_RECORDING_FILE_ACTIONS_NOTIFICATION = true
+        // Elevated access backend defaults to Shizuku; users can switch to Root (su).
+        val PRIVILEGE_MODE = PrivilegeMode.SHIZUKU
     }
 
     enum class Key(val id: String) {
@@ -151,7 +153,18 @@ class AppPreferences(private val context: Context) {
         RECORD_WHATSAPP_CALLS("record_whatsapp_calls"),
         RECORD_TELEGRAM_CALLS("record_telegram_calls"),
         CALL_DETECTION_MODE("call_detection_mode"),
-        POST_RECORDING_FILE_ACTIONS_NOTIFICATION("post_recording_file_actions_notification");
+        POST_RECORDING_FILE_ACTIONS_NOTIFICATION("post_recording_file_actions_notification"),
+        PRIVILEGE_MODE("privilege_mode");
+    }
+
+    enum class PrivilegeMode(val key: String) {
+        SHIZUKU("shizuku"),
+        ROOT("root");
+
+        companion object {
+            fun fromKey(key: String?): PrivilegeMode =
+                entries.find { it.key == key } ?: SHIZUKU
+        }
     }
 
     enum class IgnoreContactsMode(val key: String) {
@@ -353,6 +366,8 @@ class AppPreferences(private val context: Context) {
     fun setShizukuKeepAliveEnabled(enabled: Boolean) = setBoolean(Key.SHIZUKU_KEEP_ALIVE, enabled)
     fun getShizukuAuthKey() = getString(Key.SHIZUKU_AUTH_KEY, DefaultsValue.SHIZUKU_AUTH_KEY) ?: DefaultsValue.SHIZUKU_AUTH_KEY
     fun setShizukuAuthKey(key: String) = setString(Key.SHIZUKU_AUTH_KEY, key)
+    fun getPrivilegeMode(): PrivilegeMode = PrivilegeMode.fromKey(getString(Key.PRIVILEGE_MODE, DefaultsValue.PRIVILEGE_MODE.key))
+    fun setPrivilegeMode(mode: PrivilegeMode) = setString(Key.PRIVILEGE_MODE, mode.key)
     /** Returns the custom accent color as ARGB-packed Int (used when dynamic color is disabled). */
     fun getAccentColor(): Int {
         val rivoCustomColor = try {

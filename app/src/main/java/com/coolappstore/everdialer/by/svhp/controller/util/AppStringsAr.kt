@@ -2411,6 +2411,8 @@ internal object AppStringsAr {
         m["Your device does not support system call blocking or default dialer permission is missing. Switch to Ever Dialer Blocker above for guaranteed blocking."] = "جهازك لا يدعم حظر مكالمات النظام أو ينقصه إذن الهاتف الافتراضي. فعّل مانع Ever Dialer أعلاه للحظر المضمون."
         m["Zoom (in/out)"] = "تكبير/تصغير"
         m["Zoom (in/out), Cards, or Windows Phone transition"] = "تكبير/تصغير أو البطاقات أو انتقال ويندوز فون"
+        m["No Animation"] = "بدون رسوم متحركة"
+        m["Zoom (in/out), Cards, Windows Phone, or No Animation"] = "تكبير/تصغير أو البطاقات أو انتقال ويندوز فون أو بدون رسوم متحركة"
         m["backups"] = "نسخ احتياطية"
         m["e.g. *123#, 1800123456"] = "مثل *123#, 1800123456"
         m["e.g. *86 or phone number"] = "مثل *86 أو رقم الهاتف"

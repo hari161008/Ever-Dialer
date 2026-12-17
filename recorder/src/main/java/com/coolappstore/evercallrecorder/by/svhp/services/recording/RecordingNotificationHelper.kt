@@ -150,7 +150,11 @@ class RecordingNotificationHelper(private val context: Context) {
         when (state) {
             is RecordingServiceState.Starting -> {
                 titleRes = R.string.recording_standby_notification_title
-                contentRes = R.string.recording_notification_waiting_shizuku
+                contentRes = if (AppPreferences(context).getPrivilegeMode() == AppPreferences.PrivilegeMode.ROOT) {
+                    R.string.recording_notification_waiting_root
+                } else {
+                    R.string.recording_notification_waiting_shizuku
+                }
                 actionIcon = null
                 actionText = null
                 actionIntentAction = null

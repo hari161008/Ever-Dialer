@@ -79,6 +79,9 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
     private fun isTabRoute(route: String?): Boolean = routeOrder(route) >= 0
 
     override val enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        if (isNoAnimation()) {
+            EnterTransition.None
+        } else {
         val fromTab = isTabRoute(initialState.destination.route)
         val toTab   = isTabRoute(targetState.destination.route)
         val fromIdx = routeOrder(initialState.destination.route)
@@ -178,9 +181,13 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
             }
             else -> fadeIn(tween(animDuration(450), easing = EaseOutQuart))
         }
+        }
     }
 
     override val exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        if (isNoAnimation()) {
+            ExitTransition.None
+        } else {
         val fromTab = isTabRoute(initialState.destination.route)
         val toTab   = isTabRoute(targetState.destination.route)
         val fromIdx = routeOrder(initialState.destination.route)
@@ -252,6 +259,7 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
             }
             else -> fadeOut(tween(animDuration(380), easing = EaseOutQuart))
         }
+        }
     }
 
     // Navigation-Compose treats returning to the graph's start destination (the "Calls" tab is
@@ -261,6 +269,9 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
     // slide in from the same hardcoded side no matter where the user has actually placed that
     // tab in Settings > Appearance > Tab Sections.
     override val popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        if (isNoAnimation()) {
+            EnterTransition.None
+        } else {
         val fromTab = isTabRoute(initialState.destination.route)
         val toTab   = isTabRoute(targetState.destination.route)
         val fromIdx = routeOrder(initialState.destination.route)
@@ -341,9 +352,13 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
             }
             else -> fadeIn(tween(animDuration(450), easing = EaseOutQuart))
         }
+        }
     }
 
     override val popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        if (isNoAnimation()) {
+            ExitTransition.None
+        } else {
         val fromTab = isTabRoute(initialState.destination.route)
         val toTab   = isTabRoute(targetState.destination.route)
         val fromIdx = routeOrder(initialState.destination.route)
@@ -424,6 +439,7 @@ object TabTransitionStyle : NavHostAnimatedDestinationStyle() {
                 ) + fadeOut(tween(animDuration(450), easing = EaseOutExpo))
             }
             else -> fadeOut(tween(animDuration(380), easing = EaseOutQuart))
+        }
         }
     }
 }
