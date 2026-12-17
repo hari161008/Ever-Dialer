@@ -56,8 +56,6 @@ interface SettingsActions {
     fun setShizukuStartOnRecordEnabled(enabled: Boolean)
     fun setShizukuKeepAliveEnabled(enabled: Boolean)
     fun setShizukuAuthKey(key: String)
-    fun setPrivilegeMode(mode: AppPreferences.PrivilegeMode)
-    fun requestRootAccess()
     fun setFileNameTemplate(template: String)
     fun setAccentColor(argb: Int)
     fun setAutoDeleteByTimeEnabled(enabled: Boolean)
@@ -86,14 +84,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _updateTrigger = MutableStateFlow(0)
     val updateTrigger: StateFlow<Int> = _updateTrigger.asStateFlow()
-
-    init {
-        if (preferences.getPrivilegeMode() == AppPreferences.PrivilegeMode.ROOT &&
-            !com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.hasPermissionCached()
-        ) {
-            requestRootAccess()
-        }
-    }
 
     override fun getAppVersion(): String {
         return try {
@@ -221,49 +211,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * grant. Tries the Glasses role first on Android 14+ (it carries slightly fewer side-permissions
      * than Watch), then Watch on Android 12+.
      */
-    override fun setPrivilegeMode(mode: AppPreferences.PrivilegeMode) {
-        preferences.setPrivilegeMode(mode)
-        if (mode == AppPreferences.PrivilegeMode.ROOT &&
-            !com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.hasPermissionCached()
-        ) {
-            requestRootAccess()
-        } else {
-            refresh()
-        }
-    }
-
-    override fun requestRootAccess() {
-        viewModelScope.launch {
-            com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.checkAndRequestRoot()
-            refresh()
-        }
-    }
-
     override fun grantInCallServicePermission(onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val useRoot = preferences.getPrivilegeMode() == AppPreferences.PrivilegeMode.ROOT
-            val shizukuManager = if (!useRoot) {
-                com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager(appContext)
-            } else null
-            val rootManager = if (useRoot) {
-                com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager(appContext)
-            } else null
+            val manager = com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager(appContext)
             try {
-                val service = if (useRoot) {
-                    if (!com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.checkAndRequestRoot()) {
-                        onResult(false)
-                        return@launch
-                    }
-                    rootManager!!.getShellService()
-                } else {
-                    if (!com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.isAvailable() ||
-                        !com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.hasPermission(appContext)
-                    ) {
-                        onResult(false)
-                        return@launch
-                    }
-                    shizukuManager!!.getShellService()
+                if (!com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.isAvailable() ||
+                    !com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.hasPermission(appContext)
+                ) {
+                    onResult(false)
+                    return@launch
                 }
+                val service = manager.getShellService()
                 val userId = android.os.Process.myUid() / 100000
 
                 service.grantAppOpByPackage(appContext.packageName, "MANAGE_ONGOING_CALLS", userId)
@@ -288,11 +246,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
                 onResult(false)
             } catch (e: Exception) {
-                AppLogger.e("SCR:SettingsViewModel", "Failed to grant MANAGE_ONGOING_CALLS via ${if (useRoot) "Root" else "Shizuku"}", e)
+                AppLogger.e("SCR:SettingsViewModel", "Failed to grant MANAGE_ONGOING_CALLS via Shizuku", e)
                 onResult(false)
             } finally {
-                try { shizukuManager?.unbind() } catch (_: Exception) {}
-                try { rootManager?.unbind() } catch (_: Exception) {}
+                try { manager.unbind() } catch (_: Exception) {}
                 refresh()
             }
         }

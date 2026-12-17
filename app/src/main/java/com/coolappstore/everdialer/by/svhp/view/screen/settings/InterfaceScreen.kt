@@ -1414,67 +1414,65 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
                                     modifier = Modifier.settingsSearchHighlight("animation_style", highlightedKey) { highlightedKey = null },
                                     onClick = { showAnimationStyleDialog = true }
                                 )
-                                if (animationStyle != PreferenceManager.ANIMATION_STYLE_NONE) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                    )
-                                    // ── App Animations Scale Slider ───────────────────────
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .settingsSearchHighlight("animation_scale", highlightedKey) { highlightedKey = null }
-                                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                // ── App Animations Scale Slider ───────────────────────
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .settingsSearchHighlight("animation_scale", highlightedKey) { highlightedKey = null }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            modifier = Modifier.fillMaxWidth()
+                                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                            modifier = Modifier.weight(1f)
                                         ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                com.coolappstore.everdialer.by.svhp.view.components.RivoIconBox(
-                                                    icon = Icons.Outlined.Speed,
-                                                    iconContainerColor = ColorTeal
-                                                )
-                                                Column {
-                                                    Text(
-                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("App Animations"),
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                        fontWeight = FontWeight.Medium,
-                                                        color = MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                    Text(
-                                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust animation speed across the whole app"),
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
-                                            }
-                                            val displayScaleText = if (animationScale % 1.0f == 0.0f) "${animationScale.toInt()}x" else String.format(java.util.Locale.US, "%.1fx", animationScale)
-                                            Text(
-                                                displayScaleText,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.primary
+                                            com.coolappstore.everdialer.by.svhp.view.components.RivoIconBox(
+                                                icon = Icons.Outlined.Speed,
+                                                iconContainerColor = ColorTeal
                                             )
+                                            Column {
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("App Animations"),
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text(
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.tr("Adjust animation speed across the whole app"),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
                                         }
-                                        Spacer(Modifier.height(10.dp))
-                                        RivoSlider(
-                                            value = animationScale,
-                                            onValueChange = {
-                                                val snapped = ((it * 10f).roundToInt() / 10f).coerceIn(0.2f, 4.0f)
-                                                animationScale = snapped
-                                                prefs.setAnimationScale(snapped)
-                                            },
-                                            valueRange = 0.2f..4.0f,
-                                            steps = 37,
-                                            modifier = Modifier.fillMaxWidth()
+                                        val displayScaleText = if (animationScale % 1.0f == 0.0f) "${animationScale.toInt()}x" else String.format(java.util.Locale.US, "%.1fx", animationScale)
+                                        Text(
+                                            displayScaleText,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
+                                    Spacer(Modifier.height(10.dp))
+                                    RivoSlider(
+                                        value = animationScale,
+                                        onValueChange = {
+                                            val snapped = ((it * 10f).roundToInt() / 10f).coerceIn(0.2f, 4.0f)
+                                            animationScale = snapped
+                                            prefs.setAnimationScale(snapped)
+                                        },
+                                        valueRange = 0.2f..4.0f,
+                                        steps = 37,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
                                 }
                             }
                             Spacer(Modifier.height(12.dp))

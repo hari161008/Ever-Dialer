@@ -10,16 +10,13 @@ package com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
-import com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.onboarding.OnboardingSession
 import com.coolappstore.evercallrecorder.by.svhp.onboarding.OnboardingStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /**
  * The "Brain" of the top-level navigation routing.
@@ -79,12 +76,6 @@ class AppNavigationViewModel(application: Application) : AndroidViewModel(applic
      */
     fun refresh() {
         _onboardingStatus.update { OnboardingStatus.getStatus(appContext, preferences).copy(skipped = OnboardingSession.skipped) }
-        if (preferences.getPrivilegeMode() == AppPreferences.PrivilegeMode.ROOT && !RootConnectionManager.hasPermissionCached()) {
-            viewModelScope.launch {
-                RootConnectionManager.checkAndRequestRoot()
-                _onboardingStatus.update { OnboardingStatus.getStatus(appContext, preferences).copy(skipped = OnboardingSession.skipped) }
-            }
-        }
     }
 
     /**

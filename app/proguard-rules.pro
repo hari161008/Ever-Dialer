@@ -73,10 +73,3 @@
     <init>();
 }
 -keep class androidx.security.crypto.** { *; }
-
-# 9. Linphone SIP SDK, Recorder & Root (libsu)
--keep class org.linphone.** { *; }
--dontwarn org.linphone.**
--keep class com.coolappstore.evercallrecorder.by.svhp.** { *; }
--keep class com.topjohnwu.superuser.** { *; }
--dontwarn com.topjohnwu.superuser.**

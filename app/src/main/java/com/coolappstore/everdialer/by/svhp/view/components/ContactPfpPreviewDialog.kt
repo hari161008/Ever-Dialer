@@ -7,7 +7,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -89,9 +88,8 @@ fun ContactPfpPreviewDialog(
     val prefs = koinInject<PreferenceManager>()
     val predictiveBackEnabled = remember { prefs.getBoolean(PreferenceManager.KEY_PREDICTIVE_BACK_GESTURE, true) }
 
-    val noAnim = PreferenceManager.currentAnimationsDisabled
     val coroutineScope = rememberCoroutineScope()
-    var isExpanded by remember { mutableStateOf(noAnim) }
+    var isExpanded by remember { mutableStateOf(false) }
     var isClosing by remember { mutableStateOf(false) }
 
     // Trigger smooth slow expansion from dot size once mounted
@@ -112,7 +110,7 @@ fun ContactPfpPreviewDialog(
             zoom = 1f
             panX = 0f
             panY = 0f
-            if (!PreferenceManager.currentAnimationsDisabled) delay(750)
+            delay(750)
             onDismissRequest()
             isClosing = false
             isExpanded = false
@@ -164,21 +162,21 @@ fun ContactPfpPreviewDialog(
     // Animated scrim: 100% fully opaque when open, fades out on dismiss
     val scrimAlpha by animateFloatAsState(
         targetValue = if (isExpanded && !isClosing) 1f else 0f,
-        animationSpec = if (noAnim) snap() else tween(durationMillis = 750, easing = settingsEasing),
+        animationSpec = tween(durationMillis = 750, easing = settingsEasing),
         label = "pfpPreviewScrim"
     )
 
     // Animated scale: smoothly zooms in from dot size (0.01f) to 1.0f, and back to 0.01f
     val contentScale by animateFloatAsState(
         targetValue = if (isExpanded && !isClosing) 1f else 0.01f,
-        animationSpec = if (noAnim) snap() else tween(durationMillis = 750, easing = settingsEasing),
+        animationSpec = tween(durationMillis = 750, easing = settingsEasing),
         label = "pfpPreviewScale"
     )
 
     // Animated alpha
     val contentAlpha by animateFloatAsState(
         targetValue = if (isExpanded && !isClosing) 1f else 0f,
-        animationSpec = if (noAnim) snap() else tween(durationMillis = 650, easing = settingsEasing),
+        animationSpec = tween(durationMillis = 650, easing = settingsEasing),
         label = "pfpPreviewAlpha"
     )
 

@@ -694,7 +694,6 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 ### Upstream Projects:
 ┈➤ [RivoPhoneApp / Revo Dialer](https://github.com/user-grinch/RivoPhoneApp) — GNU GPLv3 with Section 7 terms  
 ┈➤ [The Dialer](https://github.com/modiprincekr-07/Ever-Dialer) — GNU GPLv3  
-┈➤ [Ever Dialer Fork by nhAsif](https://github.com/nhAsif/Ever-Dialer/) — SIP Calling (Linphone) & Root Call Recording (GNU GPLv3)  
 ┈➤ [P Dialer](https://github.com/MoHamed-B-M/Pdialer) — GNU GPLv3  
 ┈➤ [ShizuCallRecorder](https://github.com/kitsumed/ShizuCallRecorder) — GNU GPLv3 with Section 7 terms  
 ┈➤ [scrcpy-server](https://github.com/Genymobile/scrcpy) — Apache License 2.0  

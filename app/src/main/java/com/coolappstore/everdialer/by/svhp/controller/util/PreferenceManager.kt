@@ -3,12 +3,9 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 import android.content.Context
 import android.content.SharedPreferences
 import kotlin.math.roundToInt
-import com.coolappstore.everdialer.by.svhp.modal.data.SipAccount
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 class PreferenceManager(context: Context) {
     private val appContext = context.applicationContext
@@ -119,11 +116,7 @@ class PreferenceManager(context: Context) {
             currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
         }
         if (key == KEY_ANIMATION_STYLE) {
-            val disabled = getAnimationStyle() == ANIMATION_STYLE_NONE
-            if (currentAnimationsDisabled != disabled) {
-                currentAnimationsDisabled = disabled
-                onAnimationsDisabledChangedListener?.invoke(disabled)
-            }
+            currentAnimationsDisabled = getAnimationStyle() == ANIMATION_STYLE_NONE
         }
         if (key == null || key.startsWith("text_anim_")) {
             syncTextAnimationFlows()
@@ -143,7 +136,7 @@ class PreferenceManager(context: Context) {
     fun setBoolean(key: String, value: Boolean)        { prefs.edit().putBoolean(key, value).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun setBooleanCommit(key: String, value: Boolean)  { prefs.edit().putBoolean(key, value).commit(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getString(key: String, defaultValue: String?)  = prefs.getString(key, defaultValue)
-    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_ENGLISH; if (key == KEY_ANIMATION_STYLE) { val disabled = value == ANIMATION_STYLE_NONE; if (currentAnimationsDisabled != disabled) { currentAnimationsDisabled = disabled; onAnimationsDisabledChangedListener?.invoke(disabled) } }; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
+    fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_ENGLISH; if (key == KEY_ANIMATION_STYLE) currentAnimationsDisabled = value == ANIMATION_STYLE_NONE; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getInt(key: String, defaultValue: Int)         = prefs.getInt(key, defaultValue)
     fun setInt(key: String, value: Int)                { prefs.edit().putInt(key, value).apply(); _settingsChanged.value += 1 }
     fun getFloat(key: String, defaultValue: Float)     = prefs.getFloat(key, defaultValue)
@@ -155,11 +148,7 @@ class PreferenceManager(context: Context) {
     fun getAllKeys(): Set<String>                      = prefs.all.keys
     fun notifyChanged() {
         currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
-        val disabled = getAnimationStyle() == ANIMATION_STYLE_NONE
-        if (currentAnimationsDisabled != disabled) {
-            currentAnimationsDisabled = disabled
-            onAnimationsDisabledChangedListener?.invoke(disabled)
-        }
+        currentAnimationsDisabled = getAnimationStyle() == ANIMATION_STYLE_NONE
         AppStrings.currentLanguage = getAppLanguage()
         syncTextAnimationFlows()
         _settingsChanged.value += 1
@@ -1295,18 +1284,6 @@ class PreferenceManager(context: Context) {
     fun getAppLanguage(): String = getString(KEY_APP_LANGUAGE, LANGUAGE_ENGLISH) ?: LANGUAGE_ENGLISH
     fun setAppLanguage(lang: String) = setString(KEY_APP_LANGUAGE, lang)
 
-    fun getSipAccounts(): List<SipAccount> {
-        val raw = prefs.getString(KEY_SIP_ACCOUNTS, null) ?: return emptyList()
-        return runCatching { sipJson.decodeFromString<List<SipAccount>>(raw) }.getOrDefault(emptyList())
-    }
-
-    fun saveSipAccounts(accounts: List<SipAccount>) {
-        setString(KEY_SIP_ACCOUNTS, sipJson.encodeToString(accounts))
-    }
-
-    fun isSipIncomingCallsEnabled(): Boolean = getBoolean(KEY_SIP_INCOMING_CALLS_ENABLED, true)
-    fun setSipIncomingCallsEnabled(enabled: Boolean) = setBoolean(KEY_SIP_INCOMING_CALLS_ENABLED, enabled)
-
     fun getLiquidGlassDefaultConfig(elementKey: String): LiquidGlassElementConfig {
         val defaultBlur = when (elementKey) {
             KEY_LG_DROPDOWN_MENU -> 6f
@@ -1846,10 +1823,6 @@ class PreferenceManager(context: Context) {
         var currentAnimationsDisabled: Boolean = false
             internal set
 
-        @Volatile
-        var onAnimationsDisabledChangedListener: ((Boolean) -> Unit)? = null
-            internal set
-
         const val KEY_MOTION_BLUR_ANIMATION = "motion_blur_animation_enabled"
         const val KEY_PREDICTIVE_BACK_GESTURE = "predictive_back_gesture_enabled"
         const val KEY_SCROLL_ANIMATION      = "scroll_animation_enabled"
@@ -1985,10 +1958,6 @@ class PreferenceManager(context: Context) {
         const val KEY_APP_NAME_PRESET = "app_name_preset"
 
         const val KEY_CONTACTS_HIDER_CODE             = "contacts_hider_code"              // numeric secret code string
-
-        private val sipJson = Json { ignoreUnknownKeys = true }
-        const val KEY_SIP_ACCOUNTS = "sip_accounts"
-        const val KEY_SIP_INCOMING_CALLS_ENABLED = "sip_incoming_calls_enabled"
         const val KEY_CONTACTS_HIDER_IDS              = "contacts_hider_ids"               // comma-separated contact IDs
         const val KEY_CONTACTS_HIDER_HIDE_NAMES       = "contacts_hider_hide_names"        // bool
         const val KEY_CONTACTS_HIDER_HIDE_MENU        = "contacts_hider_hide_menu"         // bool

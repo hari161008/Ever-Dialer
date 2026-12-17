@@ -912,21 +912,16 @@ private fun FloatingChatOverlay(
     val pivotY = (bubbleCenterY / screenHeightPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
     val transformOrigin = remember(pivotX, pivotY) { TransformOrigin(pivotX, pivotY) }
 
-    val noAnim = PreferenceManager.currentAnimationsDisabled
-    var isVisible by remember { mutableStateOf(noAnim) }
+    var isVisible by remember { mutableStateOf(false) }
     var isClosing by remember { mutableStateOf(false) }
 
     fun animateAndClose(action: () -> Unit) {
         if (isClosing) return
         isClosing = true
         isVisible = false
-        if (PreferenceManager.currentAnimationsDisabled) {
+        coroutineScope.launch {
+            delay(400)
             action()
-        } else {
-            coroutineScope.launch {
-                delay(400)
-                action()
-            }
         }
     }
 

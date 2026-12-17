@@ -47,9 +47,6 @@ class FakeCallReceiver : BroadcastReceiver() {
 
     private fun handleBoot(context: Context) {
         FakeCallConnectionService.ensureRegistered(context)
-        try {
-            com.coolappstore.everdialer.by.svhp.controller.sip.SipRegistrationService.syncServiceState(context)
-        } catch (_: Throwable) {}
         val prefs = GlobalContext.get().get<PreferenceManager>()
         FakeCallManager.rescheduleAll(context, prefs)
         try {

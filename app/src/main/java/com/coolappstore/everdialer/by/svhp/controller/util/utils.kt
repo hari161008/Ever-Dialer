@@ -8,10 +8,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.telecom.Call
-import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import com.coolappstore.everdialer.by.svhp.controller.sip.SipConnectionService
 import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -399,19 +397,8 @@ fun syncDefaultSimFromSystem(context: Context, prefs: PreferenceManager): Int {
     return effectiveSaved
 }
 
-fun isSipTarget(target: String): Boolean {
-    val trimmed = target.trim()
-    return trimmed.startsWith("sip:", ignoreCase = true) || trimmed.contains("@")
-}
-
 fun sanitizeDialNumber(number: String): String {
-    val trimmed = number.trim()
-    if (isSipTarget(trimmed)) {
-        return trimmed.replace("\\s+".toRegex(), "")
-            .removePrefix("sip:")
-            .removePrefix("SIP:")
-    }
-    val stripped = trimmed.let {
+    val stripped = number.trim().let {
         if (it.startsWith("tel:", ignoreCase = true)) it.substring(4) else it
     }
     return buildString(stripped.length) {
@@ -464,47 +451,6 @@ fun launchActivitySafely(context: Context, intent: Intent): Boolean {
 }
 
 fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle? = null, skipConfirm: Boolean = false) {
-    val isSip = isSipTarget(number) || SipConnectionService.isSipPhoneAccountHandle(context, accountHandle)
-    if (isSip) {
-        val sipTarget = number.trim().replace("\\s+".toRegex(), "").removePrefix("sip:").removePrefix("SIP:")
-        if (sipTarget.isEmpty()) return
-
-        val enabledSip = PreferenceManager(context).getSipAccounts().filter {
-            it.enabled && it.username.isNotBlank() && it.domain.isNotBlank()
-        }
-        val resolvedHandle = when {
-            SipConnectionService.isSipPhoneAccountHandle(context, accountHandle) -> accountHandle
-            else -> {
-                val chosen = enabledSip.firstOrNull { it.isDefaultForSipUri } ?: enabledSip.firstOrNull()
-                chosen?.let { SipConnectionService.phoneAccountHandle(context, it.id) }
-            }
-        }
-        if (resolvedHandle == null) {
-            android.util.Log.w("EverDialerCall", "makeCall: no enabled SIP account for '$sipTarget'")
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                android.widget.Toast.makeText(
-                    context.applicationContext,
-                    AppStrings.t("No enabled SIP account configured"),
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-            }
-            return
-        }
-        SipConnectionService.ensureRegistered(context, enabledSip)
-        val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager ?: return
-        val uri = Uri.fromParts(PhoneAccount.SCHEME_SIP, sipTarget, null)
-        val extras = Bundle().apply {
-            putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, resolvedHandle)
-        }
-        try {
-            android.util.Log.d("EverDialerCall", "placeCall SIP uri=$uri account=${resolvedHandle.id}")
-            telecomManager.placeCall(uri, extras)
-        } catch (e: Throwable) {
-            android.util.Log.e("EverDialerCall", "placeCall SIP threw exception", e)
-        }
-        return
-    }
-
     val sanitized = sanitizeDialNumber(number)
     if (sanitized.isEmpty()) {
         android.util.Log.w("EverDialerCall", "makeCall: empty number after sanitizing '$number', aborting")
@@ -730,10 +676,6 @@ fun placeCallWithSimPreference(
     simPref: Int,
     onShowSimPicker: () -> Unit
 ) {
-    if (isSipTarget(number)) {
-        makeCall(context, number)
-        return
-    }
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
     val hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
     if (hasPhoneState && telecomManager != null) {
@@ -821,10 +763,6 @@ fun placeCallWithContactSimPreference(
     recentSimSlotForContact: Int?,
     onShowSimPicker: () -> Unit
 ) {
-    if (isSipTarget(number)) {
-        makeCall(context, number)
-        return
-    }
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
     val hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
     if (!hasPhoneState || telecomManager == null) { makeCall(context, number); return }

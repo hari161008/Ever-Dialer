@@ -602,19 +602,6 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
                             onClick = { openLink(context, "https://github.com/Victor-root/AukDialer") }
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                        )
-                        // 14. Ever Dialer Fork (nhAsif)
-                        RivoListItem(
-                            headline = "Ever Dialer Fork (nhAsif)",
-                            supporting = "SIP / VoIP Calling (Linphone) & Root Call Recording (libsu) · By nhAsif (GPL-3.0)",
-                            leadingIcon = Icons.Outlined.Code,
-                            iconContainerColor = Color(0xFF3F51B5),
-                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
-                            onClick = { openLink(context, "https://github.com/nhAsif/Ever-Dialer/") }
-                        )
                     }
                 }
             }

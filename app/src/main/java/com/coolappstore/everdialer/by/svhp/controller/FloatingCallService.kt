@@ -336,11 +336,7 @@ class FloatingCallService : Service() {
         }
         menuView = cv
         try { wm.addView(cv, menuParams) } catch (_: Exception) { dismissMenu(); return }
-        if (PreferenceManager.currentAnimationsDisabled) {
-            menuVisibleState.value = true
-        } else {
-            scope.launch { delay(40); menuVisibleState.value = true }
-        }
+        scope.launch { delay(40); menuVisibleState.value = true }
     }
 
     private fun dismissMenu() {
@@ -350,7 +346,7 @@ class FloatingCallService : Service() {
         // in the foreground, in which case observeAll() is already keeping it hidden).
         bubbleView?.visibility = View.GONE
         scope.launch {
-            if (!PreferenceManager.currentAnimationsDisabled) delay(440)
+            delay(440)
             try { menuView?.let { wm.removeViewImmediate(it) } } catch (_: Exception) {}
             menuView = null
             if (!CallActivity.isInForeground.value) {
@@ -362,7 +358,7 @@ class FloatingCallService : Service() {
     private fun performAction(action: MenuAction) {
         menuVisibleState.value = false
         scope.launch {
-            if (!PreferenceManager.currentAnimationsDisabled) delay(280)
+            delay(280)
             when (action) {
                 is MenuAction.Speaker    -> CallService.setAudioRoute(action.route)
                 is MenuAction.Mute       -> CallService.setMuted(action.mute)
@@ -376,14 +372,10 @@ class FloatingCallService : Service() {
                     CallService.answerCall(CallService.AnswerSource.FLOATING_POPUP)
                 }
 
-                MenuAction.Close -> {
-                    if (!PreferenceManager.currentAnimationsDisabled) delay(150)
-                    removeBubble()
-                    stopSelf()
-                }
+                MenuAction.Close -> { delay(150); removeBubble(); stopSelf() }
                 MenuAction.Hangup -> CallService.declineCall()
             }
-            if (!PreferenceManager.currentAnimationsDisabled) delay(200)
+            delay(200)
             try { menuView?.let { wm.removeViewImmediate(it) } } catch (_: Exception) {}
             menuView = null
             if (action != MenuAction.Close && !CallActivity.isInForeground.value) {

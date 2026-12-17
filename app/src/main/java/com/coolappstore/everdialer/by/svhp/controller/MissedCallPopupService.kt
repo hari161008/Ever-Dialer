@@ -397,7 +397,7 @@ fun MissedCallPopupContent(
 ) {
         val context = LocalContext.current
         val coroutineScope = rememberCoroutineScope()
-        var visible by remember { mutableStateOf(PreferenceManager.currentAnimationsDisabled) }
+        var visible by remember { mutableStateOf(false) }
         var isCustomTyping by remember { mutableStateOf(false) }
         var customMessageText by remember { mutableStateOf("") }
         var selectedMessageForAppChoice by remember { mutableStateOf<String?>(null) }
@@ -408,14 +408,9 @@ fun MissedCallPopupContent(
         fun triggerDismiss(delayAfterAnimMs: Long = 0L) {
             if (!visible) return
             visible = false
-            if (PreferenceManager.currentAnimationsDisabled && delayAfterAnimMs <= 0L) {
+            coroutineScope.launch {
+                delay(220 + delayAfterAnimMs)
                 onDismiss()
-            } else {
-                coroutineScope.launch {
-                    val animDelay = if (PreferenceManager.currentAnimationsDisabled) 0L else 220L
-                    delay(animDelay + delayAfterAnimMs)
-                    onDismiss()
-                }
             }
         }
 
@@ -442,9 +437,9 @@ fun MissedCallPopupContent(
         LaunchedEffect(Unit) {
             onRegisterDismiss { triggerDismiss() }
             onRegisterBackHandler { handleBack() }
-            if (!PreferenceManager.currentAnimationsDisabled) delay(30)
+            delay(30)
             visible = true
-            if (!PreferenceManager.currentAnimationsDisabled) delay(100)
+            delay(100)
             try { focusRequester.requestFocus() } catch (_: Exception) {}
         }
 
