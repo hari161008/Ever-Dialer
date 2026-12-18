@@ -161,11 +161,14 @@ fun ContactDetailsScreen(
     val callLogViewModel: CallLogViewModel = koinActivityViewModel()
 
     val contacts by contactsViewModel.allContacts.collectAsState()
+    val displayedContacts by contactsViewModel.displayedContacts.collectAsState()
     val allLogs by callLogViewModel.allCallLogs.collectAsState()
     val allRecordings by AppFeatures.rememberRecordings()
 
-    val contact = remember(contactId, phoneNumber, contacts) {
-        if (contactId != null && contactId != "null") contacts.find { it.id == contactId }
+    val contact = remember(contactId, phoneNumber, contacts, displayedContacts) {
+        if (contactId != null && contactId != "null") {
+            contacts.find { it.id == contactId } ?: displayedContacts.find { it.id == contactId }
+        }
         else if (phoneNumber != null) {
             // numbersLikelyMatch: exact digit match always counts, and a suffix match (needed so
             // a contact saved with a country code, e.g. "+917875551234", still resolves from the

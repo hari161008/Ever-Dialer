@@ -1163,6 +1163,7 @@ fun CallLogFullContent(
 
             val totalToday        = remember(todayLogs) { todayLogs.size }
             val missedToday       = remember(todayLogs, missedResetTime) { todayLogs.count { it.type == CallLog.Calls.MISSED_TYPE && it.date > missedResetTime } }
+            val incomingToday     = remember(todayLogs) { todayLogs.count { it.type == CallLog.Calls.INCOMING_TYPE } }
             val outgoingToday     = remember(todayLogs) { todayLogs.count { it.type == CallLog.Calls.OUTGOING_TYPE } }
             val totalDurationToday = remember(todayLogs) {
                 todayLogs.filter { it.duration > 0 }.sumOf { it.duration }
@@ -1173,6 +1174,7 @@ fun CallLogFullContent(
                 // Stat cards – visibility and order controlled by Call UI settings
                 val showToday    = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_TODAY, true) }
                 val showMissed   = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_MISSED, true) }
+                val showIncoming = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_INCOMING, true) }
                 val showOutgoing = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_OUTGOING, true) }
                 val showCallTime = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_CALL_TIME, true) }
                 val showContacts = remember(settingsVersion) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_CALL_UI_SHOW_CONTACTS, false) }
@@ -1205,11 +1207,12 @@ fun CallLogFullContent(
                 }
                 val groupsCount = visibleContactGroups.size
 
-                val visibleStatCards = remember(callUIOrder, showToday, showMissed, showOutgoing, showCallTime, showContacts, showGroups) {
+                val visibleStatCards = remember(callUIOrder, showToday, showMissed, showIncoming, showOutgoing, showCallTime, showContacts, showGroups) {
                     callUIOrder.filter { key ->
                         when (key) {
                             "today"     -> showToday
                             "missed"    -> showMissed
+                            "incoming"  -> showIncoming
                             "outgoing"  -> showOutgoing
                             "call_time" -> showCallTime
                             "contacts"  -> showContacts
@@ -1240,6 +1243,7 @@ fun CallLogFullContent(
                                 com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsRead(context)
                             }
                         )
+                        "incoming" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming"), incomingToday.toString(), Icons.AutoMirrored.Filled.CallReceived, Color(0xFF00ACC1), Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.Incoming) }
                         "outgoing" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Outgoing"), outgoingToday.toString(), Icons.AutoMirrored.Filled.CallMade, ColorGreen, Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.Outgoing) }
                         "call_time" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Call Time"), if (totalDurationToday > 0) formatDuration(totalDurationToday) else "0s", Icons.Default.Timer, ColorOrange, Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.Incoming) }
                         "contacts" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Contacts"), if (contactsCount > 0) contactsCount.toString() else "Open", Icons.Default.People, ColorPurple, Modifier.size(statCardSize)) {
@@ -1264,7 +1268,8 @@ fun CallLogFullContent(
                 if (!isLandscape) {
                     if (visibleStatCards.isNotEmpty()) {
                         LazyRow(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(visibleStatCards, key = { it }) { cardKey ->
@@ -1469,7 +1474,8 @@ fun CallLogFullContent(
                             if (visibleStatCards.isNotEmpty()) {
                                 item(key = "stat_cards", contentType = "statCards") {
                                     LazyRow(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                        contentPadding = PaddingValues(horizontal = 16.dp),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         items(visibleStatCards, key = { it }) { cardKey ->

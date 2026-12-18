@@ -114,7 +114,9 @@ fun StrangerLogsScreen(navigator: DestinationsNavigator) {
                                 text = "${logs.size} ${tr("events recorded")}",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 4.dp)
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(start = 4.dp)
                             )
                             TextButton(
                                 onClick = {
@@ -142,7 +144,7 @@ fun StrangerLogsScreen(navigator: DestinationsNavigator) {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                                verticalAlignment = Alignment.Top,
                                 horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                                 Surface(
@@ -154,29 +156,30 @@ fun StrangerLogsScreen(navigator: DestinationsNavigator) {
                                         Icon(icon, null, tint = iconColor, modifier = Modifier.size(20.dp))
                                     }
                                 }
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
                                     Text(
                                         text = item.title,
                                         style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        fontWeight = FontWeight.Medium
                                     )
                                     if (item.detail.isNotBlank()) {
                                         Text(
                                             text = item.detail,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    if (item.timestamp > 0L) {
+                                        Text(
+                                            text = dateFormat.format(Date(item.timestamp)),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                                         )
                                     }
                                 }
-                                Text(
-                                    text = if (item.timestamp > 0L) dateFormat.format(Date(item.timestamp)) else "",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
                             }
                         }
                     }

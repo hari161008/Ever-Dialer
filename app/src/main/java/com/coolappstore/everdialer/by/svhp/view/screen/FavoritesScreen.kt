@@ -154,7 +154,12 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
     }
     val favorites = remember(allContacts, hiddenIds, settingsVer) {
         val inStranger = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
-        allContacts.filter { contact ->
+        val pool = if (inStranger) {
+            allContacts + com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeContacts(prefs)
+        } else {
+            allContacts
+        }
+        pool.filter { contact ->
             contact.id !in hiddenIds && if (inStranger) {
                 com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFavouriteVisible(prefs, contact)
             } else {

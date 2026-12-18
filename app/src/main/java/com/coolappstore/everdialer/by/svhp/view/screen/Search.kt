@@ -196,8 +196,15 @@ fun ContactSearchContent(
 
     val settingsVer by prefs.settingsChanged.collectAsState()
     val hiddenContactIds = remember(settingsVer) { ContactsHiderManager.getHiddenIds(prefs) }
-    val contacts = remember(allContacts, hiddenContactIds) {
-        if (hiddenContactIds.isEmpty()) allContacts else allContacts.filter { it.id !in hiddenContactIds }
+    val contacts = remember(allContacts, hiddenContactIds, settingsVer) {
+        val inStranger = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
+        val base = if (hiddenContactIds.isEmpty()) allContacts else allContacts.filter { it.id !in hiddenContactIds }
+        if (inStranger) {
+            (base + com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeContacts(prefs))
+                .filter { com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, it) }
+        } else {
+            base
+        }
     }
     val isScrollAnimEnabled = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true) }
     val use24HourTime = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_CALL_TIME_FORMAT_24H, false) }

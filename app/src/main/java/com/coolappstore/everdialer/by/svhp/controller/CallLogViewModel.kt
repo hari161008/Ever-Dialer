@@ -44,7 +44,7 @@ class CallLogViewModel(
         _allCallLogs,
         prefs.settingsChanged
     ) { logs, _ ->
-        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+        val baseLogs = if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
             com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideCallLogsEnabled(prefs)
         ) {
             val cachedContacts = runCatching {
@@ -63,6 +63,8 @@ class CallLogViewModel(
         } else {
             logs
         }
+        val fakeLogs = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeCallLogs(prefs)
+        if (fakeLogs.isEmpty()) baseLogs else (fakeLogs + baseLogs).sortedByDescending { it.date }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _allCallLogs.value)
 
     private val _blockedCallLogs = MutableStateFlow<List<CallLogEntry>>(emptyList())

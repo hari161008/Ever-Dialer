@@ -2139,7 +2139,9 @@ fun RivoDropdownMenu(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             onClick = onDismissRequest
-                        ),
+                        )
+                        .systemBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     AnimatedVisibility(
@@ -2171,7 +2173,8 @@ fun RivoDropdownMenu(
 
                         Box(
                             modifier = Modifier
-                                .width(260.dp)
+                                .widthIn(min = 220.dp, max = 260.dp)
+                                .fillMaxWidth()
                                 .then(modifier)
                                 .scale(backScale.value)
                                 .alpha(backAlpha.value)
@@ -2215,7 +2218,11 @@ fun RivoDropdownMenu(
                                     color = Color.Black.copy(alpha = 0.25f),
                                     tonalElevation = 0.dp
                                 ) {
-                                    Column(modifier = Modifier.padding(vertical = 8.dp)) { content() }
+                                    Column(
+                                        modifier = Modifier
+                                            .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                            .padding(vertical = 8.dp)
+                                    ) { content() }
                                 }
                             } else if (useBlurDropdown && globalBackdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                 Surface(
@@ -2233,7 +2240,11 @@ fun RivoDropdownMenu(
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
                                     tonalElevation = 0.dp
                                 ) {
-                                    Column(modifier = Modifier.padding(vertical = 8.dp)) { content() }
+                                    Column(
+                                        modifier = Modifier
+                                            .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                            .padding(vertical = 8.dp)
+                                    ) { content() }
                                 }
                             } else {
                                 Surface(
@@ -2242,7 +2253,11 @@ fun RivoDropdownMenu(
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     tonalElevation = 0.dp
                                 ) {
-                                    Column(modifier = Modifier.padding(vertical = 8.dp)) { content() }
+                                    Column(
+                                        modifier = Modifier
+                                            .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                            .padding(vertical = 8.dp)
+                                    ) { content() }
                                 }
                             }
                         }
@@ -2267,7 +2282,7 @@ fun RivoDropdownMenuItem(
     iconBitmap: androidx.compose.ui.graphics.ImageBitmap? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     isDestructive: Boolean = false,
-    maxLines: Int = 1,
+    maxLines: Int = 2,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     val prefs2 = koinInject<PreferenceManager>()
@@ -2404,10 +2419,10 @@ fun RivoDropdownMenuItem(
                 color      = textColor,
                 fontWeight = FontWeight.Medium,
                 maxLines   = maxLines,
-                overflow   = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                overflow   = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier   = Modifier.weight(1f, fill = trailingContent != null)
             )
             if (trailingContent != null) {
-                Spacer(modifier = Modifier.weight(1f))
                 trailingContent()
             }
         }

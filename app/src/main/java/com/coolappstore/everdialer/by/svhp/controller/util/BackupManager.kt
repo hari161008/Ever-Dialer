@@ -1643,7 +1643,9 @@ object BackupManager {
                     PreferenceManager.KEY_APP_OPEN_COUNT,
                     PreferenceManager.KEY_LAST_APP_VERSION,
                     PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL,
-                    PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION
+                    PreferenceManager.KEY_DOWNLOADED_UPDATE_VERSION,
+                    PreferenceManager.KEY_STRANGER_MODE_ACTIVE,
+                    PreferenceManager.KEY_STRANGER_SESSION_START_TS
                 )
                 prefs.all.keys.forEach { existingKey ->
                     if (!jsonObj.has(existingKey) &&
@@ -1667,6 +1669,16 @@ object BackupManager {
                     return@forEach
                 }
                 if (!restoreContactGroups && isContactGroupKey(key)) {
+                    return@forEach
+                }
+                if (key == PreferenceManager.KEY_STRANGER_MODE_ACTIVE ||
+                    key == PreferenceManager.KEY_STRANGER_SESSION_START_TS
+                ) {
+                    return@forEach
+                }
+                if (key == PreferenceManager.KEY_CALL_UI_ORDER) {
+                    val normalized = PreferenceManager.parseCallUIOrder(jsonObj.optString(key, ""))
+                    editor.putString(key, normalized.joinToString(","))
                     return@forEach
                 }
                 if (!restoreContactGroups && key == PreferenceManager.KEY_CONTACTS_DISPLAY_ORDER) {

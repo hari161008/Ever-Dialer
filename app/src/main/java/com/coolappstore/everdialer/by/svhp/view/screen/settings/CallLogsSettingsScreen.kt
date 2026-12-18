@@ -110,6 +110,7 @@ fun CallLogsSettingsScreen(
     var defaultCallCategory by remember { mutableStateOf(prefs.getDefaultCallCategory()) }
     var callUIShowToday    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_TODAY, true)) }
     var callUIShowMissed   by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_MISSED, true)) }
+    var callUIShowIncoming by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_INCOMING, true)) }
     var callUIShowOutgoing by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_OUTGOING, true)) }
     var callUIShowCallTime by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CALL_TIME, true)) }
     var callUIShowContacts by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CONTACTS, false)) }
@@ -127,6 +128,7 @@ fun CallLogsSettingsScreen(
     val callUIOptions = listOf(
         CallUIOption("today",     "Today",     Icons.AutoMirrored.Filled.CallReceived),
         CallUIOption("missed",    "Missed",    Icons.AutoMirrored.Filled.CallMissed),
+        CallUIOption("incoming",  "Incoming",  Icons.AutoMirrored.Filled.CallReceived),
         CallUIOption("outgoing",  "Outgoing",  Icons.AutoMirrored.Filled.CallMade),
         CallUIOption("call_time", "Call Time", Icons.Default.Timer),
         CallUIOption("contacts",  "Contacts",  Icons.Default.People),
@@ -150,6 +152,7 @@ fun CallLogsSettingsScreen(
         persistCallUIOrder()
         callUIShowToday    = true;  prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_TODAY,    true)
         callUIShowMissed   = true;  prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_MISSED,   true)
+        callUIShowIncoming = true;  prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_INCOMING, true)
         callUIShowOutgoing = true;  prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_OUTGOING, true)
         callUIShowCallTime = true;  prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CALL_TIME, true)
         callUIShowContacts = false; prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CONTACTS,  false)
@@ -169,6 +172,7 @@ fun CallLogsSettingsScreen(
         fun callUIChecked(key: String): Boolean = when (key) {
             "today"     -> callUIShowToday
             "missed"    -> callUIShowMissed
+            "incoming"  -> callUIShowIncoming
             "outgoing"  -> callUIShowOutgoing
             "call_time" -> callUIShowCallTime
             "contacts"  -> callUIShowContacts
@@ -179,6 +183,7 @@ fun CallLogsSettingsScreen(
             when (key) {
                 "today"     -> { callUIShowToday = value;    prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_TODAY,    value) }
                 "missed"    -> { callUIShowMissed = value;   prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_MISSED,   value) }
+                "incoming"  -> { callUIShowIncoming = value; prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_INCOMING, value) }
                 "outgoing"  -> { callUIShowOutgoing = value; prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_OUTGOING, value) }
                 "call_time" -> { callUIShowCallTime = value; prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CALL_TIME, value) }
                 "contacts"  -> { callUIShowContacts = value; prefs.setBoolean(PreferenceManager.KEY_CALL_UI_SHOW_CONTACTS,  value) }

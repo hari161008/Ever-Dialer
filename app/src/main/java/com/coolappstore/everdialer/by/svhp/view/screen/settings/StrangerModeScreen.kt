@@ -83,9 +83,13 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
     var enterCode by remember(settingsVer) { mutableStateOf(StrangerModeManager.getEnterCode(prefs)) }
     var exitCode by remember(settingsVer) { mutableStateOf(StrangerModeManager.getExitCode(prefs)) }
     var requireAuthOnExit by remember(settingsVer) { mutableStateOf(StrangerModeManager.isRequireAuthOnExit(prefs)) }
+    val fakeContacts = remember(settingsVer) { StrangerModeManager.getFakeContacts(prefs) }
+    var fakeCallLogs by remember(settingsVer) { mutableStateOf(StrangerModeManager.isFakeCallLogsEnabled(prefs)) }
+    var fakeSmsChats by remember(settingsVer) { mutableStateOf(StrangerModeManager.isFakeSmsChatsEnabled(prefs)) }
 
     var showCredentialSetup by remember { mutableStateOf(false) }
     var showContactPicker by remember { mutableStateOf(false) }
+    var showFakeContactsDialog by remember { mutableStateOf(false) }
     var showEnterCodeDialog by remember { mutableStateOf(false) }
     var showExitCodeDialog by remember { mutableStateOf(false) }
     var contactSearch by remember { mutableStateOf("") }
@@ -266,6 +270,60 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                                     if (featuresEnabled) {
                                         contactSearch = ""
                                         showContactPicker = true
+                                    }
+                                }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            RivoListItem(
+                                headline = "Add Fake Contact",
+                                supporting = if (fakeContacts.isEmpty()) {
+                                    "Create contacts visible only in Stranger Mode (never saved to device)"
+                                } else {
+                                    "${fakeContacts.size} fake contact${if (fakeContacts.size == 1) "" else "s"} • Only visible in Stranger Mode"
+                                },
+                                leadingIcon = Icons.Default.PersonAddAlt1,
+                                iconContainerColor = Color(0xFF00BCD4),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = {
+                                    if (featuresEnabled) {
+                                        showFakeContactsDialog = true
+                                    }
+                                }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            RivoSwitchListItem(
+                                headline = "Fake Call Logs",
+                                supporting = "Show decoy call history only in Stranger Mode (never saved to device)",
+                                leadingIcon = Icons.Default.PhoneCallback,
+                                iconContainerColor = Color(0xFF4CAF50),
+                                checked = fakeCallLogs,
+                                onCheckedChange = { v ->
+                                    if (featuresEnabled) {
+                                        fakeCallLogs = v
+                                        prefs.setBoolean(PreferenceManager.KEY_STRANGER_FAKE_CALL_LOGS, v)
+                                    }
+                                }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            RivoSwitchListItem(
+                                headline = "Fake SMS with Chats",
+                                supporting = "Show decoy SMS threads and chats only in Stranger Mode (never saved to device)",
+                                leadingIcon = Icons.Default.Forum,
+                                iconContainerColor = Color(0xFF2196F3),
+                                checked = fakeSmsChats,
+                                onCheckedChange = { v ->
+                                    if (featuresEnabled) {
+                                        fakeSmsChats = v
+                                        prefs.setBoolean(PreferenceManager.KEY_STRANGER_FAKE_SMS_CHATS, v)
                                     }
                                 }
                             )
@@ -894,6 +952,148 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                     }
                 }) {
                     Text(tr("Save"))
+                }
+            }
+        )
+    }
+
+    // ── Add / Manage Fake Contacts Dialog ─────────────────────────────────────
+    if (showFakeContactsDialog) {
+        var nameDraft by remember(showFakeContactsDialog) { mutableStateOf("") }
+        var phoneDraft by remember(showFakeContactsDialog) { mutableStateOf("") }
+        var emailDraft by remember(showFakeContactsDialog) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showFakeContactsDialog = false },
+            shape = rivoScaledShape(28f),
+            title = { Text(tr("Fake Contacts")) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = tr("Fake contacts appear only inside Stranger Mode and are never saved to your device."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = nameDraft,
+                        onValueChange = { nameDraft = it },
+                        label = { Text(tr("Name")) },
+                        singleLine = true,
+                        shape = rivoScaledShape(14f),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = phoneDraft,
+                        onValueChange = { phoneDraft = it },
+                        label = { Text(tr("Phone Number")) },
+                        singleLine = true,
+                        shape = rivoScaledShape(14f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = emailDraft,
+                        onValueChange = { emailDraft = it },
+                        label = { Text(tr("Email (optional)")) },
+                        singleLine = true,
+                        shape = rivoScaledShape(14f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (fakeContacts.isNotEmpty()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        Text(
+                            text = tr("Saved Fake Contacts"),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 180.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            items(fakeContacts, key = { it.id }) { fc ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    RivoAvatar(
+                                        name = fc.name,
+                                        photoUri = null,
+                                        size = 36.dp
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = fc.name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        val phone = fc.phoneNumbers.firstOrNull().orEmpty()
+                                        if (phone.isNotBlank()) {
+                                            Text(
+                                                text = phone,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            StrangerModeManager.removeFakeContact(prefs, fc.id)
+                                            Toast.makeText(context, AppStrings.t("Fake contact removed"), Toast.LENGTH_SHORT).show()
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.DeleteOutline,
+                                            contentDescription = tr("Remove"),
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFakeContactsDialog = false }) {
+                    Text(tr("Close"))
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (nameDraft.isBlank() && phoneDraft.isBlank()) {
+                            Toast.makeText(context, AppStrings.t("Enter a name or phone number"), Toast.LENGTH_SHORT).show()
+                        } else {
+                            StrangerModeManager.addFakeContact(
+                                prefs = prefs,
+                                name = nameDraft,
+                                phoneNumber = phoneDraft,
+                                email = emailDraft
+                            )
+                            nameDraft = ""
+                            phoneDraft = ""
+                            emailDraft = ""
+                            Toast.makeText(context, AppStrings.t("Fake contact added"), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text(tr("Add"))
                 }
             }
         )

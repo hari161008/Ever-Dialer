@@ -46,7 +46,7 @@ class SmsViewModel(
         prefsOrNull?.settingsChanged ?: MutableStateFlow(0)
     ) { list, _ ->
         val prefs = prefsOrNull
-        if (prefs != null &&
+        val baseConvs = if (prefs != null &&
             com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
             com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideSmsEnabled(prefs)
         ) {
@@ -69,6 +69,10 @@ class SmsViewModel(
         } else {
             list
         }
+        val fakeConvs = if (prefs != null) {
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeSmsConversations(prefs)
+        } else emptyList()
+        if (fakeConvs.isEmpty()) baseConvs else (fakeConvs + baseConvs).sortedByDescending { it.date }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _conversations.value)
 
     private val _hasInitialLoaded = MutableStateFlow(!SmsCache.getInMemoryCache().isNullOrEmpty())
@@ -110,6 +114,7 @@ class SmsViewModel(
             val sessionStart = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getSessionStartTs(prefs)
             list.filter { msg ->
                 if ("${msg.id}|${msg.isMms}" in fakeDeletedMsgs) return@filter false
+                if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeSmsThreadId(msg.threadId)) return@filter true
                 if (hideExisting && (sessionStart <= 0L || msg.date < sessionStart)) return@filter false
                 true
             }
@@ -314,6 +319,17 @@ class SmsViewModel(
     fun prepareThread(threadId: Long, address: String? = null): Long {
         val sessionId = nextThreadSessionId.getAndIncrement()
         activeThreadSessionId = sessionId
+        val p = prefsOrNull
+        if (p != null && com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeSmsThreadId(threadId)) {
+            threadStateGeneration++
+            loadThreadJob?.cancel()
+            loadThreadJob = null
+            loadingThreadId = null
+            activeThreadId = threadId
+            _currentThreadMessages.value = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeSmsMessages(p, threadId)
+            _isThreadLoading.value = false
+            return sessionId
+        }
         val isSameActiveThread = threadId > 0 && activeThreadId == threadId
         activeThreadId = if (threadId > 0) threadId else null
         if (isSameActiveThread &&
@@ -354,6 +370,13 @@ class SmsViewModel(
     }
 
     fun loadThreadMessages(threadId: Long, address: String? = null, forceRefresh: Boolean = false) {
+        val p = prefsOrNull
+        if (p != null && com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeSmsThreadId(threadId)) {
+            activeThreadId = threadId
+            _currentThreadMessages.value = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeSmsMessages(p, threadId)
+            _isThreadLoading.value = false
+            return
+        }
         if (threadId <= 0) return
         activeThreadId = threadId
         if (!forceRefresh && loadThreadJob?.isActive == true && loadingThreadId == threadId) {
@@ -457,6 +480,17 @@ class SmsViewModel(
     }
 
     fun sendMessage(address: String, body: String, subId: Int? = null, onResult: ((Boolean) -> Unit)? = null) {
+        val activeFakeTid = activeThreadId?.takeIf {
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeSmsThreadId(it)
+        }
+        val p = prefsOrNull
+        if (p != null && activeFakeTid != null && com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(p)) {
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.addFakeSmsReply(p, activeFakeTid, address, body)
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordActivity(p, "sms", "Sent fake SMS", address)
+            _currentThreadMessages.value = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeSmsMessages(p, activeFakeTid)
+            onResult?.invoke(true)
+            return
+        }
         prefsOrNull?.let { p ->
             if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(p)) {
                 activeThreadId?.let { tid ->

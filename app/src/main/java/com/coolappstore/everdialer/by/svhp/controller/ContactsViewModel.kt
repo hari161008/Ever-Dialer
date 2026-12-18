@@ -420,6 +420,12 @@ class ContactsViewModel(
         val strangerFilter: (Contact) -> Boolean = { contact ->
             !inStranger || com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, contact)
         }
+        val fakeContacts = if (inStranger) {
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeContacts(prefs)
+                .filter(strangerFilter)
+        } else {
+            emptyList()
+        }
 
         if (groupId != null) {
             if (groupId == GROUP_ID_UNGROUPED) {
@@ -437,10 +443,11 @@ class ContactsViewModel(
                 val backedUp = ContactsHiderManager.getBackedUpContacts(prefs).values.toList()
                 val merged = (raw + backedUp).distinctBy { it.id }
                 val filtered = merged.filter { (hiddenIds.isEmpty() || it.id !in hiddenIds) && strangerFilter(it) }
-                _displayedContacts.value = filtered
+                _displayedContacts.value = (filtered + fakeContacts).sortedBy { it.name.lowercase() }
             }
         } else {
-            _displayedContacts.value = baseContacts.filter { (hiddenIds.isEmpty() || it.id !in hiddenIds) && strangerFilter(it) }
+            val filtered = baseContacts.filter { (hiddenIds.isEmpty() || it.id !in hiddenIds) && strangerFilter(it) }
+            _displayedContacts.value = (filtered + fakeContacts).sortedBy { it.name.lowercase() }
         }
     }
 

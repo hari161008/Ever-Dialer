@@ -815,9 +815,15 @@ fun DialPadContent(
         val hiddenIds = if (hiddenIdsRawForSearch.isBlank()) emptySet()
         else hiddenIdsRawForSearch.split(",").filter { it.isNotBlank() }.toSet()
         val inStranger = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
-        val visibleContacts = allContacts.filter { c ->
+        val baseVisible = allContacts.filter { c ->
             (hiddenIds.isEmpty() || c.id !in hiddenIds) &&
                 (!inStranger || com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, c))
+        }
+        val visibleContacts = if (inStranger) {
+            baseVisible + com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getFakeContacts(prefs)
+                .filter { com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, it) }
+        } else {
+            baseVisible
         }
         visibleContacts.map { c ->
             DialpadIndexedContact(

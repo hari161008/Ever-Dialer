@@ -137,16 +137,28 @@ object StrangerModeManager {
         prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_EXISTING_CHAT_MESSAGES, true)
 
     fun isHideRecorderEnabled(prefs: PreferenceManager): Boolean =
-        prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_RECORDER, false)
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_RECORDER, true)
 
     fun isHideSettingsIconEnabled(prefs: PreferenceManager): Boolean =
-        prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_SETTINGS_ICON, false)
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_SETTINGS_ICON, true)
 
     fun isFakeDeleteEnabled(prefs: PreferenceManager): Boolean =
         prefs.getBoolean(PreferenceManager.KEY_STRANGER_FAKE_DELETE, true)
 
     fun isMaskCallerNamesEnabled(prefs: PreferenceManager): Boolean =
         prefs.getBoolean(PreferenceManager.KEY_STRANGER_MASK_CALLER_NAMES, false)
+
+    fun isFakeCallLogsEnabled(prefs: PreferenceManager): Boolean =
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_FAKE_CALL_LOGS, false)
+
+    fun isFakeSmsChatsEnabled(prefs: PreferenceManager): Boolean =
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_FAKE_SMS_CHATS, false)
+
+    fun isFakeContactId(contactId: String?): Boolean =
+        contactId?.startsWith("stranger_fake_") == true
+
+    fun isFakeSmsThreadId(threadId: Long): Boolean =
+        threadId <= -1000L
 
     fun getExitCode(prefs: PreferenceManager): String =
         prefs.getString(PreferenceManager.KEY_STRANGER_EXIT_CODE, "") ?: ""
@@ -234,6 +246,7 @@ object StrangerModeManager {
         prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_THREADS, "")
         prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_MSGS, "")
         prefs.setString(PreferenceManager.KEY_STRANGER_CREATED_SMS_THREADS, "")
+        prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_SMS_REPLIES, "")
         try {
             val strangerNotesDir = File(context.getExternalFilesDir(null), "StrangerNotes")
             if (strangerNotesDir.exists()) {
@@ -244,6 +257,9 @@ object StrangerModeManager {
     }
 
     fun isContactVisible(prefs: PreferenceManager, contact: Contact): Boolean {
+        if (isFakeContactId(contact.id)) {
+            return isActive(prefs) && contact.id !in getFakeDeletedContactIds(prefs)
+        }
         if (!isActive(prefs)) return true
         if (contact.id in getFakeDeletedContactIds(prefs)) return false
         if (isHideHiddenContactsEnabled(prefs)) {
@@ -444,5 +460,316 @@ object StrangerModeManager {
             .map { normalizeNumber(it) }
             .filter { it.isNotEmpty() }
             .toSet()
+    }
+
+    // ── Fake Contacts, Call Logs & SMS Chats (Local-Only, Never Saved to Device) ──
+
+    private fun getFakeDataAnchorTs(prefs: PreferenceManager): Long {
+        val existing = prefs.getLong(PreferenceManager.KEY_STRANGER_FAKE_DATA_ANCHOR_TS, 0L)
+        if (existing > 0L) return existing
+        val now = System.currentTimeMillis()
+        prefs.setLong(PreferenceManager.KEY_STRANGER_FAKE_DATA_ANCHOR_TS, now)
+        return now
+    }
+
+    fun getFakeContacts(prefs: PreferenceManager): List<Contact> {
+        return try {
+            val raw = prefs.getString(PreferenceManager.KEY_STRANGER_FAKE_CONTACTS, "[]") ?: "[]"
+            val arr = JSONArray(raw)
+            buildList(arr.length()) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val id = o.optString("id", "").takeIf { it.isNotBlank() } ?: continue
+                    val name = o.optString("name", "").trim()
+                    val phone = o.optString("phone", "").trim()
+                    val email = o.optString("email", "").trim()
+                    if (name.isBlank() && phone.isBlank()) continue
+                    val displayName = name.ifBlank { phone }
+                    val phonesList = if (phone.isNotBlank()) listOf(phone) else emptyList()
+                    val contactPhones = if (phone.isNotBlank()) {
+                        listOf(
+                            com.coolappstore.everdialer.by.svhp.modal.data.ContactPhone(
+                                number = phone,
+                                type = android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE,
+                                label = "Mobile"
+                            )
+                        )
+                    } else emptyList()
+                    add(
+                        Contact(
+                            id = id,
+                            name = displayName,
+                            phoneNumbers = phonesList,
+                            phones = contactPhones,
+                            emails = if (email.isNotBlank()) listOf(email) else emptyList(),
+                            sourceAccounts = listOf("Stranger Mode")
+                        )
+                    )
+                }
+            }
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
+    fun addFakeContact(
+        prefs: PreferenceManager,
+        name: String,
+        phoneNumber: String,
+        email: String = ""
+    ): Contact {
+        val cleanName = name.trim()
+        val cleanPhone = phoneNumber.trim()
+        val cleanEmail = email.trim()
+        val id = "stranger_fake_${System.currentTimeMillis()}_${(100..999).random()}"
+        try {
+            val raw = prefs.getString(PreferenceManager.KEY_STRANGER_FAKE_CONTACTS, "[]") ?: "[]"
+            val arr = try { JSONArray(raw) } catch (_: Throwable) { JSONArray() }
+            val obj = JSONObject().apply {
+                put("id", id)
+                put("name", cleanName)
+                put("phone", cleanPhone)
+                put("email", cleanEmail)
+            }
+            arr.put(obj)
+            prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_CONTACTS, arr.toString())
+        } catch (_: Throwable) {}
+        return Contact(
+            id = id,
+            name = cleanName.ifBlank { cleanPhone },
+            phoneNumbers = if (cleanPhone.isNotBlank()) listOf(cleanPhone) else emptyList(),
+            emails = if (cleanEmail.isNotBlank()) listOf(cleanEmail) else emptyList(),
+            sourceAccounts = listOf("Stranger Mode")
+        )
+    }
+
+    fun removeFakeContact(prefs: PreferenceManager, contactId: String) {
+        try {
+            val raw = prefs.getString(PreferenceManager.KEY_STRANGER_FAKE_CONTACTS, "[]") ?: "[]"
+            val arr = JSONArray(raw)
+            val newArr = JSONArray()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                if (o.optString("id", "") != contactId) {
+                    newArr.put(o)
+                }
+            }
+            prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_CONTACTS, newArr.toString())
+        } catch (_: Throwable) {}
+    }
+
+    fun getFakeCallLogs(prefs: PreferenceManager): List<com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry> {
+        if (!isActive(prefs) || !isFakeCallLogsEnabled(prefs)) return emptyList()
+        val anchor = getFakeDataAnchorTs(prefs)
+        val fakeDeletedKeys = getFakeDeletedCallKeys(prefs)
+        val fakeContacts = getFakeContacts(prefs).filter { it.phoneNumbers.isNotEmpty() }
+
+        val entries = mutableListOf<com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry>()
+        fakeContacts.forEachIndexed { idx, c ->
+            val num = c.phoneNumbers.first()
+            val ts = anchor - (idx + 1) * 28 * 60_000L
+            val callType = when (idx % 3) {
+                0 -> android.provider.CallLog.Calls.OUTGOING_TYPE
+                1 -> android.provider.CallLog.Calls.INCOMING_TYPE
+                else -> android.provider.CallLog.Calls.MISSED_TYPE
+            }
+            val dur = if (callType == android.provider.CallLog.Calls.MISSED_TYPE) 0L else (45L + idx * 32L)
+            entries.add(
+                com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry(
+                    number = num,
+                    name = c.name,
+                    type = callType,
+                    date = ts,
+                    duration = dur,
+                    photoUri = null,
+                    contactId = c.id,
+                    types = listOf(callType),
+                    callIds = listOf(-1000L - idx),
+                    dates = listOf(ts)
+                )
+            )
+        }
+
+        val decoys = listOf(
+            Triple("Alex Morgan", "+1 555-0148", android.provider.CallLog.Calls.INCOMING_TYPE to 142L),
+            Triple("Samira Patel", "+1 555-0192", android.provider.CallLog.Calls.OUTGOING_TYPE to 68L),
+            Triple("Office Front Desk", "+1 555-0110", android.provider.CallLog.Calls.MISSED_TYPE to 0L),
+            Triple("Delivery Support", "+1 555-0175", android.provider.CallLog.Calls.INCOMING_TYPE to 39L)
+        )
+        decoys.forEachIndexed { idx, (name, num, typeAndDur) ->
+            val ts = anchor - (fakeContacts.size + idx + 1) * 95 * 60_000L
+            val (callType, dur) = typeAndDur
+            entries.add(
+                com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry(
+                    number = num,
+                    name = name,
+                    type = callType,
+                    date = ts,
+                    duration = dur,
+                    photoUri = null,
+                    contactId = null,
+                    types = listOf(callType),
+                    callIds = listOf(-2000L - idx),
+                    dates = listOf(ts)
+                )
+            )
+        }
+
+        return entries
+            .filter { "${it.number}|${it.date}" !in fakeDeletedKeys }
+            .sortedByDescending { it.date }
+    }
+
+    private data class FakeSmsSeed(
+        val threadId: Long,
+        val address: String,
+        val contactName: String?,
+        val messages: List<Triple<Long, Int, String>> // (offsetMs, type 1=in/2=out, body)
+    )
+
+    private fun buildFakeSmsSeeds(prefs: PreferenceManager): List<FakeSmsSeed> {
+        val anchor = getFakeDataAnchorTs(prefs)
+        val seeds = mutableListOf<FakeSmsSeed>()
+        val fakeContacts = getFakeContacts(prefs).filter { it.phoneNumbers.isNotEmpty() }
+
+        fakeContacts.forEachIndexed { idx, c ->
+            val tid = -2000L - idx
+            val num = c.phoneNumbers.first()
+            val baseOffset = (idx + 1) * 20 * 60_000L
+            seeds.add(
+                FakeSmsSeed(
+                    threadId = tid,
+                    address = num,
+                    contactName = c.name,
+                    messages = listOf(
+                        Triple(anchor - baseOffset - 18 * 60_000L, 1, "Hey! Are we still on for later today?"),
+                        Triple(anchor - baseOffset - 12 * 60_000L, 2, "Yes, around 5 PM works great."),
+                        Triple(anchor - baseOffset - 4 * 60_000L, 1, "Sounds good, see you then!")
+                    )
+                )
+            )
+        }
+
+        seeds.add(
+            FakeSmsSeed(
+                threadId = -1001L,
+                address = "+1 555-0148",
+                contactName = "Alex Morgan",
+                messages = listOf(
+                    Triple(anchor - 180 * 60_000L, 1, "Morning! Did you get the updated schedule?"),
+                    Triple(anchor - 165 * 60_000L, 2, "Just saw it, looks good to me."),
+                    Triple(anchor - 150 * 60_000L, 1, "Awesome, let me know if anything changes.")
+                )
+            )
+        )
+        seeds.add(
+            FakeSmsSeed(
+                threadId = -1002L,
+                address = "+1 555-0163",
+                contactName = "Maya Lin",
+                messages = listOf(
+                    Triple(anchor - 340 * 60_000L, 2, "Hey Maya, I left the notebook at the front desk."),
+                    Triple(anchor - 320 * 60_000L, 1, "Got it, thanks for letting me know!")
+                )
+            )
+        )
+        seeds.add(
+            FakeSmsSeed(
+                threadId = -1003L,
+                address = "ParcelExpress",
+                contactName = "Parcel Express",
+                messages = listOf(
+                    Triple(anchor - 600 * 60_000L, 1, "Your package #PX-4829 is out for delivery today."),
+                    Triple(anchor - 540 * 60_000L, 1, "Delivered: Left at front reception.")
+                )
+            )
+        )
+        return seeds
+    }
+
+    private fun getFakeSmsReplies(prefs: PreferenceManager, threadId: Long): List<com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage> {
+        return try {
+            val raw = prefs.getString(PreferenceManager.KEY_STRANGER_FAKE_SMS_REPLIES, "[]") ?: "[]"
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    if (o.optLong("tid", 0L) != threadId) continue
+                    add(
+                        com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage(
+                            id = o.optLong("id", -900000L - i),
+                            threadId = threadId,
+                            address = o.optString("addr", ""),
+                            body = o.optString("body", ""),
+                            date = o.optLong("ts", System.currentTimeMillis()),
+                            type = android.provider.Telephony.Sms.MESSAGE_TYPE_SENT,
+                            isRead = true
+                        )
+                    )
+                }
+            }
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
+    fun addFakeSmsReply(prefs: PreferenceManager, threadId: Long, address: String, body: String) {
+        if (body.isBlank()) return
+        try {
+            val raw = prefs.getString(PreferenceManager.KEY_STRANGER_FAKE_SMS_REPLIES, "[]") ?: "[]"
+            val arr = try { JSONArray(raw) } catch (_: Throwable) { JSONArray() }
+            val obj = JSONObject().apply {
+                put("id", -900000L - arr.length() - 1)
+                put("tid", threadId)
+                put("addr", address)
+                put("body", body)
+                put("ts", System.currentTimeMillis())
+            }
+            arr.put(obj)
+            prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_SMS_REPLIES, arr.toString())
+        } catch (_: Throwable) {}
+    }
+
+    fun getFakeSmsConversations(prefs: PreferenceManager): List<com.coolappstore.everdialer.by.svhp.modal.data.SmsConversation> {
+        if (!isActive(prefs) || !isFakeSmsChatsEnabled(prefs)) return emptyList()
+        val fakeDeletedThreads = getFakeDeletedSmsThreadIds(prefs)
+        val fakeDeletedMsgs = getFakeDeletedSmsMessageKeys(prefs)
+        return buildFakeSmsSeeds(prefs).mapNotNull { seed ->
+            if (seed.threadId in fakeDeletedThreads) return@mapNotNull null
+            val msgs = getFakeSmsMessages(prefs, seed.threadId).filter { "${it.id}|${it.isMms}" !in fakeDeletedMsgs }
+            val last = msgs.maxByOrNull { it.date } ?: return@mapNotNull null
+            com.coolappstore.everdialer.by.svhp.modal.data.SmsConversation(
+                threadId = seed.threadId,
+                address = seed.address,
+                contactName = seed.contactName,
+                photoUri = null,
+                snippet = last.body,
+                date = last.date,
+                unreadCount = 0,
+                isRead = true
+            )
+        }.sortedByDescending { it.date }
+    }
+
+    fun getFakeSmsMessages(prefs: PreferenceManager, threadId: Long): List<com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage> {
+        if (!isActive(prefs) || !isFakeSmsChatsEnabled(prefs)) return emptyList()
+        val seed = buildFakeSmsSeeds(prefs).firstOrNull { it.threadId == threadId } ?: return emptyList()
+        val fakeDeletedMsgs = getFakeDeletedSmsMessageKeys(prefs)
+        val baseMsgs = seed.messages.mapIndexed { idx, (ts, type, body) ->
+            val msgId = threadId * 100L - (idx + 1)
+            com.coolappstore.everdialer.by.svhp.modal.data.SmsMessage(
+                id = msgId,
+                threadId = threadId,
+                address = seed.address,
+                body = body,
+                date = ts,
+                type = type,
+                isRead = true
+            )
+        }
+        val replies = getFakeSmsReplies(prefs, threadId)
+        return (baseMsgs + replies)
+            .filter { "${it.id}|${it.isMms}" !in fakeDeletedMsgs }
+            .sortedBy { it.date }
     }
 }

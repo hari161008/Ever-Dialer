@@ -1543,7 +1543,7 @@ class PreferenceManager(context: Context) {
             return merged.filter { it in fallback }
         }
 
-        const val DEFAULT_CALL_UI_ORDER = "today,missed,outgoing,call_time,contacts,groups"
+        const val DEFAULT_CALL_UI_ORDER = "today,missed,incoming,outgoing,call_time,contacts,groups"
         const val KEY_CALL_UI_ORDER = "call_ui_order"
         const val KEY_CALL_UI_CONTAINER_SIZE = "call_ui_container_size"
         const val DEFAULT_CALL_UI_CONTAINER_SIZE = 110f
@@ -1555,7 +1555,16 @@ class PreferenceManager(context: Context) {
             if (raw.isNullOrBlank()) return fallback
             val parsed = raw.split(",").map { it.trim() }.filter { it.isNotBlank() }
             val merged = parsed.toMutableList()
-            fallback.forEach { key -> if (key !in merged) merged.add(key) }
+            fallback.forEach { key ->
+                if (key !in merged) {
+                    if (key == "incoming") {
+                        val missedIdx = merged.indexOf("missed")
+                        if (missedIdx >= 0) merged.add(missedIdx + 1, key) else merged.add(key)
+                    } else {
+                        merged.add(key)
+                    }
+                }
+            }
             return merged.filter { it in fallback }
         }
 
@@ -1743,6 +1752,7 @@ class PreferenceManager(context: Context) {
         const val KEY_HAPTICS_STRENGTH      = "app_haptics_strength"
         const val KEY_CALL_UI_SHOW_TODAY    = "call_ui_show_today"
         const val KEY_CALL_UI_SHOW_MISSED   = "call_ui_show_missed"
+        const val KEY_CALL_UI_SHOW_INCOMING = "call_ui_show_incoming"
         const val KEY_CALL_UI_SHOW_OUTGOING = "call_ui_show_outgoing"
         const val KEY_CALL_UI_SHOW_CALL_TIME = "call_ui_show_call_time"
         const val KEY_CALL_UI_SHOW_CONTACTS  = "call_ui_show_contacts"
@@ -2281,6 +2291,11 @@ class PreferenceManager(context: Context) {
         const val KEY_STRANGER_CREATED_SMS_THREADS    = "stranger_mode_created_sms_threads"
         const val KEY_STRANGER_ACTIVITY_LOGS          = "stranger_mode_activity_logs"
         const val KEY_STRANGER_MASK_CALLER_NAMES      = "stranger_mode_mask_caller_names"
+        const val KEY_STRANGER_FAKE_CONTACTS          = "stranger_mode_fake_contacts"
+        const val KEY_STRANGER_FAKE_CALL_LOGS         = "stranger_mode_fake_call_logs"
+        const val KEY_STRANGER_FAKE_SMS_CHATS         = "stranger_mode_fake_sms_chats"
+        const val KEY_STRANGER_FAKE_DATA_ANCHOR_TS    = "stranger_mode_fake_data_anchor_ts"
+        const val KEY_STRANGER_FAKE_SMS_REPLIES       = "stranger_mode_fake_sms_replies"
 
         // Missed Call Popup (display over other apps)
         const val KEY_MISSED_CALL_POPUP_ENABLED    = "missed_call_popup_enabled"

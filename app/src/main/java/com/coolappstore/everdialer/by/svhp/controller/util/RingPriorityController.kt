@@ -38,6 +38,8 @@ object RingPriorityController {
     private var activePlayer: MediaPlayer? = null
     @Volatile
     private var activeAudioFocusRequest: AudioFocusRequest? = null
+    @Volatile
+    private var savedMusicVolume: Int? = null
     private val pendingSilenceRunnables = mutableListOf<Runnable>()
 
     fun findExternalOutputDevice(am: AudioManager): AudioDeviceInfo? {
@@ -112,29 +114,16 @@ object RingPriorityController {
             return
         }
 
-        val token = sessionToken.incrementAndGet()
-        stopPlayerAndFocus(appCtx)
-        cancelPendingSilenceRunnables()
-
-        // Telecom's Ringer can begin playing asynchronously right after onCallAdded(); silence
-        // immediately and re-verify shortly after so neither speaker nor BT leaks stale audio.
-        silenceTelecomRinger(appCtx)
-        listOf(120L, 300L).forEach { delayMs ->
-            val runnable = Runnable {
-                if (sessionToken.get() == token) {
-                    silenceTelecomRinger(appCtx)
-                }
-            }
-            pendingSilenceRunnables.add(runnable)
-            mainHandler.postDelayed(runnable, delayMs)
-        }
-
         val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
         if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
         val ringVol = am.getStreamVolume(AudioManager.STREAM_RING)
         if (ringVol <= 0) return
         val maxRingVol = am.getStreamMaxVolume(AudioManager.STREAM_RING).coerceAtLeast(1)
         val volumeScalar = (ringVol.toFloat() / maxRingVol.toFloat()).coerceIn(0f, 1f)
+
+        val token = sessionToken.incrementAndGet()
+        stopPlayerAndFocus(appCtx)
+        cancelPendingSilenceRunnables()
 
         scope.launch {
             val ringtoneUri = resolveRingtoneUri(appCtx, callerNumber, contactsRepository) ?: return@launch
@@ -204,6 +193,22 @@ object RingPriorityController {
                 am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             }
 
+            // Ensure STREAM_MUSIC is audible if the user's media volume is 0 while ring volume is on,
+            // saving the original level so stopPlayerAndFocus() restores it when ringing ends.
+            val currentMusicVol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            if (currentMusicVol <= 0) {
+                val maxMusicVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                val targetMusicVol = (maxMusicVol * volumeScalar).toInt().coerceIn(1, maxMusicVol)
+                try {
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, targetMusicVol, 0)
+                    savedMusicVolume = currentMusicVol
+                } catch (_: Throwable) {
+                    // If we cannot raise STREAM_MUSIC (e.g. DND restriction), keep Telecom ringing.
+                    stopPlayerAndFocus(appCtx)
+                    return
+                }
+            }
+
             val player = MediaPlayer().apply {
                 setAudioAttributes(attrs)
                 setDataSource(appCtx, uri)
@@ -214,6 +219,17 @@ object RingPriorityController {
                     if (sessionToken.get() == token) {
                         mp.setPreferredDevice(targetDevice)
                         mp.start()
+                        // Silence Telecom's ringer only after routed playback has actually started.
+                        silenceTelecomRinger(appCtx)
+                        listOf(120L, 300L).forEach { delayMs ->
+                            val runnable = Runnable {
+                                if (sessionToken.get() == token) {
+                                    silenceTelecomRinger(appCtx)
+                                }
+                            }
+                            pendingSilenceRunnables.add(runnable)
+                            mainHandler.postDelayed(runnable, delayMs)
+                        }
                     } else {
                         try { mp.release() } catch (_: Throwable) {}
                     }
@@ -253,6 +269,10 @@ object RingPriorityController {
 
         try {
             val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            savedMusicVolume?.let { origVol ->
+                savedMusicVolume = null
+                try { am?.setStreamVolume(AudioManager.STREAM_MUSIC, origVol, 0) } catch (_: Throwable) {}
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 activeAudioFocusRequest?.let { am?.abandonAudioFocusRequest(it) }
             } else {
