@@ -582,6 +582,7 @@ private fun RecordingSection(
     }
     val storageIcon = if (storageMode == AppPreferences.StorageMode.PRIVATE) Icons.Outlined.Lock else Icons.Outlined.Folder
 
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_recording), icon = Icons.Outlined.FiberManualRecord) {
         ListItem(
             leadingContent = {
@@ -747,6 +748,7 @@ private fun RecordingSection(
                 }
             }
         }
+    }
     }
 
     if (showFileNameFormatDialog) {
