@@ -78,6 +78,7 @@ fun ClassicSwipeToAnswer(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        val pillShape = rivoScaledPillShape()
         // Centered Quick Action Pills (Message, and optional Mute ringer)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -87,7 +88,7 @@ fun ClassicSwipeToAnswer(
             // Message quick-reply pill
             Surface(
                 onClick = onMessage,
-                shape = CircleShape,
+                shape = pillShape,
                 color = bgColor,
                 modifier = Modifier.height(45.dp).width(if (showMuteButton) 130.dp else 140.dp)
             ) {
@@ -106,7 +107,7 @@ fun ClassicSwipeToAnswer(
                 // Mute ringer pill
                 Surface(
                     onClick = onMute,
-                    shape = CircleShape,
+                    shape = pillShape,
                     color = bgColor,
                     modifier = Modifier.height(45.dp).width(130.dp)
                 ) {
@@ -156,7 +157,7 @@ fun ClassicSwipeToAnswer(
                 Box(
                     modifier = Modifier
                         .size((72 + answerFlash.value * 200).dp)
-                        .clip(CircleShape)
+                        .clip(pillShape)
                         .background(Color(0xFF43A047).copy(alpha = (1f - answerFlash.value * 0.5f).coerceIn(0f, 1f)))
                 )
             }
@@ -164,7 +165,7 @@ fun ClassicSwipeToAnswer(
                 Box(
                     modifier = Modifier
                         .size((72 + declineFlash.value * 200).dp)
-                        .clip(CircleShape)
+                        .clip(pillShape)
                         .background(Color(0xFFD32F2F).copy(alpha = (1f - declineFlash.value * 0.5f).coerceIn(0f, 1f)))
                 )
             }
@@ -219,8 +220,8 @@ fun ClassicSwipeToAnswer(
                 modifier = Modifier
                     .offset { IntOffset(0, offsetY.value.roundToInt()) }
                     .size(74.dp)
-                    .shadow(elevation = 8.dp, shape = CircleShape)
-                    .clip(CircleShape)
+                    .shadow(elevation = 8.dp, shape = pillShape)
+                    .clip(pillShape)
                     .background(resolvedHandleColor)
                     .alpha(handleAlpha)
                     .pointerInput(Unit) {

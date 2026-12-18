@@ -140,6 +140,7 @@ import com.ramcosta.composedestinations.generated.destinations.SpeedDialScreenDe
 import com.ramcosta.composedestinations.generated.destinations.AnswerStyleScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BiometricScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.StrangerModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CallLogsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CallerUIScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactInfoSettingsScreenDestination
@@ -414,6 +415,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Lock incoming call actions", "Require authentication to answer or reject incoming calls", "lock_call_actions", Icons.Default.Fingerprint, GsColorTeal, searchKeywords = "lock call actions incoming") { it.navigate(BiometricScreenDestination(highlightKey = "lock_call_actions")) },
         GlobalSettingsSearchEntry("Lock USSD code trigger", "Require authentication before triggering USSD or secret codes", "lock_ussd_trigger", Icons.Default.Dialpad, GsColorOrange, searchKeywords = "ussd secret code lock protection scope") { it.navigate(BiometricScreenDestination(highlightKey = "lock_ussd_trigger")) },
         GlobalSettingsSearchEntry("Lock outgoing call actions", "Require authentication before placing an outgoing call", "lock_outgoing_call_actions", Icons.Default.PhoneForwarded, GsColorTeal) { it.navigate(BiometricScreenDestination()) },
+        GlobalSettingsSearchEntry("Stranger Mode", "Authentication: Alternate unlock for a clean guest mode", "stranger_mode", Icons.Default.VisibilityOff, GsColorTeal) { it.navigate(StrangerModeScreenDestination) },
 
         // ── Interface screen ──────────────────────────────────────────────────────
         GlobalSettingsSearchEntry("Color Mode & AMOLED Mode", "Choose System, Light, or Dark mode and pure black/white AMOLED surfaces", "color_mode", Icons.Outlined.Palette, GsColorIndigo) { it.navigate(InterfaceScreenDestination()) },

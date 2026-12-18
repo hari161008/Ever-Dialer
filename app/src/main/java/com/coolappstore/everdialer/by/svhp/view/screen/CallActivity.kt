@@ -421,21 +421,32 @@ class CallActivity : FragmentActivity() {
                         if (hiddenIdsRaw.isBlank()) emptySet() else hiddenIdsRaw.split(",").filter { it.isNotBlank() }.toSet()
                     }
 
-                    val conferenceParticipantNames = remember(call, effectiveSession.updateTime) {
+                    val inStrangerMode = remember(settingsVersion) {
+                        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
+                    }
+                    fun maskForStranger(c: com.coolappstore.everdialer.by.svhp.modal.data.Contact?): com.coolappstore.everdialer.by.svhp.modal.data.Contact? {
+                        if (c == null) return null
+                        if (inStrangerMode && !com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, c)) {
+                            return null
+                        }
+                        return c
+                    }
+
+                    val conferenceParticipantNames = remember(call, effectiveSession.updateTime, inStrangerMode) {
                         if (call.children.isNotEmpty()) {
                             call.children.mapNotNull { child ->
                                 val n = child.details?.handle?.schemeSpecificPart?.let { android.net.Uri.decode(it) } ?: ""
                                 if (n.isNotEmpty()) {
-                                    val c = try { contactsRepo.getContactByNumber(n) } catch (_: Exception) { null }
+                                    val c = maskForStranger(try { contactsRepo.getContactByNumber(n) } catch (_: Exception) { null })
                                     c?.name ?: n
                                 } else null
                             }
                         } else emptyList()
                     }
 
-                    val initialContact = remember(number) {
+                    val initialContact = remember(number, inStrangerMode) {
                         if (number.isNotEmpty()) {
-                            try { contactsRepo.getContactByNumber(number) } catch (_: Exception) { null }
+                            maskForStranger(try { contactsRepo.getContactByNumber(number) } catch (_: Exception) { null })
                         } else null
                     }
                     val activeMultiCall = remember(call, effectiveSession.updateTime) {
@@ -454,26 +465,28 @@ class CallActivity : FragmentActivity() {
                     var confName2 by remember(confNum2) { mutableStateOf(activeMultiCall?.name2 ?: confNum2) }
                     var confPhoto2 by remember(confNum2) { mutableStateOf<String?>(null) }
 
-                    LaunchedEffect(confNum1) {
+                    LaunchedEffect(confNum1, inStrangerMode) {
                         if (confNum1.isNotEmpty()) {
-                            val c = try { contactsRepo.getContactByNumber(confNum1) } catch (_: Exception) { null }
+                            val c = maskForStranger(try { contactsRepo.getContactByNumber(confNum1) } catch (_: Exception) { null })
                             if (c != null) {
                                 confName1 = if (hideNames && c.id in hiddenIds) confNum1 else c.name
                                 confPhoto1 = if (hideNames && c.id in hiddenIds) null else c.photoUri
-                            } else if (confName1.isBlank()) {
+                            } else {
                                 confName1 = confNum1
+                                confPhoto1 = null
                             }
                         }
                     }
 
-                    LaunchedEffect(confNum2) {
+                    LaunchedEffect(confNum2, inStrangerMode) {
                         if (confNum2.isNotEmpty()) {
-                            val c = try { contactsRepo.getContactByNumber(confNum2) } catch (_: Exception) { null }
+                            val c = maskForStranger(try { contactsRepo.getContactByNumber(confNum2) } catch (_: Exception) { null })
                             if (c != null) {
                                 confName2 = if (hideNames && c.id in hiddenIds) confNum2 else c.name
                                 confPhoto2 = if (hideNames && c.id in hiddenIds) null else c.photoUri
-                            } else if (confName2.isBlank()) {
+                            } else {
                                 confName2 = confNum2
+                                confPhoto2 = null
                             }
                         }
                     }
@@ -502,9 +515,9 @@ class CallActivity : FragmentActivity() {
 
                     val heldCall = heldSession?.call
                     val heldNumber = heldCall?.details?.handle?.schemeSpecificPart ?: ""
-                    val initialHeldContact = remember(heldNumber) {
+                    val initialHeldContact = remember(heldNumber, inStrangerMode) {
                         if (heldNumber.isNotEmpty()) {
-                            try { contactsRepo.getContactByNumber(heldNumber) } catch (_: Exception) { null }
+                            maskForStranger(try { contactsRepo.getContactByNumber(heldNumber) } catch (_: Exception) { null })
                         } else null
                     }
                     var heldContactName by remember(heldNumber) {
@@ -525,9 +538,9 @@ class CallActivity : FragmentActivity() {
                     val incomingCall = incomingSession?.call
                     val incomingNumber = incomingCall?.details?.handle?.schemeSpecificPart ?: ""
                     val incomingSimSlot = remember(incomingCall, incomingSession?.updateTime, incomingCall?.details?.accountHandle) { getSimSlotForCall(this@CallActivity, incomingCall) }
-                    val initialIncomingContact = remember(incomingNumber) {
+                    val initialIncomingContact = remember(incomingNumber, inStrangerMode) {
                         if (incomingNumber.isNotEmpty()) {
-                            try { contactsRepo.getContactByNumber(incomingNumber) } catch (_: Exception) { null }
+                            maskForStranger(try { contactsRepo.getContactByNumber(incomingNumber) } catch (_: Exception) { null })
                         } else null
                     }
                     var incomingContactName by remember(incomingNumber) {
@@ -557,13 +570,14 @@ class CallActivity : FragmentActivity() {
                             photoUri = confPhoto1
                             contactId = null
                         } else if (number.isNotEmpty()) {
-                            val contact = contactsRepo.getContactByNumber(number)
+                            val contact = maskForStranger(contactsRepo.getContactByNumber(number))
                             if (contact != null) {
                                 contactName = if (hideNames && contact.id in hiddenIds) number else contact.name
                                 photoUri = if (hideNames && contact.id in hiddenIds) null else contact.photoUri
                                 contactId = contact.id
                             } else {
                                 contactName = number
+                                photoUri = null
                                 contactId = null
                             }
                         } else {
@@ -572,9 +586,9 @@ class CallActivity : FragmentActivity() {
                         }
                     }
 
-                    LaunchedEffect(heldNumber) {
+                    LaunchedEffect(heldNumber, inStrangerMode) {
                         if (heldNumber.isNotEmpty()) {
-                            val c = contactsRepo.getContactByNumber(heldNumber)
+                            val c = maskForStranger(contactsRepo.getContactByNumber(heldNumber))
                             if (c != null) {
                                 heldContactName = if (hideNames && c.id in hiddenIds) heldNumber else c.name
                                 heldPhotoUri = if (hideNames && c.id in hiddenIds) null else c.photoUri
@@ -588,12 +602,15 @@ class CallActivity : FragmentActivity() {
                         }
                     }
 
-                    LaunchedEffect(incomingNumber) {
+                    LaunchedEffect(incomingNumber, inStrangerMode) {
                         if (incomingNumber.isNotEmpty()) {
-                            val c = contactsRepo.getContactByNumber(incomingNumber)
+                            val c = maskForStranger(contactsRepo.getContactByNumber(incomingNumber))
                             if (c != null) {
                                 incomingContactName = if (hideNames && c.id in hiddenIds) incomingNumber else c.name
                                 incomingPhotoUri = if (hideNames && c.id in hiddenIds) null else c.photoUri
+                            } else {
+                                incomingContactName = incomingNumber
+                                incomingPhotoUri = null
                             }
                         }
                     }
@@ -946,6 +963,7 @@ private fun CallAvatar(
     phoneNumber: String,
     config: CallBackgroundConfig,
     hasCustomBg: Boolean,
+    colorfulAvatars: Boolean,
     controlBtnColor: Color,
     avatarSize: androidx.compose.ui.unit.Dp,
     iconSize: androidx.compose.ui.unit.Dp,
@@ -987,12 +1005,20 @@ private fun CallAvatar(
     val firstDisplayName = remember(contactName, isMultiCall) {
         if (isMultiCall && contactName.contains(" & ")) contactName.substringBefore(" & ").trim() else contactName
     }
-    val (callerAvatarBg, callerIconTint) = remember(firstDisplayName, phoneNumber) {
-        val key = firstDisplayName.ifBlank { phoneNumber }.ifBlank { "unknown" }
-        val base = com.coolappstore.everdialer.by.svhp.view.components.avatarColors[
-            kotlin.math.abs(key.hashCode()) % com.coolappstore.everdialer.by.svhp.view.components.avatarColors.size
-        ]
-        base to Color.White
+    val defaultContainerBg = MaterialTheme.colorScheme.secondaryContainer
+    val defaultContentTint = MaterialTheme.colorScheme.onSecondaryContainer
+    val (callerAvatarBg, callerIconTint) = remember(firstDisplayName, phoneNumber, colorfulAvatars, hasCustomBg, controlBtnColor, defaultContainerBg, defaultContentTint) {
+        if (colorfulAvatars) {
+            val key = firstDisplayName.ifBlank { phoneNumber }.ifBlank { "unknown" }
+            val base = com.coolappstore.everdialer.by.svhp.view.components.avatarColors[
+                kotlin.math.abs(key.hashCode()) % com.coolappstore.everdialer.by.svhp.view.components.avatarColors.size
+            ]
+            base to Color.White
+        } else if (hasCustomBg) {
+            controlBtnColor to Color.White.copy(alpha = 0.85f)
+        } else {
+            defaultContainerBg to defaultContentTint
+        }
     }
 
     val hasRealPfp = !photoUri.isNullOrEmpty()
@@ -1011,7 +1037,7 @@ private fun CallAvatar(
             .then(if (shouldAnimateRotation) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier)
             .clip(avatarShape)
             .then(
-                if (hasCustomBg) Modifier.background(controlBtnColor)
+                if (!colorfulAvatars && hasCustomBg) Modifier.background(controlBtnColor)
                 else Modifier.background(
                     Brush.radialGradient(
                         listOf(
@@ -1064,13 +1090,13 @@ private fun CallAvatar(
                             text = firstDisplayName.trim().take(1).uppercase(),
                             fontSize = (avatarSize.value * 0.35f).coerceIn(16f, 72f).sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = callerIconTint
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.9f),
+                            tint = if (!colorfulAvatars && hasCustomBg) Color.White.copy(alpha = 0.9f) else callerIconTint,
                             modifier = Modifier.size(iconSize * 0.75f)
                         )
                     }
@@ -1085,12 +1111,18 @@ private fun CallAvatar(
                 )
 
                 // Right Half - Person 2
-                val (caller2Bg, _) = remember(secondContactName, secondPhoneNumber) {
-                    val key = secondContactName?.ifBlank { null } ?: secondPhoneNumber?.ifBlank { "unknown" } ?: "unknown"
-                    val base = com.coolappstore.everdialer.by.svhp.view.components.avatarColors[
-                        kotlin.math.abs(key.hashCode()) % com.coolappstore.everdialer.by.svhp.view.components.avatarColors.size
-                    ]
-                    base to Color.White
+                val (caller2Bg, caller2Tint) = remember(secondContactName, secondPhoneNumber, colorfulAvatars, hasCustomBg, controlBtnColor, defaultContainerBg, defaultContentTint) {
+                    if (colorfulAvatars) {
+                        val key = secondContactName?.ifBlank { null } ?: secondPhoneNumber?.ifBlank { "unknown" } ?: "unknown"
+                        val base = com.coolappstore.everdialer.by.svhp.view.components.avatarColors[
+                            kotlin.math.abs(key.hashCode()) % com.coolappstore.everdialer.by.svhp.view.components.avatarColors.size
+                        ]
+                        base to Color.White
+                    } else if (hasCustomBg) {
+                        controlBtnColor to Color.White.copy(alpha = 0.9f)
+                    } else {
+                        defaultContainerBg to defaultContentTint
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -1112,13 +1144,13 @@ private fun CallAvatar(
                             text = secondContactName.trim().take(1).uppercase(),
                             fontSize = (avatarSize.value * 0.35f).coerceIn(16f, 72f).sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = caller2Tint
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.9f),
+                            tint = caller2Tint,
                             modifier = Modifier.size(iconSize * 0.75f)
                         )
                     }
@@ -1196,7 +1228,7 @@ private fun CallAvatar(
                 imageVector = Icons.Default.Person,
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.Center).size(iconSize),
-                tint = if (hasCustomBg) Color.White.copy(alpha = 0.85f) else callerIconTint
+                tint = callerIconTint
             )
         }
         }
@@ -2091,6 +2123,15 @@ fun ExpressiveCallScreen(
 
     val currentBgConfig = if (isIncomingMode) incomingBgConfig else ongoingBgConfig
     val hasCustomBg = currentBgConfig.hasCustomBg
+    val colorfulAvatars = remember(settingsVersion) {
+        prefs?.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true) ?: true
+    }
+    val callIconShape = remember(settingsVersion) {
+        prefs?.getIconShape() ?: com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.KEY_DEFAULT
+    }
+    val callIconShapeAnimate = remember(settingsVersion) {
+        prefs?.getIconShapeAnimate() ?: false
+    }
     val fontColorMode = currentBgConfig.fontColorMode
     val customFontColorInt = currentBgConfig.customFontColorInt
     val showContactPfp = currentBgConfig.showContactPfp
@@ -2578,6 +2619,7 @@ fun ExpressiveCallScreen(
                                     phoneNumber = phoneNumber,
                                     config = currentBgConfig,
                                     hasCustomBg = hasCustomBg,
+                                    colorfulAvatars = colorfulAvatars,
                                     controlBtnColor = controlBtnColor,
                                     avatarSize = lsAvatarSize,
                                     iconSize = lsIconSize,
@@ -2679,7 +2721,9 @@ fun ExpressiveCallScreen(
                                 ) {
                                     CompositionLocalProvider(
                                         LocalCallButtonElementSize provides elementSizeScale,
-                                        LocalCallButtonShowNames provides showElementNames
+                                        LocalCallButtonShowNames provides showElementNames,
+                                        LocalCallIconShape provides callIconShape,
+                                        LocalCallIconShapeAnimate provides callIconShapeAnimate
                                     ) {
                                         FeatureButtonsLayout(
                                             activeButtonIds = if (freeformEnabled) displayedButtonIds + CallButtonPrefs.ID_HANGUP else displayedButtonIds,
@@ -2699,9 +2743,10 @@ fun ExpressiveCallScreen(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
+                                    val appRoundnessLs = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                                     val endInteraction2 = remember { MutableInteractionSource() }
                                     val endPressed2 by endInteraction2.collectIsPressedAsState()
-                                    val endRadius2 by animateDpAsState(if (endPressed2) 16.dp else 32.dp, spring(stiffness = Spring.StiffnessMedium), label = "endRadius2")
+                                    val endRadius2 by animateDpAsState((appRoundnessLs * (if (endPressed2) 16f else 32f) / 28f).dp, spring(stiffness = Spring.StiffnessMedium), label = "endRadius2")
                                     Surface(
                                         onClick = { if (noteText.isNotBlank() && phoneNumber.isNotEmpty()) NoteManager.writeNote(context, contactName, phoneNumber, noteText); try { call.disconnect() } catch (_: Exception) {} },
                                         modifier = Modifier.fillMaxWidth(0.8f).heightIn(min = 56.dp).scale(if (endPressed2) 0.96f else 1f),
@@ -2892,6 +2937,7 @@ fun ExpressiveCallScreen(
                                 phoneNumber = phoneNumber,
                                 config = currentBgConfig,
                                 hasCustomBg = hasCustomBg,
+                                colorfulAvatars = colorfulAvatars,
                                 controlBtnColor = controlBtnColor,
                                 avatarSize = callAvatarSize,
                                 iconSize = callAvatarIconSize,
@@ -3040,12 +3086,13 @@ fun ExpressiveCallScreen(
                         val buttonRowSpacing = (10.dp + 26.dp * (ongoingContainerHeight - 0.6f)).coerceIn(6.dp, 40.dp)
                         val hangupSpacing = (12.dp + 30.dp * (ongoingContainerHeight - 0.6f)).coerceIn(8.dp, 46.dp)
 
+                        val ongoingContainerRadius = (LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (48f / 28f)).dp
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
                                 .defaultMinSize(minHeight = targetMinHeight)
-                                .clip(RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp)),
+                                .clip(RoundedCornerShape(topStart = ongoingContainerRadius, topEnd = ongoingContainerRadius)),
                             color = overlayColor
                         ) {
                             Column(
@@ -3058,7 +3105,9 @@ fun ExpressiveCallScreen(
                                 // Feature Buttons — order & visibility from Settings → Appearance → Caller UI
                                 CompositionLocalProvider(
                                     LocalCallButtonElementSize provides elementSizeScale,
-                                    LocalCallButtonShowNames provides showElementNames
+                                    LocalCallButtonShowNames provides showElementNames,
+                                    LocalCallIconShape provides callIconShape,
+                                    LocalCallIconShapeAnimate provides callIconShapeAnimate
                                 ) {
                                     FeatureButtonsLayout(
                                         activeButtonIds = if (freeformEnabled) displayedButtonIds + CallButtonPrefs.ID_HANGUP else displayedButtonIds,
@@ -3073,12 +3122,33 @@ fun ExpressiveCallScreen(
                                 Spacer(modifier = Modifier.height(hangupSpacing))
 
                                 // ── Hangup Button with configurable width ──────────────
+                                val appRoundnessEnd = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                                 val endInteraction = remember { MutableInteractionSource() }
                                 val endPressed by endInteraction.collectIsPressedAsState()
-                                val endRadius by animateDpAsState(if (endPressed) 16.dp else 32.dp, spring(stiffness = Spring.StiffnessMedium), label = "endRadius")
+                                val endRadius by animateDpAsState((appRoundnessEnd * (if (endPressed) 16f else 32f) / 28f).dp, spring(stiffness = Spring.StiffnessMedium), label = "endRadius")
 
                                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                     val isCircleHangup = hangupWidthFraction <= 0.1f
+                                    val isExpressiveHangup = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
+                                    val hangupDefaultShape = if (isCircleHangup) {
+                                        if (isExpressiveHangup) com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Sunny.toShape()
+                                        else com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape()
+                                    } else {
+                                        RoundedCornerShape(endRadius)
+                                    }
+                                    val hangupShapeKey = remember(callIconShape) {
+                                        com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.resolveShapeKey(callIconShape, "hang_up")
+                                    }
+                                    val hangupShape = if (isCircleHangup) {
+                                        com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.resolveShape(hangupShapeKey, hangupDefaultShape, 0.dp)
+                                    } else {
+                                        RoundedCornerShape(endRadius)
+                                    }
+                                    val shouldAnimateHangup = isCircleHangup && callIconShapeAnimate && (
+                                        com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.isExpressive(hangupShapeKey) ||
+                                            (hangupShapeKey == com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.KEY_DEFAULT && isExpressiveHangup)
+                                    )
+                                    val hangupRotationProvider = com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle.current
                                     Surface(
                                         onClick = {
                                             if (noteText.isNotBlank() && phoneNumber.isNotEmpty()) {
@@ -3086,23 +3156,22 @@ fun ExpressiveCallScreen(
                                             }
                                             try { call.disconnect() } catch (e: Exception) {}
                                         },
-                                        modifier = if (isCircleHangup) Modifier
+                                        modifier = (if (isCircleHangup) Modifier
                                             .size(76.dp)
                                             .scale(if (endPressed) 0.96f else 1f)
                                         else Modifier
                                             .fillMaxWidth(hangupWidthFraction.coerceIn(0.1f, 1.0f))
                                             .height(76.dp)
-                                            .scale(if (endPressed) 0.96f else 1f),
-                                        shape = if (com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()) {
-                                            if (isCircleHangup) com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Sunny.toShape()
-                                            else RoundedCornerShape(endRadius)
-                                        } else {
-                                            if (isCircleHangup) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(endRadius)
-                                        },
+                                            .scale(if (endPressed) 0.96f else 1f))
+                                            .then(if (shouldAnimateHangup) Modifier.graphicsLayer { rotationZ = hangupRotationProvider() } else Modifier),
+                                        shape = hangupShape,
                                         color = Color(0xFFD32F2F),
                                         interactionSource = endInteraction
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = if (shouldAnimateHangup) Modifier.graphicsLayer { rotationZ = -hangupRotationProvider() } else Modifier
+                                        ) {
                                             Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(32.dp))
                                         }
                                     }
@@ -3294,7 +3363,7 @@ fun ExpressiveCallScreen(
         if (redialJobActive && redialCountdown > 0) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(20f),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
                     modifier = Modifier.padding(24.dp).fillMaxWidth()
                 ) {
@@ -3322,8 +3391,9 @@ fun ExpressiveCallScreen(
                     .background(Color.Black.copy(alpha = 0.55f * dialpadAlpha)),
                 contentAlignment = Alignment.BottomCenter
             ) {
+                val sheetTopRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
                 Surface(
-                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                    shape = RoundedCornerShape(topStart = sheetTopRadius, topEnd = sheetTopRadius),
                     color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -3331,7 +3401,7 @@ fun ExpressiveCallScreen(
                 ) {
                     Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
                         Box(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
-                            Surface(shape = RoundedCornerShape(3.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.size(width = 36.dp, height = 4.dp)) {}
+                            Surface(shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(3f), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.size(width = 36.dp, height = 4.dp)) {}
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
@@ -3381,7 +3451,7 @@ fun ExpressiveCallScreen(
     if (showMessageAppPicker) {
         Dialog(onDismissRequest = { showMessageAppPicker = false }) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(24f),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -3409,7 +3479,7 @@ fun ExpressiveCallScreen(
                                 .padding(horizontal = 20.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(shape = CircleShape, color = color.copy(alpha = 0.15f), modifier = Modifier.size(36.dp)) {
+                            Surface(shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(), color = color.copy(alpha = 0.15f), modifier = Modifier.size(36.dp)) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         when (key) { "whatsapp" -> Icons.Default.Chat; "telegram" -> Icons.Default.Send; else -> Icons.Default.Sms },
@@ -3430,7 +3500,7 @@ fun ExpressiveCallScreen(
     if (showAudioSwitcherPopup) {
         Dialog(onDismissRequest = { showAudioSwitcherPopup = false }) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(24f),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
@@ -3441,7 +3511,7 @@ fun ExpressiveCallScreen(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                     ) {
                         Surface(
-                            shape = CircleShape,
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                             modifier = Modifier.size(36.dp)
                         ) {
@@ -3735,7 +3805,8 @@ private fun InCallDialPad(
                 row.forEach { (digit, letters) ->
                     val interaction = remember { MutableInteractionSource() }
                     val isPressed by interaction.collectIsPressedAsState()
-                    val keyRadius by animateDpAsState(if (isPressed) 14.dp else 22.dp, spring(stiffness = Spring.StiffnessMedium), label = "keyR")
+                    val appRoundnessKey = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                    val keyRadius by animateDpAsState((appRoundnessKey * (if (isPressed) 14f else 22f) / 28f).dp, spring(stiffness = Spring.StiffnessMedium), label = "keyR")
                     Surface(
                         onClick = { onDigit(digit) },
                         shape = RoundedCornerShape(keyRadius),
@@ -3758,7 +3829,7 @@ private fun InCallDialPad(
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.Center) {
             Surface(
                 onClick = onBackspace,
-                shape = RoundedCornerShape(22.dp),
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(22f),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth(0.5f).height(56.dp)
             ) {
@@ -3800,14 +3871,15 @@ private fun AddPersonSheet(
         }
     }
 
+    val addSheetTopRadius = LocalCardCornerRadius.current.value.coerceAtLeast(0f).dp
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = addSheetTopRadius, topEnd = addSheetTopRadius),
         containerColor = MaterialTheme.colorScheme.surface,
         dragHandle = {
             Box(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
-                Surface(shape = RoundedCornerShape(3.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.size(width = 36.dp, height = 4.dp)) {}
+                Surface(shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(3f), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.size(width = 36.dp, height = 4.dp)) {}
             }
         }
     ) {
@@ -3828,7 +3900,7 @@ private fun AddPersonSheet(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                     placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(if (selectedTab == 0) "Search call logs..." else "Search contacts...")) },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(16f),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -3850,7 +3922,7 @@ private fun AddPersonSheet(
                     )
                     Surface(
                         onClick = { selectedTab = index; searchQuery = "" },
-                        shape = RoundedCornerShape(50.dp),
+                        shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
                         color = tabColor,
                         modifier = Modifier.weight(1f)
                     ) {
@@ -3988,7 +4060,8 @@ private fun CompactDialPad(
                 row.forEach { (digit, letters) ->
                     val interaction = remember { MutableInteractionSource() }
                     val isPressed by interaction.collectIsPressedAsState()
-                    val keyRadius by animateDpAsState(if (isPressed) 14.dp else 22.dp, spring(stiffness = Spring.StiffnessMedium), label = "keyR")
+                    val appRoundnessCompact = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+                    val keyRadius by animateDpAsState((appRoundnessCompact * (if (isPressed) 14f else 22f) / 28f).dp, spring(stiffness = Spring.StiffnessMedium), label = "keyR")
                     Surface(
                         onClick = { onNumberChange(number + digit) },
                         shape = RoundedCornerShape(keyRadius),
@@ -4013,7 +4086,7 @@ private fun CompactDialPad(
         ) {
             Surface(
                 onClick = { if (number.isNotEmpty()) onNumberChange(number.dropLast(1)) },
-                shape = RoundedCornerShape(22.dp),
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(22f),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.weight(1f).height(52.dp)
             ) {
@@ -4023,7 +4096,7 @@ private fun CompactDialPad(
             }
             Surface(
                 onClick = onCall,
-                shape = RoundedCornerShape(22.dp),
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(22f),
                 color = if (number.isNotEmpty()) Color(0xFF4CAF50) else MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.weight(2f).height(52.dp)
             ) {
@@ -4043,6 +4116,8 @@ private fun CompactDialPad(
 // without threading extra parameters through every call site.
 val LocalCallButtonElementSize = compositionLocalOf { CallButtonPrefs.ELEMENT_SIZE_DEFAULT }
 val LocalCallButtonShowNames = compositionLocalOf { true }
+val LocalCallIconShape = compositionLocalOf { com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.KEY_DEFAULT }
+val LocalCallIconShapeAnimate = compositionLocalOf { false }
 
 @Composable
 fun AnimatedCallButton(
@@ -4062,12 +4137,16 @@ fun AnimatedCallButton(
     val isPressed by interaction.collectIsPressedAsState()
     val sizeScale = LocalCallButtonElementSize.current
     val showLabel = LocalCallButtonShowNames.current
+    val iconShape = LocalCallIconShape.current
+    val iconAnimate = LocalCallIconShapeAnimate.current
     val btnSize = (68.dp * sizeScale)
     val iconSize = (26.dp * sizeScale)
     val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
-    val radius by animateDpAsState(if (isPressed) 16.dp * sizeScale else 32.dp * sizeScale, spring(stiffness = Spring.StiffnessMedium), label = "btnRadius")
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val targetRadius = (appRoundness * (if (isPressed) 16f else 32f) / 28f * sizeScale).dp
+    val radius by animateDpAsState(targetRadius, spring(stiffness = Spring.StiffnessMedium), label = "btnRadius")
 
-    val buttonShape = if (isExpressive) {
+    val defaultShape = if (isExpressive) {
         val shapeHolder = when (label.lowercase().trim()) {
             "mute", "unmute" -> com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Sunny
             "speaker", "audio" -> com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Cookie9Sided
@@ -4082,16 +4161,38 @@ fun AnimatedCallButton(
         RoundedCornerShape(radius)
     }
 
+    val effectiveShapeKey = remember(iconShape, label) {
+        com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.resolveShapeKey(
+            iconShape,
+            label.lowercase().trim()
+        )
+    }
+    val buttonShape = com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.resolveShape(
+        effectiveShapeKey,
+        defaultShape,
+        0.dp
+    )
+    val isShapeExpressive = com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.isExpressive(effectiveShapeKey) ||
+        (effectiveShapeKey == com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.KEY_DEFAULT && isExpressive)
+    val shouldAnimate = iconAnimate && isShapeExpressive
+    val rotationAngleProvider = com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle.current
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.Center) {
             Surface(
                 onClick = onClick,
-                modifier = Modifier.size(btnSize).scale(if (isPressed) (if (isExpressive) 0.88f else 0.9f) else 1f),
+                modifier = Modifier
+                    .size(btnSize)
+                    .scale(if (isPressed) (if (isExpressive) 0.88f else 0.9f) else 1f)
+                    .then(if (shouldAnimate) Modifier.graphicsLayer { rotationZ = rotationAngleProvider() } else Modifier),
                 shape = buttonShape,
                 color = if (isActive) activeBtnColor else btnColor,
                 interactionSource = interaction
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = if (shouldAnimate) Modifier.graphicsLayer { rotationZ = -rotationAngleProvider() } else Modifier
+                ) {
                     Icon(icon, null, tint = if (isActive) activeFgColor else fgColor, modifier = Modifier.size(iconSize))
                 }
             }
@@ -4099,7 +4200,7 @@ fun AnimatedCallButton(
                 val arrowSize = (24.dp * sizeScale).coerceAtLeast(20.dp)
                 Surface(
                     onClick = { onDropdownClick?.invoke() ?: onClick() },
-                    shape = CircleShape,
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.surface),
                     modifier = Modifier
@@ -4142,7 +4243,7 @@ private fun PopupSwitcherOptionRow(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(16f),
         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -4151,7 +4252,7 @@ private fun PopupSwitcherOptionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = CircleShape,
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
                 color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.size(36.dp)
             ) {
@@ -4180,7 +4281,7 @@ private fun PopupSwitcherOptionRow(
             if (isSelected) {
                 Spacer(Modifier.width(8.dp))
                 Surface(
-                    shape = CircleShape,
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
                 ) {
@@ -4291,10 +4392,11 @@ fun NewSwipeToAnswer(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val pillShape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape()
             // Message quick-reply pill
             Surface(
                 onClick = onMessage,
-                shape = CircleShape,
+                shape = pillShape,
                 color = bgColor,
                 modifier = Modifier.height(45.dp).width(if (showMuteButton) 130.dp else 140.dp)
             ) {
@@ -4313,7 +4415,7 @@ fun NewSwipeToAnswer(
                 // Mute ringer pill
                 Surface(
                     onClick = onMute,
-                    shape = CircleShape,
+                    shape = pillShape,
                     color = bgColor,
                     modifier = Modifier.height(45.dp).width(130.dp)
                 ) {
@@ -4331,12 +4433,13 @@ fun NewSwipeToAnswer(
 
         // Swipe pill, with its recurring hint pulse layered above the solid background
         // but below the labels/handle, so it's actually visible on top of the pill.
+        val swipePillShape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape()
         Box(contentAlignment = Alignment.Center) {
             Box(
                 modifier = Modifier
                     .height(98.dp)
                     .fillMaxWidth(pillWidthFraction)
-                    .clip(CircleShape)
+                    .clip(swipePillShape)
                     .background(bgColor)
                     .onSizeChanged { pillWidthPx = it.width.toFloat() },
                 contentAlignment = Alignment.Center
@@ -4352,7 +4455,7 @@ fun NewSwipeToAnswer(
                 modifier = Modifier
                     .height(hintHeight)
                     .width((hintFullWidth.coerceAtLeast(0.dp)) * pulseGrowth)
-                    .clip(CircleShape)
+                    .clip(swipePillShape)
                     .background(pulseColor)
                     .alpha(pulseAlpha)
             )
@@ -4363,7 +4466,7 @@ fun NewSwipeToAnswer(
                     modifier = Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(answerFlash.value)
-                        .clip(CircleShape)
+                        .clip(swipePillShape)
                         .background(Color(0xFF43A047))
                         .align(Alignment.CenterEnd)
                 )
@@ -4374,7 +4477,7 @@ fun NewSwipeToAnswer(
                     modifier = Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(declineFlash.value)
-                        .clip(CircleShape)
+                        .clip(swipePillShape)
                         .background(Color(0xFFD32F2F))
                         .align(Alignment.CenterStart)
                 )
@@ -4413,7 +4516,7 @@ fun NewSwipeToAnswer(
                 modifier = Modifier
                     .absoluteOffset { IntOffset(offsetX.value.roundToInt(), 0) }
                     .size(72.dp)
-                    .clip(CircleShape)
+                    .clip(swipePillShape)
                     .background(resolvedHandleColor)
                     .alpha(handleAlpha)
                     .pointerInput(isRtl) {
@@ -4508,7 +4611,7 @@ private fun AutoRedialDialog(
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(28f),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
             modifier = Modifier.fillMaxWidth().scale(scale).alpha(alpha)
@@ -4520,7 +4623,7 @@ private fun AutoRedialDialog(
                 // Header
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(12f),
                         color = Color(0xFF2196F3).copy(alpha = 0.15f),
                         modifier = Modifier.size(44.dp)
                     ) {
@@ -4553,7 +4656,7 @@ private fun AutoRedialDialog(
                             readOnly = true,
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
                             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(14f),
                             colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
                         )
                         ExposedDropdownMenu(
@@ -4576,13 +4679,13 @@ private fun AutoRedialDialog(
 
                 // Buttons
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
+                    OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(12f)) {
                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
                     }
                     Button(
                         onClick = { onConfirm(selectedCount) },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(12f),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2196F3))
                     ) {
                         Icon(Icons.Default.Replay, null, modifier = Modifier.size(16.dp))
@@ -4603,16 +4706,17 @@ private fun FloatingCallNoteBox(
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val noteBoxShape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(32f)
     Surface(
         modifier = modifier
             .shadow(
                 elevation = 16.dp,
-                shape = RoundedCornerShape(32.dp),
+                shape = noteBoxShape,
                 ambientColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f),
                 spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
                 clip = false
             ),
-        shape = RoundedCornerShape(32.dp),
+        shape = noteBoxShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 8.dp,
         shadowElevation = 0.dp
@@ -4629,7 +4733,7 @@ private fun FloatingCallNoteBox(
                     modifier = Modifier.weight(1f)
                 ) {
                     Surface(
-                        shape = CircleShape,
+                        shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(42.dp)
                     ) {
@@ -4687,7 +4791,7 @@ private fun FloatingCallNoteBox(
                     )
                 },
                 textStyle = MaterialTheme.typography.bodyLarge,
-                shape = RoundedCornerShape(20.dp),
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(20f),
                 minLines = 4,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -4709,7 +4813,7 @@ private fun MaterialYouCallActionButton(
     label: String,
     containerColor: Color,
     contentColor: Color,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(24.dp),
+    shape: androidx.compose.ui.graphics.Shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(24f),
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -4727,7 +4831,7 @@ private fun MaterialYouCallActionButton(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(20.dp))
+            .clip(com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(20f))
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true, color = contentColor)
@@ -4795,7 +4899,7 @@ fun CallWaitingCard(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight()
-                .clip(RoundedCornerShape(36.dp)),
+                .clip(com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(36f)),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 10.dp,
             shadowElevation = 16.dp
@@ -4808,7 +4912,7 @@ fun CallWaitingCard(
             ) {
                 // Header chip with Dynamic Colors & Material You shape
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(20f),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     tonalElevation = 2.dp,
                     modifier = Modifier.padding(bottom = 18.dp)
@@ -4893,6 +4997,7 @@ fun CallWaitingCard(
                 Spacer(modifier = Modifier.height(28.dp))
 
                 // Action buttons: 3 options with Material You dynamic color scheme & expressive squircle shapes
+                val callWaitingBtnShape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(24f)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
@@ -4904,7 +5009,7 @@ fun CallWaitingCard(
                         label = "Decline",
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = callWaitingBtnShape,
                         onClick = {
                             performAppHaptic(context, "light")
                             onDecline()
@@ -4917,7 +5022,7 @@ fun CallWaitingCard(
                         label = "End & Answer",
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = callWaitingBtnShape,
                         onClick = {
                             performAppHaptic(context, "light")
                             onEndAndAnswer()
@@ -4930,7 +5035,7 @@ fun CallWaitingCard(
                         label = "Hold & Answer",
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = callWaitingBtnShape,
                         onClick = {
                             performAppHaptic(context, "light")
                             onHoldAndAnswer()
@@ -4957,8 +5062,9 @@ fun MaterialYouHeldCallBadge(
         label = "swapBadgeScale"
     )
 
+    val heldBadgeShape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(24f)
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = heldBadgeShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 4.dp,
         shadowElevation = if (isPressed) 1.dp else 4.dp,
@@ -4967,7 +5073,7 @@ fun MaterialYouHeldCallBadge(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(24.dp))
+            .clip(heldBadgeShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true, color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -4982,7 +5088,7 @@ fun MaterialYouHeldCallBadge(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
-                shape = CircleShape,
+                shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledPillShape(),
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(24.dp)
             ) {

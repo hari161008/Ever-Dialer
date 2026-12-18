@@ -18,10 +18,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,10 +40,44 @@ class CallLogViewModel(
     private val _allCallLogs = MutableStateFlow<List<CallLogEntry>>(
         CallLogsCache.getInMemoryCache() ?: emptyList()
     )
-    val allCallLogs: StateFlow<List<CallLogEntry>> = _allCallLogs.asStateFlow()
+    val allCallLogs: StateFlow<List<CallLogEntry>> = combine(
+        _allCallLogs,
+        prefs.settingsChanged
+    ) { logs, _ ->
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideCallLogsEnabled(prefs)
+        ) {
+            val cachedContacts = runCatching {
+                com.coolappstore.everdialer.by.svhp.controller.util.ContactsCache.read(getApplication())
+            }.getOrDefault(emptyList())
+            val allowedIds = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getAllowedContactIds(prefs)
+            val allowedNumbers = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getAllowedNumbersFromContacts(prefs, cachedContacts)
+            logs.mapNotNull { entry ->
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.sanitizeCallLogForStranger(
+                    prefs = prefs,
+                    entry = entry,
+                    allowedContactIds = allowedIds,
+                    allowedNumbers = allowedNumbers
+                )
+            }
+        } else {
+            logs
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, _allCallLogs.value)
 
     private val _blockedCallLogs = MutableStateFlow<List<CallLogEntry>>(emptyList())
-    val blockedCallLogs: StateFlow<List<CallLogEntry>> = _blockedCallLogs.asStateFlow()
+    val blockedCallLogs: StateFlow<List<CallLogEntry>> = combine(
+        _blockedCallLogs,
+        prefs.settingsChanged
+    ) { logs, _ ->
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideCallLogsEnabled(prefs)
+        ) {
+            emptyList()
+        } else {
+            logs
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, _blockedCallLogs.value)
 
     private val _selectedFilter = MutableStateFlow(CallLogFilter.All)
     val selectedFilter = _selectedFilter.asStateFlow()

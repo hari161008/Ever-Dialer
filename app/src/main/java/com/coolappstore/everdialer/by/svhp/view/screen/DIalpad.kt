@@ -811,10 +811,14 @@ fun DialPadContent(
         val t9Index: PrecomputedT9Index,
         val phones: List<DialpadIndexedPhone>
     )
-    val dialpadContactIndex = remember(allContacts, hiddenIdsRawForSearch) {
+    val dialpadContactIndex = remember(allContacts, hiddenIdsRawForSearch, settingsState) {
         val hiddenIds = if (hiddenIdsRawForSearch.isBlank()) emptySet()
         else hiddenIdsRawForSearch.split(",").filter { it.isNotBlank() }.toSet()
-        val visibleContacts = if (hiddenIds.isEmpty()) allContacts else allContacts.filter { it.id !in hiddenIds }
+        val inStranger = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
+        val visibleContacts = allContacts.filter { c ->
+            (hiddenIds.isEmpty() || c.id !in hiddenIds) &&
+                (!inStranger || com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, c))
+        }
         visibleContacts.map { c ->
             DialpadIndexedContact(
                 contact = c,
@@ -1121,11 +1125,25 @@ fun DialPadContent(
 
 
     var pendingAuthUssdCode by remember { mutableStateOf<String?>(null) }
+    var pendingStrangerExitAuth by remember { mutableStateOf(false) }
+
+    fun handleStrangerExitCodeTriggered() {
+        replaceNumber("")
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isRequireAuthOnExit(prefs)) {
+            pendingStrangerExitAuth = true
+        } else {
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.exitStrangerMode(prefs)
+            Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Exited Stranger Mode"), Toast.LENGTH_SHORT).show()
+        }
+    }
 
     fun executeSecretOrDial(cleanNum: String) {
         if (processSecretCodeIfNeeded(cleanNum)) {
             replaceNumber("")
             return
+        }
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)) {
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordCreatedNumber(prefs, cleanNum)
         }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
             val hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
@@ -1144,6 +1162,14 @@ fun DialPadContent(
     fun initiateCall(num: String) {
         val cleanNum = num.trim()
         if (cleanNum.isEmpty() || cleanNum == "Unknown") return
+        // Check Stranger Mode exit code
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)) {
+            val strangerExitCode = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getExitCode(prefs)
+            if (strangerExitCode.isNotEmpty() && cleanNum == strangerExitCode) {
+                handleStrangerExitCodeTriggered()
+                return
+            }
+        }
         // Check Contacts Hider secret code first
         val secretCode = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: ""
         if (secretCode.isNotEmpty() && cleanNum == secretCode) {
@@ -1190,6 +1216,9 @@ fun DialPadContent(
             replaceNumber("")
             return
         }
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)) {
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordCreatedNumber(prefs, cleanNum)
+        }
         val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
         val accounts = try { telecomManager?.callCapablePhoneAccounts } catch (_: Throwable) { null } ?: emptyList()
         val targetAccount = getPhoneAccountForSimSlot(context, accounts, simSlotIndex)
@@ -1205,6 +1234,13 @@ fun DialPadContent(
     fun initiateCallWithSim(num: String, simSlotIndex: Int) {
         val cleanNum = num.trim()
         if (cleanNum.isEmpty() || cleanNum == "Unknown") return
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)) {
+            val strangerExitCode = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getExitCode(prefs)
+            if (strangerExitCode.isNotEmpty() && cleanNum == strangerExitCode) {
+                handleStrangerExitCodeTriggered()
+                return
+            }
+        }
         val secretCode = prefs.getString(PreferenceManager.KEY_CONTACTS_HIDER_CODE, "") ?: ""
         if (secretCode.isNotEmpty() && cleanNum == secretCode) {
             replaceNumber("")
@@ -1217,6 +1253,24 @@ fun DialPadContent(
             return
         }
         executeWithSim(cleanNum, simSlotIndex)
+    }
+
+    if (pendingStrangerExitAuth) {
+        Dialog(
+            onDismissRequest = { pendingStrangerExitAuth = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            com.coolappstore.everdialer.by.svhp.view.screen.auth.AuthLockScreen(
+                title = "Exit Stranger Mode",
+                subtitle = "Verify your identity to exit Stranger Mode",
+                onSuccess = {
+                    pendingStrangerExitAuth = false
+                    com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.exitStrangerMode(prefs)
+                    Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Exited Stranger Mode"), Toast.LENGTH_SHORT).show()
+                },
+                onDismiss = { pendingStrangerExitAuth = false }
+            )
+        }
     }
 
     if (pendingAuthUssdCode != null) {

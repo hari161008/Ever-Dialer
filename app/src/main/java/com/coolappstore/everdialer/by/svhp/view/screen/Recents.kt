@@ -1120,13 +1120,16 @@ fun CallLogFullContent(
         }
 
         if (logs.isEmpty() && blockedLogs.isEmpty()) {
-            // Only show a spinner on the very first launch when no disk cache exists.
-            // On subsequent opens the disk cache fills instantly so this won't be seen.
+            val inStrangerMode = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
             var showSpinner by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                // Give the disk cache ~200ms to arrive; only show spinner if still empty
-                kotlinx.coroutines.delay(200)
-                showSpinner = true
+            LaunchedEffect(isFullHistoryLoaded, inStrangerMode) {
+                if (isFullHistoryLoaded || inStrangerMode) {
+                    showSpinner = false
+                } else {
+                    // Give the disk cache ~200ms to arrive; only show spinner if still empty
+                    kotlinx.coroutines.delay(200)
+                    showSpinner = true
+                }
             }
             if (isLandscape) {
                 com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
@@ -1138,6 +1141,14 @@ fun CallLogFullContent(
             if (showSpinner) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(modifier = Modifier.size(36.dp), strokeWidth = 3.dp)
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No call logs"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         } else {

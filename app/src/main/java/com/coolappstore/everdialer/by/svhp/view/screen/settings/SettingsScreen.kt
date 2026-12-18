@@ -1292,25 +1292,32 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     Column {
                         SectionLabel("Authentication")
                         RivoExpressiveCard {
-                            val biometricsType = remember(prefs.settingsChanged.collectAsState().value) {
-                                prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: ""
+                            val settingsVerAuth = prefs.settingsChanged.collectAsState().value
+                            val hideAuthInStranger = remember(settingsVerAuth) {
+                                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                                    com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideInSettingsEnabled(prefs)
                             }
-                            val biometricsLabel = when (biometricsType) {
-                                "system"   -> "System Biometrics"
-                                "pin"      -> "Custom PIN"
-                                "password" -> "Custom Password"
-                                "pattern"  -> "Custom Pattern"
-                                else       -> "Not configured"
+                            if (!hideAuthInStranger) {
+                                val biometricsType = remember(settingsVerAuth) {
+                                    prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: ""
+                                }
+                                val biometricsLabel = when (biometricsType) {
+                                    "system"   -> "System Biometrics"
+                                    "pin"      -> "Custom PIN"
+                                    "password" -> "Custom Password"
+                                    "pattern"  -> "Custom Pattern"
+                                    else       -> "Not configured"
+                                }
+                                RivoListItem(
+                                    headline   = "Authentication",
+                                    supporting = biometricsLabel,
+                                    leadingIcon = Icons.Default.Fingerprint,
+                                    iconContainerColor = Color(0xFF6750A4),
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("authentication", highlightedSettingKey) { highlightedSettingKey = null },
+                                    onClick = { navigator.navigate(BiometricScreenDestination()) }
+                                )
                             }
-                            RivoListItem(
-                                headline   = "Authentication",
-                                supporting = biometricsLabel,
-                                leadingIcon = Icons.Default.Fingerprint,
-                                iconContainerColor = Color(0xFF6750A4),
-                                trailingIcon = Icons.Default.ChevronRight,
-                                modifier = Modifier.settingsSearchHighlight("authentication", highlightedSettingKey) { highlightedSettingKey = null },
-                                onClick = { navigator.navigate(BiometricScreenDestination()) }
-                            )
                         }
                     }
                 }

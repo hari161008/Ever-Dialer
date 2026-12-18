@@ -49,6 +49,7 @@ fun AuthLockScreen(
     title: String = "Ever Dialer",
     subtitle: String = "Verify your identity to continue",
     onSuccess: () -> Unit,
+    onStrangerSuccess: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     canDismiss: Boolean = true,
     modifier: Modifier = Modifier
@@ -62,6 +63,9 @@ fun AuthLockScreen(
     val expectedPin = remember { prefs.getString(PreferenceManager.KEY_BIOMETRICS_PIN, "") ?: "" }
     val expectedPassword = remember { prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "" }
     val expectedPattern = remember { prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "" }
+    val strangerPin = remember(onStrangerSuccess) { if (onStrangerSuccess != null) prefs.getString(PreferenceManager.KEY_STRANGER_PIN, "") ?: "" else "" }
+    val strangerPassword = remember(onStrangerSuccess) { if (onStrangerSuccess != null) prefs.getString(PreferenceManager.KEY_STRANGER_PASSWORD, "") ?: "" else "" }
+    val strangerPattern = remember(onStrangerSuccess) { if (onStrangerSuccess != null) prefs.getString(PreferenceManager.KEY_STRANGER_PATTERN, "") ?: "" else "" }
     val isPatternVisible = remember { prefs.isPatternVisible() }
     val pinPadScramble = remember { prefs.isPinPadScramble() }
     val autoVerify = remember { prefs.isAutoVerify() }
@@ -184,14 +188,14 @@ fun AuthLockScreen(
             when (credential) {
                 "pin" -> {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .systemBarsPadding(),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         PinCredentialView(
                             isVerify = true,
                             expectedPin = expectedPin,
+                            alternateExpectedPin = strangerPin,
+                            onAlternateConfirm = onStrangerSuccess,
                             title = "Enter PIN",
                             showCloseButton = canDismiss,
                             scrambledDigits = scrambledDigits,
@@ -205,6 +209,7 @@ fun AuthLockScreen(
                                 onClick = { biometricPromptTrigger++ },
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
+                                    .navigationBarsPadding()
                                     .padding(bottom = 20.dp)
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -217,14 +222,14 @@ fun AuthLockScreen(
 
                 "pattern" -> {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .systemBarsPadding(),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         PatternCredentialView(
                             isVerify = true,
                             expectedPattern = expectedPattern,
+                            alternateExpectedPattern = strangerPattern,
+                            onAlternateConfirm = onStrangerSuccess,
                             isPatternVisible = isPatternVisible,
                             title = "Draw Pattern",
                             showCloseButton = canDismiss,
@@ -237,6 +242,7 @@ fun AuthLockScreen(
                                 onClick = { biometricPromptTrigger++ },
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
+                                    .navigationBarsPadding()
                                     .padding(bottom = 20.dp)
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -249,14 +255,14 @@ fun AuthLockScreen(
 
                 "password" -> {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .systemBarsPadding(),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         PasswordCredentialView(
                             isVerify = true,
                             expectedPassword = expectedPassword,
+                            alternateExpectedPassword = strangerPassword,
+                            onAlternateConfirm = onStrangerSuccess,
                             title = "Enter Password",
                             showCloseButton = canDismiss,
                             autoVerify = autoVerify,
@@ -269,6 +275,7 @@ fun AuthLockScreen(
                                 onClick = { biometricPromptTrigger++ },
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
+                                    .navigationBarsPadding()
                                     .padding(bottom = 20.dp)
                             ) {
                                 Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))

@@ -302,6 +302,10 @@ fun PatternCredentialView(
     modifier: Modifier = Modifier,
     isVerify: Boolean = false,
     expectedPattern: String = "",
+    alternateExpectedPattern: String = "",
+    onAlternateConfirm: (() -> Unit)? = null,
+    disallowedPattern: String = "",
+    disallowedErrorText: String = "Must be different from main pattern",
     isPatternVisible: Boolean = true,
     title: String = if (isVerify) "Draw Pattern" else "Set Pattern",
     showCloseButton: Boolean = true,
@@ -343,6 +347,9 @@ fun PatternCredentialView(
                 if (pattern == expectedPattern) {
                     triggerHapticSuccess(context)
                     onConfirm(pattern)
+                } else if (alternateExpectedPattern.isNotEmpty() && pattern == alternateExpectedPattern && onAlternateConfirm != null) {
+                    triggerHapticSuccess(context)
+                    onAlternateConfirm()
                 } else {
                     isError = true
                     statusText = "Incorrect pattern. Try again."
@@ -357,6 +364,19 @@ fun PatternCredentialView(
                 }
             }
             phase == 0 -> {
+                if (disallowedPattern.isNotEmpty() && pattern == disallowedPattern) {
+                    isError = true
+                    statusText = disallowedErrorText
+                    triggerShake()
+                    triggerHapticError(context)
+                    scope.launch {
+                        delay(750)
+                        isError = false
+                        clearTrigger++
+                        statusText = "Connect at least 4 dots"
+                    }
+                    return
+                }
                 firstPattern = pattern
                 phase = 1
                 clearTrigger++
@@ -742,6 +762,10 @@ fun PinCredentialView(
     modifier: Modifier = Modifier,
     isVerify: Boolean = false,
     expectedPin: String = "",
+    alternateExpectedPin: String = "",
+    onAlternateConfirm: (() -> Unit)? = null,
+    disallowedPin: String = "",
+    disallowedErrorText: String = "Must be different from main PIN",
     title: String = if (isVerify) "Enter PIN" else "Set PIN",
     showCloseButton: Boolean = true,
     scrambledDigits: List<Int>? = null,
@@ -772,11 +796,15 @@ fun PinCredentialView(
             val newPin = pin + d
             pin = newPin
             isError = false
-            if (isVerify && autoVerify && expectedPin.isNotEmpty() && newPin.length == expectedPin.length) {
-                if (newPin == expectedPin) {
+            if (isVerify && autoVerify && (expectedPin.isNotEmpty() || alternateExpectedPin.isNotEmpty())) {
+                val maxLen = maxOf(expectedPin.length, alternateExpectedPin.length)
+                if (expectedPin.isNotEmpty() && newPin == expectedPin) {
                     triggerHapticSuccess(context)
                     onConfirm(newPin)
-                } else {
+                } else if (alternateExpectedPin.isNotEmpty() && newPin == alternateExpectedPin && onAlternateConfirm != null) {
+                    triggerHapticSuccess(context)
+                    onAlternateConfirm()
+                } else if (newPin.length >= maxLen) {
                     pin = ""
                     isError = true
                     subtitleText = "Incorrect PIN. Try again."
@@ -817,6 +845,9 @@ fun PinCredentialView(
                 if (pin == expectedPin) {
                     triggerHapticSuccess(context)
                     onConfirm(pin)
+                } else if (alternateExpectedPin.isNotEmpty() && pin == alternateExpectedPin && onAlternateConfirm != null) {
+                    triggerHapticSuccess(context)
+                    onAlternateConfirm()
                 } else {
                     pin = ""
                     isError = true
@@ -831,6 +862,19 @@ fun PinCredentialView(
                 }
             }
             phase == 0 -> {
+                if (disallowedPin.isNotEmpty() && pin == disallowedPin) {
+                    pin = ""
+                    isError = true
+                    subtitleText = disallowedErrorText
+                    triggerShake()
+                    triggerHapticError(context)
+                    scope.launch {
+                        delay(800)
+                        isError = false
+                        subtitleText = "At least 4 digits"
+                    }
+                    return
+                }
                 firstPin = pin
                 pin = ""
                 phase = 1
@@ -965,6 +1009,10 @@ fun PasswordCredentialView(
     modifier: Modifier = Modifier,
     isVerify: Boolean = false,
     expectedPassword: String = "",
+    alternateExpectedPassword: String = "",
+    onAlternateConfirm: (() -> Unit)? = null,
+    disallowedPassword: String = "",
+    disallowedErrorText: String = "Must be different from main password",
     title: String = if (isVerify) "Enter Password" else "Set Password",
     showCloseButton: Boolean = true,
     autoVerify: Boolean = false,
@@ -1016,12 +1064,22 @@ fun PasswordCredentialView(
                 if (password == expectedPassword) {
                     triggerHapticSuccess(context)
                     onConfirm(password)
+                } else if (alternateExpectedPassword.isNotEmpty() && password == alternateExpectedPassword && onAlternateConfirm != null) {
+                    triggerHapticSuccess(context)
+                    onAlternateConfirm()
                 } else {
                     password = ""
                     errorText = "Incorrect password"
                     triggerShake()
                     triggerHapticError(context)
                 }
+            }
+            disallowedPassword.isNotEmpty() && password == disallowedPassword -> {
+                password = ""
+                confirmPassword = ""
+                errorText = disallowedErrorText
+                triggerShake()
+                triggerHapticError(context)
             }
             password.length < 4 -> {
                 password = ""
@@ -1124,11 +1182,15 @@ fun PasswordCredentialView(
                     onValueChange = {
                         password = it
                         errorText = ""
-                        if (isVerify && autoVerify && expectedPassword.isNotEmpty() && it.length == expectedPassword.length) {
-                            if (it == expectedPassword) {
+                        if (isVerify && autoVerify && (expectedPassword.isNotEmpty() || alternateExpectedPassword.isNotEmpty())) {
+                            val maxLen = maxOf(expectedPassword.length, alternateExpectedPassword.length)
+                            if (expectedPassword.isNotEmpty() && it == expectedPassword) {
                                 triggerHapticSuccess(context)
                                 onConfirm(it)
-                            } else {
+                            } else if (alternateExpectedPassword.isNotEmpty() && it == alternateExpectedPassword && onAlternateConfirm != null) {
+                                triggerHapticSuccess(context)
+                                onAlternateConfirm()
+                            } else if (it.length >= maxLen) {
                                 password = ""
                                 errorText = "Incorrect password"
                                 triggerShake()

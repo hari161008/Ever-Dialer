@@ -6,7 +6,11 @@ import java.io.File
 object NoteManager {
 
     fun getNotesDir(context: Context): File {
-        val dir = File(context.getExternalFilesDir(null), "Notes")
+        val isStrangerNotes = try {
+            val prefs = org.koin.core.context.GlobalContext.get().getOrNull<PreferenceManager>()
+            prefs != null && StrangerModeManager.isActive(prefs) && StrangerModeManager.isHideNotesEnabled(prefs)
+        } catch (_: Throwable) { false }
+        val dir = File(context.getExternalFilesDir(null), if (isStrangerNotes) "StrangerNotes" else "Notes")
         if (!dir.exists()) dir.mkdirs()
         return dir
     }

@@ -152,7 +152,16 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
             if (raw.isBlank()) emptySet() else raw.split(",").filter { it.isNotBlank() }.toSet()
         }
     }
-    val favorites = remember(allContacts, hiddenIds) { allContacts.filter { it.isFavorite && it.id !in hiddenIds } }
+    val favorites = remember(allContacts, hiddenIds, settingsVer) {
+        val inStranger = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
+        allContacts.filter { contact ->
+            contact.id !in hiddenIds && if (inStranger) {
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFavouriteVisible(prefs, contact)
+            } else {
+                contact.isFavorite
+            }
+        }
+    }
     val scope = rememberCoroutineScope()
 
     // Drag-to-reorder state — declared first so LaunchedEffect can reference draggedContactId

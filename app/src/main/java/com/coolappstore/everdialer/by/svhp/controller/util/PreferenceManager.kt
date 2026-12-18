@@ -2248,6 +2248,28 @@ class PreferenceManager(context: Context) {
         const val MISSED_CALL_PROVIDER_SYSTEM       = "system"
         const val MISSED_CALL_PROVIDER_EVER_DIALER  = "ever_dialer"
 
+        // Stranger Mode (secondary decoy/guest mode)
+        const val KEY_STRANGER_MODE_ACTIVE            = "stranger_mode_active"
+        const val KEY_STRANGER_PIN                    = "stranger_mode_pin"
+        const val KEY_STRANGER_PASSWORD               = "stranger_mode_password"
+        const val KEY_STRANGER_PATTERN                = "stranger_mode_pattern"
+        const val KEY_STRANGER_ALLOWED_CONTACT_IDS    = "stranger_mode_allowed_contact_ids"
+        const val KEY_STRANGER_CREATED_CONTACT_IDS    = "stranger_mode_created_contact_ids"
+        const val KEY_STRANGER_CREATED_NUMBERS        = "stranger_mode_created_numbers"
+        const val KEY_STRANGER_FAVOURITE_IDS          = "stranger_mode_favourite_ids"
+        const val KEY_STRANGER_SESSION_START_TS       = "stranger_mode_session_start_ts"
+        const val KEY_STRANGER_ERASE_ON_CLOSE         = "stranger_mode_erase_on_close"
+        const val KEY_STRANGER_REAUTH_EVERY_OPEN      = "stranger_mode_reauth_every_open"
+        const val KEY_STRANGER_EXIT_CODE              = "stranger_mode_exit_code"
+        const val KEY_STRANGER_REQUIRE_AUTH_ON_EXIT   = "stranger_mode_require_auth_on_exit"
+        const val KEY_STRANGER_HIDE_CALL_LOGS         = "stranger_mode_hide_call_logs"
+        const val KEY_STRANGER_HIDE_FAVOURITES        = "stranger_mode_hide_favourites"
+        const val KEY_STRANGER_HIDE_NOTES             = "stranger_mode_hide_notes"
+        const val KEY_STRANGER_HIDE_HIDDEN_CONTACTS   = "stranger_mode_hide_hidden_contacts"
+        const val KEY_STRANGER_HIDE_IN_SETTINGS       = "stranger_mode_hide_in_settings"
+        const val KEY_STRANGER_HIDE_SMS               = "stranger_mode_hide_sms"
+        const val KEY_STRANGER_MASK_CALLER_NAMES      = "stranger_mode_mask_caller_names"
+
         // Missed Call Popup (display over other apps)
         const val KEY_MISSED_CALL_POPUP_ENABLED    = "missed_call_popup_enabled"
         const val KEY_ALWAYS_SHOW_MISSED_CALL_POPUP_AFTER_CALL_END = "always_show_missed_call_popup_after_call_end"

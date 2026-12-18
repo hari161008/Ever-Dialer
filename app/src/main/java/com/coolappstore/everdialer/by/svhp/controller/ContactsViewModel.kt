@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -101,6 +102,11 @@ class ContactsViewModel(
             fetchAvailableAccounts()
         }
         ensureContentObservers()
+        viewModelScope.launch {
+            prefs.settingsChanged.drop(1).collect {
+                updateDisplayedContacts()
+            }
+        }
     }
 
     fun fetchContactGroups(syncSystemGroups: Boolean = false) {
@@ -410,27 +416,31 @@ class ContactsViewModel(
         val groupId = _selectedGroupId.value
         val sessionKey = _selectedAccountKey.value
         val hiddenIds = ContactsHiderManager.getHiddenIds(prefs)
+        val inStranger = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
+        val strangerFilter: (Contact) -> Boolean = { contact ->
+            !inStranger || com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, contact)
+        }
 
         if (groupId != null) {
             if (groupId == GROUP_ID_UNGROUPED) {
                 val allGroups = _contactGroups.value.ifEmpty { prefs.getContactGroups() }
                 val allGroupedIds = allGroups.flatMap { it.contactIds }.toSet()
-                _displayedContacts.value = baseContacts.filter { it.id !in allGroupedIds && (hiddenIds.isEmpty() || it.id !in hiddenIds) }
+                _displayedContacts.value = baseContacts.filter { it.id !in allGroupedIds && (hiddenIds.isEmpty() || it.id !in hiddenIds) && strangerFilter(it) }
             } else {
                 val group = _contactGroups.value.find { it.id == groupId } ?: prefs.getContactGroups().find { it.id == groupId }
                 val groupContactIds = group?.contactIds?.toSet() ?: emptySet()
-                _displayedContacts.value = baseContacts.filter { it.id in groupContactIds && (hiddenIds.isEmpty() || it.id !in hiddenIds) }
+                _displayedContacts.value = baseContacts.filter { it.id in groupContactIds && (hiddenIds.isEmpty() || it.id !in hiddenIds) && strangerFilter(it) }
             }
         } else if (sessionKey != null) {
             viewModelScope.launch(Dispatchers.IO) {
                 val raw = contactsRepo.getContacts(setOf(sessionKey))
                 val backedUp = ContactsHiderManager.getBackedUpContacts(prefs).values.toList()
                 val merged = (raw + backedUp).distinctBy { it.id }
-                val filtered = if (hiddenIds.isEmpty()) merged else merged.filter { it.id !in hiddenIds }
+                val filtered = merged.filter { (hiddenIds.isEmpty() || it.id !in hiddenIds) && strangerFilter(it) }
                 _displayedContacts.value = filtered
             }
         } else {
-            _displayedContacts.value = if (hiddenIds.isEmpty()) baseContacts else baseContacts.filter { it.id !in hiddenIds }
+            _displayedContacts.value = baseContacts.filter { (hiddenIds.isEmpty() || it.id !in hiddenIds) && strangerFilter(it) }
         }
     }
 
@@ -528,6 +538,12 @@ class ContactsViewModel(
 
     fun toggleFavorite(contact: Contact) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideFavouritesEnabled(prefs)
+            ) {
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.toggleStrangerFavourite(prefs, contact.id)
+                return@launch
+            }
             contactsRepo.toggleFavorite(contact.id, !contact.isFavorite)
             fetchContacts()
         }
@@ -550,6 +566,14 @@ class ContactsViewModel(
                 ContactsCache.write(getApplication(), updated)
             }
             contactsRepo.saveContact(contact, accountType, accountName, updateAllAccounts, originalContact)
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)) {
+                if (contact.id.isNotEmpty() && contact.id != "0") {
+                    com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordCreatedContactId(prefs, contact.id)
+                }
+                contact.phoneNumbers.forEach { num ->
+                    com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordCreatedNumber(prefs, num)
+                }
+            }
             invalidateCallLogs()
             fetchContacts()
         }

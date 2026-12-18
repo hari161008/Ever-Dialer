@@ -314,7 +314,17 @@ open class MainActivity : FragmentActivity() {
 
         val biometricType = prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: ""
         val appLockEnabled = prefs.getBoolean(PreferenceManager.KEY_BIOMETRICS_APP_LOCK, false)
-        isAppUnlocked = !(biometricType.isNotEmpty() && appLockEnabled)
+        if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)) {
+            val hasExitCode = com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.getExitCode(prefs).isNotEmpty()
+            if (!hasExitCode) {
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.exitStrangerMode(prefs)
+                isAppUnlocked = !(biometricType.isNotEmpty() && appLockEnabled)
+            } else {
+                isAppUnlocked = true
+            }
+        } else {
+            isAppUnlocked = !(biometricType.isNotEmpty() && appLockEnabled)
+        }
 
         if (currentStandaloneMode == StandaloneAppMode.NONE) {
             val hasBasicPermissions = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED &&
@@ -389,17 +399,17 @@ open class MainActivity : FragmentActivity() {
                     }
                 }
 
-                val infiniteTransition = rememberInfiniteTransition(label = "globalPfpRotation")
-                val rot = infiniteTransition.animateFloat(
-                    initialValue = 0f,
-                    targetValue = 360f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 14000, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart
-                    ),
-                    label = "globalPfpAngle"
-                )
-                val globalPfpRotationAngle: () -> Float = remember(rot) { { rot.value } }
+                var globalRotationAngle by remember {
+                    mutableFloatStateOf(((android.os.SystemClock.uptimeMillis() % 14000L) / 14000f) * 360f)
+                }
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        withFrameMillis {
+                            globalRotationAngle = ((android.os.SystemClock.uptimeMillis() % 14000L) / 14000f) * 360f
+                        }
+                    }
+                }
+                val globalPfpRotationAngle: () -> Float = remember { { globalRotationAngle } }
 
                 CompositionLocalProvider(
                     com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle provides globalPfpRotationAngle,
@@ -1232,12 +1242,23 @@ open class MainActivity : FragmentActivity() {
                                 title = lockTitle,
                                 subtitle = if (callAuthRequired) "Verify your identity to place call" else "Verify your identity to continue",
                                 onSuccess = {
+                                    if (!callAuthRequired) {
+                                        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.exitStrangerMode(prefs)
+                                    }
                                     isAppUnlocked = true
                                     callAuthRequired = false
                                     val action = pendingDirectCallAction
                                     pendingDirectCallAction = null
                                     action?.invoke()
                                 },
+                                onStrangerSuccess = if (!callAuthRequired) {
+                                    {
+                                        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.enterStrangerMode(prefs)
+                                        isAppUnlocked = true
+                                        callAuthRequired = false
+                                        pendingDirectCallAction = null
+                                    }
+                                } else null,
                                 onDismiss = {
                                     pendingDirectCallAction = null
                                     callAuthRequired = false
@@ -1961,6 +1982,14 @@ open class MainActivity : FragmentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        try {
+            val prefs = org.koin.core.context.GlobalContext.get().get<PreferenceManager>()
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isEraseOnCloseEnabled(prefs)
+            ) {
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.eraseStrangerSessionData(this, prefs)
+            }
+        } catch (_: Throwable) {}
         synchronized(resumedActivities) {
             resumedActivities.remove(this)
         }
