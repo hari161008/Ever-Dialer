@@ -2249,6 +2249,7 @@ class PreferenceManager(context: Context) {
         const val MISSED_CALL_PROVIDER_EVER_DIALER  = "ever_dialer"
 
         // Stranger Mode (secondary decoy/guest mode)
+        const val KEY_STRANGER_ENABLED                = "stranger_mode_enabled"
         const val KEY_STRANGER_MODE_ACTIVE            = "stranger_mode_active"
         const val KEY_STRANGER_PIN                    = "stranger_mode_pin"
         const val KEY_STRANGER_PASSWORD               = "stranger_mode_password"
@@ -2261,6 +2262,7 @@ class PreferenceManager(context: Context) {
         const val KEY_STRANGER_ERASE_ON_CLOSE         = "stranger_mode_erase_on_close"
         const val KEY_STRANGER_REAUTH_EVERY_OPEN      = "stranger_mode_reauth_every_open"
         const val KEY_STRANGER_EXIT_CODE              = "stranger_mode_exit_code"
+        const val KEY_STRANGER_ENTER_CODE             = "stranger_mode_enter_code"
         const val KEY_STRANGER_REQUIRE_AUTH_ON_EXIT   = "stranger_mode_require_auth_on_exit"
         const val KEY_STRANGER_HIDE_CALL_LOGS         = "stranger_mode_hide_call_logs"
         const val KEY_STRANGER_HIDE_FAVOURITES        = "stranger_mode_hide_favourites"
@@ -2268,6 +2270,16 @@ class PreferenceManager(context: Context) {
         const val KEY_STRANGER_HIDE_HIDDEN_CONTACTS   = "stranger_mode_hide_hidden_contacts"
         const val KEY_STRANGER_HIDE_IN_SETTINGS       = "stranger_mode_hide_in_settings"
         const val KEY_STRANGER_HIDE_SMS               = "stranger_mode_hide_sms"
+        const val KEY_STRANGER_HIDE_EXISTING_CHAT_MESSAGES = "stranger_mode_hide_existing_chat_messages"
+        const val KEY_STRANGER_HIDE_RECORDER          = "stranger_mode_hide_recorder"
+        const val KEY_STRANGER_HIDE_SETTINGS_ICON     = "stranger_mode_hide_settings_icon"
+        const val KEY_STRANGER_FAKE_DELETE            = "stranger_mode_fake_delete"
+        const val KEY_STRANGER_FAKE_DELETED_CALL_KEYS = "stranger_mode_fake_deleted_call_keys"
+        const val KEY_STRANGER_FAKE_DELETED_CONTACT_IDS = "stranger_mode_fake_deleted_contact_ids"
+        const val KEY_STRANGER_FAKE_DELETED_SMS_THREADS = "stranger_mode_fake_deleted_sms_threads"
+        const val KEY_STRANGER_FAKE_DELETED_SMS_MSGS  = "stranger_mode_fake_deleted_sms_msgs"
+        const val KEY_STRANGER_CREATED_SMS_THREADS    = "stranger_mode_created_sms_threads"
+        const val KEY_STRANGER_ACTIVITY_LOGS          = "stranger_mode_activity_logs"
         const val KEY_STRANGER_MASK_CALLER_NAMES      = "stranger_mode_mask_caller_names"
 
         // Missed Call Popup (display over other apps)

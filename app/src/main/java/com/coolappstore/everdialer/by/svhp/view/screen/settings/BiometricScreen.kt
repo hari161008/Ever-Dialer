@@ -316,33 +316,6 @@ fun BiometricScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
             }
             }
 
-            // ── Stranger Mode Container (below Unlock Methods) ────────────────
-            val isStrangerConfigured = remember(settingsVer) {
-                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isConfigured(prefs)
-            }
-            val isMainAuthSet = remember(settingsVer, biometricsType) {
-                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isMainAuthConfigured(prefs)
-            }
-            RivoScrollAnimatedItem {
-                RivoExpressiveCard {
-                    RivoListItem(
-                        headline = "Stranger Mode",
-                        supporting = when {
-                            !isMainAuthSet -> "Set up a main unlock method first"
-                            isStrangerConfigured -> "Configured • Alternate unlock hides personal data"
-                            else -> "Use an alternate unlock to show a clean guest screen"
-                        },
-                        leadingIcon = Icons.Default.VisibilityOff,
-                        iconContainerColor = Color(0xFF009688),
-                        trailingIcon = Icons.Default.ChevronRight,
-                        modifier = Modifier.settingsSearchHighlight("stranger_mode", highlightedKey) { highlightedKey = null },
-                        onClick = {
-                            navigator.navigate(com.ramcosta.composedestinations.generated.destinations.StrangerModeScreenDestination)
-                        }
-                    )
-                }
-            }
-
             // ── Separate Container for Credential Options ──
             val activeMethod = if (biometricsType == "system") backupType.ifEmpty { "pin" } else biometricsType
             RivoScrollAnimatedItem {

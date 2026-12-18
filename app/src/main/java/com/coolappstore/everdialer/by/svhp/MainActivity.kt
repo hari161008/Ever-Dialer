@@ -866,9 +866,20 @@ open class MainActivity : FragmentActivity() {
                             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
                         }
                     }
+                    val isStrangerActiveMain = remember(settingsVer) {
+                        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs2)
+                    }
                     val showNotesRail = remember(settingsVer) { prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true) }
-                    val showRecordingsRail = remember(settingsVer) {
-                        AppFeatures.isCallRecorderAvailable && prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+                    val showRecordingsRail = remember(settingsVer, isStrangerActiveMain) {
+                        AppFeatures.isCallRecorderAvailable &&
+                            prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true) &&
+                            !(isStrangerActiveMain && com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideRecorderEnabled(prefs2))
+                    }
+                    val hideSettingsInRail = remember(settingsVer, isStrangerActiveMain) {
+                        isStrangerActiveMain && (
+                            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideSettingsIconEnabled(prefs2) ||
+                                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideInSettingsEnabled(prefs2)
+                        )
                     }
 
                     fun navTo(route: String) {
@@ -1127,29 +1138,31 @@ open class MainActivity : FragmentActivity() {
                                             }
                                         }
 
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(horizontal = 8.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                                        )
+                                        if (!hideSettingsInRail) {
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = 8.dp),
+                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                            )
 
-                                        RailItem(
-                                            // Compare only the path portion of the route (before any "?" query
-                                            // args) — Recordings' own route params like "openedFromSettings"
-                                            // contain the substring "settings" too, which used to falsely
-                                            // highlight this icon while just sitting on the Recordings tab.
-                                            selected = currentDest?.hierarchy?.any {
-                                                it.route?.substringBefore("?")?.contains("settings", ignoreCase = true) == true
-                                            } == true,
-                                            icon = { _ -> Icon(Icons.Default.Tune, "Settings", modifier = Modifier.size(24.dp)) },
-                                            label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Settings", railAppLang),
-                                            paddingStart = railPaddingStart,
-                                            paddingEnd = railPaddingEnd,
-                                            onClick = { navTo(com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination().route) },
-                                            onLongClick = {
-                                                doHaptic()
-                                                showTabSectionsDialog = true
-                                            }
-                                        )
+                                            RailItem(
+                                                // Compare only the path portion of the route (before any "?" query
+                                                // args) — Recordings' own route params like "openedFromSettings"
+                                                // contain the substring "settings" too, which used to falsely
+                                                // highlight this icon while just sitting on the Recordings tab.
+                                                selected = currentDest?.hierarchy?.any {
+                                                    it.route?.substringBefore("?")?.contains("settings", ignoreCase = true) == true
+                                                } == true,
+                                                icon = { _ -> Icon(Icons.Default.Tune, "Settings", modifier = Modifier.size(24.dp)) },
+                                                label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Settings", railAppLang),
+                                                paddingStart = railPaddingStart,
+                                                paddingEnd = railPaddingEnd,
+                                                onClick = { navTo(com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination().route) },
+                                                onLongClick = {
+                                                    doHaptic()
+                                                    showTabSectionsDialog = true
+                                                }
+                                            )
+                                        }
                                     }
 
                                     if (canRailScroll && scrollIndication) {
@@ -1251,7 +1264,7 @@ open class MainActivity : FragmentActivity() {
                                     pendingDirectCallAction = null
                                     action?.invoke()
                                 },
-                                onStrangerSuccess = if (!callAuthRequired) {
+                                onStrangerSuccess = if (!callAuthRequired && com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isEnabled(prefs)) {
                                     {
                                         com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.enterStrangerMode(prefs)
                                         isAppUnlocked = true

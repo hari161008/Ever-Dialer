@@ -2,7 +2,16 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 import android.content.Context
 import com.coolappstore.everdialer.by.svhp.modal.data.Contact
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
+
+data class StrangerActivityLog(
+    val timestamp: Long,
+    val type: String,
+    val title: String,
+    val detail: String = ""
+)
 
 /**
  * Central manager for Stranger Mode (secondary decoy/guest mode).
@@ -13,8 +22,18 @@ import java.io.File
  */
 object StrangerModeManager {
 
+    fun isEnabled(prefs: PreferenceManager): Boolean =
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_ENABLED, true)
+
+    fun setEnabled(prefs: PreferenceManager, enabled: Boolean) {
+        prefs.setBoolean(PreferenceManager.KEY_STRANGER_ENABLED, enabled)
+        if (!enabled) {
+            exitStrangerMode(prefs)
+        }
+    }
+
     fun isActive(prefs: PreferenceManager): Boolean =
-        prefs.getBoolean(PreferenceManager.KEY_STRANGER_MODE_ACTIVE, false)
+        isEnabled(prefs) && prefs.getBoolean(PreferenceManager.KEY_STRANGER_MODE_ACTIVE, false)
 
     /**
      * Resolves the active main credential type ("pin", "password", "pattern", or "").
@@ -64,20 +83,30 @@ object StrangerModeManager {
     }
 
     fun isConfigured(prefs: PreferenceManager): Boolean {
+        if (getEnterCode(prefs).isNotEmpty()) return true
         val type = getMainCredentialType(prefs)
         if (type.isEmpty()) return false
         return getStrangerCredentialValue(prefs, type).isNotEmpty()
     }
 
     fun enterStrangerMode(prefs: PreferenceManager) {
+        if (!isEnabled(prefs)) return
+        val wasActive = isActive(prefs)
         prefs.setBoolean(PreferenceManager.KEY_STRANGER_MODE_ACTIVE, true)
         if (prefs.getLong(PreferenceManager.KEY_STRANGER_SESSION_START_TS, 0L) == 0L) {
             prefs.setLong(PreferenceManager.KEY_STRANGER_SESSION_START_TS, System.currentTimeMillis())
         }
+        if (!wasActive) {
+            recordActivity(prefs, "session", "Entered Stranger Mode")
+        }
     }
 
     fun exitStrangerMode(prefs: PreferenceManager) {
+        val wasActive = isActive(prefs)
         prefs.setBoolean(PreferenceManager.KEY_STRANGER_MODE_ACTIVE, false)
+        if (wasActive) {
+            recordActivity(prefs, "session", "Exited Stranger Mode")
+        }
     }
 
     fun isEraseOnCloseEnabled(prefs: PreferenceManager): Boolean =
@@ -104,11 +133,26 @@ object StrangerModeManager {
     fun isHideSmsEnabled(prefs: PreferenceManager): Boolean =
         prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_SMS, true)
 
+    fun isHideExistingChatMessagesEnabled(prefs: PreferenceManager): Boolean =
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_EXISTING_CHAT_MESSAGES, true)
+
+    fun isHideRecorderEnabled(prefs: PreferenceManager): Boolean =
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_RECORDER, false)
+
+    fun isHideSettingsIconEnabled(prefs: PreferenceManager): Boolean =
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_HIDE_SETTINGS_ICON, false)
+
+    fun isFakeDeleteEnabled(prefs: PreferenceManager): Boolean =
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_FAKE_DELETE, true)
+
     fun isMaskCallerNamesEnabled(prefs: PreferenceManager): Boolean =
         prefs.getBoolean(PreferenceManager.KEY_STRANGER_MASK_CALLER_NAMES, false)
 
     fun getExitCode(prefs: PreferenceManager): String =
         prefs.getString(PreferenceManager.KEY_STRANGER_EXIT_CODE, "") ?: ""
+
+    fun getEnterCode(prefs: PreferenceManager): String =
+        prefs.getString(PreferenceManager.KEY_STRANGER_ENTER_CODE, "") ?: ""
 
     fun isRequireAuthOnExit(prefs: PreferenceManager): Boolean =
         prefs.getBoolean(PreferenceManager.KEY_STRANGER_REQUIRE_AUTH_ON_EXIT, false)
@@ -185,6 +229,11 @@ object StrangerModeManager {
         prefs.setString(PreferenceManager.KEY_STRANGER_CREATED_CONTACT_IDS, "")
         prefs.setString(PreferenceManager.KEY_STRANGER_CREATED_NUMBERS, "")
         prefs.setString(PreferenceManager.KEY_STRANGER_FAVOURITE_IDS, "")
+        prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_DELETED_CALL_KEYS, "")
+        prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_DELETED_CONTACT_IDS, "")
+        prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_THREADS, "")
+        prefs.setString(PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_MSGS, "")
+        prefs.setString(PreferenceManager.KEY_STRANGER_CREATED_SMS_THREADS, "")
         try {
             val strangerNotesDir = File(context.getExternalFilesDir(null), "StrangerNotes")
             if (strangerNotesDir.exists()) {
@@ -196,6 +245,7 @@ object StrangerModeManager {
 
     fun isContactVisible(prefs: PreferenceManager, contact: Contact): Boolean {
         if (!isActive(prefs)) return true
+        if (contact.id in getFakeDeletedContactIds(prefs)) return false
         if (isHideHiddenContactsEnabled(prefs)) {
             val hiddenIds = ContactsHiderManager.getHiddenIds(prefs)
             if (contact.id in hiddenIds) return false
@@ -203,6 +253,102 @@ object StrangerModeManager {
         if (contact.id in getAllowedContactIds(prefs)) return true
         if (contact.id in getCreatedContactIds(prefs)) return true
         return false
+    }
+
+    // ── Fake Delete Helpers ──────────────────────────────────────────────────
+
+    private fun readStringSet(prefs: PreferenceManager, key: String): Set<String> {
+        val raw = prefs.getString(key, "") ?: ""
+        return if (raw.isBlank()) emptySet() else raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+
+    private fun addToStringSet(prefs: PreferenceManager, key: String, items: Collection<String>) {
+        if (items.isEmpty()) return
+        val current = readStringSet(prefs, key).toMutableSet()
+        if (current.addAll(items.filter { it.isNotBlank() })) {
+            prefs.setString(key, current.joinToString(","))
+        }
+    }
+
+    fun getFakeDeletedCallKeys(prefs: PreferenceManager): Set<String> =
+        readStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_CALL_KEYS)
+
+    fun addFakeDeletedCallKeys(prefs: PreferenceManager, keys: Collection<String>) =
+        addToStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_CALL_KEYS, keys)
+
+    fun getFakeDeletedContactIds(prefs: PreferenceManager): Set<String> =
+        readStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_CONTACT_IDS)
+
+    fun addFakeDeletedContactId(prefs: PreferenceManager, contactId: String) =
+        addToStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_CONTACT_IDS, listOf(contactId))
+
+    fun getFakeDeletedSmsThreadIds(prefs: PreferenceManager): Set<Long> =
+        readStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_THREADS).mapNotNull { it.toLongOrNull() }.toSet()
+
+    fun addFakeDeletedSmsThreadIds(prefs: PreferenceManager, threadIds: Collection<Long>) =
+        addToStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_THREADS, threadIds.map { it.toString() })
+
+    fun getFakeDeletedSmsMessageKeys(prefs: PreferenceManager): Set<String> =
+        readStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_MSGS)
+
+    fun addFakeDeletedSmsMessageKeys(prefs: PreferenceManager, keys: Collection<Pair<Long, Boolean>>) =
+        addToStringSet(prefs, PreferenceManager.KEY_STRANGER_FAKE_DELETED_SMS_MSGS, keys.map { "${it.first}|${it.second}" })
+
+    fun getCreatedSmsThreadIds(prefs: PreferenceManager): Set<Long> =
+        readStringSet(prefs, PreferenceManager.KEY_STRANGER_CREATED_SMS_THREADS).mapNotNull { it.toLongOrNull() }.toSet()
+
+    fun recordCreatedSmsThreadId(prefs: PreferenceManager, threadId: Long) {
+        if (threadId > 0L) {
+            addToStringSet(prefs, PreferenceManager.KEY_STRANGER_CREATED_SMS_THREADS, listOf(threadId.toString()))
+        }
+    }
+
+    // ── Activity Logs ────────────────────────────────────────────────────────
+
+    fun recordActivity(prefs: PreferenceManager, type: String, title: String, detail: String = "") {
+        try {
+            val raw = prefs.getString(PreferenceManager.KEY_STRANGER_ACTIVITY_LOGS, "[]") ?: "[]"
+            val arr = try { JSONArray(raw) } catch (_: Throwable) { JSONArray() }
+            val obj = JSONObject().apply {
+                put("ts", System.currentTimeMillis())
+                put("type", type)
+                put("title", title)
+                put("detail", detail)
+            }
+            val newArr = JSONArray()
+            newArr.put(obj)
+            val limit = minOf(arr.length(), 199)
+            for (i in 0 until limit) {
+                newArr.put(arr.get(i))
+            }
+            prefs.setString(PreferenceManager.KEY_STRANGER_ACTIVITY_LOGS, newArr.toString())
+        } catch (_: Throwable) {}
+    }
+
+    fun getActivityLogs(prefs: PreferenceManager): List<StrangerActivityLog> {
+        return try {
+            val raw = prefs.getString(PreferenceManager.KEY_STRANGER_ACTIVITY_LOGS, "[]") ?: "[]"
+            val arr = JSONArray(raw)
+            buildList(arr.length()) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    add(
+                        StrangerActivityLog(
+                            timestamp = o.optLong("ts", 0L),
+                            type = o.optString("type", "info"),
+                            title = o.optString("title", ""),
+                            detail = o.optString("detail", "")
+                        )
+                    )
+                }
+            }
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
+    fun clearActivityLogs(prefs: PreferenceManager) {
+        prefs.setString(PreferenceManager.KEY_STRANGER_ACTIVITY_LOGS, "[]")
     }
 
     fun isCallLogVisible(
@@ -226,15 +372,27 @@ object StrangerModeManager {
         allowedNumbers: Set<String>
     ): com.coolappstore.everdialer.by.svhp.modal.data.CallLogEntry? {
         if (!isActive(prefs) || !isHideCallLogsEnabled(prefs)) return entry
+        val fakeDeletedKeys = getFakeDeletedCallKeys(prefs)
+        if ("${entry.number}|${entry.date}" in fakeDeletedKeys) return null
+
         val sessionStart = getSessionStartTs(prefs)
         val norm = normalizeNumber(entry.number)
         val isAllowedContact = (entry.contactId != null && entry.contactId in allowedContactIds) ||
             (norm.isNotEmpty() && norm in allowedNumbers)
 
         val filteredEntry = if (isAllowedContact) {
-            entry
+            if (entry.dates.isNotEmpty()) {
+                val keptIndices = entry.dates.indices.filter { idx -> "${entry.number}|${entry.dates[idx]}" !in fakeDeletedKeys }
+                if (keptIndices.isEmpty()) return null
+                val newDates = keptIndices.map { entry.dates[it] }
+                val newTypes = if (entry.types.size == entry.dates.size) keptIndices.map { entry.types[it] } else entry.types.take(keptIndices.size)
+                val newCallIds = if (entry.callIds.size == entry.dates.size) keptIndices.map { entry.callIds[it] } else entry.callIds.take(keptIndices.size)
+                entry.copy(date = newDates.firstOrNull() ?: entry.date, type = newTypes.firstOrNull() ?: entry.type, dates = newDates, types = newTypes, callIds = newCallIds)
+            } else entry
         } else if (entry.dates.isNotEmpty() && sessionStart > 0L) {
-            val keptIndices = entry.dates.indices.filter { idx -> entry.dates[idx] >= sessionStart }
+            val keptIndices = entry.dates.indices.filter { idx ->
+                entry.dates[idx] >= sessionStart && "${entry.number}|${entry.dates[idx]}" !in fakeDeletedKeys
+            }
             if (keptIndices.isEmpty()) return null
             val newDates = keptIndices.map { entry.dates[it] }
             val newTypes = if (entry.types.size == entry.dates.size) keptIndices.map { entry.types[it] } else entry.types.take(keptIndices.size)

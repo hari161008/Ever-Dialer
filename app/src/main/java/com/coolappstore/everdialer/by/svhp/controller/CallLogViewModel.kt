@@ -312,6 +312,14 @@ class CallLogViewModel(
 
     fun deleteCallLog(entry: CallLogEntry) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeDeleteEnabled(prefs)
+            ) {
+                val keys = if (entry.dates.isNotEmpty()) entry.dates.map { "${entry.number}|$it" } else listOf("${entry.number}|${entry.date}")
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.addFakeDeletedCallKeys(prefs, keys)
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordActivity(prefs, "delete", "Fake-deleted call log", entry.number)
+                return@launch
+            }
             callLogRepo.deleteCallLog(entry)
             fetchLogs(forceRefresh = true)
         }
@@ -319,6 +327,16 @@ class CallLogViewModel(
 
     fun deleteCallLogs(entries: Collection<CallLogEntry>) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeDeleteEnabled(prefs)
+            ) {
+                val keys = entries.flatMap { entry ->
+                    if (entry.dates.isNotEmpty()) entry.dates.map { "${entry.number}|$it" } else listOf("${entry.number}|${entry.date}")
+                }
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.addFakeDeletedCallKeys(prefs, keys)
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordActivity(prefs, "delete", "Fake-deleted call logs", "${entries.size} entry(s)")
+                return@launch
+            }
             callLogRepo.deleteCallLogs(entries)
             fetchLogs(forceRefresh = true)
         }
@@ -326,6 +344,13 @@ class CallLogViewModel(
 
     fun deleteCallLogsByKeys(keys: Set<String>) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeDeleteEnabled(prefs)
+            ) {
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.addFakeDeletedCallKeys(prefs, keys)
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordActivity(prefs, "delete", "Fake-deleted call logs", "${keys.size} item(s)")
+                return@launch
+            }
             val currentLogs = _allCallLogs.value + _blockedCallLogs.value
             val entriesToDelete = currentLogs.filter { "${it.number}|${it.date}" in keys }.distinctBy { "${it.number}|${it.date}|${it.type}" }
             if (entriesToDelete.isNotEmpty()) {

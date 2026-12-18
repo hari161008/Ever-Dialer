@@ -320,6 +320,12 @@ fun SettingsIconButton(
         fallbackUsePrimary = isSaturatedActive || !isDynamic
     )
 
+    val hideSettingsForStranger = remember(settingsVer) {
+        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideSettingsIconEnabled(prefs)
+    }
+    if (hideSettingsForStranger) return
+
     val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
     val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
     val defaultSettingsShape = if (isExpressive) {

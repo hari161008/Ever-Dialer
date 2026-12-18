@@ -852,7 +852,16 @@ fun CallLogFullContent(
         val blockedLogs by viewModel.blockedCallLogs.collectAsState()
         val isFullHistoryLoaded by viewModel.isFullHistoryLoaded.collectAsState()
         val isLoadingMore by viewModel.isLoadingMore.collectAsState()
-        val contacts by contactsViewModel.allContacts.collectAsState()
+        val rawContacts by contactsViewModel.allContacts.collectAsState()
+        val contacts = remember(rawContacts, settingsVersion) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)) {
+                rawContacts.filter {
+                    com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isContactVisible(prefs, it)
+                }
+            } else {
+                rawContacts
+            }
+        }
         val selectedFilter by viewModel.selectedFilter.collectAsState()
         val selectedCategoryId by viewModel.selectedCategoryId.collectAsState()
         val allCategories = remember(settingsVersion) { prefs.getAllCallCategories() }
@@ -1142,14 +1151,6 @@ fun CallLogFullContent(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(modifier = Modifier.size(36.dp), strokeWidth = 3.dp)
                 }
-            } else {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No call logs"),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
         } else {
             // Use start-of-day (midnight) for "today" so all four stat cards
@@ -1188,13 +1189,17 @@ fun CallLogFullContent(
                     )
                 }
                 val contactsVM: ContactsViewModel = koinActivityViewModel()
-                val contactsList by contactsVM.allContacts.collectAsState()
+                val contactsList by contactsVM.displayedContacts.collectAsState()
                 val contactsCount = contactsList.size
                 val contactGroups by contactsVM.contactGroups.collectAsState()
                 val hiddenGroupIds = remember(settingsVersion) { prefs.getHiddenContactGroupIds() }
                 val enabledAccountKeys by contactsVM.enabledAccountKeys.collectAsState()
-                val visibleContactGroups = remember(contactGroups, hiddenGroupIds, enabledAccountKeys) {
-                    contactGroups.filter { it.id !in hiddenGroupIds }.filter { group ->
+                val inStrangerStats = remember(settingsVersion) {
+                    com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
+                }
+                val visibleContactGroups = remember(contactGroups, hiddenGroupIds, enabledAccountKeys, inStrangerStats) {
+                    if (inStrangerStats) emptyList()
+                    else contactGroups.filter { it.id !in hiddenGroupIds }.filter { group ->
                         isGroupMatchingAccountFilter(group, enabledAccountKeys)
                     }
                 }

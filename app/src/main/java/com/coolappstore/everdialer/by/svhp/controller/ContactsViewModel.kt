@@ -573,6 +573,12 @@ class ContactsViewModel(
                 contact.phoneNumbers.forEach { num ->
                     com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordCreatedNumber(prefs, num)
                 }
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordActivity(
+                    prefs,
+                    "contact",
+                    "Saved contact",
+                    contact.name.ifBlank { contact.phoneNumbers.firstOrNull() ?: "" }
+                )
             }
             invalidateCallLogs()
             fetchContacts()
@@ -636,6 +642,14 @@ class ContactsViewModel(
 
     fun deleteContact(contactId: String, onComplete: () -> Unit = {}) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isFakeDeleteEnabled(prefs)
+            ) {
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.addFakeDeletedContactId(prefs, contactId)
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.recordActivity(prefs, "delete", "Fake-deleted contact", "Contact #$contactId")
+                withContext(Dispatchers.Main) { onComplete() }
+                return@launch
+            }
             contactsRepo.deleteContact(contactId)
             invalidateCallLogs()
             fetchContacts()

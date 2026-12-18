@@ -1323,6 +1323,43 @@ fun SettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                 }
             }
 
+            // ── Stranger Mode ─────────────────────────────────────────────────
+            item {
+                val settingsVerStranger = prefs.settingsChanged.collectAsState().value
+                val hideStrangerInSettings = remember(settingsVerStranger) {
+                    com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+                        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideInSettingsEnabled(prefs)
+                }
+                if (!hideStrangerInSettings) {
+                    val isStrangerEnabled = remember(settingsVerStranger) {
+                        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isEnabled(prefs)
+                    }
+                    val isStrangerConfigured = remember(settingsVerStranger) {
+                        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isConfigured(prefs)
+                    }
+                    RivoAnimatedSection(delayMs = 118L) {
+                        Column {
+                            SectionLabel("Stranger Mode")
+                            RivoExpressiveCard {
+                                RivoListItem(
+                                    headline = "Stranger Mode",
+                                    supporting = when {
+                                        !isStrangerEnabled -> "Disabled"
+                                        isStrangerConfigured -> "Enabled • Clean guest mode"
+                                        else -> "Alternate unlock or dialpad code for a clean guest space"
+                                    },
+                                    leadingIcon = Icons.Default.VisibilityOff,
+                                    iconContainerColor = Color(0xFF009688),
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    modifier = Modifier.settingsSearchHighlight("stranger_mode", highlightedSettingKey) { highlightedSettingKey = null },
+                                    onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.StrangerModeScreenDestination) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             // ── Message ───────────────────────────────────────────────────────
             item {
                 RivoAnimatedSection(delayMs = 125L) {

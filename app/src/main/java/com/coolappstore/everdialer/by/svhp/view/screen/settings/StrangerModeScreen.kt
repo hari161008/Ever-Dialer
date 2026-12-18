@@ -66,6 +66,7 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
     }
     val hasStrangerCredential = isMainAuthSet && strangerCredentialValue.isNotEmpty()
 
+    var strangerEnabled by remember(settingsVer) { mutableStateOf(StrangerModeManager.isEnabled(prefs)) }
     val allowedIds = remember(settingsVer) { StrangerModeManager.getAllowedContactIds(prefs) }
     var eraseOnClose by remember(settingsVer) { mutableStateOf(StrangerModeManager.isEraseOnCloseEnabled(prefs)) }
     var reauthEveryOpen by remember(settingsVer) { mutableStateOf(StrangerModeManager.shouldReauthEveryOpen(prefs)) }
@@ -74,18 +75,23 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
     var hideNotes by remember(settingsVer) { mutableStateOf(StrangerModeManager.isHideNotesEnabled(prefs)) }
     var hideHiddenContacts by remember(settingsVer) { mutableStateOf(StrangerModeManager.isHideHiddenContactsEnabled(prefs)) }
     var hideSms by remember(settingsVer) { mutableStateOf(StrangerModeManager.isHideSmsEnabled(prefs)) }
+    var hideExistingChatMessages by remember(settingsVer) { mutableStateOf(StrangerModeManager.isHideExistingChatMessagesEnabled(prefs)) }
+    var hideRecorder by remember(settingsVer) { mutableStateOf(StrangerModeManager.isHideRecorderEnabled(prefs)) }
+    var hideSettingsIcon by remember(settingsVer) { mutableStateOf(StrangerModeManager.isHideSettingsIconEnabled(prefs)) }
+    var fakeDelete by remember(settingsVer) { mutableStateOf(StrangerModeManager.isFakeDeleteEnabled(prefs)) }
     var hideInSettings by remember(settingsVer) { mutableStateOf(StrangerModeManager.isHideInSettingsEnabled(prefs)) }
-    var maskCallerNames by remember(settingsVer) { mutableStateOf(StrangerModeManager.isMaskCallerNamesEnabled(prefs)) }
+    var enterCode by remember(settingsVer) { mutableStateOf(StrangerModeManager.getEnterCode(prefs)) }
     var exitCode by remember(settingsVer) { mutableStateOf(StrangerModeManager.getExitCode(prefs)) }
     var requireAuthOnExit by remember(settingsVer) { mutableStateOf(StrangerModeManager.isRequireAuthOnExit(prefs)) }
 
     var showCredentialSetup by remember { mutableStateOf(false) }
     var showContactPicker by remember { mutableStateOf(false) }
+    var showEnterCodeDialog by remember { mutableStateOf(false) }
     var showExitCodeDialog by remember { mutableStateOf(false) }
     var contactSearch by remember { mutableStateOf("") }
 
-    val featuresEnabled = isMainAuthSet
-    val sectionAlpha = if (featuresEnabled) 1f else 0.35f
+    val featuresEnabled = strangerEnabled
+    val sectionAlpha = if (strangerEnabled) 1f else 0.4f
 
     RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
@@ -116,92 +122,127 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                     ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                if (!isMainAuthSet) {
-                    RivoScrollAnimatedItem {
-                        RivoExpressiveCard {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                // ── How Stranger Mode Works ────────────────────────────────────────
+                RivoScrollAnimatedItem {
+                    RivoExpressiveCard {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Surface(
+                                shape = rivoScaledShape(12f),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(40.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Lock,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = tr("Main Authentication Required"),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        text = tr("Set up a main PIN, Password, or Pattern in Passwords & Security first. All Stranger Mode options are disabled until then."),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Info,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(22.dp)
                                     )
                                 }
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = tr("How Stranger Mode Works"),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = tr("Set a separate PIN, Password, or Pattern. Entering it on the lock screen opens a clean guest space where your existing calls, contacts, favourites, notes, and SMS are hidden. Anything dialed or saved there works normally without exposing your real data, and you can exit anytime by dialing your Exit Code."),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
                 }
 
-                // ── Category 1: Stranger Unlock Credential ─────────────────────────
+                // ── Universal Toggle ───────────────────────────────────────────────
+                RivoScrollAnimatedItem {
+                    RivoExpressiveCard {
+                        RivoSwitchListItem(
+                            headline = "Enable Stranger Mode",
+                            supporting = if (strangerEnabled) "Stranger Mode can be entered via unlock screen or dialpad code" else "Stranger Mode is turned off everywhere",
+                            leadingIcon = Icons.Default.VisibilityOff,
+                            iconContainerColor = Color(0xFF009688),
+                            checked = strangerEnabled,
+                            onCheckedChange = { v ->
+                                strangerEnabled = v
+                                StrangerModeManager.setEnabled(prefs, v)
+                            }
+                        )
+                    }
+                }
+                // ── Category 1: Stranger Unlock & Entry ────────────────────────────
                 Column(modifier = Modifier.alpha(sectionAlpha)) {
-                    RivoSectionHeader("Stranger Unlock Credential")
+                    RivoSectionHeader("Stranger Unlock & Entry")
                     RivoScrollAnimatedItem {
                         RivoExpressiveCard {
-                            val (methodTitle, methodIcon, methodColor) = when (mainMethod) {
-                                "password" -> Triple("Stranger Password", Icons.Default.Key, Color(0xFF4CAF50))
-                                "pattern" -> Triple("Stranger Pattern", Icons.Default.Pattern, Color(0xFFFF9800))
-                                else -> Triple("Stranger PIN", Icons.Default.Pin, Color(0xFF2196F3))
-                            }
-                            val supportingText = when {
-                                !isMainAuthSet -> "Set up main authentication first"
-                                hasStrangerCredential -> "Configured • Entering this unlocks Stranger Mode"
-                                else -> "Tap to set a different ${mainMethod.replaceFirstChar { it.uppercase() }}"
-                            }
-
-                            RivoListItem(
-                                headline = methodTitle,
-                                supporting = supportingText,
-                                leadingIcon = methodIcon,
-                                iconContainerColor = methodColor,
-                                trailingIcon = if (hasStrangerCredential) Icons.Default.CheckCircle else Icons.Default.ChevronRight,
-                                onClick = {
-                                    if (featuresEnabled) {
-                                        showCredentialSetup = true
-                                    } else {
-                                        Toast.makeText(context, AppStrings.t("Set up main authentication first"), Toast.LENGTH_SHORT).show()
-                                    }
+                            if (isMainAuthSet) {
+                                val (methodTitle, methodIcon, methodColor) = when (mainMethod) {
+                                    "password" -> Triple("Stranger Password", Icons.Default.Key, Color(0xFF4CAF50))
+                                    "pattern" -> Triple("Stranger Pattern", Icons.Default.Pattern, Color(0xFFFF9800))
+                                    else -> Triple("Stranger PIN", Icons.Default.Pin, Color(0xFF2196F3))
                                 }
-                            )
+                                val supportingText = if (hasStrangerCredential) {
+                                    "Configured • Entering this unlocks Stranger Mode"
+                                } else {
+                                    "Tap to set a different ${mainMethod.replaceFirstChar { it.uppercase() }}"
+                                }
 
-                            if (hasStrangerCredential) {
+                                RivoListItem(
+                                    headline = methodTitle,
+                                    supporting = supportingText,
+                                    leadingIcon = methodIcon,
+                                    iconContainerColor = methodColor,
+                                    trailingIcon = if (hasStrangerCredential) Icons.Default.CheckCircle else Icons.Default.ChevronRight,
+                                    onClick = { if (featuresEnabled) showCredentialSetup = true }
+                                )
+
+                                if (hasStrangerCredential) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                    RivoListItem(
+                                        headline = "Remove Stranger Credential",
+                                        supporting = "Disable Stranger Mode lock-screen unlock",
+                                        leadingIcon = Icons.Default.DeleteOutline,
+                                        iconContainerColor = MaterialTheme.colorScheme.error,
+                                        trailingIcon = null,
+                                        onClick = {
+                                            if (featuresEnabled) {
+                                                StrangerModeManager.clearStrangerCredentials(prefs)
+                                                StrangerModeManager.exitStrangerMode(prefs)
+                                                Toast.makeText(context, AppStrings.t("Stranger credential removed"), Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    )
+                                }
+
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
-                                RivoListItem(
-                                    headline = "Remove Stranger Credential",
-                                    supporting = "Disable Stranger Mode unlock",
-                                    leadingIcon = Icons.Default.DeleteOutline,
-                                    iconContainerColor = MaterialTheme.colorScheme.error,
-                                    trailingIcon = null,
-                                    onClick = {
-                                        if (featuresEnabled) {
-                                            StrangerModeManager.clearStrangerCredentials(prefs)
-                                            StrangerModeManager.exitStrangerMode(prefs)
-                                            Toast.makeText(context, AppStrings.t("Stranger credential removed"), Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                )
                             }
+
+                            RivoListItem(
+                                headline = "Dialpad Code",
+                                supporting = if (enterCode.isEmpty()) {
+                                    "Not set • Dial a secret number code to enter Stranger Mode"
+                                } else {
+                                    "Code set (${enterCode.length} chars) • Dial this code to enter Stranger Mode"
+                                },
+                                leadingIcon = Icons.Default.Dialpad,
+                                iconContainerColor = Color(0xFF009688),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = { if (featuresEnabled) showEnterCodeDialog = true }
+                            )
                         }
                     }
                 }
@@ -302,7 +343,7 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                             )
                             RivoSwitchListItem(
                                 headline = "Hide SMS Messages",
-                                supporting = "Hide existing SMS conversations in Stranger Mode",
+                                supporting = "Hide all SMS chats & messages unless allowed in Show Specific Contacts Only",
                                 leadingIcon = Icons.Default.Sms,
                                 iconContainerColor = Color(0xFF00BCD4),
                                 checked = hideSms,
@@ -310,6 +351,57 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                                     if (featuresEnabled) {
                                         hideSms = v
                                         prefs.setBoolean(PreferenceManager.KEY_STRANGER_HIDE_SMS, v)
+                                    }
+                                }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            RivoSwitchListItem(
+                                headline = "Hide Existing Messages in Chat",
+                                supporting = "Hide older messages inside visible chats and show only new Stranger Mode messages",
+                                leadingIcon = Icons.Default.MarkChatRead,
+                                iconContainerColor = Color(0xFF03A9F4),
+                                checked = hideExistingChatMessages,
+                                onCheckedChange = { v ->
+                                    if (featuresEnabled) {
+                                        hideExistingChatMessages = v
+                                        prefs.setBoolean(PreferenceManager.KEY_STRANGER_HIDE_EXISTING_CHAT_MESSAGES, v)
+                                    }
+                                }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            RivoSwitchListItem(
+                                headline = "Hide Recorder Page",
+                                supporting = "Hide Recorder tab and recording results in search during Stranger Mode",
+                                leadingIcon = Icons.Default.GraphicEq,
+                                iconContainerColor = Color(0xFFE91E63),
+                                checked = hideRecorder,
+                                onCheckedChange = { v ->
+                                    if (featuresEnabled) {
+                                        hideRecorder = v
+                                        prefs.setBoolean(PreferenceManager.KEY_STRANGER_HIDE_RECORDER, v)
+                                    }
+                                }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            RivoSwitchListItem(
+                                headline = "Hide Settings Icon",
+                                supporting = "Hide Settings icon and settings results in search during Stranger Mode",
+                                leadingIcon = Icons.Default.Tune,
+                                iconContainerColor = Color(0xFF673AB7),
+                                checked = hideSettingsIcon,
+                                onCheckedChange = { v ->
+                                    if (featuresEnabled) {
+                                        hideSettingsIcon = v
+                                        prefs.setBoolean(PreferenceManager.KEY_STRANGER_HIDE_SETTINGS_ICON, v)
                                     }
                                 }
                             )
@@ -322,6 +414,23 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                     RivoSectionHeader("Session & Privacy Behavior")
                     RivoScrollAnimatedItem {
                         RivoExpressiveCard {
+                            RivoSwitchListItem(
+                                headline = "Fake Delete",
+                                supporting = "Items deleted in Stranger Mode are only hidden there and never deleted in Main Mode",
+                                leadingIcon = Icons.Default.DeleteSweep,
+                                iconContainerColor = Color(0xFF4CAF50),
+                                checked = fakeDelete,
+                                onCheckedChange = { v ->
+                                    if (featuresEnabled) {
+                                        fakeDelete = v
+                                        prefs.setBoolean(PreferenceManager.KEY_STRANGER_FAKE_DELETE, v)
+                                    }
+                                }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
                             RivoSwitchListItem(
                                 headline = "Erase Stranger Mode Data on App Close",
                                 supporting = "Clears only Stranger Mode session tracking & Stranger Notes on close (never deletes existing contacts or call logs)",
@@ -414,8 +523,110 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                         }
                     }
                 }
+
+                // ── Category 5: Stranger Mode Activity Logs ────────────────────────
+                Column(modifier = Modifier.alpha(sectionAlpha)) {
+                    RivoSectionHeader("Activity & Audit")
+                    RivoScrollAnimatedItem {
+                        RivoExpressiveCard {
+                            RivoListItem(
+                                headline = "See Stranger Logs",
+                                supporting = "View calls dialed, contacts saved, SMS sent, notes, and fake-deleted items",
+                                leadingIcon = Icons.Default.ReceiptLong,
+                                iconContainerColor = Color(0xFF607D8B),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = {
+                                    if (featuresEnabled) {
+                                        navigator.navigate(com.ramcosta.composedestinations.generated.destinations.StrangerLogsScreenDestination)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+
+    // ── Enter Stranger Mode Dialpad Code Dialog ────────────────────────────────
+    if (showEnterCodeDialog) {
+        var enterDraft by remember(showEnterCodeDialog) { mutableStateOf(enterCode) }
+        var exitDraft by remember(showEnterCodeDialog) { mutableStateOf(exitCode) }
+        AlertDialog(
+            onDismissRequest = { showEnterCodeDialog = false },
+            shape = rivoScaledShape(28f),
+            title = { Text(tr("Dialpad Code Setup")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = tr("Set both an Entry Code and an Exit Code so you can enter and exit Stranger Mode from the dialpad."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = enterDraft,
+                        onValueChange = { input ->
+                            enterDraft = input.filter { it.isDigit() || it == '*' || it == '#' }
+                        },
+                        label = { Text(tr("Entry Dialpad Code")) },
+                        singleLine = true,
+                        shape = rivoScaledShape(14f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = exitDraft,
+                        onValueChange = { input ->
+                            exitDraft = input.filter { it.isDigit() || it == '*' || it == '#' }
+                        },
+                        label = { Text(tr("Exit Dialpad Code")) },
+                        singleLine = true,
+                        shape = rivoScaledShape(14f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            dismissButton = {
+                Row {
+                    if (enterCode.isNotEmpty()) {
+                        TextButton(onClick = {
+                            enterCode = ""
+                            prefs.setString(PreferenceManager.KEY_STRANGER_ENTER_CODE, "")
+                            showEnterCodeDialog = false
+                        }) {
+                            Text(tr("Clear"), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    TextButton(onClick = { showEnterCodeDialog = false }) {
+                        Text(tr("Cancel"))
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val cleanedEnter = enterDraft.trim()
+                    val cleanedExit = exitDraft.trim()
+                    when {
+                        cleanedEnter.length < 2 || cleanedExit.length < 2 -> {
+                            Toast.makeText(context, AppStrings.t("Both entry and exit codes must be at least 2 characters"), Toast.LENGTH_SHORT).show()
+                        }
+                        cleanedEnter == cleanedExit -> {
+                            Toast.makeText(context, AppStrings.t("Entry and exit codes must be different"), Toast.LENGTH_SHORT).show()
+                        }
+                        else -> {
+                            enterCode = cleanedEnter
+                            exitCode = cleanedExit
+                            prefs.setString(PreferenceManager.KEY_STRANGER_ENTER_CODE, cleanedEnter)
+                            prefs.setString(PreferenceManager.KEY_STRANGER_EXIT_CODE, cleanedExit)
+                            showEnterCodeDialog = false
+                        }
+                    }
+                }) {
+                    Text(tr("Save"))
+                }
+            }
+        )
     }
 
     // ── Stranger Credential Setup Dialog (matches main method only) ────────────
@@ -651,7 +862,7 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
             },
             dismissButton = {
                 Row {
-                    if (exitCode.isNotEmpty()) {
+                    if (exitCode.isNotEmpty() && enterCode.isEmpty()) {
                         TextButton(onClick = {
                             exitCode = ""
                             prefs.setString(PreferenceManager.KEY_STRANGER_EXIT_CODE, "")
@@ -668,12 +879,18 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
             confirmButton = {
                 Button(onClick = {
                     val cleaned = codeDraft.trim()
-                    if (cleaned.length < 2) {
-                        Toast.makeText(context, AppStrings.t("Code must be at least 2 characters"), Toast.LENGTH_SHORT).show()
-                    } else {
-                        exitCode = cleaned
-                        prefs.setString(PreferenceManager.KEY_STRANGER_EXIT_CODE, cleaned)
-                        showExitCodeDialog = false
+                    when {
+                        cleaned.length < 2 -> {
+                            Toast.makeText(context, AppStrings.t("Code must be at least 2 characters"), Toast.LENGTH_SHORT).show()
+                        }
+                        enterCode.isNotEmpty() && cleaned == enterCode -> {
+                            Toast.makeText(context, AppStrings.t("Entry and exit codes must be different"), Toast.LENGTH_SHORT).show()
+                        }
+                        else -> {
+                            exitCode = cleaned
+                            prefs.setString(PreferenceManager.KEY_STRANGER_EXIT_CODE, cleaned)
+                            showExitCodeDialog = false
+                        }
                     }
                 }) {
                     Text(tr("Save"))

@@ -73,6 +73,12 @@ object NoteManager {
             file.parentFile?.mkdirs()
             file.writeText(content)
             onNotesChanged?.invoke()
+            try {
+                val prefs = org.koin.core.context.GlobalContext.get().getOrNull<PreferenceManager>()
+                if (prefs != null && StrangerModeManager.isActive(prefs)) {
+                    StrangerModeManager.recordActivity(prefs, "note", "Saved note", contactName.ifBlank { phoneNumber })
+                }
+            } catch (_: Throwable) {}
         } catch (_: Exception) {}
     }
 

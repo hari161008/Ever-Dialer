@@ -234,8 +234,20 @@ fun ContactSearchContent(
     }
 
     val rawFilterState = remember(settingsVer) { prefs.getSearchFilterState() }
-    val filterState = remember(rawFilterState, standaloneMode) {
-        when (standaloneMode) {
+    val inStrangerSearch = remember(settingsVer) {
+        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs)
+    }
+    val hideRecorderInSearch = remember(settingsVer, inStrangerSearch) {
+        inStrangerSearch && com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideRecorderEnabled(prefs)
+    }
+    val hideSettingsInSearch = remember(settingsVer, inStrangerSearch) {
+        inStrangerSearch && (
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideSettingsIconEnabled(prefs) ||
+                com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideInSettingsEnabled(prefs)
+        )
+    }
+    val filterState = remember(rawFilterState, standaloneMode, hideRecorderInSearch, hideSettingsInSearch) {
+        val base = when (standaloneMode) {
             com.coolappstore.everdialer.by.svhp.StandaloneAppMode.SMS -> SearchFilterState(
                 contacts = false,
                 nonContacts = false,
@@ -260,6 +272,13 @@ fun ContactSearchContent(
             )
             com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE -> rawFilterState
         }
+        if (hideRecorderInSearch || hideSettingsInSearch) {
+            base.copy(
+                recordings = if (hideRecorderInSearch) false else base.recordings,
+                recordingNotes = if (hideRecorderInSearch) false else base.recordingNotes,
+                settings = if (hideSettingsInSearch) false else base.settings
+            )
+        } else base
     }
 
     // TextFieldValue (not a plain String) so the cursor position survives this screen being
