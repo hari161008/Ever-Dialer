@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.provider.ContactsContract
 import android.telecom.TelecomManager
@@ -22,8 +23,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -84,6 +87,7 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -1237,16 +1241,11 @@ fun ContactDetailsScreen(
             val isScrollAnimEnabled = remember(settingsVer) {
                 prefs.getBoolean(PreferenceManager.KEY_SCROLL_ANIMATION, true)
             }
+            val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                item {
-                    Column(modifier = Modifier.fillMaxWidth()) {
+            @Composable
+            fun ContactDetailsHeaderContent() {
+                Column(modifier = Modifier.fillMaxWidth()) {
                         val topFloatingBg = if (hasCustomBg) {
                             if (isCustomBgBright) Color.White.copy(alpha = 0.85f)
                             else Color.Black.copy(alpha = 0.50f)
@@ -1454,14 +1453,11 @@ fun ContactDetailsScreen(
                         }
                         }
                     }
-                }
+            }
 
-            contactInfoOrder.forEach { elementKey ->
-                when (elementKey) {
-                    "quick_actions" -> {
-                        if (showQuickActions) {
-                            item {
-                                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
+            @Composable
+            fun ContactQuickActionsContent() {
+                RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
                                 val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
                                 val callTextButtonShape = RoundedCornerShape((appRoundness * (32f / 28f)).dp)
                                 val simPickerButtonShape = RoundedCornerShape((appRoundness * (16f / 28f)).dp)
@@ -1675,7 +1671,14 @@ fun ContactDetailsScreen(
                                     }
                                 }
                                 }
-                            }
+            }
+
+            fun LazyListScope.contactDetailsSections(includeQuickActions: Boolean) {
+            contactInfoOrder.forEach { elementKey ->
+                when (elementKey) {
+                    "quick_actions" -> {
+                        if (includeQuickActions && showQuickActions) {
+                            item { ContactQuickActionsContent() }
                         }
                     }
 
@@ -3040,8 +3043,54 @@ fun ContactDetailsScreen(
                     }
                 }
             }
-            item { Spacer(modifier = Modifier.height(100.dp)) }
-        }
+            }
+
+            if (isLandscape) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.42f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        ContactDetailsHeaderContent()
+                    }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .weight(0.58f)
+                            .fillMaxHeight()
+                            .statusBarsPadding(),
+                        contentPadding = PaddingValues(start = 8.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (showQuickActions) {
+                            item { ContactQuickActionsContent() }
+                        }
+                        contactDetailsSections(includeQuickActions = false)
+                    }
+                }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item { ContactDetailsHeaderContent() }
+                    contactDetailsSections(includeQuickActions = true)
+                    item { Spacer(modifier = Modifier.height(100.dp)) }
+                }
+            }
 
         ContactPfpPreviewDialog(
             visible = showPfpPreview,
@@ -3072,7 +3121,7 @@ fun QrCodeDialog(name: String, phone: String?, email: String?, onDismiss: () -> 
     Dialog(onDismissRequest = onDismiss) {
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
             Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Contact QR"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(16.dp))
                     qrBitmap?.let {

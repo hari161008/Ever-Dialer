@@ -204,6 +204,20 @@ object AppStrings {
         Regex("""^SIM (\d+)$""").matchEntire(key)?.let { m ->
             return dyn(lang, "dyn_sim_n", m.groupValues[1])
         }
+        Regex("""^Code set \((\d+) chars\) • Dial this code to enter Stranger Mode$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_stranger_enter_code_set", m.groupValues[1])
+        }
+        Regex("""^Code set \((\d+) chars\) • Dial this code to exit Stranger Mode$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_stranger_exit_code_set", m.groupValues[1])
+        }
+        Regex("""^(\d+) contacts? visible in Stranger Mode$""").matchEntire(key)?.let { m ->
+            val n = m.groupValues[1]
+            return if (n == "1") dyn(lang, "dyn_stranger_1_contact_visible") else dyn(lang, "dyn_stranger_n_contacts_visible", n)
+        }
+        Regex("""^(\d+) fake contacts? • Only visible in Stranger Mode$""").matchEntire(key)?.let { m ->
+            val n = m.groupValues[1]
+            return if (n == "1") dyn(lang, "dyn_stranger_1_fake_contact") else dyn(lang, "dyn_stranger_n_fake_contacts", n)
+        }
         Regex("""^No speed dial set for key (.+)\.$""").matchEntire(key)?.let { m ->
             return dyn(lang, "dyn_no_speed_dial_key", m.groupValues[1])
         }
@@ -516,5 +530,86 @@ object AppStrings {
             return dyn(lang, "dyn_target_screen", trInner(m.groupValues[1], lang))
         }
         return null
+    }
+
+    private val latinSubKeys = mapOf(
+        "1" to "   ",
+        "2" to "ABC",
+        "3" to "DEF",
+        "4" to "GHI",
+        "5" to "JKL",
+        "6" to "MNO",
+        "7" to "PQRS",
+        "8" to "TUV",
+        "9" to "WXYZ",
+        "0" to "+"
+    )
+
+    /**
+     * Returns localized dialpad sub-key alphabet labels for keys 0–9 matching [langCode].
+     * Latin-script and Pinyin languages keep standard ITU E.161 letters; non-Latin scripts
+     * display their standard/representative alphabet groups.
+     */
+    fun dialpadSubKeys(langCode: String): Map<String, String> {
+        return when (resolveLangCode(langCode)) {
+            PreferenceManager.LANGUAGE_RUSSIAN -> mapOf(
+                "1" to "   ", "2" to "АБВГ", "3" to "ДЕЁЖЗ", "4" to "ИЙКЛ",
+                "5" to "МНОП", "6" to "РСТУ", "7" to "ФХЦЧ", "8" to "ШЩЪЫ", "9" to "ЬЭЮЯ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_ARABIC -> mapOf(
+                "1" to "   ", "2" to "أبتث", "3" to "جحخد", "4" to "ذررزس",
+                "5" to "شصضط", "6" to "ظعغف", "7" to "قكلم", "8" to "نهوي", "9" to "ءآةى", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_PERSIAN -> mapOf(
+                "1" to "   ", "2" to "ابپت", "3" to "ثجچح", "4" to "خدذر",
+                "5" to "زژسش", "6" to "صضطظ", "7" to "عغفق", "8" to "کگلم", "9" to "نوهی", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_URDU -> mapOf(
+                "1" to "   ", "2" to "ابپت", "3" to "ٹثجچ", "4" to "حخدڈ",
+                "5" to "ذرڑز", "6" to "ژسشص", "7" to "ضطظع", "8" to "غفقک", "9" to "گلمنوہی", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_HINDI,
+            PreferenceManager.LANGUAGE_MARATHI -> mapOf(
+                "1" to "   ", "2" to "अ-ऊ", "3" to "क-ङ", "4" to "च-ञ",
+                "5" to "ट-ण", "6" to "त-न", "7" to "प-म", "8" to "य-व", "9" to "श-ह", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_BENGALI -> mapOf(
+                "1" to "   ", "2" to "অ-ঈ", "3" to "উ-ঔ", "4" to "ক-ঙ",
+                "5" to "চ-ঞ", "6" to "ট-ণ", "7" to "ত-ন", "8" to "প-ম", "9" to "য-হ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_TAMIL -> mapOf(
+                "1" to "   ", "2" to "அ-ஊ", "3" to "எ-ஔ", "4" to "க-ங",
+                "5" to "ச-ஞ", "6" to "ட-ண", "7" to "த-ந", "8" to "ப-ம", "9" to "ய-ஹ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_TELUGU -> mapOf(
+                "1" to "   ", "2" to "అ-ఊ", "3" to "ఎ-ఔ", "4" to "క-ఙ",
+                "5" to "చ-ఞ", "6" to "ట-ణ", "7" to "త-న", "8" to "ప-మ", "9" to "య-హ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_KANNADA -> mapOf(
+                "1" to "   ", "2" to "ಅ-ಊ", "3" to "ಎ-ಔ", "4" to "ಕ-ಙ",
+                "5" to "ಚ-ಞ", "6" to "ಟ-ಣ", "7" to "ತ-ನ", "8" to "ಪ-ಮ", "9" to "ಯ-ಹ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_MALAYALAM -> mapOf(
+                "1" to "   ", "2" to "അ-ഊ", "3" to "എ-ഔ", "4" to "ക-ങ",
+                "5" to "ച-ഞ", "6" to "ട-ണ", "7" to "ത-ന", "8" to "പ-മ", "9" to "യ-ഹ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_ODIA -> mapOf(
+                "1" to "   ", "2" to "ଅ-ଈ", "3" to "ଉ-ଔ", "4" to "କ-ଙ",
+                "5" to "ଚ-ଞ", "6" to "ଟ-ଣ", "7" to "ତ-ନ", "8" to "ପ-ମ", "9" to "ଯ-ହ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_THAI -> mapOf(
+                "1" to "   ", "2" to "ก-ฆ", "3" to "ง-ฌ", "4" to "ญ-ฒ",
+                "5" to "ณ-ธ", "6" to "น-ฟ", "7" to "ภ-ว", "8" to "ศ-ฮ", "9" to "ฯ-์", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_KOREAN -> mapOf(
+                "1" to "   ", "2" to "ㄱㅋ", "3" to "ㄴㄹ", "4" to "ㄷㅌ",
+                "5" to "ㅂㅍ", "6" to "ㅅㅎ", "7" to "ㅈㅊ", "8" to "ㅇㅁ", "9" to "ㅣㅏㅓ", "0" to "+"
+            )
+            PreferenceManager.LANGUAGE_JAPANESE -> mapOf(
+                "1" to "   ", "2" to "あ-お", "3" to "か-こ", "4" to "さ-そ",
+                "5" to "た-と", "6" to "な-の", "7" to "は-ほ", "8" to "ま-も", "9" to "や-ん", "0" to "+"
+            )
+            else -> latinSubKeys
+        }
     }
 }

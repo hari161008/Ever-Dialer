@@ -1998,7 +1998,10 @@ fun DialPadContent(
                         verticalArrangement = Arrangement.spacedBy(rowSpacing, Alignment.CenterVertically)
                     ) {
                         val keys = listOf(listOf("1","2","3"), listOf("4","5","6"), listOf("7","8","9"), listOf("*","0","#"))
-                        val subKeys = mapOf("1" to "   ","2" to "ABC","3" to "DEF","4" to "GHI","5" to "JKL","6" to "MNO","7" to "PQRS","8" to "TUV","9" to "WXYZ","0" to "+")
+                        val appLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+                        val subKeys = remember(appLang) {
+                            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.dialpadSubKeys(appLang)
+                        }
 
                         // Rows 1–4: Dialpad Keys
                         keys.forEach { row ->
@@ -2888,7 +2891,10 @@ fun DialPadContent(
 
                 // Dialpad keys
                 val keys = listOf(listOf("1","2","3"), listOf("4","5","6"), listOf("7","8","9"), listOf("*","0","#"))
-                val subKeys = mapOf("1" to "   ","2" to "ABC","3" to "DEF","4" to "GHI","5" to "JKL","6" to "MNO","7" to "PQRS","8" to "TUV","9" to "WXYZ","0" to "+")
+                val appLangPortrait = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+                val subKeys = remember(appLangPortrait) {
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.dialpadSubKeys(appLangPortrait)
+                }
 
                 Box(modifier = Modifier.fillMaxWidth()) {
                     if (needDialpadBackdrop) {

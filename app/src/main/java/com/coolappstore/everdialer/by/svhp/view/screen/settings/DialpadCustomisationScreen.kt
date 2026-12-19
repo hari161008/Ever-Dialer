@@ -750,10 +750,14 @@ fun DialpadCustomisationScreen(
                                             Spacer(modifier = Modifier.height(((6 * scaleFactor).coerceIn(4f, 10f) * heightScale).dp))
 
                                             // 4 Keypad Rows with exact DIalpad.kt font and button formulas
+                                            val previewLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+                                            val previewSubKeys = remember(previewLang) {
+                                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.dialpadSubKeys(previewLang)
+                                            }
                                             val keyData = listOf(
-                                                listOf("1" to "", "2" to "ABC", "3" to "DEF"),
-                                                listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
-                                                listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+                                                listOf("1" to "", "2" to (previewSubKeys["2"] ?: "ABC"), "3" to (previewSubKeys["3"] ?: "DEF")),
+                                                listOf("4" to (previewSubKeys["4"] ?: "GHI"), "5" to (previewSubKeys["5"] ?: "JKL"), "6" to (previewSubKeys["6"] ?: "MNO")),
+                                                listOf("7" to (previewSubKeys["7"] ?: "PQRS"), "8" to (previewSubKeys["8"] ?: "TUV"), "9" to (previewSubKeys["9"] ?: "WXYZ")),
                                                 listOf("*" to "", "0" to "+", "#" to "")
                                             )
 

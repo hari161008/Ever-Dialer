@@ -583,17 +583,13 @@ fun PinNumpad(
 ) {
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
+    val credLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+    val credSubKeys = remember(credLang) {
+        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.dialpadSubKeys(credLang)
+    }
     fun getSubText(d: String): String = when (d) {
-        "2" -> "ABC"
-        "3" -> "DEF"
-        "4" -> "GHI"
-        "5" -> "JKL"
-        "6" -> "MNO"
-        "7" -> "PQRS"
-        "8" -> "TUV"
-        "9" -> "WXYZ"
-        "0" -> "+"
-        else -> ""
+        "1" -> ""
+        else -> credSubKeys[d] ?: ""
     }
 
     val keys = if (scrambledDigits != null && scrambledDigits.size == 10) {
@@ -606,9 +602,9 @@ fun PinNumpad(
         )
     } else {
         listOf(
-            listOf("1" to "", "2" to "ABC", "3" to "DEF"),
-            listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
-            listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+            listOf("1" to "", "2" to getSubText("2"), "3" to getSubText("3")),
+            listOf("4" to getSubText("4"), "5" to getSubText("5"), "6" to getSubText("6")),
+            listOf("7" to getSubText("7"), "8" to getSubText("8"), "9" to getSubText("9")),
             listOf("⌫" to "", "0" to "+", "✓" to "")
         )
     }

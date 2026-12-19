@@ -161,7 +161,7 @@ fun StrangerLogsScreen(navigator: DestinationsNavigator) {
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Text(
-                                        text = item.title,
+                                        text = tr(item.title),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium
                                     )

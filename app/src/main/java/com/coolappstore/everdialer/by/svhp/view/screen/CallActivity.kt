@@ -3805,10 +3805,14 @@ private fun InCallDialPad(
     val keyHeight = if (isLandscape) 42.dp else 58.dp
     val backspaceHeight = if (isLandscape) 42.dp else 56.dp
     val rowGap = if (isLandscape) 6.dp else 10.dp
+    val callDialpadLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+    val callSubKeys = remember(callDialpadLang) {
+        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.dialpadSubKeys(callDialpadLang)
+    }
     val keys = listOf(
-        listOf("1" to "", "2" to "ABC", "3" to "DEF"),
-        listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
-        listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+        listOf("1" to "", "2" to (callSubKeys["2"] ?: "ABC"), "3" to (callSubKeys["3"] ?: "DEF")),
+        listOf("4" to (callSubKeys["4"] ?: "GHI"), "5" to (callSubKeys["5"] ?: "JKL"), "6" to (callSubKeys["6"] ?: "MNO")),
+        listOf("7" to (callSubKeys["7"] ?: "PQRS"), "8" to (callSubKeys["8"] ?: "TUV"), "9" to (callSubKeys["9"] ?: "WXYZ")),
         listOf("*" to "", "0" to "+", "#" to "")
     )
 
@@ -4052,10 +4056,14 @@ private fun CompactDialPad(
     onNumberChange: (String) -> Unit,
     onCall: () -> Unit
 ) {
+    val callDialpadLang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+    val callSubKeys = remember(callDialpadLang) {
+        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.dialpadSubKeys(callDialpadLang)
+    }
     val keys = listOf(
-        listOf("1" to "", "2" to "ABC", "3" to "DEF"),
-        listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
-        listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+        listOf("1" to "", "2" to (callSubKeys["2"] ?: "ABC"), "3" to (callSubKeys["3"] ?: "DEF")),
+        listOf("4" to (callSubKeys["4"] ?: "GHI"), "5" to (callSubKeys["5"] ?: "JKL"), "6" to (callSubKeys["6"] ?: "MNO")),
+        listOf("7" to (callSubKeys["7"] ?: "PQRS"), "8" to (callSubKeys["8"] ?: "TUV"), "9" to (callSubKeys["9"] ?: "WXYZ")),
         listOf("*" to "", "0" to "+", "#" to "")
     )
 

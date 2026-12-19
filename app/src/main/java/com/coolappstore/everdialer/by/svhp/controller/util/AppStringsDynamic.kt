@@ -183,6 +183,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "عرض المزيد ({0}+)")
             put("dyn_target_screen", "شاشة {0}")
             put("dyn_vol_dnd_delay_hint", "اضغط على أزرار الصوت بهذا الترتيب بفاصل أقل من {0} مللي ثانية لتفعيل عدم الإزعاج:")
+            put("dyn_stranger_1_contact_visible", "جهة اتصال واحدة مرئية في وضع الغريب")
+            put("dyn_stranger_1_fake_contact", "جهة اتصال وهمية واحدة • مرئية في وضع الغريب فقط")
+            put("dyn_stranger_enter_code_set", "تم تعيين الرمز ({0} أحرف) • اطلب هذا الرمز للدخول إلى وضع الغريب")
+            put("dyn_stranger_exit_code_set", "تم تعيين الرمز ({0} أحرف) • اطلب هذا الرمز للخروج من وضع الغريب")
+            put("dyn_stranger_n_contacts_visible", "{0} جهات اتصال مرئية في وضع الغريب")
+            put("dyn_stranger_n_fake_contacts", "{0} جهات اتصال وهمية • مرئية في وضع الغريب فقط")
         }
     }
 
@@ -328,6 +334,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "আরও দেখুন ({0}+)")
             put("dyn_target_screen", "{0} স্ক্রিন")
             put("dyn_vol_dnd_delay_hint", "DND চালু করতে {0}ms-এর কম বিরতিতে এই ক্রমে ভলিউম বোতাম চাপুন:")
+            put("dyn_stranger_1_contact_visible", "স্ট্রেঞ্জার মোডে ১টি পরিচিতি দৃশ্যমান")
+            put("dyn_stranger_1_fake_contact", "১টি নকল পরিচিতি • শুধুমাত্র স্ট্রেঞ্জার মোডে দৃশ্যমান")
+            put("dyn_stranger_enter_code_set", "কোড সেট করা হয়েছে ({0} অক্ষর) • স্ট্রেঞ্জার মোডে প্রবেশ করতে এই কোডটি ডায়াল করুন")
+            put("dyn_stranger_exit_code_set", "কোড সেট করা হয়েছে ({0} অক্ষর) • স্ট্রেঞ্জার মোড থেকে বের হতে এই কোডটি ডায়াল করুন")
+            put("dyn_stranger_n_contacts_visible", "স্ট্রেঞ্জার মোডে {0}টি পরিচিতি দৃশ্যমান")
+            put("dyn_stranger_n_fake_contacts", "{0}টি নকল পরিচিতি • শুধুমাত্র স্ট্রেঞ্জার মোডে দৃশ্যমান")
         }
     }
 
@@ -473,6 +485,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "展开更多 ({0}+)")
             put("dyn_target_screen", "{0}屏幕")
             put("dyn_vol_dnd_delay_hint", "在 {0} 毫秒间隔内按此顺序按下音量键以切换勿扰模式：")
+            put("dyn_stranger_1_contact_visible", "陌生人模式下 1 个联系人可见")
+            put("dyn_stranger_1_fake_contact", "1 个虚拟联系人 • 仅在陌生人模式下可见")
+            put("dyn_stranger_enter_code_set", "已设置代码（{0} 个字符）• 拨打此代码即可进入陌生人模式")
+            put("dyn_stranger_exit_code_set", "已设置代码（{0} 个字符）• 拨打此代码即可退出陌生人模式")
+            put("dyn_stranger_n_contacts_visible", "陌生人模式下 {0} 个联系人可见")
+            put("dyn_stranger_n_fake_contacts", "{0} 个虚拟联系人 • 仅在陌生人模式下可见")
         }
     }
 
@@ -618,6 +636,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Meer tonen ({0}+)")
             put("dyn_target_screen", "{0}-scherm")
             put("dyn_vol_dnd_delay_hint", "Druk binnen {0}ms op de volumeknoppen in deze volgorde voor Niet storen:")
+            put("dyn_stranger_1_contact_visible", "1 contact zichtbaar in Vreemdelingenmodus")
+            put("dyn_stranger_1_fake_contact", "1 nepcontact • Alleen zichtbaar in Vreemdelingenmodus")
+            put("dyn_stranger_enter_code_set", "Code ingesteld ({0} tekens) • Bel deze code om de Vreemdelingenmodus te openen")
+            put("dyn_stranger_exit_code_set", "Code ingesteld ({0} tekens) • Bel deze code om de Vreemdelingenmodus af te sluiten")
+            put("dyn_stranger_n_contacts_visible", "{0} contacten zichtbaar in Vreemdelingenmodus")
+            put("dyn_stranger_n_fake_contacts", "{0} nepcontacten • Alleen zichtbaar in Vreemdelingenmodus")
         }
     }
 
@@ -763,6 +787,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Afficher plus ({0}+)")
             put("dyn_target_screen", "Écran {0}")
             put("dyn_vol_dnd_delay_hint", "Appuyez sur les touches de volume dans cet ordre en moins de {0} ms pour NPD :")
+            put("dyn_stranger_1_contact_visible", "1 contact visible en Mode Étranger")
+            put("dyn_stranger_1_fake_contact", "1 faux contact • Visible uniquement en Mode Étranger")
+            put("dyn_stranger_enter_code_set", "Code défini ({0} car.) • Composez ce code pour entrer en Mode Étranger")
+            put("dyn_stranger_exit_code_set", "Code défini ({0} car.) • Composez ce code pour quitter le Mode Étranger")
+            put("dyn_stranger_n_contacts_visible", "{0} contacts visibles en Mode Étranger")
+            put("dyn_stranger_n_fake_contacts", "{0} faux contacts • Visibles uniquement en Mode Étranger")
         }
     }
 
@@ -908,6 +938,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Mehr anzeigen ({0}+)")
             put("dyn_target_screen", "{0}-Bildschirm")
             put("dyn_vol_dnd_delay_hint", "Lautstärketasten in dieser Reihenfolge unter {0} ms drücken für Nicht stören:")
+            put("dyn_stranger_1_contact_visible", "1 Kontakt im Fremden-Modus sichtbar")
+            put("dyn_stranger_1_fake_contact", "1 Fake-Kontakt • Nur im Fremden-Modus sichtbar")
+            put("dyn_stranger_enter_code_set", "Code festgelegt ({0} Zeichen) • Diesen Code wählen, um den Fremden-Modus zu öffnen")
+            put("dyn_stranger_exit_code_set", "Code festgelegt ({0} Zeichen) • Diesen Code wählen, um den Fremden-Modus zu beenden")
+            put("dyn_stranger_n_contacts_visible", "{0} Kontakte im Fremden-Modus sichtbar")
+            put("dyn_stranger_n_fake_contacts", "{0} Fake-Kontakte • Nur im Fremden-Modus sichtbar")
         }
     }
 
@@ -1053,6 +1089,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "और दिखाएं ({0}+)")
             put("dyn_target_screen", "{0} स्क्रीन")
             put("dyn_vol_dnd_delay_hint", "DND टॉगल करने के लिए {0}ms के भीतर इस क्रम में वॉल्यूम बटन दबाएं:")
+            put("dyn_stranger_1_contact_visible", "स्ट्रेंजर मोड में 1 संपर्क दिखाई दे रहा है")
+            put("dyn_stranger_1_fake_contact", "1 नकली संपर्क • केवल स्ट्रेंजर मोड में दिखाई देता है")
+            put("dyn_stranger_enter_code_set", "कोड सेट ({0} अक्षर) • स्ट्रेंजर मोड में प्रवेश करने के लिए यह कोड डायल करें")
+            put("dyn_stranger_exit_code_set", "कोड सेट ({0} अक्षर) • स्ट्रेंजर मोड से बाहर निकलने के लिए यह कोड डायल करें")
+            put("dyn_stranger_n_contacts_visible", "स्ट्रेंजर मोड में {0} संपर्क दिखाई दे रहे हैं")
+            put("dyn_stranger_n_fake_contacts", "{0} नकली संपर्क • केवल स्ट्रेंजर मोड में दिखाई देते हैं")
         }
     }
 
@@ -1198,6 +1240,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Mostra altro ({0}+)")
             put("dyn_target_screen", "Schermata {0}")
             put("dyn_vol_dnd_delay_hint", "Premi i tasti volume in quest'ordine entro {0} ms per attivare Non disturbare:")
+            put("dyn_stranger_1_contact_visible", "1 contatto visibile in Modalità Ospite")
+            put("dyn_stranger_1_fake_contact", "1 contatto fittizio • Visibile solo in Modalità Ospite")
+            put("dyn_stranger_enter_code_set", "Codice impostato ({0} caratteri) • Componi questo codice per entrare in Modalità Ospite")
+            put("dyn_stranger_exit_code_set", "Codice impostato ({0} caratteri) • Componi questo codice per uscire dalla Modalità Ospite")
+            put("dyn_stranger_n_contacts_visible", "{0} contatti visibili in Modalità Ospite")
+            put("dyn_stranger_n_fake_contacts", "{0} contatti fittizi • Visibili solo in Modalità Ospite")
         }
     }
 
@@ -1343,6 +1391,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "もっと表示 ({0}+)")
             put("dyn_target_screen", "{0}画面")
             put("dyn_vol_dnd_delay_hint", "DND を切り替えるには {0}ms 以内にこの順序で音量ボタンを押してください：")
+            put("dyn_stranger_1_contact_visible", "ストレンジャーモードで1件の連絡先を表示")
+            put("dyn_stranger_1_fake_contact", "1件のダミー連絡先 • ストレンジャーモードでのみ表示")
+            put("dyn_stranger_enter_code_set", "コード設定済み（{0}文字） • このコードをダイヤルしてストレンジャーモードに入ります")
+            put("dyn_stranger_exit_code_set", "コード設定済み（{0}文字） • このコードをダイヤルしてストレンジャーモードを終了します")
+            put("dyn_stranger_n_contacts_visible", "ストレンジャーモードで{0}件の連絡先を表示")
+            put("dyn_stranger_n_fake_contacts", "{0}件のダミー連絡先 • ストレンジャーモードでのみ表示")
         }
     }
 
@@ -1488,6 +1542,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "ಇನ್ನಷ್ಟು ತೋರಿಸಿ ({0}+)")
             put("dyn_target_screen", "{0} ಪರದೆ")
             put("dyn_vol_dnd_delay_hint", "DND ಟಾಗಲ್ ಮಾಡಲು {0}ms ಒಳಗೆ ಈ ಕ್ರಮದಲ್ಲಿ ವಾಲ್ಯೂಮ್ ಬಟನ್ ಒತ್ತಿರಿ:")
+            put("dyn_stranger_1_contact_visible", "ಸ್ಟ್ರೇಂಜರ್ ಮೋಡ್‌ನಲ್ಲಿ 1 ಸಂಪರ್ಕ ಗೋಚರಿಸುತ್ತದೆ")
+            put("dyn_stranger_1_fake_contact", "1 ನಕಲಿ ಸಂಪರ್ಕ • ಸ್ಟ್ರೇಂಜರ್ ಮೋಡ್‌ನಲ್ಲಿ ಮಾತ್ರ ಗೋಚರಿಸುತ್ತದೆ")
+            put("dyn_stranger_enter_code_set", "ಕೋಡ್ ಹೊಂದಿಸಲಾಗಿದೆ ({0} ಅಕ್ಷರಗಳು) • ಸ್ಟ್ರೇಂಜರ್ ಮೋಡ್ ಪ್ರವೇಶಿಸಲು ಈ ಕೋಡ್ ಡಯಲ್ ಮಾಡಿ")
+            put("dyn_stranger_exit_code_set", "ಕೋಡ್ ಹೊಂದಿಸಲಾಗಿದೆ ({0} ಅಕ್ಷರಗಳು) • ಸ್ಟ್ರೇಂಜರ್ ಮೋಡ್‌ನಿಂದ ನಿರ್ಗಮಿಸಲು ಈ ಕೋಡ್ ಡಯಲ್ ಮಾಡಿ")
+            put("dyn_stranger_n_contacts_visible", "ಸ್ಟ್ರೇಂಜರ್ ಮೋಡ್‌ನಲ್ಲಿ {0} ಸಂಪರ್ಕಗಳು ಗೋಚರಿಸುತ್ತವೆ")
+            put("dyn_stranger_n_fake_contacts", "{0} ನಕಲಿ ಸಂಪರ್ಕಗಳು • ಸ್ಟ್ರೇಂಜರ್ ಮೋಡ್‌ನಲ್ಲಿ ಮಾತ್ರ ಗೋಚರಿಸುತ್ತವೆ")
         }
     }
 
@@ -1633,6 +1693,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "더 보기 ({0}+)")
             put("dyn_target_screen", "{0} 화면")
             put("dyn_vol_dnd_delay_hint", "방해 금지를 전환하려면 {0}ms 이내에 이 순서대로 음량 버튼을 누르세요:")
+            put("dyn_stranger_1_contact_visible", "스트레인저 모드에서 연락처 1개 표시")
+            put("dyn_stranger_1_fake_contact", "가짜 연락처 1개 • 스트레인저 모드에서만 표시")
+            put("dyn_stranger_enter_code_set", "코드 설정됨 ({0}자) • 이 코드를 눌러 스트레인저 모드에 진입하세요")
+            put("dyn_stranger_exit_code_set", "코드 설정됨 ({0}자) • 이 코드를 눌러 스트레인저 모드를 종료하세요")
+            put("dyn_stranger_n_contacts_visible", "스트레인저 모드에서 연락처 {0}개 표시")
+            put("dyn_stranger_n_fake_contacts", "가짜 연락처 {0}개 • 스트레인저 모드에서만 표시")
         }
     }
 
@@ -1778,6 +1844,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Zêdetir nîşan bide ({0}+)")
             put("dyn_target_screen", "Dîmendera {0}")
             put("dyn_vol_dnd_delay_hint", "Bi vê rêzê di bin {0}ms de bişkokên deng bitikîne ji bo DND:")
+            put("dyn_stranger_1_contact_visible", "1 têkilî di Moda Xerîb de xuya ye")
+            put("dyn_stranger_1_fake_contact", "1 têkiliya sexte • Tenê di Moda Xerîb de xuya ye")
+            put("dyn_stranger_enter_code_set", "Kod hat danîn ({0} tîp/hejmar) • Ji bo ketina Moda Xerîb vê kodê lêde")
+            put("dyn_stranger_exit_code_set", "Kod hat danîn ({0} tîp/hejmar) • Ji bo derketina ji Moda Xerîb vê kodê lêde")
+            put("dyn_stranger_n_contacts_visible", "{0} têkilî di Moda Xerîb de xuya ne")
+            put("dyn_stranger_n_fake_contacts", "{0} têkiliyên sexte • Tenê di Moda Xerîb de xuya ne")
         }
     }
 
@@ -1923,6 +1995,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "കൂടുതൽ കാണിക്കുക ({0}+)")
             put("dyn_target_screen", "{0} സ്ക്രീൻ")
             put("dyn_vol_dnd_delay_hint", "DND മാറ്റാൻ {0}ms-നുള്ളിൽ ഈ ക്രമത്തിൽ വോളിയം ബട്ടണുകൾ അമർത്തുക:")
+            put("dyn_stranger_1_contact_visible", "സ്ട്രേഞ്ചർ മോഡിൽ 1 കോൺടാക്റ്റ് ദൃശ്യമാണ്")
+            put("dyn_stranger_1_fake_contact", "1 വ്യാജ കോൺടാക്റ്റ് • സ്ട്രേഞ്ചർ മോഡിൽ മാത്രം ദൃശ്യമാണ്")
+            put("dyn_stranger_enter_code_set", "കോഡ് സജ്ജമാക്കി ({0} അക്ഷരങ്ങൾ) • സ്ട്രേഞ്ചർ മോഡിൽ പ്രവേശിക്കാൻ ഈ കോഡ് ഡയൽ ചെയ്യുക")
+            put("dyn_stranger_exit_code_set", "കോഡ് സജ്ജമാക്കി ({0} അക്ഷരങ്ങൾ) • സ്ട്രേഞ്ചർ മോഡിൽ നിന്ന് പുറത്തുകടക്കാൻ ഈ കോഡ് ഡയൽ ചെയ്യുക")
+            put("dyn_stranger_n_contacts_visible", "സ്ട്രേഞ്ചർ മോഡിൽ {0} കോൺടാക്റ്റുകൾ ദൃശ്യമാണ്")
+            put("dyn_stranger_n_fake_contacts", "{0} വ്യാജ കോൺടാക്റ്റുകൾ • സ്ട്രേഞ്ചർ മോഡിൽ മാത്രം ദൃശ്യമാണ്")
         }
     }
 
@@ -2068,6 +2146,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "अधिक दाखवा ({0}+)")
             put("dyn_target_screen", "{0} स्क्रीन")
             put("dyn_vol_dnd_delay_hint", "DND टॉगल करण्यासाठी {0}ms पेक्षा कमी वेळात या क्रमाने व्हॉल्यूम बटणे दाबा:")
+            put("dyn_stranger_1_contact_visible", "स्ट्रेंजर मोडमध्ये 1 संपर्क दृश्यमान")
+            put("dyn_stranger_1_fake_contact", "1 बनावट संपर्क • फक्त स्ट्रेंजर मोडमध्ये दृश्यमान")
+            put("dyn_stranger_enter_code_set", "कोड सेट केला ({0} वर्ण) • स्ट्रेंजर मोडमध्ये प्रवेश करण्यासाठी हा कोड डायल करा")
+            put("dyn_stranger_exit_code_set", "कोड सेट केला ({0} वर्ण) • स्ट्रेंजर मोडमधून बाहेर पडण्यासाठी हा कोड डायल करा")
+            put("dyn_stranger_n_contacts_visible", "स्ट्रेंजर मोडमध्ये {0} संपर्क दृश्यमान")
+            put("dyn_stranger_n_fake_contacts", "{0} बनावट संपर्क • फक्त स्ट्रेंजर मोडमध्ये दृश्यमान")
         }
     }
 
@@ -2213,6 +2297,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "ଅଧିକ ଦେଖାନ୍ତୁ ({0}+)")
             put("dyn_target_screen", "{0} ସ୍କ୍ରିନ୍")
             put("dyn_vol_dnd_delay_hint", "DND ଟଗଲ୍ କରିବାକୁ {0}ms ମଧ୍ୟରେ ଏହି କ୍ରମରେ ଭଲ୍ୟୁମ୍ ବଟନ୍ ଦବାନ୍ତୁ:")
+            put("dyn_stranger_1_contact_visible", "ଅଜଣା ମୋଡ୍‌ରେ 1ଟି ସମ୍ପର୍କ ଦୃଶ୍ୟମାନ")
+            put("dyn_stranger_1_fake_contact", "1ଟି ନକଲି ସମ୍ପର୍କ • କେବଳ ଅଜଣା ମୋଡ୍‌ରେ ଦୃଶ୍ୟମାନ")
+            put("dyn_stranger_enter_code_set", "କୋଡ୍ ସେଟ୍ ହୋଇଛି ({0} ଅକ୍ଷର) • ଅଜଣା ମୋଡ୍‌ରେ ପ୍ରବେଶ କରିବାକୁ ଏହି କୋଡ୍ ଡାଏଲ୍ କରନ୍ତୁ")
+            put("dyn_stranger_exit_code_set", "କୋଡ୍ ସେଟ୍ ହୋଇଛି ({0} ଅକ୍ଷର) • ଅଜଣା ମୋଡ୍‌ରୁ ପ୍ରସ୍ଥାନ କରିବାକୁ ଏହି କୋଡ୍ ଡାଏଲ୍ କରନ୍ତୁ")
+            put("dyn_stranger_n_contacts_visible", "ଅଜଣା ମୋଡ୍‌ରେ {0}ଟି ସମ୍ପର୍କ ଦୃଶ୍ୟମାନ")
+            put("dyn_stranger_n_fake_contacts", "{0}ଟି ନକଲି ସମ୍ପର୍କ • କେବଳ ଅଜଣା ମୋଡ୍‌ରେ ଦୃଶ୍ୟମାନ")
         }
     }
 
@@ -2358,6 +2448,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Mostrar mais ({0}+)")
             put("dyn_target_screen", "Tela de {0}")
             put("dyn_vol_dnd_delay_hint", "Pressione os botões de volume nesta ordem em menos de {0}ms para ativar o Não Perturbe:")
+            put("dyn_stranger_1_contact_visible", "1 contato visível no Modo Estranho")
+            put("dyn_stranger_1_fake_contact", "1 contato falso • Visível apenas no Modo Estranho")
+            put("dyn_stranger_enter_code_set", "Código definido ({0} caracteres) • Disque este código para entrar no Modo Estranho")
+            put("dyn_stranger_exit_code_set", "Código definido ({0} caracteres) • Disque este código para sair do Modo Estranho")
+            put("dyn_stranger_n_contacts_visible", "{0} contatos visíveis no Modo Estranho")
+            put("dyn_stranger_n_fake_contacts", "{0} contatos falsos • Visíveis apenas no Modo Estranho")
         }
     }
 
@@ -2503,6 +2599,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Показать ещё ({0}+)")
             put("dyn_target_screen", "Экран: {0}")
             put("dyn_vol_dnd_delay_hint", "Нажмите кнопки громкости в этом порядке быстрее {0} мс для «Не беспокоить»:")
+            put("dyn_stranger_1_contact_visible", "1 контакт виден в режиме незнакомца")
+            put("dyn_stranger_1_fake_contact", "1 фейковый контакт • Виден только в режиме незнакомца")
+            put("dyn_stranger_enter_code_set", "Код задан ({0} симв.) • Наберите этот код для входа в режим незнакомца")
+            put("dyn_stranger_exit_code_set", "Код задан ({0} симв.) • Наберите этот код для выхода из режима незнакомца")
+            put("dyn_stranger_n_contacts_visible", "{0} контактов видно в режиме незнакомца")
+            put("dyn_stranger_n_fake_contacts", "{0} фейковых контактов • Видны только в режиме незнакомца")
         }
     }
 
@@ -2648,6 +2750,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Mostrar más ({0}+)")
             put("dyn_target_screen", "Pantalla de {0}")
             put("dyn_vol_dnd_delay_hint", "Pulsa los botones de volumen en este orden en menos de {0} ms para No molestar:")
+            put("dyn_stranger_1_contact_visible", "1 contacto visible en Modo Extraño")
+            put("dyn_stranger_1_fake_contact", "1 contacto falso • Visible solo en Modo Extraño")
+            put("dyn_stranger_enter_code_set", "Código establecido ({0} caracteres) • Marca este código para entrar al Modo Extraño")
+            put("dyn_stranger_exit_code_set", "Código establecido ({0} caracteres) • Marca este código para salir del Modo Extraño")
+            put("dyn_stranger_n_contacts_visible", "{0} contactos visibles en Modo Extraño")
+            put("dyn_stranger_n_fake_contacts", "{0} contactos falsos • Visibles solo en Modo Extraño")
         }
     }
 
@@ -2793,6 +2901,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "மேலும் காட்டு ({0}+)")
             put("dyn_target_screen", "{0} திரை")
             put("dyn_vol_dnd_delay_hint", "DND-ஐ மாற்ற {0}ms-க்குள் இந்த வரிசையில் ஒலி பொத்தான்களை அழுத்தவும்:")
+            put("dyn_stranger_1_contact_visible", "விருந்தினர் பயன்முறையில் 1 தொடர்பு தெரிகிறது")
+            put("dyn_stranger_1_fake_contact", "1 போலி தொடர்பு • விருந்தினர் பயன்முறையில் மட்டுமே தெரியும்")
+            put("dyn_stranger_enter_code_set", "குறியீடு அமைக்கப்பட்டது ({0} எழுத்துகள்) • விருந்தினர் பயன்முறையில் நுழைய இந்தக் குறியீட்டை டயல் செய்யவும்")
+            put("dyn_stranger_exit_code_set", "குறியீடு அமைக்கப்பட்டது ({0} எழுத்துகள்) • விருந்தினர் பயன்முறையிலிருந்து வெளியேற இந்தக் குறியீட்டை டயல் செய்யவும்")
+            put("dyn_stranger_n_contacts_visible", "விருந்தினர் பயன்முறையில் {0} தொடர்புகள் தெரிகின்றன")
+            put("dyn_stranger_n_fake_contacts", "{0} போலி தொடர்புகள் • விருந்தினர் பயன்முறையில் மட்டுமே தெரியும்")
         }
     }
 
@@ -2938,6 +3052,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "మరిన్ని చూపించు ({0}+)")
             put("dyn_target_screen", "{0} స్క్రీన్")
             put("dyn_vol_dnd_delay_hint", "DND మార్చడానికి {0}ms లోపు ఈ క్రమంలో వాల్యూమ్ బటన్లను నొక్కండి:")
+            put("dyn_stranger_1_contact_visible", "స్ట్రేంజర్ మోడ్‌లో 1 పరిచయం కనిపిస్తోంది")
+            put("dyn_stranger_1_fake_contact", "1 నకిలీ పరిచయం • స్ట్రేంజర్ మోడ్‌లో మాత్రమే కనిపిస్తుంది")
+            put("dyn_stranger_enter_code_set", "కోడ్ సెట్ చేయబడింది ({0} అక్షరాలు) • స్ట్రేంజర్ మోడ్‌లోకి ప్రవేశించడానికి ఈ కోడ్‌ను డయల్ చేయండి")
+            put("dyn_stranger_exit_code_set", "కోడ్ సెట్ చేయబడింది ({0} అక్షరాలు) • స్ట్రేంజర్ మోడ్ నుండి నిష్క్రమించడానికి ఈ కోడ్‌ను డయల్ చేయండి")
+            put("dyn_stranger_n_contacts_visible", "స్ట్రేంజర్ మోడ్‌లో {0} పరిచయాలు కనిపిస్తున్నాయి")
+            put("dyn_stranger_n_fake_contacts", "{0} నకిలీ పరిచయాలు • స్ట్రేంజర్ మోడ్‌లో మాత్రమే కనిపిస్తాయి")
         }
     }
 
@@ -3083,6 +3203,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "แสดงเพิ่มเติม ({0}+)")
             put("dyn_target_screen", "หน้าจอ{0}")
             put("dyn_vol_dnd_delay_hint", "กดปุ่มปรับเสียงตามลำดับนี้ภายใน {0} มิลลิวินาทีเพื่อสลับโหมดห้ามรบกวน:")
+            put("dyn_stranger_1_contact_visible", "มองเห็น 1 รายชื่อในโหมดคนแปลกหน้า")
+            put("dyn_stranger_1_fake_contact", "1 รายชื่อปลอม • มองเห็นได้เฉพาะในโหมดคนแปลกหน้า")
+            put("dyn_stranger_enter_code_set", "ตั้งรหัสแล้ว ({0} ตัวอักษร) • กดรหัสนี้เพื่อเข้าสู่โหมดคนแปลกหน้า")
+            put("dyn_stranger_exit_code_set", "ตั้งรหัสแล้ว ({0} ตัวอักษร) • กดรหัสนี้เพื่อออกจากโหมดคนแปลกหน้า")
+            put("dyn_stranger_n_contacts_visible", "มองเห็น {0} รายชื่อในโหมดคนแปลกหน้า")
+            put("dyn_stranger_n_fake_contacts", "{0} รายชื่อปลอม • มองเห็นได้เฉพาะในโหมดคนแปลกหน้า")
         }
     }
 
@@ -3228,6 +3354,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Daha fazla göster ({0}+)")
             put("dyn_target_screen", "{0} Ekranı")
             put("dyn_vol_dnd_delay_hint", "Rahatsız Etmeyin'i açmak için ses tuşlarına {0} ms altında bu sırayla basın:")
+            put("dyn_stranger_1_contact_visible", "Yabancı Modu'nda 1 kişi görünür")
+            put("dyn_stranger_1_fake_contact", "1 sahte kişi • Yalnızca Yabancı Modu'nda görünür")
+            put("dyn_stranger_enter_code_set", "Kod ayarlandı ({0} karakter) • Yabancı Modu'na girmek için bu kodu tuşlayın")
+            put("dyn_stranger_exit_code_set", "Kod ayarlandı ({0} karakter) • Yabancı Modu'ndan çıkmak için bu kodu tuşlayın")
+            put("dyn_stranger_n_contacts_visible", "Yabancı Modu'nda {0} kişi görünür")
+            put("dyn_stranger_n_fake_contacts", "{0} sahte kişi • Yalnızca Yabancı Modu'nda görünür")
         }
     }
 
@@ -3373,6 +3505,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "مزید دکھائیں ({0}+)")
             put("dyn_target_screen", "{0} اسکرین")
             put("dyn_vol_dnd_delay_hint", "DND ٹوگل کرنے کے لیے {0}ms سے کم وقفے میں اس ترتیب سے والیوم بٹن دبائیں:")
+            put("dyn_stranger_1_contact_visible", "اجنبی موڈ میں 1 رابطہ مرئی ہے")
+            put("dyn_stranger_1_fake_contact", "1 جعلی رابطہ • صرف اجنبی موڈ میں مرئی ہے")
+            put("dyn_stranger_enter_code_set", "کوڈ سیٹ ہو گیا ({0} حروف) • اجنبی موڈ میں داخل ہونے کے لیے یہ کوڈ ڈائل کریں")
+            put("dyn_stranger_exit_code_set", "کوڈ سیٹ ہو گیا ({0} حروف) • اجنبی موڈ سے باہر نکلنے کے لیے یہ کوڈ ڈائل کریں")
+            put("dyn_stranger_n_contacts_visible", "اجنبی موڈ میں {0} رابطے مرئی ہیں")
+            put("dyn_stranger_n_fake_contacts", "{0} جعلی رابطے • صرف اجنبی موڈ میں مرئی ہیں")
         }
     }
 
@@ -3518,6 +3656,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Xem thêm ({0}+)")
             put("dyn_target_screen", "Màn hình {0}")
             put("dyn_vol_dnd_delay_hint", "Nhấn các nút âm lượng theo thứ tự này dưới {0}ms để bật/tắt Không làm phiền:")
+            put("dyn_stranger_1_contact_visible", "1 liên hệ hiển thị trong Chế độ người lạ")
+            put("dyn_stranger_1_fake_contact", "1 liên hệ giả • Chỉ hiển thị trong Chế độ người lạ")
+            put("dyn_stranger_enter_code_set", "Đã đặt mã ({0} ký tự) • Quay mã này để vào Chế độ người lạ")
+            put("dyn_stranger_exit_code_set", "Đã đặt mã ({0} ký tự) • Quay mã này để thoát Chế độ người lạ")
+            put("dyn_stranger_n_contacts_visible", "{0} liên hệ hiển thị trong Chế độ người lạ")
+            put("dyn_stranger_n_fake_contacts", "{0} liên hệ giả • Chỉ hiển thị trong Chế độ người lạ")
         }
     }
 
@@ -3663,6 +3807,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "Pokaż więcej ({0}+)")
             put("dyn_target_screen", "Ekran {0}")
             put("dyn_vol_dnd_delay_hint", "Naciskaj przyciski głośności w tej kolejności w czasie krótszym niż {0}ms, aby przełączyć Nie przeszkadzać:")
+            put("dyn_stranger_1_contact_visible", "1 kontakt widoczny w Trybie Nieznajomego")
+            put("dyn_stranger_1_fake_contact", "1 fałszywy kontakt • Widoczny tylko w Trybie Nieznajomego")
+            put("dyn_stranger_enter_code_set", "Kod ustawiony ({0} zn.) • Wybierz ten kod, aby włączyć Tryb Nieznajomego")
+            put("dyn_stranger_exit_code_set", "Kod ustawiony ({0} zn.) • Wybierz ten kod, aby wyjść z Trybu Nieznajomego")
+            put("dyn_stranger_n_contacts_visible", "{0} kontaktów widocznych w Trybie Nieznajomego")
+            put("dyn_stranger_n_fake_contacts", "{0} fałszywe kontakty • Widoczne tylko w Trybie Nieznajomego")
         }
     }
 
@@ -3808,6 +3958,12 @@ internal object AppStringsDynamic {
             put("dyn_show_more_n", "نمایش بیشتر ({0}+)")
             put("dyn_target_screen", "صفحه {0}")
             put("dyn_vol_dnd_delay_hint", "دکمه‌های صدا را با این ترتیب در کمتر از {0} میلی‌ثانیه بزنید تا مزاحم نشوید تغییر کند:")
+            put("dyn_stranger_1_contact_visible", "۱ مخاطب در حالت غریبه قابل مشاهده است")
+            put("dyn_stranger_1_fake_contact", "۱ مخاطب جعلی • فقط در حالت غریبه قابل مشاهده است")
+            put("dyn_stranger_enter_code_set", "کد تنظیم شد ({0} نویسه) • برای ورود به حالت غریبه این کد را شماره‌گیری کنید")
+            put("dyn_stranger_exit_code_set", "کد تنظیم شد ({0} نویسه) • برای خروج از حالت غریبه این کد را شماره‌گیری کنید")
+            put("dyn_stranger_n_contacts_visible", "{0} مخاطب در حالت غریبه قابل مشاهده هستند")
+            put("dyn_stranger_n_fake_contacts", "{0} مخاطب جعلی • فقط در حالت غریبه قابل مشاهده هستند")
         }
     }
 

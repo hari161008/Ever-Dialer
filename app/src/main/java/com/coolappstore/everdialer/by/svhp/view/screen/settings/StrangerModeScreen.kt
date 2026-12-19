@@ -196,7 +196,11 @@ fun StrangerModeScreen(navigator: DestinationsNavigator) {
                                 val supportingText = if (hasStrangerCredential) {
                                     "Configured • Entering this unlocks Stranger Mode"
                                 } else {
-                                    "Tap to set a different ${mainMethod.replaceFirstChar { it.uppercase() }}"
+                                    when (mainMethod) {
+                                        "password" -> "Tap to set a different Password"
+                                        "pattern" -> "Tap to set a different Pattern"
+                                        else -> "Tap to set a different PIN"
+                                    }
                                 }
 
                                 RivoListItem(
