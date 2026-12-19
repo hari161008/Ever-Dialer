@@ -697,15 +697,19 @@ fun CallLogTile(
                 photoUri    = if (showAvatars && !log.isMultiCall) resolvedPhotoUri else null,
                 customAvatar = if (showAvatars && log.isMultiCall && !log.secondNumber.isNullOrBlank()) {
                     {
+                        val secondContact = if (log.secondPhotoUri.isNullOrBlank()) {
+                            log.secondContactId?.let { contactsVM.getContactById(it) }
+                        } else null
                         val p1 = (if (isContact) resolvedContactName else log.name)?.ifBlank { null } ?: log.number
-                        val p2 = log.secondName?.ifBlank { null } ?: log.secondNumber ?: ""
+                        val p2 = secondContact?.name?.ifBlank { null } ?: log.secondName?.ifBlank { null } ?: log.secondNumber ?: ""
+                        val p2Photo = log.secondPhotoUri?.takeIf { it.isNotBlank() } ?: secondContact?.photoUri
                         DualSplitAvatar(
                             name1 = p1,
                             number1 = log.number,
                             photoUri1 = resolvedPhotoUri,
                             name2 = p2,
                             number2 = log.secondNumber ?: "",
-                            photoUri2 = log.secondPhotoUri,
+                            photoUri2 = p2Photo,
                             size = 48.dp
                         )
                     }

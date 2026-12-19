@@ -9,244 +9,128 @@
 package com.coolappstore.evercallrecorder.by.svhp.utils
 
 import android.content.Context
-import android.net.Uri
-import android.provider.ContactsContract
+import android.content.pm.PackageManager
+import android.icu.text.SimpleDateFormat
 import androidx.annotation.StringRes
 import com.coolappstore.evercallrecorder.by.svhp.R
-import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingDirection
-import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingMetadata
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyAudioCodec
-import com.coolappstore.evercallrecorder.by.svhp.system.permissions.PermissionChecks
-import java.text.SimpleDateFormat
+import com.coolappstore.evercallrecorder.by.svhp.data.call.CallDirection
+import com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingCodec
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.CallDetectionMode
+import com.coolappstore.evercallrecorder.by.svhp.system.storage.SafHelper
 import java.util.Date
 import java.util.Locale
 
 object RecordingFileNameFormatter {
-    const val TAG = "SCR:RecordingFileNameFormatter"
+    const val HIDDEN_NUMBER_MARKER = "___num_"
+    /**
+     * Sanitize file name to remove sub-folder ([SafHelper.PATH_SEPARATOR]) characters.
+     */
+    private fun sanitizeFileNamePart(value: String): String = value.replace(SafHelper.PATH_SEPARATOR, '_').trim()
+
     /**
      * Represents the supported placeholders that can be used in the file name template.
      * Binds the literal tag used in formatting to a localized description for the UI.
      * @param tag The literal placeholder string that will be replaced in the template (e.g., "{date}").
      * @param descriptionResId The string resource ID for the description of this placeholder
+     * @param supportedModes The set of CallDetectionModes in which this placeholder can be used/may be expected to work.
      */
-    enum class FileNamePlaceholder(val tag: String, @param:StringRes val descriptionResId: Int) {
-        DATE("{date}", R.string.placeholder_date_desc),
-        DIRECTION("{direction}", R.string.placeholder_direction_desc),
-        PHONE_NUMBER("{phone_number}", R.string.placeholder_phone_number_desc),
-        CONTACT_NAME("{contact_name}", R.string.placeholder_contact_name_desc),
-        CROSS_COUNTRY("{cross_country}", R.string.placeholder_cross_country_desc),
-        APP_SOURCE("{app_source}", R.string.placeholder_app_source_desc)
+    enum class FileNamePlaceholder(val tag: String, @param:StringRes val descriptionResId: Int, val supportedModes: Set<CallDetectionMode>)  {
+        DATE("{date}", R.string.placeholder_date_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_YEAR("{date:year}", R.string.placeholder_date_year_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_MONTH("{date:month}", R.string.placeholder_date_month_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_DAY("{date:day}", R.string.placeholder_date_day_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_HOURS("{date:hours}", R.string.placeholder_date_hours_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_MINUTES("{date:minutes}", R.string.placeholder_date_minutes_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_SECONDS("{date:seconds}", R.string.placeholder_date_seconds_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DIRECTION("{direction}", R.string.placeholder_direction_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        PHONE_NUMBER("{phone_number}", R.string.placeholder_phone_number_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        CALLER_NAME("{caller_name}", R.string.placeholder_caller_name_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        CROSS_COUNTRY("{cross_country}", R.string.placeholder_cross_country_desc,setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        PACKAGE_NAME("{package_name}", R.string.placeholder_package_name_desc, setOf(CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        SIM_SLOT_INDEX("{sim_slot}", R.string.placeholder_sim_slot_index_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener))
     }
 
     /**
      * Formats a filename based on the user defined string template and the recording metadata and audio codec.
-     * Supported placeholders:
-     * - {date}: The current date and time
-     * - {direction}: The call direction (in/out)
-     * - {phone_number}: The best available phone number
-     * - {contact_name}: The contact name, if available
-     * - {cross_country}: true/false indicating if the call is cross-country
-     * - {app_source}: The originating app name (e.g. "WhatsApp"), empty for normal telephony calls
+     * Supported placeholders: [FileNamePlaceholder]
      *
      * @param context The context needed to resolve contacts and read preferences.
      * @param metadata Defines the main properties (direction, phone number, cross country).
      * @param codec The selected ScrcpyAudioCodec used to determine the file extension.
      * @param customFormat An optional custom format string to use instead of the one from preferences. Useful for testing or one-off formatting without changing user settings.
-     * @param startTimeMillis The moment the recording actually started, used for the {date} placeholder.
-     *   Bug fix: this used to always stamp the filename with `Date()` — "right now" at the moment
-     *   [formatFileName] runs. That's correct the first time (right when the recording starts),
-     *   but this function is also called a second time, *after the call has ended*, to rename a
-     *   recording whose phone number wasn't known yet (anonymous-number fallback). Recomputing
-     *   `Date()` there stamped the file with the call's *end* time instead of when the recording
-     *   actually began, which is what made the recordings list show the wrong (ending) time.
-     *   Callers doing that later rename must now pass the original start time back in explicitly
-     *   so the visible date never changes after the fact. Defaults to "now" for the normal,
-     *   record-starts-right-now call site.
      * @return A filesystem-safe filename string.
      */
     fun formatFileName(
         context: Context,
-        metadata: RecordingMetadata,
-        codec: ScrcpyAudioCodec,
-        customFormat: String? = null,
-        startTimeMillis: Long = System.currentTimeMillis(),
-        fallbackContactName: String? = null
+        metadata: EnrichedCallData,
+        codec: RecordingCodec,
+        customFormat: String? = null
     ): String {
         val template = customFormat ?: AppPreferences(context).getFileNameTemplate()
 
-        val dateStr = SimpleDateFormat("yyyyMMdd_HHmmss.SSSZ", Locale.CANADA).format(Date(startTimeMillis))
+        // Capture a single instant so that {date} and the granular {date:...} sub-fields all describe the same moment.
+        val now = Date()
+        val dateStr = SimpleDateFormat("yyyyMMdd_HHmmss.SSSZ", Locale.CANADA).format(now)
+        val dateYearStr = SimpleDateFormat("yyyy", Locale.CANADA).format(now)
+        val dateMonthStr = SimpleDateFormat("MM", Locale.CANADA).format(now)
+        val dateDayStr = SimpleDateFormat("dd", Locale.CANADA).format(now)
+        val dateHoursStr = SimpleDateFormat("HH", Locale.CANADA).format(now)
+        val dateMinutesStr = SimpleDateFormat("mm", Locale.CANADA).format(now)
+        val dateSecondsStr = SimpleDateFormat("ss", Locale.CANADA).format(now)
 
         val directionStr = when (metadata.direction) {
-            RecordingDirection.INCOMING -> "in"
-            RecordingDirection.OUTGOING -> "out"
+            CallDirection.INCOMING -> "in"
+            CallDirection.OUTGOING -> "out"
         }
 
-        val phoneStr = metadata.getBestNumber() ?: ""
-        var contactStr = ""
+        val phoneStr = sanitizeFileNamePart(metadata.getBestNumber())
+        val callerNameStr = sanitizeFileNamePart(metadata.callerName ?: "")
 
-        if (template.contains(FileNamePlaceholder.CONTACT_NAME.tag)) {
-            val resolvedContact = if (phoneStr.isNotEmpty()) getContactName(context, phoneStr) else null
-            contactStr = resolvedContact ?: fallbackContactName ?: ""
-            if (contactStr.isEmpty() && phoneStr.isNotEmpty() && !template.contains(FileNamePlaceholder.PHONE_NUMBER.tag)) {
-                contactStr = phoneStr
-            }
+        val packageName = if (metadata.packageName.isNullOrBlank())
+        {
+            "" // If package name is not available, return empty string.
+        } else
+        {
+            sanitizeFileNamePart(getAppName(context, metadata.packageName))
         }
 
-        val crossCountryStr = metadata.isCrossCountry.toString()
-        val appSourceStr = metadata.sourceApp.orEmpty()
+        // When SIM slot is valid, add one so we start at index 1. If invalid, return raw value (probably negative)
+        val simSlotIndexStr = if (metadata.simSlotIndex >= 0) (metadata.simSlotIndex + 1).toString() else metadata.simSlotIndex.toString()
 
         val baseName = template
+            .replace(FileNamePlaceholder.DATE_YEAR.tag, dateYearStr)
+            .replace(FileNamePlaceholder.DATE_MONTH.tag, dateMonthStr)
+            .replace(FileNamePlaceholder.DATE_DAY.tag, dateDayStr)
+            .replace(FileNamePlaceholder.DATE_HOURS.tag, dateHoursStr)
+            .replace(FileNamePlaceholder.DATE_MINUTES.tag, dateMinutesStr)
+            .replace(FileNamePlaceholder.DATE_SECONDS.tag, dateSecondsStr)
             .replace(FileNamePlaceholder.DATE.tag, dateStr)
             .replace(FileNamePlaceholder.DIRECTION.tag, directionStr)
-            .replace(FileNamePlaceholder.PHONE_NUMBER.tag, sanitizeForFileName(phoneStr))
-            .replace(FileNamePlaceholder.CONTACT_NAME.tag, sanitizeForFileName(contactStr))
-            .replace(FileNamePlaceholder.CROSS_COUNTRY.tag, crossCountryStr)
-            .replace(FileNamePlaceholder.APP_SOURCE.tag, sanitizeForFileName(appSourceStr))
+            .replace(FileNamePlaceholder.PHONE_NUMBER.tag, phoneStr)
+            .replace(FileNamePlaceholder.CALLER_NAME.tag, callerNameStr)
+            .replace("{contact_name}", callerNameStr)
+            .replace(FileNamePlaceholder.CROSS_COUNTRY.tag, metadata.isCrossCountry.toString())
+            .replace(FileNamePlaceholder.PACKAGE_NAME.tag, packageName)
+            .replace(FileNamePlaceholder.SIM_SLOT_INDEX.tag, simSlotIndexStr)
 
-        // Recordings captured from a messaging app's VoIP call (see "Record calls from apps") are always
-        // prefixed with the app name, regardless of the user's template, so they are easy to tell apart
-        // from normal telephony recordings in file listings even if the template doesn't reference {app_source}.
-        var finalName = if (metadata.sourceApp != null && !template.contains(FileNamePlaceholder.APP_SOURCE.tag)) {
-            "${sanitizeForFileName(metadata.sourceApp)}_$baseName"
-        } else {
-            baseName
-        }
-
-        finalName = sanitizeBaseName(finalName)
-
-        AppLogger.v(TAG, "Formatted base filename: '$finalName' with template '$template'")
-        return "$finalName${codec.containerExtension}"
+        AppLogger.v( "Formatted base filename: '$baseName' with template '$template'")
+        return "$baseName${codec.containerExtension}"
     }
 
     /**
-     * Marker prefixing the hidden phone-number suffix appended to filenames whose visible
-     * template doesn't already include {phone_number}. Kept short and unlikely to ever occur
-     * naturally in a contact name or user-authored template. Must match
-     * `HomeViewModel.HIDDEN_NUMBER_MARKER` exactly, since that's what parses it back out.
+     * Attempts to resolve the user-friendly app name from a package name. If resolution fails, it falls back to returning the package name itself.
      */
-    const val HIDDEN_NUMBER_MARKER = "~#~"
-
-    /**
-     * Strips characters that are illegal (or simply unsafe/confusing) in a filename on Android's
-     * various storage backends (SAF documents providers, private app storage, FAT/exFAT SD cards)
-     * from a single dynamic value — e.g. a contact name or app name — before it's substituted into
-     * the file name template.
-     *
-     * Bug fix: values like contact names were previously substituted into the template completely
-     * unsanitized. A contact name containing "/" (e.g. "Mom / Home"), or any of : * ? " < > |,
-     * would either silently break the SAF file creation, get mangled by the storage provider into
-     * something that no longer matches what the template parser expects when reading the list back,
-     * or (on private storage, where a plain java.io.File is used) be interpreted as a path
-     * separator and write the recording into the wrong place entirely — all of which surfaced to
-     * the user as "the file name template isn't working".
-     */
-    private fun sanitizeForFileName(value: String): String =
-        value.replace(Regex("""[/\\:*?"<>|\x00-\x1F]"""), "_").trim()
-
-    private fun sanitizeBaseName(name: String): String =
-        name.replace(Regex("_+"), "_").trim('_', '-', ' ')
-
-
-
-    /**
-     * Looks up the display name for [phoneNumber], used to embed a contact name into the
-     * recording's filename via {contact_name}.
-     *
-     * Bug fix: this previously queried PhoneLookup with the raw, unnormalized phone number and
-     * trusted whatever contact it returned without checking that the match's own number
-     * actually corresponds to the number being looked up. PhoneLookup's matching is loose, so
-     * that could — and did — end up embedding a *different* contact's name into the recording,
-     * i.e. the "misplaced contact name" bug. This mirrors the same normalize-then-verify
-     * approach used for reading recordings back in HomeViewModel.resolveContactName().
-     */
-    // Made non-private (was `private fun`) so RecordingNotificationHelper can reuse the same
-    // normalize-then-verify contact lookup to show the caller's name in the post-call
-    // notification, instead of duplicating this logic there.
-    fun numbersLikelyMatch(a: String, b: String): Boolean {
-        if (a.isBlank() || b.isBlank()) return false
-        if (a == b) return true
-        try {
-            if (android.telephony.PhoneNumberUtils.compare(a, b)) return true
-        } catch (_: Exception) {}
-
-        val da = a.filter { it.isDigit() }
-        val db = b.filter { it.isDigit() }
-        if (da.isEmpty() || db.isEmpty()) return false
-        if (da == db) return true
-
-        val shorterLen = minOf(da.length, db.length)
-        if (shorterLen < 7) return false
-        if (da.endsWith(db) || db.endsWith(da)) return true
-
-        val matchLen = minOf(shorterLen, 10)
-        for (len in matchLen downTo 7) {
-            if (da.takeLast(len) == db.takeLast(len)) return true
-        }
-        return false
-    }
-
-    fun getContactName(context: Context, phoneNumber: String): String? {
-        if (!PermissionChecks.hasContactsPermission(context)) return null
-        if (phoneNumber.isBlank() || phoneNumber == "Unknown") return null
-
-        // Scan ContactsContract.CommonDataKinds.Phone to support contacts with multiple phone numbers
+    private fun getAppName(context: Context, packageName: String): String {
+        val pm = context.packageManager
         return try {
-            val projection = arrayOf(
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY,
-                ContactsContract.CommonDataKinds.Phone.NUMBER
-            )
-            val queryDigits = phoneNumber.filter { it.isDigit() }
-            val selection = if (queryDigits.length >= 7) {
-                "${ContactsContract.CommonDataKinds.Phone.NUMBER} LIKE '%${queryDigits.takeLast(7)}%'"
-            } else null
-
-            val matchFromPhone = context.contentResolver.query(
-                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                projection,
-                selection,
-                null,
-                null
-            )?.use { cursor ->
-                val nameIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY)
-                val numberIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                var found: String? = null
-                while (cursor.moveToNext()) {
-                    val savedNumber = cursor.getString(numberIndex) ?: continue
-                    if (numbersLikelyMatch(phoneNumber, savedNumber)) {
-                        found = if (nameIndex != -1) cursor.getString(nameIndex) else null
-                        break
-                    }
-                }
-                found
-            }
-
-            matchFromPhone ?: fallbackFullScanContactName(context, phoneNumber)
-        } catch (_: Exception) {
-            null
+            val appInfo = pm.getApplicationInfo(packageName, 0)
+            pm.getApplicationLabel(appInfo).toString()
+        } catch (e: PackageManager.NameNotFoundException) {
+            AppLogger.w( "Could not resolve app name for package '$packageName', got NameNotFoundException (privacy restriction?). Returning package name as fallback.")
+            // Fallback: return the package name itself
+            packageName
         }
-    }
-
-    private fun fallbackFullScanContactName(context: Context, queryNumber: String): String? {
-        if (queryNumber.isBlank()) return null
-        return try {
-            context.contentResolver.query(
-                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY, ContactsContract.CommonDataKinds.Phone.NUMBER),
-                null, null, null
-            )?.use { cursor ->
-                val nameIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY)
-                val numberIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                var matchedName: String? = null
-                while (cursor.moveToNext()) {
-                    val savedNumber = cursor.getString(numberIndex) ?: continue
-                    if (numbersLikelyMatch(queryNumber, savedNumber)) {
-                        matchedName = if (nameIndex != -1) cursor.getString(nameIndex) else null
-                        break
-                    }
-                }
-                matchedName
-            }
-        } catch (_: Exception) { null }
     }
 }

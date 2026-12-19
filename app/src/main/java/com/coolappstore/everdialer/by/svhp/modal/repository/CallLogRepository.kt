@@ -340,6 +340,52 @@ class CallLogRepository(
             lastBlockedCallLogs = blockedLogs
         }
 
+        val showThirdPartyLogs = prefs.getBoolean(PreferenceManager.KEY_SHOW_THIRD_PARTY_CALL_LOGS, false)
+        if (showThirdPartyLogs) {
+            val disabledApps = context.getSharedPreferences("rivo_prefs", Context.MODE_PRIVATE)
+                .getStringSet(PreferenceManager.KEY_DISABLED_THIRD_PARTY_CALL_LOG_APPS, emptySet())
+                ?: emptySet()
+            val voipHints = com.coolappstore.everdialer.by.svhp.feature.AppFeatures.loadVoipCallLogHints(context)
+            var addedAny = false
+            for (hint in voipHints) {
+                if (hint.packageName != null && hint.packageName in disabledApps) continue
+                val alreadyInLog = callLogs.any { kotlin.math.abs(it.date - hint.timestamp) <= 60_000L }
+                if (alreadyInLog) continue
+                val num = hint.phoneNumber?.takeIf { it.isNotBlank() } ?: "Unknown"
+                val digits = num.filter { it.isDigit() }
+                val match = if (digits.isNotEmpty()) resolveContact(digits, exactIndex, suffixIndex) else null
+                val displayLabel = when {
+                    match?.name?.isNotBlank() == true && !hint.appName.isNullOrBlank() -> "${match.name} (${hint.appName})"
+                    match?.name?.isNotBlank() == true -> match.name
+                    !hint.callerName.isNullOrBlank() && !hint.appName.isNullOrBlank() -> "${hint.callerName} (${hint.appName})"
+                    !hint.callerName.isNullOrBlank() -> hint.callerName
+                    !hint.appName.isNullOrBlank() -> hint.appName
+                    else -> num
+                }
+                val callType = if (hint.direction == "in") CallLog.Calls.INCOMING_TYPE else CallLog.Calls.OUTGOING_TYPE
+                callLogs.add(
+                    CallLogEntry(
+                        number = num,
+                        name = displayLabel,
+                        type = callType,
+                        date = hint.timestamp,
+                        duration = 0L,
+                        photoUri = match?.photoUri,
+                        contactId = match?.contactId?.toString(),
+                        types = listOf(callType),
+                        isCallerIdName = match == null,
+                        simSlot = -1,
+                        callIds = emptyList(),
+                        dates = listOf(hint.timestamp)
+                    )
+                )
+                addedAny = true
+            }
+            if (addedAny) {
+                callLogs.sortByDescending { it.date }
+            }
+        }
+
         val combineGroupCalls = prefs.getBoolean(PreferenceManager.KEY_COMBINE_GROUP_CALLS, true)
         if (!combineGroupCalls) {
             return callLogs
@@ -395,20 +441,10 @@ class CallLogRepository(
                         (entryB.date in (rec.startTime - 600_000L)..(recEnd + 600_000L))
                 }
 
-                // Check 2: Direct call timing overlap (active call intervals overlap)
-                val isTimeOverlapping = if (entryA.duration > 0 && entryB.duration > 0) {
-                    val startA = entryA.date
-                    val endA = entryA.date + entryA.duration * 1000L
-                    val startB = entryB.date
-                    val endB = entryB.date + entryB.duration * 1000L
-                    val overlapStart = maxOf(startA, startB)
-                    val overlapEnd = minOf(endA, endB)
-                    overlapEnd - overlapStart >= 3000L
-                } else false
-
-                if (matchedRecord != null || isTimeOverlapping) {
+                // Only combine into a conference/multi-call log entry when the calls were actually merged
+                if (matchedRecord != null && matchedRecord.isMerged) {
                     consumed.add(j)
-                    val isMerged = matchedRecord?.isMerged ?: false
+                    val isMerged = true
                     combinedEntry = entryA.copy(
                         duration = maxOf(entryA.duration, entryB.duration),
                         types = entryA.types + entryB.types,
@@ -490,6 +526,8 @@ class CallLogRepository(
             )
         }
 
+        val voipHints = com.coolappstore.everdialer.by.svhp.feature.AppFeatures.loadVoipCallLogHints(context)
+
         cursor?.use { c ->
             val idIdx = c.getColumnIndex(CallLog.Calls._ID)
             val numberIdx = c.getColumnIndex(CallLog.Calls.NUMBER)
@@ -504,13 +542,38 @@ class CallLogRepository(
                     break
                 }
                 val id = if (idIdx >= 0) c.getLong(idIdx) else 0L
-                val number = c.getString(numberIdx) ?: "Unknown"
-                val phoneAccountId = if (phoneAccountIdIdx >= 0) c.getString(phoneAccountIdIdx) else null
-                val simSlot = if (phoneAccountId.isNullOrBlank()) -1 else
-                    simSlotCache.getOrPut(phoneAccountId) { getSimSlotForPhoneAccountId(phoneAccountId) }
+                val rawNum = c.getString(numberIdx)?.takeIf { it.isNotBlank() }
+                val rawCachedName = c.getString(cachedNameIdx)?.takeIf { it.isNotBlank() }
                 val type = c.getInt(typeIdx)
                 val date = c.getLong(dateIdx)
                 var duration = c.getLong(durationIdx)
+
+                val matchedVoipHint = if ((rawNum == null || rawNum.equals("Unknown", ignoreCase = true) || rawCachedName == null) && voipHints.isNotEmpty()) {
+                    var bestHint: com.coolappstore.everdialer.by.svhp.feature.AppFeatures.VoipCallLogHint? = null
+                    var bestDiff = Long.MAX_VALUE
+                    for (hint in voipHints) {
+                        val diff = kotlin.math.abs(hint.timestamp - date)
+                        if (diff <= 120_000L && diff < bestDiff) {
+                            bestDiff = diff
+                            bestHint = hint
+                        }
+                    }
+                    bestHint
+                } else null
+
+                val number = rawNum ?: matchedVoipHint?.phoneNumber?.takeIf { it.isNotBlank() } ?: "Unknown"
+                val resolvedCachedName = rawCachedName
+                    ?: matchedVoipHint?.let { hint ->
+                        when {
+                            !hint.callerName.isNullOrBlank() && !hint.appName.isNullOrBlank() -> "${hint.callerName} (${hint.appName})"
+                            !hint.callerName.isNullOrBlank() -> hint.callerName
+                            !hint.appName.isNullOrBlank() -> hint.appName
+                            else -> null
+                        }
+                    }
+                val phoneAccountId = if (phoneAccountIdIdx >= 0) c.getString(phoneAccountIdIdx) else null
+                val simSlot = if (phoneAccountId.isNullOrBlank()) -1 else
+                    simSlotCache.getOrPut(phoneAccountId) { getSimSlotForPhoneAccountId(phoneAccountId) }
 
                 val digits = number.filter { it.isDigit() }
                 val isBlockedNumber = if (blockedNormalized.isEmpty() || number.isBlank()) {
@@ -546,7 +609,7 @@ class CallLogRepository(
                         id = id,
                         number = number,
                         digits = digits,
-                        cachedName = c.getString(cachedNameIdx)?.takeIf { it.isNotBlank() },
+                        cachedName = resolvedCachedName,
                         type = effectiveType,
                         date = date,
                         duration = duration,

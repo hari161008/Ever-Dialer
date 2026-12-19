@@ -373,7 +373,8 @@ fun CallLogFullScreen(
                                                 isSaturatedActive = isSaturatedActive,
                                                 actionButtonShape = actionButtonShape,
                                                 badgeShape = badgeShape,
-                                                showContactAvatarOnRight = true,
+                                                showContactAvatarOnLeft = true,
+                                                verticalPadding = 18.dp,
                                                 onRecordingClick = { rec ->
                                                     NavBarVisibilityState.hideForSettingsEntry = true
                                                     navigator.navigate(
@@ -404,11 +405,6 @@ fun CallLogFullScreen(
                     }
                 }
             }
-
-            ScrollToTopButton(
-                visible = showButton,
-                onClick = { scope.launch { listState.animateScrollToItem(0) } }
-            )
         }
     }
     }

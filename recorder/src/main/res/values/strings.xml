@@ -201,6 +201,7 @@
     <string name="settings_audio_bitrate_recommendation">If you have difficulties, try AAC, it is widely supported by OEMs.</string>
     <string name="audio_codec_opus" translatable="false">Opus</string>
     <string name="audio_codec_aac" translatable="false">AAC</string>
+    <string name="audio_codec_mp3" translatable="false">MP3</string>
 
     <string name="settings_audio_bitrate">Audio bit rate</string>
     <string name="audio_bitrate_kbps" translatable="false">%1$d kbps</string>
@@ -326,4 +327,65 @@
     <string name="recording_shizuku_not_started">Shizuku-Server process is stopped. Please start Shizuku and ensure it is always able to run when the app wants to record audio.</string>
     <string name="recording_shizuku_permission_denied">Please allow the application to use Shizuku. Permission was denied.</string>
     <string name="recording_shizuku_auth_key_missing">Shizuku Intents authentication key is missing. Please enter it in the app settings.</string>
+
+    <!-- Ported from ShizuCallRecorder -->
+    <string name="a11y_overlay_action_pause">Pause recording</string>
+    <string name="a11y_overlay_action_resume">Resume recording</string>
+    <string name="a11y_overlay_action_start">Start recording</string>
+    <string name="a11y_overlay_drag_handle">Drag handle, long press and drag to move the overlay</string>
+    <string name="a11y_overlay_recording_active">Recording in progress</string>
+    <string name="a11y_overlay_recording_paused">Recording paused</string>
+    <string name="a11y_overlay_recording_stopped">Ready to record</string>
+    <string name="audio_codec_amr_wb" translatable="false">AMR-WB</string>
+    <string name="audio_codec_he_aac_v1" translatable="false">HE-AAC v1</string>
+    <string name="audio_codec_he_aac_v2" translatable="false">HE-AAC v2</string>
+    <string name="audio_codec_xhe_aac" translatable="false">xHE-AAC</string>
+    <string name="audio_source_mic_voice_communication_downlink" translatable="false">Voice communication mic + Downlink</string>
+    <string name="audio_source_mic_voice_communication_downlink_description">Records both sides of a phone call (mixing voice communication mic + downlink) without any phone tones.</string>
+    <string name="audio_source_mic_voice_recognition_downlink" translatable="false">Voice recognition mic + Downlink</string>
+    <string name="audio_source_mic_voice_recognition_downlink_description">Records both sides of a phone call (mixing voice recognition mic + downlink) without any phone tones.</string>
+    <string name="audio_source_remote_submix" translatable="false">Remote submix</string>
+    <string name="audio_source_remote_submix_description">Captures audio exactly as it is sent to the speakers. The device will stop making sound.</string>
+    <string name="audio_source_uplink_downlink" translatable="false">Uplink + Downlink</string>
+    <string name="audio_source_uplink_downlink_description">Records both sides of a phone call (mixing uplink + downlink) without any phone tones.</string>
+    <string name="audio_source_voice_recognition" translatable="false">Voice recognition mic</string>
+    <string name="audio_source_voice_recognition_description">Microphone audio source tuned for voice recognition.</string>
+    <string name="call_detection_mode_incallservice_description">Use the modern InCallService API. This mode is more efficient and should provide better detection with a lot of information.</string>
+    <string name="call_detection_mode_incallservice_title" translatable="false">InCallService</string>
+    <string name="call_detection_mode_notification_listener_description">Detect calls from the notifications posted by apps. Full support of the CallStyle template and best effort generic detection. No app-specific support.</string>
+    <string name="call_detection_mode_notification_listener_title" translatable="false">Notification Listener</string>
+    <string name="call_detection_mode_phonestate_description">Use the legacy phone state broadcast with deprecated fields. This mode is very prone to race conditions and gives us a limited amount of information.</string>
+    <string name="call_detection_mode_phonestate_title" translatable="false">Phone State</string>
+    <string name="delete_recording_confirmation_failed">Failed to delete recording. Please check the applications logs.</string>
+    <string name="delete_recording_confirmation_message">Are you sure you want to delete this recording? This action cannot be undone.</string>
+    <string name="delete_recording_confirmation_title">Delete Recording</string>
+    <string name="general_deleted">Deleted</string>
+    <string name="general_play">Play</string>
+    <string name="permission_manage_ongoing_calls_description">AppOps permission automatically granted with Shizuku. Required to detect calls with InCallService.</string>
+    <string name="permission_manage_ongoing_calls_label">Manage Ongoing Calls</string>
+    <string name="permission_notification_listener_description">Required to detect calls by listening for posted notifications.</string>
+    <string name="permission_notification_listener_label">Notification Access</string>
+    <string name="placeholder_caller_name_desc">The name of the caller, look at the contacts list first, fallback to telecom CallerID when available</string>
+    <string name="placeholder_date_day_desc">The current day of the month, zero-padded (01-31)</string>
+    <string name="placeholder_date_hours_desc">The current hour, 24-hour and zero-padded (00-23)</string>
+    <string name="placeholder_date_minutes_desc">The current minutes, zero-padded (00-59)</string>
+    <string name="placeholder_date_month_desc">The current month, zero-padded (01-12)</string>
+    <string name="placeholder_date_seconds_desc">The current seconds, zero-padded (00-59)</string>
+    <string name="placeholder_date_year_desc">The current year (e.g. 2026)</string>
+    <string name="placeholder_package_name_desc">The name or package name of the app that initiated the call.</string>
+    <string name="placeholder_sim_slot_index_desc">The SIM slot index of the call (1, 2). -1 when unknown.</string>
+    <string name="post_recording_notification_unknown_caller">Anonymous or Unknown caller</string>
+    <string name="recording_error_binder_call_failed">Failed to start the recording. An error occurred when calling the ShellService binder method.</string>
+    <string name="recording_error_shell_service_dead">Failed to start the recording. The ShellService process was dead when called or suffered a hard failure during the initial execution.</string>
+    <string name="recording_failure_capture_is_silent">The recording engine aborted recording as it detected silence from all audio sources. Try a different audio source or different capture settings. If the issue persists, check the troubleshooting docs.</string>
+    <string name="recording_failure_capture_read_failed">An error occurred when reading and processing the captured audio.</string>
+    <string name="recording_failure_capture_start_failed">An error occurred when the audio capture started.</string>
+    <string name="settings_audio_channel_split_description">Record uplink and downlink on separate left/right stereo channels</string>
+    <string name="settings_audio_channel_split_title">Split Audio Channels (Stereo)</string>
+    <string name="settings_playback_capture_description">Use internal playback capture for VoIP calls when available</string>
+    <string name="settings_playback_capture_title">VoIP Playback Capture</string>
+    <string name="settings_record_third_party_calls">Record third-party apps</string>
+    <string name="settings_record_third_party_calls_description">Record calls from third-party apps. May result in silent or one-sided recordings.</string>
+    <string name="settings_show_recording_overlay">Floating Recording Overlay</string>
+    <string name="settings_show_recording_overlay_description">Show a floating control pill during calls to pause, resume, or stop recording</string>
 </resources>

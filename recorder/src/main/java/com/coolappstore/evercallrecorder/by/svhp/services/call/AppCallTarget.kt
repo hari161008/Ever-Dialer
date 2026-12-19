@@ -35,7 +35,15 @@ enum class AppCallTarget(
     TELEGRAM(
         key = "telegram",
         displayNameResId = R.string.app_call_target_telegram,
-        packageNames = listOf("org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram")
+        packageNames = listOf(
+            "org.telegram.messenger",
+            "org.telegram.messenger.web",
+            "org.thunderdog.challegram",
+            "ua.entaytion.entinygram",
+            "org.telegram.plus",
+            "tw.nekomimi.nekogram",
+            "nekox.messenger"
+        )
     );
 
     companion object {

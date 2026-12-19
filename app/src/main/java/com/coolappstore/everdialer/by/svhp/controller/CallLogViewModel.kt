@@ -449,7 +449,8 @@ class CallLogViewModel(
                         a.number != b.number || a.date != b.date || a.type != b.type ||
                             a.name != b.name || a.photoUri != b.photoUri || a.count != b.count ||
                             a.callIds != b.callIds || a.isMultiCall != b.isMultiCall ||
-                            a.isMergedCall != b.isMergedCall || a.secondNumber != b.secondNumber
+                            a.isMergedCall != b.isMergedCall || a.secondNumber != b.secondNumber ||
+                            a.secondPhotoUri != b.secondPhotoUri || a.secondName != b.secondName
                     }
                 if (changed || _allCallLogs.value.isEmpty() || !CallLogsCache.isFullCacheSaved(getApplication())) {
                     CallLogsCache.write(getApplication(), result)

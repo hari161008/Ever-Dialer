@@ -49,7 +49,9 @@ data class RecordingItem(
     val secondPhotoUri: String? = null,
     val secondContactId: String? = null,
     val isMultiCall: Boolean = false,
-    val isMergedCall: Boolean = false
+    val isMergedCall: Boolean = false,
+    val sourcePackageName: String? = null,
+    val sourceAppName: String? = null
 )
 
 // SortField.DATE kept for safe deserialization of old prefs, treated as TIME
@@ -184,6 +186,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     actuallyDeleted.add(uri)
                     notesPrefs.edit().remove(uri.toString()).apply()
                     favPrefs.edit().remove(uri.toString()).apply()
+                    com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.removeByUri(context, uri.toString())
                     itemsByUri[uri]?.let { deleteIntegratedContactNoteIfNeeded(context, it.phoneNumber) }
                 }
             }
@@ -225,6 +228,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             if (deleted) {
                 notesPrefs.edit().remove(item.uri.toString()).apply()
                 favPrefs.edit().remove(item.uri.toString()).apply()
+                com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.removeByUri(context, item.uri.toString())
                 deleteIntegratedContactNoteIfNeeded(context, item.phoneNumber)
             }
             withContext(Dispatchers.Main) {
@@ -615,6 +619,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 parseFilenameWithTemplate(baseName, template).phoneNumber.isBlank()
         }
         val recentCallLogs = if (needsCallLogs) readRecentCallLogs(context) else emptyList()
+        val storedMetaList = com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.getAllMap(context)
+        val voipEventsList = com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.getVoipEvents(context)
 
         entries.mapNotNull { entry ->
             val existing = existingMap[entry.uri]
@@ -636,10 +642,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
             val parsed   = parseFilenameWithTemplate(baseName, template)
             val date        = parseDate(parsed.dateStr)
-            var phoneNumber = parsed.phoneNumber.trim().ifBlank { hiddenPhoneNumber ?: "" }.ifBlank { "Unknown" }
+            val recTimeMs = date?.time ?: 0L
+            val storedMeta = com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore
+                .findInList(storedMetaList, entry.uri.toString(), name, recTimeMs)
+                ?: com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore
+                    .findVoipEventNearTime(voipEventsList, recTimeMs, windowMs = 60_000L)
+            var phoneNumber = parsed.phoneNumber.trim()
+                .ifBlank { hiddenPhoneNumber ?: "" }
+                .ifBlank { storedMeta?.phoneNumber ?: "" }
+                .ifBlank { "Unknown" }
 
             // Use call logs logic to resolve phone number and contact if incoming or outgoing call is unknown
-            val recTimeMs = date?.time ?: 0L
             val targetType = when (parsed.direction.lowercase()) {
                 "in" -> CallLog.Calls.INCOMING_TYPE
                 "out" -> CallLog.Calls.OUTGOING_TYPE
@@ -666,19 +679,20 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             var photoUri: String? = null
             var contactId: String? = null
 
-            val contactFromFile = if (template.contains("{contact_name}"))
+            val contactFromFile = if (template.contains("{contact_name}") || template.contains("{caller_name}"))
                 parsed.contactName.ifBlank { null } else null
 
             var nameMatchedEntry: ContactIndexEntry? = null
+            val candidateName = contactFromFile ?: storedMeta?.callerName
             if (phoneNumber == "Unknown" || phoneNumber.isBlank()) {
-                if (!contactFromFile.isNullOrBlank()) {
-                    nameMatchedEntry = cachedNameIndex[contactFromFile.lowercase().trim()]
+                if (!candidateName.isNullOrBlank()) {
+                    nameMatchedEntry = cachedNameIndex[candidateName.lowercase().trim()]
                     if (nameMatchedEntry != null) {
                         phoneNumber = nameMatchedEntry.savedDigits
                         if (photoUri == null) photoUri = nameMatchedEntry.photoUri
                         if (contactId == null) contactId = nameMatchedEntry.contactId.toString()
-                    } else if (contactFromFile.any { it.isDigit() } && contactFromFile.filter { it.isDigit() }.length >= 7) {
-                        phoneNumber = contactFromFile
+                    } else if (candidateName.any { it.isDigit() } && candidateName.filter { it.isDigit() }.length >= 7) {
+                        phoneNumber = candidateName
                     }
                 }
             }
@@ -693,7 +707,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             if (contactName.isNullOrBlank()) {
-                contactName = contactFromFile ?: nameMatchedEntry?.name ?: callLogMatch?.cachedName
+                contactName = storedMeta?.callerName ?: contactFromFile ?: nameMatchedEntry?.name ?: callLogMatch?.cachedName
             }
 
             if (photoUri != null && phoneNumber != "Unknown") {
@@ -729,6 +743,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
+            val sourcePackageName = storedMeta?.packageName?.takeIf {
+                !com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.isSystemDialerPackage(context, it)
+            }
+            val sourceAppName = sourcePackageName?.let {
+                storedMeta.appName ?: com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.resolveAppName(context, it)
+            }
+
             RecordingItem(
                 uri         = entry.uri,
                 displayName = name,
@@ -748,7 +769,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 secondPhotoUri = secondPhotoUri,
                 secondContactId = secondContactId,
                 isMultiCall = isMultiCall,
-                isMergedCall = isMergedCall
+                isMergedCall = isMergedCall,
+                sourcePackageName = sourcePackageName,
+                sourceAppName = sourceAppName
             )
         }
     }

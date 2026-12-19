@@ -142,7 +142,8 @@ private fun MainScreen(
 @Composable
 fun NetworkSwitchMainContent(
     viewModel: MainViewModel,
-    sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit = { _, content -> content() }
+    sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit = { _, content -> content() },
+    onOpenAppPicker: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val compatibilityState = viewModel.compatibilityState
@@ -263,7 +264,8 @@ fun NetworkSwitchMainContent(
                 onEnabledChange = { viewModel.setAppLaunchEnabled(context, it) },
                 onGrantUsageAccessClick = { viewModel.requestUsageAccess(context) },
                 onAppModeChange = { packageName, mode -> viewModel.setAppMode(packageName, mode) },
-                onPickerOpen = { viewModel.loadInstalledApps(context, force = true) }
+                onPickerOpen = { viewModel.loadInstalledApps(context, force = false) },
+                onNavigateToPicker = onOpenAppPicker
             )
         }
 
@@ -272,4 +274,25 @@ fun NetworkSwitchMainContent(
             QuickSettingsHintCard()
         }
     }
+}
+
+@Composable
+fun NetworkSwitchAppPickerContent(
+    viewModel: MainViewModel,
+    topPadding: androidx.compose.ui.unit.Dp = 0.dp,
+    bottomPadding: androidx.compose.ui.unit.Dp = 0.dp
+) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        viewModel.refreshAllData()
+        viewModel.loadInstalledApps(context, force = false)
+    }
+    com.supernova.networkswitch.presentation.ui.composable.NetworkSwitchAppPickerPage(
+        apps = viewModel.installedApps,
+        appModes = viewModel.appLaunchConfig.appModes,
+        isLoading = viewModel.isLoadingInstalledApps,
+        onAppModeChange = { packageName, mode -> viewModel.setAppMode(packageName, mode) },
+        topPadding = topPadding,
+        bottomPadding = bottomPadding
+    )
 }

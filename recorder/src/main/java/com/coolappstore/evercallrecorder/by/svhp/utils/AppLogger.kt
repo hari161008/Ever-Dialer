@@ -27,7 +27,6 @@ import java.util.Locale
 import android.net.Uri
 import android.os.Build
 import com.coolappstore.evercallrecorder.by.svhp.BuildConfig
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyConfig
 import java.io.OutputStreamWriter
 import java.io.PrintWriter
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
@@ -270,7 +269,7 @@ object AppLogger {
                 writer.println("Generated: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.US).format(Date())}")
                 writer.println("App Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                 writer.println("Shizuku Supported Server API: ${Shizuku.getLatestServiceVersion()}")
-                writer.println("Scrcpy Server: ${ScrcpyConfig.SCRCPY_VERSION}")
+                writer.println("Recording Engine: Native ShellRecordingEngine")
                 writer.println("Manufacturer: ${Build.MANUFACTURER}")
                 writer.println("Model: ${Build.MODEL}")
                 writer.println("Device: ${Build.DEVICE}")

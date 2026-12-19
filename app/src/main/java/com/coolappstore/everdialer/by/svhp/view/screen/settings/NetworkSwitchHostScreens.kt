@@ -28,6 +28,7 @@ import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.NetworkSwitchAppPickerScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NetworkSwitchSettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
@@ -79,11 +80,16 @@ fun NetworkSwitchScreen(navigator: DestinationsNavigator) {
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            AppFeatures.NetworkSwitchHost { delayMs, content ->
-                RivoAnimatedSection(delayMs = delayMs) {
-                    content()
+            AppFeatures.NetworkSwitchHost(
+                sectionWrapper = { delayMs, content ->
+                    RivoAnimatedSection(delayMs = delayMs) {
+                        content()
+                    }
+                },
+                onOpenAppPicker = {
+                    navigator.navigate(NetworkSwitchAppPickerScreenDestination())
                 }
-            }
+            )
         }
         }
     }
@@ -130,5 +136,30 @@ fun NetworkSwitchSettingsScreen(navigator: DestinationsNavigator) {
             }
         }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Destination<RootGraph>(style = SettingsTransitionStyle::class)
+@Composable
+fun NetworkSwitchAppPickerScreen(navigator: DestinationsNavigator) {
+    RivoSettingsScaffold(
+        modifier = Modifier.settingsMotionBlur(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            SettingsPillTopAppBar(
+                title = "Select Apps",
+                onBackClick = { navigator.navigateUp() }
+            )
+        }
+    ) { padding ->
+        val navBarBottom = maxOf(
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            padding.calculateBottomPadding()
+        )
+        AppFeatures.NetworkSwitchAppPickerHost(
+            topPadding = padding.calculateTopPadding(),
+            bottomPadding = navBarBottom
+        )
     }
 }

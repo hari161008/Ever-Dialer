@@ -2,38 +2,84 @@ package com.coolappstore.evercallrecorder.by.svhp;
 
 import android.os.ParcelFileDescriptor;
 import com.coolappstore.evercallrecorder.by.svhp.ILogCallback;
+import com.coolappstore.evercallrecorder.by.svhp.IRecordingCallback;
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingPlan;
 
 interface IShellService {
-    ParcelFileDescriptor startRecording(
-        String audioSource,
-        String audioCodec,
-        int audioBitRate,
-        String serverPath,
-        boolean isDebuggingModeEnabled, // For debugging purposes, if true, the service will log additional information and change some logging behavior.
-        ILogCallback appLoggerCallback
+    /**
+     * Set the logger callback for the AppLogger.
+     * Every logs message from the service will be sent to this callback.
+     * Allow inter-process logging from the service to the app.
+     *
+     * @param appLoggerCallback The callback interface for logging messages.
+     * @param isRedactionEnabled If true, sensitive information in logs will be redacted.
+     */
+    void setLogCallback(
+        ILogCallback appLoggerCallback,
+        boolean isRedactionEnabled
     ) = 1;
 
-    void stopRecording() = 2;
-
-    boolean isRecording() = 3;
+    /**
+     * Starts a recording session.
+     *
+     * The application provides the already-open output file descriptor,
+     * the shell process owns the capture/processing/encoding/
+     * output pipeline for the lifetime of the recording.
+     *
+     * @param outputFile The writable descriptor for the recording file.
+     * @param plan The recording configuration.
+     * @param callback The callback interface for recording events.
+     */
+    void startRecording(
+        in ParcelFileDescriptor outputFile,
+        in RecordingPlan plan,
+        in IRecordingCallback callback
+    ) = 2;
 
     /**
-     * Grants an AppOp permission at the package level for a given user profile, using the
-     * elevated shell/root identity this service runs under. Used to grant MANAGE_ONGOING_CALLS
-     * so the app's InCallService-based call detection mode is accepted by the Telecom framework.
-     */
-    boolean grantAppOpByPackage(String packageName, String opName, int userProfileId) = 4;
+     * Stops the active recording session and finalizes the output.
+    */
+    void stopRecording() = 3;
 
     /**
-     * Grants a role to a package for a specific user profile (e.g. a companion-device role).
-     * Used as a fallback for [grantAppOpByPackage] on OEM ROMs (Vivo, Oppo, Xiaomi, etc.) whose
-     * aggressive permission management silently blocks direct `appops set` calls: granting the
-     * app a companion-device role causes the OS to also grant MANAGE_ONGOING_CALLS as part of
-     * that role's permissions on those ROMs.
-     * See: https://github.com/kitsumed/ShizuCallRecorder/issues/41
-     */
-    boolean grantRole(String packageName, String roleName, int userProfileId) = 5;
+     * Pauses the active recording session.
+    */
+    void pauseRecording() = 4;
 
-    // The special Shizuku transaction code for "destroy" process
+    /**
+     * Resumes the active recording session.
+    */
+    void resumeRecording() = 5;
+
+    /**
+     * Grants an AppOp permission at the package level for a specific user profile.
+     * @param packageName The package name of the app to grant the permission to.
+     * @param opName The AppOp operation name (e.g., "READ_PHONE_STATE").
+     * @param userProfileId The user ID for which to grant the permission  (e.g. 0 for the primary user)..
+     * @return True if the command was successful (exit code 0 and no error output), false otherwise.
+    */
+    boolean grantAppOpByPackage(String packageName, String opName, int userProfileId) = 6;
+    /**
+     * Grants an AppOp permission at the app UID level (prioritized over package value) for a specific user profile.
+     * @param uid The UID of the app to grant the permission to.
+     * @param opName The AppOp operation name (e.g., "READ_PHONE_STATE").
+     * @param userProfileId The user ID for which to grant the permission.
+     * @return True if the command was successful, false otherwise.
+    */
+    boolean grantAppOpByUid(int uid, String opName, int userProfileId) = 7;
+    /**
+     * Grants a role to a package in a specific user profile.
+     * @param packageName The package name of the app to grant the role to.
+     * @param roleName The name of the role to grant (e.g., "DIALER").
+     * @param userProfileId The user ID for which to grant the role.
+     * @return True if the command was successful, false otherwise.
+    */
+    boolean grantRole(String packageName, String roleName, int userProfileId) = 8;
+
+    /**
+     * Called by Shizuku when it wants to shut down this user service.
+     * MUST call [kotlin.system.exitProcess] so the entire shell process is terminated.
+     * This is the special transaction code used by Shizuku to "destroy" the process.
+     */
     void destroy() = 16777114;
 }

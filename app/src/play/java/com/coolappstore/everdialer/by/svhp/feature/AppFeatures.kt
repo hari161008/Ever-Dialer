@@ -163,13 +163,31 @@ object AppFeatures {
 
     @Composable
     fun NetworkSwitchHost(
-        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
+        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit,
+        onOpenAppPicker: (() -> Unit)? = null
+    ) {}
+
+    @Composable
+    fun NetworkSwitchAppPickerHost(
+        topPadding: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f),
+        bottomPadding: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)
     ) {}
 
     @Composable
     fun NetworkSwitchSettingsHost(
         sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
     ) {}
+
+    data class VoipCallLogHint(
+        val timestamp: Long,
+        val callerName: String?,
+        val phoneNumber: String?,
+        val appName: String?,
+        val packageName: String? = null,
+        val direction: String = "out"
+    )
+
+    fun loadVoipCallLogHints(context: Context): List<VoipCallLogHint> = emptyList()
 
     @Composable
     fun UnlockFeaturesScreenHost(

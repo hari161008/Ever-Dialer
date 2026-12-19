@@ -81,7 +81,10 @@ fun PlaybackScreen(
             val p2 = recording.secondContactName?.ifBlank { null } ?: recording.secondPhoneNumber ?: ""
             if (p2.isNotBlank()) "$p1 & $p2" else p1
         }
-        else -> recording.contactName?.ifBlank { null } ?: recording.phoneNumber
+        else -> recording.contactName?.ifBlank { null }
+            ?: recording.phoneNumber.takeIf { it.isNotBlank() && it != "Unknown" }
+            ?: recording.sourceAppName?.let { "$it Call" }
+            ?: recording.phoneNumber
     }
     val subtitle = when {
         recording.isMergedCall || recording.isMultiCall -> {
@@ -89,7 +92,9 @@ fun PlaybackScreen(
             val n2 = recording.secondPhoneNumber ?: ""
             if (n2.isNotBlank()) "$n1 • $n2" else n1
         }
-        else -> recording.contactName?.let { recording.phoneNumber } ?: ""
+        else -> recording.contactName?.let {
+            recording.phoneNumber.takeIf { num -> num.isNotBlank() && num != "Unknown" && num != it }
+        } ?: ""
     }
     val dateStr = recording.date?.let { SimpleDateFormat("MMMM d, yyyy • hh:mm a", Locale.getDefault()).format(it) } ?: ""
     val isIncoming  = recording.direction == "in"
@@ -106,6 +111,13 @@ fun PlaybackScreen(
         if (!recording.secondPhoneNumber.isNullOrBlank()) {
             secondPhotoBitmap = homeVm.loadContactPhoto(context, recording.secondPhoneNumber!!)
         }
+    }
+    var appIconBitmap by remember(recording.sourcePackageName) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(recording.sourcePackageName) {
+        val pkg = recording.sourcePackageName
+        appIconBitmap = if (!pkg.isNullOrBlank()) {
+            com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.loadAppIcon(context, pkg)
+        } else null
     }
 
     Scaffold(
@@ -202,6 +214,30 @@ fun PlaybackScreen(
                         Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         if (subtitle.isNotBlank()) Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (dateStr.isNotBlank()) { Spacer(Modifier.height(2.dp)); Text(text = dateStr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (!recording.sourceAppName.isNullOrBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                if (appIconBitmap != null) {
+                                    Image(
+                                        bitmap = appIconBitmap!!,
+                                        contentDescription = recording.sourceAppName,
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clip(RoundedCornerShape(4.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Text(
+                                    text = recording.sourceAppName!!,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                     Surface(shape = recorderScaledShape(appRoundness, 8f), color = accentColor.copy(alpha = 0.12f)) {
                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

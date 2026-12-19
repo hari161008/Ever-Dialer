@@ -10,6 +10,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.CallDetectionMode
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.incall.InCallService
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.notification.CallNotificationListenerService
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.phoneState.PhoneStateReceiver
 import com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingForegroundService
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
 
@@ -42,12 +46,19 @@ object CallRecordingComponentGuard {
         val appContext = context.applicationContext
         val prefs = AppPreferences(appContext)
         val recordingEnabled = prefs.isCallRecordingEnabled()
-        val notificationListenerNeeded = recordingEnabled && prefs.isAnyAppCallRecordingEnabled()
-        val usingInCallService = recordingEnabled && prefs.getCallDetectionMode() == AppPreferences.CallDetectionMode.IN_CALL_SERVICE
+        val mode = prefs.getCallDetectionMode()
+        val usingInCallService = recordingEnabled && mode == CallDetectionMode.InCallService
+        val usingPhoneState = recordingEnabled && mode == CallDetectionMode.PhoneState
+        val showThirdPartyCallLogs = appContext
+            .getSharedPreferences("rivo_prefs", Context.MODE_PRIVATE)
+            .getBoolean("show_third_party_call_logs", false)
+        val usingNotificationListener =
+            (recordingEnabled && (mode == CallDetectionMode.NotificationListener || prefs.isAnyAppCallRecordingEnabled())) ||
+                showThirdPartyCallLogs
 
-        setComponentEnabled(appContext, PhoneStateReceiver::class.java, recordingEnabled && !usingInCallService)
-        setComponentEnabled(appContext, AppInCallService::class.java, usingInCallService)
-        setComponentEnabled(appContext, AppCallNotificationListenerService::class.java, notificationListenerNeeded)
+        setComponentEnabled(appContext, PhoneStateReceiver::class.java, usingPhoneState)
+        setComponentEnabled(appContext, InCallService::class.java, usingInCallService)
+        setComponentEnabled(appContext, CallNotificationListenerService::class.java, usingNotificationListener)
 
         if (!recordingEnabled) {
             try {

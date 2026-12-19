@@ -115,7 +115,8 @@ object AppFeatures {
 
     @Composable
     fun NetworkSwitchHost(
-        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit
+        sectionWrapper: @Composable (delayMs: Long, content: @Composable () -> Unit) -> Unit,
+        onOpenAppPicker: (() -> Unit)? = null
     ) {
         val context = androidx.compose.ui.platform.LocalContext.current
         val appContext = context.applicationContext
@@ -160,7 +161,50 @@ object AppFeatures {
         ) {
             com.supernova.networkswitch.presentation.ui.activity.NetworkSwitchMainContent(
                 viewModel = vm,
-                sectionWrapper = sectionWrapper
+                sectionWrapper = sectionWrapper,
+                onOpenAppPicker = onOpenAppPicker
+            )
+        }
+    }
+
+    @Composable
+    fun NetworkSwitchAppPickerHost(
+        topPadding: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f),
+        bottomPadding: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)
+    ) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val appContext = context.applicationContext
+        val lang = com.coolappstore.everdialer.by.svhp.controller.util.LocalAppLanguage.current
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        val factory = remember(appContext) {
+            object : androidx.lifecycle.ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    com.supernova.networkswitch.di.NetworkSwitchGraph.init(appContext)
+                    return com.supernova.networkswitch.presentation.viewmodel.MainViewModel(
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.checkCompatibilityUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.requestShizukuPermissionUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.getCurrentNetworkModeUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.toggleNetworkModeUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.updateControlMethodUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.getToggleModeConfigUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.updateToggleModeConfigUseCase,
+                        com.supernova.networkswitch.di.NetworkSwitchGraph.preferencesRepository
+                    ) as T
+                }
+            }
+        }
+        val vm: com.supernova.networkswitch.presentation.viewmodel.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchCornerRadius provides cornerRadius,
+            com.supernova.networkswitch.presentation.ui.components.LocalNetworkSwitchTranslator provides { key ->
+                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get(key, lang)
+            }
+        ) {
+            com.supernova.networkswitch.presentation.ui.activity.NetworkSwitchAppPickerContent(
+                viewModel = vm,
+                topPadding = topPadding,
+                bottomPadding = bottomPadding
             )
         }
     }
@@ -206,6 +250,17 @@ object AppFeatures {
             )
         }
     }
+
+    data class VoipCallLogHint(
+        val timestamp: Long,
+        val callerName: String?,
+        val phoneNumber: String?,
+        val appName: String?,
+        val packageName: String? = null,
+        val direction: String = "out"
+    )
+
+    fun loadVoipCallLogHints(context: Context): List<VoipCallLogHint> = emptyList()
 
     @Composable
     fun UnlockFeaturesScreenHost(

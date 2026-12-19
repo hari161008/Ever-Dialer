@@ -24,6 +24,7 @@
 -keep class com.google.i18n.phonenumbers.** { *; }
 
 # Suppress harmless R8 warnings from optional/hidden/compileOnly APIs
+-dontwarn android.content.IContentProvider
 -dontwarn android.os.ServiceManager
 -dontwarn com.android.internal.**
 -dontwarn android.telephony.**

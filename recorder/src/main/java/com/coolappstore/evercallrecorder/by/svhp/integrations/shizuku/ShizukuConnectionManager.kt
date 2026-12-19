@@ -21,7 +21,7 @@ import android.content.pm.PackageManager
 import android.os.IBinder
 import com.coolappstore.evercallrecorder.by.svhp.BuildConfig
 import com.coolappstore.evercallrecorder.by.svhp.IShellService
-import com.coolappstore.evercallrecorder.by.svhp.services.ShellService
+import com.coolappstore.evercallrecorder.by.svhp.services.shell.ShellService
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.delay

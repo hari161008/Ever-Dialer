@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
@@ -56,13 +57,15 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyAudioCodec
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyAudioSource
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyConfig
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingCodec
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingSource
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.CallDetectionMode
+import com.coolappstore.evercallrecorder.by.svhp.system.permissions.PermissionChecks
 import com.coolappstore.evercallrecorder.by.svhp.system.PersistentFolderPickerContract
 import com.coolappstore.evercallrecorder.by.svhp.system.copyToClipboard
 import com.coolappstore.evercallrecorder.by.svhp.system.openGithub
 import com.coolappstore.evercallrecorder.by.svhp.system.openGithubReportIssue
+import com.coolappstore.evercallrecorder.by.svhp.system.openNotificationListenerSettings
 import com.coolappstore.evercallrecorder.by.svhp.system.openTelegramSupportGroup
 import com.coolappstore.evercallrecorder.by.svhp.system.openTelegramChannel
 import com.coolappstore.evercallrecorder.by.svhp.system.openUrlInBrowser
@@ -83,6 +86,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit = {},
     onOpenWebView: (url: String, enableDownloads: Boolean, extraBottomDp: Int) -> Unit = { _, _, _ -> },
+    onOpenThirdPartyAppPicker: (() -> Unit)? = null,
     enableBackHandler: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -120,6 +124,7 @@ fun SettingsScreen(
         onExportLogs = { exportLogLauncher.launch("evercallrecorder_bug_report.log") },
         onBack = onBack,
         onOpenWebView = onOpenWebView,
+        onOpenThirdPartyAppPicker = onOpenThirdPartyAppPicker,
         modifier = modifier
     )
 
@@ -154,10 +159,37 @@ fun SettingsContent(
     onExportLogs: () -> Unit,
     onBack: () -> Unit = {},
     onOpenWebView: (url: String, enableDownloads: Boolean, extraBottomDp: Int) -> Unit = { _, _, _ -> },
+    onOpenThirdPartyAppPicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var showLicensesDialog by remember { mutableStateOf(false) }
+    var showStandaloneAppPicker by remember { mutableStateOf(false) }
     val appRoundness = rememberRecorderAppRoundness()
+
+    if (showStandaloneAppPicker) {
+        BackHandler { showStandaloneAppPicker = false }
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Select Apps"), fontWeight = FontWeight.SemiBold) },
+                    navigationIcon = {
+                        IconButton(onClick = { showStandaloneAppPicker = false }) {
+                            Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                )
+            },
+            containerColor = MaterialTheme.colorScheme.background
+        ) { pickerPadding ->
+            ThirdPartyAppPickerPage(
+                topPadding = pickerPadding.calculateTopPadding(),
+                bottomPadding = pickerPadding.calculateBottomPadding()
+            )
+        }
+        return
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -211,7 +243,18 @@ fun SettingsContent(
             }
             item(key = "audio") {
                 com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {
-                    AudioSection(preferences, updateTrigger, actions)
+                    AudioSection(
+                        preferences = preferences,
+                        updateTrigger = updateTrigger,
+                        actions = actions,
+                        onOpenThirdPartyAppPicker = {
+                            if (onOpenThirdPartyAppPicker != null) {
+                                onOpenThirdPartyAppPicker()
+                            } else {
+                                showStandaloneAppPicker = true
+                            }
+                        }
+                    )
                 }
             }
             item(key = "security") {
@@ -513,9 +556,8 @@ private fun LanguagesSection(preferences: AppPreferences, updateTrigger: Int, ac
 @Composable
 private fun AboutSection(versionString: String, onShowLicenses: () -> Unit) {
     val context = LocalContext.current
-    val serverVersion = ScrcpyConfig.SCRCPY_VERSION
     SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_about), icon = Icons.Outlined.Info) {
-        SectionListItem(icon = Icons.Outlined.Storage, headline = versionString, supporting = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_scrcpy_server, serverVersion))
+        SectionListItem(icon = Icons.Outlined.Storage, headline = versionString, supporting = "Native Shell Recording Engine")
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onShowLicenses, modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 12f)) { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_view_licenses)) }
         }
@@ -659,17 +701,22 @@ private fun RecordingSection(
         }
         Card(modifier = Modifier.fillMaxWidth(), shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), elevation = CardDefaults.cardElevation(0.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                val detectionOptions = listOf(
-                    OptionItem(AppPreferences.CallDetectionMode.PHONE_STATE.key, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_phone_state), description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_phone_state_desc)),
-                    OptionItem(AppPreferences.CallDetectionMode.IN_CALL_SERVICE.key, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_in_call_service), description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_in_call_service_desc))
-                )
+                val detectionOptions = CallDetectionMode.entries
+                    .filter { it.isSupportedOnCurrentApi() }
+                    .map { mode ->
+                        OptionItem(
+                            mode.key,
+                            com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(mode.titleResId),
+                            description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(mode.descriptionResId)
+                        )
+                    }
                 M3DropdownField(
                     label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_call_detection_method),
                     selected = detectionOptions.find { it.key == callDetectionMode.key } ?: detectionOptions.first(),
                     options = detectionOptions,
-                    onOptionSelected = { actions.setCallDetectionMode(AppPreferences.CallDetectionMode.fromKey(it.key)) }
+                    onOptionSelected = { actions.setCallDetectionMode(CallDetectionMode.fromKey(it.key)) }
                 )
-                AnimatedVisibility(visible = callDetectionMode == AppPreferences.CallDetectionMode.IN_CALL_SERVICE, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+                AnimatedVisibility(visible = callDetectionMode == CallDetectionMode.InCallService, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -932,27 +979,179 @@ private fun AutoDeleteSection(preferences: AppPreferences, updateTrigger: Int, a
 // ── Audio section ─────────────────────────────────────────────────────────────
 
 @Composable
-private fun AudioSection(preferences: AppPreferences, updateTrigger: Int, actions: SettingsActions) {
+private fun AudioSection(
+    preferences: AppPreferences,
+    updateTrigger: Int,
+    actions: SettingsActions,
+    onOpenThirdPartyAppPicker: () -> Unit = {}
+) {
+    val context = LocalContext.current
     val isDebugEnabled = remember(updateTrigger) { preferences.isDebugEnabled() }
     val audioSource    = remember(updateTrigger) { preferences.getAudioSource() }
     val audioCodec     = remember(updateTrigger) { preferences.getAudioCodec() }
     val savedBitRate   = remember(updateTrigger) { preferences.getAudioBitRate() }
+    val playbackCaptureAllowed = remember(updateTrigger) { preferences.isPlaybackCaptureAllowed() }
+    val audioChannelSplit = remember(updateTrigger) { preferences.isAudioChannelSplitEnabled() }
+    val overlayEnabled = remember(updateTrigger) { preferences.isOverlayEnabled() }
+    val recordThirdParty = remember(updateTrigger) { preferences.isRecordThirdPartyCallsEnabled() }
     SettingsSection(title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_section_audio), icon = Icons.Outlined.Equalizer) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val currentSdk = Build.VERSION.SDK_INT
-            val audioSourceOptions = ScrcpyAudioSource.entries.filter { !it.isDebugOnly || isDebugEnabled }.map { source ->
-                OptionItem(key = source.cliKey, label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(source.titleResId), description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(source.descriptionResId), enabled = currentSdk >= source.minApi && (source.maxApi == null || currentSdk <= source.maxApi))
+            val audioSourceOptions = RecordingSource.entries.filter { !it.isDebugOnly || isDebugEnabled }.map { source ->
+                OptionItem(key = source.key, label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(source.titleResId), description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(source.descriptionResId), enabled = currentSdk >= source.minApi && (source.maxApi == null || currentSdk <= source.maxApi))
             }
-            val selectedAudio = audioSourceOptions.find { it.key == audioSource } ?: audioSourceOptions.first()
-            M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_source), selected = selectedAudio, options = audioSourceOptions, onOptionSelected = { actions.setAudioSource(it.key) })
+            val selectedAudio = audioSourceOptions.find { it.key == audioSource.key } ?: audioSourceOptions.first()
+            M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_source), selected = selectedAudio, options = audioSourceOptions, onOptionSelected = { opt -> RecordingSource.fromKey(opt.key)?.let { actions.setAudioSource(it) } })
             selectedAudio.description?.let { desc -> Text(text = desc, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) }
-            val codecOptions = ScrcpyAudioCodec.entries.map { OptionItem(it.cliKey, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(it.titleResId)) }
-            M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_codec), selected = codecOptions.find { it.key == audioCodec } ?: codecOptions.first(), options = codecOptions, onOptionSelected = { actions.setAudioCodec(it.key) })
-            if (!LocalInspectionMode.current && audioCodec != ScrcpyAudioCodec.AAC.cliKey) {
+            val codecOptions = RecordingCodec.entries.map { OptionItem(it.key, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(it.titleResId), enabled = it.isSupported()) }
+            M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_codec), selected = codecOptions.find { it.key == audioCodec.key } ?: codecOptions.first(), options = codecOptions, onOptionSelected = { actions.setAudioCodec(it.key) })
+            if (!LocalInspectionMode.current && audioCodec != RecordingCodec.AAC) {
                 Text(text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_bitrate_recommendation), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
             }
-            val bitrateOptions = listOf(8000, 16000, 32000, 64000, 128000).map { OptionItem(it.toString(), com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.audio_bitrate_kbps, it / 1000)) }
+            val bitrateOptions = listOf(8000, 12000, 16000, 32000, 64000, 128000).map { OptionItem(it.toString(), com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.audio_bitrate_kbps, it / 1000)) }
             M3DropdownField(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_bitrate), selected = bitrateOptions.find { it.key == savedBitRate.toString() } ?: bitrateOptions.first(), options = bitrateOptions, onOptionSelected = { actions.setAudioBitRate(it.key.toInt()) })
+            ToggleListItem(
+                label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_playback_capture_title),
+                checked = playbackCaptureAllowed,
+                onCheckedChange = { actions.setPlaybackCaptureAllowed(it) },
+                description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_playback_capture_description)
+            )
+            if (audioSource.isChannelSplitAllowed) {
+                ToggleListItem(
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_channel_split_title),
+                    checked = audioChannelSplit,
+                    onCheckedChange = { actions.setAudioChannelSplitEnabled(it) },
+                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_audio_channel_split_description)
+                )
+            }
+            ToggleListItem(
+                label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_show_recording_overlay),
+                checked = overlayEnabled,
+                onCheckedChange = { enabled ->
+                    if (enabled && !PermissionChecks.hasOverlayPermission(context)) {
+                        val intent = android.content.Intent(
+                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            android.net.Uri.parse("package:${context.packageName}")
+                        )
+                        context.startActivity(intent)
+                    } else {
+                        actions.setOverlayEnabled(enabled)
+                    }
+                },
+                description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_show_recording_overlay_description)
+            )
+            ToggleListItem(
+                label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_record_third_party_calls),
+                checked = recordThirdParty,
+                onCheckedChange = { actions.setRecordThirdPartyCallsEnabled(it) },
+                description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_record_third_party_calls_description)
+            )
+            if (recordThirdParty) {
+                var disabledApps by remember(updateTrigger) { mutableStateOf(preferences.getDisabledThirdPartyApps()) }
+                var totalLaunchableCount by remember {
+                    mutableStateOf(RecorderInstalledAppsProvider.getCachedApps()?.size ?: 0)
+                }
+                var hasNotificationAccess by remember { mutableStateOf(PermissionChecks.hasNotificationListenerPermission(context)) }
+                val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+                val appRoundness = rememberRecorderAppRoundness()
+
+                DisposableEffect(lifecycleOwner) {
+                    val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                        if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                            hasNotificationAccess = PermissionChecks.hasNotificationListenerPermission(context)
+                            disabledApps = preferences.getDisabledThirdPartyApps()
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                }
+
+                // Pre-warm app list in background so opening the Select Apps page is instant
+                LaunchedEffect(Unit) {
+                    val loaded = RecorderInstalledAppsProvider.loadLaunchableApps(context)
+                    totalLaunchableCount = loaded.size
+                }
+
+                if (!hasNotificationAccess) {
+                    Surface(
+                        shape = recorderScaledShape(appRoundness, 16f),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Warning,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Notification Access required"),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Notification Access is needed to detect calls from 3rd-party apps (WhatsApp, Telegram, Signal, Google Meet, Instagram, Discord, Messenger, etc.)."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            FilledTonalButton(
+                                onClick = { context.openNotificationListenerSettings() },
+                                shape = recorderScaledShape(appRoundness, 14f)
+                            ) {
+                                Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Grant Notification Access"))
+                            }
+                        }
+                    }
+                }
+
+                Surface(
+                    shape = recorderScaledShape(appRoundness, 16f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenThirdPartyAppPicker() }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Select Apps"),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            val subtitleText = when {
+                                disabledApps.isEmpty() -> com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("All apps selected")
+                                totalLaunchableCount > 0 -> {
+                                    val enabledCount = (totalLaunchableCount - disabledApps.size).coerceAtLeast(0)
+                                    "$enabledCount of $totalLaunchableCount apps selected"
+                                }
+                                else -> "${disabledApps.size} app${if (disabledApps.size == 1) "" else "s"} excluded"
+                            }
+                            Text(
+                                text = subtitleText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                            contentDescription = "Select apps",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -1124,12 +1323,15 @@ private fun SettingsScreenPreview() {
             override fun setIgnoreCrossCountryOutgoing(enabled: Boolean) {}
             override fun setIgnoreContactsModeIncoming(modeEnum: AppPreferences.IgnoreContactsMode) {}
             override fun setIgnoreContactsModeOutgoing(modeEnum: AppPreferences.IgnoreContactsMode) {}
-            override fun setAudioSource(source: String) {}
+            override fun setAudioSource(source: RecordingSource) {}
+            override fun setPlaybackCaptureAllowed(enabled: Boolean) {}
+            override fun setAudioChannelSplitEnabled(enabled: Boolean) {}
             override fun setAudioCodec(codec: String) {}
             override fun setAudioBitRate(bitRate: Int) {}
             override fun setThemeMode(mode: AppPreferences.ThemeMode) {}
             override fun setDynamicColorEnabled(enabled: Boolean) {}
             override fun setShowToastsEnabled(enabled: Boolean) {}
+            override fun setOverlayEnabled(enabled: Boolean) {}
             override fun setRecordingNotificationsEnabled(enabled: Boolean) {}
             override fun setShowRecordingMenuBelowUpdatesEnabled(enabled: Boolean) {}
             override fun setAppLanguage(languageCode: String) {}
@@ -1158,7 +1360,10 @@ private fun SettingsScreenPreview() {
             override fun disableAppLock() {}
             override fun verifyAppLockSecret(secret: String): Boolean = true
             override fun setRecordCallsFromApp(target: AppCallTarget, enabled: Boolean) {}
-            override fun setCallDetectionMode(mode: AppPreferences.CallDetectionMode) {}
+            override fun setRecordThirdPartyCallsEnabled(enabled: Boolean) {}
+            override fun setThirdPartyAppEnabled(packageName: String, enabled: Boolean) {}
+            override fun setAllThirdPartyAppsEnabled(allPackages: List<String>, enabled: Boolean) {}
+            override fun setCallDetectionMode(mode: CallDetectionMode) {}
             override fun setPostRecordingFileActionsNotificationEnabled(enabled: Boolean) {}
             override fun hasManageOngoingCallsPermission(): Boolean = false
             override fun grantInCallServicePermission(onResult: (Boolean) -> Unit) { onResult(false) }

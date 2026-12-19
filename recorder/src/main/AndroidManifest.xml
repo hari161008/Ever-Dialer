@@ -21,6 +21,13 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Required to get the real app name from the package name, for file formatting -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="PackageVisibilityPolicy,QueryAllPackagesPermission" />
+    <!-- Required to show the floating window with the recording controls, disabled by default -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Allows main-profile InCallService to detect calls from Work Profiles or Private Space -->
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_PROFILES" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!--
@@ -68,6 +75,13 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".services.recording.DeleteDialogConfirmationActivity"
+            android:theme="@style/Theme.AppCompat.DayNight.Dialog.Alert"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:exported="false" />
+
         <!-- Support different languages on Android 11 and 12 https://developer.android.com/guide/topics/resources/app-languages#api-implementation:~:text=Support%20Android%2012%20and%20lower -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
@@ -93,7 +107,7 @@
         </service>
 
         <receiver
-            android:name=".services.call.PhoneStateReceiver"
+            android:name=".services.callDetection.phoneState.PhoneStateReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -108,7 +122,7 @@
              Disabled at runtime by CallRecordingComponentGuard unless the user opts into this mode.
         -->
         <service
-            android:name=".services.call.AppInCallService"
+            android:name=".services.callDetection.incall.InCallService"
             android:enabled="false"
             android:exported="true"
             android:permission="android.permission.BIND_INCALL_SERVICE"
@@ -130,17 +144,17 @@
             android:exported="false" />
 
         <!--
-             Used by "Record calls from apps" (Settings) to detect ongoing WhatsApp/Telegram calls via their
-             call notification, since VoIP calls placed inside a third-party app never raise PHONE_STATE.
-             The user must grant "Notification access" to this app for the system to bind this service.
+             Used by "Record calls from apps" / "Record third-party calls" to detect ongoing VoIP calls.
         -->
         <service
-            android:name=".services.call.AppCallNotificationListenerService"
+            android:name=".services.callDetection.notification.CallNotificationListenerService"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+            <meta-data android:name="android.service.notification.default_filter_types" android:value="ongoing|alerting|silent" />
+            <meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations"/>
         </service>
 
         <provider

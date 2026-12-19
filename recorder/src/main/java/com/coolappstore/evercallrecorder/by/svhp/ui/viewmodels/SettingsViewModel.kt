@@ -14,9 +14,11 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.coolappstore.evercallrecorder.by.svhp.BuildConfig
-import com.coolappstore.evercallrecorder.by.svhp.services.call.CallSessionManager
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyAudioCodec
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingCodec
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingSource
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.CallDetectionMode
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.phoneState.PhoneStateSessionManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,12 +39,15 @@ interface SettingsActions {
     fun setIgnoreCrossCountryOutgoing(enabled: Boolean)
     fun setIgnoreContactsModeIncoming(modeEnum: AppPreferences.IgnoreContactsMode)
     fun setIgnoreContactsModeOutgoing(modeEnum: AppPreferences.IgnoreContactsMode)
-    fun setAudioSource(source: String)
+    fun setAudioSource(source: RecordingSource)
+    fun setPlaybackCaptureAllowed(enabled: Boolean)
+    fun setAudioChannelSplitEnabled(enabled: Boolean)
     fun setAudioCodec(codec: String)
     fun setAudioBitRate(bitRate: Int)
     fun setThemeMode(mode: AppPreferences.ThemeMode)
     fun setDynamicColorEnabled(enabled: Boolean)
     fun setShowToastsEnabled(enabled: Boolean)
+    fun setOverlayEnabled(enabled: Boolean)
     fun setRecordingNotificationsEnabled(enabled: Boolean)
     fun setShowRecordingMenuBelowUpdatesEnabled(enabled: Boolean)
     fun setAppLanguage(languageCode: String)
@@ -71,7 +76,10 @@ interface SettingsActions {
     fun disableAppLock()
     fun verifyAppLockSecret(secret: String): Boolean
     fun setRecordCallsFromApp(target: com.coolappstore.evercallrecorder.by.svhp.services.call.AppCallTarget, enabled: Boolean)
-    fun setCallDetectionMode(mode: AppPreferences.CallDetectionMode)
+    fun setRecordThirdPartyCallsEnabled(enabled: Boolean)
+    fun setThirdPartyAppEnabled(packageName: String, enabled: Boolean)
+    fun setAllThirdPartyAppsEnabled(allPackages: List<String>, enabled: Boolean)
+    fun setCallDetectionMode(mode: CallDetectionMode)
     fun setPostRecordingFileActionsNotificationEnabled(enabled: Boolean)
     fun hasManageOngoingCallsPermission(): Boolean
     fun grantInCallServicePermission(onResult: (Boolean) -> Unit)
@@ -119,10 +127,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     override fun setIgnoreCrossCountryOutgoing(enabled: Boolean) { preferences.setIgnoreCrossCountryOutgoingEnabled(enabled); refresh() }
     override fun setIgnoreContactsModeIncoming(modeEnum: AppPreferences.IgnoreContactsMode) { preferences.setIgnoreContactsModeIncoming(modeEnum); refresh() }
     override fun setIgnoreContactsModeOutgoing(modeEnum: AppPreferences.IgnoreContactsMode) { preferences.setIgnoreContactsModeOutgoing(modeEnum); refresh() }
-    override fun setAudioSource(source: String) { preferences.setAudioSource(source); refresh() }
+    override fun setAudioSource(source: RecordingSource) { preferences.setAudioSource(source); refresh() }
+    override fun setPlaybackCaptureAllowed(enabled: Boolean) { preferences.setPlaybackCaptureAllowed(enabled); refresh() }
+    override fun setAudioChannelSplitEnabled(enabled: Boolean) { preferences.setAudioChannelSplitEnabled(enabled); refresh() }
     override fun setAudioCodec(codec: String) {
         preferences.setAudioCodec(codec)
-        ScrcpyAudioCodec.fromKey(codec).let { preferences.setAudioBitRate(it.defaultBitRate) }
+        try {
+            RecordingCodec.fromKey(codec).let { preferences.setAudioBitRate(it.defaultBitRate) }
+        } catch (_: Exception) {}
         refresh()
     }
     override fun setAudioBitRate(bitRate: Int) { preferences.setAudioBitRate(bitRate); refresh() }
@@ -130,6 +142,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     override fun setThemeMode(mode: AppPreferences.ThemeMode) { preferences.setThemeMode(mode); refresh() }
     override fun setDynamicColorEnabled(enabled: Boolean) { preferences.setDynamicColorEnabled(enabled); refresh() }
     override fun setShowToastsEnabled(enabled: Boolean) { preferences.setShowToastsEnabled(enabled); refresh() }
+    override fun setOverlayEnabled(enabled: Boolean) { preferences.setOverlayEnabled(enabled); refresh() }
     override fun setRecordingNotificationsEnabled(enabled: Boolean) {
         preferences.setRecordingNotificationsEnabled(enabled)
         com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingNotificationHelper(getApplication())
@@ -178,14 +191,27 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
     override fun setDebugEnabled(enabled: Boolean) { preferences.setDebugEnabled(enabled); refresh() }
     override fun setDebugCallerNumber(number: String) { preferences.setDebugCallerNumber(number) }
+    override fun setRecordThirdPartyCallsEnabled(enabled: Boolean) { preferences.setRecordThirdPartyCallsEnabled(enabled); refresh() }
+    override fun setThirdPartyAppEnabled(packageName: String, enabled: Boolean) {
+        preferences.setThirdPartyAppEnabled(packageName, enabled)
+        refresh()
+    }
+    override fun setAllThirdPartyAppsEnabled(allPackages: List<String>, enabled: Boolean) {
+        if (enabled) {
+            preferences.setDisabledThirdPartyApps(emptySet())
+        } else {
+            preferences.setDisabledThirdPartyApps(allPackages.toSet())
+        }
+        refresh()
+    }
     override fun triggerDebugAction(action: DebugAction) {
         viewModelScope.launch {
             val actionType = when (action) {
-                DebugAction.IDLE    -> CallSessionManager.ACTION_DEBUG_IDLE
-                DebugAction.RINGING -> CallSessionManager.ACTION_DEBUG_RINGING
-                DebugAction.OFFHOOK -> CallSessionManager.ACTION_DEBUG_OFFHOOK
+                DebugAction.IDLE    -> PhoneStateSessionManager.ACTION_DEBUG_IDLE
+                DebugAction.RINGING -> PhoneStateSessionManager.ACTION_DEBUG_RINGING
+                DebugAction.OFFHOOK -> PhoneStateSessionManager.ACTION_DEBUG_OFFHOOK
             }
-            CallSessionManager.getInstance(appContext).handleDebugAction(actionType)
+            PhoneStateSessionManager.getInstance(appContext).handleDebugAction(actionType)
         }
     }
     override fun exportLogs(uri: android.net.Uri) {
@@ -193,7 +219,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             AppLogger.exportReport(appContext, uri)
         }
     }
-    override fun setCallDetectionMode(mode: AppPreferences.CallDetectionMode) { preferences.setCallDetectionMode(mode); refresh() }
+    override fun setCallDetectionMode(mode: CallDetectionMode) { preferences.setCallDetectionMode(mode); refresh() }
     override fun setPostRecordingFileActionsNotificationEnabled(enabled: Boolean) { preferences.setPostRecordingFileActionsNotificationEnabled(enabled); refresh() }
     override fun hasManageOngoingCallsPermission(): Boolean =
         com.coolappstore.evercallrecorder.by.svhp.system.permissions.PermissionChecks.hasManageOngoingCallsPermission(appContext)

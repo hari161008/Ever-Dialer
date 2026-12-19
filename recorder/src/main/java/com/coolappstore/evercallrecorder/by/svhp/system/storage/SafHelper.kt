@@ -24,6 +24,7 @@ import kotlin.contracts.contract
  * Users explicitly grant access to a folder via the system document-tree picker.
  */
 object SafHelper {
+    const val PATH_SEPARATOR = '/'
 
     /**
      * Holds the result of a successful [createAudioFile] call.

@@ -11,11 +11,14 @@ package com.coolappstore.evercallrecorder.by.svhp.data
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyAudioCodec
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyAudioSource
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingCodec
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingSource
+import com.coolappstore.evercallrecorder.by.svhp.services.callDetection.CallDetectionMode
+import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
 import java.io.File
 
 class AppPreferences(private val context: Context) {
@@ -64,9 +67,11 @@ class AppPreferences(private val context: Context) {
         const val LOGGING_ENABLED = false
         const val DEBUG_ENABLED = false
         const val DEBUG_CALLER_NUMBER = ""
-        val AUDIO_SOURCE = ScrcpyAudioSource.VOICE_CALL.cliKey
-        val AUDIO_CODEC = ScrcpyAudioCodec.OPUS.cliKey
-        val AUDIO_BITRATE = ScrcpyAudioCodec.OPUS.defaultBitRate
+        val AUDIO_SOURCE = RecordingSource.VOICE_CALL
+        const val PLAYBACK_CAPTURE_ALLOWED = true
+        const val AUDIO_CHANNEL_SPLIT = false
+        val AUDIO_CODEC = RecordingCodec.OPUS
+        val AUDIO_BITRATE = RecordingCodec.OPUS.defaultBitRate
         // Default: contact name first (falls back to blank when unknown), then date, then
         // call direction — replaces the old phone-number-first default so recordings list/sort
         // by who they're with at a glance instead of a raw number.
@@ -74,6 +79,8 @@ class AppPreferences(private val context: Context) {
         val THEME_MODE = ThemeMode.SYSTEM
         const val DYNAMIC_COLOR = true
         const val SHOW_TOASTS = true
+        const val SHOW_RECORDING_OVERLAY = false
+        const val OVERLAY_Y_POSITION = 200
         const val RECORDING_NOTIFICATIONS_ENABLED = false
         const val SHIZUKU_AUTO_MANAGE = false
         const val SHIZUKU_START_ON_RECORD = false
@@ -98,8 +105,9 @@ class AppPreferences(private val context: Context) {
         // Record calls from apps defaults — both OFF (unticked) until the user opts in.
         const val RECORD_WHATSAPP_CALLS = false
         const val RECORD_TELEGRAM_CALLS = false
+        const val RECORD_THIRD_PARTY_CALLS = false
         // Call detection defaults to the original, proven phone-state broadcast method.
-        val CALL_DETECTION_MODE = CallDetectionMode.PHONE_STATE
+        val CALL_DETECTION_MODE = CallDetectionMode.PhoneState.key
         // Post-call file-actions notification (Open/Share/Delete) — on by default, purely additive.
         const val POST_RECORDING_FILE_ACTIONS_NOTIFICATION = true
     }
@@ -124,12 +132,16 @@ class AppPreferences(private val context: Context) {
         DEBUG_ENABLED("debug_enabled"),
         DEBUG_CALLER_NUMBER("debug_caller_number"),
         AUDIO_SOURCE("audio_source"),
+        PLAYBACK_CAPTURE_ALLOWED("playback_capture_allowed"),
+        AUDIO_CHANNEL_SPLIT("audio_channel_split"),
         AUDIO_CODEC("audio_codec"),
         AUDIO_BITRATE("audio_bitrate"),
         FILE_NAME_TEMPLATE("file_name_template"),
         THEME_MODE("theme_mode"),
         DYNAMIC_COLOR("dynamic_color"),
         SHOW_TOASTS("show_toasts"),
+        SHOW_RECORDING_OVERLAY("show_recording_overlay"),
+        OVERLAY_Y_POSITION("overlay_y_position"),
         RECORDING_NOTIFICATIONS_ENABLED("recording_notifications_enabled"),
         SHIZUKU_AUTO_MANAGE("shizuku_auto_manage"),
         SHIZUKU_START_ON_RECORD("shizuku_start_on_record"),
@@ -150,6 +162,8 @@ class AppPreferences(private val context: Context) {
         APP_LOCK_SALT("app_lock_salt"),
         RECORD_WHATSAPP_CALLS("record_whatsapp_calls"),
         RECORD_TELEGRAM_CALLS("record_telegram_calls"),
+        RECORD_THIRD_PARTY_CALLS("record_third_party_calls"),
+        DISABLED_THIRD_PARTY_APPS("disabled_third_party_apps"),
         CALL_DETECTION_MODE("call_detection_mode"),
         POST_RECORDING_FILE_ACTIONS_NOTIFICATION("post_recording_file_actions_notification");
     }
@@ -212,13 +226,8 @@ class AppPreferences(private val context: Context) {
      * Default is [PHONE_STATE] so existing installs keep behaving exactly as before unless the user
      * opts in to the new method.
      */
-    enum class CallDetectionMode(val key: String) {
-        PHONE_STATE("phone_state"), IN_CALL_SERVICE("in_call_service");
-        companion object {
-            fun fromKey(key: String?): CallDetectionMode =
-                entries.firstOrNull { it.key == key } ?: PHONE_STATE
-        }
-    }
+    // Legacy alias kept only if anything still references AppPreferences.CallDetectionMode
+    // Call detection modes are now defined in services.callDetection.CallDetectionMode.
 
     /**
      * How the App Lock screen verifies it is really the owner opening the app.
@@ -305,9 +314,23 @@ class AppPreferences(private val context: Context) {
     fun setDebugEnabled(enabled: Boolean) = setBoolean(Key.DEBUG_ENABLED, enabled)
     fun getDebugCallerNumber() = getString(Key.DEBUG_CALLER_NUMBER, DefaultsValue.DEBUG_CALLER_NUMBER) ?: DefaultsValue.DEBUG_CALLER_NUMBER
     fun setDebugCallerNumber(number: String) = setString(Key.DEBUG_CALLER_NUMBER, number)
-    fun getAudioSource() = getString(Key.AUDIO_SOURCE, DefaultsValue.AUDIO_SOURCE) ?: DefaultsValue.AUDIO_SOURCE
-    fun setAudioSource(source: String) = setString(Key.AUDIO_SOURCE, source)
-    fun getAudioCodec() = getString(Key.AUDIO_CODEC, DefaultsValue.AUDIO_CODEC) ?: DefaultsValue.AUDIO_CODEC
+    fun getAudioSource(): RecordingSource {
+        val audioSourceKey = getString(Key.AUDIO_SOURCE) ?: DefaultsValue.AUDIO_SOURCE.key
+        return RecordingSource.fromKey(audioSourceKey) ?: DefaultsValue.AUDIO_SOURCE
+    }
+    fun setAudioSource(source: RecordingSource) = setString(Key.AUDIO_SOURCE, source.key)
+    fun isPlaybackCaptureAllowed() = getBoolean(Key.PLAYBACK_CAPTURE_ALLOWED, DefaultsValue.PLAYBACK_CAPTURE_ALLOWED)
+    fun setPlaybackCaptureAllowed(enabled: Boolean) = setBoolean(Key.PLAYBACK_CAPTURE_ALLOWED, enabled)
+    fun isAudioChannelSplitEnabled() = getBoolean(Key.AUDIO_CHANNEL_SPLIT, DefaultsValue.AUDIO_CHANNEL_SPLIT)
+    fun setAudioChannelSplitEnabled(enabled: Boolean) = setBoolean(Key.AUDIO_CHANNEL_SPLIT, enabled)
+    fun getAudioCodec(): RecordingCodec {
+        val audioCodecKey = getString(Key.AUDIO_CODEC) ?: DefaultsValue.AUDIO_CODEC.key
+        return try {
+            RecordingCodec.fromKey(audioCodecKey)
+        } catch (_: Exception) {
+            DefaultsValue.AUDIO_CODEC
+        }
+    }
     fun setAudioCodec(codec: String) = setString(Key.AUDIO_CODEC, codec)
     fun getAudioBitRate() = getInt(Key.AUDIO_BITRATE, DefaultsValue.AUDIO_BITRATE)
     fun setAudioBitRate(bitRate: Int) = setInt(Key.AUDIO_BITRATE, bitRate)
@@ -343,6 +366,10 @@ class AppPreferences(private val context: Context) {
 
     fun isShowToastsEnabled() = getBoolean(Key.SHOW_TOASTS, DefaultsValue.SHOW_TOASTS)
     fun setShowToastsEnabled(enabled: Boolean) = setBoolean(Key.SHOW_TOASTS, enabled)
+    fun isOverlayEnabled() = getBoolean(Key.SHOW_RECORDING_OVERLAY, DefaultsValue.SHOW_RECORDING_OVERLAY)
+    fun setOverlayEnabled(enabled: Boolean) = setBoolean(Key.SHOW_RECORDING_OVERLAY, enabled)
+    fun getOverlayYPosition() = getInt(Key.OVERLAY_Y_POSITION, DefaultsValue.OVERLAY_Y_POSITION)
+    fun setOverlayYPosition(y: Int) = setInt(Key.OVERLAY_Y_POSITION, y)
     fun isRecordingNotificationsEnabled() = getBoolean(Key.RECORDING_NOTIFICATIONS_ENABLED, DefaultsValue.RECORDING_NOTIFICATIONS_ENABLED)
     fun setRecordingNotificationsEnabled(enabled: Boolean) = setBoolean(Key.RECORDING_NOTIFICATIONS_ENABLED, enabled)
     fun isShizukuAutoManageEnabled() = getBoolean(Key.SHIZUKU_AUTO_MANAGE, DefaultsValue.SHIZUKU_AUTO_MANAGE)
@@ -452,13 +479,59 @@ class AppPreferences(private val context: Context) {
         com.coolappstore.evercallrecorder.by.svhp.services.call.CallRecordingComponentGuard.sync(context)
     }
 
+    fun isRecordThirdPartyCallsEnabled() = getBoolean(Key.RECORD_THIRD_PARTY_CALLS, DefaultsValue.RECORD_THIRD_PARTY_CALLS)
+    fun setRecordThirdPartyCallsEnabled(enabled: Boolean) {
+        setBoolean(Key.RECORD_THIRD_PARTY_CALLS, enabled)
+        com.coolappstore.evercallrecorder.by.svhp.services.call.CallRecordingComponentGuard.sync(context)
+    }
+
+    /**
+     * Packages explicitly deselected by the user in the 3rd-party app picker.
+     * Empty by default, meaning ALL apps are selected unless unchecked.
+     */
+    fun getDisabledThirdPartyApps(): Set<String> =
+        prefs.getStringSet(Key.DISABLED_THIRD_PARTY_APPS.id, emptySet())?.toSet() ?: emptySet()
+
+    fun setDisabledThirdPartyApps(packages: Set<String>) {
+        prefs.edit().putStringSet(Key.DISABLED_THIRD_PARTY_APPS.id, packages.toSet()).apply()
+    }
+
+    fun isThirdPartyAppEnabled(packageName: String): Boolean =
+        packageName !in getDisabledThirdPartyApps()
+
+    fun setThirdPartyAppEnabled(packageName: String, enabled: Boolean) {
+        val current = getDisabledThirdPartyApps().toMutableSet()
+        if (enabled) current.remove(packageName) else current.add(packageName)
+        setDisabledThirdPartyApps(current)
+    }
+
     /** True if at least one "record calls from apps" target is enabled. */
-    fun isAnyAppCallRecordingEnabled() = isRecordWhatsAppCallsEnabled() || isRecordTelegramCallsEnabled()
+    fun isAnyAppCallRecordingEnabled() = isRecordWhatsAppCallsEnabled() || isRecordTelegramCallsEnabled() || isRecordThirdPartyCallsEnabled()
 
     // ── Call detection method ───────────────────────────────────────────────
-    fun getCallDetectionMode(): CallDetectionMode =
-        CallDetectionMode.fromKey(getString(Key.CALL_DETECTION_MODE, DefaultsValue.CALL_DETECTION_MODE.key))
+    fun getCallDetectionMode(): CallDetectionMode {
+        val savedKey = getString(Key.CALL_DETECTION_MODE, DefaultsValue.CALL_DETECTION_MODE)
+        val normalizedKey = when (savedKey) {
+            "phone_state" -> CallDetectionMode.PhoneState.key
+            "in_call_service" -> CallDetectionMode.InCallService.key
+            else -> savedKey
+        }
+        val savedMode = try {
+            CallDetectionMode.fromKey(normalizedKey)
+        } catch (e: IllegalArgumentException) {
+            AppLogger.e("Invalid saved CallDetectionMode key: $savedKey, falling back to default. Error: ${e.message}")
+            CallDetectionMode.PhoneState
+        }
+        return if (savedMode.isSupportedOnCurrentApi()) {
+            savedMode
+        } else {
+            CallDetectionMode.getDefaultModeForDevice()
+        }
+    }
     fun setCallDetectionMode(mode: CallDetectionMode) {
+        if (!mode.isSupportedOnCurrentApi()) {
+            throw IllegalArgumentException("Mode ${mode.name} is not supported on API ${Build.VERSION.SDK_INT}")
+        }
         setString(Key.CALL_DETECTION_MODE, mode.key)
         com.coolappstore.evercallrecorder.by.svhp.services.call.CallRecordingComponentGuard.sync(context)
     }

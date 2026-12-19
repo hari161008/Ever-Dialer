@@ -10,55 +10,34 @@ package com.coolappstore.evercallrecorder.by.svhp.services.recording
 
 import android.app.Notification
 import android.app.Service
-import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import android.content.pm.ServiceInfo
-import android.provider.CallLog
-import com.coolappstore.evercallrecorder.by.svhp.system.storage.SafHelper
-import com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager
+import androidx.core.content.IntentCompat
+import androidx.documentfile.provider.DocumentFile
 import com.coolappstore.evercallrecorder.by.svhp.IShellService
-import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.R
-import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingDirection
-import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingMetadata
+import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingFailure
+import com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
-import com.coolappstore.evercallrecorder.by.svhp.utils.PhoneNumberManager
-import com.coolappstore.evercallrecorder.by.svhp.utils.RecordingFileNameFormatter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * RecordingForegroundService is the long-running foreground service that
- * manage the audio-recording pipeline.
- *
- * The service has two visible states:
- *  - **Standby** – call is active but auto-record is disabled; a notification prompts the user.
- *  - **Recording** – audio pipeline is running; a "Stop" action is shown.
- *
- * @see <a href="https://developer.android.com/guide/components/foreground-services#background-start-restriction">Foreground Service Restrictions (Android 12+)</a>
- * @see <a href="https://developer.android.com/about/versions/14/changes/fgs-types-required">FGS Type Requirements (Android 14+)</a>
+ * RecordingForegroundService is the long-running service that manage the audio-recording logic.
  */
 class RecordingForegroundService : Service() {
     companion object {
-        private const val TAG = "SCR:RecordingForegroundService"
-        /**
-         * How far apart (in either direction) a CallLog entry's own start time may be from this
-         * recording session's start time and still be considered "the same call" for the
-         * anonymous-number fallback lookup. Generous enough to absorb the normal small gap
-         * between the call actually starting and the recording pipeline spinning up, but tight
-         * enough to reject an unrelated call landing in the log around the same time.
-         */
-        private const val MATCH_TOLERANCE_MS = 300_000L
-        /** Safety cap on how many newest-first CallLog rows we'll scan looking for a time match. */
-        private const val MAX_CANDIDATE_ROWS = 25
-
         // -- Intent action for controlling and initializing the service lifecycle. --
 
         /** Intent action sent to this service to initialize the service and immediately start a new recording session. */
@@ -66,16 +45,6 @@ class RecordingForegroundService : Service() {
 
         /** Intent action sent to this service to initialize and prepare the recording session in standby mode. */
         const val ACTION_STANDBY = "com.coolappstore.evercallrecorder.by.svhp.STANDBY"
-
-        /**
-         * Boolean intent extra: when true for this specific start command, the foreground
-         * notification is not actually shown to the user (though [startForeground] is still
-         * called to satisfy the OS requirement). Used while an incoming call is still
-         * ringing/unanswered so the recording notification doesn't pop up on top of / race
-         * with the answer/decline UI. A later command sent without this extra (e.g. once the
-         * call is answered) shows the notification normally again.
-         */
-        const val EXTRA_SUPPRESS_NOTIFICATION = "com.coolappstore.evercallrecorder.by.svhp.EXTRA_SUPPRESS_NOTIFICATION"
 
         /** Intent action sent to this service to stop the current recording session and kill the service. */
         const val ACTION_STOP_RECORDING = "com.coolappstore.evercallrecorder.by.svhp.STOP_RECORDING"
@@ -103,9 +72,10 @@ class RecordingForegroundService : Service() {
 
     private lateinit var appPreferences: AppPreferences
 
-    private lateinit var phoneNumberManager: PhoneNumberManager
-
+    private lateinit var recordingPlanResolver: RecordingPlanResolver
     private lateinit var notificationHelper: RecordingNotificationHelper
+
+    private lateinit var overlayController: RecordingOverlayController
 
     /** IPC stub to the privileged ShellService running in the shell process. */
     private var shellService: IShellService? = null
@@ -115,25 +85,11 @@ class RecordingForegroundService : Service() {
 
     // ── Recording session state ────────────────────────────────────────────────────────
 
-    /** The current state of the service. */
-    @Volatile
-    private var currentState: RecordingServiceState = RecordingServiceState.Standby(null)
-        set(value) {
-            if (field != value) {
-                val oldState = field
-                field = value
-                updateNotification()
-                notificationHelper.handleStateChangeToasts(oldState, value)
-            }
-        }
+    /* The current state of the service. */
+    private val _serviceState = MutableStateFlow<RecordingServiceState>(RecordingServiceState.Standby(null))
 
-    /** True while a recording session object is present (initializing, active, or pending teardown). */
-    private val hasSession: Boolean
-        get() = currentState is RecordingServiceState.Active
-
-    /** True only if the pipeline is actively reading and capturing audio. */
-    private val isCurrentlyRecording: Boolean
-        get() = (currentState as? RecordingServiceState.Active)?.engine?.audioPipeReadJob?.isActive == true
+    /* Exposes the current state of the recording service (read-only) for external observation. */
+    val serviceState = _serviceState.asStateFlow()
 
     // ── Service lifecycle ──────────────────────────────────────────────────────────────
 
@@ -141,20 +97,34 @@ class RecordingForegroundService : Service() {
         super.onCreate()
         notificationHelper = RecordingNotificationHelper(this)
         notificationHelper.createNotificationChannels()
+        overlayController = RecordingOverlayController(this)
 
         appPreferences = AppPreferences(this)
-        phoneNumberManager = PhoneNumberManager.getInstance(this)
+        recordingPlanResolver = RecordingPlanResolver(this)
+
+        // Launch a collector to do actions on the service state changes
+        serviceScope.launch(Dispatchers.Main.immediate) { // Use immediate to ensure we get the initial (oldState) value on launch
+            var oldState: RecordingServiceState = _serviceState.value
+            _serviceState.collect { newState ->
+                if (oldState != newState) {
+                    updateNotification()
+                    notificationHelper.handleStateChangeToasts(oldState, newState)
+                    overlayController.showOverlay(newState)
+                    oldState = newState
+                }
+            }
+        }
 
         shizukuManager = ShizukuConnectionManager(this) {
-            AppLogger.w(TAG, "Received callback from ShizukuConnectionManager: Shizuku disconnected unexpectedly. Stopping recording service...")
-            // Handle cleanup if the service dies
-            if (hasSession) {
+            AppLogger.w( "Received callback from ShizukuConnectionManager: Shizuku disconnected unexpectedly. Stopping recording service...")
+            // Handle cleanup if the service dies during recording
+            if (_serviceState.value.isRecordingActive) {
                 notificationHelper.showErrorNotification(getString(R.string.recording_error_shizuku_disconnected_unexpectedly))
                 stopRecordingSessionAndService()
             }
         }
 
-        AppLogger.d(TAG, "RecordingForegroundService initialized")
+        AppLogger.d( "RecordingForegroundService initialized")
     }
 
     // No binding. This is a fully command-based service. All interactions are via startService with intent actions.
@@ -173,28 +143,17 @@ class RecordingForegroundService : Service() {
      */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
+        val state = _serviceState.value
 
-        // Universal master switch: if the user has call recording turned off, this service must
-        // not run at all — not even in standby / notification-only mode. Bail out immediately.
-        if (!appPreferences.isCallRecordingEnabled()) {
-            AppLogger.d(TAG, "Call recording is disabled by the universal switch. Refusing to start/continue and stopping service.")
-            stopRecordingSessionAndService()
-            return START_NOT_STICKY
-        }
-
-        var currentMeta = currentState.metadata
+        var currentMeta = state.metadata
 
         // Parse metadata if present in the intent (START/STANDBY)
         if (intent != null) {
-            val newMetadata = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(
-                    RecordingMetadata.EXTRA_METADATA,
-                    RecordingMetadata::class.java
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableExtra(RecordingMetadata.EXTRA_METADATA)
-            }
+            val newMetadata = IntentCompat.getParcelableExtra(
+                intent,
+                EnrichedCallData.EXTRA_METADATA,
+                EnrichedCallData::class.java
+            )
             if (newMetadata != null) {
                 currentMeta = newMetadata
             }
@@ -202,25 +161,68 @@ class RecordingForegroundService : Service() {
 
         // Quickly show a notification to satisfy Android's foreground service requirements,
         // as starting/waiting for Shizuku can take long enough for the OS to kill the service.
-        val suppressNotification = intent?.getBooleanExtra(EXTRA_SUPPRESS_NOTIFICATION, false) == true
-        updateNotification(suppressNotification)
+        updateNotification()
 
         when (action) {
             ACTION_START_RECORDING, ACTION_MANUAL_START -> {
-                if (hasSession || isCurrentlyRecording) {
-                    AppLogger.w(TAG, "Start request ignored. A session is already on-going.")
+                if (state.isRecordingActive) {
+                    // If manual start began with fallback/empty metadata and the decision engine subsequently
+                    // delivers the real call metadata, update the state and metadata store.
+                    val newMeta = intent?.let {
+                        IntentCompat.getParcelableExtra(it, EnrichedCallData.EXTRA_METADATA, EnrichedCallData::class.java)
+                    }
+                    val activeSession = (state as? RecordingServiceState.Active)?.session
+                    val activeUri = activeSession?.currentRecordingUri
+                    if (newMeta != null && activeSession != null &&
+                        state.metadata.getBestNumber().isBlank() && state.metadata.callerName.isNullOrBlank()
+                    ) {
+                        activeSession.initializationMetadata = newMeta
+                        if (activeUri != null) {
+                            com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.saveRecordingMetadata(
+                                context = this,
+                                uri = activeUri.toString(),
+                                fileName = activeUri.lastPathSegment ?: "",
+                                metadata = newMeta
+                            )
+                        }
+                        _serviceState.update { cur ->
+                            if (cur is RecordingServiceState.Active) cur.copy(metadata = newMeta) else cur
+                        }
+                    }
+                    AppLogger.w( "Start request ignored. A session is already on-going.")
                     return START_NOT_STICKY
                 }
 
-                // At this point, we should already have the metadata from the intents, if it's missing, there's a logic error to be fixed.
+                // If metadata is missing (e.g. manual start before standby arrived), build a safe fallback
+                // from any active call notification or generic call metadata rather than failing.
                 if (currentMeta == null) {
-                    AppLogger.e(TAG, "Start request received without metadata. Cannot start recording session.")
-                    notificationHelper.showErrorNotification(getString(R.string.recording_unexpected_error))
-                    stopRecordingSessionAndService()
-                    return START_NOT_STICKY // We won't reach this anyway.
+                    val notifFallback = com.coolappstore.evercallrecorder.by.svhp.services.callDetection.notification.CallNotificationListenerService
+                        .getActiveCallMetadataFallback(this)
+                    val isVoipMode = getSystemService(android.media.AudioManager::class.java)?.mode ==
+                        android.media.AudioManager.MODE_IN_COMMUNICATION
+                    currentMeta = if (notifFallback != null) {
+                        com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData(
+                            normalisedPhoneNumber = com.coolappstore.evercallrecorder.by.svhp.utils.PhoneNumberManager
+                                .normalisePhoneNumber(notifFallback.phoneNumber.orEmpty()),
+                            direction = notifFallback.direction,
+                            callerName = notifFallback.callerName,
+                            packageName = notifFallback.packageName,
+                            simSlotIndex = android.telephony.SubscriptionManager.INVALID_SIM_SLOT_INDEX,
+                            isCallAudioVoIpBased = true
+                        )
+                    } else {
+                        com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData(
+                            normalisedPhoneNumber = "",
+                            direction = com.coolappstore.evercallrecorder.by.svhp.data.call.CallDirection.OUTGOING,
+                            simSlotIndex = android.telephony.SubscriptionManager.INVALID_SIM_SLOT_INDEX,
+                            isCallAudioVoIpBased = isVoipMode
+                        )
+                    }
+                    AppLogger.w("Start request received without metadata; using safe fallback metadata: $currentMeta")
                 }
 
-                currentState = RecordingServiceState.Starting(currentMeta)
+                val sessionMetadata = currentMeta
+                _serviceState.update { RecordingServiceState.Starting(sessionMetadata) }
 
                 // If enabled in the user preferences, we try to start the Shizuku as we are now starting the recording.
                 tryStartShizukuServer()
@@ -233,20 +235,23 @@ class RecordingForegroundService : Service() {
                         shellService = service // update local ref
                         startNewRecordingSession(service, currentMeta)
                     } catch (e: SecurityException) { // Shizuku permission not granted
-                        AppLogger.e(TAG, "Shizuku permission was denied / not granted", e)
+                        AppLogger.e( "Shizuku permission was denied / not granted", e)
                         notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_permission_denied))
                         stopRecordingSessionAndService()
                     } catch (e: Exception) { // Shizuku not running or other binding connection errors
                         // Don't catch coroutine cancellations, they are used for cleanup. This creates a false error notification when everything's fine.
                         if (e is CancellationException) throw e
 
-                        AppLogger.e(TAG, "Failed to perform ShellService binding with Shizuku. Ensure it is running, else look at error related to failed binding.", e)
+                        AppLogger.e( "Failed to perform ShellService binding with Shizuku. Ensure it is running, else look at error related to failed binding.", e)
                         notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_not_started) + "\nLocalized: " + e.localizedMessage)
                         stopRecordingSessionAndService()
                     } finally {
-                        if (currentState is RecordingServiceState.Starting) {
-                            if (!hasSession) {
-                                currentState = RecordingServiceState.Standby(currentMeta)
+                        _serviceState.update { currentState ->
+                            // If we failed to start the recording session, we should return to standby state with the current metadata.
+                            if (currentState is RecordingServiceState.Starting) {
+                                RecordingServiceState.Standby(currentMeta)
+                            } else {
+                                currentState
                             }
                         }
                     }
@@ -254,34 +259,42 @@ class RecordingForegroundService : Service() {
             }
 
             ACTION_STANDBY -> {
-                currentState = RecordingServiceState.Standby(currentMeta)
+                _serviceState.update { RecordingServiceState.Standby(currentMeta) }
                 serviceScope.launch {
                     // If enabled in the user preferences, we try to start the Shizuku server as early as possible (in the standby state, RINGING/OUTGOING),
                     // increasing the chance it's ready by the time we need it. But this means Shizuku will be running without the user starting the recording yet.
                     if (!appPreferences.isShizukuStartOnRecordEnabled()) {
                         tryStartShizukuServer()
                     }
-                    AppLogger.i(TAG, "Entered standby for ${currentMeta?.direction} call")
+                    AppLogger.i( "Entered standby for ${currentMeta?.direction} call")
                 }
             }
 
             ACTION_PAUSE_RECORDING -> {
-                (currentState as? RecordingServiceState.Active)?.let {
-                    it.engine.isPaused = true
-                    currentState = it.copy(isPaused = true)
+                _serviceState.update { currentState ->
+                    if (currentState is RecordingServiceState.Active) {
+                        currentState.session.pause() // Pause the recording session
+                        currentState.copy(isPaused = true) // Update the service state to reflect the paused state
+                    } else {
+                        currentState
+                    }
                 }
             }
 
             ACTION_RESUME_RECORDING -> {
-                (currentState as? RecordingServiceState.Active)?.let {
-                    it.engine.isPaused = false
-                    currentState = it.copy(isPaused = false)
+                _serviceState.update { currentState ->
+                    if (currentState is RecordingServiceState.Active) {
+                        currentState.session.resume()
+                        currentState.copy(isPaused = false)
+                    } else {
+                        currentState
+                    }
                 }
             }
 
             ACTION_STOP_RECORDING -> stopRecordingSessionAndService()
             ACTION_NOTIFICATION_DISMISSED -> {
-                AppLogger.d(TAG, "Ongoing foreground service notification dismissed by user (Android 14+), reposting.")
+                AppLogger.d( "Ongoing foreground service notification dismissed by user (Android 14+), reposting.")
                 updateNotification()
             }
         }
@@ -309,8 +322,9 @@ class RecordingForegroundService : Service() {
     override fun onDestroy() {
         // Always clean up, even if the OS kills the service mid-recording.
         // This is the guaranteed last callback before the service process is cleaned up.
-        AppLogger.v(TAG, "RecordingForegroundService is destroying... Ensuring cleanup...")
+        AppLogger.v( "RecordingForegroundService is destroying... Ensuring cleanup...")
         serviceScope.cancel()
+        overlayController.hideOverlay()
         stopRecordingSessionAndService()
         shizukuManager.unbind()
         if (appPreferences.isShizukuAutoManageEnabled() && !appPreferences.isShizukuKeepAliveEnabled()) {
@@ -320,207 +334,117 @@ class RecordingForegroundService : Service() {
     }
 
     // ── Service internal logic ───────────────────────────────────────
+
     /**
-     * Orchestrates the recording state at the Service level.
-     * Creates a new [AudioRecordingEngine], starts the I/O pipeline, updates the visible notification,
-     * and handles fatal [PipelineInitializationException].
+     * Starts a new recording session based on the provided parameters.
+     *
+     * If a session is already active, this method will log a warning and return without starting a new session.
+     *
+     * @param service The [IShellService] instance to use for recording.
+     * @param metadata The [EnrichedCallData] containing call information for the recording session.
      */
-    private fun startNewRecordingSession(service: IShellService, metadata: RecordingMetadata) {
-        if (hasSession) {
-            AppLogger.w(TAG, "startNewRecordingSession() called while already active – ignoring")
+    private fun startNewRecordingSession(service: IShellService, metadata: EnrichedCallData) {
+        if (_serviceState.value.isRecordingActive) {
+            AppLogger.w("startNewRecordingSession() called while a session is already active – ignoring")
             return
         }
 
-        // 1. Create a new session (declared here to allow cleanup if startPipeline fails)
-        val activeSession = AudioRecordingEngine()
+        val plan = recordingPlanResolver.resolve(metadata)
 
-        try {
-            // 2. Try to start the pipeline
-            activeSession.startPipeline(this, service, metadata)
-            // 3. Success
-            currentState = RecordingServiceState.Active(activeSession, false, metadata)
-            AppLogger.i(TAG, "Recording pipeline started successfully")
-        } catch (e: PipelineInitializationException) {
-            AppLogger.e(TAG, e.message ?: "", e.cause ?: e)
+        AppLogger.i("Resolved final recording plan: $plan")
+
+        val activeSession = try {
+            RecordingSession(
+                context = this,
+                remoteService = service,
+                initializationMetadata = metadata,
+                plan = plan,
+                // Handle events reported by the remote recording engine
+                listener = object : RecordingSession.SessionListener {
+                    override fun onSessionFailed(failure: RecordingFailure) {
+                        val userFriendlyMessage = getString(failure.descriptionResId)
+                        AppLogger.w("Recording session was notified of a failure with error: $failure. Showing user-friendly message: $userFriendlyMessage")
+                        notificationHelper.showErrorNotification(userFriendlyMessage)
+                        stopRecordingSessionAndService()
+                    }
+                }
+            )
+        } catch (e: RecordingSession.InitializationException) {
+            AppLogger.e(e.message ?: "Empty Message.", "Remote recording engine reported: $e")
             notificationHelper.showErrorNotification(e.userFriendlyMessage)
-            // Ensure partial resources are cleaned up
-            activeSession.cancel(this, shellService)
-            currentState = RecordingServiceState.Standby(metadata)
             stopRecordingSessionAndService()
+            return
         }
+
+        _serviceState.update {
+            RecordingServiceState.Active(
+                session = activeSession,
+                isPaused = false,
+                metadata = metadata
+            )
+        }
+
+        AppLogger.i("The recording session has been started successfully. Service state updated to Active.")
     }
 
     /**
-     * Stops the current recording session and stop the foreground recording service.
-     *
-     * Always trigger [AudioRecordingEngine.release] so that if we are currently recording,
-     * we safely shuts down the pipeline and saves the file, clears the current session,
-     * removes the foreground notification, and stops the service.
+     * Stops the current recording session (if any) and stops the foreground service.
      */
     private fun stopRecordingSessionAndService() {
-        val activeSession = (currentState as? RecordingServiceState.Active)?.engine
+        val activeSession = (_serviceState.value as? RecordingServiceState.Active)?.session
+
         if (activeSession == null) {
-            AppLogger.d(TAG, "No active session, exiting standby state, removing foreground notification and stopping service.")
+            AppLogger.d("No active session, exiting standby state, removing foreground notification and stopping service.")
             stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf() // Stop the service since the session is over
+            stopSelf()
             return
         }
-        AppLogger.i(TAG, "Stopping active recording session, remove foreground notification and stopping service...")
 
-        // Capture metadata before releasing resources, in case we need to query call logs for the final file name if phone number is empty.
-        val originalMetadata = activeSession.initializationMetadata
-        val uriToRename = activeSession.currentRecordingUri
-        // Bug fix: this must be read before release()/reassignment so the later fallback rename
-        // (below) can stamp the file with the moment the recording actually started, not "now".
-        val recordingStartTimeMillis = activeSession.recordingStartTimeMillis
+        AppLogger.i("Stopping active recording session, removing foreground notification and stopping service...")
+        activeSession.release()
 
-        // Release all resources held by the recording session, and stop the remote shell service, finalizing the recording file.
-        activeSession.release(shellService)
+        // If the user has enabled post-recording file actions, show a notification with options.
+        if (appPreferences.isPostRecordingFileActionsNotificationEnabled()) {
+            activeSession.currentRecordingUri?.let { filePathUri ->
+                activeSession.initializationMetadata.let { metadata ->
 
-        if (uriToRename != null) {
-            notificationHelper.showPostCallNotification(uriToRename, originalMetadata)
-        }
+                    // Ensure the file was written and exists
+                    val docFile = DocumentFile.fromSingleUri(applicationContext, filePathUri)
+                    if (docFile != null && docFile.exists() && docFile.length() > 0) {
+                        AppLogger.d("Showing post-recording notification for user actions.")
 
-        // If the initialization metadata do not contain a phone number, we attempt to query the call log as a fallback.
-        // TODO: Remove this fallback logic once we have a more reliable way to get phone number (using Shizuku and hidden api)
-        if (originalMetadata != null && originalMetadata.rawPhoneNumber.isNullOrBlank() && uriToRename != null) {
-            AppLogger.d(TAG, "Recording ended without a phone number. Querying CallLog as a fallback to get more information...")
-            // We use GlobalScope/IO because the Service's scope might be cancelled immediately in onDestroy.
-            // Android gives the process some time to live, so this is safe for a few seconds.
-            CoroutineScope(Dispatchers.IO).launch {
-                val rawNumber =
-                    tryGetFinalNumberFromLog(applicationContext, originalMetadata.direction, recordingStartTimeMillis)
-                val sanitizedRaw = PhoneNumberManager.sanitizeOemNumber(rawNumber) ?: ""
-
-                val finalNumber = if (sanitizedRaw.isNotBlank()) {
-                    val parsed = phoneNumberManager.parsePhoneNumber(sanitizedRaw)
-                    if (parsed != null) {
-                        phoneNumberManager.formatToE164(parsed) ?: sanitizedRaw
-                    } else {
-                        sanitizedRaw
+                        notificationHelper.showPostCallNotification(
+                            filePathUri,
+                            metadata
+                        )
                     }
-                } else {
-                    sanitizedRaw
-                }
-
-                if (finalNumber.isNotBlank()) {
-                    val updatedMeta = originalMetadata.copy(rawPhoneNumber = finalNumber)
-                    // Bug fix: re-use the original recording start time here (not "now") so the
-                    // rename can't shift the recording's displayed date to the call's end time.
-                    val newName = RecordingFileNameFormatter.formatFileName(
-                        applicationContext, updatedMeta, activeSession.currentCodecEnum,
-                        startTimeMillis = recordingStartTimeMillis
-                    )
-                    try {
-                        SafHelper.renameRecording(applicationContext, uriToRename, newName)
-                        AppLogger.d(TAG, "Successfully renamed wrongly detected anonymous recording to: $newName")
-                    } catch (e: Exception) {
-                        AppLogger.e(TAG, "Failed to rename file using CallLog fallback", e)
-                    }
-                } else {
-                    AppLogger.d(TAG, "Call log confirmed the call is anonymous, or no actual number was found. Keeping file name as is.")
                 }
             }
         }
-        currentState = RecordingServiceState.Standby(null)
-        AppLogger.i(TAG, "The recording session has been stopped and resources have been released. Stopping foreground service. Goodbye >3")
+
+        _serviceState.update {
+            RecordingServiceState.Standby(null)
+        }
+
+        AppLogger.i("Recording session stopped and resources released. Stopping foreground service.")
+
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf() // Stop the service since the session is over
     }
 
     /**
-     * Tries to query the call log for the entry matching the given direction whose own start time
-     * lines up with this recording session, and returns the associated phone number.
-     *
-     * Bug fix: this used to blindly return the *most recent* call-log entry of the right
-     * direction, with no check that it was actually the call being recorded. In a dual-SIM/call-
-     * waiting scenario, or any time another call landed in the log shortly before/after this one,
-     * that could — and did — attach a completely different call's (and therefore a different
-     * contact's) phone number to this recording. We now only accept an entry whose own CallLog
-     * date is within [MATCH_TOLERANCE_MS] of [sessionStartTimeMillis] (generous enough to absorb
-     * the normal small delay between the call actually starting and our recording pipeline
-     * spinning up, but tight enough to rule out an unrelated call), and pick whichever candidate
-     * is closest in time if more than one falls in that window.
-     *
-     * @return The phone number from the matching call log entry, or null if no matching entry is found after multiple attempts.
-     */
-    private suspend fun tryGetFinalNumberFromLog(
-        context: Context,
-        direction: RecordingDirection?,
-        sessionStartTimeMillis: Long
-    ): String? {
-        val typeSelection = when (direction) {
-            // We do not want to include missed or rejected calls here since they are useless to us, and in a Dual-call scenario could lead to picking the wrong number.
-            RecordingDirection.INCOMING -> "${CallLog.Calls.TYPE} = ${CallLog.Calls.INCOMING_TYPE}"
-            RecordingDirection.OUTGOING -> "${CallLog.Calls.TYPE} = ${CallLog.Calls.OUTGOING_TYPE}"
-            else -> null
-        }
-        // Try multiples times with a delay in case the OS didn't write the call log entry yet (only written after the call ended).
-        for (i in 1..8) {
-            try {
-                val cursor = context.contentResolver.query(
-                    CallLog.Calls.CONTENT_URI,
-                    arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE),
-                    typeSelection, null,
-                    "${CallLog.Calls.DATE} DESC"
-                )
-                cursor?.use {
-                    val dateIdx = it.getColumnIndex(CallLog.Calls.DATE)
-                    val numberIdx = it.getColumnIndex(CallLog.Calls.NUMBER)
-                    var bestNumber: String? = null
-                    var bestDiff = Long.MAX_VALUE
-                    var rowsChecked = 0
-                    while (it.moveToNext() && rowsChecked < MAX_CANDIDATE_ROWS) {
-                        rowsChecked++
-                        val entryDate = if (dateIdx != -1) it.getLong(dateIdx) else continue
-                        val diff = kotlin.math.abs(entryDate - sessionStartTimeMillis)
-                        // Rows are sorted newest-first, so once we're past the tolerance window
-                        // on the "older than session start" side, nothing further can match.
-                        if (diff > MATCH_TOLERANCE_MS && entryDate < sessionStartTimeMillis) break
-                        if (diff <= MATCH_TOLERANCE_MS && diff < bestDiff) {
-                            bestDiff = diff
-                            bestNumber = if (numberIdx != -1) it.getString(numberIdx) else null
-                        }
-                    }
-                    if (bestNumber != null) return bestNumber
-                }
-            } catch (e: Exception) {
-                AppLogger.w(TAG, "Failed to query call log for fallback number", e)
-            }
-            if (i < 8) delay(500)
-        }
-        return null
-    }
-
-    /**
      * Updates the foreground service notification based on the current state (Recording or Standby).
      */
-    private fun updateNotification(suppressNotification: Boolean = false) {
-        if (suppressNotification) {
-            // Post a silent, content-free, IMPORTANCE_MIN placeholder instead of the real
-            // "Call in progress / Press to start recording" notification. This still satisfies
-            // startForeground()'s OS requirement, but never pops up / heads-up / shows a status
-            // bar icon, so it can never race with the answer/decline UI while a call is still
-            // ringing and unanswered.
-            startForegroundWithType(notificationHelper.getSilentPlaceholderNotification())
-            return
-        }
-        val notification = notificationHelper.getNotification(currentState)
+    private fun updateNotification() {
+        val notification = notificationHelper.getServiceNotification(_serviceState.value)
         startForegroundWithType(notification)
-        if (!AppPreferences(this).isRecordingNotificationsEnabled()) {
-            // startForeground() must still be called to satisfy the OS requirement for a service
-            // started via startForegroundService, but we immediately dismiss the notification so
-            // nothing is shown to the user when "Enable recording notifications" is off.
-            stopForeground(Service.STOP_FOREGROUND_REMOVE)
-        }
     }
 
 
     /**
      * Calls [startForeground] with the appropriate [ServiceInfo] foreground service type.
-     * Uses [ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE] on API 34+ as required by
-     * Android 14's FGS type enforcement; falls back to DATA_SYNC on API 30-33.
      *
+     * @see <a href="https://developer.android.com/guide/components/foreground-services#background-start-restriction">Foreground Service Restrictions (Android 12+)</a>
      * @param notification The notification to display while in the foreground.
      */
     private fun startForegroundWithType(notification: Notification) {

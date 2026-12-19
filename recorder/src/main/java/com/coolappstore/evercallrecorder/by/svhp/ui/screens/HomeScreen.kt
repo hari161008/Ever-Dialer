@@ -683,7 +683,10 @@ private fun RecordingRow(
             val p2 = item.secondContactName?.ifBlank { null } ?: item.secondPhoneNumber ?: ""
             if (p2.isNotBlank()) "$p1 & $p2" else p1
         }
-        else -> item.contactName?.ifBlank { null } ?: item.phoneNumber
+        else -> item.contactName?.ifBlank { null }
+            ?: item.phoneNumber.takeIf { it.isNotBlank() && it != "Unknown" }
+            ?: item.sourceAppName?.let { "$it Call" }
+            ?: item.phoneNumber
     }
 
     var showMenu        by remember { mutableStateOf(false) }
@@ -736,6 +739,13 @@ private fun RecordingRow(
         if (!item.secondPhoneNumber.isNullOrBlank()) {
             secondPhotoBitmap = vm.loadContactPhoto(context, item.secondPhoneNumber!!)
         }
+    }
+    var appIconBitmap by remember(item.sourcePackageName) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(item.sourcePackageName) {
+        val pkg = item.sourcePackageName
+        appIconBitmap = if (!pkg.isNullOrBlank()) {
+            com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore.loadAppIcon(context, pkg)
+        } else null
     }
 
     val lowerQuery = searchQuery.trim().lowercase()
@@ -884,6 +894,54 @@ private fun RecordingRow(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                    val hasDisplayableNumber = !item.isMergedCall && !item.isMultiCall &&
+                        !item.contactName.isNullOrBlank() &&
+                        item.phoneNumber.isNotBlank() &&
+                        item.phoneNumber != "Unknown" &&
+                        item.contactName != item.phoneNumber
+                    if (!item.sourceAppName.isNullOrBlank() || hasDisplayableNumber) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (!item.sourceAppName.isNullOrBlank()) {
+                                if (appIconBitmap != null) {
+                                    Image(
+                                        bitmap = appIconBitmap!!,
+                                        contentDescription = item.sourceAppName,
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .clip(RoundedCornerShape(3.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Text(
+                                    text = item.sourceAppName!!,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (hasDisplayableNumber) {
+                                if (!item.sourceAppName.isNullOrBlank()) {
+                                    Text(
+                                        text = "\u00b7",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    text = item.phoneNumber,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = directionIcon, contentDescription = null, tint = accentColor, modifier = Modifier.size(11.dp))
@@ -1037,6 +1095,9 @@ private fun RecordingInfoDialog(item: com.coolappstore.evercallrecorder.by.svhp.
                 } else {
                     InfoRow("Contact",   item.contactName ?: "\u2014")
                     InfoRow("Number",    item.phoneNumber)
+                }
+                if (!item.sourceAppName.isNullOrBlank()) {
+                    InfoRow("App", item.sourceAppName!!)
                 }
                 InfoRow("Direction", if (isIncoming) "Incoming" else "Outgoing")
                 InfoRow("Date",      item.date?.let { java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(it) } ?: "\u2014")

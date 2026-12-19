@@ -40,10 +40,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.coolappstore.evercallrecorder.by.svhp.R
-import com.coolappstore.evercallrecorder.by.svhp.integrations.scrcpy.ScrcpyAudioCodec
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
-import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingDirection
-import com.coolappstore.evercallrecorder.by.svhp.data.recordings.RecordingMetadata
+import com.coolappstore.evercallrecorder.by.svhp.data.call.CallDirection
+import com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData
+import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingCodec
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRoundness
@@ -65,16 +65,16 @@ fun FileNameFormatDialog(
     val context = LocalContext.current
 
     val previewState = remember(text) {
-        val fakeMetadata = RecordingMetadata(
-            rawPhoneNumber = "+1234567890",
-            direction = RecordingDirection.INCOMING,
-            standardizedNumber = "+1234567890",
-            isCrossCountry = false,
-            isEnriched = true
+        val fakeMetadata = EnrichedCallData(
+            normalisedPhoneNumber = "+1234567890",
+            formattedE164Number = "+1234567890",
+            direction = CallDirection.INCOMING,
+            callerName = "John Doe",
+            simSlotIndex = -1,
+            isCrossCountry = false
         )
         val result = RecordingFileNameFormatter.formatFileName(
-            context, fakeMetadata, ScrcpyAudioCodec.OPUS, customFormat = text,
-            fallbackContactName = "John Doe"
+            context, fakeMetadata, RecordingCodec.OPUS, customFormat = text
         )
         result
     }

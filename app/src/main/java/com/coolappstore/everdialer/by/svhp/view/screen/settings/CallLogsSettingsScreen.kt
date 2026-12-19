@@ -2,6 +2,7 @@ package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -28,8 +29,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -93,6 +97,30 @@ fun CallLogsSettingsScreen(
     var showTotalCallsMade by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_TOTAL_CALLS_MADE, false)) }
     var nameNonContactsAsUnknown by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_NAME_NON_CONTACTS_AS_UNKNOWN, true)) }
     var showNumbersInCallLogs by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_NUMBERS_IN_CALL_LOGS, true)) }
+    var showThirdPartyCallLogs by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_THIRD_PARTY_CALL_LOGS, false)) }
+    var disabledThirdPartyCallLogApps by remember {
+        mutableStateOf(
+            context.getSharedPreferences("rivo_prefs", android.content.Context.MODE_PRIVATE)
+                .getStringSet(PreferenceManager.KEY_DISABLED_THIRD_PARTY_CALL_LOG_APPS, emptySet())
+                ?.toSet() ?: emptySet()
+        )
+    }
+    var hasNotificationAccess by remember {
+        mutableStateOf(context.packageName in androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context))
+    }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                hasNotificationAccess = context.packageName in androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context)
+                disabledThirdPartyCallLogApps = context.getSharedPreferences("rivo_prefs", android.content.Context.MODE_PRIVATE)
+                    .getStringSet(PreferenceManager.KEY_DISABLED_THIRD_PARTY_CALL_LOG_APPS, emptySet())
+                    ?.toSet() ?: emptySet()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var autoDeleteUnknownEnabled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_ENABLED, false)) }
     var autoDeleteUnknownValue by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_VALUE, 1).toString()) }
     var autoDeleteUnknownUnit by remember { mutableStateOf(prefs.getString(PreferenceManager.KEY_AUTO_DELETE_UNKNOWN_CALLS_UNIT, "days") ?: "days") }
@@ -678,6 +706,92 @@ fun CallLogsSettingsScreen(
                                 prefs.setBoolean(PreferenceManager.KEY_SHOW_NUMBERS_IN_CALL_LOGS, it)
                             }
                         )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Show call logs for 3rd party apps",
+                            supporting = "Show calls from apps like WhatsApp, Telegram, Signal, Google Meet, Instagram, Discord, Messenger using Notification Access",
+                            leadingIcon = Icons.Outlined.Apps,
+                            iconContainerColor = ColorPurple,
+                            checked = showThirdPartyCallLogs,
+                            modifier = Modifier.settingsSearchHighlight("show_third_party_call_logs", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = { enabled ->
+                                showThirdPartyCallLogs = enabled
+                                prefs.setBoolean(PreferenceManager.KEY_SHOW_THIRD_PARTY_CALL_LOGS, enabled)
+                                com.coolappstore.everdialer.by.svhp.feature.AppFeatures.syncCallRecordingComponentGuard(context)
+                            }
+                        )
+                        if (showThirdPartyCallLogs) {
+                            if (!hasNotificationAccess) {
+                                Surface(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(14.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Warning,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Notification Access required"),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onErrorContainer
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(
+                                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Grant Notification Access so Ever Dialer can detect calls from 3rd-party apps."),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onErrorContainer
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        FilledTonalButton(
+                                            onClick = {
+                                                runCatching {
+                                                    context.startActivity(
+                                                        android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                    )
+                                                }
+                                            },
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+                                        ) {
+                                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Grant Notification Access"))
+                                        }
+                                    }
+                                }
+                            }
+                            HorizontalDivider(
+                                Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            val totalCachedCount = remember { CallLogThirdPartyAppsProvider.getCachedApps()?.size ?: 0 }
+                            val appsSummary = when {
+                                disabledThirdPartyCallLogApps.isEmpty() -> "All apps selected"
+                                totalCachedCount > 0 -> "${(totalCachedCount - disabledThirdPartyCallLogApps.size).coerceAtLeast(0)} of $totalCachedCount apps selected"
+                                else -> "${disabledThirdPartyCallLogApps.size} app${if (disabledThirdPartyCallLogApps.size == 1) "" else "s"} excluded"
+                            }
+                            RivoListItem(
+                                headline = "Select Apps",
+                                supporting = appsSummary,
+                                leadingIcon = Icons.Outlined.Checklist,
+                                iconContainerColor = ColorTeal,
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = {
+                                    navigator.navigate(com.ramcosta.composedestinations.generated.destinations.ThirdPartyCallLogAppsScreenDestination())
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -917,6 +1031,285 @@ fun CallLogsSettingsScreen(
                 }
             }
         }
+        }
+    }
+}
+
+private data class CallLogThirdPartyAppInfo(
+    val packageName: String,
+    val appName: String
+)
+
+private object CallLogThirdPartyAppsProvider {
+    @Volatile
+    private var cachedApps: List<CallLogThirdPartyAppInfo>? = null
+    private val iconCache = java.util.concurrent.ConcurrentHashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+
+    fun getCachedApps(): List<CallLogThirdPartyAppInfo>? = cachedApps
+    fun getCachedIcon(packageName: String): androidx.compose.ui.graphics.ImageBitmap? = iconCache[packageName]
+
+    suspend fun loadLaunchableApps(context: android.content.Context): List<CallLogThirdPartyAppInfo> {
+        cachedApps?.let { return it }
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val pm = context.applicationContext.packageManager
+            val intent = android.content.Intent(android.content.Intent.ACTION_MAIN, null).apply {
+                addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+            }
+            val resolved = try {
+                pm.queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_ALL)
+            } catch (_: Exception) {
+                pm.queryIntentActivities(intent, 0)
+            }
+            val list = resolved
+                .distinctBy { it.activityInfo.packageName }
+                .filter { it.activityInfo.packageName != context.packageName }
+                .mapNotNull { info ->
+                    runCatching {
+                        CallLogThirdPartyAppInfo(
+                            packageName = info.activityInfo.packageName,
+                            appName = info.loadLabel(pm).toString()
+                        )
+                    }.getOrNull()
+                }
+                .sortedBy { it.appName.lowercase() }
+            cachedApps = list
+            list
+        }
+    }
+
+    suspend fun loadAppIcon(context: android.content.Context, packageName: String): androidx.compose.ui.graphics.ImageBitmap? {
+        iconCache[packageName]?.let { return it }
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            iconCache[packageName]?.let { return@withContext it }
+            val pm = context.applicationContext.packageManager
+            val bmp = runCatching {
+                val d = pm.getApplicationIcon(packageName)
+                val w = (d.intrinsicWidth.takeIf { it > 0 } ?: 96).coerceAtMost(96)
+                val h = (d.intrinsicHeight.takeIf { it > 0 } ?: 96).coerceAtMost(96)
+                val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                val canvas = android.graphics.Canvas(bitmap)
+                d.setBounds(0, 0, canvas.width, canvas.height)
+                d.draw(canvas)
+                bitmap.asImageBitmap()
+            }.getOrNull()
+            if (bmp != null) iconCache[packageName] = bmp
+            bmp
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Destination<RootGraph>(style = SettingsTransitionStyle::class)
+@Composable
+fun ThirdPartyCallLogAppsScreen(navigator: DestinationsNavigator) {
+    val context = LocalContext.current
+    val rivoPrefs = remember { context.getSharedPreferences("rivo_prefs", android.content.Context.MODE_PRIVATE) }
+    var apps by remember { mutableStateOf(CallLogThirdPartyAppsProvider.getCachedApps().orEmpty()) }
+    var isLoading by remember { mutableStateOf(apps.isEmpty()) }
+    var disabledApps by remember {
+        mutableStateOf(
+            rivoPrefs.getStringSet(PreferenceManager.KEY_DISABLED_THIRD_PARTY_CALL_LOG_APPS, emptySet())
+                ?.toSet() ?: emptySet()
+        )
+    }
+    var query by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        if (apps.isEmpty()) isLoading = true
+        apps = CallLogThirdPartyAppsProvider.loadLaunchableApps(context)
+        isLoading = false
+    }
+
+    val filtered = remember(apps, query) {
+        if (query.isBlank()) apps
+        else apps.filter {
+            it.appName.contains(query, ignoreCase = true) ||
+                it.packageName.contains(query, ignoreCase = true)
+        }
+    }
+    val enabledCount = remember(apps, disabledApps) { apps.count { it.packageName !in disabledApps } }
+    val allSelected = apps.isNotEmpty() && enabledCount == apps.size
+
+    fun updateDisabled(next: Set<String>) {
+        disabledApps = next
+        rivoPrefs.edit().putStringSet(PreferenceManager.KEY_DISABLED_THIRD_PARTY_CALL_LOG_APPS, next).apply()
+    }
+
+    com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
+        modifier = Modifier.settingsMotionBlur(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            SettingsPillTopAppBar(
+                title = "Select Apps",
+                onBackClick = { navigator.navigateUp() }
+            )
+        }
+    ) { padding ->
+        val navBarBottom = maxOf(
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            padding.calculateBottomPadding()
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = padding.calculateTopPadding())
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Search apps")) },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear search")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                    unfocusedBorderColor = Color.Transparent
+                )
+            )
+            if (apps.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (allSelected) "All apps selected" else "$enabledCount of ${apps.size} selected",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Medium
+                    )
+                    FilledTonalButton(
+                        onClick = {
+                            val next = if (allSelected) apps.map { it.packageName }.toSet() else emptySet()
+                            updateDisabled(next)
+                        },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(if (allSelected) "Deselect all" else "Select all"),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+            }
+            when {
+                apps.isEmpty() && isLoading -> {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(modifier = Modifier.size(30.dp))
+                    }
+                }
+                filtered.isEmpty() -> {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = if (apps.isEmpty()) "No apps found on this device" else "No apps match \"$query\"",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                else -> {
+                    androidx.compose.foundation.lazy.LazyColumn(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp + navBarBottom),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(filtered.size, key = { filtered[it].packageName }) { idx ->
+                            val app = filtered[idx]
+                            val checked = app.packageName !in disabledApps
+                            val iconBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+                                initialValue = CallLogThirdPartyAppsProvider.getCachedIcon(app.packageName),
+                                key1 = app.packageName
+                            ) {
+                                if (value == null) value = CallLogThirdPartyAppsProvider.loadAppIcon(context, app.packageName)
+                            }
+                            Surface(
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        val next = disabledApps.toMutableSet()
+                                        if (checked) next.add(app.packageName) else next.remove(app.packageName)
+                                        updateDisabled(next)
+                                    }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    if (iconBitmap != null) {
+                                        androidx.compose.foundation.Image(
+                                            bitmap = iconBitmap!!,
+                                            contentDescription = null,
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                        )
+                                    } else {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = app.appName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = app.appName,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = app.packageName,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Switch(
+                                        checked = checked,
+                                        onCheckedChange = { isChecked ->
+                                            val next = disabledApps.toMutableSet()
+                                            if (isChecked) next.remove(app.packageName) else next.add(app.packageName)
+                                            updateDisabled(next)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

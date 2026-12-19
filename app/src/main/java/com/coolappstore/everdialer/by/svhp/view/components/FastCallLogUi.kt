@@ -8,6 +8,12 @@ import android.net.Uri
 import android.provider.CallLog
 import android.text.format.DateUtils
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,11 +45,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +100,8 @@ data class FastCallLogRowUi(
     val avatarName: String?,
     val avatarForcePersonIcon: Boolean,
     val photoUri: String?,
+    val secondPhotoUri: String?,
+    val resolvedSecondName: String?,
     val isContact: Boolean,
     val isMissed: Boolean,
     val isBlocked: Boolean,
@@ -219,6 +235,16 @@ suspend fun buildFastCallLogSnapshot(
                 contactsByDigits[digits] ?: if (digits.length >= 7) contactsByDigits[digits.takeLast(7)] else null
             } else null
 
+            val secondMatchedContact = if (!lg.secondContactId.isNullOrBlank()) {
+                contactsById[lg.secondContactId]
+            } else if (!lg.secondNumber.isNullOrBlank()) {
+                val digits2 = normalizeNumberDigits(lg.secondNumber)
+                contactsByDigits[digits2] ?: if (digits2.length >= 7) contactsByDigits[digits2.takeLast(7)] else null
+            } else null
+            val resolvedSecondName = secondMatchedContact?.name?.takeIf { it.isNotBlank() }
+                ?: lg.secondName?.takeIf { it.isNotBlank() }
+            val resolvedSecondPhotoUri = secondMatchedContact?.photoUri ?: lg.secondPhotoUri
+
             val resolvedContactName = matchedContact?.name?.takeIf { it.isNotBlank() }
                 ?: lg.name?.takeIf { it.isNotBlank() && it != lg.number && !lg.isCallerIdName }
             val isContact = resolvedContactName != null
@@ -231,7 +257,7 @@ suspend fun buildFastCallLogSnapshot(
             val displayName = when {
                 lg.isMergedCall || lg.isMultiCall -> {
                     val name1 = (if (isContact) resolvedContactName else lg.name)?.ifBlank { null } ?: lg.number
-                    val name2 = lg.secondName?.ifBlank { null } ?: lg.secondNumber ?: ""
+                    val name2 = resolvedSecondName?.ifBlank { null } ?: lg.secondNumber ?: ""
                     if (name2.isNotBlank()) "$name1 & $name2" else name1
                 }
                 isHiddenContact -> lg.number
@@ -310,7 +336,9 @@ suspend fun buildFastCallLogSnapshot(
                     supporting = supporting,
                     avatarName = if (config.showAvatars && (!lg.isMultiCall || lg.secondNumber.isNullOrBlank())) avatarSourceName else null,
                     avatarForcePersonIcon = !isContact && !lg.isMultiCall,
-                    photoUri = if (config.showAvatars && !lg.isMultiCall) (matchedContact?.photoUri ?: lg.photoUri) else null,
+                    photoUri = if (config.showAvatars) (matchedContact?.photoUri ?: lg.photoUri) else null,
+                    secondPhotoUri = if (config.showAvatars) resolvedSecondPhotoUri else null,
+                    resolvedSecondName = resolvedSecondName,
                     isContact = isContact,
                     isMissed = isMissed,
                     isBlocked = isBlocked,
@@ -359,6 +387,23 @@ fun FastCallLogRow(
 ) {
     val context = LocalContext.current
     val log = row.log
+    var avatarCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var rowCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val recordAvatarClick: () -> Unit = {
+        avatarCoords?.let { coords ->
+            val center = coords.boundsInRoot().center
+            val rootSize = coords.findRootCoordinates().size
+            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(
+                center.x, center.y, rootSize.width.toFloat(), rootSize.height.toFloat()
+            )
+        } ?: rowCoords?.let { coords ->
+            val bounds = coords.boundsInRoot()
+            val rootSize = coords.findRootCoordinates().size
+            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(
+                bounds.left + 38f, bounds.center.y, rootSize.width.toFloat(), rootSize.height.toFloat()
+            )
+        } ?: com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.12f, 0.5f)
+    }
 
     val trailingContainerColor = if (row.isMissed || row.isBlocked) {
         if (config.isSaturatedActive) MaterialTheme.colorScheme.error
@@ -427,8 +472,10 @@ fun FastCallLogRow(
             }
             "view_contact" -> {
                 if (log.isMultiCall && !log.secondNumber.isNullOrBlank()) {
+                    recordAvatarClick()
                     onShowMultiCallPicker(row)
                 } else if (row.isContact && navigator != null) {
+                    recordAvatarClick()
                     navigator.navigate(
                         ContactDetailsScreenDestination(
                             contactId = row.matchedContact?.id ?: log.contactId ?: "null",
@@ -436,6 +483,7 @@ fun FastCallLogRow(
                         )
                     )
                 } else if (row.isContact) {
+                    recordAvatarClick()
                     onTileClick(log)
                 } else {
                     onShowAddContactChoiceDialog(log)
@@ -478,7 +526,11 @@ fun FastCallLogRow(
     }
 
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (selectionMode) {
+        AnimatedVisibility(
+            visible = selectionMode,
+            enter = fadeIn(tween(220)) + expandHorizontally(tween(220)),
+            exit = fadeOut(tween(260)) + shrinkHorizontally(tween(260))
+        ) {
             Checkbox(
                 checked = isSelected,
                 onCheckedChange = { onSelectToggle(log) },
@@ -497,13 +549,18 @@ fun FastCallLogRow(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onGloballyPositioned { rowCoords = it }
                         .clip(swipeShape)
                         .combinedClickable(
                             onClick = {
                                 if (selectionMode) onSelectToggle(log)
                                 else if (log.isMultiCall && !log.secondNumber.isNullOrBlank()) {
+                                    recordAvatarClick()
                                     onShowMultiCallPicker(row)
-                                } else onTileClick(log)
+                                } else {
+                                    recordAvatarClick()
+                                    onTileClick(log)
+                                }
                             },
                             onLongClick = {
                                 if (selectionMode) onSelectToggle(log)
@@ -518,34 +575,41 @@ fun FastCallLogRow(
                             Box(
                                 modifier = Modifier
                                     .size(48.dp)
+                                    .onGloballyPositioned { avatarCoords = it }
                                     .clip(CircleShape)
-                                    .clickable { onShowMultiCallPicker(row) },
+                                    .clickable {
+                                        recordAvatarClick()
+                                        onShowMultiCallPicker(row)
+                                    },
                                 contentAlignment = Alignment.Center
                             ) {
                                 val p1 = (if (row.isContact) row.resolvedContactName else log.name)?.ifBlank { null } ?: log.number
-                                val p2 = log.secondName?.ifBlank { null } ?: log.secondNumber ?: ""
+                                val p2 = row.resolvedSecondName?.ifBlank { null } ?: log.secondName?.ifBlank { null } ?: log.secondNumber ?: ""
                                 DualSplitAvatar(
                                     name1 = p1,
                                     number1 = log.number,
                                     photoUri1 = row.photoUri,
                                     name2 = p2,
                                     number2 = log.secondNumber ?: "",
-                                    photoUri2 = log.secondPhotoUri,
+                                    photoUri2 = row.secondPhotoUri ?: log.secondPhotoUri,
                                     size = 48.dp
                                 )
                             }
                             Spacer(modifier = Modifier.width(16.dp))
                         } else if (row.avatarName != null || row.photoUri != null) {
-                            RivoAvatar(
-                                name = row.avatarName ?: "",
-                                photoUri = row.photoUri,
-                                forcePersonIcon = row.avatarForcePersonIcon,
-                                obeySolidIcons = false,
-                                size = 48.dp,
-                                onClick = {
-                                    onAvatarClick(log.copy(contactId = row.matchedContact?.id ?: log.contactId, photoUri = row.photoUri))
-                                }
-                            )
+                            Box(modifier = Modifier.onGloballyPositioned { avatarCoords = it }) {
+                                RivoAvatar(
+                                    name = row.avatarName ?: "",
+                                    photoUri = row.photoUri,
+                                    forcePersonIcon = row.avatarForcePersonIcon,
+                                    obeySolidIcons = false,
+                                    size = 48.dp,
+                                    onClick = {
+                                        recordAvatarClick()
+                                        onAvatarClick(log.copy(contactId = row.matchedContact?.id ?: log.contactId, photoUri = row.photoUri))
+                                    }
+                                )
+                            }
                             Spacer(modifier = Modifier.width(16.dp))
                         }
                     }
@@ -805,6 +869,8 @@ fun FastCallLogSimpleRow(
     actionButtonShape: Shape,
     badgeShape: Shape,
     showContactAvatarOnRight: Boolean = false,
+    showContactAvatarOnLeft: Boolean = false,
+    verticalPadding: androidx.compose.ui.unit.Dp = 14.dp,
     onRecordingClick: ((RecordingItem) -> Unit)? = null,
     onCallClick: ((CallLogEntry) -> Unit)? = null
 ) {
@@ -832,9 +898,18 @@ fun FastCallLogSimpleRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCallClick?.invoke(log) }
-            .padding(horizontal = 12.dp, vertical = 14.dp),
+            .padding(horizontal = 12.dp, vertical = verticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (showContactAvatarOnLeft) {
+            RivoAvatar(
+                name = row.avatarName,
+                photoUri = row.avatarPhotoUri,
+                forcePersonIcon = row.avatarForcePersonIcon,
+                size = 38.dp
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(

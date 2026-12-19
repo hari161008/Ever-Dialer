@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Close
@@ -20,14 +21,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -38,6 +46,7 @@ import com.supernova.networkswitch.presentation.ui.components.nsCardShape
 import com.supernova.networkswitch.presentation.ui.components.nsPillShape
 import com.supernova.networkswitch.presentation.ui.components.nsScaledShape
 import com.supernova.networkswitch.presentation.ui.components.nsTr
+import com.supernova.networkswitch.util.InstalledAppsProvider
 import com.supernova.networkswitch.util.LaunchableAppInfo
 
 /**
@@ -257,6 +266,7 @@ fun AppLaunchAutomationCard(
     onGrantUsageAccessClick: () -> Unit,
     onAppModeChange: (packageName: String, mode: AppAutomationMode) -> Unit,
     onPickerOpen: () -> Unit = {},
+    onNavigateToPicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val configuredCount = remember(appModes) { appModes.count { it.value != AppAutomationMode.NONE } }
@@ -321,8 +331,12 @@ fun AppLaunchAutomationCard(
                     shape = nsScaledShape(16f),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth().clickable {
-                        showPicker = true
                         onPickerOpen()
+                        if (onNavigateToPicker != null) {
+                            onNavigateToPicker()
+                        } else {
+                            showPicker = true
+                        }
                     }
                 ) {
                     Row(
@@ -337,7 +351,7 @@ fun AppLaunchAutomationCard(
                             )
                             Text(
                                 text = nsTr(
-                                    if (isLoadingApps) "Loading apps…"
+                                    if (isLoadingApps && apps.isEmpty()) "Loading apps…"
                                     else if (configuredCount == 0) "No apps configured yet"
                                     else "$configuredCount app${if (configuredCount == 1) "" else "s"} configured"
                                 ),
@@ -345,10 +359,14 @@ fun AppLaunchAutomationCard(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        if (isLoadingApps) {
+                        if (isLoadingApps && apps.isEmpty()) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp))
                         } else {
-                            Icon(imageVector = Icons.Filled.Search, contentDescription = "Select apps")
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = "Select apps",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -368,8 +386,127 @@ fun AppLaunchAutomationCard(
 }
 
 /**
- * Floating popup (separate from the settings card) that lists every launchable app with a search
- * bar on top, so the user can quickly find an app and assign it a Mode A / Mode B / None rule.
+ * Full-page Ever Dialer-styled app picker for "Switch Based On App Launched".
+ * Uses lazy per-row icon loading so the list renders immediately.
+ */
+@Composable
+fun NetworkSwitchAppPickerPage(
+    apps: List<LaunchableAppInfo>,
+    appModes: Map<String, AppAutomationMode>,
+    isLoading: Boolean,
+    onAppModeChange: (packageName: String, mode: AppAutomationMode) -> Unit,
+    topPadding: Dp = 0.dp,
+    bottomPadding: Dp = 0.dp
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val filteredApps = remember(apps, query) {
+        if (query.isBlank()) apps
+        else apps.filter {
+            it.appName.contains(query, ignoreCase = true) ||
+                it.packageName.contains(query, ignoreCase = true)
+        }
+    }
+    val configuredCount = remember(appModes) { appModes.count { it.value != AppAutomationMode.NONE } }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = topPadding)
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            placeholder = { Text(nsTr("Search apps")) },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                    }
+                }
+            },
+            singleLine = true,
+            shape = nsScaledShape(24f),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                unfocusedBorderColor = Color.Transparent
+            )
+        )
+
+        if (apps.isNotEmpty()) {
+            Text(
+                text = nsTr(
+                    if (configuredCount == 0) "No apps configured yet"
+                    else "$configuredCount app${if (configuredCount == 1) "" else "s"} configured"
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+            )
+        }
+
+        when {
+            apps.isEmpty() && isLoading -> {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(modifier = Modifier.size(30.dp))
+                }
+            }
+            apps.isEmpty() -> {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = nsTr("No apps found on this device"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            filteredApps.isEmpty() -> {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = nsTr("No apps match \"$query\""),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 6.dp,
+                        bottom = 16.dp + bottomPadding
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(filteredApps, key = { it.packageName }) { app ->
+                        Surface(
+                            shape = nsScaledShape(18f),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            AppModeRow(
+                                app = app,
+                                mode = appModes[app.packageName] ?: AppAutomationMode.NONE,
+                                onModeChange = { newMode -> onAppModeChange(app.packageName, newMode) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Fallback floating popup when Network Switch is launched standalone without a host navigator.
  */
 @Composable
 private fun AppPickerDialog(
@@ -379,12 +516,6 @@ private fun AppPickerDialog(
     onAppModeChange: (packageName: String, mode: AppAutomationMode) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    val filteredApps = remember(apps, query) {
-        if (query.isBlank()) apps
-        else apps.filter { it.appName.contains(query, ignoreCase = true) || it.packageName.contains(query, ignoreCase = true) }
-    }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -395,7 +526,7 @@ private fun AppPickerDialog(
             tonalElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.82f)
+                .fillMaxHeight(0.84f)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
@@ -412,68 +543,12 @@ private fun AppPickerDialog(
                         Icon(Icons.Filled.Close, contentDescription = "Close")
                     }
                 }
-
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    placeholder = { Text(nsTr("Search apps")) },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Filled.Close, contentDescription = "Clear search")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = nsScaledShape(16f)
+                NetworkSwitchAppPickerPage(
+                    apps = apps,
+                    appModes = appModes,
+                    isLoading = isLoading,
+                    onAppModeChange = onAppModeChange
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                when {
-                    apps.isEmpty() && isLoading -> {
-                        Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(modifier = Modifier.size(28.dp))
-                        }
-                    }
-                    apps.isEmpty() -> {
-                        Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = nsTr("No apps found on this device"),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    filteredApps.isEmpty() -> {
-                        // Only reachable once the user has actually typed a search query that
-                        // matches nothing — apps.isEmpty() above already covers the "nothing
-                        // loaded yet" case, so this never fires just from opening the picker.
-                        Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = nsTr("No apps match \"$query\""),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    else -> {
-                        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                            items(filteredApps, key = { it.packageName }) { app ->
-                                AppModeRow(
-                                    app = app,
-                                    mode = appModes[app.packageName] ?: AppAutomationMode.NONE,
-                                    onModeChange = { newMode -> onAppModeChange(app.packageName, newMode) }
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }
@@ -486,35 +561,63 @@ private fun AppModeRow(
     mode: AppAutomationMode,
     onModeChange: (AppAutomationMode) -> Unit
 ) {
-    val iconShape = nsScaledShape(10f)
+    val context = LocalContext.current
+    val iconShape = nsScaledShape(12f)
     val appRoundness = LocalNetworkSwitchCornerRadius.current.value.coerceAtLeast(0f)
     val outerCorner = (appRoundness * (20f / 28f)).dp
     val innerCorner = (appRoundness * (4f / 28f)).dp
+    val lazyIcon by produceState<ImageBitmap?>(
+        initialValue = app.icon ?: InstalledAppsProvider.getCachedIcon(app.packageName),
+        key1 = app.packageName
+    ) {
+        if (value == null) {
+            value = InstalledAppsProvider.loadAppIcon(context, app.packageName)
+        }
+    }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (app.icon != null) {
+            if (lazyIcon != null) {
                 Image(
-                    painter = BitmapPainter(app.icon),
+                    painter = BitmapPainter(lazyIcon!!),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(iconShape)
+                        .size(40.dp)
+                        .clip(iconShape),
+                    contentScale = ContentScale.Crop
                 )
             } else {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, iconShape)
-                )
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, iconShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = app.appName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = app.appName,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = app.appName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = app.packageName,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         Spacer(modifier = Modifier.height(8.dp))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
