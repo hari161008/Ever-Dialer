@@ -353,6 +353,163 @@ fun SmsScreen(
     }
 
     val smsBackdrop = rememberLayerBackdrop()
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isStandaloneSmsTop = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current != com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE
+    val useScrollableLandscapeHeader = isLandscape && !isStandaloneSmsTop
+
+    @Composable
+    fun SmsHeaderAndFilterRow(horizontalPadding: androidx.compose.ui.unit.Dp) {
+        // Quik Header with Settings shortcut
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Messages"),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                // Mark all as read
+                IconButton(onClick = {
+                    conversations.filter { !it.isRead }.forEach { conv ->
+                        smsVM.markThreadAsRead(conv.threadId)
+                    }
+                }) {
+                    Icon(
+                        Icons.Outlined.DoneAll,
+                        contentDescription = "Mark all as read",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                // 3-dot Menu (Archive, Trash, SMS Settings)
+                var showTopMenu by remember { mutableStateOf(false) }
+                Box {
+                    FilledIconButton(
+                        onClick = { showTopMenu = true },
+                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
+                        modifier = Modifier.size(40.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
+                        Box(
+                            modifier = Modifier.size(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.MoreVert,
+                                contentDescription = "More options",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            if (hasArchivedUnread) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(8.dp)
+                                        .background(MaterialTheme.colorScheme.primary, CircleShape)
+                                )
+                            }
+                        }
+                    }
+                    RivoDropdownMenu(
+                        expanded = showTopMenu,
+                        onDismissRequest = { showTopMenu = false }
+                    ) {
+                        RivoDropdownMenuItem(
+                            text = "Archive",
+                            icon = Icons.Outlined.Archive,
+                            iconTint = Color(0xFF673AB7),
+                            onClick = {
+                                showTopMenu = false
+                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.90f, 0.08f)
+                                navigator.navigate(SmsArchiveListScreenDestination)
+                            }
+                        )
+                        RivoDropdownMenuItem(
+                            text = "Trash",
+                            icon = Icons.Outlined.Delete,
+                            iconTint = MaterialTheme.colorScheme.error,
+                            onClick = {
+                                showTopMenu = false
+                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.90f, 0.08f)
+                                navigator.navigate(SmsTrashListScreenDestination)
+                            }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        )
+                        RivoDropdownMenuItem(
+                            text = "SMS Settings",
+                            icon = Icons.Outlined.Settings,
+                            iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            onClick = {
+                                showTopMenu = false
+                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.92f, 0.06f)
+                                navigator.navigate(SmsSettingsScreenDestination())
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        // Filter Pills: All, Favourites, Contacts, Unknown, OTP
+        val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+        val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
+        val isDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }
+        val usePrimary = isSaturatedActive || !isDynamic
+        LazyRow(
+            state = chipRowState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 2.dp),
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val filterOptions = visibleCategories.map { it.id to it.name }
+            itemsIndexed(filterOptions, key = { _, it -> it.first }) { index, (key, label) ->
+                val isSelected = selectedFilter == key
+                FilterChip(
+                    selected = isSelected,
+                    onClick = {
+                        if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                        if (selectedFilter == key) {
+                            coroutineScope.launch {
+                                listStates[key]?.animateScrollToItem(0)
+                            }
+                        } else {
+                            selectedFilter = key
+                            prefs.setString(PreferenceManager.KEY_SMS_SELECTED_FILTER, key)
+                            coroutineScope.launch {
+                                listStates.getOrPut(key) { LazyListState() }.scrollToItem(0)
+                            }
+                        }
+                        coroutineScope.launch {
+                            chipRowState.animateScrollToItem(index)
+                        }
+                    },
+                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelMedium) },
+                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (50f / 28f)).dp),
+                    border = null,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -465,155 +622,8 @@ fun SmsScreen(
                 } else {
                     Column {
                         TopBar(navController = navController, navigator = navigator)
-                        // Quik Header with Settings shortcut
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Messages"),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                // Mark all as read
-                                IconButton(onClick = {
-                                    conversations.filter { !it.isRead }.forEach { conv ->
-                                        smsVM.markThreadAsRead(conv.threadId)
-                                    }
-                                }) {
-                                    Icon(
-                                        Icons.Outlined.DoneAll,
-                                        contentDescription = "Mark all as read",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                // 3-dot Menu (Archive, Trash, SMS Settings)
-                                var showTopMenu by remember { mutableStateOf(false) }
-                                Box {
-                                    FilledIconButton(
-                                        onClick = { showTopMenu = true },
-                                        shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (20f / 28f)).dp),
-                                        modifier = Modifier.size(40.dp),
-                                        colors = IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.size(24.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                Icons.Default.MoreVert,
-                                                contentDescription = "More options",
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                            if (hasArchivedUnread) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .align(Alignment.TopEnd)
-                                                        .size(8.dp)
-                                                        .background(MaterialTheme.colorScheme.primary, CircleShape)
-                                                )
-                                            }
-                                        }
-                                    }
-                                    RivoDropdownMenu(
-                                        expanded = showTopMenu,
-                                        onDismissRequest = { showTopMenu = false }
-                                    ) {
-                                        RivoDropdownMenuItem(
-                                            text = "Archive",
-                                            icon = Icons.Outlined.Archive,
-                                            iconTint = Color(0xFF673AB7),
-                                            onClick = {
-                                                showTopMenu = false
-                                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.90f, 0.08f)
-                                                navigator.navigate(SmsArchiveListScreenDestination)
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Trash",
-                                            icon = Icons.Outlined.Delete,
-                                            iconTint = MaterialTheme.colorScheme.error,
-                                            onClick = {
-                                                showTopMenu = false
-                                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.90f, 0.08f)
-                                                navigator.navigate(SmsTrashListScreenDestination)
-                                            }
-                                        )
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "SMS Settings",
-                                            icon = Icons.Outlined.Settings,
-                                            iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            onClick = {
-                                                showTopMenu = false
-                                                com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordNormalized(0.92f, 0.06f)
-                                                navigator.navigate(SmsSettingsScreenDestination())
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Filter Pills: All, Favourites, Contacts, Unknown, OTP
-                        val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-                        val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
-                        val isDynamic = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }
-                        val usePrimary = isSaturatedActive || !isDynamic
-                        LazyRow(
-                            state = chipRowState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 2.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            val filterOptions = visibleCategories.map { it.id to it.name }
-                            itemsIndexed(filterOptions, key = { _, it -> it.first }) { index, (key, label) ->
-                                val isSelected = selectedFilter == key
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        }
-                                        if (selectedFilter == key) {
-                                            coroutineScope.launch {
-                                                listStates[key]?.animateScrollToItem(0)
-                                            }
-                                        } else {
-                                            selectedFilter = key
-                                            prefs.setString(PreferenceManager.KEY_SMS_SELECTED_FILTER, key)
-                                            coroutineScope.launch {
-                                                listStates.getOrPut(key) { LazyListState() }.scrollToItem(0)
-                                            }
-                                        }
-                                        coroutineScope.launch {
-                                            chipRowState.animateScrollToItem(index)
-                                        }
-                                    },
-                                    label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelMedium) },
-                                    shape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (50f / 28f)).dp),
-                                    border = null,
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                )
-                            }
+                        if (!useScrollableLandscapeHeader) {
+                            SmsHeaderAndFilterRow(horizontalPadding = 16.dp)
                         }
                     }
                 }
@@ -919,6 +929,25 @@ fun SmsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = (if (isStandaloneSms) 88.dp else 120.dp) + navBarBottom),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
+                if (useScrollableLandscapeHeader) {
+                    item(key = "sms_landscape_search_bar", contentType = "searchBar") {
+                        com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
+                            navigator = navigator,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp)
+                        )
+                    }
+                    item(key = "sms_landscape_header_and_pills", contentType = "headerPills") {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp)
+                        ) {
+                            SmsHeaderAndFilterRow(horizontalPadding = 0.dp)
+                        }
+                    }
+                }
                 // Default SMS App Warning Banner
                 if (!isDefaultSms) {
                     item(key = "banner_default_sms") {

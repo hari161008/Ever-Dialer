@@ -6,6 +6,7 @@
 
 package com.coolappstore.evercallrecorder.by.svhp.ui.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,18 +57,26 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val secondaryCont = MaterialTheme.colorScheme.secondaryContainer
     val tertiaryCont  = MaterialTheme.colorScheme.tertiaryContainer
     val onPrimaryCont = MaterialTheme.colorScheme.onPrimaryContainer
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (isLandscape) Modifier.verticalScroll(scrollState) else Modifier)
+        ) {
 
             // ── Banner ────────────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
+                    .then(
+                        if (isLandscape) Modifier.wrapContentHeight().defaultMinSize(minHeight = 110.dp)
+                        else Modifier.height(210.dp)
+                    )
                     .clip(
                         RoundedCornerShape(
                             bottomStart = recorderScaledRadius(rememberRecorderAppRoundness(), 28f),
@@ -93,9 +103,9 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
 
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .then(if (isLandscape) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
                         .statusBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
+                        .padding(horizontal = 24.dp, vertical = if (isLandscape) 14.dp else 20.dp),
                     verticalArrangement = Arrangement.Bottom
                 ) {
                     Box(
@@ -126,7 +136,7 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
             // ── Disclaimer body ───────────────────────────────────────────────
             Surface(
                 modifier = Modifier
-                    .weight(1f)
+                    .then(if (isLandscape) Modifier else Modifier.weight(1f))
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 shape = recorderScaledShape(rememberRecorderAppRoundness(), 20f),
@@ -137,7 +147,7 @@ fun DisclaimerScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                     Text(
                         text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.disclaimer_body),
                         modifier = Modifier
-                            .verticalScroll(scrollState)
+                            .then(if (isLandscape) Modifier else Modifier.verticalScroll(scrollState))
                             .padding(18.dp),
                         style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Paragraph),
                         color = MaterialTheme.colorScheme.onSurface,

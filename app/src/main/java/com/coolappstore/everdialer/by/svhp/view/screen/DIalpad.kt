@@ -1896,19 +1896,15 @@ fun DialPadContent(
                 }
             }
 
-            // Right panel: dialpad keys + action buttons below
-            val currentDensity = LocalDensity.current
-            val displayScale = remember(settingsState) {
-                prefs.getFloat(PreferenceManager.KEY_DISPLAY_SCALE, 1.0f).coerceIn(0.5f, 2.0f)
-            }
-            val dialpadDensity = remember(currentDensity.density, currentDensity.fontScale, displayScale) {
+            // Right panel: dialpad keys + action buttons below (use unscaledDensity so keypad fits panelH without double-dividing displayScale)
+            val rightPanelDensity = remember(unscaledDensity, dialpadDensity.fontScale) {
                 Density(
-                    density = if (displayScale > 0.01f) currentDensity.density / displayScale else currentDensity.density,
-                    fontScale = currentDensity.fontScale
+                    density = unscaledDensity,
+                    fontScale = dialpadDensity.fontScale
                 )
             }
 
-            CompositionLocalProvider(LocalDensity provides dialpadDensity) {
+            CompositionLocalProvider(LocalDensity provides rightPanelDensity) {
             Surface(
                 modifier = Modifier
                     .weight(1f)

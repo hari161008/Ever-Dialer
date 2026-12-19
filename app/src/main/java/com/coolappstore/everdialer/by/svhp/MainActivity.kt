@@ -214,8 +214,10 @@ open class MainActivity : FragmentActivity() {
         val prefs = PreferenceManager(newBase)
         com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.syncWithSystemAppLocale(newBase, prefs)
         val lang = prefs.getAppLanguage()
-        val wrapped = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.wrapContext(newBase, lang)
-        super.attachBaseContext(wrapped)
+        super.attachBaseContext(newBase)
+        com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+            .buildLocaleOverrideConfiguration(lang)
+            ?.let { applyOverrideConfiguration(it) }
     }
 
     private val requestRoleLauncher = registerForActivityResult(
@@ -974,11 +976,11 @@ open class MainActivity : FragmentActivity() {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxHeight()
-                                        .width(112.dp)
                                         .windowInsetsPadding(
-                                            WindowInsets.displayCutout
-                                                .union(WindowInsets.systemBars)
-                                        ),
+                                            WindowInsets.displayCutout.only(WindowInsetsSides.Start)
+                                                .union(WindowInsets.systemBars.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
+                                        )
+                                        .width(104.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Column(
@@ -1187,6 +1189,11 @@ open class MainActivity : FragmentActivity() {
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .windowInsetsPadding(
+                                        WindowInsets.displayCutout
+                                            .union(WindowInsets.navigationBars)
+                                            .only(WindowInsetsSides.End)
+                                    )
                                     .layerBackdrop(liquidGlassBackdropLandscape)
                             ) {
                                 DestinationsNavHost(navGraph = NavGraphs.root, navController = navController, start = startDestination, defaultTransitions = TabTransitionStyle)

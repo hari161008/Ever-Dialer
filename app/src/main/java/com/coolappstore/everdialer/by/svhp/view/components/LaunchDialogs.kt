@@ -1,11 +1,14 @@
 package com.coolappstore.everdialer.by.svhp.view.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
@@ -23,6 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.createBitmap
 import androidx.compose.ui.text.font.FontWeight
@@ -72,19 +76,34 @@ private fun LaunchDialogSurface(
         label = "ldAlpha"
     )
 
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     ProvideScaledDensity {
         Dialog(
             onDismissRequest = onDismissRequest,
-            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = !isLandscape
+            )
         ) {
             Surface(
                 shape = RoundedCornerShape(32.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 8.dp,
-                modifier = Modifier.fillMaxWidth().scale(scale).alpha(alpha)
+                modifier = Modifier
+                    .then(
+                        if (isLandscape) Modifier.widthIn(max = 520.dp).padding(horizontal = 24.dp, vertical = 12.dp)
+                        else Modifier
+                    )
+                    .fillMaxWidth()
+                    .scale(scale)
+                    .alpha(alpha)
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     content = content
                 )
@@ -101,40 +120,73 @@ private fun DialogBanner(
     subtitle: String,
     headerContent: (@Composable BoxScope.() -> Unit)? = null
 ) {
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(170.dp)
+            .height(if (isLandscape) 96.dp else 170.dp)
             .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
             .background(MaterialTheme.colorScheme.primaryContainer)
     ) {
         headerContent?.invoke(this)
 
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // App icon
-            Image(
-                painter = rememberAppIconPainter(),
-                contentDescription = null,
+        if (isLandscape) {
+            Row(
                 modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(18.dp))
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Text(
-                com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
-            )
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Image(
+                    painter = rememberAppIconPainter(),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(verticalArrangement = Arrangement.Center) {
+                    Text(
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                    )
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // App icon
+                Image(
+                    painter = rememberAppIconPainter(),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Text(
+                    com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                )
+            }
         }
     }
 }
@@ -520,6 +572,8 @@ fun DonateDialog(
         }
     }
 
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     LaunchDialogSurface {
         DialogBanner(
             title = "Support Ever Dialer",
@@ -529,8 +583,8 @@ fun DonateDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 24.dp, vertical = if (isLandscape) 14.dp else 24.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isLandscape) 10.dp else 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
@@ -644,7 +698,9 @@ fun DonateOptionDialog(
             },
             text = {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(

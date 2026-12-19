@@ -125,8 +125,10 @@ class CallActivity : FragmentActivity() {
         val prefs = PreferenceManager(newBase)
         com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.syncWithSystemAppLocale(newBase, prefs)
         val lang = prefs.getAppLanguage()
-        val wrapped = com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.wrapContext(newBase, lang)
-        super.attachBaseContext(wrapped)
+        super.attachBaseContext(newBase)
+        com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager
+            .buildLocaleOverrideConfiguration(lang)
+            ?.let { applyOverrideConfiguration(it) }
     }
 
     private val contactsRepo: IContactsRepository by inject()
@@ -2582,8 +2584,15 @@ fun ExpressiveCallScreen(
                 var cachedLsBottom by remember { mutableStateOf(lsNavBarHeight) }
                 if (lsStatusBarHeight > 0.dp && cachedLsTop == 0.dp) cachedLsTop = lsStatusBarHeight
                 if (lsNavBarHeight > 0.dp && cachedLsBottom == 0.dp) cachedLsBottom = lsNavBarHeight
+                val lsHorizontalInsets = if (showNavBar) {
+                    WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
+                        .union(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                } else {
+                    WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
+                }
                 Row(
                     modifier = Modifier.fillMaxSize()
+                        .windowInsetsPadding(lsHorizontalInsets)
                         .padding(
                             top = if (showStatusBar) cachedLsTop else 0.dp,
                             bottom = if (showNavBar) cachedLsBottom else 0.dp
@@ -2598,7 +2607,7 @@ fun ExpressiveCallScreen(
                         val lsShouldShowAvatar = showContactPfp && (!photoUri.isNullOrEmpty() || currentBgConfig.pfpShowForNoPfp || currentBgConfig.hasCustomPfp || isMultiCallDisplay)
                         val lsVOffset = if (lsShouldShowAvatar) (currentBgConfig.pfpVerticalOffset.coerceIn(-1f, 1f) * 60f).dp else 0.dp
                         Column(
-                            modifier = Modifier.fillMaxSize().padding(24.dp).offset(y = lsVOffset),
+                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp).offset(y = lsVOffset),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -2766,6 +2775,7 @@ fun ExpressiveCallScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
+                                .verticalScroll(rememberScrollState())
                                 .graphicsLayer { alpha = incomingControlsAlpha },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
@@ -3396,10 +3406,16 @@ fun ExpressiveCallScreen(
                     shape = RoundedCornerShape(topStart = sheetTopRadius, topEnd = sheetTopRadius),
                     color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
+                        .then(if (isLandscape) Modifier.widthIn(max = 460.dp) else Modifier)
                         .fillMaxWidth()
                         .graphicsLayer { translationY = dialpadOffsetY * size.height }
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .then(if (isLandscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    ) {
                         Box(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
                             Surface(shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(3f), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.size(width = 36.dp, height = 4.dp)) {}
                         }
@@ -3785,6 +3801,10 @@ private fun InCallDialPad(
     onDigit: (String) -> Unit,
     onBackspace: () -> Unit
 ) {
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val keyHeight = if (isLandscape) 42.dp else 58.dp
+    val backspaceHeight = if (isLandscape) 42.dp else 56.dp
+    val rowGap = if (isLandscape) 6.dp else 10.dp
     val keys = listOf(
         listOf("1" to "", "2" to "ABC", "3" to "DEF"),
         listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
@@ -3793,9 +3813,9 @@ private fun InCallDialPad(
     )
 
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (isLandscape) 4.dp else 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(rowGap)
     ) {
         keys.forEach { row ->
             Row(
@@ -3811,7 +3831,7 @@ private fun InCallDialPad(
                         onClick = { onDigit(digit) },
                         shape = RoundedCornerShape(keyRadius),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.weight(1f).height(58.dp).scale(if (isPressed) 0.92f else 1f),
+                        modifier = Modifier.weight(1f).height(keyHeight).scale(if (isPressed) 0.92f else 1f),
                         interactionSource = interaction
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -3831,7 +3851,7 @@ private fun InCallDialPad(
                 onClick = onBackspace,
                 shape = com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(22f),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxWidth(0.5f).height(56.dp)
+                modifier = Modifier.fillMaxWidth(0.5f).height(backspaceHeight)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Backspace, null, modifier = Modifier.size(22.dp))
@@ -4379,12 +4399,13 @@ fun NewSwipeToAnswer(
     val pulseAlpha by animateFloatAsState(targetValue = hintTarget * 0.09f, animationSpec = hintSpec, label = "pulseAlpha")
     val pulseColor = if (isDark) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f) else Color.White
 
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 150.dp),
+            .padding(bottom = if (isLandscape) 12.dp else 150.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        verticalArrangement = Arrangement.spacedBy(if (isLandscape) 16.dp else 24.dp)
     ) {
         // Centered Quick Action Pills (Message, and optional Mute ringer)
         Row(
@@ -4897,6 +4918,7 @@ fun CallWaitingCard(
     ) {
         Surface(
             modifier = Modifier
+                .widthIn(max = 460.dp)
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight()
                 .clip(com.coolappstore.everdialer.by.svhp.view.components.rivoScaledShape(36f)),
@@ -4906,6 +4928,7 @@ fun CallWaitingCard(
         ) {
             Column(
                 modifier = Modifier
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 24.dp)
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally

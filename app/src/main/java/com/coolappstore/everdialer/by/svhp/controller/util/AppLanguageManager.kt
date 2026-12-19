@@ -309,8 +309,28 @@ object AppLanguageManager {
     }
 
     /**
-     * Wraps a base [Context] with the configuration for [langCode].
-     * Useful in [Activity.attachBaseContext].
+     * Builds a minimal [Configuration] containing only locale and layout-direction overrides for
+     * [Activity.applyOverrideConfiguration]. Using an empty [Configuration] avoids freezing
+     * orientation/screen-size fields across rotation changes (unlike `createConfigurationContext`).
+     */
+    fun buildLocaleOverrideConfiguration(langCode: String): Configuration? {
+        if (langCode == PreferenceManager.LANGUAGE_SYSTEM || langCode.isBlank()) {
+            return null
+        }
+        return try {
+            val locale = Locale.forLanguageTag(langCode)
+            Locale.setDefault(locale)
+            Configuration().apply {
+                setLocale(locale)
+                setLayoutDirection(locale)
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * Wraps a non-Activity [Context] with the configuration for [langCode].
      */
     fun wrapContext(baseContext: Context, langCode: String): Context {
         if (langCode == PreferenceManager.LANGUAGE_SYSTEM || langCode.isBlank()) {

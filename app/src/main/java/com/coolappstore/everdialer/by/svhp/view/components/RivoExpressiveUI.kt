@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.view.components
 
+import android.content.res.Configuration
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -97,7 +98,10 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.graphicsLayer
 import com.coolappstore.everdialer.by.svhp.liquidglass.drawBackdrop
 import com.coolappstore.everdialer.by.svhp.liquidglass.drawPlainBackdrop
@@ -2168,13 +2172,16 @@ fun RivoDropdownMenu(
                         val menuShape = RoundedCornerShape((appRoundness * (35f / 28f)).dp)
                         val regularMenuShape = RoundedCornerShape((appRoundness * (24f / 28f)).dp)
                         val globalBackdrop = LocalLiquidGlassBackdrop.current
+                        val isLandscapeMenu = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
                         val useLgDropdown = liquidGlass && lgDropdownMenu && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && globalBackdrop != null
                         val useBlurDropdown = blurEffects && blurDropdownMenu && !useLgDropdown
 
                         Box(
                             modifier = Modifier
-                                .widthIn(min = 220.dp, max = 260.dp)
-                                .fillMaxWidth()
+                                .then(
+                                    if (isLandscapeMenu) Modifier.widthIn(min = 220.dp, max = 680.dp)
+                                    else Modifier.widthIn(min = 220.dp, max = 260.dp).fillMaxWidth()
+                                )
                                 .then(modifier)
                                 .scale(backScale.value)
                                 .alpha(backAlpha.value)
@@ -2194,10 +2201,10 @@ fun RivoDropdownMenu(
                                 )
                         ) {
                             val dropdownShape = if (useLgDropdown) menuShape else regularMenuShape
+                            val surfaceWidthMod = if (isLandscapeMenu) Modifier.wrapContentWidth() else Modifier.fillMaxWidth()
                             if (useLgDropdown) {
                                 Surface(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
+                                    modifier = surfaceWidthMod
                                         .drawBackdrop(
                                             backdrop = globalBackdrop!!,
                                             shape = { menuShape },
@@ -2218,15 +2225,11 @@ fun RivoDropdownMenu(
                                     color = Color.Black.copy(alpha = 0.25f),
                                     tonalElevation = 0.dp
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                                            .padding(vertical = 8.dp)
-                                    ) { content() }
+                                    RivoDropdownMenuContent(isLandscape = isLandscapeMenu, content = content)
                                 }
                             } else if (useBlurDropdown && globalBackdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                 Surface(
-                                    modifier = Modifier.fillMaxWidth().drawBackdrop(
+                                    modifier = surfaceWidthMod.drawBackdrop(
                                         backdrop = globalBackdrop,
                                         shape    = { dropdownShape },
                                         effects  = {
@@ -2240,28 +2243,120 @@ fun RivoDropdownMenu(
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
                                     tonalElevation = 0.dp
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                                            .padding(vertical = 8.dp)
-                                    ) { content() }
+                                    RivoDropdownMenuContent(isLandscape = isLandscapeMenu, content = content)
                                 }
                             } else {
                                 Surface(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = surfaceWidthMod,
                                     shape = dropdownShape,
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     tonalElevation = 0.dp
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                                            .padding(vertical = 8.dp)
-                                    ) { content() }
+                                    RivoDropdownMenuContent(isLandscape = isLandscapeMenu, content = content)
                                 }
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+private object RivoMenuColumnScope : ColumnScope {
+    override fun Modifier.weight(weight: Float, fill: Boolean): Modifier = this
+    override fun Modifier.align(alignment: Alignment.Horizontal): Modifier = this
+    override fun Modifier.alignBy(alignmentLine: androidx.compose.ui.layout.VerticalAlignmentLine): Modifier = this
+    override fun Modifier.alignBy(alignmentLineBlock: (androidx.compose.ui.layout.Measured) -> Int): Modifier = this
+}
+
+@Composable
+private fun RivoDropdownMenuContent(
+    isLandscape: Boolean,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    if (!isLandscape) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(vertical = 8.dp)
+        ) { content() }
+        return
+    }
+
+    Layout(
+        modifier = Modifier
+            .verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        content = { RivoMenuColumnScope.content() }
+    ) { measurables, constraints ->
+        val dividerMaxH = 8.dp.roundToPx()
+        val probeW = 220.dp.roundToPx()
+        val itemMeasurables = measurables.filter { it.maxIntrinsicHeight(probeW) > dividerMaxH }
+        val activeMeasurables = if (itemMeasurables.isNotEmpty()) itemMeasurables else measurables
+
+        val cols = when {
+            activeMeasurables.size <= 3 -> 1
+            activeMeasurables.size <= 8 || constraints.maxWidth < 540.dp.roundToPx() -> 2
+            else -> 3
+        }
+
+        if (cols == 1) {
+            val targetW = constraints.maxWidth.coerceAtMost(260.dp.roundToPx())
+            val itemConstraints = Constraints(
+                minWidth = targetW,
+                maxWidth = targetW,
+                minHeight = 0,
+                maxHeight = Constraints.Infinity
+            )
+            val placeables = measurables.map { it.measure(itemConstraints) }
+            val totalH = placeables.sumOf { it.height }
+            layout(targetW, totalH) {
+                var y = 0
+                placeables.forEach { p ->
+                    p.placeRelative(0, y)
+                    y += p.height
+                }
+            }
+        } else {
+            val colGap = 4.dp.roundToPx()
+            val rowGap = 2.dp.roundToPx()
+            val desiredTotalW = if (cols == 2) 480.dp.roundToPx() else 660.dp.roundToPx()
+            val targetW = constraints.maxWidth.coerceAtMost(desiredTotalW)
+            val cellW = ((targetW - colGap * (cols - 1)) / cols).coerceAtLeast(1)
+            val itemConstraints = Constraints(
+                minWidth = cellW,
+                maxWidth = cellW,
+                minHeight = 0,
+                maxHeight = Constraints.Infinity
+            )
+            val placeables = activeMeasurables.map { it.measure(itemConstraints) }
+            val rows = (placeables.size + cols - 1) / cols
+            val rowHeights = IntArray(rows) { r ->
+                var maxH = 0
+                for (c in 0 until cols) {
+                    val idx = r * cols + c
+                    if (idx < placeables.size) {
+                        maxH = maxOf(maxH, placeables[idx].height)
+                    }
+                }
+                maxH
+            }
+            val totalH = rowHeights.sum() + rowGap * (rows - 1).coerceAtLeast(0)
+            val totalLayoutW = cellW * cols + colGap * (cols - 1)
+            layout(totalLayoutW, totalH) {
+                var y = 0
+                for (r in 0 until rows) {
+                    for (c in 0 until cols) {
+                        val idx = r * cols + c
+                        if (idx < placeables.size) {
+                            val p = placeables[idx]
+                            val x = c * (cellW + colGap)
+                            val centeredY = y + (rowHeights[r] - p.height) / 2
+                            p.placeRelative(x, centeredY)
+                        }
+                    }
+                    y += rowHeights[r] + rowGap
                 }
             }
         }

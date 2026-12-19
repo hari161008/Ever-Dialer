@@ -121,55 +121,60 @@ fun HomeScreen(
 
     var showBulkDeleteConfirm by remember { mutableStateOf(false) }
 
+    @Composable
+    fun HomeHeaderActions() {
+        AnimatedVisibility(visible = !isSelectionMode, enter = fadeIn(), exit = fadeOut()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!isLandscape && onBackClick == null) {
+                    if (everDialerSettingsButton != null) {
+                        everDialerSettingsButton()
+                    } else {
+                        // Same size/shape as the Settings button on the Calls / Favourites /
+                        // Contacts tabs in Ever Dialer (TopBar.kt: 52.dp, 16.dp corner, 22.dp icon).
+                        Surface(
+                            onClick = onEverDialerSettingsClick,
+                            modifier = Modifier.padding(end = 8.dp).size(52.dp),
+                            shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Default.Tune,
+                                    contentDescription = "Ever Dialer Settings",
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                IconButton(onClick = onSettingsClick, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                }
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Ever Call Recorder"), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    if (onBackClick != null && !isSelectionMode) {
-                        IconButton(onClick = onBackClick) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = "Back"
-                            )
-                        }
-                    }
-                },
-                actions = {
-                    AnimatedVisibility(visible = !isSelectionMode, enter = fadeIn(), exit = fadeOut()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (!isLandscape && onBackClick == null) {
-                                if (everDialerSettingsButton != null) {
-                                    everDialerSettingsButton()
-                                } else {
-                                    // Same size/shape as the Settings button on the Calls / Favourites /
-                                    // Contacts tabs in Ever Dialer (TopBar.kt: 52.dp, 16.dp corner, 22.dp icon).
-                                    Surface(
-                                        onClick = onEverDialerSettingsClick,
-                                        modifier = Modifier.padding(end = 8.dp).size(52.dp),
-                                        shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
-                                        color = MaterialTheme.colorScheme.primaryContainer
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                Icons.Default.Tune,
-                                                contentDescription = "Ever Dialer Settings",
-                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.size(22.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                            IconButton(onClick = onSettingsClick, modifier = Modifier.size(52.dp)) {
-                                Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+            if (!isLandscape) {
+                TopAppBar(
+                    title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Ever Call Recorder"), fontWeight = FontWeight.Bold) },
+                    navigationIcon = {
+                        if (onBackClick != null && !isSelectionMode) {
+                            IconButton(onClick = onBackClick) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = "Back"
+                                )
                             }
                         }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            )
+                    },
+                    actions = { HomeHeaderActions() },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
@@ -184,9 +189,40 @@ fun HomeScreen(
             com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollHapticsEffect(listState = homeListState)
             LazyColumn(
                 state = homeListState,
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .then(if (isLandscape) Modifier.statusBarsPadding() else Modifier),
                 contentPadding = PaddingValues(bottom = 100.dp)
             ) {
+                if (isLandscape) {
+                    item(key = "home_landscape_header") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (onBackClick != null && !isSelectionMode) {
+                                    IconButton(onClick = onBackClick) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                            contentDescription = "Back"
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtr("Ever Call Recorder"),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            HomeHeaderActions()
+                        }
+                    }
+                }
                 if (!recordingEnabledState) {
                     item {
                         com.coolappstore.evercallrecorder.by.svhp.ui.common.ScrollAnimatedItem(enabled = scrollAnimEnabled) {

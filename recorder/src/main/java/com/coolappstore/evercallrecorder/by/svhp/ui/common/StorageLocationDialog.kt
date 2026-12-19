@@ -8,18 +8,24 @@
 
 package com.coolappstore.evercallrecorder.by.svhp.ui.common
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Lock
@@ -34,10 +40,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.ShizucallrecorderTheme
 import com.coolappstore.evercallrecorder.by.svhp.ui.theme.recorderScaledShape
@@ -62,30 +70,68 @@ fun StorageLocationDialog(
     onChoosePrivate: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = !isLandscape),
+        modifier = if (isLandscape) {
+            Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 12.dp)
+        } else {
+            Modifier
+        },
         shape = recorderScaledShape(rememberRecorderAppRoundness(), 28f),
         title = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_title), fontWeight = FontWeight.SemiBold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text(
                     text = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(4.dp))
-                StorageOptionCard(
-                    icon = Icons.Outlined.Folder,
-                    title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_title),
-                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_description),
-                    onClick = onChooseFolder
-                )
-                StorageOptionCard(
-                    icon = Icons.Outlined.Lock,
-                    title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_title),
-                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_description),
-                    onClick = onChoosePrivate
-                )
+                if (isLandscape) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        StorageOptionCard(
+                            icon = Icons.Outlined.Folder,
+                            title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_title),
+                            description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_description),
+                            onClick = onChooseFolder,
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                        StorageOptionCard(
+                            icon = Icons.Outlined.Lock,
+                            title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_title),
+                            description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_description),
+                            onClick = onChoosePrivate,
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                    }
+                } else {
+                    StorageOptionCard(
+                        icon = Icons.Outlined.Folder,
+                        title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_title),
+                        description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_folder_description),
+                        onClick = onChooseFolder
+                    )
+                    StorageOptionCard(
+                        icon = Icons.Outlined.Lock,
+                        title = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_title),
+                        description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.storage_choice_private_description),
+                        onClick = onChoosePrivate
+                    )
+                }
             }
         },
         confirmButton = {},
@@ -100,13 +146,14 @@ private fun StorageOptionCard(
     icon: ImageVector,
     title: String,
     description: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = onClick,
         shape = recorderScaledShape(rememberRecorderAppRoundness(), 16f),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(14.dp),

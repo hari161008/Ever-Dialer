@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.view.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -51,9 +53,10 @@ fun ClassicSwipeToAnswer(
     val coroutineScope = rememberCoroutineScope()
     val offsetY = remember { Animatable(0f) }
     val density = LocalDensity.current
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val resolvedHandleColor = handleColor ?: (if (isDark) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surface)
 
-    val maxDragY = with(density) { 130.dp.toPx() }
+    val maxDragY = with(density) { (if (isLandscape) 100.dp else 130.dp).toPx() }
 
     // Flash-fill progress for confirmed answer / decline
     val answerFlash = remember { Animatable(0f) }
@@ -74,9 +77,9 @@ fun ClassicSwipeToAnswer(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 90.dp),
+            .padding(bottom = if (isLandscape) 8.dp else 90.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(if (isLandscape) 12.dp else 20.dp)
     ) {
         val pillShape = rivoScaledPillShape()
         // Centered Quick Action Pills (Message, and optional Mute ringer)
@@ -149,7 +152,7 @@ fun ClassicSwipeToAnswer(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp),
+                .height(if (isLandscape) 180.dp else 220.dp),
             contentAlignment = Alignment.Center
         ) {
             // Flash fills on answer / decline

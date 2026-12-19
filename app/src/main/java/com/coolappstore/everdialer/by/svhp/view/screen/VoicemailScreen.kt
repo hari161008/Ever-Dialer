@@ -72,6 +72,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
+import android.content.res.Configuration
 import com.coolappstore.everdialer.by.svhp.R
 import com.coolappstore.everdialer.by.svhp.controller.VoicemailViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.DefaultDialerManager
@@ -91,6 +92,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
 import com.coolappstore.everdialer.by.svhp.view.components.ScrollHapticsEffect
+import com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill
 import com.coolappstore.everdialer.by.svhp.view.components.SimSlotBadge
 import com.coolappstore.everdialer.by.svhp.view.components.TabNavigationHelper
 import com.coolappstore.everdialer.by.svhp.view.components.TopBar
@@ -258,9 +260,10 @@ fun VoicemailScreen(
     }
 
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val pillNav = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_PILL_NAV, true) }
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomBarInset = navBarBottom + if (pillNav) 96.dp else 80.dp
+    val bottomBarInset = if (isLandscape) navBarBottom + 16.dp else navBarBottom + if (pillNav) 96.dp else 80.dp
 
     ProvideScaledDensity(prefs = prefs) {
         Scaffold(
@@ -459,6 +462,16 @@ fun VoicemailScreen(
                                     ),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
+                                    if (isLandscape) {
+                                        item(key = "search_bar_pill", contentType = "searchBar") {
+                                            SearchBarPill(
+                                                navigator = navigator,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 4.dp)
+                                            )
+                                        }
+                                    }
                                     groupedVoicemails.forEach { (header, group) ->
                                         item(key = "header:$header", contentType = "header") {
                                             RivoScrollAnimatedItem {

@@ -11,6 +11,7 @@ package com.coolappstore.evercallrecorder.by.svhp.ui.screens
 import android.Manifest
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -33,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -157,6 +159,7 @@ fun PermissionsContent(
     val secondaryCont = MaterialTheme.colorScheme.secondaryContainer
     val tertiaryCont  = MaterialTheme.colorScheme.tertiaryContainer
     val onPrimaryCont = MaterialTheme.colorScheme.onPrimaryContainer
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val grantedCount = listOf(
         status.shizukuRunning && status.shizukuPermissionGranted,
@@ -173,13 +176,20 @@ fun PermissionsContent(
     )
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (isLandscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+        ) {
 
             // ── Hero header ────────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
+                    .then(
+                        if (isLandscape) Modifier.wrapContentHeight().defaultMinSize(minHeight = 110.dp)
+                        else Modifier.height(210.dp)
+                    )
                     .clip(
                         RoundedCornerShape(
                             bottomStart = recorderScaledRadius(rememberRecorderAppRoundness(), 28f),
@@ -275,9 +285,9 @@ fun PermissionsContent(
 
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .then(if (isLandscape) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
                         .statusBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
+                        .padding(horizontal = 24.dp, vertical = if (isLandscape) 14.dp else 20.dp),
                     verticalArrangement = Arrangement.Bottom
                 ) {
                     // Circle icon badge
@@ -335,8 +345,7 @@ fun PermissionsContent(
             // ── Permission rows ────────────────────────────────────────────────
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .then(if (isLandscape) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState()))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
