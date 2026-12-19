@@ -65,6 +65,9 @@ class RecordingForegroundService : Service() {
 
         /** Intent action sent to this service when the user dismisses the notification (Android 14+). */
         const val ACTION_NOTIFICATION_DISMISSED = "com.coolappstore.evercallrecorder.by.svhp.SERVICE_NOTIFICATION_DISMISSED"
+
+        private val _globalServiceState = MutableStateFlow<RecordingServiceState>(RecordingServiceState.Standby(null))
+        val globalServiceState = _globalServiceState.asStateFlow()
     }
 
     // ── Dependencies ──────────────────────────────────────────────────────────
@@ -106,6 +109,7 @@ class RecordingForegroundService : Service() {
         serviceScope.launch(Dispatchers.Main.immediate) { // Use immediate to ensure we get the initial (oldState) value on launch
             var oldState: RecordingServiceState = _serviceState.value
             _serviceState.collect { newState ->
+                _globalServiceState.value = newState
                 if (oldState != newState) {
                     updateNotification()
                     notificationHelper.handleStateChangeToasts(oldState, newState)

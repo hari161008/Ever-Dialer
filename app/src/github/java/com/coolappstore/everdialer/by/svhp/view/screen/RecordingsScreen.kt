@@ -5,10 +5,14 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +73,7 @@ fun RecordingsScreen(
     val recordingsForLookup by recordingsVM.allRecordings.collectAsState()
 
     var selectedRecording by remember { mutableStateOf<RecordingItem?>(null) }
+    var playbackOrigin by remember { mutableStateOf(TransformOrigin.Center) }
     var highlightQuery by remember { mutableStateOf("") }
     var isRecordingSelectionMode by remember { mutableStateOf(false) }
     var directEntryUriToOpen by remember { mutableStateOf(openedRecordingUri) }
@@ -192,6 +197,12 @@ fun RecordingsScreen(
                             navigator.navigate(com.ramcosta.composedestinations.generated.destinations.CallRecordingSettingsScreenDestination())
                         },
                         onRecordingClick = { recordingItem, query ->
+                            playbackOrigin = TransformOrigin.Center
+                            selectedRecording = recordingItem
+                            highlightQuery = query
+                        },
+                        onRecordingClickWithOrigin = { recordingItem, query, origin ->
+                            playbackOrigin = origin
                             selectedRecording = recordingItem
                             highlightQuery = query
                         },
@@ -220,8 +231,16 @@ fun RecordingsScreen(
 
                     AnimatedVisibility(
                         visible = selectedRecording != null,
-                        enter = fadeIn(tween(220)),
-                        exit = fadeOut(tween(160))
+                        enter = scaleIn(
+                            animationSpec = tween(550, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)),
+                            initialScale = 0.04f,
+                            transformOrigin = playbackOrigin
+                        ) + fadeIn(tween(420)),
+                        exit = scaleOut(
+                            animationSpec = tween(420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
+                            targetScale = 0.04f,
+                            transformOrigin = playbackOrigin
+                        ) + fadeOut(tween(300))
                     ) {
                         lastSelectedRecording?.let { recording ->
                             PlaybackScreen(

@@ -1708,7 +1708,9 @@ fun ExpressiveCallScreen(
     // Manual state for the optional "Record" Feature Button — toggles the bundled call
     // recorder's foreground service on/off for this call. Purely a manual trigger; the
     // recorder's own auto-record setting (Settings → Call Recording) is unaffected.
-    var isManuallyRecording by remember { mutableStateOf(false) }
+    val isManuallyRecording by com.coolappstore.everdialer.by.svhp.feature.AppFeatures
+        .observeRecordingActive()
+        .collectAsState(initial = com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isRecordingActive())
     var showNoteWindow by remember { mutableStateOf(false) }
 
     // ── Call-lock biometric ────────────────────────────────────────────────
@@ -2365,8 +2367,13 @@ fun ExpressiveCallScreen(
                 btnColor = controlBtnColor, activeBtnColor = Color(0xFFE53935),
                 fgColor = controlBtnFg, activeFgColor = Color.White
             ) {
-                com.coolappstore.everdialer.by.svhp.feature.AppFeatures.toggleManualRecording(context, isManuallyRecording)
-                isManuallyRecording = !isManuallyRecording
+                com.coolappstore.everdialer.by.svhp.feature.AppFeatures.toggleManualRecording(
+                    context = context,
+                    isCurrentlyRecording = isManuallyRecording,
+                    phoneNumber = phoneNumber,
+                    callerName = contactName,
+                    isIncoming = !wasOutgoingCall
+                )
             }
             // Only reached when Freeform is on — Hang Up is otherwise rendered separately as the
             // fixed, dedicated end-call action below/beside the grid.

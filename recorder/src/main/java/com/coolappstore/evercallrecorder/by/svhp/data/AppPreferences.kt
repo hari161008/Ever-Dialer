@@ -266,7 +266,45 @@ class AppPreferences(private val context: Context) {
     fun isCallRecordingEnabled() = getBoolean(Key.CALL_RECORDING_ENABLED, DefaultsValue.CALL_RECORDING_ENABLED)
     fun setCallRecordingEnabled(enabled: Boolean) {
         setBoolean(Key.CALL_RECORDING_ENABLED, enabled)
+        try {
+            val rivo = context.getSharedPreferences(RIVO_PREFS_NAME, Context.MODE_PRIVATE)
+            rivo.edit().putBoolean("recorder_call_recording_enabled", enabled).apply()
+            if (!enabled) {
+                setRecordButtonDisabledInRivo(rivo, disabled = true)
+            } else {
+                val userWanted = rivo.getBoolean("recorder_show_record_button_pref", true)
+                setRecordButtonDisabledInRivo(rivo, disabled = !userWanted)
+            }
+        } catch (_: Exception) {}
         com.coolappstore.evercallrecorder.by.svhp.services.call.CallRecordingComponentGuard.sync(context)
+    }
+
+    fun isShowRecordButtonInCallEnabled(): Boolean {
+        if (!isCallRecordingEnabled()) return false
+        return try {
+            val rivo = context.getSharedPreferences(RIVO_PREFS_NAME, Context.MODE_PRIVATE)
+            val raw = rivo.getString("call_buttons_disabled", "more") ?: "more"
+            val disabled = raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+            "record" !in disabled
+        } catch (_: Exception) {
+            true
+        }
+    }
+
+    fun setShowRecordButtonInCallEnabled(enabled: Boolean) {
+        if (!isCallRecordingEnabled() && enabled) return
+        try {
+            val rivo = context.getSharedPreferences(RIVO_PREFS_NAME, Context.MODE_PRIVATE)
+            rivo.edit().putBoolean("recorder_show_record_button_pref", enabled).apply()
+            setRecordButtonDisabledInRivo(rivo, disabled = !enabled)
+        } catch (_: Exception) {}
+    }
+
+    private fun setRecordButtonDisabledInRivo(rivo: android.content.SharedPreferences, disabled: Boolean) {
+        val raw = rivo.getString("call_buttons_disabled", "more") ?: "more"
+        val current = raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
+        if (disabled) current.add("record") else current.remove("record")
+        rivo.edit().putString("call_buttons_disabled", current.joinToString(",")).apply()
     }
     fun getRecordingFolderUri(): Uri? = getString(Key.RECORDING_FOLDER_URI, DefaultsValue.RECORDING_FOLDER_URI)?.toUri()
     fun setRecordingFolderUri(uri: Uri?) = setString(Key.RECORDING_FOLDER_URI, uri?.toString())

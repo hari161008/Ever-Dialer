@@ -66,33 +66,11 @@ fun recorderScaledRadius(appRoundness: Float, baseDp: Float): Dp =
 fun recorderScaledShape(appRoundness: Float, baseDp: Float): RoundedCornerShape =
     RoundedCornerShape(recorderScaledRadius(appRoundness, baseDp))
 
-// ── Static fallback schemes (original green) ──────────────────────────────────
+// ── Static fallback schemes (neutral dynamic baseline, never hardcoded green) ──
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Green80,
-    onPrimary = DeepDarkGreen,
-    primaryContainer = GreenContainerDark,
-    onPrimaryContainer = GreenContainerLight,
-    secondary = GreenGrey80,
-    onSecondary = DarkGreyGreen,
-    tertiary = AccentGreen80,
-    onTertiary = AccentGreenDark,
-    surface = DarkSurface,
-    onSurface = OffWhiteText,
-    outline = GreyGreenOutline
-)
+private val DarkColorScheme = darkColorScheme()
 
-private val LightColorScheme = lightColorScheme(
-    primary = Green40,
-    onPrimary = White,
-    primaryContainer = GreenContainerLight,
-    onPrimaryContainer = VeryDarkForest,
-    secondary = GreenGrey40,
-    onSecondary = White,
-    surface = LightSurface,
-    onSurface = NearBlackText,
-    outline = GreyGreenOutline
-)
+private val LightColorScheme = lightColorScheme()
 
 private fun buildCustomColorScheme(primary: Color, dark: Boolean): androidx.compose.material3.ColorScheme {
     val argb = primary.toArgb()

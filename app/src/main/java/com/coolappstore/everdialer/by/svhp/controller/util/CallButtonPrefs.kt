@@ -53,17 +53,15 @@ object CallButtonPrefs {
         CallButtonSpec(ID_NOTE,      "Note",       Icons.Default.EditNote,   Color(0xFF2196F3)),
         CallButtonSpec(ID_MUTE,      "Mute",       Icons.Default.Mic,        Color(0xFFE53935)),
         CallButtonSpec(ID_SPEAKER,   "Speaker",    Icons.Default.VolumeDown, Color(0xFF4CAF50)),
-        CallButtonSpec(ID_MORE,      "More",       Icons.Default.MoreHoriz,  Color(0xFF757575)),
         CallButtonSpec(ID_RECORD,    "Record",     Icons.Default.FiberManualRecord, Color(0xFFE53935)),
         CallButtonSpec(ID_HANGUP,    "Hang Up",    Icons.Default.CallEnd,    Color(0xFFD32F2F))
     )
 
     val ALL_IDS: List<String> = SPECS.map { it.id }
 
-    const val DEFAULT_ORDER = "hold,add,dialpad,note,mute,speaker,more,record,hangup"
-    // "more" and "record" are new — both off by default (unticked in the 3-dot menu) so
-    // existing users see the same buttons as before until they opt in.
-    const val DEFAULT_DISABLED = "more,record"
+    const val DEFAULT_ORDER = "hold,add,dialpad,note,mute,speaker,record,hangup"
+    // "more" removed from active buttons; "record" is on by default when call recording is enabled.
+    const val DEFAULT_DISABLED = "more"
 
     fun specFor(id: String): CallButtonSpec? = SPECS.find { it.id == id }
 
@@ -92,11 +90,17 @@ object CallButtonPrefs {
         prefs.setString(PreferenceManager.KEY_CALL_BUTTONS_DISABLED, (disabled - ALWAYS_ENABLED).joinToString(","))
     }
 
-    fun isEnabled(prefs: PreferenceManager, id: String): Boolean =
-        id in ALWAYS_ENABLED || id !in getDisabled(prefs)
+    fun isEnabled(prefs: PreferenceManager, id: String): Boolean {
+        if (id == ID_MORE) return false
+        if (id == ID_RECORD && !prefs.getBoolean("recorder_call_recording_enabled", true)) return false
+        return id in ALWAYS_ENABLED || id !in getDisabled(prefs)
+    }
 
     fun setEnabled(prefs: PreferenceManager, id: String, enabled: Boolean) {
-        if (id in ALWAYS_ENABLED) return
+        if (id in ALWAYS_ENABLED || id == ID_MORE) return
+        if (id == ID_RECORD) {
+            prefs.setBoolean("recorder_show_record_button_pref", enabled)
+        }
         val current = getDisabled(prefs).toMutableSet()
         if (enabled) current.remove(id) else current.add(id)
         setDisabled(prefs, current)

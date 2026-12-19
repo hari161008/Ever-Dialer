@@ -39,7 +39,15 @@ object AppFeatures {
 
     fun updateMultiCall(context: Context, number2: String, isMerged: Boolean) {}
 
-    fun toggleManualRecording(context: Context, isCurrentlyRecording: Boolean = false) {}
+    fun isRecordingActive(): Boolean = false
+    fun observeRecordingActive(): kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
+    fun toggleManualRecording(
+        context: Context,
+        isCurrentlyRecording: Boolean = false,
+        phoneNumber: String = "",
+        callerName: String? = null,
+        isIncoming: Boolean = false
+    ) {}
 
     fun openRecorderMainActivity(context: Context) {}
 

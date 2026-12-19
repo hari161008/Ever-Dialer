@@ -8,12 +8,17 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.data.call.CallDirection
+import com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData
 import com.coolappstore.evercallrecorder.by.svhp.onboarding.OnboardingSession
 import com.coolappstore.evercallrecorder.by.svhp.services.call.CallRecordingComponentGuard
 import com.coolappstore.evercallrecorder.by.svhp.services.call.CallSessionManager
 import com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingForegroundService
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.HomeViewModel
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
+import com.coolappstore.evercallrecorder.by.svhp.utils.PhoneNumberManager
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import com.coolappstore.everdialer.by.svhp.controller.util.UpdateNotificationManager
 import com.coolappstore.everdialer.by.svhp.modal.data.RecordingItem
 
@@ -57,14 +62,49 @@ object AppFeatures {
         } catch (_: Throwable) {}
     }
 
-    fun toggleManualRecording(context: Context, isCurrentlyRecording: Boolean = false) {
+    fun isRecordingActive(): Boolean = try {
+        RecordingForegroundService.globalServiceState.value.isRecordingActive
+    } catch (_: Throwable) {
+        false
+    }
+
+    fun observeRecordingActive(): Flow<Boolean> = try {
+        RecordingForegroundService.globalServiceState.map { it.isRecordingActive }
+    } catch (_: Throwable) {
+        kotlinx.coroutines.flow.flowOf(false)
+    }
+
+    fun toggleManualRecording(
+        context: Context,
+        isCurrentlyRecording: Boolean = false,
+        phoneNumber: String = "",
+        callerName: String? = null,
+        isIncoming: Boolean = false
+    ) {
         try {
-            val action = if (isCurrentlyRecording) {
+            val actuallyRecording = isRecordingActive() || isCurrentlyRecording
+            val action = if (actuallyRecording) {
                 RecordingForegroundService.ACTION_STOP_RECORDING
             } else {
                 RecordingForegroundService.ACTION_MANUAL_START
             }
-            context.startService(Intent(context, RecordingForegroundService::class.java).setAction(action))
+            val intent = Intent(context, RecordingForegroundService::class.java).setAction(action)
+            if (!actuallyRecording) {
+                val meta = EnrichedCallData(
+                    normalisedPhoneNumber = PhoneNumberManager.normalisePhoneNumber(phoneNumber),
+                    direction = if (isIncoming) CallDirection.INCOMING else CallDirection.OUTGOING,
+                    callerName = callerName,
+                    simSlotIndex = android.telephony.SubscriptionManager.INVALID_SIM_SLOT_INDEX
+                )
+                intent.putExtra(EnrichedCallData.EXTRA_METADATA, meta)
+                try {
+                    androidx.core.content.ContextCompat.startForegroundService(context, intent)
+                } catch (_: Throwable) {
+                    context.startService(intent)
+                }
+            } else {
+                context.startService(intent)
+            }
         } catch (_: Throwable) {}
     }
 
