@@ -85,6 +85,7 @@ class RecordingForegroundService : Service() {
 
     /** Scope for service lifecycle operations (binding, etc.) */
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var startSessionJob: kotlinx.coroutines.Job? = null
 
     // ── Recording session state ────────────────────────────────────────────────────────
 
@@ -231,7 +232,8 @@ class RecordingForegroundService : Service() {
                 // If enabled in the user preferences, we try to start the Shizuku as we are now starting the recording.
                 tryStartShizukuServer()
 
-                serviceScope.launch {
+                startSessionJob?.cancel()
+                startSessionJob = serviceScope.launch {
                     try {
                         // Wait for Shizuku server to be available
                         ShizukuConnectionManager.waitForServer()
@@ -395,10 +397,13 @@ class RecordingForegroundService : Service() {
      * Stops the current recording session (if any) and stops the foreground service.
      */
     private fun stopRecordingSessionAndService() {
+        startSessionJob?.cancel()
+        startSessionJob = null
         val activeSession = (_serviceState.value as? RecordingServiceState.Active)?.session
 
         if (activeSession == null) {
             AppLogger.d("No active session, exiting standby state, removing foreground notification and stopping service.")
+            _serviceState.update { RecordingServiceState.Standby(null) }
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return

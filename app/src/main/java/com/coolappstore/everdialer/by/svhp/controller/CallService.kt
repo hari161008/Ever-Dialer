@@ -1204,6 +1204,9 @@ class CallService : InCallService() {
 
         if (_currentCallSession.value == null) {
             com.coolappstore.everdialer.by.svhp.controller.call.MultiCallRecordStore.endMultiCall(this)
+            if (_heldCallSession.value == null && _incomingCallSession.value == null) {
+                com.coolappstore.everdialer.by.svhp.feature.AppFeatures.onAllCallsEnded(this)
+            }
             instance = null
             removeForeground()
             cancelNotification()

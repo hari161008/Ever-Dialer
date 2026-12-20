@@ -3,7 +3,10 @@ package com.coolappstore.evercallrecorder.by.svhp.services.call
 import android.content.Context
 import android.content.Intent
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData
+import com.coolappstore.evercallrecorder.by.svhp.services.RecordingDecisionEngine
 import com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingForegroundService
+import com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingServiceState
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
 
 /**
@@ -36,14 +39,38 @@ class CallSessionManager private constructor(context: Context) {
      */
     fun notifyCallAnsweredInDialer() {
         if (!appPreferences.isCallRecordingEnabled()) return
-        AppLogger.d(TAG, "notifyCallAnsweredInDialer() -> forwarding ACTION_MANUAL_START if in standby")
+        val state = RecordingForegroundService.globalServiceState.value
+        if (state.isRecordingActive) return
+        val standbyMeta = (state as? RecordingServiceState.Standby)?.metadata ?: return
+        if (!appPreferences.isRecordOnAnswerEnabled()) return
+
+        val shouldRecord = RecordingDecisionEngine.getInstance(appContext).shouldAutoRecord(standbyMeta)
+        if (!shouldRecord) {
+            AppLogger.i(TAG, "notifyCallAnsweredInDialer() -> auto-record rules returned false; staying in standby")
+            return
+        }
+
+        AppLogger.d(TAG, "notifyCallAnsweredInDialer() -> promoting standby to ACTION_START_RECORDING")
         try {
             val intent = Intent(appContext, RecordingForegroundService::class.java).apply {
-                action = RecordingForegroundService.ACTION_MANUAL_START
+                action = RecordingForegroundService.ACTION_START_RECORDING
+                putExtra(EnrichedCallData.EXTRA_METADATA, standbyMeta)
             }
-            appContext.startService(intent)
+            androidx.core.content.ContextCompat.startForegroundService(appContext, intent)
         } catch (e: Exception) {
             AppLogger.w(TAG, "Failed to notify RecordingForegroundService of call answer: ${e.message}")
+        }
+    }
+
+    /**
+     * Called by Ever Dialer when all calls in the dialer have ended.
+     * Ensures any active or starting recording session is cleanly stopped.
+     */
+    fun notifyAllCallsEndedInDialer() {
+        val state = RecordingForegroundService.globalServiceState.value
+        if (state.isRecordingActive || state is RecordingServiceState.Starting) {
+            AppLogger.i(TAG, "notifyAllCallsEndedInDialer() -> ending active/starting recording session")
+            RecordingDecisionEngine.getInstance(appContext).endRecordingSession()
         }
     }
 

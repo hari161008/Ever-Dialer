@@ -56,6 +56,12 @@ object AppFeatures {
         } catch (_: Throwable) {}
     }
 
+    fun onAllCallsEnded(context: Context) {
+        try {
+            CallSessionManager.getInstance(context).notifyAllCallsEndedInDialer()
+        } catch (_: Throwable) {}
+    }
+
     fun updateMultiCall(context: Context, number2: String, isMerged: Boolean) {
         try {
             CallSessionManager.getInstance(context).updateMultiCall(number2, isMerged)

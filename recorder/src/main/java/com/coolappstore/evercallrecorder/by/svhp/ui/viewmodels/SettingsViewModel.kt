@@ -120,7 +120,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     override fun setVibrationEnabled(enabled: Boolean) { preferences.setVibrationEnabled(enabled); refresh() }
     override fun setIgnoreAnonymousIncoming(enabled: Boolean) {
         preferences.setIgnoreAnonymousIncomingEnabled(enabled)
-        if (!enabled) preferences.setIgnoreCrossCountryIncomingEnabled(false)
         refresh()
     }
     override fun setIgnoreCrossCountryIncoming(enabled: Boolean) { preferences.setIgnoreCrossCountryIncomingEnabled(enabled); refresh() }

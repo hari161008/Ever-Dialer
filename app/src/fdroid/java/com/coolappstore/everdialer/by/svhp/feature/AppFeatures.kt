@@ -36,6 +36,8 @@ object AppFeatures {
 
     fun onCallAnswered(context: Context) {}
 
+    fun onAllCallsEnded(context: Context) {}
+
     fun updateMultiCall(context: Context, number2: String, isMerged: Boolean) {}
 
     fun isRecordingActive(): Boolean = false

@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.ContactsContract
+import android.telephony.PhoneNumberUtils
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.data.call.CallDirection
 import com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData
@@ -145,7 +146,7 @@ class RecordingDecisionEngine private constructor(context: Context) {
      * @param metadata The enriched call data to evaluate
      * @return true if the call should be recorded, false if it should enter standby
      */
-    private fun shouldAutoRecord(metadata: EnrichedCallData): Boolean {
+    fun shouldAutoRecord(metadata: EnrichedCallData): Boolean {
         val isAnonymous = metadata.normalisedPhoneNumber.isBlank()
 
         return when (metadata.direction) {
@@ -278,11 +279,31 @@ class RecordingDecisionEngine private constructor(context: Context) {
                 }
 
                 AppPreferences.IgnoreContactsMode.SELECTED -> {
-                    // If no contacts are selected, we can skip the query and return false directly
-                    if (!PermissionChecks.hasContactsPermission(appContext) || ignoredContactsLookupId.isEmpty()) {
+                    if (ignoredContactsLookupId.isEmpty()) {
                         return false
                     }
 
+                    // ContactPickerViewModel stores selected phone numbers in this set.
+                    // Check direct / normalized / PhoneNumberUtils comparison first (works even without Contacts permission).
+                    val normalisedTarget = PhoneNumberManager.normalisePhoneNumber(normalisedNumber)
+                    val targetDigits = normalisedNumber.filter { it.isDigit() }
+                    for (savedEntry in ignoredContactsLookupId) {
+                        val savedNormalised = PhoneNumberManager.normalisePhoneNumber(savedEntry)
+                        val savedDigits = savedEntry.filter { it.isDigit() }
+                        if (savedEntry == normalisedNumber ||
+                            (normalisedTarget.isNotBlank() && savedNormalised == normalisedTarget) ||
+                            (targetDigits.length >= 7 && savedDigits.length >= 7 &&
+                                (targetDigits.endsWith(savedDigits.takeLast(7)) || savedDigits.endsWith(targetDigits.takeLast(7)))) ||
+                            PhoneNumberUtils.compare(appContext, savedEntry, normalisedNumber)
+                        ) {
+                            return true
+                        }
+                    }
+
+                    // Fallback: legacy LOOKUP_KEY matching if lookup keys were stored
+                    if (!PermissionChecks.hasContactsPermission(appContext)) {
+                        return false
+                    }
                     appContext.contentResolver.query(
                         lookupUri,
                         arrayOf(ContactsContract.PhoneLookup.LOOKUP_KEY),

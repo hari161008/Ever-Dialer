@@ -193,8 +193,10 @@ class PhoneStateSessionManager private constructor(context: Context) {
         // 1. Handle IDLE (Stop, no longer in a call)
         if (receivedCallState == TelephonyManager.CALL_STATE_IDLE) {
             sessionJob?.cancel() // Cancel pending verification window or ongoing session if any
-            // Only trigger stop logic if we were previously in an active session. Prevents redundant stop commands on possible repeated IDLE broadcasts.
-            if (session.isSessionActive) {
+            val serviceState = com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingForegroundService.globalServiceState.value
+            val hasOngoingServiceRecording = serviceState.isRecordingActive ||
+                serviceState is com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingServiceState.Starting
+            if (session.isSessionActive || hasOngoingServiceRecording) {
                 AppLogger.d( "Phone state is now idle (call ended). Sending ending recording service...")
                 RecordingDecisionEngine.getInstance(appContext).endRecordingSession()
                 session.clear()

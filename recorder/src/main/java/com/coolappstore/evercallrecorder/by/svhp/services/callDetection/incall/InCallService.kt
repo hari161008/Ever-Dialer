@@ -113,7 +113,25 @@ class InCallService : InCallService() {
             AppLogger.i( "Primary call session disconnected. Releasing callbacks. Ending recording.")
             releasePrimaryTrackedCall()
         } else {
-            AppLogger.d( "Received onCallRemoved for non-primary call. Ignoring.")
+            val hasRemainingCall = try {
+                calls.any {
+                    it != call &&
+                        it.details.state != Call.STATE_DISCONNECTED &&
+                        it.details.state != Call.STATE_DISCONNECTING
+                }
+            } catch (_: Exception) {
+                false
+            }
+            val serviceState = com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingForegroundService.globalServiceState.value
+            val hasOngoingServiceRecording = serviceState.isRecordingActive ||
+                serviceState is com.coolappstore.evercallrecorder.by.svhp.services.recording.RecordingServiceState.Starting
+            if (!hasRemainingCall && hasOngoingServiceRecording) {
+                AppLogger.i("Last call removed while recording was active/starting; ending recording.")
+                releasePrimaryTrackedCall()
+                RecordingDecisionEngine.getInstance(this).endRecordingSession()
+            } else {
+                AppLogger.d( "Received onCallRemoved for non-primary call. Ignoring.")
+            }
         }
     }
 

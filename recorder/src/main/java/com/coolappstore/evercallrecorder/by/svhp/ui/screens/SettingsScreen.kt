@@ -924,7 +924,7 @@ private fun RecordingSection(
                     Column {
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                         ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_anonymous_incoming), checked = ignoreAnonymousIncoming, onCheckedChange = { actions.setIgnoreAnonymousIncoming(it) })
-                        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_cross_country_incoming), checked = ignoreCrossCountryIncoming, onCheckedChange = { actions.setIgnoreCrossCountryIncoming(it) }, enabled = ignoreAnonymousIncoming)
+                        ToggleListItem(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_cross_country_incoming), checked = ignoreCrossCountryIncoming, onCheckedChange = { actions.setIgnoreCrossCountryIncoming(it) })
                         IgnoreContactsOptions(label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_ignore_contacts_incoming), selectedEnum = ignoreContactsModeIncoming, selectedCount = ignoredContactsIncomingCount, onSelected = { actions.setIgnoreContactsModeIncoming(it) }, onSelectContacts = onOpenContactsIncoming)
                     }
                 }
