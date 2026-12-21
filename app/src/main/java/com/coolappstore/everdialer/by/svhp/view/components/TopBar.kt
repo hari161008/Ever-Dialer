@@ -185,6 +185,10 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val showMainSearchBar = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+    }
     val standaloneMode = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current
     // In landscape (when not standalone), Settings is reachable from the NavigationRail, and each
     // tab screen hosts its own search bar inline within its scrollable content (so it scrolls away
@@ -241,8 +245,12 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Search bar
-                SearchBarPill(navigator = navigator, isExpanded = isSearchRunning, modifier = Modifier.weight(1f))
+                if (showMainSearchBar) {
+                    // Search bar
+                    SearchBarPill(navigator = navigator, isExpanded = isSearchRunning, modifier = Modifier.weight(1f))
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
 
                 // Spacer placeholder preserving identical SearchBarPill width and alignment
                 Spacer(modifier = Modifier.size(52.dp))

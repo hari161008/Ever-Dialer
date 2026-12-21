@@ -95,6 +95,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
 import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSectionHeader
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold
+import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint
 import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
@@ -130,6 +131,9 @@ fun MainScreenSettingsScreen(
 ) {
     val prefs = koinInject<PreferenceManager>()
     var highlightedKey by remember { mutableStateOf(highlightKey) }
+    var showMainSearchBar by remember {
+        mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true))
+    }
     val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
 
     // ── Context Menu Elements ──────────────────────────────────────────────
@@ -710,6 +714,22 @@ fun MainScreenSettingsScreen(
                                     trailingIcon = Icons.Default.ChevronRight,
                                     modifier = Modifier.settingsSearchHighlight("context_menu_elements", highlightedKey) { highlightedKey = null },
                                     onClick = { showContextMenuDialog = true }
+                                )
+                                HorizontalDivider(
+                                    Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                RivoSwitchListItem(
+                                    headline = "Show Search Bar",
+                                    supporting = "Show the search bar at the top of the main screens",
+                                    leadingIcon = Icons.Default.Search,
+                                    iconContainerColor = ColorBlue,
+                                    checked = showMainSearchBar,
+                                    modifier = Modifier.settingsSearchHighlight("show_main_search_bar", highlightedKey) { highlightedKey = null },
+                                    onCheckedChange = {
+                                        showMainSearchBar = it
+                                        prefs.setBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, it)
+                                    }
                                 )
                             }
                         }

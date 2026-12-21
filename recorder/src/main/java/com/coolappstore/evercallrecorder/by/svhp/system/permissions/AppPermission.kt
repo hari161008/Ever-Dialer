@@ -16,6 +16,8 @@ import android.os.Process
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.app.NotificationManagerCompat
+import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
 
@@ -142,14 +144,20 @@ sealed class AppPermission(
             // Calling hashCode() on it returns the actual numerical integer ID (e.g., 0, 10, 95).
             val userId = Process.myUserHandle().hashCode()
 
-            val shizukuManager = ShizukuConnectionManager(context)
+            val isRootMode = AppPreferences(context).isRootMode()
+            val shizukuManager = if (!isRootMode) ShizukuConnectionManager(context) else null
+            val rootManager = if (isRootMode) RootConnectionManager(context) else null
 
             try {
-                if (!ShizukuConnectionManager.isAvailable()) {
-                    AppLogger.e( "Shizuku is not available. Cannot escalate privileges for $permissionIdentifier")
-                    return false
+                val shellService = if (rootManager != null) {
+                    rootManager.getShellService()
+                } else {
+                    if (!ShizukuConnectionManager.isAvailable()) {
+                        AppLogger.e("Shizuku is not available. Cannot escalate privileges for $permissionIdentifier")
+                        return false
+                    }
+                    shizukuManager!!.getShellService()
                 }
-                val shellService = shizukuManager.getShellService()
 
                 // Only apply escalation steps that are valid for the current API level
                 val validSteps = escalationAttemptsChain.filter { Build.VERSION.SDK_INT >= it.minApi && Build.VERSION.SDK_INT <= it.maxApi }
@@ -179,7 +187,8 @@ sealed class AppPermission(
                 AppLogger.e( "Exception during privilege escalation", e)
                 return false
             } finally {
-                shizukuManager.unbind()
+                shizukuManager?.unbind()
+                rootManager?.unbind()
             }
         }
 

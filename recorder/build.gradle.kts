@@ -162,9 +162,11 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.media3.session)
 
-    // Shizuku
+    // Shizuku & Root (libsu)
     implementation(libs.shizukuApi)
     implementation(libs.shizukuProvider)
+    implementation("com.github.topjohnwu.libsu:core:5.0.4")
+    implementation("com.github.topjohnwu.libsu:service:5.0.4")
 
     // Hidden Android Framework Stubs (compile-time only)
     compileOnly(project(":android-framework-hidden-stubs"))

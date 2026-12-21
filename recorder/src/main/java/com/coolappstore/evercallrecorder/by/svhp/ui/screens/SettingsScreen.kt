@@ -78,6 +78,7 @@ import com.coolappstore.evercallrecorder.by.svhp.ui.theme.rememberRecorderAppRou
 import com.coolappstore.evercallrecorder.by.svhp.ui.viewmodels.*
 import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
+import kotlinx.coroutines.launch
 import org.xmlpull.v1.XmlPullParser
 import java.util.Locale
 
@@ -1324,50 +1325,119 @@ private fun AudioSection(
 
 @Composable
 private fun SecuritySection(preferences: AppPreferences, updateTrigger: Int, actions: SettingsActions) {
+    val privilegeMode        = remember(updateTrigger) { preferences.getPrivilegeMode() }
     val autoManageShizuku    = remember(updateTrigger) { preferences.isShizukuAutoManageEnabled() }
     val shizukuStartOnRecord = remember(updateTrigger) { preferences.isShizukuStartOnRecordEnabled() }
     val shizukuKeepAlive     = remember(updateTrigger) { preferences.isShizukuKeepAliveEnabled() }
     val shizukuAuthKey       = remember(updateTrigger) { preferences.getShizukuAuthKey() }
-    SettingsSection(title = "Security & Shizuku", icon = Icons.Outlined.Shield) {
-        ToggleListItem(
-            label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auto_manage),
-            checked = autoManageShizuku,
-            onCheckedChange = { actions.setShizukuAutoManageEnabled(it) },
-            description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auto_manage_desc),
-            icon = Icons.Outlined.AdminPanelSettings,
-            iconContainerColor = IconColorIndigo
-        )
-        AnimatedVisibility(visible = autoManageShizuku, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+    val appRoundness         = rememberRecorderAppRoundness()
+    val scope                = rememberCoroutineScope()
+    var isRootGranted        by remember(privilegeMode, updateTrigger) {
+        mutableStateOf(com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.isRootGrantedCached())
+    }
+
+    LaunchedEffect(privilegeMode) {
+        if (privilegeMode == AppPreferences.PrivilegeMode.ROOT && !isRootGranted) {
+            isRootGranted = com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.checkAndRequestRoot()
+        }
+    }
+
+    SettingsSection(title = "Security & Mode", icon = Icons.Outlined.Shield) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            shape = recorderScaledShape(appRoundness, 24f),
+            color = MaterialTheme.colorScheme.surfaceContainer
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val modeOptions = listOf(
+                    OptionItem(
+                        AppPreferences.PrivilegeMode.SHIZUKU.key,
+                        com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_privilege_mode_shizuku),
+                        description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_privilege_mode_shizuku_desc)
+                    ),
+                    OptionItem(
+                        AppPreferences.PrivilegeMode.ROOT.key,
+                        com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_privilege_mode_root),
+                        description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_privilege_mode_root_desc)
+                    )
+                )
+                M3DropdownField(
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_privilege_mode),
+                    selected = modeOptions.find { it.key == privilegeMode.key } ?: modeOptions.first(),
+                    options = modeOptions,
+                    onOptionSelected = { actions.setPrivilegeMode(AppPreferences.PrivilegeMode.fromKey(it.key)) }
+                )
+                AnimatedVisibility(visible = privilegeMode == AppPreferences.PrivilegeMode.ROOT, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                            .clickable(enabled = !isRootGranted) {
+                                scope.launch {
+                                    isRootGranted = com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager.checkAndRequestRoot()
+                                }
+                            }
+                    ) {
+                        Icon(
+                            imageVector = if (isRootGranted) Icons.Filled.CheckCircle else Icons.Outlined.AdminPanelSettings,
+                            contentDescription = null,
+                            tint = if (isRootGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = if (isRootGranted) "Root access granted" else "Root access not granted — tap to request",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isRootGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+        }
+        AnimatedVisibility(visible = privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Column {
-                var textState by remember(shizukuAuthKey) { mutableStateOf(shizukuAuthKey) }
-                val keyboardController = LocalSoftwareKeyboardController.current
-                var isFocused by remember { mutableStateOf(false) }
-                OutlinedTextField(
-                    value = textState,
-                    onValueChange = { textState = it },
-                    label = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auth_key)) },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).onFocusChanged { isFocused = it.isFocused },
-                    singleLine = true,
-                    visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = KeyboardType.Password, showKeyboardOnFocus = true),
-                    keyboardActions = KeyboardActions(onDone = { actions.setShizukuAuthKey(textState); keyboardController?.hide() })
-                )
                 ToggleListItem(
-                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_start_on_record),
-                    checked = shizukuStartOnRecord,
-                    onCheckedChange = { actions.setShizukuStartOnRecordEnabled(it) },
-                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_start_on_record_desc),
-                    icon = Icons.Outlined.PlayCircle,
-                    iconContainerColor = IconColorTeal
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auto_manage),
+                    checked = autoManageShizuku,
+                    onCheckedChange = { actions.setShizukuAutoManageEnabled(it) },
+                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auto_manage_desc),
+                    icon = Icons.Outlined.AdminPanelSettings,
+                    iconContainerColor = IconColorIndigo
                 )
-                ToggleListItem(
-                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_keep_alive),
-                    checked = shizukuKeepAlive,
-                    onCheckedChange = { actions.setShizukuKeepAliveEnabled(it) },
-                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_keep_alive_desc),
-                    icon = Icons.Outlined.Bolt,
-                    iconContainerColor = IconColorOrange
-                )
+                AnimatedVisibility(visible = autoManageShizuku, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+                    Column {
+                        var textState by remember(shizukuAuthKey) { mutableStateOf(shizukuAuthKey) }
+                        val keyboardController = LocalSoftwareKeyboardController.current
+                        var isFocused by remember { mutableStateOf(false) }
+                        OutlinedTextField(
+                            value = textState,
+                            onValueChange = { textState = it },
+                            label = { Text(com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_auth_key)) },
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).onFocusChanged { isFocused = it.isFocused },
+                            singleLine = true,
+                            visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = KeyboardType.Password, showKeyboardOnFocus = true),
+                            keyboardActions = KeyboardActions(onDone = { actions.setShizukuAuthKey(textState); keyboardController?.hide() })
+                        )
+                        ToggleListItem(
+                            label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_start_on_record),
+                            checked = shizukuStartOnRecord,
+                            onCheckedChange = { actions.setShizukuStartOnRecordEnabled(it) },
+                            description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_start_on_record_desc),
+                            icon = Icons.Outlined.PlayCircle,
+                            iconContainerColor = IconColorTeal
+                        )
+                        ToggleListItem(
+                            label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_keep_alive),
+                            checked = shizukuKeepAlive,
+                            onCheckedChange = { actions.setShizukuKeepAliveEnabled(it) },
+                            description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_shizuku_keep_alive_desc),
+                            icon = Icons.Outlined.Bolt,
+                            iconContainerColor = IconColorOrange
+                        )
+                    }
+                }
             }
         }
     }
@@ -1588,6 +1658,7 @@ private fun SettingsScreenPreview() {
             override fun triggerDebugAction(action: DebugAction) {}
             override fun exportLogs(uri: Uri) {}
             override fun getAppVersion(): String = "Version 3.0.0 (Mock)"
+            override fun setPrivilegeMode(mode: AppPreferences.PrivilegeMode) {}
             override fun setShizukuAutoManageEnabled(enabled: Boolean) {}
             override fun setShizukuStartOnRecordEnabled(enabled: Boolean) {}
             override fun setShizukuKeepAliveEnabled(enabled: Boolean) {}

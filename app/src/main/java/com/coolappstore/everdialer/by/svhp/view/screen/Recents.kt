@@ -1140,7 +1140,11 @@ fun CallLogFullContent(
                     showSpinner = true
                 }
             }
-            if (isLandscape) {
+            val recentsSettingsVer by prefs.settingsChanged.collectAsState()
+            val showMainSearchBar = remember(recentsSettingsVer) {
+                prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+            }
+            if (isLandscape && showMainSearchBar) {
                 com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
                     navigator = navigator,
                     modifier = Modifier.fillMaxWidth()
@@ -1225,7 +1229,17 @@ fun CallLogFullContent(
                 @Composable
                 fun StatCardItem(cardKey: String, delayMs: Long) {
                     when (cardKey) {
-                        "today" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Today"), totalToday.toString(), Icons.AutoMirrored.Filled.CallReceived, ColorBlue, Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.All) }
+                        "today" -> AnimatedStatCard(
+                            delayMs = delayMs,
+                            label = com.coolappstore.everdialer.by.svhp.controller.util.tr("Today"),
+                            value = totalToday.toString(),
+                            icon = Icons.AutoMirrored.Filled.CallReceived,
+                            iconTint = ColorBlue,
+                            modifier = Modifier.size(statCardSize),
+                            customIcon = { tint, size ->
+                                CrossedIncomingOutgoingIcon(tint = tint, size = size)
+                            }
+                        ) { viewModel.setFilter(CallLogFilter.All) }
                         "missed" -> AnimatedStatCard(
                             delayMs = delayMs,
                             label = com.coolappstore.everdialer.by.svhp.controller.util.tr("Missed"),
@@ -1463,7 +1477,11 @@ fun CallLogFullContent(
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                         // In landscape, stat cards and filter pills scroll with the list
-                        if (isLandscape) {
+                        val showMainSearchBar = prefs.getBoolean(
+                            com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR,
+                            true
+                        )
+                        if (isLandscape && showMainSearchBar) {
                             item(key = "search_bar_pill", contentType = "searchBar") {
                                 com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
                                     navigator = navigator,
@@ -1754,6 +1772,7 @@ private fun AnimatedStatCard(
     iconTint: Color,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    customIcon: (@Composable (tint: Color, size: androidx.compose.ui.unit.Dp) -> Unit)? = null,
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null
 ) {
@@ -1773,7 +1792,43 @@ private fun AnimatedStatCard(
                     onLongClick = onLongClick
                 )
         ) {
-            RivoStatCard(label = label, value = value, icon = icon, iconTint = iconTint, containerColor = containerColor, modifier = Modifier.fillMaxSize())
+            RivoStatCard(
+                label = label,
+                value = value,
+                icon = icon,
+                iconTint = iconTint,
+                containerColor = containerColor,
+                modifier = Modifier.fillMaxSize(),
+                customIcon = customIcon
+            )
         }
+    }
+}
+
+@Composable
+fun CrossedIncomingOutgoingIcon(
+    tint: Color,
+    size: androidx.compose.ui.unit.Dp
+) {
+    Box(
+        modifier = Modifier.size(size),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.ArrowUpward,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .size(size * 0.72f)
+                .offset(x = (-size * 0.16f), y = (-size * 0.08f))
+        )
+        Icon(
+            imageVector = Icons.Default.ArrowDownward,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .size(size * 0.72f)
+                .offset(x = size * 0.16f, y = size * 0.08f)
+        )
     }
 }

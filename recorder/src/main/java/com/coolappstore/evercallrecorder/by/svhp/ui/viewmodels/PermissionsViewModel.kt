@@ -14,8 +14,11 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
-
+import androidx.lifecycle.viewModelScope
+import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
+import com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager
+import kotlinx.coroutines.launch
 import com.coolappstore.evercallrecorder.by.svhp.onboarding.OnboardingStatus
 import com.coolappstore.evercallrecorder.by.svhp.system.openAppSettings
 import com.coolappstore.evercallrecorder.by.svhp.system.openShizukuManager
@@ -55,8 +58,17 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
         onPermissionGranted: () -> Unit
     ) {
         when {
-            !status.shizukuRunning           -> appContext.openShizukuManager()
-            !status.shizukuPermissionGranted -> ShizukuConnectionManager.requestPermission()
+            status.privilegeMode == AppPreferences.PrivilegeMode.ROOT && !status.rootGranted -> {
+                viewModelScope.launch {
+                    RootConnectionManager.checkAndRequestRoot()
+                    onPermissionGranted()
+                }
+                return
+            }
+            status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU && !status.shizukuRunning ->
+                appContext.openShizukuManager()
+            status.privilegeMode == AppPreferences.PrivilegeMode.SHIZUKU && !status.shizukuPermissionGranted ->
+                ShizukuConnectionManager.requestPermission()
             !status.notificationsGranted     -> requestRuntimePermission(Manifest.permission.POST_NOTIFICATIONS)
             !status.contactsGranted          -> requestRuntimePermission(Manifest.permission.READ_CONTACTS)
             !status.phoneStateGranted        -> requestRuntimePermission(Manifest.permission.READ_PHONE_STATE)

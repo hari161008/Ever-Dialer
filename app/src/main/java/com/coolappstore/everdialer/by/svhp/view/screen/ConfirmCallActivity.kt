@@ -9,6 +9,13 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,7 +32,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +46,7 @@ import coil.compose.AsyncImage
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
 import com.coolappstore.everdialer.by.svhp.view.theme.Rivo4Theme
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
@@ -220,6 +230,44 @@ private fun ConfirmCallDialogUi(
             ) { onDismiss() },
         contentAlignment = Alignment.Center
     ) {
+        val infiniteTransition = rememberInfiniteTransition(label = "confirmCallLive")
+        val rotClockwise by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(18000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "rotClockwise"
+        )
+        val rotCounterClockwise by infiniteTransition.animateFloat(
+            initialValue = 360f,
+            targetValue = 0f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(24000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "rotCounterClockwise"
+        )
+        val shapeScale by infiniteTransition.animateFloat(
+            initialValue = 0.94f,
+            targetValue = 1.08f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(2800, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "shapeScale"
+        )
+        val shapeAlpha by infiniteTransition.animateFloat(
+            initialValue = 0.08f,
+            targetValue = 0.16f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(2400, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "shapeAlpha"
+        )
+
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.88f)
@@ -230,42 +278,67 @@ private fun ConfirmCallDialogUi(
                 ) {},
             shape = dialogShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
             tonalElevation = 6.dp,
             shadowElevation = 16.dp
         ) {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 22.dp, vertical = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.18f),
+                                MaterialTheme.colorScheme.surfaceContainerHigh,
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.14f)
+                            )
+                        )
+                    )
             ) {
-                // Header badge
-                Surface(
-                    shape = badgeShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Call,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Confirm placing call"),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    }
-                }
+                // Live rotating Material Expressive background shapes
+                Box(
+                    modifier = Modifier
+                        .size(126.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 34.dp, y = (-34).dp)
+                        .graphicsLayer {
+                            rotationZ = rotClockwise
+                            scaleX = shapeScale
+                            scaleY = shapeScale
+                        }
+                        .clip(PfpShapeRegistry.Flower8.shape)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = shapeAlpha))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(74.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = (-10).dp, y = 10.dp)
+                        .graphicsLayer {
+                            rotationZ = rotCounterClockwise
+                        }
+                        .clip(PfpShapeRegistry.SoftStar8.shape)
+                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(102.dp)
+                        .align(Alignment.BottomStart)
+                        .offset(x = (-28).dp, y = 28.dp)
+                        .graphicsLayer {
+                            rotationZ = rotCounterClockwise
+                            scaleX = shapeScale
+                            scaleY = shapeScale
+                        }
+                        .clip(PfpShapeRegistry.Clover4.shape)
+                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = shapeAlpha))
+                )
 
-                Spacer(Modifier.height(20.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 22.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -352,7 +425,6 @@ private fun ConfirmCallDialogUi(
                                     shape = simChipShape,
                                     color = if (selectedSimSlot == 1) sim1Color else MaterialTheme.colorScheme.surfaceVariant,
                                     contentColor = if (selectedSimSlot == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    border = if (selectedSimSlot == 1) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                                     tonalElevation = if (selectedSimSlot == 1) 4.dp else 0.dp,
                                     modifier = Modifier.height(38.dp)
                                 ) {
@@ -374,7 +446,6 @@ private fun ConfirmCallDialogUi(
                                     shape = simChipShape,
                                     color = if (selectedSimSlot == 2) sim2Color else MaterialTheme.colorScheme.surfaceVariant,
                                     contentColor = if (selectedSimSlot == 2) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    border = if (selectedSimSlot == 2) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                                     tonalElevation = if (selectedSimSlot == 2) 4.dp else 0.dp,
                                     modifier = Modifier.height(38.dp)
                                 ) {
@@ -396,7 +467,6 @@ private fun ConfirmCallDialogUi(
                             Surface(
                                 shape = simChipShape,
                                 color = activeColor.copy(alpha = 0.15f),
-                                border = BorderStroke(1.5.dp, activeColor.copy(alpha = 0.45f)),
                                 modifier = Modifier.height(34.dp)
                             ) {
                                 Box(
@@ -471,6 +541,7 @@ private fun ConfirmCallDialogUi(
                         )
                     }
                 }
+            }
             }
         }
     }

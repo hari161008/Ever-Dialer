@@ -923,6 +923,9 @@ fun SmsScreen(
                 } else emptyList()
             }
 
+            val showMainSearchBar = remember(settingsVer) {
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+            }
             LazyColumn(
                 state = currentListState,
                 modifier = Modifier.fillMaxSize(),
@@ -930,13 +933,15 @@ fun SmsScreen(
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 if (useScrollableLandscapeHeader) {
-                    item(key = "sms_landscape_search_bar", contentType = "searchBar") {
-                        com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
-                            navigator = navigator,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 6.dp)
-                        )
+                    if (showMainSearchBar) {
+                        item(key = "sms_landscape_search_bar", contentType = "searchBar") {
+                            com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
+                                navigator = navigator,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 6.dp)
+                            )
+                        }
                     }
                     item(key = "sms_landscape_header_and_pills", contentType = "headerPills") {
                         Column(

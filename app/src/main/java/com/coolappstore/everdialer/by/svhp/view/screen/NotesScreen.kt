@@ -295,8 +295,12 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
+            val notesSettingsVer by prefs.settingsChanged.collectAsState()
+            val showMainSearchBar = remember(notesSettingsVer) {
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+            }
             if (notes.isEmpty()) {
-                if (isLandscape && !isSearchResultView) {
+                if (isLandscape && !isSearchResultView && showMainSearchBar) {
                     com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
                         navigator = navigator,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
@@ -330,7 +334,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
             } else {
                 val listState = rememberLazyListState()
                 ScrollHapticsEffect(listState = listState)
-                val listHeaderOffset = if (isLandscape) 1 else 0
+                val listHeaderOffset = if (isLandscape && !isSearchResultView && showMainSearchBar) 1 else 0
                 LaunchedEffect(matchedNote) {
                     matchedNote?.let { target ->
                         val index = notes.indexOfFirst { it.file.absolutePath == target.file.absolutePath }
@@ -343,7 +347,7 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (isLandscape && !isSearchResultView) {
+                    if (isLandscape && !isSearchResultView && showMainSearchBar) {
                         item(key = "search_bar_pill", contentType = "searchBar") {
                             com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
                                 navigator = navigator,

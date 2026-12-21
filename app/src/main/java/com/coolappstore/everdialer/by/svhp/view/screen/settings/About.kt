@@ -295,7 +295,7 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                     RivoSectionHeader(title = "Developer & Source")
                     RivoExpressiveCard {
                         RivoListItem(
-                            headline = "Made By Hari :)",
+                            headline = "Forked And Made By Hari :)",
                             supporting = "Project Lead & Maintainer · Forked & modified from RivoPhoneApp by Grinch_ · GNU GPLv3",
                             leadingIcon = Icons.Outlined.Person,
                             iconContainerColor = ColorBlue,

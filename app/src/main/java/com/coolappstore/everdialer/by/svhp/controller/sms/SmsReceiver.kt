@@ -42,6 +42,12 @@ class SmsReceiver : BroadcastReceiver() {
         const val SMS_CHANNEL_ID = "ever_sms_channel"
         const val SMS_NOTIFICATION_GROUP = "ever_dialer_sms_group"
         const val SMS_SUMMARY_NOTIF_ID = 3999
+        private val lastNotifSortTime = java.util.concurrent.atomic.AtomicLong(0L)
+
+        private fun nextSortTimestamp(): Long {
+            val now = System.currentTimeMillis()
+            return lastNotifSortTime.updateAndGet { prev -> maxOf(now, prev + 1L) }
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -529,6 +535,9 @@ class SmsReceiver : BroadcastReceiver() {
             )
         )
 
+        val sortTimestamp = nextSortTimestamp()
+        val sortKey = (Long.MAX_VALUE - sortTimestamp).toString().padStart(20, '0')
+
         val notificationBuilder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notif_sms)
             .setStyle(messagingStyle)
@@ -537,8 +546,9 @@ class SmsReceiver : BroadcastReceiver() {
             .setLargeIcon(avatarBitmap)
             .setContentTitle(displayName)
             .setContentText(message)
-            .setWhen(timestamp)
+            .setWhen(sortTimestamp)
             .setShowWhen(true)
+            .setSortKey(sortKey)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setGroup(SMS_NOTIFICATION_GROUP)
@@ -553,18 +563,23 @@ class SmsReceiver : BroadcastReceiver() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
-                val activeSmsCount = nm.activeNotifications.count {
-                    it.id != SMS_SUMMARY_NOTIF_ID && it.notification.group == SMS_NOTIFICATION_GROUP
+                val existingOtherSmsCount = nm.activeNotifications.count {
+                    it.id != SMS_SUMMARY_NOTIF_ID && it.id != notifId && it.notification.group == SMS_NOTIFICATION_GROUP
                 }
+                val activeSmsCount = existingOtherSmsCount + 1
                 if (activeSmsCount >= 2) {
                     val summary = NotificationCompat.Builder(context, channelId)
                         .setSmallIcon(R.drawable.ic_notif_sms)
                         .setContentTitle(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Messages"))
                         .setContentText(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$activeSmsCount new messages"))
+                        .setWhen(sortTimestamp)
+                        .setShowWhen(true)
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                         .setGroup(SMS_NOTIFICATION_GROUP)
                         .setGroupSummary(true)
                         .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+                        .setOnlyAlertOnce(true)
                         .setAutoCancel(true)
                         .setContentIntent(pendingIntent)
                         .build()

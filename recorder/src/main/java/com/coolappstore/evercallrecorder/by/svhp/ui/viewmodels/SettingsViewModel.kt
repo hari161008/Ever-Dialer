@@ -57,6 +57,7 @@ interface SettingsActions {
     fun triggerDebugAction(action: DebugAction)
     fun exportLogs(uri: android.net.Uri)
     fun getAppVersion(): String
+    fun setPrivilegeMode(mode: AppPreferences.PrivilegeMode)
     fun setShizukuAutoManageEnabled(enabled: Boolean)
     fun setShizukuStartOnRecordEnabled(enabled: Boolean)
     fun setShizukuKeepAliveEnabled(enabled: Boolean)
@@ -179,6 +180,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         AppCompatDelegate.setApplicationLocales(localeList)
         refresh()
     }
+    override fun setPrivilegeMode(mode: AppPreferences.PrivilegeMode) {
+        preferences.setPrivilegeMode(mode)
+        refresh()
+    }
+
     override fun setShizukuAutoManageEnabled(enabled: Boolean) { preferences.setShizukuAutoManageEnabled(enabled); refresh() }
     override fun setShizukuStartOnRecordEnabled(enabled: Boolean) { preferences.setShizukuStartOnRecordEnabled(enabled); refresh() }
     override fun setShizukuKeepAliveEnabled(enabled: Boolean) { preferences.setShizukuKeepAliveEnabled(enabled); refresh() }
@@ -238,15 +244,25 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      */
     override fun grantInCallServicePermission(onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val manager = com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager(appContext)
+            val isRootMode = preferences.isRootMode()
+            val shizukuManager = if (!isRootMode) {
+                com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager(appContext)
+            } else null
+            val rootManager = if (isRootMode) {
+                com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager(appContext)
+            } else null
             try {
-                if (!com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.isAvailable() ||
-                    !com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.hasPermission(appContext)
-                ) {
-                    onResult(false)
-                    return@launch
+                val service = if (rootManager != null) {
+                    rootManager.getShellService()
+                } else {
+                    if (!com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.isAvailable() ||
+                        !com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager.hasPermission(appContext)
+                    ) {
+                        onResult(false)
+                        return@launch
+                    }
+                    shizukuManager!!.getShellService()
                 }
-                val service = manager.getShellService()
                 val userId = android.os.Process.myUid() / 100000
 
                 service.grantAppOpByPackage(appContext.packageName, "MANAGE_ONGOING_CALLS", userId)
@@ -274,7 +290,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 AppLogger.e("SCR:SettingsViewModel", "Failed to grant MANAGE_ONGOING_CALLS via Shizuku", e)
                 onResult(false)
             } finally {
-                try { manager.unbind() } catch (_: Exception) {}
+                try { shizukuManager?.unbind() } catch (_: Exception) {}
+                try { rootManager?.unbind() } catch (_: Exception) {}
                 refresh()
             }
         }

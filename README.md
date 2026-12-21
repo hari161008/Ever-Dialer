@@ -49,64 +49,104 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 # 📱 Screenshots:
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/1.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/2.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/3.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/1.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/2.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/3.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/4.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/5.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/6.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/4.jpg" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/5.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/6.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/7.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/8.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/9.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/7.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/8.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/9.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/10.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/11.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/12.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/10.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/11.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/12.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/13.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/14.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/15.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/13.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/14.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/15.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/16.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/17.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/18.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/16.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/17.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/18.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/19.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/20.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/21.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/19.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/20.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/21.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/22.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/23.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/24.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/22.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/23.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/24.png" width="32%"/>
 </p>
 
 <p align="center">
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/25.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/26.png" width="32%"/>
-  <img src="https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ever%20Dialer/Screenshots/27.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/25.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/26.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/27.png" width="32%"/>
 </p>
 
-<br>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/28.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/29.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/30.png" width="32%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/31.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/32.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/33.png" width="32%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/34.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/35.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/36.png" width="32%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/37.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/38.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/39.png" width="32%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/40.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/41.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/42.png" width="32%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/43.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/44.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/45.png" width="32%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/46.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/47.png" width="32%"/>
+  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Ever%20Dialer/Screenshots/48.png" width="32%"/>
+</p>
 
 ---
 
-# Features of Ever Dialer & Ever SMS (419 + 🔥) .✦ ݁˖
+# Features of Ever Dialer & Ever SMS (422 + 🔥) .✦ ݁˖
 
 ### 1. 📞 Core Telephony & Call Placement <br><br>
 1. 📞 **Make & Receive Phone Calls** – Full-featured, reliable default phone dialer and call manager for Android.
@@ -668,6 +708,12 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 417. 🌸 **Deletion Scatter Particles (5 Styles & Send Burst)** – Shatter backspaced characters into *Dust*, *Snowflakes*, *Sakura Petals*, *Letters*, or *Falling Letters* with *Few/Normal/Many* density, *Fade Out*, and *Burst into Send Button*.
 418. 🌈 **Liquid Gliding Cursor, Rainbow Color, Selection & Trails** – Tune cursor speed, shapes, *Rainbow* color cycling, *Soft Blinking*, *Liquid Selection* highlight, and motion *Cursor Trails*.
 419. 📳 **Keystroke & Particle Deletion Haptic Feedback** – Subtle micro-vibrations synchronized with character entry animations and particle deletion bursts.
+---
+
+### 37. 🔐 Root Mode Call Recording & Expressive UI Refinements <br><br>
+420. 🔓 **Dual Call Recording Privilege Engine (Shizuku & Root Mode)** – Switch seamlessly between rootless Shizuku mode and direct Superuser Root mode (`libsu` `RootService`) in both Call Recording Settings and the onboarding Permissions screen.
+421. 💠 **Live Material Expressive Confirm Call Popup** – Borderless floating call confirmation dialog featuring continuously rotating Material 3 Expressive shapes and clean outline-free SIM chips.
+422. ↕️ **Staggered Dual-Arrow Today Call Log Card** – Updated Today summary stat card and Call Logs settings icon with staggered up/down incoming & outgoing call arrows.
 
 ---
 

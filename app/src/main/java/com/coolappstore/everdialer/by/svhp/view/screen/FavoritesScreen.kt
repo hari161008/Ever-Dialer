@@ -334,7 +334,10 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
             Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 if (favorites.isEmpty()) {
-                if (isLandscape) {
+                val showMainSearchBar = remember(settingsVer) {
+                    prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+                }
+                if (isLandscape && showMainSearchBar) {
                     com.coolappstore.everdialer.by.svhp.view.components.SearchBarPill(
                         navigator = navigator,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
@@ -393,6 +396,9 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                 val verticalSpacing = if (favoritesInList) 8.dp else gridGap
                 val horizontalSpacing = if (favoritesInList) 0.dp else gridGap
 
+                val showMainSearchBar = remember(settingsVer) {
+                    prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+                }
                 LazyVerticalGrid(
                     columns = gridColumns,
                     state = gridState,
@@ -403,7 +409,7 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
                     verticalArrangement = Arrangement.spacedBy(verticalSpacing),
                     horizontalArrangement = Arrangement.spacedBy(horizontalSpacing)
                 ) {
-                    if (isLandscape) {
+                    if (isLandscape && showMainSearchBar) {
                         item(
                             key = "search_bar_pill",
                             span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }

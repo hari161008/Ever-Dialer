@@ -400,7 +400,13 @@ fun ContactContent(
     )
     LaunchedEffect(Unit) { visible = true }
 
+    val contactListPrefs = koinInject<PreferenceManager>()
+    val contactListSettingsVer by contactListPrefs.settingsChanged.collectAsState()
+    val showMainSearchBar = remember(contactListSettingsVer) {
+        contactListPrefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+    }
     val showInlineLandscapeSearch = isLandscape &&
+        showMainSearchBar &&
         com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current == com.coolappstore.everdialer.by.svhp.StandaloneAppMode.NONE
 
     Column(modifier = Modifier.fillMaxSize().alpha(alpha)) {

@@ -108,6 +108,8 @@ class AppPreferences(private val context: Context) {
         const val RECORD_THIRD_PARTY_CALLS = false
         // Call detection defaults to the original, proven phone-state broadcast method.
         val CALL_DETECTION_MODE = CallDetectionMode.PhoneState.key
+        // Privilege mode: Shizuku (default, rootless) or Root (via libsu)
+        val PRIVILEGE_MODE = PrivilegeMode.SHIZUKU
         // Post-call file-actions notification (Open/Share/Delete) — on by default, purely additive.
         const val POST_RECORDING_FILE_ACTIONS_NOTIFICATION = true
     }
@@ -165,6 +167,7 @@ class AppPreferences(private val context: Context) {
         RECORD_THIRD_PARTY_CALLS("record_third_party_calls"),
         DISABLED_THIRD_PARTY_APPS("disabled_third_party_apps"),
         CALL_DETECTION_MODE("call_detection_mode"),
+        PRIVILEGE_MODE("privilege_mode"),
         POST_RECORDING_FILE_ACTIONS_NOTIFICATION("post_recording_file_actions_notification");
     }
 
@@ -237,6 +240,16 @@ class AppPreferences(private val context: Context) {
      * - [PASSWORD]  - An alphanumeric password chosen by the user.
      * - [BIOMETRIC] - The device's own fingerprint/face unlock, via [androidx.biometric].
      */
+    enum class PrivilegeMode(val key: String) {
+        SHIZUKU("shizuku"),
+        ROOT("root");
+
+        companion object {
+            fun fromKey(key: String?): PrivilegeMode =
+                entries.firstOrNull { it.key == key } ?: SHIZUKU
+        }
+    }
+
     enum class AppLockMethod(val key: String) {
         NONE("none"), PIN("pin"), PASSWORD("password"), BIOMETRIC("biometric");
         companion object {
@@ -573,6 +586,13 @@ class AppPreferences(private val context: Context) {
         setString(Key.CALL_DETECTION_MODE, mode.key)
         com.coolappstore.evercallrecorder.by.svhp.services.call.CallRecordingComponentGuard.sync(context)
     }
+
+    // ── Privilege Mode (Shizuku vs Root) ─────────────────────────────────────
+    fun getPrivilegeMode(): PrivilegeMode =
+        PrivilegeMode.fromKey(getString(Key.PRIVILEGE_MODE, DefaultsValue.PRIVILEGE_MODE.key))
+    fun setPrivilegeMode(mode: PrivilegeMode) = setString(Key.PRIVILEGE_MODE, mode.key)
+    fun isRootMode(): Boolean = getPrivilegeMode() == PrivilegeMode.ROOT
+    fun isShizukuMode(): Boolean = getPrivilegeMode() == PrivilegeMode.SHIZUKU
 
     // ── Post-call file actions notification (Open/Share/Delete) ────────────
     fun isPostRecordingFileActionsNotificationEnabled() =

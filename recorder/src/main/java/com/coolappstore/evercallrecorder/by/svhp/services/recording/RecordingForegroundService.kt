@@ -21,6 +21,7 @@ import com.coolappstore.evercallrecorder.by.svhp.R
 import com.coolappstore.evercallrecorder.by.svhp.data.AppPreferences
 import com.coolappstore.evercallrecorder.by.svhp.data.call.EnrichedCallData
 import com.coolappstore.evercallrecorder.by.svhp.data.recording.RecordingFailure
+import com.coolappstore.evercallrecorder.by.svhp.integrations.root.RootConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.integrations.shizuku.ShizukuConnectionManager
 import com.coolappstore.evercallrecorder.by.svhp.utils.AppLogger
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +73,7 @@ class RecordingForegroundService : Service() {
 
     // ── Dependencies ──────────────────────────────────────────────────────────
     private lateinit var shizukuManager: ShizukuConnectionManager
+    private lateinit var rootManager: RootConnectionManager
 
     private lateinit var appPreferences: AppPreferences
 
@@ -125,6 +127,14 @@ class RecordingForegroundService : Service() {
             // Handle cleanup if the service dies during recording
             if (_serviceState.value.isRecordingActive) {
                 notificationHelper.showErrorNotification(getString(R.string.recording_error_shizuku_disconnected_unexpectedly))
+                stopRecordingSessionAndService()
+            }
+        }
+
+        rootManager = RootConnectionManager(this) {
+            AppLogger.w( "Received callback from RootConnectionManager: Root service disconnected unexpectedly. Stopping recording service...")
+            if (_serviceState.value.isRecordingActive) {
+                notificationHelper.showErrorNotification(getString(R.string.recording_error_root_disconnected_unexpectedly))
                 stopRecordingSessionAndService()
             }
         }
@@ -229,27 +239,44 @@ class RecordingForegroundService : Service() {
                 val sessionMetadata = currentMeta
                 _serviceState.update { RecordingServiceState.Starting(sessionMetadata) }
 
-                // If enabled in the user preferences, we try to start the Shizuku as we are now starting the recording.
-                tryStartShizukuServer()
+                val isRootMode = appPreferences.isRootMode()
+                if (!isRootMode) {
+                    // If enabled in the user preferences, we try to start the Shizuku as we are now starting the recording.
+                    tryStartShizukuServer()
+                }
 
                 startSessionJob?.cancel()
                 startSessionJob = serviceScope.launch {
                     try {
-                        // Wait for Shizuku server to be available
-                        ShizukuConnectionManager.waitForServer()
-                        val service = shizukuManager.getShellService()
+                        val service = if (isRootMode) {
+                            rootManager.getShellService()
+                        } else {
+                            // Wait for Shizuku server to be available
+                            ShizukuConnectionManager.waitForServer()
+                            shizukuManager.getShellService()
+                        }
                         shellService = service // update local ref
                         startNewRecordingSession(service, currentMeta)
-                    } catch (e: SecurityException) { // Shizuku permission not granted
-                        AppLogger.e( "Shizuku permission was denied / not granted", e)
-                        notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_permission_denied))
+                    } catch (e: SecurityException) {
+                        if (isRootMode) {
+                            AppLogger.e("Root permission was denied / device not rooted", e)
+                            notificationHelper.showErrorNotification(getString(R.string.recording_root_permission_denied))
+                        } else {
+                            AppLogger.e("Shizuku permission was denied / not granted", e)
+                            notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_permission_denied))
+                        }
                         stopRecordingSessionAndService()
-                    } catch (e: Exception) { // Shizuku not running or other binding connection errors
+                    } catch (e: Exception) {
                         // Don't catch coroutine cancellations, they are used for cleanup. This creates a false error notification when everything's fine.
                         if (e is CancellationException) throw e
 
-                        AppLogger.e( "Failed to perform ShellService binding with Shizuku. Ensure it is running, else look at error related to failed binding.", e)
-                        notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_not_started) + "\nLocalized: " + e.localizedMessage)
+                        if (isRootMode) {
+                            AppLogger.e("Failed to bind RootShellService. Ensure root access is granted.", e)
+                            notificationHelper.showErrorNotification(getString(R.string.recording_root_failed) + "\nLocalized: " + e.localizedMessage)
+                        } else {
+                            AppLogger.e("Failed to perform ShellService binding with Shizuku. Ensure it is running, else look at error related to failed binding.", e)
+                            notificationHelper.showErrorNotification(getString(R.string.recording_shizuku_not_started) + "\nLocalized: " + e.localizedMessage)
+                        }
                         stopRecordingSessionAndService()
                     } finally {
                         _serviceState.update { currentState ->
@@ -269,7 +296,7 @@ class RecordingForegroundService : Service() {
                 serviceScope.launch {
                     // If enabled in the user preferences, we try to start the Shizuku server as early as possible (in the standby state, RINGING/OUTGOING),
                     // increasing the chance it's ready by the time we need it. But this means Shizuku will be running without the user starting the recording yet.
-                    if (!appPreferences.isShizukuStartOnRecordEnabled()) {
+                    if (!appPreferences.isRootMode() && !appPreferences.isShizukuStartOnRecordEnabled()) {
                         tryStartShizukuServer()
                     }
                     AppLogger.i( "Entered standby for ${currentMeta?.direction} call")
@@ -333,7 +360,8 @@ class RecordingForegroundService : Service() {
         overlayController.hideOverlay()
         stopRecordingSessionAndService()
         shizukuManager.unbind()
-        if (appPreferences.isShizukuAutoManageEnabled() && !appPreferences.isShizukuKeepAliveEnabled()) {
+        rootManager.unbind()
+        if (!appPreferences.isRootMode() && appPreferences.isShizukuAutoManageEnabled() && !appPreferences.isShizukuKeepAliveEnabled()) {
             ShizukuConnectionManager.stopServer(this, appPreferences.getShizukuAuthKey())
         }
         super.onDestroy()

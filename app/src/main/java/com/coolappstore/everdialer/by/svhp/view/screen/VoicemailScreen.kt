@@ -462,7 +462,8 @@ fun VoicemailScreen(
                                     ),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    if (isLandscape) {
+                                    val showMainSearchBar = prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+                                    if (isLandscape && showMainSearchBar) {
                                         item(key = "search_bar_pill", contentType = "searchBar") {
                                             SearchBarPill(
                                                 navigator = navigator,

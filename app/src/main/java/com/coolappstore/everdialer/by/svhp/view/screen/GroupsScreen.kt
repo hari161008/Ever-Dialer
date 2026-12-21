@@ -315,6 +315,10 @@ fun GroupsScreen(
             },
             containerColor = MaterialTheme.colorScheme.surface
         ) { innerPadding ->
+            val groupsSettingsVer by prefs.settingsChanged.collectAsState()
+            val showMainSearchBar = remember(groupsSettingsVer) {
+                prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+            }
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -322,7 +326,7 @@ fun GroupsScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (isLandscape) {
+                if (isLandscape && showMainSearchBar) {
                     item(key = "search_bar_pill", contentType = "searchBar") {
                         SearchBarPill(
                             navigator = navigator,

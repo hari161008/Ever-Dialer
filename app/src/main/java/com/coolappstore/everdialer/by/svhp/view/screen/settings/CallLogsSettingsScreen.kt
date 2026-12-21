@@ -261,12 +261,19 @@ fun CallLogsSettingsScreen(
                                             .padding(horizontal = 16.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(
-                                            imageVector = option.icon,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                        if (itemKey == "today") {
+                                            com.coolappstore.everdialer.by.svhp.view.screen.CrossedIncomingOutgoingIcon(
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                size = 18.dp
+                                            )
+                                        } else {
+                                            Icon(
+                                                imageVector = option.icon,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                         Spacer(Modifier.width(10.dp))
                                         Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(option.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                         Checkbox(

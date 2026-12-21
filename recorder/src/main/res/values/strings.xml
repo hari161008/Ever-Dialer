@@ -99,6 +99,14 @@
     <string name="permission_shizuku_description">Required to start the audio recording (ShellService) with scrcpy.</string>
     <string name="permission_shizuku_not_running">Not running</string>
     <string name="permission_shizuku_open">Open Shizuku</string>
+    <string name="permission_root_label" translatable="false">Root Access</string>
+    <string name="permission_root_description">Required to start the audio recording service with Superuser (Root) privileges.</string>
+    <string name="permission_root_not_granted">Not granted</string>
+    <string name="permission_mode_title">Privilege Mode</string>
+    <string name="permission_mode_shizuku">Shizuku Mode</string>
+    <string name="permission_mode_shizuku_desc">Rootless via Shizuku</string>
+    <string name="permission_mode_root">Root Mode</string>
+    <string name="permission_mode_root_desc">Requires rooted device</string>
 
     <!-- Settings Screen: Section Titles -->
     <string name="settings_section_about">About</string>
@@ -121,6 +129,11 @@
     <string name="settings_accent_color_hex">Hex Code</string>
 
     <!-- Settings Screen: Security Section -->
+    <string name="settings_privilege_mode">Privilege Mode</string>
+    <string name="settings_privilege_mode_shizuku">Shizuku</string>
+    <string name="settings_privilege_mode_shizuku_desc">Use Shizuku for rootless call recording</string>
+    <string name="settings_privilege_mode_root">Root (Superuser)</string>
+    <string name="settings_privilege_mode_root_desc">Use root access directly without Shizuku</string>
     <string name="settings_shizuku_auto_manage">Manage Shizuku</string>
     <string name="settings_shizuku_auto_manage_desc">Automatically start and stop Shizuku</string>
     <string name="settings_shizuku_auth_key">Shizuku Intents Auth Key</string>
@@ -327,6 +340,10 @@
     <string name="recording_shizuku_not_started">Shizuku-Server process is stopped. Please start Shizuku and ensure it is always able to run when the app wants to record audio.</string>
     <string name="recording_shizuku_permission_denied">Please allow the application to use Shizuku. Permission was denied.</string>
     <string name="recording_shizuku_auth_key_missing">Shizuku Intents authentication key is missing. Please enter it in the app settings.</string>
+    <!-- Recording Service: Errors Root -->
+    <string name="recording_error_root_disconnected_unexpectedly">Root service disconnected unexpectedly, causing the recording process to stop.</string>
+    <string name="recording_root_permission_denied">Root permission was denied or device is not rooted. Please grant Superuser access.</string>
+    <string name="recording_root_failed">Failed to start the root recording service. Please ensure Superuser access is granted.</string>
 
     <!-- Ported from ShizuCallRecorder -->
     <string name="a11y_overlay_action_pause">Pause recording</string>

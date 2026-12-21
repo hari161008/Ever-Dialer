@@ -821,7 +821,8 @@ fun RivoStatCard(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    iconTint: Color = MaterialTheme.colorScheme.primary
+    iconTint: Color = MaterialTheme.colorScheme.primary,
+    customIcon: (@Composable (tint: Color, size: androidx.compose.ui.unit.Dp) -> Unit)? = null
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVer by prefs.settingsChanged.collectAsState()
@@ -926,12 +927,17 @@ fun RivoStatCard(
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = iconContentColor,
-                            modifier = Modifier.size(20.dp * iconSizeScale * cardScale)
-                        )
+                        val iconSize = 20.dp * iconSizeScale * cardScale
+                        if (customIcon != null) {
+                            customIcon(iconContentColor, iconSize)
+                        } else {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = iconContentColor,
+                                modifier = Modifier.size(iconSize)
+                            )
+                        }
                     }
                 }
 
