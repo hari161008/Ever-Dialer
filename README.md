@@ -30,7 +30,7 @@ If you liked any of my apps, a Donation using UPI (INR) or Buy Me A Coffee ($) i
 # 📦 Latest Releases
 GitHub: [Download](https://github.com/hari161008/Ever-Dialer/releases) ⬇️
 
-Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlasting.projects.by.svhp.play) ⬇️
+Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlasting.projects.by.svhp.play) ⬇️ [NOTE: **Call Recording** IS NOT IN PLAYSTORE VERSION, ITS THERE ONLY IN GITHUB VERSION]
 
 <br>
 
