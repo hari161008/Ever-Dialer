@@ -13,8 +13,8 @@ android {
         applicationId = "com.coolappstore.everdialer.by.svhp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "16.0.0"
+        versionCode = 20
+        versionName = "17.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -78,7 +78,7 @@ android {
             dimension "distribution"
             applicationId "com.everlasting.projects.by.svhp.play"
             targetSdk = 36
-            versionCode = 31
+            versionCode = 32
         }
     }
 
