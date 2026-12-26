@@ -27,5 +27,6 @@ rootProject.name = "Pdialer"
 include ':app'
 include ':recorder'
 include ':networkswitch'
+include ':ghostmode'
 include ':hiddenapi'
 include ':android-framework-hidden-stubs'

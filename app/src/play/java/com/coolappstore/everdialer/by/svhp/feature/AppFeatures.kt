@@ -12,6 +12,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.RecordingItem
 object AppFeatures {
     val isCallRecorderAvailable: Boolean = false
     val isNetworkSwitchAvailable: Boolean = false
+    val isGhostModeAvailable: Boolean = false
     val isVolumeDndAvailable: Boolean = false
     val isUpdaterAvailable: Boolean = true
     val showAndroid14WelcomeDialog: Boolean = false
@@ -70,6 +71,9 @@ object AppFeatures {
 
     fun isNetworkSwitchNotificationsEnabled(context: Context): Boolean = false
     fun setNetworkSwitchNotificationsEnabled(context: Context, enabled: Boolean) {}
+
+    fun isGhostModeStatusNotificationEnabled(context: Context): Boolean = false
+    fun setGhostModeStatusNotificationEnabled(context: Context, enabled: Boolean) {}
 
     fun checkUpdatesAndNotify(context: Context) {
         try {
@@ -218,4 +222,65 @@ object AppFeatures {
             navigator = navigator
         )
     }
+
+    @Composable
+    fun GhostModeHubHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenPresets: () -> Unit,
+        onOpenSchedules: () -> Unit,
+        onOpenSettings: () -> Unit,
+        onOpenDiagnostics: () -> Unit,
+        onOpenLog: () -> Unit,
+        onOpenStats: () -> Unit
+    ) {}
+
+    @Composable
+    fun GhostModePresetsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenLog: () -> Unit
+    ) {}
+
+    @Composable
+    fun GhostModeSchedulesHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        addTrigger: Int
+    ) {}
+
+    @Composable
+    fun GhostModeSettingsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenSchedules: () -> Unit,
+        onOpenDiagnostics: () -> Unit,
+        onOpenLog: () -> Unit,
+        onOpenStats: () -> Unit,
+        onOpenAbout: () -> Unit
+    ) {}
+
+    @Composable
+    fun GhostModeDiagnosticsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenLog: () -> Unit
+    ) {}
+
+    @Composable
+    fun GhostModeLogHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp
+    ) {}
+
+    @Composable
+    fun GhostModeLogActions(
+        onCopy: (String) -> Unit
+    ): Pair<Boolean, Pair<() -> Unit, () -> Unit>> = false to ({} to {})
+
+    @Composable
+    fun GhostModeStatsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp
+    ) {}
 }

@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_presets">الإعدادات المسبقة</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Common actions -->
+    <string name="action_allow">سماح</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_change">تغيير</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_duplicate">تكرار</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_enable">تفعيل</string>
+    <string name="action_get_shizuku">تنزيل Shizuku</string>
+    <string name="action_grant">منح الوصول</string>
+    <string name="action_import">استيراد</string>
+    <string name="action_later">لاحقاً</string>
+    <string name="action_more">المزيد من الخيارات</string>
+    <string name="action_ok">حسناً</string>
+    <string name="action_open_log">فتح السجلّ</string>
+    <string name="action_open_release">فتح الإصدار</string>
+    <string name="action_open_shizuku">فتح Shizuku</string>
+    <string name="action_reapply">إعادة التطبيق</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_turn_off">إيقاف</string>
+
+    <!-- Values -->
+    <string name="value_off">متوقّف</string>
+    <string name="value_allowed">مسموح</string>
+    <string name="value_unrestricted">غير مقيّد</string>
+
+    <!-- Durations -->
+    <string name="duration_days_hours">%1$d ي %2$d س</string>
+    <string name="duration_hours_minutes">%1$d س %2$d د</string>
+    <string name="duration_minutes">%1$d د</string>
+    <string name="duration_less_than_minute">أقل من دقيقة</string>
+
+    <!-- Home -->
+    <string name="status_title_on">أنت غير متاح</string>
+    <string name="status_title_off">أنت متاح</string>
+    <string name="status_title_busy">جارٍ التطبيق…</string>
+    <string name="status_subtitle_on">يسمع المتّصلون «المشترك غير متاح»، وتستمر بيانات الجوّال في العمل.</string>
+    <string name="status_subtitle_off">تعمل المكالمات وبيانات الجوّال كالمعتاد. اضغط على الشبح للتخفّي.</string>
+    <string name="status_subtitle_no_access">يحتاج Ghost Mode إلى Shizuku أو root لتغيير إعدادات المودم.</string>
+    <string name="chip_active_for">مفعّل منذ %1$s</string>
+    <string name="backend_root">Root</string>
+    <string name="backend_shizuku">Shizuku</string>
+    <string name="backend_none">بلا وصول</string>
+    <string name="backend_no_permission">يحتاج إلى إذن</string>
+    <string name="home_preset_label">إعداد مسبق</string>
+    <string name="tile_sim">SIM</string>
+    <string name="tile_schedule">الجدول الزمني</string>
+    <string name="tile_today">اليوم</string>
+    <string name="tile_diagnostics">التشخيص</string>
+    <string name="tile_diagnostics_value">فحص الحالة</string>
+
+    <!-- Alerts -->
+    <string name="alert_reapply_title">ألغت إعادة التشغيل جزءاً من إعدادات Ghost Mode</string>
+    <string name="alert_reapply_text">لا تستمر بعض الأوامر بعد إعادة التشغيل، لذا قد تصلك المكالمات مجدداً. أعِد تطبيق الوضع أو أوقِفه لاستعادة إعداداتك العادية.</string>
+    <string name="alert_access_title">إعداد الوصول</string>
+    <string name="alert_access_not_installed">ينفّذ Ghost Mode أوامر shell الهاتفية. نزّل Shizuku من GitHub (دون الحاجة إلى root) أو امنح صلاحيات root في KernelSU / Magisk / APatch.</string>
+    <string name="alert_shizuku_stopped_title">Shizuku لا يعمل</string>
+    <string name="alert_shizuku_stopped_text">شغّل Shizuku عبر تصحيح الأخطاء اللاسلكي، ثم عُد إلى هنا.</string>
+    <string name="alert_shizuku_permission_title">السماح بالوصول في Shizuku</string>
+    <string name="alert_shizuku_permission_text">يحتاج Ghost Mode إلى إذن في Shizuku لتنفيذ الأوامر. إذا لم يظهر طلب الإذن، ففعّل Ghost Mode في Shizuku ← التطبيقات المصرّح لها.</string>
+    <string name="alert_update_title">يتوفّر الإصدار &#x2066;%1$s&#x2069;</string>
+    <string name="alert_update_text">نُشر إصدار جديد على GitHub.</string>
+    <string name="alert_alarms_title">المنبّهات الدقيقة غير مسموح بها</string>
+    <string name="alert_alarms_text">قد يتأخّر تشغيل الجدول الزمني ومؤقّت الإيقاف التلقائي بضع دقائق.</string>
+    <string name="alert_battery_title">العمل في الخلفية مقيّد</string>
+    <string name="alert_battery_text">قد يؤخّر تحسين البطارية الجدول الزمني والمؤقّت. اسمح بالاستخدام غير المقيّد في الخلفية.</string>
+
+    <!-- Timer -->
+    <string name="timer_title">الإيقاف التلقائي</string>
+    <string name="timer_hint">إيقاف Ghost Mode تلقائياً بعد:</string>
+    <string name="timer_armed">يتوقّف عند &#x2068;%1$s&#x2069; · بعد %2$s</string>
+    <string name="timer_cancel">إلغاء المؤقّت</string>
+    <string name="timer_30m">30 دقيقة</string>
+    <string name="timer_1h">ساعة واحدة</string>
+    <string name="timer_2h">ساعتان</string>
+    <string name="timer_morning">حتى 8:00</string>
+
+    <!-- SIM -->
+    <string name="sim_sheet_title">شرائح SIM</string>
+    <string name="sim_sheet_subtitle">اختر شريحة SIM التي ستصبح غير متاحة.</string>
+    <string name="sim_all">كل شرائح SIM</string>
+    <string name="sim_1">SIM 1</string>
+    <string name="sim_2">SIM 2</string>
+    <string name="sim_all_desc">تُحجب المكالمات الواردة إلى جميع الأرقام</string>
+    <string name="sim_slot_empty">&#x2066;SIM %1$d&#x2069; (فارغ)</string>
+    <string name="sim_still_reachable_desc">لا تزال متاحة: &#x2068;%1$s&#x2069;</string>
+    <string name="sim_this_blocked_desc">تُحجب المكالمات الواردة إلى هذه الشريحة</string>
+    <string name="sim_nothing_to_block_desc">لا يوجد ما يُحجب، لا توجد شريحة SIM</string>
+    <string name="sim_slot_shared_carrier">&#x2068;%1$s&#x2069; (&#x2066;SIM %2$d&#x2069;)</string>
+    <string name="sim_label_spoken">&#x2068;%1$s&#x2069;، منفذ &#x2066;SIM %2$d&#x2069;</string>
+    <string name="sim_all_one_desc">توجد شريحة واحدة فقط: تُحجب المكالمات الواردة إليها</string>
+
+    <!-- Schedule -->
+    <string name="schedule_title">الجدول الزمني</string>
+    <string name="schedule_subtitle">التشغيل والإيقاف تلقائياً في الأيام التي تختارها</string>
+    <string name="schedule_from">من</string>
+    <string name="schedule_to">إلى</string>
+    <string name="schedule_summary">سيعمل Ghost Mode لمدة %1$s كل يوم.</string>
+    <string name="schedule_empty_window">وقتا البدء والانتهاء متطابقان — اختر وقتاً مختلفاً.</string>
+    <string name="schedule_hint">إذا كان الهاتف مطفأً عند وقت البدء، فسيعمل الوضع فور تشغيل الهاتف. أمّا الوضع الذي تشغّله يدوياً فلا توقِفه إعادة التشغيل أبداً.</string>
+    <string name="schedule_every_day">كل يوم</string>
+    <string name="schedule_weekdays">أيام العمل</string>
+    <string name="schedule_weekends">عطلة نهاية الأسبوع</string>
+    <string name="schedule_summary_days">سيعمل Ghost Mode لمدة %1$s في: %2$s.</string>
+    <string name="schedule_no_days">اختر يوماً واحداً على الأقل.</string>
+    <string name="schedule_overnight_hint">تنتمي الفترة التي تتجاوز منتصف الليل إلى يوم بدايتها: الجمعة 23:00 – 08:00 تشمل صباح السبت أيضاً.</string>
+
+    <!-- Presets -->
+    <string name="presets_title">الإعدادات المسبقة</string>
+    <string name="presets_subtitle">مجموعات أوامر لمختلف الهواتف. ابدأ بالإعداد «شامل».</string>
+    <string name="presets_new">إعداد مسبق جديد</string>
+    <string name="presets_import">استيراد من ملف</string>
+    <string name="presets_export">تصدير الإعدادات المسبقة المخصّصة</string>
+    <string name="presets_locked_title">Ghost Mode مفعّل</string>
+    <string name="presets_locked_text">أوقِفه لتبديل الإعدادات المسبقة — فالإعداد المسبق النشط مطلوب لاستعادة إعداداتك.</string>
+    <string name="preset_builtin">مدمج</string>
+    <string name="preset_custom">مخصّص</string>
+    <string name="preset_show_commands">الأوامر</string>
+    <string name="preset_hide_commands">إخفاء</string>
+    <string name="preset_on_commands">التشغيل</string>
+    <string name="preset_off_commands">الإيقاف</string>
+    <string name="preset_copy_suffix">(نسخة)</string>
+    <string name="preset_delete_title">حذف الإعداد المسبق؟</string>
+    <string name="preset_delete_text">سيُحذف «&#x2068;%1$s&#x2069;». لا يمكن التراجع عن هذا الإجراء.</string>
+
+    <string name="preset_universal_title">شامل</string>
+    <string name="preset_universal_desc">يُنصح به أولاً. يعطّل IMS (VoLTE) عبر أوامر shell الهاتفية، ويقفل المودم على LTE، ويُوقف خدمة IMS التي يكتشفها على جهازك. يُستعاد كل شيء عند إيقاف الوضع.</string>
+    <string name="preset_stock_title">Android الخام / Pixel</string>
+    <string name="preset_stock_desc">مجموعة مختصرة: إيقاف IMS مع قصر أنواع الشبكات على LTE فقط. تعمل على أجهزة Pixel وMotorola وNothing ومعظم أنظمة &#x2066;Android 12+&#x2069; القريبة من الخام.</string>
+    <string name="preset_xiaomi_title">Xiaomi HyperOS / MIUI</string>
+    <string name="preset_xiaomi_desc">الأوامر نفسها المستخدمة في «Android الخام». قائمة الشبكة المخفية مقفلة في HyperOS، لكنّ أوامر shell الهاتفية لا تزال تعمل.</string>
+    <string name="preset_samsung_title">Samsung One UI</string>
+    <string name="preset_samsung_desc">يُوقف VoLTE ومكالمات الفيديو ومكالمات Wi-Fi باستخدام مفاتيح Samsung الخاصة، ويقفل الشبكة على LTE. لدى شركات الاتصالات التي تشترط VoLTE (مثل Jio)، يفصل Ghost Mode أيضاً ارتباط خدمة IMS من Samsung حتى إعادة التشغيل التالية. ولا يعطّل تطبيق IMS أبداً، إذ تسبّب ذلك في إعادة تشغيل بعض هواتف Samsung.</string>
+    <string name="preset_oneplus_title">OnePlus / OxygenOS</string>
+    <string name="preset_oneplus_desc">أوامر AOSP بالإضافة إلى تعطيل خدمة IMS من Qualcomm (org.codeaurora.ims) أو MediaTek (com.mediatek.ims). تمّ التحقّق منه على OnePlus 13.</string>
+    <string name="preset_vivo_title">vivo / iQOO</string>
+    <string name="preset_vivo_desc">نهج OnePlus نفسه لأنظمة OriginOS / Funtouch OS. غير مؤكّد على جميع الطرازات — جرّب الإعداد «شامل» إذا لم يعمل.</string>
+    <string name="preset_legacy_title">Android 9–11</string>
+    <string name="preset_legacy_desc">للهواتف التي تفتقر إلى أوامر Android 12 الهاتفية: يضبط preferred_network_mode على LTE فقط ويبدّل وضع الطيران لتطبيقه. تتجاهله بعض الأنظمة.</string>
+
+    <!-- Preset editor & import -->
+    <string name="editor_title_new">إعداد مسبق جديد</string>
+    <string name="editor_title_edit">تعديل الإعداد المسبق</string>
+    <string name="editor_field_title">الاسم</string>
+    <string name="editor_field_description">الوصف</string>
+    <string name="editor_field_on">أوامر التشغيل</string>
+    <string name="editor_field_off">أوامر الإيقاف</string>
+    <string name="editor_field_capture">أمر قراءة قناع الشبكة (اختياري)</string>
+    <string name="editor_one_per_line">أمر shell واحد في كل سطر</string>
+    <string name="editor_capture_hint">يُحفظ ناتجه قبل التشغيل ويحلّ محلّ {{SAVED_MASK}}</string>
+    <string name="editor_placeholders_title">العناصر النائبة</string>
+    <string name="editor_placeholders_text">يحلّ منفذ SIM المحدّد محلّ «&#x2066;-s 0&#x2069;» (يُنفّذ الأمر مرّةً لكلّ منفذ).\n{{SAVED_MASK}} — قناع الشبكة المحفوظ قبل تشغيل الوضع.\n{{IMS_PACKAGES}} — حزم خدمة IMS التي تستخدمها شرائح SIM المحدّدة حالياً.\n\nتُستعاد القيم الأصلية لمفاتيح «settings put» والحزم المعطّلة عبر «pm disable-user» تلقائياً عند إيقاف الوضع.</string>
+    <plurals name="import_title">
+        <item quantity="zero">لا توجد إعدادات مسبقة للاستيراد</item>
+        <item quantity="one">استيراد إعداد مسبق واحد؟</item>
+        <item quantity="two">استيراد إعدادين مسبقين؟</item>
+        <item quantity="few">استيراد %1$d إعدادات مسبقة؟</item>
+        <item quantity="many">استيراد %1$d إعداداً مسبقاً؟</item>
+        <item quantity="other">استيراد %1$d إعداد مسبق؟</item>
+    </plurals>
+    <string name="import_warning">ستُنفّذ هذه الأوامر بصلاحيات shell أو root. لا تستورد إعدادات مسبقة إلا من أشخاص تثق بهم.</string>
+
+    <!-- Messages -->
+    <string name="message_busy">لا تزال الأوامر قيد التنفيذ — يُرجى الانتظار.</string>
+    <string name="message_not_ready">بلا وصول: شغّل Shizuku أو امنح صلاحية root.</string>
+    <string name="message_no_preset">لم يُعثر على الإعداد المسبق المحدّد.</string>
+    <string name="message_all_failed">فشلت الأوامر — لم يتغيّر شيء.</string>
+    <string name="message_partial_on">Ghost Mode مفعّل، لكنّ بعض الأوامر فشلت.</string>
+    <string name="message_volte_forced">Ghost Mode مفعّل، لكنّ شركة الاتصالات تُبقي VoLTE قيد التشغيل، لذا قد تصلك المكالمات.</string>
+    <string name="alert_volte_forced_title">قد تصلك المكالمات</string>
+    <string name="alert_volte_forced_text">تُبقي شركة الاتصالات VoLTE قيد التشغيل، ولا تزال خدمة IMS من Samsung مرتبطة، لذا قد تصلك المكالمات عبر VoLTE.</string>
+    <string name="alert_volte_forced_blocked_text">تُبقي شركة الاتصالات VoLTE قيد التشغيل، لذا قد تصلك المكالمات. لم يعُد Ghost Mode يفصل ارتباط خدمة IMS من Samsung على هذا الهاتف لأنك ذكرتَ أنّه أُعيد تشغيله من تلقاء نفسه مرّةً بينما كان الارتباط مفصولاً. إذا لم يكن هذا ما حدث، فاضغط «إعادة المحاولة».</string>
+    <string name="alert_volte_forced_blocked_for_good_text">تُبقي شركة الاتصالات VoLTE قيد التشغيل، لذا قد تصلك المكالمات. أُعيد تشغيل هذا الهاتف من تلقاء نفسه مرّتين بينما كان ارتباط خدمة IMS من Samsung مفصولاً، لذا لم يعُد Ghost Mode يفصله هنا.</string>
+    <string name="alert_check_calls_title">تأكّد من حجب المكالمات</string>
+    <string name="alert_check_calls_text">تُبقي شركة الاتصالات VoLTE قيد التشغيل، لذا فصل Ghost Mode ارتباط خدمة IMS من Samsung حتى إعادة التشغيل التالية. اتّصل بهاتفك من هاتف آخر مع إيقاف Wi-Fi. إن لم يرنّ، فاضغط «المكالمات محجوبة» ولن تظهر هذه الرسالة مجدداً.</string>
+    <string name="action_calls_blocked">المكالمات محجوبة</string>
+    <string name="action_retry_without_restart">إعادة المحاولة</string>
+    <string name="alert_reboot_question_title">هل أعدتَ تشغيل الهاتف؟</string>
+    <string name="alert_reboot_question_text">أُعيد تشغيل الهاتف بينما كان ارتباط خدمة IMS من Samsung مفصولاً. إذا كان قد أُعيد تشغيله من تلقاء نفسه، فقد يكون فصل الارتباط هو السبب، وسيتوقّف Ghost Mode عن ذلك على هذا الهاتف.</string>
+    <string name="action_restarted_by_itself">لا، من تلقاء نفسه</string>
+    <string name="action_restarted_by_me">نعم، أنا</string>
+    <string name="notification_volte_forced_title">Ghost Mode مفعّل، لكن قد تصلك المكالمات</string>
+    <string name="notification_volte_forced_text">تُبقي شركة الاتصالات VoLTE قيد التشغيل.</string>
+    <string name="message_ims_still_active">Ghost Mode مفعّل، لكن تعذّر تعطيل خدمة IMS: قد تصلك المكالمات عبر VoLTE / مكالمات Wi-Fi. راجع سجلّ الأوامر أو جرّب root.</string>
+    <string name="message_partial_off">Ghost Mode متوقّف، لكنّ بعض أوامر الاستعادة فشلت.</string>
+    <string name="restore_pending_title">لم تتم استعادة بعض الإعدادات</string>
+    <string name="restore_pending_text">تم إيقاف Ghost Mode، لكن فشلت بعض الأوامر التي تعيد إعداداتك. أعد المحاولة، أو تجاهلها لإبقاء الإعدادات كما هي الآن.</string>
+    <string name="action_retry_restore">إعادة المحاولة</string>
+    <string name="action_dismiss_restore">تجاهل</string>
+    <string name="message_restore_retry_failed">تعذّرت استعادة بعض الإعدادات مرة أخرى. يوضّح سجل الأوامر أيّها.</string>
+    <string name="message_restore_pending">أعد المحاولة أو تجاهل الإعدادات غير المستعادة في الشاشة الرئيسية أولاً.</string>
+    <string name="message_preset_locked">أوقِف Ghost Mode لتغيير الإعداد المسبق.</string>
+    <string name="message_sim_locked">أوقِف Ghost Mode لتغيير اختيار SIM.</string>
+    <string name="message_export_done">تمّ تصدير الإعدادات المسبقة المخصّصة.</string>
+    <string name="message_export_failed">تعذّرت كتابة الملف.</string>
+    <string name="message_import_done">تمّ استيراد الإعدادات المسبقة.</string>
+    <string name="message_import_duplicates">هذه الإعدادات المسبقة موجودة بالفعل.</string>
+    <string name="message_import_empty">لا يحتوي الملف على إعدادات مسبقة صالحة.</string>
+    <string name="message_import_invalid">هذا ليس ملف إعدادات مسبقة لـ Ghost Mode.</string>
+    <string name="message_packages_enabled">تمّ تفعيل الحزم.</string>
+    <string name="message_tile_added">تمّت إضافة المربّع إلى الإعدادات السريعة.</string>
+    <string name="message_tile_already_added">مربّع Ghost Mode موجود بالفعل في الإعدادات السريعة.</string>
+    <string name="message_tile_manual">أضِفه يدوياً: افتح الإعدادات السريعة ← ✏ تعديل ← اسحب «Ghost Mode» إلى اللوحة.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_mode">الوضع</string>
+    <string name="settings_shizuku_auto_start">تشغيل Shizuku تلقائيًا</string>
+    <string name="settings_shizuku_auto_start_summary">يمكن لـ Ghost Mode تشغيل Shizuku تلقائيًا عندما يكون متوقفًا. في Shizuku، اضغط على «عرض النوايا»، ثم انسخ رمز auth والصقه هنا.</string>
+    <string name="settings_shizuku_auth_label">رمز auth</string>
+    <string name="settings_shizuku_auth_saved">تم حفظ الرمز.</string>
+    <string name="settings_shizuku_auth_missing">لم يتم حفظ أي رمز.</string>
+    <string name="settings_shizuku_auth_save_failed">تعذر حفظ الرمز. حاول مرة أخرى.</string>
+    <string name="settings_section_quick">الوصول السريع</string>
+    <string name="settings_section_appearance">الشكل والمظهر</string>
+    <string name="settings_section_updates">التحديثات</string>
+    <string name="settings_section_tools">الأدوات</string>
+    <string name="settings_section_about">حول التطبيق</string>
+    <string name="settings_notification">إشعار الحالة</string>
+    <string name="settings_notification_summary">إشعار مستمر يعرض المدة المنقضية وزر «إيقاف»</string>
+    <string name="settings_work_profile">اتباع ملف العمل</string>
+    <string name="settings_work_profile_summary">تشغيل Ghost Mode عند توقّف ملف العمل مؤقتاً وإيقافه عند استئنافه. يستخدم شرائح SIM المختارة في الشاشة الرئيسية. يبقى الوضع الذي شغّلته بنفسك قيد التشغيل.</string>
+    <string name="settings_work_profile_notification">إخفاء إشعار الخلفية</string>
+    <string name="settings_work_profile_notification_summary">يتطلّبه نظام Android أثناء عمل هذه الميزة. أوقِف قناة الإشعار الخاصة به؛ وسيواصل المفتاح أعلاه العمل.</string>
+    <string name="settings_exact_alarms">المنبّهات والتذكيرات</string>
+    <string name="settings_exact_alarms_denied">غير مسموح — قد يتأخّر الجدول الزمني</string>
+    <string name="settings_battery">العمل في الخلفية</string>
+    <string name="settings_battery_restricted">مقيّد بسبب تحسين البطارية</string>
+    <string name="settings_add_tile">إضافة مربّع الإعدادات السريعة</string>
+    <string name="settings_add_tile_summary">تبديل Ghost Mode من لوحة الإشعارات</string>
+    <string name="settings_widget">أداة الشاشة الرئيسية</string>
+    <string name="settings_widget_summary">اضغط مطوّلاً على الشاشة الرئيسية ← الأدوات المصغّرة ← Ghost Mode</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_dynamic_color">الألوان الديناميكية</string>
+    <string name="settings_dynamic_color_summary">استخدام ألوان خلفية الشاشة</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_update_auto">التحقّق من التحديثات</string>
+    <string name="settings_update_auto_summary">البحث عن إصدارات جديدة على GitHub عند تشغيل التطبيق. متوقّف افتراضياً — لا يتّصل بالشبكة دون ذلك.</string>
+    <string name="settings_update_now">التحقّق الآن</string>
+    <string name="settings_diagnostics_summary">وضع الشبكة، وحالة IMS، وبيانات الجوّال</string>
+    <string name="settings_log_summary">كل أمر نُفّذ مع مخرجاته</string>
+    <string name="settings_stats_summary">المدة التي كنت فيها غير متاح</string>
+    <string name="theme_system">إعداد النظام الافتراضي</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="language_system">إعداد النظام الافتراضي</string>
+    <string name="update_idle">اضغط للتحقّق من وجود إصدار أحدث على GitHub</string>
+    <string name="update_checking">جارٍ التحقّق…</string>
+    <string name="update_up_to_date">لديك أحدث إصدار</string>
+    <string name="update_failed">تعذّر الوصول إلى GitHub</string>
+
+    <!-- Diagnostics -->
+    <string name="diagnostics_title">التشخيص</string>
+    <string name="diagnostics_run">إعادة الفحص</string>
+    <string name="diagnostics_running">تجري قراءة حالة المودم…</string>
+    <string name="diagnostics_failed">يحتاج التشخيص إلى الوصول عبر Shizuku أو root.</string>
+    <string name="diagnostics_details">التفاصيل</string>
+    <string name="diagnostics_hint">هذه قراءة تقريبية لحالة المودم قدر الإمكان. الاختبار الأكثر موثوقية هو أن تتّصل بهاتفك من هاتف آخر.</string>
+    <string name="diag_calls_label">المكالمات الواردة</string>
+    <string name="diag_calls_blocked">محجوبة على الأرجح</string>
+    <string name="diag_calls_allowed">مسموحة على الأرجح</string>
+    <string name="diag_summary_blocked">لا رجوع إلى 2G/3G ولا خدمة IMS مرتبطة: يُفترض أن يسمع المتّصلون «المشترك غير متاح» بينما تواصل بيانات الجوّال العمل.</string>
+    <string name="diag_summary_allowed">يمكن أن تصل المكالمات إلى الهاتف عبر 2G/3G أو VoLTE. هذه هي الحالة الطبيعية عندما يكون Ghost Mode متوقّفاً.</string>
+    <string name="diag_slot">&#x2066;SIM %1$d&#x2069;</string>
+    <string name="diag_network_label">أنواع الشبكات</string>
+    <string name="diag_network_lte_only">LTE فقط</string>
+    <string name="diag_network_all">يُسمح بـ 2G/3G</string>
+    <string name="diag_unknown">غير معروف</string>
+    <string name="diag_ims_label">خدمة IMS (VoLTE)</string>
+    <string name="diag_ims_bound">مرتبطة</string>
+    <string name="diag_ims_not_bound">غير مرتبطة</string>
+    <string name="diag_mobile_data">بيانات الجوّال</string>
+    <string name="diag_mobile_data_active">تعمل</string>
+    <string name="diag_mobile_data_wifi">متوفّرة (Wi-Fi قيد الاستخدام)</string>
+    <string name="diag_mobile_data_switched_on">مفعّلة (Wi-Fi قيد الاستخدام)</string>
+    <string name="diag_mobile_data_none">غير متّصلة</string>
+    <string name="diag_disabled_packages">حزم IMS المعطّلة</string>
+    <string name="diag_disabled_packages_text">حزم IMS هذه معطّلة. إذا لم تعمل خدمة VoLTE عندما يكون Ghost Mode متوقّفاً (مثلاً بعد استخدام إصدار أقدم من التطبيق)، فأعِد تفعيلها.</string>
+    <string name="diag_enable_packages">تفعيل الحزم</string>
+    <string name="diag_enable_packages_confirm">تنفيذ «pm enable» على: %1$s؟</string>
+
+    <!-- Log -->
+    <string name="log_title">سجلّ الأوامر</string>
+    <string name="log_empty">لا توجد أوامر بعد</string>
+    <string name="log_privacy_note">آمن للمشاركة. تُزال تلقائياً أرقام الهواتف، ومعرّفات IMEI وIMSI وICCID، وعناوين IP وMAC، وعناوين البريد الإلكتروني. يبقى طراز هاتفك والبرمجيات الثابتة وشركة الاتصالات في السجلّ لأن الإصلاحات تعتمد عليها. لا يُرسَل أي شيء إلى أي مكان: لا يغادر السجلّ هاتفك إلا إذا نسخته بنفسك.</string>
+    <string name="log_clear">مسح السجلّ</string>
+    <string name="log_copy_all">نسخ السجلّ</string>
+    <string name="log_exit_code">رمز الخروج &#x2066;%1$d&#x2069;</string>
+    <string name="log_note">ملاحظة</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">الإحصاءات</string>
+    <string name="stats_today">اليوم</string>
+    <string name="stats_week">آخر 7 أيام</string>
+    <string name="stats_all">كل الوقت</string>
+    <string name="stats_sessions">الجلسات</string>
+    <string name="stats_last_7_days">آخر 7 أيام</string>
+    <string name="stats_recent">أحدث الجلسات</string>
+    <string name="stats_now">الآن</string>
+
+    <!-- About -->
+    <string name="about_title">حول Ghost Mode</string>
+    <string name="about_version">الإصدار &#x2066;%1$s&#x2069;</string>
+    <string name="about_description">يجعل هاتفك غير متاح للمكالمات الخلوية بينما تواصل بيانات الجوّال العمل. مجاني ومفتوح المصدر، بلا إعلانات وبلا متتبّعات.</string>
+    <string name="about_links">الروابط</string>
+    <string name="about_source">الشيفرة المصدرية</string>
+    <string name="about_releases">الإصدارات</string>
+    <string name="about_report_bug">الإبلاغ عن مشكلة</string>
+    <string name="about_changelog">سجلّ التغييرات</string>
+    <string name="about_license">الترخيص</string>
+    <string name="about_cert_label">شهادة التوقيع</string>
+    <string name="about_cert_title">بصمة SHA-256</string>
+    <string name="about_cert_summary">الإصدارات الرسمية على GitHub موقّعة بهذا المفتاح. اضغط للنسخ.</string>
+    <string name="about_disclaimer">لا تعتمد على Ghost Mode عندما يجب أن تكون متاحاً في حالات الطوارئ. استخدمه على جهازك الخاص فقط وبما يتوافق مع اللوائح المحلية.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_status">حالة Ghost Mode</string>
+    <string name="notification_channel_status_desc">يُعرض أثناء تشغيل Ghost Mode</string>
+    <string name="notification_channel_attention">يتطلّب الانتباه</string>
+    <string name="notification_channel_attention_desc">يُعرض عندما تُلغي إعادة التشغيل جزءاً من إعدادات Ghost Mode</string>
+    <string name="notification_title_on">Ghost Mode مفعّل</string>
+    <string name="notification_text_on">المكالمات لا تصلك · بيانات الجوّال تعمل</string>
+    <string name="notification_reapply_title">قاطعت إعادة التشغيل عمل Ghost Mode</string>
+    <string name="notification_reapply_text">قد تصل المكالمات مجدداً. أعِد تطبيق الوضع أو أوقِفه لاستعادة إعداداتك العادية.</string>
+    <string name="notification_action_turn_off">إيقاف</string>
+    <string name="notification_channel_work_profile">مراقبة ملف العمل</string>
+    <string name="notification_channel_work_profile_desc">يتيح لـ Ghost Mode الاستجابة عند توقّف ملف العمل مؤقتاً أو استئنافه</string>
+    <string name="notification_work_profile_title">تتمّ مراقبة ملف العمل</string>
+    <string name="notification_work_profile_text">يتّبع Ghost Mode ملف العمل لديك</string>
+
+    <!-- Tile, widget, shortcuts -->
+    <string name="tile_subtitle_on">غير متاح</string>
+    <string name="tile_subtitle_off">متاح</string>
+    <string name="tile_subtitle_busy">جارٍ التطبيق…</string>
+    <string name="tile_subtitle_setup">يلزم الإعداد</string>
+    <string name="widget_description">يشغّل Ghost Mode ويوقفه بضغطة واحدة</string>
+    <string name="widget_state_on">مفعّل</string>
+    <string name="widget_state_off">متوقّف</string>
+    <string name="widget_cd_on">Ghost Mode مفعّل. اضغط لإيقافه.</string>
+    <string name="widget_cd_off">Ghost Mode متوقّف. اضغط لتشغيله.</string>
+    <string name="shortcut_turn_on">تشغيل</string>
+    <string name="shortcut_turn_off">إيقاف</string>
+    <string name="shortcut_timer_1h">لمدة ساعة</string>
+    <string name="shortcut_timer_1h_long">التشغيل لمدة ساعة</string>
+    <string name="schedule_new_window">فترة زمنية جديدة</string>
+    <string name="schedule_edit_window">فترة زمنية</string>
+    <string name="schedule_add">إضافة فترة</string>
+    <string name="schedule_list_empty">لا توجد فترات زمنية بعد. أضِف فترةً، مثلاً أيام العمل 8:00 – 20:00.</string>
+    <string name="schedule_overlap_hint">يبقى Ghost Mode قيد التشغيل ما دامت أي فترة نشطة، لذا يمكن أن تتداخل الفترات. وعندما تنتهي فترة بينما لا تزال أخرى سارية، يبقى الوضع قيد التشغيل.</string>
+    <string name="settings_section_automation">الأتمتة</string>
+    <string name="settings_automation">تطبيقات الأتمتة</string>
+    <string name="settings_automation_summary">إتاحة تشغيل Ghost Mode وإيقافه عبر Tasker أو Automate أو MacroDroid أو adb. سيتمكّن أي تطبيق على هذا الهاتف من فعل ذلك.</string>
+    <string name="settings_automation_help">كيفية الإعداد</string>
+    <string name="settings_automation_help_summary">اسم الحزمة والإجراءات ومثال</string>
+    <string name="automation_help_text">أرسِل بثّاً (Broadcast) بهذه القيم. يجب تحديد اسم الحزمة، وإلا فلن يوصله Android. تُهمَل الطلبات التي تصل بينما المفتاح متوقّف أو بمؤقّت غير منطقي، وتُدوَّن في سجلّ الأوامر.</string>
+    <string name="action_copy">نسخ</string>
+    <plurals name="schedule_windows">
+        <item quantity="zero">لا توجد فترات</item>
+        <item quantity="one">فترة واحدة</item>
+        <item quantity="two">فترتان</item>
+        <item quantity="few">%d فترات</item>
+        <item quantity="many">%d فترةً</item>
+        <item quantity="other">%d فترة</item>
+    </plurals>
+</resources>

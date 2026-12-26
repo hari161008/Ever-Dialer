@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Навигация -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_presets">Пресеты</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Общие действия -->
+    <string name="action_allow">Разрешить</string>
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_change">Изменить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_duplicate">Дублировать</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_enable">Включить</string>
+    <string name="action_get_shizuku">Скачать Shizuku</string>
+    <string name="action_grant">Дать доступ</string>
+    <string name="action_import">Импортировать</string>
+    <string name="action_later">Позже</string>
+    <string name="action_more">Ещё</string>
+    <string name="action_ok">ОК</string>
+    <string name="action_open_log">Журнал</string>
+    <string name="action_open_release">Открыть релиз</string>
+    <string name="action_open_shizuku">Открыть Shizuku</string>
+    <string name="action_reapply">Применить снова</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_turn_off">Выключить</string>
+
+    <!-- Значения -->
+    <string name="value_off">Выключено</string>
+    <string name="value_allowed">Разрешено</string>
+    <string name="value_unrestricted">Без ограничений</string>
+
+    <!-- Длительность -->
+    <string name="duration_days_hours">%1$d д %2$d ч</string>
+    <string name="duration_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="duration_minutes">%1$d мин</string>
+    <string name="duration_less_than_minute">&lt; 1 мин</string>
+
+    <!-- Главная -->
+    <string name="status_title_on">Вы недоступны</string>
+    <string name="status_title_off">Вы на связи</string>
+    <string name="status_title_busy">Применяю…</string>
+    <string name="status_subtitle_on">Звонящие слышат «абонент недоступен». Мобильный интернет работает.</string>
+    <string name="status_subtitle_off">Звонки и интернет работают как обычно. Нажмите на призрака, чтобы исчезнуть.</string>
+    <string name="status_subtitle_no_access">Для изменения настроек модема нужен Shizuku или root.</string>
+    <string name="chip_active_for">Включён %1$s</string>
+    <string name="backend_root">Root</string>
+    <string name="backend_shizuku">Shizuku</string>
+    <string name="backend_none">Нет доступа</string>
+    <string name="backend_no_permission">Нужно разрешение</string>
+    <string name="home_preset_label">Пресет</string>
+    <string name="tile_sim">SIM</string>
+    <string name="tile_schedule">Расписание</string>
+    <string name="tile_today">Сегодня</string>
+    <string name="tile_diagnostics">Диагностика</string>
+    <string name="tile_diagnostics_value">Проверить</string>
+
+    <!-- Предупреждения -->
+    <string name="alert_reapply_title">Перезагрузка сбросила часть настроек</string>
+    <string name="alert_reapply_text">Некоторые команды не переживают перезагрузку, поэтому звонки снова могут проходить. Примените режим заново или выключите его, чтобы вернуть обычные настройки.</string>
+    <string name="alert_access_title">Настройте доступ</string>
+    <string name="alert_access_not_installed">Ghost Mode выполняет shell-команды телефонии. Скачайте Shizuku с GitHub (root не нужен) или выдайте root-доступ в KernelSU / Magisk / APatch.</string>
+    <string name="alert_shizuku_stopped_title">Shizuku не запущен</string>
+    <string name="alert_shizuku_stopped_text">Запустите Shizuku через беспроводную отладку и вернитесь сюда.</string>
+    <string name="alert_shizuku_permission_title">Разрешите доступ в Shizuku</string>
+    <string name="alert_shizuku_permission_text">Ghost Mode нужно разрешение Shizuku для выполнения команд. Если запрос не появился — включите Ghost Mode в Shizuku → «Авторизованные приложения».</string>
+    <string name="alert_update_title">Доступна версия %1$s</string>
+    <string name="alert_update_text">На GitHub опубликован новый релиз.</string>
+    <string name="alert_alarms_title">Точные будильники запрещены</string>
+    <string name="alert_alarms_text">Расписание и таймер автовыключения могут срабатывать с опозданием на несколько минут.</string>
+    <string name="alert_battery_title">Фоновая работа ограничена</string>
+    <string name="alert_battery_text">Оптимизация батареи может задерживать расписание и таймер. Разрешите работу в фоне без ограничений.</string>
+
+    <!-- Таймер -->
+    <string name="timer_title">Автовыключение</string>
+    <string name="timer_hint">Выключить Ghost Mode автоматически через:</string>
+    <string name="timer_armed">Выключится в %1$s · через %2$s</string>
+    <string name="timer_cancel">Отменить таймер</string>
+    <string name="timer_30m">30 мин</string>
+    <string name="timer_1h">1 час</string>
+    <string name="timer_2h">2 часа</string>
+    <string name="timer_morning">До 8:00</string>
+
+    <!-- SIM -->
+    <string name="sim_sheet_title">SIM-карты</string>
+    <string name="sim_sheet_subtitle">Выберите, какая SIM станет недоступной.</string>
+    <string name="sim_all">Все SIM</string>
+    <string name="sim_1">SIM 1</string>
+    <string name="sim_2">SIM 2</string>
+    <string name="sim_all_desc">Звонки не проходят на все номера</string>
+    <string name="sim_slot_empty">SIM %1$d (пусто)</string>
+    <string name="sim_still_reachable_desc">Остаётся доступна: %1$s</string>
+    <string name="sim_this_blocked_desc">Звонки на эту SIM не проходят</string>
+    <string name="sim_nothing_to_block_desc">Блокировать нечего, SIM не вставлена</string>
+    <string name="sim_slot_shared_carrier">%1$s (SIM %2$d)</string>
+    <string name="sim_label_spoken">%1$s, слот SIM %2$d</string>
+    <string name="sim_all_one_desc">Вставлена одна SIM: звонки на неё не проходят</string>
+
+    <!-- Расписание -->
+    <string name="schedule_title">Расписание</string>
+    <string name="schedule_subtitle">Включать и выключать автоматически в выбранные дни</string>
+    <string name="schedule_from">С</string>
+    <string name="schedule_to">До</string>
+    <string name="schedule_summary">Ghost Mode будет включён %1$s каждый день.</string>
+    <string name="schedule_empty_window">Начало и конец совпадают — выберите другое время.</string>
+    <string name="schedule_hint">Если телефон был выключен в момент начала, режим включится сразу после загрузки. Включённый вручную режим перезагрузка не выключает.</string>
+    <string name="schedule_every_day">Каждый день</string>
+    <string name="schedule_weekdays">Будни</string>
+    <string name="schedule_weekends">Выходные</string>
+    <string name="schedule_summary_days">Ghost Mode будет включён %1$s в эти дни: %2$s.</string>
+    <string name="schedule_no_days">Выберите хотя бы один день.</string>
+    <string name="schedule_overnight_hint">Интервал через полночь относится к дню, в который начинается: пятница 23:00 – 08:00 захватывает и утро субботы.</string>
+
+    <!-- Пресеты -->
+    <string name="presets_title">Пресеты</string>
+    <string name="presets_subtitle">Наборы команд для разных телефонов. Начните с «Универсального».</string>
+    <string name="presets_new">Новый пресет</string>
+    <string name="presets_import">Импорт из файла</string>
+    <string name="presets_export">Экспорт своих пресетов</string>
+    <string name="presets_locked_title">Ghost Mode включён</string>
+    <string name="presets_locked_text">Выключите режим, чтобы сменить пресет: активный пресет нужен для восстановления настроек.</string>
+    <string name="preset_builtin">Встроенный</string>
+    <string name="preset_custom">Свой</string>
+    <string name="preset_show_commands">Команды</string>
+    <string name="preset_hide_commands">Скрыть</string>
+    <string name="preset_on_commands">Включение</string>
+    <string name="preset_off_commands">Выключение</string>
+    <string name="preset_copy_suffix">(копия)</string>
+    <string name="preset_delete_title">Удалить пресет?</string>
+    <string name="preset_delete_text">«%1$s» будет удалён без возможности восстановления.</string>
+
+    <string name="preset_universal_title">Универсальный</string>
+    <string name="preset_universal_desc">Рекомендуется начать с него. Отключает IMS (VoLTE) командами телефонии, фиксирует модем в LTE и выключает найденный на устройстве IMS-сервис. При выключении режима всё возвращается.</string>
+    <string name="preset_stock_title">Чистый Android / Pixel</string>
+    <string name="preset_stock_desc">Минимальный набор: IMS выключен + только LTE. Подходит для Pixel, Motorola, Nothing и большинства прошивок, близких к стоку (Android 12+).</string>
+    <string name="preset_xiaomi_title">Xiaomi HyperOS / MIUI</string>
+    <string name="preset_xiaomi_desc">Те же команды, что и в «Чистом Android». Скрытое сетевое меню на HyperOS закрыто, но shell-команды телефонии работают.</string>
+    <string name="preset_samsung_title">Samsung One UI</string>
+    <string name="preset_samsung_desc">Выключает VoLTE, видеозвонки и Wi-Fi Calling собственными переключателями Samsung и оставляет только LTE. У операторов, требующих VoLTE (например, Jio), Ghost Mode ещё и отвязывает IMS-сервис Samsung до следующей перезагрузки. Само IMS-приложение он не отключает: на некоторых Samsung из-за этого телефон перезагружался.</string>
+    <string name="preset_oneplus_title">OnePlus / OxygenOS</string>
+    <string name="preset_oneplus_desc">Команды AOSP + отключение IMS-сервиса Qualcomm (org.codeaurora.ims) или MediaTek (com.mediatek.ims). Проверено на OnePlus 13.</string>
+    <string name="preset_vivo_title">vivo / iQOO</string>
+    <string name="preset_vivo_desc">Тот же подход, что у OnePlus, для OriginOS / Funtouch OS. Подтверждён не на всех моделях — если не сработает, попробуйте «Универсальный».</string>
+    <string name="preset_legacy_title">Android 9–11</string>
+    <string name="preset_legacy_desc">Для телефонов без команд телефонии Android 12: ставит preferred_network_mode в LTE-only и переключает режим полёта, чтобы применить. Некоторые прошивки это игнорируют.</string>
+
+    <!-- Редактор и импорт -->
+    <string name="editor_title_new">Новый пресет</string>
+    <string name="editor_title_edit">Редактирование</string>
+    <string name="editor_field_title">Название</string>
+    <string name="editor_field_description">Описание</string>
+    <string name="editor_field_on">Команды включения</string>
+    <string name="editor_field_off">Команды выключения</string>
+    <string name="editor_field_capture">Команда чтения маски сетей (необязательно)</string>
+    <string name="editor_one_per_line">Одна shell-команда на строку</string>
+    <string name="editor_capture_hint">Её вывод сохраняется перед включением и подставляется вместо {{SAVED_MASK}}</string>
+    <string name="editor_placeholders_title">Подстановки</string>
+    <string name="editor_placeholders_text">«-s 0» заменяется на выбранный слот SIM (команда выполняется для каждого слота).\n{{SAVED_MASK}} — маска сетей, сохранённая до включения режима.\n{{IMS_PACKAGES}} — IMS-пакеты, которые сейчас используют выбранные SIM.\n\nИсходные значения ключей «settings put» и пакеты, отключённые через «pm disable-user», восстанавливаются автоматически при выключении режима.</string>
+    <plurals name="import_title">
+        <item quantity="one">Импортировать %1$d пресет?</item>
+        <item quantity="few">Импортировать %1$d пресета?</item>
+        <item quantity="many">Импортировать %1$d пресетов?</item>
+        <item quantity="other">Импортировать %1$d пресета?</item>
+    </plurals>
+    <string name="import_warning">Эти команды будут выполняться с правами shell или root. Импортируйте пресеты только от тех, кому доверяете.</string>
+
+    <!-- Сообщения -->
+    <string name="message_busy">Команды ещё выполняются — подождите.</string>
+    <string name="message_not_ready">Нет доступа: запустите Shizuku или выдайте root.</string>
+    <string name="message_no_preset">Выбранный пресет не найден.</string>
+    <string name="message_all_failed">Команды не выполнились — ничего не изменено.</string>
+    <string name="message_partial_on">Ghost Mode включён, но часть команд завершилась с ошибкой.</string>
+    <string name="message_volte_forced">Ghost Mode включён, но оператор не даёт выключить VoLTE, поэтому звонки могут проходить.</string>
+    <string name="alert_volte_forced_title">Звонки могут проходить</string>
+    <string name="alert_volte_forced_text">Оператор не даёт выключить VoLTE, а IMS-сервис Samsung по-прежнему подключён, поэтому звонки могут проходить через VoLTE.</string>
+    <string name="alert_volte_forced_blocked_text">Оператор не даёт выключить VoLTE, поэтому звонки могут проходить. Ghost Mode больше не отвязывает IMS-сервис Samsung на этом телефоне: вы ответили, что однажды телефон перезагрузился сам, пока сервис был отвязан. Если это не так, нажмите «Попробовать снова».</string>
+    <string name="alert_volte_forced_blocked_for_good_text">Оператор не даёт выключить VoLTE, поэтому звонки могут проходить. Телефон дважды перезагружался сам, пока IMS-сервис Samsung был отвязан, поэтому на этом телефоне Ghost Mode его больше не отвязывает.</string>
+    <string name="alert_check_calls_title">Проверьте, что звонки не проходят</string>
+    <string name="alert_check_calls_text">Оператор не даёт выключить VoLTE, поэтому Ghost Mode отвязал IMS-сервис Samsung до следующей перезагрузки. Позвоните себе с другого телефона при выключенном Wi-Fi. Если звонок не проходит, нажмите «Звонки не проходят», и эта карточка больше не появится.</string>
+    <string name="action_calls_blocked">Звонки не проходят</string>
+    <string name="action_retry_without_restart">Попробовать снова</string>
+    <string name="alert_reboot_question_title">Вы перезагружали телефон?</string>
+    <string name="alert_reboot_question_text">Телефон перезагрузился, пока IMS-сервис Samsung был отвязан. Если он перезагрузился сам, причиной могла быть отвязка, и тогда Ghost Mode перестанет делать её на этом телефоне.</string>
+    <string name="action_restarted_by_itself">Нет, сам</string>
+    <string name="action_restarted_by_me">Да, я перезагружал</string>
+    <string name="notification_volte_forced_title">Ghost Mode включён, но звонки могут проходить</string>
+    <string name="notification_volte_forced_text">Оператор не даёт выключить VoLTE.</string>
+    <string name="message_ims_still_active">Ghost Mode включён, но службу IMS отключить не удалось: звонки по VoLTE / Wi-Fi Calling могут доходить. Загляните в журнал команд или попробуйте root.</string>
+    <string name="message_partial_off">Ghost Mode выключен, но часть команд восстановления завершилась с ошибкой.</string>
+    <string name="restore_pending_title">Часть настроек не восстановлена</string>
+    <string name="restore_pending_text">Ghost Mode выключен, но часть команд, которые возвращают настройки, не выполнилась. Повторите их или скройте, чтобы оставить настройки как есть.</string>
+    <string name="action_retry_restore">Повторить</string>
+    <string name="action_dismiss_restore">Скрыть</string>
+    <string name="message_restore_retry_failed">Часть настроек снова не удалось вернуть. Какие именно, видно в журнале команд.</string>
+    <string name="message_restore_pending">Сначала повторите или скройте невосстановленные настройки на главном экране.</string>
+    <string name="message_preset_locked">Выключите Ghost Mode, чтобы сменить пресет.</string>
+    <string name="message_sim_locked">Выключите Ghost Mode, чтобы изменить выбор SIM.</string>
+    <string name="message_export_done">Свои пресеты экспортированы.</string>
+    <string name="message_export_failed">Не удалось записать файл.</string>
+    <string name="message_import_done">Пресеты импортированы.</string>
+    <string name="message_import_duplicates">Такие пресеты уже есть.</string>
+    <string name="message_import_empty">В файле нет корректных пресетов.</string>
+    <string name="message_import_invalid">Это не файл пресетов Ghost Mode.</string>
+    <string name="message_packages_enabled">Пакеты включены.</string>
+    <string name="message_tile_added">Плитка добавлена в шторку.</string>
+    <string name="message_tile_already_added">Плитка Ghost Mode уже есть в шторке.</string>
+    <string name="message_tile_manual">Добавьте вручную: откройте шторку → ✏ «Изменить» → перетащите «Ghost Mode» в панель.</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_mode">Режим</string>
+    <string name="settings_shizuku_auto_start">Автозапуск Shizuku</string>
+    <string name="settings_shizuku_auto_start_summary">Ghost Mode может сам запускать Shizuku, когда он выключен. В Shizuku нажмите «Просмотр намерений», скопируйте токен auth и вставьте сюда.</string>
+    <string name="settings_shizuku_auth_label">Токен auth</string>
+    <string name="settings_shizuku_auth_saved">Токен сохранён.</string>
+    <string name="settings_shizuku_auth_missing">Токен не сохранён.</string>
+    <string name="settings_shizuku_auth_save_failed">Не удалось сохранить токен. Попробуйте ещё раз.</string>
+    <string name="settings_section_quick">Быстрый доступ</string>
+    <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_section_updates">Обновления</string>
+    <string name="settings_section_tools">Инструменты</string>
+    <string name="settings_section_about">О приложении</string>
+    <string name="settings_notification">Уведомление о статусе</string>
+    <string name="settings_notification_summary">Постоянное уведомление с таймером и кнопкой «Выключить»</string>
+    <string name="settings_work_profile">Следовать за рабочим профилем</string>
+    <string name="settings_work_profile_summary">Включать Ghost Mode, пока рабочий профиль приостановлен, и выключать при его возобновлении. Используются SIM, выбранные на главном экране. Режим, включённый вами вручную, остаётся включённым.</string>
+    <string name="settings_work_profile_notification">Скрыть фоновое уведомление</string>
+    <string name="settings_work_profile_notification_summary">Android требует его, пока функция работает. Отключите его канал: переключатель выше продолжит работать.</string>
+    <string name="settings_exact_alarms">Будильники и напоминания</string>
+    <string name="settings_exact_alarms_denied">Запрещено — расписание может опаздывать</string>
+    <string name="settings_battery">Работа в фоне</string>
+    <string name="settings_battery_restricted">Ограничена оптимизацией батареи</string>
+    <string name="settings_add_tile">Добавить плитку в шторку</string>
+    <string name="settings_add_tile_summary">Переключать Ghost Mode из панели быстрых настроек</string>
+    <string name="settings_widget">Виджет на рабочий стол</string>
+    <string name="settings_widget_summary">Долгое нажатие на рабочем столе → Виджеты → Ghost Mode</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_dynamic_color">Динамические цвета</string>
+    <string name="settings_dynamic_color_summary">Цвета из обоев</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_update_auto">Проверять обновления</string>
+    <string name="settings_update_auto_summary">Искать новые релизы на GitHub при запуске. По умолчанию выключено — без этого приложение не выходит в сеть.</string>
+    <string name="settings_update_now">Проверить сейчас</string>
+    <string name="settings_diagnostics_summary">Режим сети, состояние IMS и мобильный интернет</string>
+    <string name="settings_log_summary">Все выполненные команды и их вывод</string>
+    <string name="settings_stats_summary">Сколько времени вы были недоступны</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="language_system">Как в системе</string>
+    <string name="update_idle">Нажмите, чтобы проверить новую версию на GitHub</string>
+    <string name="update_checking">Проверяю…</string>
+    <string name="update_up_to_date">Установлена последняя версия</string>
+    <string name="update_failed">Не удалось связаться с GitHub</string>
+
+    <!-- Диагностика -->
+    <string name="diagnostics_title">Диагностика</string>
+    <string name="diagnostics_run">Проверить снова</string>
+    <string name="diagnostics_running">Читаю состояние модема…</string>
+    <string name="diagnostics_failed">Для диагностики нужен доступ через Shizuku или root.</string>
+    <string name="diagnostics_details">Подробности</string>
+    <string name="diagnostics_hint">Это оценка по состоянию модема. Самая надёжная проверка — позвонить себе с другого телефона.</string>
+    <string name="diag_calls_label">Входящие звонки</string>
+    <string name="diag_calls_blocked">Скорее всего, не проходят</string>
+    <string name="diag_calls_allowed">Скорее всего, проходят</string>
+    <string name="diag_summary_blocked">Нет отката в 2G/3G и нет активного IMS-сервиса: звонящие должны слышать «абонент недоступен», а мобильный интернет работает.</string>
+    <string name="diag_summary_allowed">Звонки могут пройти через 2G/3G или VoLTE. Это нормальное состояние, когда Ghost Mode выключен.</string>
+    <string name="diag_slot">SIM %1$d</string>
+    <string name="diag_network_label">Типы сетей</string>
+    <string name="diag_network_lte_only">Только LTE</string>
+    <string name="diag_network_all">2G/3G разрешены</string>
+    <string name="diag_unknown">Неизвестно</string>
+    <string name="diag_ims_label">Сервис IMS (VoLTE)</string>
+    <string name="diag_ims_bound">Подключён</string>
+    <string name="diag_ims_not_bound">Не подключён</string>
+    <string name="diag_mobile_data">Мобильный интернет</string>
+    <string name="diag_mobile_data_active">Работает</string>
+    <string name="diag_mobile_data_wifi">Доступен (сейчас Wi-Fi)</string>
+    <string name="diag_mobile_data_switched_on">Включён (сейчас Wi-Fi)</string>
+    <string name="diag_mobile_data_none">Не подключён</string>
+    <string name="diag_disabled_packages">Отключённые IMS-пакеты</string>
+    <string name="diag_disabled_packages_text">Эти IMS-пакеты отключены. Если VoLTE не работает при выключенном Ghost Mode (например, после старых версий приложения), включите их обратно.</string>
+    <string name="diag_enable_packages">Включить пакеты</string>
+    <string name="diag_enable_packages_confirm">Выполнить «pm enable» для: %1$s?</string>
+
+    <!-- Журнал -->
+    <string name="log_title">Журнал команд</string>
+    <string name="log_empty">Команд пока не было</string>
+    <string name="log_privacy_note">Журналом можно спокойно делиться. Номера телефонов, IMEI, IMSI, ICCID, IP- и MAC-адреса и почта удаляются автоматически. Модель телефона, прошивка и оператор остаются: без них проблему не исправить. Журнал никуда не отправляется и покидает телефон, только если вы сами его скопируете.</string>
+    <string name="log_clear">Очистить журнал</string>
+    <string name="log_copy_all">Скопировать журнал</string>
+    <string name="log_exit_code">код %1$d</string>
+    <string name="log_note">заметка</string>
+
+    <!-- Статистика -->
+    <string name="stats_title">Статистика</string>
+    <string name="stats_today">Сегодня</string>
+    <string name="stats_week">За 7 дней</string>
+    <string name="stats_all">За всё время</string>
+    <string name="stats_sessions">Сеансов</string>
+    <string name="stats_last_7_days">Последние 7 дней</string>
+    <string name="stats_recent">Недавние сеансы</string>
+    <string name="stats_now">сейчас</string>
+
+    <!-- О приложении -->
+    <string name="about_title">О Ghost Mode</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_description">Делает телефон недоступным для звонков, пока мобильный интернет продолжает работать. Бесплатно и с открытым кодом, без рекламы и трекеров.</string>
+    <string name="about_links">Ссылки</string>
+    <string name="about_source">Исходный код</string>
+    <string name="about_releases">Релизы</string>
+    <string name="about_report_bug">Сообщить о проблеме</string>
+    <string name="about_changelog">История изменений</string>
+    <string name="about_license">Лицензия</string>
+    <string name="about_cert_label">Сертификат подписи</string>
+    <string name="about_cert_title">Отпечаток SHA-256</string>
+    <string name="about_cert_summary">Официальные релизы на GitHub подписаны этим ключом. Нажмите, чтобы скопировать.</string>
+    <string name="about_disclaimer">Не полагайтесь на Ghost Mode, если вы должны быть на связи в экстренных ситуациях. Используйте приложение только на своём устройстве и в рамках местного законодательства.</string>
+
+    <!-- Уведомления -->
+    <string name="notification_channel_status">Статус Ghost Mode</string>
+    <string name="notification_channel_status_desc">Показывается, пока Ghost Mode включён</string>
+    <string name="notification_channel_attention">Требует внимания</string>
+    <string name="notification_channel_attention_desc">Показывается, если перезагрузка сбросила часть настроек режима</string>
+    <string name="notification_title_on">Ghost Mode включён</string>
+    <string name="notification_text_on">Звонки не проходят · интернет работает</string>
+    <string name="notification_reapply_title">Перезагрузка прервала Ghost Mode</string>
+    <string name="notification_reapply_text">Звонки снова могут проходить. Примените режим заново или выключите его, чтобы вернуть обычные настройки.</string>
+    <string name="notification_action_turn_off">Выключить</string>
+    <string name="notification_channel_work_profile">Слежение за рабочим профилем</string>
+    <string name="notification_channel_work_profile_desc">Позволяет Ghost Mode реагировать, когда рабочий профиль приостанавливают или возобновляют</string>
+    <string name="notification_work_profile_title">Слежение за рабочим профилем</string>
+    <string name="notification_work_profile_text">Ghost Mode следует за вашим рабочим профилем</string>
+
+    <!-- Плитка, виджет, ярлыки -->
+    <string name="tile_subtitle_on">Недоступен</string>
+    <string name="tile_subtitle_off">На связи</string>
+    <string name="tile_subtitle_busy">Применяю…</string>
+    <string name="tile_subtitle_setup">Нужна настройка</string>
+    <string name="widget_description">Включает и выключает Ghost Mode одним нажатием</string>
+    <string name="widget_state_on">Вкл</string>
+    <string name="widget_state_off">Выкл</string>
+    <string name="widget_cd_on">Ghost Mode включён. Нажмите, чтобы выключить.</string>
+    <string name="widget_cd_off">Ghost Mode выключен. Нажмите, чтобы включить.</string>
+    <string name="shortcut_turn_on">Включить</string>
+    <string name="shortcut_turn_off">Выключить</string>
+    <string name="shortcut_timer_1h">На 1 час</string>
+    <string name="shortcut_timer_1h_long">Включить на 1 час</string>
+    <string name="schedule_new_window">Новое окно</string>
+    <string name="schedule_edit_window">Окно расписания</string>
+    <string name="schedule_add">Добавить окно</string>
+    <string name="schedule_list_empty">Окон пока нет. Добавьте, например, будни с 8:00 до 20:00.</string>
+    <string name="schedule_overlap_hint">Режим включён, пока активно хотя бы одно окно, поэтому окна могут пересекаться. Если одно окно закончилось, а другое ещё идёт, режим не выключится.</string>
+    <string name="settings_section_automation">Автоматизация</string>
+    <string name="settings_automation">Приложения автоматизации</string>
+    <string name="settings_automation_summary">Tasker, Automate, MacroDroid или adb смогут включать и выключать Ghost Mode. Это сможет сделать любое приложение на телефоне.</string>
+    <string name="settings_automation_help">Как настроить</string>
+    <string name="settings_automation_help_summary">Пакет, действия и пример</string>
+    <string name="automation_help_text">Отправьте broadcast с этими значениями. Пакет указывать обязательно, иначе Android его не доставит. Запросы, пришедшие при выключенном переключателе или с неверным таймером, не выполняются и отмечаются в журнале команд.</string>
+    <string name="action_copy">Копировать</string>
+    <plurals name="schedule_windows">
+        <item quantity="one">%d окно</item>
+        <item quantity="few">%d окна</item>
+        <item quantity="many">%d окон</item>
+        <item quantity="other">%d окна</item>
+    </plurals>
+</resources>

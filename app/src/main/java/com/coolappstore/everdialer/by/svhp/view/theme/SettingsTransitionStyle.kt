@@ -350,7 +350,14 @@ val settingsRoutes = setOf(
     "main_screen_settings_screen",
     "speed_dial_screen",
     "unlock_features_screen",
-    "unlock_features_details_screen"
+    "unlock_features_details_screen",
+    "ghost_mode_screen",
+    "ghost_mode_presets_screen",
+    "ghost_mode_schedules_screen",
+    "ghost_mode_settings_screen",
+    "ghost_mode_diagnostics_screen",
+    "ghost_mode_log_screen",
+    "ghost_mode_stats_screen"
 )
 
 fun isRecordingsFromSettings(entry: NavBackStackEntry?): Boolean {
@@ -366,7 +373,7 @@ fun isSettingsRoute(route: String?): Boolean {
     if (route == null) return false
     val base = route.substringBefore("?").substringBefore("/")
     if (route.contains("recordings_screen", ignoreCase = true) && route.contains("openedFromSettings=true", ignoreCase = true)) return true
-    return base in settingsRoutes || base.contains("stranger", ignoreCase = true) || base.contains("icon_shape", ignoreCase = true) || base.contains("icons_and_names", ignoreCase = true) || base.contains("main_screen", ignoreCase = true) || base.contains("speed_dial", ignoreCase = true) || base.contains("pfp_shape", ignoreCase = true) || base.contains("settings", ignoreCase = true) || base.contains("customis", ignoreCase = true) || base.contains("about", ignoreCase = true) || base.contains("contact_details", ignoreCase = true) || base.contains("call_log_detail", ignoreCase = true) || base.contains("search", ignoreCase = true) || base.contains("contact_edit", ignoreCase = true) || base.contains("sms_chat", ignoreCase = true) || base.contains("new_message", ignoreCase = true) || base.contains("blocked", ignoreCase = true) || base.contains("ussd", ignoreCase = true) || base.contains("scheduled", ignoreCase = true) || base.contains("sms_archive", ignoreCase = true) || base.contains("sms_trash", ignoreCase = true) || base.contains("avatars", ignoreCase = true)
+    return base in settingsRoutes || base.contains("ghost_mode", ignoreCase = true) || base.contains("stranger", ignoreCase = true) || base.contains("icon_shape", ignoreCase = true) || base.contains("icons_and_names", ignoreCase = true) || base.contains("main_screen", ignoreCase = true) || base.contains("speed_dial", ignoreCase = true) || base.contains("pfp_shape", ignoreCase = true) || base.contains("settings", ignoreCase = true) || base.contains("customis", ignoreCase = true) || base.contains("about", ignoreCase = true) || base.contains("contact_details", ignoreCase = true) || base.contains("call_log_detail", ignoreCase = true) || base.contains("search", ignoreCase = true) || base.contains("contact_edit", ignoreCase = true) || base.contains("sms_chat", ignoreCase = true) || base.contains("new_message", ignoreCase = true) || base.contains("blocked", ignoreCase = true) || base.contains("ussd", ignoreCase = true) || base.contains("scheduled", ignoreCase = true) || base.contains("sms_archive", ignoreCase = true) || base.contains("sms_trash", ignoreCase = true) || base.contains("avatars", ignoreCase = true)
 }
 
 fun isSettingsRoute(entry: NavBackStackEntry?): Boolean {

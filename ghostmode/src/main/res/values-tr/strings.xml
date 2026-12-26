@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_presets">Hazır ayarlar</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Common actions -->
+    <string name="action_allow">İzin ver</string>
+    <string name="action_back">Geri</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_change">Değiştir</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_duplicate">Çoğalt</string>
+    <string name="action_edit">Düzenle</string>
+    <string name="action_enable">Etkinleştir</string>
+    <string name="action_get_shizuku">Shizuku\'yu indir</string>
+    <string name="action_grant">Erişim ver</string>
+    <string name="action_import">İçe aktar</string>
+    <string name="action_later">Sonra</string>
+    <string name="action_more">Diğer seçenekler</string>
+    <string name="action_ok">Tamam</string>
+    <string name="action_open_log">Günlüğü aç</string>
+    <string name="action_open_release">Sürümü aç</string>
+    <string name="action_open_shizuku">Shizuku\'yu aç</string>
+    <string name="action_reapply">Yeniden uygula</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_turn_off">Kapat</string>
+
+    <!-- Values -->
+    <string name="value_off">Kapalı</string>
+    <string name="value_allowed">İzin verildi</string>
+    <string name="value_unrestricted">Kısıtlamasız</string>
+
+    <!-- Durations -->
+    <string name="duration_days_hours">%1$d g %2$d sa</string>
+    <string name="duration_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="duration_minutes">%1$d dk</string>
+    <string name="duration_less_than_minute">&lt; 1 dk</string>
+
+    <!-- Home -->
+    <string name="status_title_on">Ulaşılamazsınız</string>
+    <string name="status_title_off">Ulaşılabilirsiniz</string>
+    <string name="status_title_busy">Uygulanıyor…</string>
+    <string name="status_subtitle_on">Arayanlar “aradığınız kişiye şu anda ulaşılamıyor” duyar. Mobil veri çalışmaya devam eder.</string>
+    <string name="status_subtitle_off">Aramalar ve mobil veri her zamanki gibi çalışır. Görünmez olmak için hayalete dokunun.</string>
+    <string name="status_subtitle_no_access">Ghost Mode\'un modem ayarlarını değiştirebilmesi için Shizuku veya root gerekir.</string>
+    <string name="chip_active_for">%1$s süredir açık</string>
+    <string name="backend_root">Root</string>
+    <string name="backend_shizuku">Shizuku</string>
+    <string name="backend_none">Erişim yok</string>
+    <string name="backend_no_permission">İzin gerekli</string>
+    <string name="home_preset_label">Hazır ayar</string>
+    <string name="tile_sim">SIM</string>
+    <string name="tile_schedule">Zamanlama</string>
+    <string name="tile_today">Bugün</string>
+    <string name="tile_diagnostics">Tanılama</string>
+    <string name="tile_diagnostics_value">Durumu kontrol et</string>
+
+    <!-- Alerts -->
+    <string name="alert_reapply_title">Yeniden başlatma Ghost Mode\'un bir kısmını geri aldı</string>
+    <string name="alert_reapply_text">Bazı komutlar yeniden başlatmadan sonra geçerliliğini yitirir, bu yüzden aramalar yeniden gelebilir. Modu yeniden uygulayın ya da normal ayarlarınızı geri yüklemek için kapatın.</string>
+    <string name="alert_access_title">Erişimi ayarlayın</string>
+    <string name="alert_access_not_installed">Ghost Mode telefon kabuk komutları çalıştırır. Shizuku\'yu GitHub\'dan indirin (root gerekmez) veya KernelSU / Magisk / APatch üzerinden root erişimi verin.</string>
+    <string name="alert_shizuku_stopped_title">Shizuku çalışmıyor</string>
+    <string name="alert_shizuku_stopped_text">Shizuku\'yu kablosuz hata ayıklama ile başlatın, sonra geri dönün.</string>
+    <string name="alert_shizuku_permission_title">Shizuku erişimine izin verin</string>
+    <string name="alert_shizuku_permission_text">Ghost Mode\'un komut çalıştırabilmesi için Shizuku\'da izin gerekir. İstek görünmezse Shizuku → Yetkili uygulamalar bölümünde Ghost Mode\'u etkinleştirin.</string>
+    <string name="alert_update_title">%1$s sürümü yayında</string>
+    <string name="alert_update_text">GitHub\'da yeni bir sürüm yayınlandı.</string>
+    <string name="alert_alarms_title">Tam zamanlı alarmlara izin verilmiyor</string>
+    <string name="alert_alarms_text">Zamanlama ve otomatik kapanma zamanlayıcısı birkaç dakika gecikebilir.</string>
+    <string name="alert_battery_title">Arka plan çalışması kısıtlı</string>
+    <string name="alert_battery_text">Pil optimizasyonu zamanlamayı ve zamanlayıcıyı geciktirebilir. Kısıtlamasız arka plan kullanımına izin verin.</string>
+
+    <!-- Timer -->
+    <string name="timer_title">Otomatik kapanma</string>
+    <string name="timer_hint">Ghost Mode şu süreden sonra otomatik olarak kapansın:</string>
+    <string name="timer_armed">Kapanış: %1$s · %2$s sonra</string>
+    <string name="timer_cancel">Zamanlayıcıyı iptal et</string>
+    <string name="timer_30m">30 dk</string>
+    <string name="timer_1h">1 saat</string>
+    <string name="timer_2h">2 saat</string>
+    <string name="timer_morning">8:00\'e kadar</string>
+
+    <!-- SIM -->
+    <string name="sim_sheet_title">SIM kartlar</string>
+    <string name="sim_sheet_subtitle">Hangi SIM\'e ulaşılamayacağını seçin.</string>
+    <string name="sim_all">Tüm SIM\'ler</string>
+    <string name="sim_1">SIM 1</string>
+    <string name="sim_2">SIM 2</string>
+    <string name="sim_all_desc">Tüm numaralara gelen aramalar engellenir</string>
+    <string name="sim_slot_empty">SIM %1$d (boş)</string>
+    <string name="sim_still_reachable_desc">Hâlâ ulaşılabilir: %1$s</string>
+    <string name="sim_this_blocked_desc">Bu SIM\'e gelen aramalar engellenir</string>
+    <string name="sim_nothing_to_block_desc">Engellenecek bir şey yok, takılı SIM yok</string>
+    <string name="sim_slot_shared_carrier">%1$s (SIM %2$d)</string>
+    <string name="sim_label_spoken">%1$s, SIM yuvası %2$d</string>
+    <string name="sim_all_one_desc">Yalnızca bir SIM takılı: ona gelen aramalar engellenir</string>
+
+    <!-- Schedule -->
+    <string name="schedule_title">Zamanlama</string>
+    <string name="schedule_subtitle">Seçtiğiniz günlerde otomatik olarak açılır ve kapanır</string>
+    <string name="schedule_from">Başlangıç</string>
+    <string name="schedule_to">Bitiş</string>
+    <string name="schedule_summary">Ghost Mode her gün %1$s boyunca açık olacak.</string>
+    <string name="schedule_empty_window">Başlangıç ve bitiş aynı. Farklı bir saat seçin.</string>
+    <string name="schedule_hint">Başlangıç saatinde telefon kapalıysa mod, telefon açılır açılmaz devreye girer. Elle açtığınız bir mod yeniden başlatmayla asla kapanmaz.</string>
+    <string name="schedule_every_day">Her gün</string>
+    <string name="schedule_weekdays">Hafta içi</string>
+    <string name="schedule_weekends">Hafta sonu</string>
+    <string name="schedule_summary_days">Ghost Mode şu günlerde %1$s boyunca açık olacak: %2$s.</string>
+    <string name="schedule_no_days">En az bir gün seçin.</string>
+    <string name="schedule_overnight_hint">Gece yarısını geçen bir aralık başladığı güne aittir: Cuma 23:00 – 08:00 cumartesi sabahını da kapsar.</string>
+
+    <!-- Presets -->
+    <string name="presets_title">Hazır ayarlar</string>
+    <string name="presets_subtitle">Farklı telefonlar için komut setleri. Evrensel ile başlayın.</string>
+    <string name="presets_new">Yeni hazır ayar</string>
+    <string name="presets_import">Dosyadan içe aktar</string>
+    <string name="presets_export">Özel hazır ayarları dışa aktar</string>
+    <string name="presets_locked_title">Ghost Mode açık</string>
+    <string name="presets_locked_text">Hazır ayarı değiştirmek için önce kapatın: ayarlarınızı geri yüklemek için etkin hazır ayar gerekiyor.</string>
+    <string name="preset_builtin">Yerleşik</string>
+    <string name="preset_custom">Özel</string>
+    <string name="preset_show_commands">Komutlar</string>
+    <string name="preset_hide_commands">Gizle</string>
+    <string name="preset_on_commands">Açarken</string>
+    <string name="preset_off_commands">Kapatırken</string>
+    <string name="preset_copy_suffix">(kopya)</string>
+    <string name="preset_delete_title">Hazır ayar silinsin mi?</string>
+    <string name="preset_delete_text">“%1$s” kaldırılacak. Bu işlem geri alınamaz.</string>
+
+    <string name="preset_universal_title">Evrensel</string>
+    <string name="preset_universal_desc">Önce bunu deneyin. Telefon kabuk komutlarıyla IMS\'i (VoLTE) kapatır, modemi LTE\'ye kilitler ve cihazınızda bulduğu IMS hizmetini devre dışı bırakır. Modu kapattığınızda her şey geri yüklenir.</string>
+    <string name="preset_stock_title">Stok Android / Pixel</string>
+    <string name="preset_stock_desc">En küçük set: IMS kapalı ve yalnızca LTE ağ türleri. Pixel, Motorola, Nothing ve stoka yakın çoğu Android 12+ yazılımında çalışır.</string>
+    <string name="preset_xiaomi_title">Xiaomi HyperOS / MIUI</string>
+    <string name="preset_xiaomi_desc">Stok ile aynı komutlar. HyperOS\'ta gizli ağ menüsü kilitli, ancak telefon kabuk komutları yine de çalışır.</string>
+    <string name="preset_samsung_title">Samsung One UI</string>
+    <string name="preset_samsung_desc">VoLTE\'yi, görüntülü aramaları ve Wi-Fi Arama\'yı Samsung\'un kendi anahtarlarıyla kapatır ve ağı LTE\'ye kilitler. VoLTE\'yi zorunlu tutan operatörlerde (Jio gibi) Ghost Mode ayrıca Samsung\'un IMS hizmetinin bağlantısını bir sonraki yeniden başlatmaya kadar keser. IMS uygulamasını asla devre dışı bırakmaz: bu, bazı Samsung telefonların yeniden başlamasına neden oldu.</string>
+    <string name="preset_oneplus_title">OnePlus / OxygenOS</string>
+    <string name="preset_oneplus_desc">AOSP komutlarına ek olarak Qualcomm (org.codeaurora.ims) veya MediaTek (com.mediatek.ims) IMS hizmetini devre dışı bırakır. OnePlus 13\'te doğrulandı.</string>
+    <string name="preset_vivo_title">vivo / iQOO</string>
+    <string name="preset_vivo_desc">OriginOS / Funtouch OS için OnePlus ile aynı yaklaşım. Her modelde doğrulanmadı. Çalışmazsa Evrensel\'i deneyin.</string>
+    <string name="preset_legacy_title">Android 9–11</string>
+    <string name="preset_legacy_desc">Android 12 telefon komutları olmayan telefonlar için: preferred_network_mode değerini yalnızca LTE yapar ve uygulamak için uçak modunu açıp kapatır. Bazı yazılımlar bunu yok sayar.</string>
+
+    <!-- Preset editor & import -->
+    <string name="editor_title_new">Yeni hazır ayar</string>
+    <string name="editor_title_edit">Hazır ayarı düzenle</string>
+    <string name="editor_field_title">Ad</string>
+    <string name="editor_field_description">Açıklama</string>
+    <string name="editor_field_on">Açma komutları</string>
+    <string name="editor_field_off">Kapatma komutları</string>
+    <string name="editor_field_capture">Ağ maskesi okuma komutu (isteğe bağlı)</string>
+    <string name="editor_one_per_line">Her satıra bir kabuk komutu</string>
+    <string name="editor_capture_hint">Çıktısı mod açılmadan önce kaydedilir ve {{SAVED_MASK}} yerine konur</string>
+    <string name="editor_placeholders_title">Yer tutucular</string>
+    <string name="editor_placeholders_text">“-s 0” seçili SIM yuvasıyla değiştirilir (komut her yuva için bir kez çalışır).\n{{SAVED_MASK}}: mod açılmadan önce kaydedilen ağ maskesi.\n{{IMS_PACKAGES}}: seçili SIM\'lerin şu anda kullandığı IMS hizmeti paketleri.\n\n“settings put” anahtarlarının özgün değerleri ve “pm disable-user” ile devre dışı bırakılan paketler, mod kapatıldığında otomatik olarak geri yüklenir.</string>
+    <plurals name="import_title">
+        <item quantity="one">%1$d hazır ayar içe aktarılsın mı?</item>
+        <item quantity="other">%1$d hazır ayar içe aktarılsın mı?</item>
+    </plurals>
+    <string name="import_warning">Bu komutlar kabuk veya root yetkileriyle çalışır. Hazır ayarları yalnızca güvendiğiniz kişilerden içe aktarın.</string>
+
+    <!-- Messages -->
+    <string name="message_busy">Komutlar hâlâ çalışıyor, lütfen bekleyin.</string>
+    <string name="message_not_ready">Erişim yok: Shizuku\'yu başlatın veya root izni verin.</string>
+    <string name="message_no_preset">Seçili hazır ayar bulunamadı.</string>
+    <string name="message_all_failed">Komutlar başarısız oldu, hiçbir şey değişmedi.</string>
+    <string name="message_partial_on">Ghost Mode açık, ancak bazı komutlar başarısız oldu.</string>
+    <string name="message_volte_forced">Ghost Mode açık, ancak operatörünüz VoLTE\'yi açık tutuyor, bu yüzden aramalar yine de gelebilir.</string>
+    <string name="alert_volte_forced_title">Aramalar yine de gelebilir</string>
+    <string name="alert_volte_forced_text">Operatörünüz VoLTE\'yi açık tutuyor ve Samsung\'un IMS hizmeti hâlâ bağlı, bu yüzden aramalar VoLTE üzerinden gelebilir.</string>
+    <string name="alert_volte_forced_blocked_text">Operatörünüz VoLTE\'yi açık tutuyor, bu yüzden aramalar gelebilir. Bağlantı kesikken telefonun bir kez kendiliğinden yeniden başladığını söylediğiniz için Ghost Mode bu telefonda Samsung\'un IMS hizmetinin bağlantısını artık kesmiyor. Öyle olmadıysa “Tekrar dene” düğmesine dokunun.</string>
+    <string name="alert_volte_forced_blocked_for_good_text">Operatörünüz VoLTE\'yi açık tutuyor, bu yüzden aramalar gelebilir. Samsung\'un IMS hizmetinin bağlantısı kesikken bu telefon iki kez kendiliğinden yeniden başladı, bu yüzden Ghost Mode burada bağlantıyı artık kesmiyor.</string>
+    <string name="alert_check_calls_title">Aramaların engellendiğini kontrol edin</string>
+    <string name="alert_check_calls_text">Operatörünüz VoLTE\'yi açık tutuyor, bu yüzden Ghost Mode Samsung\'un IMS hizmetinin bağlantısını bir sonraki yeniden başlatmaya kadar kesti. Wi-Fi kapalıyken başka bir telefondan kendinizi arayın. Çalmıyorsa “Aramalar engellendi” düğmesine dokunun, bu uyarı bir daha gösterilmez.</string>
+    <string name="action_calls_blocked">Aramalar engellendi</string>
+    <string name="action_retry_without_restart">Tekrar dene</string>
+    <string name="alert_reboot_question_title">Telefonu siz mi yeniden başlattınız?</string>
+    <string name="alert_reboot_question_text">Samsung\'un IMS hizmetinin bağlantısı kesikken telefon yeniden başladı. Kendiliğinden yeniden başladıysa nedeni bağlantının kesilmesi olabilir ve Ghost Mode bunu bu telefonda artık yapmayacak.</string>
+    <string name="action_restarted_by_itself">Hayır, kendiliğinden</string>
+    <string name="action_restarted_by_me">Evet, ben başlattım</string>
+    <string name="notification_volte_forced_title">Ghost Mode açık, ancak aramalar gelebilir</string>
+    <string name="notification_volte_forced_text">Operatörünüz VoLTE\'yi açık tutuyor.</string>
+    <string name="message_ims_still_active">Ghost Mode açık, ancak IMS hizmeti devre dışı bırakılamadı: VoLTE / Wi-Fi Arama üzerinden aramalar yine de gelebilir. Komut günlüğüne bakın veya root deneyin.</string>
+    <string name="message_partial_off">Ghost Mode kapalı, ancak bazı geri yükleme komutları başarısız oldu.</string>
+    <string name="restore_pending_title">Bazı ayarlar geri yüklenmedi</string>
+    <string name="restore_pending_text">Ghost Mode kapalı, ancak ayarlarınızı geri getiren komutlardan bazıları başarısız oldu. Onları yeniden deneyin ya da ayarları şimdiki haliyle bırakmak için yok sayın.</string>
+    <string name="action_retry_restore">Yeniden dene</string>
+    <string name="action_dismiss_restore">Yok say</string>
+    <string name="message_restore_retry_failed">Bazı ayarlar hâlâ geri yüklenemedi. Hangileri olduğu komut günlüğünde görünür.</string>
+    <string name="message_restore_pending">Önce ana ekranda geri yüklenmeyen ayarları yeniden deneyin veya yok sayın.</string>
+    <string name="message_preset_locked">Hazır ayarı değiştirmek için Ghost Mode\'u kapatın.</string>
+    <string name="message_sim_locked">SIM seçimini değiştirmek için Ghost Mode\'u kapatın.</string>
+    <string name="message_export_done">Özel hazır ayarlar dışa aktarıldı.</string>
+    <string name="message_export_failed">Dosya yazılamadı.</string>
+    <string name="message_import_done">Hazır ayarlar içe aktarıldı.</string>
+    <string name="message_import_duplicates">Bu hazır ayarlar zaten var.</string>
+    <string name="message_import_empty">Dosyada geçerli hazır ayar yok.</string>
+    <string name="message_import_invalid">Bu bir Ghost Mode hazır ayar dosyası değil.</string>
+    <string name="message_packages_enabled">Paketler etkinleştirildi.</string>
+    <string name="message_tile_added">Kutucuk Hızlı Ayarlar\'a eklendi.</string>
+    <string name="message_tile_already_added">Ghost Mode kutucuğu zaten Hızlı Ayarlar\'da.</string>
+    <string name="message_tile_manual">Elle ekleyin: Hızlı Ayarlar\'ı açın → ✏ Düzenle → “Ghost Mode” kutucuğunu panele sürükleyin.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_mode">Mod</string>
+    <string name="settings_shizuku_auto_start">Shizuku\'yu otomatik başlat</string>
+    <string name="settings_shizuku_auto_start_summary">Ghost Mode, Shizuku kapalıyken onu kendisi başlatabilir. Shizuku\'da “Görünüm amaçları”na dokunun, auth jetonunu kopyalayıp buraya yapıştırın.</string>
+    <string name="settings_shizuku_auth_label">auth jetonu</string>
+    <string name="settings_shizuku_auth_saved">Jeton kaydedildi.</string>
+    <string name="settings_shizuku_auth_missing">Kayıtlı jeton yok.</string>
+    <string name="settings_shizuku_auth_save_failed">Jeton kaydedilemedi. Tekrar deneyin.</string>
+    <string name="settings_section_quick">Hızlı erişim</string>
+    <string name="settings_section_appearance">Görünüm</string>
+    <string name="settings_section_updates">Güncellemeler</string>
+    <string name="settings_section_tools">Araçlar</string>
+    <string name="settings_section_about">Hakkında</string>
+    <string name="settings_notification">Durum bildirimi</string>
+    <string name="settings_notification_summary">Geçen süreyi ve “Kapat” düğmesini gösteren kalıcı bildirim</string>
+    <string name="settings_work_profile">İş profilini takip et</string>
+    <string name="settings_work_profile_summary">İş profili duraklatıldığında Ghost Mode\'u açar, devam ettirildiğinde kapatır. Ana ekranda seçilen SIM\'leri kullanır. Kendiniz açtığınız bir mod açık kalır.</string>
+    <string name="settings_work_profile_notification">Arka plan bildirimini gizle</string>
+    <string name="settings_work_profile_notification_summary">Bu özellik çalışırken Android bildirimi zorunlu tutar. Bildirimin kanalını kapatın, yukarıdaki anahtar çalışmaya devam eder.</string>
+    <string name="settings_exact_alarms">Alarmlar ve hatırlatıcılar</string>
+    <string name="settings_exact_alarms_denied">İzin verilmedi, zamanlama gecikebilir</string>
+    <string name="settings_battery">Arka plan çalışması</string>
+    <string name="settings_battery_restricted">Pil optimizasyonu tarafından kısıtlanıyor</string>
+    <string name="settings_add_tile">Hızlı Ayarlar kutucuğu ekle</string>
+    <string name="settings_add_tile_summary">Ghost Mode\'u bildirim panelinden açıp kapatın</string>
+    <string name="settings_widget">Ana ekran widget\'ı</string>
+    <string name="settings_widget_summary">Ana ekrana uzun basın → Widget\'lar → Ghost Mode</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_dynamic_color">Dinamik renkler</string>
+    <string name="settings_dynamic_color_summary">Duvar kağıdınızdaki renkleri kullanır</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_update_auto">Güncellemeleri denetle</string>
+    <string name="settings_update_auto_summary">Uygulama açıldığında GitHub\'da yeni sürüm arar. Varsayılan olarak kapalıdır, kapalıyken uygulama ağa hiç erişmez.</string>
+    <string name="settings_update_now">Şimdi denetle</string>
+    <string name="settings_diagnostics_summary">Ağ modu, IMS durumu ve mobil veri</string>
+    <string name="settings_log_summary">Çalıştırılan her komut ve çıktısı</string>
+    <string name="settings_stats_summary">Ne kadar süre ulaşılamaz olduğunuz</string>
+    <string name="theme_system">Sistem varsayılanı</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_light">Açık</string>
+    <string name="language_system">Sistem varsayılanı</string>
+    <string name="update_idle">GitHub\'da daha yeni bir sürüm olup olmadığını kontrol etmek için dokunun</string>
+    <string name="update_checking">Kontrol ediliyor…</string>
+    <string name="update_up_to_date">En son sürümü kullanıyorsunuz</string>
+    <string name="update_failed">GitHub\'a ulaşılamadı</string>
+
+    <!-- Diagnostics -->
+    <string name="diagnostics_title">Tanılama</string>
+    <string name="diagnostics_run">Tekrar kontrol et</string>
+    <string name="diagnostics_running">Modem durumu okunuyor…</string>
+    <string name="diagnostics_failed">Tanılama için Shizuku veya root erişimi gerekir.</string>
+    <string name="diagnostics_details">Ayrıntılar</string>
+    <string name="diagnostics_hint">Bu, modem durumunun yaklaşık bir okumasıdır. En güvenilir test, başka bir telefondan kendinizi aramaktır.</string>
+    <string name="diag_calls_label">Gelen aramalar</string>
+    <string name="diag_calls_blocked">Büyük olasılıkla engelli</string>
+    <string name="diag_calls_allowed">Büyük olasılıkla geliyor</string>
+    <string name="diag_summary_blocked">2G/3G\'ye geçiş yok ve bağlı IMS hizmeti yok: arayanlar “aradığınız kişiye şu anda ulaşılamıyor” duymalı, mobil veri ise çalışmaya devam eder.</string>
+    <string name="diag_summary_allowed">Aramalar telefona 2G/3G veya VoLTE üzerinden ulaşabilir. Ghost Mode kapalıyken normal durum budur.</string>
+    <string name="diag_slot">SIM %1$d</string>
+    <string name="diag_network_label">Ağ türleri</string>
+    <string name="diag_network_lte_only">Yalnızca LTE</string>
+    <string name="diag_network_all">2G/3G\'ye izin var</string>
+    <string name="diag_unknown">Bilinmiyor</string>
+    <string name="diag_ims_label">IMS (VoLTE) hizmeti</string>
+    <string name="diag_ims_bound">Bağlı</string>
+    <string name="diag_ims_not_bound">Bağlı değil</string>
+    <string name="diag_mobile_data">Mobil veri</string>
+    <string name="diag_mobile_data_active">Çalışıyor</string>
+    <string name="diag_mobile_data_wifi">Kullanılabilir (Wi-Fi kullanılıyor)</string>
+    <string name="diag_mobile_data_switched_on">Açık (Wi-Fi kullanılıyor)</string>
+    <string name="diag_mobile_data_none">Bağlı değil</string>
+    <string name="diag_disabled_packages">Devre dışı IMS paketleri</string>
+    <string name="diag_disabled_packages_text">Bu IMS paketleri devre dışı. Ghost Mode kapalıyken VoLTE çalışmıyorsa (örneğin uygulamanın eski bir sürümünü kullandıktan sonra) onları yeniden etkinleştirin.</string>
+    <string name="diag_enable_packages">Paketleri etkinleştir</string>
+    <string name="diag_enable_packages_confirm">Şunlar için “pm enable” çalıştırılsın mı: %1$s?</string>
+
+    <!-- Log -->
+    <string name="log_title">Komut günlüğü</string>
+    <string name="log_empty">Henüz komut yok</string>
+    <string name="log_privacy_note">Paylaşmak güvenlidir. Telefon numaraları, IMEI, IMSI, ICCID, IP ve MAC adresleri ile e-postalar otomatik olarak kaldırılır. Telefon modeliniz, yazılımınız ve operatörünüz günlükte kalır, çünkü düzeltmeler bunlara bağlıdır. Hiçbir şey hiçbir yere gönderilmez: günlük telefonunuzdan yalnızca siz kopyalarsanız çıkar.</string>
+    <string name="log_clear">Günlüğü temizle</string>
+    <string name="log_copy_all">Günlüğü kopyala</string>
+    <string name="log_exit_code">çıkış %1$d</string>
+    <string name="log_note">not</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">İstatistikler</string>
+    <string name="stats_today">Bugün</string>
+    <string name="stats_week">Son 7 gün</string>
+    <string name="stats_all">Tüm zamanlar</string>
+    <string name="stats_sessions">Oturumlar</string>
+    <string name="stats_last_7_days">Son 7 gün</string>
+    <string name="stats_recent">Son oturumlar</string>
+    <string name="stats_now">şimdi</string>
+
+    <!-- About -->
+    <string name="about_title">Ghost Mode hakkında</string>
+    <string name="about_version">Sürüm %1$s</string>
+    <string name="about_description">Mobil veri çalışmaya devam ederken telefonunuzu hücresel aramalara karşı ulaşılamaz yapar. Ücretsiz ve açık kaynaklı. Reklam ve izleyici yok.</string>
+    <string name="about_links">Bağlantılar</string>
+    <string name="about_source">Kaynak kodu</string>
+    <string name="about_releases">Sürümler</string>
+    <string name="about_report_bug">Sorun bildir</string>
+    <string name="about_changelog">Değişiklik günlüğü</string>
+    <string name="about_license">Lisans</string>
+    <string name="about_cert_label">İmza sertifikası</string>
+    <string name="about_cert_title">SHA-256 parmak izi</string>
+    <string name="about_cert_summary">Resmî GitHub sürümleri bu anahtarla imzalanır. Kopyalamak için dokunun.</string>
+    <string name="about_disclaimer">Acil durumlar için ulaşılabilir olmanız gerekiyorsa Ghost Mode\'a güvenmeyin. Yalnızca kendi cihazınızda ve yerel mevzuata uygun şekilde kullanın.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_status">Ghost Mode durumu</string>
+    <string name="notification_channel_status_desc">Ghost Mode açıkken gösterilir</string>
+    <string name="notification_channel_attention">Dikkat gerektiriyor</string>
+    <string name="notification_channel_attention_desc">Yeniden başlatma Ghost Mode\'un bir kısmını geri aldığında gösterilir</string>
+    <string name="notification_title_on">Ghost Mode açık</string>
+    <string name="notification_text_on">Aramalar size ulaşmıyor · mobil veri çalışıyor</string>
+    <string name="notification_reapply_title">Ghost Mode bir yeniden başlatmayla kesintiye uğradı</string>
+    <string name="notification_reapply_text">Aramalar yeniden gelebilir. Modu yeniden uygulayın ya da normal ayarlarınızı geri yüklemek için kapatın.</string>
+    <string name="notification_action_turn_off">Kapat</string>
+    <string name="notification_channel_work_profile">İş profili takibi</string>
+    <string name="notification_channel_work_profile_desc">İş profili duraklatıldığında veya devam ettirildiğinde Ghost Mode\'un buna tepki vermesini sağlar</string>
+    <string name="notification_work_profile_title">İş profili izleniyor</string>
+    <string name="notification_work_profile_text">Ghost Mode iş profilinizi takip ediyor</string>
+
+    <!-- Tile, widget, shortcuts -->
+    <string name="tile_subtitle_on">Ulaşılamaz</string>
+    <string name="tile_subtitle_off">Ulaşılabilir</string>
+    <string name="tile_subtitle_busy">Uygulanıyor…</string>
+    <string name="tile_subtitle_setup">Kurulum gerekli</string>
+    <string name="widget_description">Ghost Mode\'u tek dokunuşla açar ve kapatır</string>
+    <string name="widget_state_on">Açık</string>
+    <string name="widget_state_off">Kapalı</string>
+    <string name="widget_cd_on">Ghost Mode açık. Kapatmak için dokunun.</string>
+    <string name="widget_cd_off">Ghost Mode kapalı. Açmak için dokunun.</string>
+    <string name="shortcut_turn_on">Aç</string>
+    <string name="shortcut_turn_off">Kapat</string>
+    <string name="shortcut_timer_1h">1 saatliğine</string>
+    <string name="shortcut_timer_1h_long">1 saatliğine aç</string>
+    <string name="schedule_new_window">Yeni zaman aralığı</string>
+    <string name="schedule_edit_window">Zaman aralığı</string>
+    <string name="schedule_add">Aralık ekle</string>
+    <string name="schedule_list_empty">Henüz aralık yok. Bir tane ekleyin, örneğin hafta içi 8:00 – 20:00.</string>
+    <string name="schedule_overlap_hint">Herhangi bir aralık etkin olduğu sürece Ghost Mode açık kalır, bu yüzden aralıklar çakışabilir. Bir aralık bittiğinde başka biri hâlâ sürüyorsa mod açık kalır.</string>
+    <string name="settings_section_automation">Otomasyon</string>
+    <string name="settings_automation">Otomasyon uygulamaları</string>
+    <string name="settings_automation_summary">Tasker, Automate, MacroDroid veya adb\'nin Ghost Mode\'u açıp kapatmasına izin verin. Bu telefondaki her uygulama bunu yapabilecek.</string>
+    <string name="settings_automation_help">Nasıl kurulur</string>
+    <string name="settings_automation_help_summary">Paket, eylemler ve bir örnek</string>
+    <string name="automation_help_text">Bu değerlerle bir broadcast gönderin. Paket belirtilmelidir, aksi halde Android onu iletmez. Anahtar kapalıyken gelen ya da anlamsız bir zamanlayıcı içeren istekler yok sayılır ve komut günlüğüne yazılır.</string>
+    <string name="action_copy">Kopyala</string>
+    <plurals name="schedule_windows">
+        <item quantity="one">%d aralık</item>
+        <item quantity="other">%d aralık</item>
+    </plurals>
+</resources>

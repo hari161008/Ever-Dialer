@@ -52,10 +52,13 @@ object BackupManager {
     const val PREFS_MULTI_CALL_RECORDS = "multi_call_records_store"
     const val PREFS_UPDATE = "app_update_prefs"
     const val PREFS_VVM_CONFIG = "vvm_config_override"
+    const val PREFS_GHOST_STATE = "ghost_state"
+    const val PREFS_GHOST_PRESETS = "ghost_presets"
 
     private val ENCRYPTED_PREFS_EXCLUDE = setOf(
         "vvm_credentials_prefs",
-        "play_pro_prefs"
+        "play_pro_prefs",
+        "shizuku_auto_start"
     )
 
     val KNOWN_PREFS = listOf(
@@ -73,7 +76,9 @@ object BackupManager {
         PREFS_CONTACT_INFO_WIDGET,
         PREFS_MULTI_CALL_RECORDS,
         PREFS_UPDATE,
-        PREFS_VVM_CONFIG
+        PREFS_VVM_CONFIG,
+        PREFS_GHOST_STATE,
+        PREFS_GHOST_PRESETS
     )
 
     fun getBackupDir(context: Context): File {

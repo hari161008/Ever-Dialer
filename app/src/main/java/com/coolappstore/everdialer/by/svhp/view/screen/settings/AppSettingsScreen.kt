@@ -59,6 +59,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.RainModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RaiseToAnswerScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NetworkSwitchScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UssdCodesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.VolumeDndScreenDestination
@@ -826,6 +827,22 @@ fun AppSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                 modifier = Modifier.settingsSearchHighlight("network_switcher", highlightedKey) { highlightedKey = null },
                                 onClick = {
                                     navigator.navigate(NetworkSwitchScreenDestination())
+                                }
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                    if (AppFeatures.isGhostModeAvailable) {
+                        RivoExpressiveCard {
+                            RivoListItem(
+                                headline = "Ghost Mode",
+                                supporting = "Become unreachable for cellular calls while mobile data keeps working",
+                                leadingIcon = Icons.Outlined.VisibilityOff,
+                                iconContainerColor = Color(0xFF5E35B1),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                modifier = Modifier.settingsSearchHighlight("ghost_mode", highlightedKey) { highlightedKey = null },
+                                onClick = {
+                                    navigator.navigate(GhostModeScreenDestination())
                                 }
                             )
                         }

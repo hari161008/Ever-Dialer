@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.coolappstore.everdialer.by.svhp.modal.data.RecordingItem
@@ -12,6 +13,7 @@ import com.coolappstore.everdialer.by.svhp.modal.data.RecordingItem
 object AppFeatures {
     val isCallRecorderAvailable: Boolean = false
     val isNetworkSwitchAvailable: Boolean = true
+    val isGhostModeAvailable: Boolean = true
     val isVolumeDndAvailable: Boolean = true
     val isUpdaterAvailable: Boolean = false
     val showAndroid14WelcomeDialog: Boolean = true
@@ -31,6 +33,7 @@ object AppFeatures {
             com.supernova.networkswitch.presentation.ui.components.NetworkSwitchBridge.translator = { key ->
                 com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(key)
             }
+            com.ghostmode.app.GhostModeGraph.init(application.applicationContext)
         } catch (_: Throwable) {}
     }
 
@@ -87,6 +90,15 @@ object AppFeatures {
         try {
             com.supernova.networkswitch.util.AutomationSwitchStore.setNotificationsEnabled(context, enabled)
             com.supernova.networkswitch.service.AutomationService.updateNotification(context)
+        } catch (_: Throwable) {}
+    }
+
+    fun isGhostModeStatusNotificationEnabled(context: Context): Boolean =
+        com.ghostmode.app.GhostModeGraph.get(context).state.notificationEnabled.value
+
+    fun setGhostModeStatusNotificationEnabled(context: Context, enabled: Boolean) {
+        try {
+            com.ghostmode.app.GhostModeGraph.get(context).state.setNotificationEnabled(enabled)
         } catch (_: Throwable) {}
     }
 
@@ -282,4 +294,146 @@ object AppFeatures {
     fun UnlockFeaturesDetailsScreenHost(
         navigator: com.ramcosta.composedestinations.navigation.DestinationsNavigator
     ) {}
+
+    @Composable
+    fun GhostModeHubHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenPresets: () -> Unit,
+        onOpenSchedules: () -> Unit,
+        onOpenSettings: () -> Unit,
+        onOpenDiagnostics: () -> Unit,
+        onOpenLog: () -> Unit,
+        onOpenStats: () -> Unit
+    ) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        com.ghostmode.app.ui.GhostModeHubHostContent(
+            vm = vm,
+            cornerRadius = cornerRadius,
+            topPadding = topPadding,
+            bottomPadding = bottomPadding,
+            onOpenPresets = onOpenPresets,
+            onOpenSchedules = onOpenSchedules,
+            onOpenSettings = onOpenSettings,
+            onOpenDiagnostics = onOpenDiagnostics,
+            onOpenLog = onOpenLog,
+            onOpenStats = onOpenStats
+        )
+    }
+
+    @Composable
+    fun GhostModePresetsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenLog: () -> Unit
+    ) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        com.ghostmode.app.ui.GhostModePresetsHostContent(
+            vm = vm,
+            cornerRadius = cornerRadius,
+            topPadding = topPadding,
+            bottomPadding = bottomPadding,
+            onOpenLog = onOpenLog
+        )
+    }
+
+    @Composable
+    fun GhostModeSchedulesHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        addTrigger: Int
+    ) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        com.ghostmode.app.ui.GhostModeSchedulesHostContent(
+            vm = vm,
+            cornerRadius = cornerRadius,
+            topPadding = topPadding,
+            bottomPadding = bottomPadding,
+            addTrigger = addTrigger
+        )
+    }
+
+    @Composable
+    fun GhostModeSettingsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenSchedules: () -> Unit,
+        onOpenDiagnostics: () -> Unit,
+        onOpenLog: () -> Unit,
+        onOpenStats: () -> Unit,
+        onOpenAbout: () -> Unit
+    ) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        com.ghostmode.app.ui.GhostModeSettingsHostContent(
+            vm = vm,
+            cornerRadius = cornerRadius,
+            topPadding = topPadding,
+            bottomPadding = bottomPadding,
+            onOpenSchedules = onOpenSchedules,
+            onOpenDiagnostics = onOpenDiagnostics,
+            onOpenLog = onOpenLog,
+            onOpenStats = onOpenStats,
+            onOpenAbout = onOpenAbout
+        )
+    }
+
+    @Composable
+    fun GhostModeDiagnosticsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp,
+        onOpenLog: () -> Unit
+    ) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        com.ghostmode.app.ui.GhostModeDiagnosticsHostContent(
+            vm = vm,
+            cornerRadius = cornerRadius,
+            topPadding = topPadding,
+            bottomPadding = bottomPadding,
+            onOpenLog = onOpenLog
+        )
+    }
+
+    @Composable
+    fun GhostModeLogHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp
+    ) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        com.ghostmode.app.ui.GhostModeLogHostContent(
+            vm = vm,
+            cornerRadius = cornerRadius,
+            topPadding = topPadding,
+            bottomPadding = bottomPadding
+        )
+    }
+
+    @Composable
+    fun GhostModeLogActions(
+        onCopy: (String) -> Unit
+    ): Pair<Boolean, Pair<() -> Unit, () -> Unit>> {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val entries = vm.logEntries.collectAsState().value
+        return entries.isNotEmpty() to ({ onCopy(vm.logAsText()) } to { vm.clearLog() })
+    }
+
+    @Composable
+    fun GhostModeStatsHost(
+        topPadding: androidx.compose.ui.unit.Dp,
+        bottomPadding: androidx.compose.ui.unit.Dp
+    ) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
+        com.ghostmode.app.ui.GhostModeStatsHostContent(
+            vm = vm,
+            cornerRadius = cornerRadius,
+            topPadding = topPadding,
+            bottomPadding = bottomPadding
+        )
+    }
 }

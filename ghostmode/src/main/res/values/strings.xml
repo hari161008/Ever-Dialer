@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ghost_app_name" translatable="false">Ghost Mode</string>
+    <string name="tile_label" translatable="false">Ghost Mode</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_presets">Presets</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common actions -->
+    <string name="action_allow">Allow</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_change">Change</string>
+    <string name="action_close">Close</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_enable">Enable</string>
+    <string name="action_get_shizuku">Download Shizuku</string>
+    <string name="action_grant">Grant access</string>
+    <string name="action_import">Import</string>
+    <string name="action_later">Later</string>
+    <string name="action_more">More options</string>
+    <string name="action_ok">OK</string>
+    <string name="action_open_log">Open log</string>
+    <string name="action_open_release">Open release</string>
+    <string name="action_open_shizuku">Open Shizuku</string>
+    <string name="action_reapply">Re-apply</string>
+    <string name="action_save">Save</string>
+    <string name="action_turn_off">Turn off</string>
+
+    <!-- Values -->
+    <string name="value_off">Off</string>
+    <string name="value_allowed">Allowed</string>
+    <string name="value_unrestricted">Unrestricted</string>
+
+    <!-- Durations -->
+    <string name="duration_days_hours">%1$d d %2$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_less_than_minute">&lt; 1 min</string>
+
+    <!-- Home -->
+    <string name="status_title_on">You are unreachable</string>
+    <string name="status_title_off">You are reachable</string>
+    <string name="status_title_busy">Applying…</string>
+    <string name="status_subtitle_on">Callers hear “subscriber unavailable”. Mobile data keeps working.</string>
+    <string name="status_subtitle_off">Calls and mobile data work as usual. Tap the ghost to go invisible.</string>
+    <string name="status_subtitle_no_access">Ghost Mode needs Shizuku or root to change modem settings.</string>
+    <string name="chip_active_for">Active for %1$s</string>
+    <string name="backend_root">Root</string>
+    <string name="backend_shizuku">Shizuku</string>
+    <string name="backend_none">No access</string>
+    <string name="backend_no_permission">Needs permission</string>
+    <string name="home_preset_label">Preset</string>
+    <string name="tile_sim">SIM</string>
+    <string name="tile_schedule">Schedule</string>
+    <string name="tile_today">Today</string>
+    <string name="tile_diagnostics">Diagnostics</string>
+    <string name="tile_diagnostics_value">Check state</string>
+
+    <!-- Alerts -->
+    <string name="alert_reapply_title">A reboot reverted part of Ghost Mode</string>
+    <string name="alert_reapply_text">Some commands do not survive a restart, so calls may get through again. Re-apply the mode or turn it off to restore your normal settings.</string>
+    <string name="alert_access_title">Set up access</string>
+    <string name="alert_access_not_installed">Ghost Mode runs telephony shell commands. Download Shizuku from GitHub (no root needed) or grant root access in KernelSU / Magisk / APatch.</string>
+    <string name="alert_shizuku_stopped_title">Shizuku is not running</string>
+    <string name="alert_shizuku_stopped_text">Start Shizuku via wireless debugging, then come back.</string>
+    <string name="alert_shizuku_permission_title">Allow Shizuku access</string>
+    <string name="alert_shizuku_permission_text">Ghost Mode needs permission in Shizuku to run commands. If the prompt does not appear, enable Ghost Mode in Shizuku → Authorized applications.</string>
+    <string name="alert_update_title">Version %1$s is available</string>
+    <string name="alert_update_text">A new release is published on GitHub.</string>
+    <string name="alert_alarms_title">Exact alarms are not allowed</string>
+    <string name="alert_alarms_text">The schedule and the auto turn-off timer may fire several minutes late.</string>
+    <string name="alert_battery_title">Background work is restricted</string>
+    <string name="alert_battery_text">Battery optimization may delay the schedule and the timer. Allow unrestricted background use.</string>
+
+    <!-- Timer -->
+    <string name="timer_title">Auto turn-off</string>
+    <string name="timer_hint">Turn Ghost Mode off automatically after:</string>
+    <string name="timer_armed">Turns off at %1$s · in %2$s</string>
+    <string name="timer_cancel">Cancel timer</string>
+    <string name="timer_30m">30 min</string>
+    <string name="timer_1h">1 hour</string>
+    <string name="timer_2h">2 hours</string>
+    <string name="timer_morning">Until 8:00</string>
+    <string name="timer_custom">Custom</string>
+    <string name="timer_dialog_subtitle">Set a clock time or countdown timer</string>
+    <string name="timer_mode_clock">Set Clock</string>
+    <string name="timer_mode_timer">Set Timer</string>
+    <string name="timer_unit_sec">Sec</string>
+    <string name="timer_unit_min">Min</string>
+    <string name="timer_unit_second_singular">second</string>
+    <string name="timer_unit_second_plural">seconds</string>
+    <string name="timer_unit_minute_singular">minute</string>
+    <string name="timer_unit_minute_plural">minutes</string>
+    <string name="timer_turns_off_at">Turns off at %1$s</string>
+    <string name="timer_turns_off_in">Turns off in %1$s</string>
+    <string name="timer_set">Set Auto Turn-off</string>
+
+    <!-- SIM -->
+    <string name="sim_sheet_title">SIM cards</string>
+    <string name="sim_sheet_subtitle">Choose which SIM should become unreachable.</string>
+    <string name="sim_all">All SIMs</string>
+    <string name="sim_1">SIM 1</string>
+    <string name="sim_2">SIM 2</string>
+    <string name="sim_all_desc">Calls to all numbers are blocked</string>
+    <string name="sim_slot_empty">SIM %1$d (empty)</string>
+    <string name="sim_still_reachable_desc">Still reachable: %1$s</string>
+    <string name="sim_this_blocked_desc">Calls to this SIM are blocked</string>
+    <string name="sim_nothing_to_block_desc">Nothing to block, no SIM is inserted</string>
+    <string name="sim_slot_shared_carrier">%1$s (SIM %2$d)</string>
+    <string name="sim_label_spoken">%1$s, SIM slot %2$d</string>
+    <string name="sim_all_one_desc">Only one SIM is inserted: calls to it are blocked</string>
+
+    <!-- Schedule -->
+    <string name="schedule_title">Schedule</string>
+    <string name="schedule_subtitle">Turn on and off automatically on the days you pick</string>
+    <string name="schedule_from">From</string>
+    <string name="schedule_to">To</string>
+    <string name="schedule_summary">Ghost Mode will be on for %1$s every day.</string>
+    <string name="schedule_empty_window">Start and end are the same — pick a different time.</string>
+    <string name="schedule_hint">If the phone was off at the start time, the mode turns on right after boot. A mode you turn on manually is never switched off by a reboot.</string>
+    <string name="schedule_every_day">Every day</string>
+    <string name="schedule_weekdays">Weekdays</string>
+    <string name="schedule_weekends">Weekends</string>
+    <string name="schedule_summary_days">Ghost Mode will be on for %1$s on: %2$s.</string>
+    <string name="schedule_no_days">Pick at least one day.</string>
+    <string name="schedule_overnight_hint">A window past midnight belongs to the day it starts: Friday 23:00 – 08:00 also covers Saturday morning.</string>
+
+    <!-- Presets -->
+    <string name="presets_title">Presets</string>
+    <string name="presets_subtitle">Command sets for different phones. Start with Universal.</string>
+    <string name="presets_new">New preset</string>
+    <string name="presets_import">Import from file</string>
+    <string name="presets_export">Export custom presets</string>
+    <string name="presets_locked_title">Ghost Mode is on</string>
+    <string name="presets_locked_text">Turn it off to switch presets — the active preset is needed to restore your settings.</string>
+    <string name="preset_builtin">Built-in</string>
+    <string name="preset_custom">Custom</string>
+    <string name="preset_show_commands">Commands</string>
+    <string name="preset_hide_commands">Hide</string>
+    <string name="preset_on_commands">Turn on</string>
+    <string name="preset_off_commands">Turn off</string>
+    <string name="preset_copy_suffix">(copy)</string>
+    <string name="preset_delete_title">Delete preset?</string>
+    <string name="preset_delete_text">“%1$s” will be removed. This cannot be undone.</string>
+
+    <string name="preset_universal_title">Universal</string>
+    <string name="preset_universal_desc">Recommended first. Disables IMS (VoLTE) through telephony shell commands, locks the modem to LTE and turns off the IMS service it detects on your device. Everything is restored when you turn the mode off.</string>
+    <string name="preset_stock_title">Stock Android / Pixel</string>
+    <string name="preset_stock_desc">Minimal set: IMS off plus LTE-only network types. Works on Pixel, Motorola, Nothing and most near-stock Android 12+ firmware.</string>
+    <string name="preset_xiaomi_title">Xiaomi HyperOS / MIUI</string>
+    <string name="preset_xiaomi_desc">Same commands as Stock. The hidden network menu is locked on HyperOS, but telephony shell commands still work.</string>
+    <string name="preset_samsung_title">Samsung One UI</string>
+    <string name="preset_samsung_desc">Turns off VoLTE, video calls and Wi-Fi Calling with Samsung\'s own switches and locks the network to LTE. On carriers that require VoLTE (such as Jio) Ghost Mode also unbinds Samsung\'s IMS service until the next restart. It never disables the IMS app: on some Samsung phones that caused restarts.</string>
+    <string name="preset_oneplus_title">OnePlus / OxygenOS</string>
+    <string name="preset_oneplus_desc">AOSP commands plus disabling the Qualcomm (org.codeaurora.ims) or MediaTek (com.mediatek.ims) IMS service. Confirmed on OnePlus 13.</string>
+    <string name="preset_vivo_title">vivo / iQOO</string>
+    <string name="preset_vivo_desc">Same approach as OnePlus for OriginOS / Funtouch OS. Not confirmed on every model — try Universal if it does not work.</string>
+    <string name="preset_legacy_title">Android 9–11</string>
+    <string name="preset_legacy_desc">For phones without the Android 12 telephony commands: sets preferred_network_mode to LTE-only and toggles airplane mode to apply it. Ignored by some firmware.</string>
+
+    <!-- Preset editor & import -->
+    <string name="editor_title_new">New preset</string>
+    <string name="editor_title_edit">Edit preset</string>
+    <string name="editor_subtitle">Define shell commands to toggle Ghost Mode</string>
+    <string name="editor_section_details">Details</string>
+    <string name="editor_section_commands">Commands</string>
+    <string name="editor_field_title">Name</string>
+    <string name="editor_field_description">Description</string>
+    <string name="editor_field_on">Turn-on commands</string>
+    <string name="editor_field_off">Turn-off commands</string>
+    <string name="editor_field_capture">Network mask read command (optional)</string>
+    <string name="editor_one_per_line">One shell command per line</string>
+    <string name="editor_capture_hint">Its output is saved before turning on and substituted for {{SAVED_MASK}}</string>
+    <string name="editor_placeholders_title">Placeholders</string>
+    <string name="editor_placeholders_text">“-s 0” is replaced with the selected SIM slot (the command runs once per slot).\n{{SAVED_MASK}} — the network mask saved before the mode was turned on.\n{{IMS_PACKAGES}} — IMS service packages currently used by the selected SIMs.\n\nOriginal values of “settings put” keys and packages disabled with “pm disable-user” are restored automatically when the mode is turned off.</string>
+    <plurals name="import_title">
+        <item quantity="one">Import %1$d preset?</item>
+        <item quantity="other">Import %1$d presets?</item>
+    </plurals>
+    <string name="import_warning">These commands will run with shell or root privileges. Import presets only from people you trust.</string>
+
+    <!-- Messages -->
+    <string name="message_busy">Commands are still running — please wait.</string>
+    <string name="message_not_ready">No access: start Shizuku or grant root.</string>
+    <string name="message_no_preset">The selected preset was not found.</string>
+    <string name="message_all_failed">Commands failed — nothing was changed.</string>
+    <string name="message_partial_on">Ghost Mode is on, but some commands failed.</string>
+    <string name="message_volte_forced">Ghost Mode is on, but your carrier keeps VoLTE on, so calls may still come through.</string>
+    <string name="alert_volte_forced_title">Calls may still come through</string>
+    <string name="alert_volte_forced_text">Your carrier keeps VoLTE on, and Samsung\'s IMS service is still bound, so calls may come through over VoLTE.</string>
+    <string name="alert_volte_forced_blocked_text">Your carrier keeps VoLTE on, so calls may come through. Ghost Mode no longer unbinds Samsung\'s IMS service on this phone because you said it once restarted by itself while unbound. If that\'s not what happened, tap “Try again”.</string>
+    <string name="alert_volte_forced_blocked_for_good_text">Your carrier keeps VoLTE on, so calls may come through. This phone restarted by itself twice with Samsung\'s IMS service unbound, so Ghost Mode no longer unbinds it here.</string>
+    <string name="alert_check_calls_title">Check that calls are blocked</string>
+    <string name="alert_check_calls_text">Your carrier keeps VoLTE on, so Ghost Mode unbound Samsung\'s IMS service until the next restart. Call yourself from another phone with Wi-Fi off. If it doesn\'t ring, tap “Calls are blocked” and this won\'t be shown again.</string>
+    <string name="action_calls_blocked">Calls are blocked</string>
+    <string name="action_retry_without_restart">Try again</string>
+    <string name="alert_reboot_question_title">Did you restart the phone?</string>
+    <string name="alert_reboot_question_text">The phone restarted while Samsung\'s IMS service was unbound. If it restarted by itself, the unbinding may have caused it, and Ghost Mode will stop doing it on this phone.</string>
+    <string name="action_restarted_by_itself">No, by itself</string>
+    <string name="action_restarted_by_me">Yes, I did</string>
+    <string name="notification_volte_forced_title">Ghost Mode is on, but calls may come through</string>
+    <string name="notification_volte_forced_text">Your carrier keeps VoLTE on.</string>
+    <string name="message_ims_still_active">Ghost Mode is on, but the IMS service could not be disabled: calls over VoLTE / Wi-Fi Calling may still come through. Check the command log or try root.</string>
+    <string name="message_partial_off">Ghost Mode is off, but some restore commands failed.</string>
+    <string name="restore_pending_title">Some settings weren\'t restored</string>
+    <string name="restore_pending_text">Ghost Mode is off, but some of the commands that put your settings back failed. Retry them, or dismiss them to keep the settings as they are now.</string>
+    <string name="action_retry_restore">Retry</string>
+    <string name="action_dismiss_restore">Dismiss</string>
+    <string name="message_restore_retry_failed">Some settings still couldn\'t be restored. The command log shows which.</string>
+    <string name="message_restore_pending">First retry or dismiss the settings that weren\'t restored, on the home screen.</string>
+    <string name="message_preset_locked">Turn Ghost Mode off to change the preset.</string>
+    <string name="message_sim_locked">Turn Ghost Mode off to change the SIM selection.</string>
+    <string name="message_export_done">Custom presets exported.</string>
+    <string name="message_export_failed">Could not write the file.</string>
+    <string name="message_import_done">Presets imported.</string>
+    <string name="message_import_duplicates">These presets already exist.</string>
+    <string name="message_import_empty">The file contains no valid presets.</string>
+    <string name="message_import_invalid">This is not a Ghost Mode presets file.</string>
+    <string name="message_packages_enabled">Packages enabled.</string>
+    <string name="message_tile_added">Tile added to Quick Settings.</string>
+    <string name="message_tile_already_added">The Ghost Mode tile is already in Quick Settings.</string>
+    <string name="message_tile_manual">Add it manually: open Quick Settings → ✏ Edit → drag “Ghost Mode” into the panel.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_mode">Mode</string>
+    <string name="settings_shizuku_auto_start">Start Shizuku automatically</string>
+    <string name="settings_shizuku_auto_start_summary">Ghost Mode can start Shizuku by itself when it\'s off. In Shizuku, tap “View intents”, copy the auth token and paste it here.</string>
+    <string name="settings_shizuku_auth_label">Auth token</string>
+    <string name="settings_shizuku_auth_saved">Token saved.</string>
+    <string name="settings_shizuku_auth_missing">No token saved.</string>
+    <string name="settings_shizuku_auth_save_failed">Couldn\'t save the token. Try again.</string>
+    <string name="settings_section_quick">Quick access</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_section_tools">Tools</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_notification">Status notification</string>
+    <string name="settings_notification_summary">Ongoing notification with elapsed time and a “Turn off” button</string>
+    <string name="settings_work_profile">Follow the work profile</string>
+    <string name="settings_work_profile_summary">Turn Ghost Mode on while the work profile is paused and off when it resumes. Uses the SIMs chosen on the home screen. A mode you turned on yourself stays on.</string>
+    <string name="settings_work_profile_notification">Hide the background notification</string>
+    <string name="settings_work_profile_notification_summary">Android requires it while this runs. Turn its channel off; the switch above keeps working.</string>
+    <string name="settings_exact_alarms">Alarms &amp; reminders</string>
+    <string name="settings_exact_alarms_denied">Not allowed — schedule may be late</string>
+    <string name="settings_battery">Background work</string>
+    <string name="settings_battery_restricted">Restricted by battery optimization</string>
+    <string name="settings_add_tile">Add Quick Settings tile</string>
+    <string name="settings_add_tile_summary">Toggle Ghost Mode from the notification shade</string>
+    <string name="settings_widget">Home screen widget</string>
+    <string name="settings_widget_summary">Long-press the home screen → Widgets → Ghost Mode</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_dynamic_color">Dynamic colors</string>
+    <string name="settings_dynamic_color_summary">Use colors from your wallpaper</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_update_auto">Check for updates</string>
+    <string name="settings_update_auto_summary">Look for new releases on GitHub when the app starts. Off by default — no network access otherwise.</string>
+    <string name="settings_update_now">Check now</string>
+    <string name="settings_diagnostics_summary">Network mode, IMS state and mobile data</string>
+    <string name="settings_log_summary">Every executed command with its output</string>
+    <string name="settings_stats_summary">How long you have been unreachable</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="language_system">System default</string>
+    <string name="language_arabic" translatable="false">العربية</string>
+    <string name="language_chinese_simplified" translatable="false">简体中文</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_polish" translatable="false">Polski</string>
+    <string name="language_portuguese_brazil" translatable="false">Português (Brasil)</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_turkish" translatable="false">Türkçe</string>
+    <string name="update_idle">Tap to check GitHub for a newer version</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_failed">Could not reach GitHub</string>
+
+    <!-- Diagnostics -->
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="diagnostics_run">Check again</string>
+    <string name="diagnostics_running">Reading modem state…</string>
+    <string name="diagnostics_failed">Diagnostics need access through Shizuku or root.</string>
+    <string name="diagnostics_details">Details</string>
+    <string name="diagnostics_hint">This is a best-effort reading of modem state. The most reliable test is to call yourself from another phone.</string>
+    <string name="diag_calls_label">Incoming calls</string>
+    <string name="diag_calls_blocked">Most likely blocked</string>
+    <string name="diag_calls_allowed">Most likely allowed</string>
+    <string name="diag_summary_blocked">No 2G/3G fallback and no bound IMS service: callers should hear “subscriber unavailable” while mobile data keeps working.</string>
+    <string name="diag_summary_allowed">Calls can reach the phone over 2G/3G or VoLTE. This is the normal state when Ghost Mode is off.</string>
+    <string name="diag_slot">SIM %1$d</string>
+    <string name="diag_network_label">Network types</string>
+    <string name="diag_network_lte_only">LTE only</string>
+    <string name="diag_network_all">2G/3G allowed</string>
+    <string name="diag_unknown">Unknown</string>
+    <string name="diag_ims_label">IMS (VoLTE) service</string>
+    <string name="diag_ims_bound">Bound</string>
+    <string name="diag_ims_not_bound">Not bound</string>
+    <string name="diag_mobile_data">Mobile data</string>
+    <string name="diag_mobile_data_active">Working</string>
+    <string name="diag_mobile_data_wifi">Available (Wi-Fi in use)</string>
+    <string name="diag_mobile_data_switched_on">Switched on (Wi-Fi in use)</string>
+    <string name="diag_mobile_data_none">Not connected</string>
+    <string name="diag_disabled_packages">Disabled IMS packages</string>
+    <string name="diag_disabled_packages_text">These IMS packages are disabled. If VoLTE does not work while Ghost Mode is off (for example after using an older version of the app), enable them again.</string>
+    <string name="diag_enable_packages">Enable packages</string>
+    <string name="diag_enable_packages_confirm">Run “pm enable” for: %1$s?</string>
+
+    <!-- Log -->
+    <string name="log_title">Command log</string>
+    <string name="log_empty">No commands yet</string>
+    <string name="log_privacy_note">Safe to share. Phone numbers, IMEI, IMSI, ICCID, IP and MAC addresses and emails are removed automatically. Your phone model, firmware and carrier stay in the log because fixes depend on them. Nothing is sent anywhere: the log leaves your phone only if you copy it yourself.</string>
+    <string name="log_clear">Clear log</string>
+    <string name="log_copy_all">Copy log</string>
+    <string name="log_exit_code">exit %1$d</string>
+    <string name="log_note">note</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_today">Today</string>
+    <string name="stats_week">Last 7 days</string>
+    <string name="stats_all">All time</string>
+    <string name="stats_sessions">Sessions</string>
+    <string name="stats_last_7_days">Last 7 days</string>
+    <string name="stats_recent">Recent sessions</string>
+    <string name="stats_now">now</string>
+
+    <!-- About -->
+    <string name="about_title">About Ghost Mode</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_description">Makes your phone unreachable for cellular calls while mobile data keeps working. Free and open source, no ads, no trackers.</string>
+    <string name="about_links">Links</string>
+    <string name="about_source">Source code</string>
+    <string name="about_releases">Releases</string>
+    <string name="about_report_bug">Report a problem</string>
+    <string name="about_changelog">Changelog</string>
+    <string name="about_license">License</string>
+    <string name="about_cert_label">Signing certificate</string>
+    <string name="about_cert_title">SHA-256 fingerprint</string>
+    <string name="about_cert_summary">Official GitHub releases are signed with this key. Tap to copy.</string>
+    <string name="about_disclaimer">Do not rely on Ghost Mode when you must be reachable for emergencies. Use it only on your own device and in line with local regulations.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_status">Ghost Mode status</string>
+    <string name="notification_channel_status_desc">Shown while Ghost Mode is on</string>
+    <string name="notification_channel_attention">Needs attention</string>
+    <string name="notification_channel_attention_desc">Shown when a reboot reverted part of Ghost Mode</string>
+    <string name="notification_title_on">Ghost Mode is on</string>
+    <string name="notification_text_on">Calls do not reach you · mobile data works</string>
+    <string name="notification_reapply_title">Ghost Mode was interrupted by a reboot</string>
+    <string name="notification_reapply_text">Calls may get through again. Re-apply the mode or turn it off to restore your normal settings.</string>
+    <string name="notification_action_turn_off">Turn off</string>
+    <string name="notification_channel_work_profile">Work profile watch</string>
+    <string name="notification_channel_work_profile_desc">Lets Ghost Mode react when the work profile is paused or resumed</string>
+    <string name="notification_work_profile_title">Watching the work profile</string>
+    <string name="notification_work_profile_text">Ghost Mode follows your work profile</string>
+
+    <!-- Tile, widget, shortcuts -->
+    <string name="tile_subtitle_on">Unreachable</string>
+    <string name="tile_subtitle_off">Reachable</string>
+    <string name="tile_subtitle_busy">Applying…</string>
+    <string name="tile_subtitle_setup">Setup needed</string>
+    <string name="widget_description">Turns Ghost Mode on and off with one tap</string>
+    <string name="widget_state_on">On</string>
+    <string name="widget_state_off">Off</string>
+    <string name="widget_cd_on">Ghost Mode is on. Tap to turn off.</string>
+    <string name="widget_cd_off">Ghost Mode is off. Tap to turn on.</string>
+    <string name="shortcut_turn_on">Turn on</string>
+    <string name="shortcut_turn_off">Turn off</string>
+    <string name="shortcut_timer_1h">For 1 hour</string>
+    <string name="shortcut_timer_1h_long">Turn on for 1 hour</string>
+    <string name="schedule_new_window">New time window</string>
+    <string name="schedule_edit_window">Time window</string>
+    <string name="schedule_add">Add window</string>
+    <string name="schedule_list_empty">No windows yet. Add one, for example weekdays 8:00 – 20:00.</string>
+    <string name="schedule_overlap_hint">Ghost Mode stays on while any window is active, so windows can overlap. When one window ends and another is still running, the mode stays on.</string>
+    <string name="settings_section_automation">Automation</string>
+    <string name="settings_automation">Automation apps</string>
+    <string name="settings_automation_summary">Let Tasker, Automate, MacroDroid or adb turn Ghost Mode on and off. Any app on this phone will be able to do it.</string>
+    <string name="settings_automation_help">How to set it up</string>
+    <string name="settings_automation_help_summary">Package, actions and an example</string>
+    <string name="automation_help_text">Send a broadcast with these values. The package has to be set, otherwise Android won\'t deliver it. Requests that arrive while the switch is off or with a timer that makes no sense are ignored and noted in the command log.</string>
+    <string name="action_copy">Copy</string>
+    <plurals name="schedule_windows">
+        <item quantity="one">%d window</item>
+        <item quantity="other">%d windows</item>
+    </plurals>
+</resources>

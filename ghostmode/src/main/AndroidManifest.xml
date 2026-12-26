@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Status notification and the "re-apply after reboot" alert. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Re-apply the mode and restore the schedule after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Keeps the work profile trigger running in the background (#23). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Schedule boundaries and the auto turn-off timer fire on time. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Diagnostics: check that mobile data is really up. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Optional update check against GitHub Releases (off by default). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="rikka.sui" />
+        <package android:name="kerneldroid.nightzuku" />
+        <package android:name="com.krishna.omnishizuku" />
+    </queries>
+
+    <application>
+
+        <activity
+            android:name="com.ghostmode.app.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <service
+            android:name="com.ghostmode.app.tile.GhostTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_ghost"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.ghostmode.app.service.WorkProfileService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Waits for the work profile to be paused or resumed, which Android only reports to a running app" />
+        </service>
+
+        <receiver
+            android:name="com.ghostmode.app.service.NotificationActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.ghostmode.app.service.TimerReceiver"
+            android:exported="false" />
+
+        <!-- Tasker / Automate / MacroDroid / adb (#14). Ignored until enabled in Settings. -->
+        <receiver
+            android:name="com.ghostmode.app.automation.AutomationReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="com.ghostmode.app.action.TURN_ON" />
+                <action android:name="com.ghostmode.app.action.TURN_OFF" />
+                <action android:name="com.ghostmode.app.action.TOGGLE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="com.ghostmode.app.automation.WorkProfileReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="com.ghostmode.app.widget.GhostWidgetProvider"
+            android:exported="false"
+            android:label="@string/ghost_app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ghost_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.ghostmode.app.scheduling.ScheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

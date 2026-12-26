@@ -1,8 +1,14 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -86,6 +92,17 @@ fun NotificationsSettingsScreen(
     // 4G/5G Switcher notification state
     var nsNotifications by remember {
         mutableStateOf(if (AppFeatures.isNetworkSwitchAvailable) AppFeatures.isNetworkSwitchNotificationsEnabled(context) else false)
+    }
+
+    // Ghost Mode status notification state
+    var ghostModeStatusNotification by remember {
+        mutableStateOf(if (AppFeatures.isGhostModeAvailable) AppFeatures.isGhostModeStatusNotificationEnabled(context) else false)
+    }
+    val ghostNotificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        ghostModeStatusNotification = granted
+        AppFeatures.setGhostModeStatusNotificationEnabled(context, granted)
     }
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
@@ -324,6 +341,43 @@ fun NotificationsSettingsScreen(
                                 onCheckedChange = { isChecked ->
                                     nsNotifications = isChecked
                                     AppFeatures.setNetworkSwitchNotificationsEnabled(context, isChecked)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ── Ghost Mode ────────────────────────────────────────────────────────
+            if (AppFeatures.isGhostModeAvailable) {
+                RivoAnimatedSection(delayMs = 120L) {
+                    Column {
+                        Text(
+                            com.coolappstore.everdialer.by.svhp.controller.util.tr("Ghost Mode"),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = rivoHeadingColor(),
+                            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                        )
+                        RivoExpressiveCard {
+                            RivoSwitchListItem(
+                                headline = "Status Notification",
+                                supporting = "Ongoing notification with elapsed time and a \"Turn off\" button",
+                                leadingIcon = Icons.Outlined.Notifications,
+                                iconContainerColor = ColorOrange,
+                                checked = ghostModeStatusNotification,
+                                modifier = Modifier.settingsSearchHighlight("ghost_mode_status_notification", highlightedKey) { highlightedKey = null },
+                                onCheckedChange = { isChecked ->
+                                    if (!isChecked) {
+                                        ghostModeStatusNotification = false
+                                        AppFeatures.setGhostModeStatusNotificationEnabled(context, false)
+                                    } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                                    ) {
+                                        ghostModeStatusNotification = true
+                                        AppFeatures.setGhostModeStatusNotificationEnabled(context, true)
+                                    } else {
+                                        ghostNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
                                 }
                             )
                         }

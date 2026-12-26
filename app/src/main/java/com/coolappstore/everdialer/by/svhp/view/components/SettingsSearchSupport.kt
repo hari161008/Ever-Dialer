@@ -112,6 +112,13 @@ import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.material.icons.filled.Favorite
 import com.ramcosta.composedestinations.generated.destinations.AboutAppScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ActionButtonsSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeDiagnosticsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeLogScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModePresetsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeSchedulesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeStatsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UnlockFeaturesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AppIconsAndNamesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AutoBackupSettingsScreenDestination
@@ -341,6 +348,7 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         if (AppFeatures.isCallRecorderAvailable) GlobalSettingsSearchEntry("Post-recording Notification", "Notifications: Show play, share, or delete notification after recording finishes", "post_recording_notification", Icons.Outlined.DoneAll, GsColorOrange) { it.navigate(NotificationsSettingsScreenDestination(highlightKey = "post_recording_notification")) } else null,
         if (AppFeatures.isCallRecorderAvailable) GlobalSettingsSearchEntry("Recording Toast Notifications", "Notifications: Show status toasts for recording actions", "show_recording_toasts", Icons.Outlined.Info, GsColorGreen) { it.navigate(NotificationsSettingsScreenDestination(highlightKey = "show_recording_toasts")) } else null,
         if (AppFeatures.isNetworkSwitchAvailable) GlobalSettingsSearchEntry("Automation Service Notification", "Notifications: Show notification while 4G/5G automation service is running", "automation_notifications", Icons.Outlined.SignalCellularAlt, GsColorTeal) { it.navigate(NotificationsSettingsScreenDestination(highlightKey = "automation_notifications")) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode Status Notification", "Notifications: Ongoing notification with elapsed time and a Turn off button", "ghost_mode_status_notification", Icons.Outlined.Notifications, GsColorOrange) { it.navigate(NotificationsSettingsScreenDestination(highlightKey = "ghost_mode_status_notification")) } else null,
         GlobalSettingsSearchEntry("Default Ongoing Call Speaker", "Choose default speaker route during ongoing calls", "default_speaker_mic", Icons.Outlined.VolumeUp, Color(0xFF3F51B5)) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "default_speaker_mic")) },
         GlobalSettingsSearchEntry("Default Ring Priority", "Choose incoming call ring output when external speakers or headsets are connected", "default_ring_priority", Icons.Outlined.NotificationsActive, GsColorTeal) { it.navigate(SimAndCallPlacementScreenDestination(highlightKey = "default_ring_priority")) },
 
@@ -395,6 +403,18 @@ val globalSettingsSearchEntries: List<GlobalSettingsSearchEntry> by lazy {
         GlobalSettingsSearchEntry("Network Switcher Root Mode", "Direct shell network mode execution with root access", "network_root", Icons.Outlined.AdminPanelSettings, GsColorRed) { it.navigate(AppSettingsScreenDestination(highlightKey = "network_switcher")) },
         GlobalSettingsSearchEntry("Network Switch Quick Settings Tile", "Toggle 4G/5G directly from Android notification shade", "network_tile", Icons.Outlined.ViewStream, GsColorAmber) { it.navigate(AppSettingsScreenDestination(highlightKey = "network_switcher")) },
         GlobalSettingsSearchEntry("Network Switch Floating Hint", "Show on-screen network mode floating indicator", "network_floating_hint", Icons.Outlined.PictureInPicture, GsColorCyan) { it.navigate(AppSettingsScreenDestination(highlightKey = "network_switcher")) },
+
+        // ── Ghost Mode ────────────────────────────────────────────────────────────
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode", "Become unreachable for cellular calls while mobile data keeps working", "ghost_mode", Icons.Outlined.VisibilityOff, GsColorPurple) { it.navigate(GhostModeScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode Settings", "Notifications, alarms, battery, automation & Shizuku auto-start", "ghost_mode_settings", Icons.Outlined.Settings, GsColorPurple) { it.navigate(GhostModeSettingsScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode — Status Notification", "Ongoing notification with elapsed time and Turn off button", "ghost_mode_notification", Icons.Outlined.Notifications, GsColorRed) { it.navigate(GhostModeSettingsScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode — Automation Apps", "Let Tasker, Automate, MacroDroid or adb toggle Ghost Mode", "ghost_mode_automation", Icons.Outlined.AutoMode, GsColorPurple) { it.navigate(GhostModeSettingsScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode — Auto-Start Shizuku", "Configure Shizuku auth token for automatic startup", "ghost_mode_shizuku_autostart", Icons.Outlined.Key, GsColorAmber) { it.navigate(GhostModeSettingsScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode Presets", "Universal, Pixel, Samsung, Xiaomi, OnePlus, vivo & custom presets", "ghost_mode_presets", Icons.Outlined.Layers, GsColorTeal) { it.navigate(GhostModePresetsScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode Schedules", "Automatic time windows and auto turn-off timer", "ghost_mode_schedules", Icons.Outlined.Schedule, GsColorBlue) { it.navigate(GhostModeSchedulesScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode Diagnostics", "Per-SIM IMS and mobile data diagnostics", "ghost_mode_diagnostics", Icons.Outlined.Troubleshoot, GsColorOrange) { it.navigate(GhostModeDiagnosticsScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode Command Log", "Sanitized shell command log", "ghost_mode_log", Icons.Outlined.Terminal, GsColorIndigo) { it.navigate(GhostModeLogScreenDestination()) } else null,
+        if (AppFeatures.isGhostModeAvailable) GlobalSettingsSearchEntry("Ghost Mode Statistics", "Session history and daily Ghost Mode usage", "ghost_mode_stats", Icons.Outlined.BarChart, GsColorGreen) { it.navigate(GhostModeStatsScreenDestination()) } else null,
 
         // ── Sound & Vibration screen ─────────────────────────────────────────────
         GlobalSettingsSearchEntry("DTMF Tone", "Play tones when dialing digits", "dtmf_tone", Icons.Outlined.VolumeUp, GsColorBlue) { it.navigate(SoundVibrationScreenDestination(highlightKey = "dtmf_tone")) },

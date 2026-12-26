@@ -541,6 +541,19 @@ fun AboutAppScreen(navigator: DestinationsNavigator, highlightKey: String? = nul
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                         )
+                        // 9. Ghost Mode
+                        RivoListItem(
+                            headline = "Ghost Mode",
+                            supporting = "Cellular call ghosting while keeping mobile data · By Foxlape (Apache-2.0)",
+                            leadingIcon = Icons.Outlined.Code,
+                            iconContainerColor = Color(0xFF5E35B1),
+                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                            onClick = { openLink(context, "https://github.com/Foxlape/GhostMode") }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                        )
                         // 9. Raise To Answer
                         RivoListItem(
                             headline = "Raise To Answer",

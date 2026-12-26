@@ -720,6 +720,15 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 
 ---
 
+### 38. 👻 Ghost Mode (Cellular Call Ghosting While Keeping Mobile Data) <br><br>
+423. 👻 **Become Unreachable for Cellular Calls Without Airplane Mode** – Makes your phone appear switched off (*"subscriber unavailable"*) to callers while LTE / 5G mobile data keeps working for messengers, maps, and streaming.
+424. 🔑 **Works Without Root via Shizuku or Root** – Automatically detects Shizuku (and Sui / compatible forks) or Root (KernelSU, Magisk, APatch) with exact snapshot restore on turn-off or reboot.
+425. 🧩 **Built-in & Custom Device Presets** – Includes Universal, Stock Android / Pixel, Xiaomi HyperOS / MIUI, Samsung One UI, OnePlus / OxygenOS, vivo / iQOO, and Android 9–11 presets, plus custom preset editor with JSON import/export.
+426. 📶 **Dual SIM, Schedules, Auto-Off Timer & Work Profile Trigger** – Choose SIM 1, SIM 2, or both; configure alarm-style weekly schedule windows, quick auto turn-off timers, Quick Settings tile, home screen widget, and automatic activation when pausing your Work Profile.
+427. 🤖 **Automation, Diagnostics, Sanitized Command Log & Statistics** – Supports Tasker / Automate / MacroDroid / `adb` broadcasts, per-SIM IMS/data diagnostics, sanitized shell command logs, and daily/total usage statistics.
+
+---
+
 # For those who are wondering how Rate and Review works
 
 1. Create a Google form (with sign in required - to prevent multiple reviews and easily editable)
@@ -749,6 +758,7 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 ┈➤ [Liquid Glass](https://github.com/Kyant0/AndroidLiquidGlass) — Apache License 2.0  
 ┈➤ [Quik SMS](https://github.com/quik-sms/quik) — GNU GPLv3  
 ┈➤ [Network Switch](https://github.com/aunchagaonkar/NetworkSwitch) — GNU GPLv3  
+┈➤ [Ghost Mode](https://github.com/Foxlape/GhostMode) — Apache License 2.0  
 ┈➤ [Raise To Answer](https://github.com/TheLastProject/RaiseToAnswer) — MIT License (Copyright 2020 Sylvia van Os)  
 ┈➤ [Wallpaper Export](https://github.com/cvzi/WallpaperExport) — GNU GPLv3  
 ┈➤ [LineageOS Dialer & Messaging](https://github.com/LineageOS) — Apache License 2.0  
