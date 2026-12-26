@@ -430,6 +430,44 @@ object AppFeatures {
     ) {}
 
     @Composable
+    private fun rememberGhostIconStyle(): com.ghostmode.app.ui.components.GhostIconStyle {
+        val prefs = org.koin.compose.koinInject<com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager>()
+        val settingsVer = prefs.settingsChanged.collectAsState().value
+        val isDark = androidx.compose.material3.MaterialTheme.colorScheme.surface.let {
+            it.red * 0.2126f + it.green * 0.7152f + it.blue * 0.0722f
+        } < 0.5f
+        val solidIcons = androidx.compose.runtime.remember(settingsVer) {
+            prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_SOLID_ICONS, false)
+        }
+        val solidIconsDynamic = androidx.compose.runtime.remember(settingsVer) {
+            prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_SOLID_ICONS_DYNAMIC, false)
+        }
+        val solidBright = androidx.compose.runtime.remember(settingsVer, isDark) {
+            prefs.getSolidIconsStyle(isDark) == com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.SOLID_ICONS_STYLE_BRIGHT
+        }
+        val iconShape = androidx.compose.runtime.remember(settingsVer) { prefs.getIconShape() }
+        val iconSizeScale = androidx.compose.runtime.remember(settingsVer) { prefs.getIconSizeScale() }
+        val iconBgShapeScale = androidx.compose.runtime.remember(settingsVer) { prefs.getIconBgShapeScale() }
+        return androidx.compose.runtime.remember(
+            solidIcons, solidIconsDynamic, solidBright, iconShape, iconSizeScale, iconBgShapeScale
+        ) {
+            com.ghostmode.app.ui.components.GhostIconStyle(
+                solidIcons = solidIcons,
+                solidIconsDynamic = solidIconsDynamic,
+                solidBright = solidBright,
+                iconSizeScale = iconSizeScale,
+                iconBgShapeScale = iconBgShapeScale,
+                shapeResolver = { key, defaultShape ->
+                    val shapeKey = com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.resolveShapeKey(iconShape, key)
+                    com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry.resolveShape(
+                        shapeKey, defaultShape, androidx.compose.ui.unit.Dp(0f)
+                    )
+                }
+            )
+        }
+    }
+
+    @Composable
     fun GhostModeHubHost(
         topPadding: androidx.compose.ui.unit.Dp,
         bottomPadding: androidx.compose.ui.unit.Dp,
@@ -452,7 +490,8 @@ object AppFeatures {
             onOpenSettings = onOpenSettings,
             onOpenDiagnostics = onOpenDiagnostics,
             onOpenLog = onOpenLog,
-            onOpenStats = onOpenStats
+            onOpenStats = onOpenStats,
+            iconStyle = rememberGhostIconStyle()
         )
     }
 
@@ -469,7 +508,8 @@ object AppFeatures {
             cornerRadius = cornerRadius,
             topPadding = topPadding,
             bottomPadding = bottomPadding,
-            onOpenLog = onOpenLog
+            onOpenLog = onOpenLog,
+            iconStyle = rememberGhostIconStyle()
         )
     }
 
@@ -486,7 +526,8 @@ object AppFeatures {
             cornerRadius = cornerRadius,
             topPadding = topPadding,
             bottomPadding = bottomPadding,
-            addTrigger = addTrigger
+            addTrigger = addTrigger,
+            iconStyle = rememberGhostIconStyle()
         )
     }
 
@@ -511,7 +552,8 @@ object AppFeatures {
             onOpenDiagnostics = onOpenDiagnostics,
             onOpenLog = onOpenLog,
             onOpenStats = onOpenStats,
-            onOpenAbout = onOpenAbout
+            onOpenAbout = onOpenAbout,
+            iconStyle = rememberGhostIconStyle()
         )
     }
 
@@ -528,7 +570,8 @@ object AppFeatures {
             cornerRadius = cornerRadius,
             topPadding = topPadding,
             bottomPadding = bottomPadding,
-            onOpenLog = onOpenLog
+            onOpenLog = onOpenLog,
+            iconStyle = rememberGhostIconStyle()
         )
     }
 
@@ -543,7 +586,8 @@ object AppFeatures {
             vm = vm,
             cornerRadius = cornerRadius,
             topPadding = topPadding,
-            bottomPadding = bottomPadding
+            bottomPadding = bottomPadding,
+            iconStyle = rememberGhostIconStyle()
         )
     }
 
@@ -567,7 +611,8 @@ object AppFeatures {
             vm = vm,
             cornerRadius = cornerRadius,
             topPadding = topPadding,
-            bottomPadding = bottomPadding
+            bottomPadding = bottomPadding,
+            iconStyle = rememberGhostIconStyle()
         )
     }
 }

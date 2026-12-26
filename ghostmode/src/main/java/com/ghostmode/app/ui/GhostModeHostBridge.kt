@@ -42,7 +42,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
 import com.ghostmode.app.tile.GhostTileService
+import com.ghostmode.app.ui.components.GhostIconStyle
 import com.ghostmode.app.ui.components.LocalGhostCornerRadius
+import com.ghostmode.app.ui.components.LocalGhostIconStyle
 import com.ghostmode.app.ui.home.HomeScreen
 import com.ghostmode.app.ui.presets.PresetsScreen
 import com.ghostmode.app.ui.schedule.SchedulesContent
@@ -93,7 +95,8 @@ fun GhostModeHubHostContent(
     onOpenSettings: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     onOpenLog: () -> Unit,
-    onOpenStats: () -> Unit
+    onOpenStats: () -> Unit,
+    iconStyle: GhostIconStyle = GhostIconStyle()
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -112,7 +115,10 @@ fun GhostModeHubHostContent(
 
     GhostMessageEffect(vm = vm, snackbar = snackbar, onOpenLog = onOpenLog)
 
-    CompositionLocalProvider(LocalGhostCornerRadius provides cornerRadius) {
+    CompositionLocalProvider(
+        LocalGhostCornerRadius provides cornerRadius,
+        LocalGhostIconStyle provides iconStyle
+    ) {
         Box(Modifier.fillMaxSize()) {
             HomeScreen(
                 vm = vm,
@@ -157,7 +163,8 @@ fun GhostModePresetsHostContent(
     cornerRadius: Dp,
     topPadding: Dp,
     bottomPadding: Dp,
-    onOpenLog: () -> Unit
+    onOpenLog: () -> Unit,
+    iconStyle: GhostIconStyle = GhostIconStyle()
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -170,7 +177,10 @@ fun GhostModePresetsHostContent(
 
     GhostMessageEffect(vm = vm, snackbar = snackbar, onOpenLog = onOpenLog)
 
-    CompositionLocalProvider(LocalGhostCornerRadius provides cornerRadius) {
+    CompositionLocalProvider(
+        LocalGhostCornerRadius provides cornerRadius,
+        LocalGhostIconStyle provides iconStyle
+    ) {
         Box(Modifier.fillMaxSize()) {
             PresetsScreen(
                 vm = vm,
@@ -195,12 +205,16 @@ fun GhostModeSchedulesHostContent(
     cornerRadius: Dp,
     topPadding: Dp,
     bottomPadding: Dp,
-    addTrigger: Int
+    addTrigger: Int,
+    iconStyle: GhostIconStyle = GhostIconStyle()
 ) {
     val snackbar = remember { SnackbarHostState() }
     GhostMessageEffect(vm = vm, snackbar = snackbar)
 
-    CompositionLocalProvider(LocalGhostCornerRadius provides cornerRadius) {
+    CompositionLocalProvider(
+        LocalGhostCornerRadius provides cornerRadius,
+        LocalGhostIconStyle provides iconStyle
+    ) {
         Box(Modifier.fillMaxSize()) {
             SchedulesContent(
                 vm = vm,
@@ -228,7 +242,8 @@ fun GhostModeSettingsHostContent(
     onOpenDiagnostics: () -> Unit,
     onOpenLog: () -> Unit,
     onOpenStats: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    iconStyle: GhostIconStyle = GhostIconStyle()
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -262,7 +277,10 @@ fun GhostModeSettingsHostContent(
         }
     }
 
-    CompositionLocalProvider(LocalGhostCornerRadius provides cornerRadius) {
+    CompositionLocalProvider(
+        LocalGhostCornerRadius provides cornerRadius,
+        LocalGhostIconStyle provides iconStyle
+    ) {
         Box(Modifier.fillMaxSize()) {
             SettingsScreen(
                 vm = vm,
@@ -293,12 +311,16 @@ fun GhostModeDiagnosticsHostContent(
     cornerRadius: Dp,
     topPadding: Dp,
     bottomPadding: Dp,
-    onOpenLog: () -> Unit
+    onOpenLog: () -> Unit,
+    iconStyle: GhostIconStyle = GhostIconStyle()
 ) {
     val snackbar = remember { SnackbarHostState() }
     GhostMessageEffect(vm = vm, snackbar = snackbar, onOpenLog = onOpenLog)
 
-    CompositionLocalProvider(LocalGhostCornerRadius provides cornerRadius) {
+    CompositionLocalProvider(
+        LocalGhostCornerRadius provides cornerRadius,
+        LocalGhostIconStyle provides iconStyle
+    ) {
         Box(Modifier.fillMaxSize()) {
             DiagnosticsContent(
                 vm = vm,
@@ -321,9 +343,13 @@ fun GhostModeLogHostContent(
     vm: MainViewModel,
     cornerRadius: Dp,
     topPadding: Dp,
-    bottomPadding: Dp
+    bottomPadding: Dp,
+    iconStyle: GhostIconStyle = GhostIconStyle()
 ) {
-    CompositionLocalProvider(LocalGhostCornerRadius provides cornerRadius) {
+    CompositionLocalProvider(
+        LocalGhostCornerRadius provides cornerRadius,
+        LocalGhostIconStyle provides iconStyle
+    ) {
         LogContent(
             vm = vm,
             contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding)
@@ -336,9 +362,13 @@ fun GhostModeStatsHostContent(
     vm: MainViewModel,
     cornerRadius: Dp,
     topPadding: Dp,
-    bottomPadding: Dp
+    bottomPadding: Dp,
+    iconStyle: GhostIconStyle = GhostIconStyle()
 ) {
-    CompositionLocalProvider(LocalGhostCornerRadius provides cornerRadius) {
+    CompositionLocalProvider(
+        LocalGhostCornerRadius provides cornerRadius,
+        LocalGhostIconStyle provides iconStyle
+    ) {
         StatsContent(
             vm = vm,
             contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding)

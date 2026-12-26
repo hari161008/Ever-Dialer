@@ -216,6 +216,10 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
     val currentRoute = navBackStackEntry?.destination?.route ?: ""
     val isSettingsRunning = currentRoute.contains("settings", ignoreCase = true) || SettingsClickTracker.isSettingsOpening
     val isSearchRunning = currentRoute.contains("search", ignoreCase = true) || SettingsClickTracker.isSearchOpening
+    val hideSettingsForStranger = remember(settingsVer) {
+        com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isActive(prefs) &&
+            com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideSettingsIconEnabled(prefs)
+    }
 
     var prevRoute by remember { mutableStateOf(currentRoute) }
     LaunchedEffect(currentRoute) {
@@ -253,16 +257,20 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
                 }
 
                 // Spacer placeholder preserving identical SearchBarPill width and alignment
-                Spacer(modifier = Modifier.size(52.dp))
+                if (!hideSettingsForStranger) {
+                    Spacer(modifier = Modifier.size(52.dp))
+                }
             }
 
             // Settings button rendered in floating top layer above row and search bar
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .zIndex(if (isSettingsRunning) 1000f else 2f)
-            ) {
-                SettingsIconButton(navigator = navigator, isExpanded = isSettingsRunning)
+            if (!hideSettingsForStranger) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .zIndex(if (isSettingsRunning) 1000f else 2f)
+                ) {
+                    SettingsIconButton(navigator = navigator, isExpanded = isSettingsRunning)
+                }
             }
         }
     }

@@ -23,7 +23,7 @@ data class StrangerActivityLog(
 object StrangerModeManager {
 
     fun isEnabled(prefs: PreferenceManager): Boolean =
-        prefs.getBoolean(PreferenceManager.KEY_STRANGER_ENABLED, true)
+        prefs.getBoolean(PreferenceManager.KEY_STRANGER_ENABLED, false)
 
     fun setEnabled(prefs: PreferenceManager, enabled: Boolean) {
         prefs.setBoolean(PreferenceManager.KEY_STRANGER_ENABLED, enabled)

@@ -64,6 +64,17 @@ import com.ghostmode.app.ui.theme.MonoStyle
 import kotlinx.coroutines.launch
 
 val LocalGhostCornerRadius = compositionLocalOf<Dp> { 24.dp }
+
+data class GhostIconStyle(
+    val solidIcons: Boolean = false,
+    val solidIconsDynamic: Boolean = false,
+    val solidBright: Boolean = false,
+    val iconSizeScale: Float = 1f,
+    val iconBgShapeScale: Float = 1f,
+    val shapeResolver: ((key: String, defaultShape: Shape) -> Shape)? = null
+)
+
+val LocalGhostIconStyle = compositionLocalOf { GhostIconStyle() }
 val ScreenPadding = 16.dp
 
 /** Clean card surface color: bright in light mode, elevated container in dark mode, with no outline. */
@@ -221,14 +232,32 @@ fun IconBadge(
     size: Int = 40,
     shape: Shape = RoundedCornerShape(12.dp)
 ) {
+    val iconStyle = LocalGhostIconStyle.current
+    val resolvedShape = iconStyle.shapeResolver?.invoke(icon.name, shape) ?: shape
+    val (resolvedContainer, resolvedTint) = if (iconStyle.solidIcons) {
+        if (iconStyle.solidIconsDynamic) {
+            if (iconStyle.solidBright) {
+                MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+            }
+        } else {
+            val fg = if (tint.luminance() > 0.45f) Color(0xFF1C1B1F) else Color.White
+            tint to fg
+        }
+    } else {
+        container to tint
+    }
+    val boxSize = (size * iconStyle.iconBgShapeScale).dp
+    val iconSize = (size * 0.55f * iconStyle.iconSizeScale).dp
     Box(
         modifier = Modifier
-            .size(size.dp)
-            .clip(shape)
-            .background(container),
+            .size(boxSize)
+            .clip(resolvedShape)
+            .background(resolvedContainer),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size((size * 0.55f).dp))
+        Icon(icon, contentDescription = null, tint = resolvedTint, modifier = Modifier.size(iconSize))
     }
 }
 
