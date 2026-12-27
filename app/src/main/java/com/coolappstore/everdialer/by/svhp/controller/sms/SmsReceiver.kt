@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.controller.sms
 
+import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -40,9 +41,20 @@ class SmsReceiver : BroadcastReceiver() {
 
     companion object {
         const val SMS_CHANNEL_ID = "ever_sms_channel"
+        const val SMS_VIP_CHANNEL_ID = "ever_sms_vip_channel"
+        const val SMS_UNKNOWN_CHANNEL_ID = "ever_sms_unknown_channel"
+        const val SMS_OTP_CHANNEL_ID = "ever_sms_otp_channel"
+        const val SMS_SILENT_CHANNEL_ID = "ever_sms_silent_channel"
         const val SMS_NOTIFICATION_GROUP = "ever_dialer_sms_group"
         const val SMS_SUMMARY_NOTIF_ID = 3999
         private val lastNotifSortTime = java.util.concurrent.atomic.AtomicLong(0L)
+        private val lastAlertTimeByNotif = java.util.concurrent.ConcurrentHashMap<Int, Long>()
+
+        private val OTP_DETECT_REGEX = Regex(
+            """\b(otp|passcode|one[- ]time (?:password|passcode|code)|(?:verification|authentication|auth|security|secret|login|access|confirmation)[- ](?:code|pin|password)|your\s+(?:\w+\s+)?code\s+is|is\s+your\s+(?:\w+\s+)?(?:code|pin)|\d{4,8}\s+is\s+your|use\s+code\s+\d{4,8}|enter\s+(?:this\s+)?otp)\b|(?:\b(?:code|pin|otp)\s*[:=]\s*\d{4,8}\b)""",
+            RegexOption.IGNORE_CASE
+        )
+        private val OTP_CODE_EXTRACT_REGEX = Regex("""\b(\d{4,8})\b""")
 
         private fun nextSortTimestamp(): Long {
             val now = System.currentTimeMillis()
@@ -135,22 +147,40 @@ class SmsReceiver : BroadcastReceiver() {
                 }
                 val isBlocked = com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.isBlocked(context, prefs, address)
                 val isMuted = prefs.isSmsMuted(address)
+                val notifsEnabled = prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_ENABLED, true)
+                val isArchivedAndMuted = threadId > 0 && prefs.isSmsThreadArchived(threadId) &&
+                    prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_MUTE_ARCHIVED, false)
 
                 val isInSmsSection = MainActivity.isSmsSectionActive
                 val isFloatingChatOpenForThis = FloatingSmsService.isChatOpenFor(address, threadId)
 
-                if (!isBlocked && !isMuted && !isInSmsSection && !isFloatingChatOpenForThis) {
-                    val resolvedContact = resolveContact(context, address)
-                    showSmsNotification(
-                        context = context,
-                        sender = address,
-                        contactName = resolvedContact.name,
-                        photoUri = resolvedContact.photoUri,
-                        message = fullBody,
-                        threadId = threadId,
-                        messageId = insertedMessageId,
-                        timestamp = timestamp
+                if (isArchivedAndMuted && notifsEnabled && !isBlocked && !isMuted) {
+                    SmsNotificationExtrasHelper.recordSuppressedNotification(
+                        prefs,
+                        address,
+                        fullBody,
+                        "Archived chat muted",
+                        extractOtpCode(fullBody)
                     )
+                }
+
+                if (notifsEnabled && !isBlocked && !isMuted && !isArchivedAndMuted && !isInSmsSection && !isFloatingChatOpenForThis) {
+                    val resolvedContact = resolveContact(context, address)
+                    val shouldNotify = shouldShowNotificationAfterRules(prefs, address, fullBody, resolvedContact)
+                    if (shouldNotify) {
+                        showSmsNotification(
+                            context = context,
+                            sender = address,
+                            contactName = resolvedContact.name,
+                            photoUri = resolvedContact.photoUri,
+                            resolvedContact = resolvedContact,
+                            message = fullBody,
+                            threadId = threadId,
+                            messageId = insertedMessageId,
+                            timestamp = timestamp,
+                            incomingSubId = incomingSubId
+                        )
+                    }
                     if (shouldTriggerFloatingBubble(context, prefs, address, resolvedContact)) {
                         FloatingSmsService.start(
                             context = context,
@@ -345,39 +375,286 @@ class SmsReceiver : BroadcastReceiver() {
         return bitmap
     }
 
+    private fun parseCommaList(raw: String?): List<String> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    }
+
+    private fun isOtpMessage(message: String): Boolean {
+        return OTP_DETECT_REGEX.containsMatchIn(message)
+    }
+
+    private fun extractOtpCode(message: String): String? {
+        if (!isOtpMessage(message)) return null
+        return OTP_CODE_EXTRACT_REGEX.find(message)?.groupValues?.getOrNull(1)
+    }
+
+    private fun isQuietHoursActive(prefs: PreferenceManager): Boolean {
+        if (!prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_QUIET_UNKNOWN, false)) return false
+        val startHour = prefs.getInt(PreferenceManager.KEY_SMS_NOTIF_QUIET_START_HOUR, 22).coerceIn(0, 23)
+        val endHour = prefs.getInt(PreferenceManager.KEY_SMS_NOTIF_QUIET_END_HOUR, 7).coerceIn(0, 23)
+        val currentHour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        return if (startHour == endHour) {
+            false
+        } else if (startHour < endHour) {
+            currentHour in startHour until endHour
+        } else {
+            currentHour >= startHour || currentHour < endHour
+        }
+    }
+
+    private fun shouldShowNotificationAfterRules(
+        prefs: PreferenceManager,
+        sender: String,
+        message: String,
+        resolvedContact: ResolvedSmsContact
+    ): Boolean {
+        val otpCode = extractOtpCode(message)
+
+        // Per-contact override
+        val contactOverride = SmsNotificationExtrasHelper.getOverrideForSender(prefs, sender)
+        if (contactOverride == "hide") {
+            SmsNotificationExtrasHelper.recordSuppressedNotification(prefs, sender, message, "Contact hidden", otpCode)
+            return false
+        }
+
+        val muteKeywords = parseCommaList(prefs.getString(PreferenceManager.KEY_SMS_NOTIF_KEYWORD_MUTE, ""))
+        if (muteKeywords.any { kw -> message.contains(kw, ignoreCase = true) }) {
+            SmsNotificationExtrasHelper.recordSuppressedNotification(prefs, sender, message, "Keyword mute", otpCode)
+            return false
+        }
+
+        if (!resolvedContact.isContact) {
+            val unknownMode = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_UNKNOWN_MODE, "normal") ?: "normal"
+            if (unknownMode == "hide") {
+                SmsNotificationExtrasHelper.recordSuppressedNotification(prefs, sender, message, "Unknown sender hidden", otpCode)
+                return false
+            }
+        }
+
+        if (isOtpMessage(message)) {
+            val otpMode = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_OTP_MODE, "normal") ?: "normal"
+            if (otpMode == "hide_all") {
+                SmsNotificationExtrasHelper.recordSuppressedNotification(prefs, sender, message, "All OTPs hidden", otpCode)
+                return false
+            }
+            if (otpMode == "hide_specific") {
+                val filterSenders = parseCommaList(prefs.getString(PreferenceManager.KEY_SMS_NOTIF_OTP_FILTER_SENDERS, ""))
+                val filterKeywords = parseCommaList(prefs.getString(PreferenceManager.KEY_SMS_NOTIF_OTP_FILTER_KEYWORDS, ""))
+                val senderMatches = filterSenders.any { s -> sender.contains(s, ignoreCase = true) }
+                val keywordMatches = filterKeywords.any { kw -> message.contains(kw, ignoreCase = true) }
+                if (senderMatches || keywordMatches) {
+                    SmsNotificationExtrasHelper.recordSuppressedNotification(prefs, sender, message, "Specific OTP hidden", otpCode)
+                    return false
+                }
+            }
+            if (otpMode == "allow_specific") {
+                val allowSenders = parseCommaList(prefs.getString(PreferenceManager.KEY_SMS_NOTIF_OTP_ALLOW_SENDERS, ""))
+                val allowKeywords = parseCommaList(prefs.getString(PreferenceManager.KEY_SMS_NOTIF_OTP_ALLOW_KEYWORDS, ""))
+                val senderAllowed = allowSenders.any { s -> sender.contains(s, ignoreCase = true) }
+                val keywordAllowed = allowKeywords.any { kw -> message.contains(kw, ignoreCase = true) }
+                if (!senderAllowed && !keywordAllowed) {
+                    SmsNotificationExtrasHelper.recordSuppressedNotification(prefs, sender, message, "OTP not in allowlist", otpCode)
+                    return false
+                }
+            }
+        }
+
+        // Smart Category Filtering
+        val smartCategory = SmsNotificationExtrasHelper.detectSmartCategory(message)
+        if (smartCategory != null) {
+            val catMode = when (smartCategory) {
+                "promo" -> prefs.getString(PreferenceManager.KEY_SMS_NOTIF_CAT_PROMO, "normal")
+                "banking" -> prefs.getString(PreferenceManager.KEY_SMS_NOTIF_CAT_BANKING, "normal")
+                "delivery" -> prefs.getString(PreferenceManager.KEY_SMS_NOTIF_CAT_DELIVERY, "normal")
+                else -> "normal"
+            } ?: "normal"
+            if (catMode == "hide") {
+                SmsNotificationExtrasHelper.recordSuppressedNotification(prefs, sender, message, "Category: $smartCategory", otpCode)
+                return false
+            }
+        }
+
+        return true
+    }
+
+    private fun ensureNotificationChannel(
+        nm: NotificationManager,
+        channelId: String,
+        isVip: Boolean = false,
+        customSoundUriStr: String = "",
+        vibPattern: String = "default"
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val (name, desc, importance) = when {
+            channelId == SMS_VIP_CHANNEL_ID -> Triple(
+                "VIP SMS Messages",
+                "High-priority notifications for favorite contacts",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            channelId == SMS_UNKNOWN_CHANNEL_ID -> Triple(
+                "Unknown Senders",
+                "Notifications for messages from unsaved numbers",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            channelId == SMS_OTP_CHANNEL_ID -> Triple(
+                "OTP & Verification",
+                "Verification codes and one-time passwords",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            channelId == SMS_SILENT_CHANNEL_ID -> Triple(
+                "Silent SMS Messages",
+                "Muted or quiet-hours SMS notifications",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            channelId.startsWith("ever_sms_custom_") -> Triple(
+                "SMS Messages (Custom)",
+                "Customized sound and vibration for SMS messages",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            else -> Triple(
+                "SMS Messages",
+                "Notifications for incoming SMS messages",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+        }
+        val channel = NotificationChannel(channelId, name, importance).apply {
+            description = desc
+            if (channelId == SMS_SILENT_CHANNEL_ID || channelId == SMS_OTP_CHANNEL_ID) {
+                enableVibration(false)
+                setSound(null, null)
+            } else {
+                enableVibration(vibPattern == "default")
+                if (customSoundUriStr.isNotBlank()) {
+                    val soundUri = try { Uri.parse(customSoundUriStr) } catch (_: Throwable) { null }
+                    if (soundUri != null) {
+                        val audioAttrs = android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                        setSound(soundUri, audioAttrs)
+                    }
+                }
+            }
+            if (isVip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                setBypassDnd(true)
+            }
+        }
+        nm.createNotificationChannel(channel)
+    }
+
+    private fun resolveSimLabel(context: Context, subId: Int): String? {
+        if (subId < 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP_MR1) return null
+        if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_PHONE_STATE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return null
+        }
+        return try {
+            val sm = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as? SubscriptionManager
+            val info = sm?.activeSubscriptionInfoList?.firstOrNull { it.subscriptionId == subId } ?: return null
+            val slotNum = info.simSlotIndex + 1
+            val carrier = info.displayName?.toString()?.takeIf { it.isNotBlank() }
+            if (carrier != null) "SIM $slotNum ($carrier)" else "SIM $slotNum"
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun scheduleAlarmAction(
+        context: Context,
+        requestCode: Int,
+        triggerAtMillis: Long,
+        intent: Intent
+    ) {
+        try {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val pi = PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+            }
+        } catch (_: Throwable) {}
+    }
+
     private fun showSmsNotification(
         context: Context,
         sender: String,
         contactName: String?,
         photoUri: String?,
+        resolvedContact: ResolvedSmsContact,
         message: String,
         threadId: Long,
         messageId: Long,
-        timestamp: Long
+        timestamp: Long,
+        incomingSubId: Int
     ) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        val channelId = SMS_CHANNEL_ID
+        val prefs = PreferenceManager(context)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                "SMS Messages",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Notifications for incoming SMS messages"
-                enableVibration(true)
-            }
-            nm.createNotificationChannel(channel)
+        val isOtp = isOtpMessage(message)
+        val otpCode = if (isOtp) extractOtpCode(message) else null
+        val otpMode = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_OTP_MODE, "normal") ?: "normal"
+        val unknownMode = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_UNKNOWN_MODE, "normal") ?: "normal"
+        val separateChannels = prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_SEPARATE_CHANNELS, false)
+        val vipFavorites = prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_VIP_FAVORITES, false)
+        val quietUnknown = !resolvedContact.isContact && isQuietHoursActive(prefs)
+        val contactOverride = SmsNotificationExtrasHelper.getOverrideForSender(prefs, sender)
+        val smartCategory = SmsNotificationExtrasHelper.detectSmartCategory(message)
+        val smartCategorySilent = when (smartCategory) {
+            "promo" -> prefs.getString(PreferenceManager.KEY_SMS_NOTIF_CAT_PROMO, "normal") == "silent"
+            "banking" -> prefs.getString(PreferenceManager.KEY_SMS_NOTIF_CAT_BANKING, "normal") == "silent"
+            "delivery" -> prefs.getString(PreferenceManager.KEY_SMS_NOTIF_CAT_DELIVERY, "normal") == "silent"
+            else -> false
         }
+
+        val isSilent = (contactOverride == "silent") ||
+            (isOtp && otpMode == "silent") ||
+            (!resolvedContact.isContact && unknownMode == "silent") ||
+            smartCategorySilent ||
+            quietUnknown
+        val isVip = (contactOverride == "vip") || (vipFavorites && resolvedContact.isFavorite)
+
+        val customSoundUri = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_SOUND_URI, "") ?: ""
+        val vibPattern = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_VIBRATION_PATTERN, "default") ?: "default"
+        val hasCustomChannelPrefs = customSoundUri.isNotBlank() || vibPattern != "default"
+
+        val channelId = when {
+            isSilent -> SMS_SILENT_CHANNEL_ID
+            separateChannels && isOtp -> SMS_OTP_CHANNEL_ID
+            separateChannels && isVip -> SMS_VIP_CHANNEL_ID
+            separateChannels && !resolvedContact.isContact -> SMS_UNKNOWN_CHANNEL_ID
+            hasCustomChannelPrefs -> "ever_sms_custom_${(customSoundUri + "_" + vibPattern).hashCode()}"
+            else -> SMS_CHANNEL_ID
+        }
+        ensureNotificationChannel(
+            nm = nm,
+            channelId = channelId,
+            isVip = isVip,
+            customSoundUriStr = customSoundUri,
+            vibPattern = vibPattern
+        )
 
         val notifId = if (threadId > 0) threadId.toInt() else sender.hashCode()
         val displayName = contactName ?: sender
-        val prefs = PreferenceManager(context)
         val useSeparateSmsApp = prefs.getBoolean(PreferenceManager.KEY_SMS_SEPARATE_APP, PreferenceManager.DEFAULT_SMS_SEPARATE_APP)
         val smsTargetActivityClass = if (useSeparateSmsApp) {
             com.coolappstore.everdialer.by.svhp.SmsActivity::class.java
         } else {
             MainActivity::class.java
+        }
+
+        // Apply preview / OTP masking
+        var displayMessage = message
+        if (isOtp && otpCode != null && prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_OTP_MASK_DIGITS, false)) {
+            displayMessage = displayMessage.replace(otpCode, "•".repeat(otpCode.length))
+        }
+        if (!resolvedContact.isContact && unknownMode == "hide_preview") {
+            displayMessage = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("New message from unknown sender")
         }
 
         // 1. Content PendingIntent -> Opens conversation in Ever Dialer (or standalone SMS task)
@@ -409,8 +686,9 @@ class SmsReceiver : BroadcastReceiver() {
             createAvatarBitmap(context, displayName, autoColor)
         }
 
-        // 3. Pending intents for actions: Reply, Mark Read, Delete
-        // Mark Read Action
+        val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+
+        // 3. Pending intents for actions
         val markReadIntent = Intent(context, SmsActionReceiver::class.java).apply {
             action = SmsActionReceiver.ACTION_MARK_READ
             putExtra(SmsActionReceiver.EXTRA_NOTIFICATION_ID, notifId)
@@ -418,53 +696,94 @@ class SmsReceiver : BroadcastReceiver() {
             putExtra(SmsActionReceiver.EXTRA_MESSAGE_ID, messageId)
             putExtra(SmsActionReceiver.EXTRA_ADDRESS, sender)
         }
-        val markReadPendingIntent = PendingIntent.getBroadcast(
-            context,
-            (sender + "_read").hashCode(),
-            markReadIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        )
+        val markReadPendingIntent = PendingIntent.getBroadcast(context, (sender + "_read").hashCode(), markReadIntent, piFlags)
 
-        // Delete Action
-        val deleteIntent = Intent(context, SmsActionReceiver::class.java).apply {
-            action = SmsActionReceiver.ACTION_DELETE
+        val extraActionType = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_EXTRA_ACTION, "delete") ?: "delete"
+        val extraIntent = Intent(context, SmsActionReceiver::class.java).apply {
+            action = when (extraActionType) {
+                "archive" -> SmsActionReceiver.ACTION_ARCHIVE
+                "mute" -> SmsActionReceiver.ACTION_MUTE_SENDER
+                "block" -> SmsActionReceiver.ACTION_BLOCK_SENDER
+                "bubble" -> SmsActionReceiver.ACTION_OPEN_BUBBLE
+                else -> SmsActionReceiver.ACTION_DELETE
+            }
             putExtra(SmsActionReceiver.EXTRA_NOTIFICATION_ID, notifId)
             putExtra(SmsActionReceiver.EXTRA_THREAD_ID, threadId)
             putExtra(SmsActionReceiver.EXTRA_MESSAGE_ID, messageId)
             putExtra(SmsActionReceiver.EXTRA_ADDRESS, sender)
+            putExtra(SmsActionReceiver.EXTRA_CONTACT_NAME, contactName)
+            putExtra(SmsActionReceiver.EXTRA_PHOTO_URI, photoUri)
         }
-        val deletePendingIntent = PendingIntent.getBroadcast(
-            context,
-            (sender + "_delete").hashCode(),
-            deleteIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        )
-
-        // Inline Reply Action (RemoteInput)
-        val replyRemoteInput = RemoteInput.Builder(SmsActionReceiver.KEY_TEXT_REPLY)
-            .setLabel("Reply to $displayName...")
-            .build()
-
-        val replyBroadcastIntent = Intent(context, SmsActionReceiver::class.java).apply {
-            action = SmsActionReceiver.ACTION_REPLY
-            putExtra(SmsActionReceiver.EXTRA_NOTIFICATION_ID, notifId)
-            putExtra(SmsActionReceiver.EXTRA_THREAD_ID, threadId)
-            putExtra(SmsActionReceiver.EXTRA_MESSAGE_ID, messageId)
-            putExtra(SmsActionReceiver.EXTRA_ADDRESS, sender)
+        val extraPendingIntent = PendingIntent.getBroadcast(context, (sender + "_extra_" + extraActionType).hashCode(), extraIntent, piFlags)
+        val extraActionLabel = when (extraActionType) {
+            "archive" -> "Archive"
+            "mute" -> "Mute"
+            "block" -> "Block"
+            "bubble" -> "Bubble"
+            else -> "Delete"
         }
-        val replyPendingIntent = PendingIntent.getBroadcast(
-            context,
-            (sender + "_reply").hashCode(),
-            replyBroadcastIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_UPDATE_CURRENT)
-        )
 
-        // Action buttons for NotificationCompat
-        val replyAction = NotificationCompat.Action.Builder(
-            R.drawable.ic_notif_reply,
-            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Reply"),
-            replyPendingIntent
-        ).addRemoteInput(replyRemoteInput).build()
+        // Inline Reply or Copy OTP
+        val isAlphanumericSender = sender.any { it.isLetter() }
+        val hideReplyForAlphanum = prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_HIDE_REPLY_ALPHANUM, true)
+        val useCopyOtpAction = isOtp && otpCode != null && prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_OTP_COPY_ACTION, true)
+
+        val primaryAction: NotificationCompat.Action? = when {
+            useCopyOtpAction -> {
+                val copyIntent = Intent(context, SmsActionReceiver::class.java).apply {
+                    action = SmsActionReceiver.ACTION_COPY_OTP
+                    putExtra(SmsActionReceiver.EXTRA_NOTIFICATION_ID, notifId)
+                    putExtra(SmsActionReceiver.EXTRA_THREAD_ID, threadId)
+                    putExtra(SmsActionReceiver.EXTRA_MESSAGE_ID, messageId)
+                    putExtra(SmsActionReceiver.EXTRA_ADDRESS, sender)
+                    putExtra(SmsActionReceiver.EXTRA_OTP_CODE, otpCode)
+                }
+                val copyPendingIntent = PendingIntent.getBroadcast(context, (sender + "_copy_otp").hashCode(), copyIntent, piFlags)
+                NotificationCompat.Action.Builder(
+                    R.drawable.ic_notif_mark_read,
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copy $otpCode"),
+                    copyPendingIntent
+                ).build()
+            }
+            isAlphanumericSender && hideReplyForAlphanum -> null
+            else -> {
+                val quickTemplatesOn = prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_QUICK_TEMPLATES_ON, true)
+                val quickTemplatesRaw = prefs.getString(
+                    PreferenceManager.KEY_SMS_NOTIF_QUICK_TEMPLATES,
+                    "Ok, On my way, Call you back"
+                )
+                val quickChoices = if (quickTemplatesOn) {
+                    parseCommaList(quickTemplatesRaw).take(5).map { it as CharSequence }.toTypedArray()
+                } else emptyArray()
+
+                val replyRemoteInput = RemoteInput.Builder(SmsActionReceiver.KEY_TEXT_REPLY)
+                    .setLabel("Reply to $displayName...")
+                    .apply {
+                        if (quickChoices.isNotEmpty()) {
+                            setChoices(quickChoices)
+                        }
+                    }
+                    .build()
+                val replyBroadcastIntent = Intent(context, SmsActionReceiver::class.java).apply {
+                    action = SmsActionReceiver.ACTION_REPLY
+                    putExtra(SmsActionReceiver.EXTRA_NOTIFICATION_ID, notifId)
+                    putExtra(SmsActionReceiver.EXTRA_THREAD_ID, threadId)
+                    putExtra(SmsActionReceiver.EXTRA_MESSAGE_ID, messageId)
+                    putExtra(SmsActionReceiver.EXTRA_ADDRESS, sender)
+                }
+                val replyPendingIntent = PendingIntent.getBroadcast(
+                    context,
+                    (sender + "_reply").hashCode(),
+                    replyBroadcastIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_UPDATE_CURRENT)
+                )
+                NotificationCompat.Action.Builder(
+                    R.drawable.ic_notif_reply,
+                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Reply"),
+                    replyPendingIntent
+                ).addRemoteInput(replyRemoteInput).build()
+            }
+        }
 
         val markReadAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_mark_read,
@@ -472,10 +791,10 @@ class SmsReceiver : BroadcastReceiver() {
             markReadPendingIntent
         ).build()
 
-        val deleteAction = NotificationCompat.Action.Builder(
+        val extraAction = NotificationCompat.Action.Builder(
             R.drawable.ic_notif_delete,
-            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Delete"),
-            deletePendingIntent
+            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(extraActionLabel),
+            extraPendingIntent
         ).build()
 
         // 5. WhatsApp-style Conversation MessagingStyle backed by a long-lived conversation shortcut
@@ -489,7 +808,7 @@ class SmsReceiver : BroadcastReceiver() {
             .setName(displayName)
             .setKey(sender)
             .setIcon(avatarIcon)
-            .setImportant(true)
+            .setImportant(isVip || resolvedContact.isContact)
             .build()
 
         val shortcutId = "sms_conv_${if (threadId > 0) threadId else sender.hashCode()}"
@@ -515,7 +834,7 @@ class SmsReceiver : BroadcastReceiver() {
             .setConversationTitle(null)
             .setGroupConversation(false)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && displayMessage == message) {
             try {
                 val existingNotif = nm.activeNotifications.firstOrNull { it.id == notifId }?.notification
                 val existingStyle = existingNotif?.let {
@@ -529,7 +848,7 @@ class SmsReceiver : BroadcastReceiver() {
 
         messagingStyle.addMessage(
             NotificationCompat.MessagingStyle.Message(
-                message,
+                displayMessage,
                 timestamp,
                 senderPerson
             )
@@ -538,6 +857,27 @@ class SmsReceiver : BroadcastReceiver() {
         val sortTimestamp = nextSortTimestamp()
         val sortKey = (Long.MAX_VALUE - sortTimestamp).toString().padStart(20, '0')
 
+        // Cooldown check
+        val cooldownSec = prefs.getInt(PreferenceManager.KEY_SMS_NOTIF_COOLDOWN_SECONDS, 0)
+        val nowMs = System.currentTimeMillis()
+        val prevAlertMs = lastAlertTimeByNotif[notifId] ?: 0L
+        val shouldSilenceCooldown = cooldownSec > 0 && (nowMs - prevAlertMs) < cooldownSec * 1000L
+        if (!shouldSilenceCooldown) {
+            lastAlertTimeByNotif[notifId] = nowMs
+        }
+
+        // Lock-screen privacy
+        val lockPrivacy = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_LOCKSCREEN_PRIVACY, "show_all") ?: "show_all"
+        val visibility = when (lockPrivacy) {
+            "hide_content" -> NotificationCompat.VISIBILITY_PRIVATE
+            "hide_all" -> NotificationCompat.VISIBILITY_SECRET
+            else -> NotificationCompat.VISIBILITY_PUBLIC
+        }
+
+        val simLabel = if (prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_SHOW_SIM_BADGE, false)) {
+            resolveSimLabel(context, incomingSubId)
+        } else null
+
         val notificationBuilder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notif_sms)
             .setStyle(messagingStyle)
@@ -545,21 +885,97 @@ class SmsReceiver : BroadcastReceiver() {
             .addPerson(senderPerson)
             .setLargeIcon(avatarBitmap)
             .setContentTitle(displayName)
-            .setContentText(message)
+            .setContentText(displayMessage)
             .setWhen(sortTimestamp)
             .setShowWhen(true)
             .setSortKey(sortKey)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(if (isSilent) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setVisibility(visibility)
             .setGroup(SMS_NOTIFICATION_GROUP)
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setOnlyAlertOnce(isSilent || shouldSilenceCooldown)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .addAction(replyAction)
-            .addAction(markReadAction)
-            .addAction(deleteAction)
+
+        if (!simLabel.isNullOrBlank()) {
+            notificationBuilder.setSubText(simLabel)
+        }
+
+        if (lockPrivacy == "hide_content") {
+            val publicNotif = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(R.drawable.ic_notif_sms)
+                .setContentTitle(displayName)
+                .setContentText(com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("New message"))
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setAutoCancel(true)
+                .build()
+            notificationBuilder.setPublicVersion(publicNotif)
+        }
+
+        if (primaryAction != null) {
+            notificationBuilder.addAction(primaryAction)
+        }
+        notificationBuilder.addAction(markReadAction)
+        notificationBuilder.addAction(extraAction)
 
         nm.notify(notifId, notificationBuilder.build())
+
+        if (isOtp) {
+            SmsNotificationExtrasHelper.trackActiveOtpNotif(prefs, notifId)
+        }
+
+        if (!isSilent && !shouldSilenceCooldown) {
+            if (vibPattern != "default" && vibPattern != "off") {
+                SmsNotificationExtrasHelper.triggerCustomVibration(context, vibPattern)
+            }
+            val flashMode = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_FLASH_BLINK, "off") ?: "off"
+            val shouldFlash = flashMode == "all" || (flashMode == "contacts_vip" && (resolvedContact.isContact || isVip))
+            if (shouldFlash) {
+                SmsNotificationExtrasHelper.triggerFlashBlink(context)
+            }
+        }
+
+        // Schedule OTP auto-timeout if configured
+        val otpAutoAction = prefs.getString(PreferenceManager.KEY_SMS_NOTIF_OTP_AUTO_ACTION, "none") ?: "none"
+        if (isOtp && otpAutoAction != "none") {
+            val delayMin = prefs.getInt(PreferenceManager.KEY_SMS_NOTIF_OTP_AUTO_DELAY_MIN, 2).coerceAtLeast(1)
+            val timeoutIntent = Intent(context, SmsActionReceiver::class.java).apply {
+                action = SmsActionReceiver.ACTION_OTP_AUTO_TIMEOUT
+                putExtra(SmsActionReceiver.EXTRA_NOTIFICATION_ID, notifId)
+                putExtra(SmsActionReceiver.EXTRA_THREAD_ID, threadId)
+                putExtra(SmsActionReceiver.EXTRA_MESSAGE_ID, messageId)
+                putExtra(SmsActionReceiver.EXTRA_ADDRESS, sender)
+                putExtra(SmsActionReceiver.EXTRA_AUTO_ACTION, otpAutoAction)
+            }
+            scheduleAlarmAction(
+                context,
+                ("otp_timeout_$notifId").hashCode(),
+                System.currentTimeMillis() + delayMin * 60_000L,
+                timeoutIntent
+            )
+        }
+
+        // Schedule unread reminder if configured (for non-OTP messages)
+        val reminderMin = prefs.getInt(PreferenceManager.KEY_SMS_NOTIF_REMINDER_MINUTES, 0)
+        if (!isOtp && reminderMin > 0 && threadId > 0) {
+            val reminderIntent = Intent(context, SmsActionReceiver::class.java).apply {
+                action = SmsActionReceiver.ACTION_REMINDER
+                putExtra(SmsActionReceiver.EXTRA_NOTIFICATION_ID, notifId)
+                putExtra(SmsActionReceiver.EXTRA_THREAD_ID, threadId)
+                putExtra(SmsActionReceiver.EXTRA_MESSAGE_ID, messageId)
+                putExtra(SmsActionReceiver.EXTRA_ADDRESS, sender)
+                putExtra(SmsActionReceiver.EXTRA_SENDER_LABEL, displayName)
+                putExtra(SmsActionReceiver.EXTRA_MESSAGE_PREVIEW, displayMessage)
+                putExtra(SmsActionReceiver.EXTRA_CHANNEL_ID, channelId)
+            }
+            scheduleAlarmAction(
+                context,
+                ("sms_reminder_$notifId").hashCode(),
+                System.currentTimeMillis() + reminderMin * 60_000L,
+                reminderIntent
+            )
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {

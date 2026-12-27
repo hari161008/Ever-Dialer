@@ -22,6 +22,9 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.applyIcon
 import com.coolappstore.everdialer.by.svhp.view.screen.settings.buildIcons
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -34,26 +37,46 @@ class RivoApp : Application() {
             modules(appModule)
         }
         installGlobalMotionDurationScale()
-        restoreSavedAppIcon()
         try {
             val prefs = PreferenceManager(this)
             com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.syncWithSystemAppLocale(this, prefs)
             val appLang = prefs.getAppLanguage()
             com.coolappstore.everdialer.by.svhp.controller.util.AppLanguageManager.applyLocale(this, appLang, recreateActivity = false)
         } catch (_: Throwable) {}
-        com.coolappstore.everdialer.by.svhp.controller.FakeCallConnectionService.ensureRegistered(this)
-        try {
-            val syncManager = org.koin.core.context.GlobalContext.get().get<com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager>()
-            val prefs = PreferenceManager(this)
-            if (prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_BLUETOOTH_ENABLED, false)) {
-                com.coolappstore.everdialer.by.svhp.controller.PcSyncService.start(this)
-                syncManager.start()
-            }
-        } catch (_: Throwable) {}
+
         initMissedCallBadgeObserver()
+
         try {
-            com.coolappstore.everdialer.by.svhp.controller.vvm.VvmSyncWorker.ensurePeriodicSync(this)
+            registerReceiver(
+                object : android.content.BroadcastReceiver() {
+                    override fun onReceive(ctx: android.content.Context, intent: android.content.Intent) {
+                        if (intent.action == android.content.Intent.ACTION_USER_PRESENT) {
+                            com.coolappstore.everdialer.by.svhp.controller.sms.SmsNotificationExtrasHelper.clearActiveOtpNotifsOnUnlock(ctx)
+                        }
+                    }
+                },
+                android.content.IntentFilter(android.content.Intent.ACTION_USER_PRESENT)
+            )
         } catch (_: Throwable) {}
+
+        // Defer non-UI startup work off the main thread so cold launch renders immediately
+        CoroutineScope(Dispatchers.IO).launch {
+            restoreSavedAppIcon()
+            try {
+                com.coolappstore.everdialer.by.svhp.controller.FakeCallConnectionService.ensureRegistered(this@RivoApp)
+            } catch (_: Throwable) {}
+            try {
+                val syncManager = org.koin.core.context.GlobalContext.get().get<com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager>()
+                val prefs = PreferenceManager(this@RivoApp)
+                if (prefs.getBoolean(PreferenceManager.KEY_PC_SYNC_BLUETOOTH_ENABLED, false)) {
+                    com.coolappstore.everdialer.by.svhp.controller.PcSyncService.start(this@RivoApp)
+                    syncManager.start()
+                }
+            } catch (_: Throwable) {}
+            try {
+                com.coolappstore.everdialer.by.svhp.controller.vvm.VvmSyncWorker.ensurePeriodicSync(this@RivoApp)
+            } catch (_: Throwable) {}
+        }
     }
 
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)

@@ -88,6 +88,7 @@ object AppStrings {
         val map = mapFor(targetLang) ?: return key
 
         map[key]?.let { return it }
+        AppStringsSmsAdditions.get(key, targetLang)?.let { return it }
         AppStringsUnlockFeatures.get(key, targetLang)?.let { return it }
         when (key) {
             "CALL" -> map["Call"]?.let { return it }

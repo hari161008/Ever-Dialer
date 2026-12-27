@@ -16,10 +16,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallMissed
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.SignalCellularAlt
+import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -32,7 +35,9 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
+import com.coolappstore.everdialer.by.svhp.view.components.RivoListItem
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSwitchListItem
+import com.ramcosta.composedestinations.generated.destinations.SmsNotificationsSettingsScreenDestination
 import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.components.rivoHeadingColor
 import com.coolappstore.everdialer.by.svhp.view.components.settingsSearchHighlight
@@ -63,6 +68,10 @@ fun NotificationsSettingsScreen(
     // Missed Call notification state (default on, provider default system)
     var missedCallNotification by remember {
         mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATION, true))
+    }
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val smsNotifEnabled = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_ENABLED, true)
     }
     var missedCallProvider by remember {
         mutableStateOf(
@@ -229,6 +238,41 @@ fun NotificationsSettingsScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            // ── SMS & Messages ──────────────────────────────────────────────────
+            RivoAnimatedSection(delayMs = 20L) {
+                Column {
+                    Text(
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("SMS & Messages"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
+                        RivoSwitchListItem(
+                            headline = "SMS Notifications",
+                            supporting = if (smsNotifEnabled) "Alerts active for incoming text messages" else "All SMS notifications muted",
+                            leadingIcon = Icons.Outlined.Sms,
+                            iconContainerColor = ColorBlue,
+                            checked = smsNotifEnabled,
+                            modifier = Modifier.settingsSearchHighlight("sms_notif_enabled", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_NOTIF_ENABLED, it) }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoListItem(
+                            headline = "SMS Notification Preferences",
+                            supporting = "OTP hiding, copy code, lock-screen privacy, channels & quiet hours",
+                            leadingIcon = Icons.Outlined.Tune,
+                            iconContainerColor = ColorTeal,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = { navigator.navigate(SmsNotificationsSettingsScreenDestination()) }
+                        )
                     }
                 }
             }

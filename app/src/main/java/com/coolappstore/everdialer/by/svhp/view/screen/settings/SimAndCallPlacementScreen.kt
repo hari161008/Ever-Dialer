@@ -106,6 +106,9 @@ fun SimAndCallPlacementScreen(
     val defaultRingPriority = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_DEFAULT_RING_PRIORITY, PreferenceManager.RING_PRIORITY_BOTH) ?: PreferenceManager.RING_PRIORITY_BOTH
     }
+    val bluetoothPriorityAnswer = remember(settingsVersion) {
+        prefs.getBoolean(PreferenceManager.KEY_BLUETOOTH_PRIORITY_ANSWER, false)
+    }
 
     if (showContactsToDisplayDialog) {
         val contactsVM: ContactsViewModel = org.koin.compose.viewmodel.koinActivityViewModel()
@@ -394,6 +397,19 @@ fun SimAndCallPlacementScreen(
                             trailingIcon = Icons.Default.ChevronRight,
                             modifier = Modifier.settingsSearchHighlight("default_ring_priority", highlightedKey) { highlightedKey = null },
                             onClick = { showDefaultRingPriorityDialog = true }
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoSwitchListItem(
+                            headline = "Bluetooth Priority on Answer",
+                            supporting = "Route answered calls to connected Bluetooth headset regardless of speaker preference",
+                            leadingIcon = Icons.Outlined.Bluetooth,
+                            iconContainerColor = ColorBlue,
+                            checked = bluetoothPriorityAnswer,
+                            modifier = Modifier.settingsSearchHighlight("bluetooth_priority_answer", highlightedKey) { highlightedKey = null },
+                            onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_BLUETOOTH_PRIORITY_ANSWER, it) }
                         )
                     }
                     Spacer(Modifier.height(12.dp))

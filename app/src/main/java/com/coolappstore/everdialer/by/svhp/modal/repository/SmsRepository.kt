@@ -199,6 +199,8 @@ class SmsRepository(
 
                 while (cursor.moveToNext()) {
                     val threadId = if (idCol >= 0) cursor.getLong(idCol) else continue
+                    val msgCount = if (msgCountCol >= 0) cursor.getInt(msgCountCol) else 1
+                    if (msgCount <= 0) continue
                     var date = if (dateCol >= 0) cursor.getLong(dateCol) else 0L
                     // Normalise timestamp: MMS dates in seconds vs SMS in ms
                     if (date > 0 && date < 1000000000000L) {
@@ -252,7 +254,7 @@ class SmsRepository(
         }
 
         fillMissingSnippets(result)
-        result
+        result.filter { it.address.isNotBlank() || it.snippet.isNotBlank() }
     }
 
     override suspend fun getConversationsPaged(limit: Int?): List<SmsConversation> = withContext(Dispatchers.IO) {
@@ -292,6 +294,7 @@ class SmsRepository(
             cursor?.use { c ->
                 val idCol = c.getColumnIndex(Telephony.Threads._ID)
                 val dateCol = c.getColumnIndex(Telephony.Threads.DATE)
+                val msgCountCol = c.getColumnIndex(Telephony.Threads.MESSAGE_COUNT)
                 val recipientIdsCol = c.getColumnIndex(Telephony.Threads.RECIPIENT_IDS)
                 val snippetCol = c.getColumnIndex(Telephony.Threads.SNIPPET)
                 val readCol = c.getColumnIndex(Telephony.Threads.READ)
@@ -299,6 +302,8 @@ class SmsRepository(
                 while (c.moveToNext()) {
                     if (limit != null && result.size >= limit) break
                     val threadId = if (idCol >= 0) c.getLong(idCol) else continue
+                    val msgCount = if (msgCountCol >= 0) c.getInt(msgCountCol) else 1
+                    if (msgCount <= 0) continue
                     var date = if (dateCol >= 0) c.getLong(dateCol) else 0L
                     if (date > 0 && date < 1000000000000L) {
                         date *= 1000L
@@ -395,7 +400,7 @@ class SmsRepository(
         }
 
         fillMissingSnippets(result)
-        result
+        result.filter { it.address.isNotBlank() || it.snippet.isNotBlank() }
     }
 
     private fun ensureContactCacheFast() {

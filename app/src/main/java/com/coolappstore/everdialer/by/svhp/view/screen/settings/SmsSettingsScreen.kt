@@ -63,6 +63,7 @@ import com.ramcosta.composedestinations.generated.destinations.BlockedSmsScreenD
 import com.ramcosta.composedestinations.generated.destinations.SmsAppIconScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsAppearanceSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsChatCustomizationScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsNotificationsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsSendingReceivingSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsArchiveSettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -270,6 +271,9 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
     val moveToTrash = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_MOVE_TO_TRASH, true)
     }
+    val smsNotifEnabled = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_SMS_NOTIF_ENABLED, true)
+    }
     var blockedCount by remember { mutableStateOf(BlockedNumbersManager.getBlockedList(prefs).size) }
     LaunchedEffect(settingsVer) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -428,6 +432,38 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     navigator.navigate(SmsSendingReceivingSettingsScreenDestination)
                                 }
                             )
+                        }
+                    }
+                }
+            }
+
+            // Notifications Section
+            item {
+                RivoAnimatedSection(delayMs = 100L) {
+                    Column {
+                        RivoSectionHeader("Notifications")
+                        RivoExpressiveCard {
+                            Column {
+                                RivoSwitchListItem(
+                                    headline = "SMS Notifications",
+                                    supporting = if (smsNotifEnabled) "Alerts active for incoming messages" else "All SMS notifications muted",
+                                    leadingIcon = Icons.Outlined.Notifications,
+                                    iconContainerColor = ColorAmber,
+                                    checked = smsNotifEnabled,
+                                    onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_SMS_NOTIF_ENABLED, it) }
+                                )
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                                RivoListItem(
+                                    headline = "Notification preferences",
+                                    supporting = "OTP hiding, copy code, lock-screen privacy, channels & quiet hours",
+                                    leadingIcon = Icons.Outlined.Tune,
+                                    iconContainerColor = ColorBlue,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    onClick = {
+                                        navigator.navigate(SmsNotificationsSettingsScreenDestination())
+                                    }
+                                )
+                            }
                         }
                     }
                 }

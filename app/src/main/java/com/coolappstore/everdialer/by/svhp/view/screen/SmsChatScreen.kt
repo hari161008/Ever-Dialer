@@ -1081,6 +1081,7 @@ fun SmsChatScreen(
     }
 
     val pinnedMsgIds = remember(settingsVer) { prefs.getPinnedSmsMessages() }
+    val reactionMap = remember(settingsVer) { prefs.getSmsMessageReactions() }
     val starredMsgIds = remember(settingsVer) { prefs.getStarredSmsMessages() }
     val pinnedMessages = remember(messages, settingsVer) {
         messages.filter { it.id in pinnedMsgIds }
@@ -1346,6 +1347,7 @@ fun SmsChatScreen(
                                             isSelectionMode = isSelectionMode,
                                             isPinned = message.id in pinnedMsgIds,
                                             isStarred = message.id in starredMsgIds,
+                                            reactionEmoji = reactionMap[message.id],
                                             showSimInChat = showSimInChat,
                                             sortedSims = sortedSims,
                                             subIdToSlotMap = subIdToSlotMap,

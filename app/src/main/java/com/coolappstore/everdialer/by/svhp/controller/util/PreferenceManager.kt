@@ -545,6 +545,35 @@ class PreferenceManager(context: Context) {
         setString(KEY_STARRED_SMS_MESSAGES, current.joinToString(","))
     }
 
+    fun getSmsMessageReactions(): Map<Long, String> {
+        val raw = getString(KEY_SMS_MESSAGE_REACTIONS, "") ?: ""
+        if (raw.isBlank()) return emptyMap()
+        return try {
+            val obj = org.json.JSONObject(raw)
+            buildMap {
+                obj.keys().forEach { k ->
+                    val id = k.toLongOrNull()
+                    val emoji = obj.optString(k, "")
+                    if (id != null && emoji.isNotBlank()) put(id, emoji)
+                }
+            }
+        } catch (_: Throwable) {
+            emptyMap()
+        }
+    }
+
+    fun setSmsMessageReaction(messageId: Long, emoji: String?) {
+        val current = getSmsMessageReactions().toMutableMap()
+        if (emoji.isNullOrBlank()) {
+            current.remove(messageId)
+        } else {
+            current[messageId] = emoji
+        }
+        val obj = org.json.JSONObject()
+        current.forEach { (k, v) -> obj.put(k.toString(), v) }
+        setString(KEY_SMS_MESSAGE_REACTIONS, obj.toString())
+    }
+
     fun getMutedSmsAddresses(): Set<String> =
         getString(KEY_MUTED_SMS_ADDRESSES, "")?.split(",")?.map { it.trim().lowercase() }?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 
@@ -580,6 +609,14 @@ class PreferenceManager(context: Context) {
             val starredIdx = list.indexOf("starred")
             if (starredIdx >= 0) list.add(starredIdx + 1, "scheduled")
             else list.add("scheduled")
+        }
+        val extraBuiltinsAfterOtp = listOf("personal", "transaction", "offers", "promotions", "jobs", "scam", "spam")
+        var insertAt = list.indexOf("otp").let { if (it >= 0) it + 1 else list.size }
+        for (cat in extraBuiltinsAfterOtp) {
+            if (!list.contains(cat)) {
+                list.add(insertAt, cat)
+                insertAt++
+            }
         }
         return list
     }
@@ -692,7 +729,14 @@ class PreferenceManager(context: Context) {
             "scheduled" to "Scheduled",
             "contacts" to "Contacts",
             "unknown" to "Unknown",
-            "otp" to "OTP"
+            "otp" to "OTP",
+            "personal" to "Personal",
+            "transaction" to "Transaction",
+            "offers" to "Offers",
+            "promotions" to "Promotions",
+            "jobs" to "Jobs",
+            "scam" to "Scam",
+            "spam" to "Spam"
         )
         val order = getSmsCategoryOrder()
         val result = mutableListOf<SmsCategoryItem>()
@@ -2057,6 +2101,7 @@ class PreferenceManager(context: Context) {
         const val KEY_PINNED_SMS_THREADS            = "pinned_sms_threads"
         const val KEY_PINNED_SMS_MESSAGES           = "pinned_sms_messages"
         const val KEY_STARRED_SMS_MESSAGES          = "starred_sms_messages"
+        const val KEY_SMS_MESSAGE_REACTIONS         = "sms_message_reactions"
         const val KEY_MUTED_SMS_ADDRESSES           = "muted_sms_addresses"
         const val KEY_SCHEDULED_SMS                 = "scheduled_sms_list"
         const val KEY_SMS_FLOATING_BUBBLE           = "sms_floating_bubble"
@@ -2070,6 +2115,48 @@ class PreferenceManager(context: Context) {
         const val KEY_SMS_MOVE_TO_TRASH             = "sms_move_to_trash"
         const val KEY_SMS_ARCHIVED_THREAD_IDS       = "sms_archived_thread_ids"
         const val KEY_SMS_TRASH_THREAD_IDS          = "sms_trash_thread_ids"
+
+        // SMS Notification Preferences
+        const val KEY_SMS_NOTIF_ENABLED             = "sms_notif_enabled"
+        const val KEY_SMS_NOTIF_OTP_MODE            = "sms_notif_otp_mode" // "normal", "silent", "hide_all", "hide_specific"
+        const val KEY_SMS_NOTIF_OTP_FILTER_SENDERS  = "sms_notif_otp_filter_senders" // comma-separated sender IDs
+        const val KEY_SMS_NOTIF_OTP_FILTER_KEYWORDS = "sms_notif_otp_filter_keywords" // comma-separated keywords
+        const val KEY_SMS_NOTIF_OTP_MASK_DIGITS     = "sms_notif_otp_mask_digits"
+        const val KEY_SMS_NOTIF_OTP_COPY_ACTION     = "sms_notif_otp_copy_action"
+        const val KEY_SMS_NOTIF_OTP_AUTO_ACTION     = "sms_notif_otp_auto_action" // "none", "dismiss", "mark_read", "delete"
+        const val KEY_SMS_NOTIF_OTP_AUTO_DELAY_MIN  = "sms_notif_otp_auto_delay_min" // 1, 2, 5, 10
+        const val KEY_SMS_NOTIF_LOCKSCREEN_PRIVACY  = "sms_notif_lockscreen_privacy" // "show_all", "hide_content", "hide_all"
+        const val KEY_SMS_NOTIF_UNKNOWN_MODE        = "sms_notif_unknown_mode" // "normal", "hide_preview", "silent", "hide"
+        const val KEY_SMS_NOTIF_MUTE_ARCHIVED       = "sms_notif_mute_archived"
+        const val KEY_SMS_NOTIF_SEPARATE_CHANNELS   = "sms_notif_separate_channels"
+        const val KEY_SMS_NOTIF_KEYWORD_MUTE        = "sms_notif_keyword_mute" // comma-separated mute keywords
+        const val KEY_SMS_NOTIF_VIP_FAVORITES       = "sms_notif_vip_favorites"
+        const val KEY_SMS_NOTIF_SHOW_SIM_BADGE      = "sms_notif_show_sim_badge"
+        const val KEY_SMS_NOTIF_HIDE_REPLY_ALPHANUM = "sms_notif_hide_reply_alphanum"
+        const val KEY_SMS_NOTIF_EXTRA_ACTION        = "sms_notif_extra_action" // "delete", "archive", "mute", "block", "bubble"
+        const val KEY_SMS_NOTIF_COOLDOWN_SECONDS    = "sms_notif_cooldown_seconds" // 0, 10, 30, 60
+        const val KEY_SMS_NOTIF_QUIET_UNKNOWN       = "sms_notif_quiet_unknown"
+        const val KEY_SMS_NOTIF_QUIET_START_HOUR    = "sms_notif_quiet_start_hour" // 0..23, default 22
+        const val KEY_SMS_NOTIF_QUIET_END_HOUR      = "sms_notif_quiet_end_hour" // 0..23, default 7
+        const val KEY_SMS_NOTIF_REMINDER_MINUTES    = "sms_notif_reminder_minutes" // 0, 5, 15, 30
+
+        // Additional 8 SMS Notification Features
+        const val KEY_SMS_NOTIF_OTP_ALLOW_SENDERS   = "sms_notif_otp_allow_senders"
+        const val KEY_SMS_NOTIF_OTP_ALLOW_KEYWORDS  = "sms_notif_otp_allow_keywords"
+        const val KEY_SMS_NOTIF_CONTACT_OVERRIDES   = "sms_notif_contact_overrides" // JSON object: number -> "normal"|"silent"|"vip"|"hide"
+        const val KEY_SMS_NOTIF_LOG_SUPPRESSED      = "sms_notif_log_suppressed"
+        const val KEY_SMS_NOTIF_SUPPRESSED_LOG      = "sms_notif_suppressed_log" // JSON array of suppressed items
+        const val KEY_SMS_NOTIF_FLASH_BLINK         = "sms_notif_flash_blink" // "off", "all", "contacts_vip"
+        const val KEY_SMS_NOTIF_QUICK_TEMPLATES_ON  = "sms_notif_quick_templates_on"
+        const val KEY_SMS_NOTIF_QUICK_TEMPLATES     = "sms_notif_quick_templates"
+        const val KEY_SMS_NOTIF_CAT_PROMO           = "sms_notif_cat_promo" // "normal", "silent", "hide"
+        const val KEY_SMS_NOTIF_CAT_BANKING         = "sms_notif_cat_banking"
+        const val KEY_SMS_NOTIF_CAT_DELIVERY        = "sms_notif_cat_delivery"
+        const val KEY_SMS_NOTIF_AUTO_CLEAR_UNLOCK   = "sms_notif_auto_clear_unlock"
+        const val KEY_SMS_NOTIF_ACTIVE_OTP_NOTIFS   = "sms_notif_active_otp_notifs" // comma-separated notifIds
+        const val KEY_SMS_NOTIF_VIBRATION_PATTERN   = "sms_notif_vibration_pattern" // "default", "short", "double", "long", "off"
+        const val KEY_SMS_NOTIF_SOUND_URI           = "sms_notif_sound_uri" // "" = system default
+        const val KEY_BLUETOOTH_PRIORITY_ANSWER     = "bluetooth_priority_answer" // default false
 
         const val KEY_APP_OPEN_COUNT                = "app_open_count"
         const val KEY_LAST_APP_VERSION              = "last_app_version"
@@ -2344,7 +2431,10 @@ class PreferenceManager(context: Context) {
         const val KEY_SMS_CATEGORY_HIDDEN          = "sms_category_hidden"
         const val KEY_SMS_CUSTOM_CATEGORIES        = "sms_custom_categories"
         const val KEY_DEFAULT_SMS_CATEGORY         = "default_sms_category"
-        val DEFAULT_SMS_CATEGORY_ORDER             = listOf("all", "favourites", "starred", "scheduled", "contacts", "unknown", "otp")
+        val DEFAULT_SMS_CATEGORY_ORDER             = listOf(
+            "all", "favourites", "starred", "scheduled", "contacts", "unknown", "otp",
+            "personal", "transaction", "offers", "promotions", "jobs", "scam", "spam"
+        )
 
         // Call Categories
         const val KEY_CALL_CATEGORY_ORDER          = "call_category_order"

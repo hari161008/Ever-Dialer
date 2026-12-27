@@ -96,6 +96,21 @@ class CallService : InCallService() {
             audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
         } catch (_: Throwable) {}
 
+        val btPriorityOnAnswer = prefs.getBoolean(PreferenceManager.KEY_BLUETOOTH_PRIORITY_ANSWER, false)
+        if (btPriorityOnAnswer && hasBluetooth) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    val btDev = audioManager?.availableCommunicationDevices?.firstOrNull {
+                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+                    }
+                    if (btDev != null) audioManager.setCommunicationDevice(btDev)
+                } catch (_: Throwable) {}
+            }
+            setAudioRoute(CallAudioState.ROUTE_BLUETOOTH)
+            return
+        }
+
         when (desiredSpeaker) {
             PreferenceManager.SPEAKER_ROUTE_EXTERNAL -> {
                 if (isExternalConnected) {
@@ -146,15 +161,18 @@ class CallService : InCallService() {
                 (!ignoreRinging || it.state != Call.STATE_RINGING)
         }
         if (hasBlockingCall) return
-        try {
-            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-            if (am.mode == AudioManager.MODE_IN_COMMUNICATION || am.mode == AudioManager.MODE_IN_CALL) {
-                am.mode = AudioManager.MODE_NORMAL
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                am.clearCommunicationDevice()
-            }
-        } catch (_: Throwable) {}
+        val appCtx = applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@launch
+                if (am.mode == AudioManager.MODE_IN_COMMUNICATION || am.mode == AudioManager.MODE_IN_CALL) {
+                    am.mode = AudioManager.MODE_NORMAL
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    am.clearCommunicationDevice()
+                }
+            } catch (_: Throwable) {}
+        }
     }
 
     private fun recordMissedCallDurationIfNeeded(call: Call) {
@@ -224,8 +242,23 @@ class CallService : InCallService() {
     private var mInclinationValue: Int? = null
     private var mIsSlanted: Boolean = false
 
-    private fun acquireProxWakeLock() { if (proxWakeLock?.isHeld == false) proxWakeLock?.acquire() }
-    private fun releaseProxWakeLock() { if (proxWakeLock?.isHeld == true) proxWakeLock?.release() }
+    private fun acquireProxWakeLock() {
+        try {
+            if (proxWakeLock?.isHeld == false) proxWakeLock?.acquire()
+        } catch (_: Throwable) {}
+    }
+
+    private fun releaseProxWakeLock(waitForNoProximity: Boolean = false) {
+        try {
+            if (proxWakeLock?.isHeld == true) {
+                if (waitForNoProximity && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    proxWakeLock?.release(PowerManager.RELEASE_FLAG_WAIT_FOR_NO_PROXIMITY)
+                } else {
+                    proxWakeLock?.release()
+                }
+            }
+        } catch (_: Throwable) {}
+    }
 
     /** Re-evaluates from the latest cached sensor readings + current call/audio state and
      *  directly acquires/releases the real proximity wake lock. Called on every proximity and
@@ -245,10 +278,10 @@ class CallService : InCallService() {
                 lastUsedSpeaker != PreferenceManager.SPEAKER_ROUTE_SPEAKER
             }
         }
-        val inCallForScreenOff = (callState == Call.STATE_ACTIVE || callState == Call.STATE_DIALING) && isEarActive
+        val inCallForScreenOff = (callState == Call.STATE_ACTIVE || callState == Call.STATE_DIALING || callState == Call.STATE_CONNECTING) && isEarActive
 
         if (!inCallForScreenOff) {
-            releaseProxWakeLock()
+            releaseProxWakeLock(waitForNoProximity = (callState == Call.STATE_DISCONNECTED || callState == Call.STATE_DISCONNECTING))
             return
         }
 
@@ -292,8 +325,13 @@ class CallService : InCallService() {
                     updateProximityScreenOffGate()
                 }
                 Sensor.TYPE_PROXIMITY -> {
+                    val distance = event.values.firstOrNull() ?: return
                     val maxRange = event.sensor.maximumRange
-                    mLastProximityNear = event.values[0] < maxRange * 0.5f || event.values[0] == 0f || (maxRange > 0f && event.values[0] < maxRange)
+                    mLastProximityNear = if (maxRange > 0f) {
+                        distance < minOf(maxRange, 5.0f)
+                    } else {
+                        distance == 0f
+                    }
                     updateProximityScreenOffGate()
                 }
             }
@@ -303,12 +341,21 @@ class CallService : InCallService() {
 
     private fun setupProximityScreenOff() {
         val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-        proxWakeLock = powerManager.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "Rivo::ServiceProx")
+        val proxSupported = try {
+            powerManager.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)
+        } catch (_: Throwable) { true }
+        if (proxSupported) {
+            proxWakeLock = powerManager.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "Rivo::ServiceProx")
+        }
         proxSensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         proxProximitySensor = proxSensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
         proxAccelerometer = proxSensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        proxProximitySensor?.let { proxSensorManager?.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_UI) }
-        proxAccelerometer?.let { proxSensorManager?.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_UI) }
+        proxProximitySensor?.let {
+            proxSensorManager?.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_NORMAL, 0)
+        }
+        proxAccelerometer?.let {
+            proxSensorManager?.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_UI)
+        }
 
         // Also re-evaluate whenever the call/audio state or the relevant settings change —
         // covers the moments proxSensorListener alone wouldn't (e.g. the call just went ACTIVE,
@@ -1218,11 +1265,13 @@ class CallService : InCallService() {
                 org.koin.core.context.GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.CallLogViewModel>()?.refreshLogs()
             } catch (_: Throwable) {}
             try {
-                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadge(this)
+                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadgeAsync(this)
             } catch (_: Exception) {}
-            try {
-                org.koin.core.context.GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager>()?.triggerImmediateSync()
-            } catch (_: Throwable) {}
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    org.koin.core.context.GlobalContext.get().getOrNull<com.coolappstore.everdialer.by.svhp.controller.util.PcBluetoothSyncManager>()?.triggerImmediateSync()
+                } catch (_: Throwable) {}
+            }
         }, 300)
     }
 

@@ -153,6 +153,27 @@ suspend fun buildFastSmsInboxSnapshot(
         currentFilter == "otp" -> activeRawConversations.filter { conv ->
             OTP_REGEX.containsMatchIn(conv.snippet)
         }
+        currentFilter == "personal" -> activeRawConversations.filter { conv ->
+            com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isPersonal(conv.snippet, !conv.contactName.isNullOrBlank())
+        }
+        currentFilter == "transaction" -> activeRawConversations.filter { conv ->
+            com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isTransaction(conv.snippet)
+        }
+        currentFilter == "offers" -> activeRawConversations.filter { conv ->
+            com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isOffers(conv.snippet)
+        }
+        currentFilter == "promotions" -> activeRawConversations.filter { conv ->
+            com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isPromotions(conv.snippet)
+        }
+        currentFilter == "jobs" -> activeRawConversations.filter { conv ->
+            com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isJobs(conv.snippet)
+        }
+        currentFilter == "scam" -> activeRawConversations.filter { conv ->
+            com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isScam(conv.snippet)
+        }
+        currentFilter == "spam" -> activeRawConversations.filter { conv ->
+            com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isSpam(conv.snippet)
+        }
         else -> activeRawConversations
     }.sortedByDescending { it.date }
 
@@ -535,6 +556,7 @@ fun FastChatBubble(
     isSelectionMode: Boolean,
     isPinned: Boolean,
     isStarred: Boolean,
+    reactionEmoji: String? = null,
     showSimInChat: Boolean,
     sortedSims: List<SubscriptionInfo>,
     subIdToSlotMap: Map<Int, Int> = emptyMap(),
@@ -837,6 +859,23 @@ fun FastChatBubble(
                             )
                         }
                     }
+                    if (!reactionEmoji.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                            shadowElevation = 1.dp,
+                            modifier = Modifier
+                                .align(if (isOut) Alignment.End else Alignment.Start)
+                                .clickable { prefs.setSmsMessageReaction(message.id, null) }
+                        ) {
+                            Text(
+                                text = reactionEmoji,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -853,6 +892,42 @@ fun FastChatBubble(
                     expanded = true,
                     onDismissRequest = onDismissMenu
                 ) {
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        listOf("❤️", "👍", "😂", "😮", "😢", "🙏").forEach { emoji ->
+                            val isSelectedEmoji = reactionEmoji == emoji
+                            Surface(
+                                shape = CircleShape,
+                                color = if (isSelectedEmoji) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        onDismissMenu()
+                                        prefs.setSmsMessageReaction(
+                                            message.id,
+                                            if (isSelectedEmoji) null else emoji
+                                        )
+                                    }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(text = emoji, fontSize = 17.sp)
+                                }
+                            }
+                        }
+                    }
+                    androidx.compose.material3.HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 2.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                    )
                     if (hasDownloadableAttachments && onDownloadClick != null) {
                         RivoDropdownMenuItem(
                             text = "Download",

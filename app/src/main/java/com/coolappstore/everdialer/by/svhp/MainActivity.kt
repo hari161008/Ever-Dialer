@@ -334,29 +334,32 @@ open class MainActivity : FragmentActivity() {
                 (AppFeatures.isPlayStore || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED)
 
             val isFirstLaunch = !prefs.getBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, false)
+            val isDefaultDialerCached = DefaultDialerManager.isDefaultDialer(this)
             val needsWelcome = AppFeatures.showAndroid14WelcomeDialog &&
-                !DefaultDialerManager.isDefaultDialer(this) &&
+                !isDefaultDialerCached &&
                 (isFirstLaunch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 
             val isDirectCallLaunch = isDirectCallIntent(intent)
             if (AppFeatures.isPlayStore) {
-                val needsPlayOnboarding = !DefaultDialerManager.isDefaultDialer(this) ||
+                val needsPlayOnboarding = !isDefaultDialerCached ||
                     ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED
                 if (needsPlayOnboarding) {
                     showPlayPermissionsPage = true
                 }
             } else if (!hasBasicPermissions && !isDirectCallLaunch) {
                 requestRequiredPermissions()
-            } else if (!DefaultDialerManager.isDefaultDialer(this) && !needsWelcome && !isDirectCallLaunch) {
+            } else if (!isDefaultDialerCached && !needsWelcome && !isDirectCallLaunch) {
                 requestDefaultDialer()
             }
         }
 
-        // Auto refresh system wallpaper if enabled
-        try {
-            val appPrefs = org.koin.core.context.GlobalContext.get().get<PreferenceManager>()
-            com.coolappstore.everdialer.by.svhp.controller.util.WallpaperExportHelper.refreshAutoWallpaperIfEnabled(this, appPrefs)
-        } catch (_: Exception) {}
+        // Auto refresh system wallpaper in background so it never delays first frame
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val appPrefs = org.koin.core.context.GlobalContext.get().get<PreferenceManager>()
+                com.coolappstore.everdialer.by.svhp.controller.util.WallpaperExportHelper.refreshAutoWallpaperIfEnabled(applicationContext, appPrefs)
+            } catch (_: Exception) {}
+        }
 
         val handledEarly = tryHandleDirectCallIntentNow(intent)
         pendingIntent = if (handledEarly) null else intent

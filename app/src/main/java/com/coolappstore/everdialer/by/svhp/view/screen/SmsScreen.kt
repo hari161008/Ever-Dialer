@@ -277,6 +277,27 @@ fun SmsScreen(
                 filter == "otp" -> activeRawConversations.filter { conv ->
                     OTP_REGEX.containsMatchIn(conv.snippet)
                 }
+                filter == "personal" -> activeRawConversations.filter { conv ->
+                    com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isPersonal(conv.snippet, !conv.contactName.isNullOrBlank())
+                }
+                filter == "transaction" -> activeRawConversations.filter { conv ->
+                    com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isTransaction(conv.snippet)
+                }
+                filter == "offers" -> activeRawConversations.filter { conv ->
+                    com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isOffers(conv.snippet)
+                }
+                filter == "promotions" -> activeRawConversations.filter { conv ->
+                    com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isPromotions(conv.snippet)
+                }
+                filter == "jobs" -> activeRawConversations.filter { conv ->
+                    com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isJobs(conv.snippet)
+                }
+                filter == "scam" -> activeRawConversations.filter { conv ->
+                    com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isScam(conv.snippet)
+                }
+                filter == "spam" -> activeRawConversations.filter { conv ->
+                    com.coolappstore.everdialer.by.svhp.controller.sms.SmsCategoryClassifier.isSpam(conv.snippet)
+                }
                 else -> activeRawConversations
             }
             byFilter.sortedByDescending { it.date }
@@ -492,9 +513,6 @@ fun SmsScreen(
                             coroutineScope.launch {
                                 listStates.getOrPut(key) { LazyListState() }.scrollToItem(0)
                             }
-                        }
-                        coroutineScope.launch {
-                            chipRowState.animateScrollToItem(index)
                         }
                     },
                     label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.labelMedium) },
@@ -838,7 +856,10 @@ fun SmsScreen(
         AnimatedContent(
             targetState = selectedFilter,
             transitionSpec = {
-                val filterKeys = listOf("all", "favourites", "starred", "scheduled", "contacts", "unknown", "otp")
+                val filterKeys = listOf(
+                    "all", "favourites", "starred", "scheduled", "contacts", "unknown", "otp",
+                    "personal", "transaction", "offers", "promotions", "jobs", "scam", "spam"
+                )
                 val fromIdx = filterKeys.indexOf(initialState).let { if (it == -1) 0 else it }
                 val toIdx = filterKeys.indexOf(targetState).let { if (it == -1) 0 else it }
                 val isForward = toIdx >= fromIdx
