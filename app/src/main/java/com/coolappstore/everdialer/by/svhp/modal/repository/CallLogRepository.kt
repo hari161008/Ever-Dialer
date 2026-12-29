@@ -277,6 +277,7 @@ class CallLogRepository(
         com.coolappstore.everdialer.by.svhp.controller.util.MissedCallDurationStore.checkAutoReset(context, prefs)
 
         val rawCalls = readRawCallLogRows(limit)
+        val zone = java.util.TimeZone.getDefault()
         val dedupedCalls = dedupeDuplicateProviderRows(rawCalls)
 
         val hiddenIds = ContactsHiderManager.getHiddenIds(prefs)
@@ -288,7 +289,7 @@ class CallLogRepository(
         fun appendGroupedEntry(target: MutableList<CallLogEntry>, raw: RawCall, displayName: String, match: ContactMatch?) {
             val lastEntry = target.lastOrNull()
             val canMerge = raw.digits.isNotEmpty() &&
-                lastEntry != null && lastEntry.number == raw.number && isSameCalendarDay(lastEntry.date, raw.date)
+                lastEntry != null && lastEntry.number == raw.number && isSameCalendarDay(lastEntry.date, raw.date, zone)
             if (canMerge && lastEntry != null) {
                 target[target.size - 1] = lastEntry.copy(
                     types = lastEntry.types + raw.type,
@@ -392,7 +393,7 @@ class CallLogRepository(
         }
 
         val multiRecords = com.coolappstore.everdialer.by.svhp.controller.call.MultiCallRecordStore.getAllRecords(context)
-        return combineMultiCalls(callLogs, multiRecords)
+        return combineMultiCalls(callLogs, multiRecords, zone)
     }
 
     private fun isAnsweredCallEntry(entry: CallLogEntry): Boolean {
@@ -405,7 +406,8 @@ class CallLogRepository(
 
     private fun combineMultiCalls(
         callLogs: List<CallLogEntry>,
-        multiRecords: List<com.coolappstore.everdialer.by.svhp.controller.call.MultiCallRecord>
+        multiRecords: List<com.coolappstore.everdialer.by.svhp.controller.call.MultiCallRecord>,
+        zone: java.util.TimeZone
     ): List<CallLogEntry> {
         if (callLogs.size < 2) return callLogs
 
@@ -427,7 +429,7 @@ class CallLogRepository(
 
                 if (!isAnsweredCallEntry(entryB)) continue
                 if (entryA.number == entryB.number) continue
-                if (!isSameCalendarDay(entryA.date, entryB.date)) continue
+                if (!isSameCalendarDay(entryA.date, entryB.date, zone)) continue
 
                 // Check 1: MultiCallRecordStore
                 val matchedRecord = multiRecords.firstOrNull { rec ->
@@ -653,11 +655,10 @@ class CallLogRepository(
     }
 
     /** True if the two epoch-millis timestamps fall on the same calendar day (local timezone). */
-    private fun isSameCalendarDay(t1: Long, t2: Long): Boolean {
-        val c1 = java.util.Calendar.getInstance().apply { timeInMillis = t1 }
-        val c2 = java.util.Calendar.getInstance().apply { timeInMillis = t2 }
-        return c1.get(java.util.Calendar.YEAR) == c2.get(java.util.Calendar.YEAR) &&
-            c1.get(java.util.Calendar.DAY_OF_YEAR) == c2.get(java.util.Calendar.DAY_OF_YEAR)
+    // No Calendar: getInstance() clones the TimeZone, and this runs ~10x per call log row.
+    private fun isSameCalendarDay(t1: Long, t2: Long, zone: java.util.TimeZone): Boolean {
+        fun localDay(t: Long) = (t + zone.getOffset(t)).floorDiv(DAY_MS)
+        return localDay(t1) == localDay(t2)
     }
 
     private fun getSimSlotForPhoneAccountId(phoneAccountId: String): Int {
@@ -860,3 +861,5 @@ class CallLogRepository(
         }
     }
 }
+
+private const val DAY_MS = 86_400_000L
