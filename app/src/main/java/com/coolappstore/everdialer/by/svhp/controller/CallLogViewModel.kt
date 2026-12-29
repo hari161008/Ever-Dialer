@@ -176,10 +176,12 @@ class CallLogViewModel(
         } catch (_: Throwable) {}
     }
 
+    private val initialLoad: Job
+
     init {
         ensureObservers()
         // Step 1: serve memory/disk cache immediately so UI is instant on cold/warm open
-        viewModelScope.launch(Dispatchers.IO) {
+        initialLoad = viewModelScope.launch(Dispatchers.IO) {
             val diskCache = runCatching { CallLogsCache.read(application) }.getOrDefault(emptyList())
             if (diskCache.isNotEmpty()) {
                 cachedLogs = diskCache
@@ -300,6 +302,8 @@ class CallLogViewModel(
 
     fun refreshIfStale() {
         viewModelScope.launch(Dispatchers.IO) {
+            // Before the disk cache lands, an empty list would force a redundant full reload.
+            initialLoad.join()
             val current = _allCallLogs.value
             if (current.isEmpty()) {
                 fetchLogsInternal()
