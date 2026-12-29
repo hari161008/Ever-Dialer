@@ -2901,6 +2901,13 @@ fun ExpressiveCallScreen(
                 var cachedNavBarHeight by remember { mutableStateOf(navBarHeight) }
                 if (statusBarHeight > 0.dp && cachedStatusBarHeight == 0.dp) cachedStatusBarHeight = statusBarHeight
                 if (navBarHeight > 0.dp && cachedNavBarHeight == 0.dp) cachedNavBarHeight = navBarHeight
+                // The caller block is top-anchored and the controls bottom-anchored. When they would
+                // overlap, move the caller block up into its top padding first, then shrink what's left.
+                var callAreaHeightPx by remember { mutableIntStateOf(0) }
+                var callerBlockHeightPx by remember { mutableIntStateOf(0) }
+                var controlsHeightPx by remember { mutableIntStateOf(0) }
+                val callerGapPx = with(LocalDensity.current) { 16.dp.toPx() }
+                val callerMinTopPx = with(LocalDensity.current) { 12.dp.toPx() }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -2908,6 +2915,7 @@ fun ExpressiveCallScreen(
                             top = if (showStatusBar) cachedStatusBarHeight else 0.dp,
                             bottom = if (showNavBar) cachedNavBarHeight else 0.dp
                         )
+                        .onSizeChanged { callAreaHeightPx = it.height }
                         .scale(acceptScale)
                         .alpha(acceptAlpha)
                 ) {
@@ -2924,12 +2932,29 @@ fun ExpressiveCallScreen(
                     } else {
                         baseTopPadding
                     }
+                    val callerTopPaddingPx = with(LocalDensity.current) { callerTopPadding.toPx() }
+                    val callerContentPx = callerBlockHeightPx - callerTopPaddingPx
+                    val callerAvailablePx = callAreaHeightPx - controlsHeightPx - callerGapPx
+                    val callerFits = callAreaHeightPx == 0 || controlsHeightPx == 0 || callerContentPx <= 0f ||
+                        callerTopPaddingPx + callerContentPx <= callerAvailablePx
+                    val callerShiftPx = if (callerFits) 0f else
+                        (callerTopPaddingPx + callerContentPx - callerAvailablePx)
+                            .coerceAtMost((callerTopPaddingPx - callerMinTopPx).coerceAtLeast(0f))
+                    val callerScale = if (callerFits) 1f else
+                        ((callerAvailablePx - (callerTopPaddingPx - callerShiftPx)) / callerContentPx).coerceIn(0.4f, 1f)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .wrapContentHeight()
                             .align(Alignment.TopCenter)
-                            .padding(top = callerTopPadding),
+                            .onSizeChanged { callerBlockHeightPx = it.height }
+                            .padding(top = callerTopPadding)
+                            .graphicsLayer {
+                                translationY = -callerShiftPx
+                                scaleX = callerScale
+                                scaleY = callerScale
+                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+                            },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Top
                     ) {
@@ -3134,6 +3159,7 @@ fun ExpressiveCallScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
+                                .onSizeChanged { controlsHeightPx = it.height }
                                 .defaultMinSize(minHeight = targetMinHeight)
                                 .clip(RoundedCornerShape(topStart = ongoingContainerRadius, topEnd = ongoingContainerRadius)),
                             color = overlayColor
@@ -3233,6 +3259,7 @@ fun ExpressiveCallScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
+                                .onSizeChanged { controlsHeightPx = it.height }
                                 .graphicsLayer { alpha = incomingControlsAlpha }
                         ) {
                             val performAnswer = {
