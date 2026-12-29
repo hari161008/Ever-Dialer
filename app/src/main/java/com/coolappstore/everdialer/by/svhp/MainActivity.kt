@@ -361,8 +361,12 @@ open class MainActivity : FragmentActivity() {
             } catch (_: Exception) {}
         }
 
-        val handledEarly = tryHandleDirectCallIntentNow(intent)
-        pendingIntent = if (handledEarly) null else intent
+        // A recreated activity (low memory, config change, relaunch from Recents) gets its
+        // original launch intent back; replaying an ACTION_CALL from it redials the last number.
+        val isRelaunch = savedInstanceState != null ||
+            (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        val handledEarly = !isRelaunch && tryHandleDirectCallIntentNow(intent)
+        pendingIntent = if (isRelaunch || handledEarly) null else intent
 
         setContent {
             Rivo4Theme {
