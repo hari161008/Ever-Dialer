@@ -137,6 +137,10 @@ class PreferenceManager(context: Context) {
     fun setBooleanCommit(key: String, value: Boolean)  { prefs.edit().putBoolean(key, value).commit(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun getString(key: String, defaultValue: String?)  = prefs.getString(key, defaultValue)
     fun setString(key: String, value: String?)         { prefs.edit().putString(key, value).apply(); if (key == KEY_APP_LANGUAGE) AppStrings.currentLanguage = value ?: LANGUAGE_ENGLISH; if (key == KEY_ANIMATION_STYLE) currentAnimationsDisabled = value == ANIMATION_STYLE_NONE; if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
+    /** Writes without bumping the global settings counter (one-time migrations only). */
+    fun setStringQuiet(key: String, value: String) {
+        if (prefs.getString(key, null) != value) prefs.edit().putString(key, value).apply()
+    }
     fun getInt(key: String, defaultValue: Int)         = prefs.getInt(key, defaultValue)
     fun setInt(key: String, value: Int)                { prefs.edit().putInt(key, value).apply(); _settingsChanged.value += 1 }
     fun getFloat(key: String, defaultValue: Float)     = prefs.getFloat(key, defaultValue)
@@ -1054,6 +1058,18 @@ class PreferenceManager(context: Context) {
         return "default"
     }
 
+    fun isAnyShapeRotationEnabled(): Boolean =
+        getIconShapeAnimate() ||
+            getDialpadCustomShapeAnimate() ||
+            getBoolean(KEY_CONTACTS_PFP_SHAPE_ANIMATE, false) ||
+            getBoolean(KEY_CALL_LOGS_PFP_SHAPE_ANIMATE, false) ||
+            getBoolean(KEY_FAVORITES_PFP_SHAPE_ANIMATE, false) ||
+            getBoolean(KEY_DIALPAD_PFP_SHAPE_ANIMATE, false) ||
+            getBoolean(KEY_CONTACT_INFO_PFP_SHAPE_ANIMATE, false) ||
+            getBoolean(KEY_SMS_PFP_SHAPE_ANIMATE, false) ||
+            getBoolean(KEY_INCOMING_CUSTOM_PFP_SHAPE_ANIMATE, false) ||
+            getBoolean(KEY_ONGOING_CUSTOM_PFP_SHAPE_ANIMATE, false)
+
     fun setIconShape(shapeKey: String) {
         setString(KEY_ICON_SHAPE, shapeKey)
         setBoolean(KEY_CIRCLE_ICONS, shapeKey == "circle")
@@ -1344,7 +1360,15 @@ class PreferenceManager(context: Context) {
         setString(KEY_HIDDEN_CONTACT_GROUPS, current.joinToString(","))
     }
 
-    fun getAppLanguage(): String = getString(KEY_APP_LANGUAGE, LANGUAGE_ENGLISH) ?: LANGUAGE_ENGLISH
+    fun getAppLanguage(): String {
+        // A saved choice always wins. On first open (nothing saved yet) follow
+        // the phone language when the app supports it, else English. The
+        // derived default is not persisted, so the user can still change it
+        // in Settings and that choice then sticks.
+        getString(KEY_APP_LANGUAGE, null)?.let { return it }
+        val device = AppLanguageManager.mapOsLocaleToSupportedCode(java.util.Locale.getDefault())
+        return if (device == LANGUAGE_SYSTEM) LANGUAGE_ENGLISH else device
+    }
     fun setAppLanguage(lang: String) = setString(KEY_APP_LANGUAGE, lang)
 
     fun getLiquidGlassDefaultConfig(elementKey: String): LiquidGlassElementConfig {
@@ -1866,6 +1890,14 @@ class PreferenceManager(context: Context) {
         // position on the preview/call screen instead of snapping into the fixed 3-per-row
         // grid. Off by default (unticked).
         const val KEY_CALL_BUTTONS_FREEFORM = "call_buttons_freeform"
+        // Ongoing-call notification action buttons (see NotificationButtonPrefs.ALL_IDS)
+        const val KEY_NOTIF_BUTTONS_ORDER    = "notif_buttons_order"
+        const val KEY_NOTIF_BUTTONS_DISABLED = "notif_buttons_disabled"
+        const val KEY_RECENTS_DIALPAD_FAB_X = "recents_dialpad_fab_x" // Float 0f=far left .. 1f=far right (physical)
+        const val KEY_RECENTS_DIALPAD_FAB_SIZE = "recents_dialpad_fab_size" // Float 0.6f..2.0f
+        const val DEFAULT_RECENTS_DIALPAD_FAB_SIZE = 1.0f
+        const val MIN_RECENTS_DIALPAD_FAB_SIZE = 0.6f
+        const val MAX_RECENTS_DIALPAD_FAB_SIZE = 2.0f
         // Freeform positions — JSON-encoded map of button id -> {x, y} as fractions (0f..1f)
         // of the available preview/call area, only used while KEY_CALL_BUTTONS_FREEFORM is on.
         const val KEY_CALL_BUTTONS_FREEFORM_POSITIONS = "call_buttons_freeform_positions"
@@ -2192,6 +2224,10 @@ class PreferenceManager(context: Context) {
         const val KEY_INCOMING_ANSWER_STYLE    = "incoming_answer_style"   // "google_modern" | "google_classic"
         const val ANSWER_STYLE_MODERN           = "google_modern"
         const val ANSWER_STYLE_CLASSIC          = "google_classic"
+        const val ANSWER_STYLE_IOS_SLIDE        = "ios_slide"
+        const val ANSWER_STYLE_BUTTONS          = "direct_buttons"
+        const val ANSWER_STYLE_DIAGONAL         = "diagonal_swipe"
+        const val ANSWER_STYLE_BUTTONS_NAMED    = "direct_buttons_named"
 
         // Dialpad Customization (Height Scale, Spacing, Button Size, Custom Shapes & Custom Background)
         const val DEFAULT_DIALPAD_SLIDER_PERCENT     = 0.50f

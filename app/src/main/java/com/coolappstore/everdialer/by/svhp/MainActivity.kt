@@ -407,7 +407,12 @@ open class MainActivity : FragmentActivity() {
                 var globalRotationAngle by remember {
                     mutableFloatStateOf(((android.os.SystemClock.uptimeMillis() % 14000L) / 14000f) * 360f)
                 }
-                LaunchedEffect(Unit) {
+                val rotationAnimEnabled = remember(settingsVer) {
+                    !PreferenceManager.currentAnimationsDisabled &&
+                        prefs.isAnyShapeRotationEnabled()
+                }
+                LaunchedEffect(rotationAnimEnabled) {
+                    if (!rotationAnimEnabled) return@LaunchedEffect
                     while (true) {
                         withFrameMillis {
                             globalRotationAngle = ((android.os.SystemClock.uptimeMillis() % 14000L) / 14000f) * 360f

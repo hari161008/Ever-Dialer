@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.CallReceived
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.People
@@ -89,6 +90,17 @@ fun CallLogsSettingsScreen(
 
     var callLogsPfpShape by remember(settingsVer) {
         mutableStateOf(prefs.getString(PreferenceManager.KEY_CALL_LOGS_PFP_SHAPE, "circle") ?: "circle")
+    }
+
+    val isRtlLayout = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    var dialpadFabX by remember {
+        mutableFloatStateOf(prefs.getFloat(PreferenceManager.KEY_RECENTS_DIALPAD_FAB_X, if (isRtlLayout) 0f else 1f).coerceIn(0f, 1f))
+    }
+    var dialpadFabSize by remember {
+        mutableFloatStateOf(
+            prefs.getFloat(PreferenceManager.KEY_RECENTS_DIALPAD_FAB_SIZE, PreferenceManager.DEFAULT_RECENTS_DIALPAD_FAB_SIZE)
+                .coerceIn(PreferenceManager.MIN_RECENTS_DIALPAD_FAB_SIZE, PreferenceManager.MAX_RECENTS_DIALPAD_FAB_SIZE)
+        )
     }
 
     var groupCallsByLatest by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GROUP_CALLS_BY_LATEST, false)) }
@@ -563,6 +575,132 @@ fun CallLogsSettingsScreen(
                                 )
                             }
                         )
+                    }
+                }
+            }
+
+            RivoAnimatedSection(delayMs = 30L) {
+                Column {
+                    Text(
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad Button"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(ColorTeal.copy(alpha = 0.14f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.Dialpad, contentDescription = null, tint = ColorTeal, modifier = Modifier.size(20.dp))
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad Button Position"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Drag to move the dialpad button in call logs from far left to far right"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            Spacer(Modifier.height(14.dp))
+                            // Live preview resembling the call-log screen with its floating dialpad button.
+                            // Forced LTR so 0 is the physical far left and 1 the physical far right.
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                            ) {
+                                BoxWithConstraints(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(120.dp)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f))
+                                ) {
+                                    Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        repeat(3) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)))
+                                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                    Box(Modifier.width(110.dp).height(9.dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)))
+                                                    Box(Modifier.width(70.dp).height(7.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    // Centre guide: at 50% the button centre must sit exactly on it.
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.TopCenter)
+                                            .width(1.dp)
+                                            .fillMaxHeight()
+                                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f))
+                                    )
+                                    val previewFabSize = (52f * dialpadFabSize).dp
+                                    val previewMargin = 12.dp
+                                    val previewTravel = (maxWidth - previewFabSize - previewMargin * 2).coerceAtLeast(0.dp)
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shadowElevation = 6.dp,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomStart)
+                                            .absoluteOffset(x = previewMargin + previewTravel * dialpadFabX, y = (-12).dp)
+                                            .size(previewFabSize)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Default.Dialpad, contentDescription = com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad"), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size((26f * dialpadFabSize).dp))
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                            ) {
+                                Column {
+                                    RivoSlider(
+                                        value = dialpadFabX,
+                                        onValueChange = { dialpadFabX = (kotlin.math.round(it * 100f) / 100f).coerceIn(0f, 1f) },
+                                        onValueChangeFinished = { prefs.setFloat(PreferenceManager.KEY_RECENTS_DIALPAD_FAB_X, dialpadFabX) },
+                                        valueRange = 0f..1f,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Far Left"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("${kotlin.math.round(dialpadFabX * 100f)}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Far Right"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 14.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                            )
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Dialpad Button Size"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("100% follows the app display size. Drag to make the floating dialpad button bigger or smaller on its own."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                RivoSlider(
+                                    value = dialpadFabSize,
+                                    onValueChange = { dialpadFabSize = (kotlin.math.round(it * 20f) / 20f).coerceIn(PreferenceManager.MIN_RECENTS_DIALPAD_FAB_SIZE, PreferenceManager.MAX_RECENTS_DIALPAD_FAB_SIZE) },
+                                    onValueChangeFinished = { prefs.setFloat(PreferenceManager.KEY_RECENTS_DIALPAD_FAB_SIZE, dialpadFabSize) },
+                                    valueRange = PreferenceManager.MIN_RECENTS_DIALPAD_FAB_SIZE..PreferenceManager.MAX_RECENTS_DIALPAD_FAB_SIZE,
+                                    steps = 27,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text("${kotlin.math.round(dialpadFabSize * 100f)}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.width(52.dp))
+                                IconButton(onClick = {
+                                    dialpadFabSize = PreferenceManager.DEFAULT_RECENTS_DIALPAD_FAB_SIZE
+                                    prefs.remove(PreferenceManager.KEY_RECENTS_DIALPAD_FAB_SIZE)
+                                }) {
+                                    Icon(Icons.Default.Refresh, contentDescription = com.coolappstore.everdialer.by.svhp.controller.util.tr("Reset"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
                     }
                 }
             }

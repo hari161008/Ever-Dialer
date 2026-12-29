@@ -72,7 +72,13 @@ internal fun buildSmsIcons(context: android.content.Context) = listOf(
     SmsAppIconEntry("amoled", if (AppFeatures.isFdroidOrPlay) "Black" else "GrapheneOS", context.resources.getIdentifier("ic_launcher_sms_amoled", "mipmap", context.packageName)),
     SmsAppIconEntry("coral", "Coral Sunset", context.resources.getIdentifier("ic_launcher_sms_coral", "mipmap", context.packageName)),
     SmsAppIconEntry("neon_green", "Neon Mint", context.resources.getIdentifier("ic_launcher_sms_neon_green", "mipmap", context.packageName)),
-    SmsAppIconEntry("yellow", "Yellow", context.resources.getIdentifier("ic_launcher_sms_yellow", "mipmap", context.packageName))
+    SmsAppIconEntry("yellow", "Yellow", context.resources.getIdentifier("ic_launcher_sms_yellow", "mipmap", context.packageName)),
+    SmsAppIconEntry("violet_gradient", "Violet Gradient", context.resources.getIdentifier("ic_launcher_sms_violet_gradient", "mipmap", context.packageName)),
+    SmsAppIconEntry("black_gold", "Black Gold", context.resources.getIdentifier("ic_launcher_sms_black_gold", "mipmap", context.packageName)),
+    SmsAppIconEntry("ios_green", if (AppFeatures.isFdroidOrPlay) "Classic Green" else "iOS Green", context.resources.getIdentifier("ic_launcher_sms_ios_green", "mipmap", context.packageName)),
+    SmsAppIconEntry("samsung_blue", if (AppFeatures.isFdroidOrPlay) "Ocean Blue" else "Samsung Blue", context.resources.getIdentifier("ic_launcher_sms_samsung_blue", "mipmap", context.packageName)),
+    SmsAppIconEntry("sunset", "Sunset", context.resources.getIdentifier("ic_launcher_sms_sunset", "mipmap", context.packageName)),
+    SmsAppIconEntry("white_minimal", "White Minimal", context.resources.getIdentifier("ic_launcher_sms_white_minimal", "mipmap", context.packageName))
 )
 
 internal fun updateSmsLauncherAliasFull(
@@ -90,7 +96,7 @@ internal fun updateSmsLauncherAliasFull(
         "Chats" to "Chats"
     )
     val appNames = listOf("Ever SMS", "Ever Messages", "SMS", "Messages", "Chats")
-    val icons = listOf("default", "google", "nothing", "lineageos", "windows_phone", "bubble_blue", "purple", "amoled", "coral", "neon_green", "yellow")
+    val icons = listOf("default", "google", "nothing", "lineageos", "windows_phone", "bubble_blue", "purple", "amoled", "coral", "neon_green", "yellow", "violet_gradient", "black_gold", "ios_green", "samsung_blue", "sunset", "white_minimal")
 
     val nameSuffix = nameKeyMap[appName] ?: "EverSms"
     val iconSuffix = when (iconKey) {
@@ -104,6 +110,12 @@ internal fun updateSmsLauncherAliasFull(
         "coral" -> "_Coral"
         "neon_green" -> "_NeonGreen"
         "yellow" -> "_Yellow"
+        "violet_gradient" -> "_VioletGradient"
+        "black_gold" -> "_BlackGold"
+        "ios_green" -> "_IosGreen"
+        "samsung_blue" -> "_SamsungBlue"
+        "sunset" -> "_Sunset"
+        "white_minimal" -> "_WhiteMinimal"
         else -> ""
     }
     val manifestNamespace = "com.coolappstore.everdialer.by.svhp"
@@ -134,6 +146,12 @@ internal fun updateSmsLauncherAliasFull(
                 "coral" -> "_Coral"
                 "neon_green" -> "_NeonGreen"
                 "yellow" -> "_Yellow"
+                "violet_gradient" -> "_VioletGradient"
+                "black_gold" -> "_BlackGold"
+                "ios_green" -> "_IosGreen"
+                "samsung_blue" -> "_SamsungBlue"
+                "sunset" -> "_Sunset"
+                "white_minimal" -> "_WhiteMinimal"
                 else -> ""
             }
             val aliasComponentStr = "$manifestNamespace.SmsLauncherAlias${curNameSuffix}${curIconSuffix}"

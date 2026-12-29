@@ -1,11 +1,7 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
 import android.app.TimePickerDialog
-import android.content.Intent
-import android.net.Uri
 import android.provider.ContactsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -43,11 +39,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.coolappstore.everdialer.by.svhp.controller.ContactsViewModel
 import com.coolappstore.everdialer.by.svhp.controller.util.FakeCallManager
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.deduplicatePhoneNumbers
+import com.coolappstore.everdialer.by.svhp.modal.data.Contact
 import com.coolappstore.everdialer.by.svhp.modal.data.FakeCallEntry
 import com.coolappstore.everdialer.by.svhp.view.components.AnimatedTypingOutlinedTextField
+import com.coolappstore.everdialer.by.svhp.view.components.RivoAvatar
 import com.coolappstore.everdialer.by.svhp.view.components.RivoDropdownMenu
+import com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem
+import com.coolappstore.everdialer.by.svhp.view.components.SettingsPillTopAppBar
 import com.coolappstore.everdialer.by.svhp.view.theme.SettingsTransitionStyle
 import com.coolappstore.everdialer.by.svhp.view.theme.settingsMotionBlur
 import com.ramcosta.composedestinations.annotation.Destination
@@ -55,6 +57,7 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinActivityViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -623,48 +626,21 @@ fun FakeCallAddSheet(
         )
     }
 
-    // Contact picker launcher
-    val contactLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val data = result.data ?: return@rememberLauncherForActivityResult
-        val uri = data.data ?: return@rememberLauncherForActivityResult
-        try {
-            val cursor = context.contentResolver.query(uri, null, null, null, null)
-            cursor?.use { c ->
-                if (c.moveToFirst()) {
-                    val nameIdx = c.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME)
-                    val idIdx = c.getColumnIndex(ContactsContract.Contacts._ID)
-                    val name = if (nameIdx >= 0) c.getString(nameIdx) else ""
-                    val contactId = if (idIdx >= 0) c.getString(idIdx) else null
-                    displayName = name
-
-                    // Fetch phone
-                    if (contactId != null) {
-                        val phoneCursor = context.contentResolver.query(
-                            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                            arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
-                            "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
-                            arrayOf(contactId), null
-                        )
-                        phoneCursor?.use { pc ->
-                            if (pc.moveToFirst()) {
-                                val numIdx = pc.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                                phoneNumber = if (numIdx >= 0) pc.getString(numIdx) else ""
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (_: Exception) {}
-    }
-
-    // Launch contact picker immediately for Contact mode
+    // In-app contact picker (no system picker / app chooser): contacts are
+    // read directly and chosen from a list inside this app.
+    var showContactPicker by remember { mutableStateOf(false) }
     LaunchedEffect(mode) {
-        if (mode == AddMode.Contact) {
-            val intent = Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI)
-            contactLauncher.launch(intent)
-        }
+        if (mode == AddMode.Contact && displayName.isBlank()) showContactPicker = true
+    }
+    if (showContactPicker) {
+        FakeCallContactPickerDialog(
+            onDismiss = { showContactPicker = false },
+            onPick = { name, number ->
+                displayName = name
+                phoneNumber = number
+                showContactPicker = false
+            }
+        )
     }
 
     // Time picker dialog
@@ -804,10 +780,7 @@ fun FakeCallAddSheet(
                                     }
                                 }
                                 IconButton(
-                                    onClick = {
-                                        val intent = Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI)
-                                        contactLauncher.launch(intent)
-                                    },
+                                    onClick = { showContactPicker = true },
                                     modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -816,10 +789,7 @@ fun FakeCallAddSheet(
                         }
                     } else {
                         OutlinedButton(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI)
-                                contactLauncher.launch(intent)
-                            },
+                            onClick = { showContactPicker = true },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(50)
                         ) {
@@ -1125,6 +1095,232 @@ fun FakeCallAddSheet(
                     Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+        }
+    }
+}
+
+/** Full-screen contact picker page matching NewMessageScreen, with multi-number selection. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FakeCallContactPickerDialog(
+    onDismiss: () -> Unit,
+    onPick: (String, String) -> Unit
+) {
+    val contactsVM: ContactsViewModel = koinActivityViewModel()
+    val allContacts by contactsVM.allContacts.collectAsState()
+    val prefs: PreferenceManager = koinInject()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val autoColor = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)
+    }
+
+    var searchQuery by remember { mutableStateOf("") }
+    var multiNumberContact by remember { mutableStateOf<Pair<Contact, List<String>>?>(null) }
+
+    val filteredContacts = remember(allContacts, searchQuery) {
+        val q = searchQuery.trim().lowercase()
+        val withNumbers = allContacts.filter { c -> c.phoneNumbers.any { it.isNotBlank() } }
+        if (q.isBlank()) {
+            withNumbers
+        } else {
+            withNumbers.filter { c ->
+                c.name.lowercase().contains(q) || c.phoneNumbers.any { it.contains(q) }
+            }
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                SettingsPillTopAppBar(
+                    title = "Pick a Contact",
+                    onBackClick = onDismiss
+                )
+            },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) { paddingValues ->
+            val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = paddingValues.calculateTopPadding())
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    AnimatedTypingOutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = {
+                            Text(
+                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Type a name or phone number"),
+                                fontSize = 14.sp
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        },
+                        trailingIcon = {
+                            if (searchQuery.isNotBlank()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(24.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.3f),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        )
+                    )
+                }
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + navBarBottom),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (filteredContacts.isEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 40.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    com.coolappstore.everdialer.by.svhp.controller.util.tr(
+                                        if (searchQuery.isNotBlank()) "No contacts found" else "No contacts available"
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    } else {
+                        items(filteredContacts, key = { it.id }) { contact ->
+                            val numbers = remember(contact.phoneNumbers) {
+                                deduplicatePhoneNumbers(contact.phoneNumbers)
+                            }
+                            val primaryNumber = numbers.firstOrNull() ?: ""
+                            RivoScrollAnimatedItem {
+                                Surface(
+                                    onClick = {
+                                        if (numbers.size > 1) {
+                                            multiNumberContact = contact to numbers
+                                        } else if (primaryNumber.isNotBlank()) {
+                                            onPick(contact.name, primaryNumber)
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color.Transparent,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 8.dp, horizontal = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                    ) {
+                                        RivoAvatar(
+                                            name = contact.name,
+                                            photoUri = contact.photoUri,
+                                            autoColorAvatars = autoColor,
+                                            obeySolidIcons = false,
+                                            size = 44.dp
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                contact.name,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            if (primaryNumber.isNotBlank()) {
+                                                Text(
+                                                    if (numbers.size > 1) "$primaryNumber  (+${numbers.size - 1})" else primaryNumber,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        multiNumberContact?.let { (contact, numbers) ->
+            AlertDialog(
+                onDismissRequest = { multiNumberContact = null },
+                title = {
+                    Text(
+                        contact.name,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        numbers.forEach { num ->
+                            Surface(
+                                onClick = {
+                                    multiNumberContact = null
+                                    onPick(contact.name, num)
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Phone,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        num,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { multiNumberContact = null }) {
+                        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
+                    }
+                }
+            )
         }
     }
 }

@@ -196,7 +196,14 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                             prefs.getString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_MODERN)
                                 ?: PreferenceManager.ANSWER_STYLE_MODERN
                         }
-                        val answerStyleLabel = if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_CLASSIC) "Google classic" else "Google modern style"
+                        val answerStyleLabel = when (currentAnswerStyle) {
+                            PreferenceManager.ANSWER_STYLE_CLASSIC -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Google classic")
+                            PreferenceManager.ANSWER_STYLE_IOS_SLIDE -> com.coolappstore.everdialer.by.svhp.controller.util.tr("iOS slide style")
+                            PreferenceManager.ANSWER_STYLE_BUTTONS -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Direct buttons style")
+                            PreferenceManager.ANSWER_STYLE_DIAGONAL -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Diagonal swipe style")
+                            PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Answer & Decline buttons")
+                            else -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Google modern style")
+                        }
 
                         RivoListItem(
                             headline = "Answer style",

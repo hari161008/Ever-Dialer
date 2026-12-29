@@ -131,35 +131,30 @@ fun AnswerStyleScreen(
         containerColor = MaterialTheme.colorScheme.surface
     ) { padding ->
         val navBarBottom = maxOf(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(), padding.calculateBottomPadding())
-
         val scrollState = rememberScrollState()
-        com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(scrollModifier)
-                .padding(start = 16.dp, top = padding.calculateTopPadding() + 12.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(top = padding.calculateTopPadding() + 8.dp)
         ) {
-            SettingsSearchEntryPoint(navigator = navigator)
-
-            // ── Live Preview Mockup Frame ────────────────────────────
-            RivoAnimatedSection(delayMs = 0L) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+            // ── Sticky Live Preview Mockup Frame (locked from scrolling) ──
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = Color(0xFF101216),
+                    border = androidx.compose.foundation.BorderStroke(2.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                    shadowElevation = 10.dp,
+                    modifier = Modifier
+                        .width(155.dp)
+                        .height(295.dp)
+                        .clip(RoundedCornerShape(28.dp))
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(32.dp),
-                        color = Color(0xFF101216),
-                        border = androidx.compose.foundation.BorderStroke(2.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-                        shadowElevation = 12.dp,
-                        modifier = Modifier
-                            .width(185.dp)
-                            .height(370.dp)
-                            .clip(RoundedCornerShape(32.dp))
-                    ) {
                         Box(modifier = Modifier.fillMaxSize()) {
                             // Background Layer
                             if (hasCustomBg && bgFile != null) {
@@ -347,6 +342,150 @@ fun AnswerStyleScreen(
                                             }
                                         }
                                     }
+                                } else if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_IOS_SLIDE) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.padding(bottom = 6.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = previewElemBg,
+                                            modifier = Modifier.height(24.dp).width(80.dp)
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                                Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
+                                                Spacer(Modifier.width(4.dp))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                            }
+                                        }
+                                        Box(
+                                            modifier = Modifier.height(42.dp).fillMaxWidth(0.95f)
+                                                .clip(CircleShape).background(previewElemBg),
+                                            contentAlignment = Alignment.CenterStart
+                                        ) {
+                                            Text(
+                                                com.coolappstore.everdialer.by.svhp.controller.util.tr("Slide to answer"),
+                                                color = previewElemFg,
+                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
+                                                modifier = Modifier.padding(start = 48.dp)
+                                            )
+                                            Surface(shape = CircleShape, color = Color(0xFF34C759), modifier = Modifier.padding(start = 4.dp).size(34.dp)) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(Icons.Default.Call, null, tint = Color.White, modifier = Modifier.size(17.dp))
+                                                }
+                                            }
+                                        }
+                                        Surface(shape = CircleShape, color = Color(0xFFFF3B30), modifier = Modifier.size(34.dp)) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(17.dp))
+                                            }
+                                        }
+                                    }
+                                } else if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_BUTTONS) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                        modifier = Modifier.padding(bottom = 10.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = previewElemBg,
+                                            modifier = Modifier.height(24.dp).width(80.dp)
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                                Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
+                                                Spacer(Modifier.width(4.dp))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                            }
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Surface(shape = CircleShape, color = Color(0xFFFF3B30), modifier = Modifier.size(40.dp)) {
+                                                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                                                }
+                                                Spacer(Modifier.height(3.dp))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Decline"), color = effectiveTextColor, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp))
+                                            }
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Surface(shape = CircleShape, color = Color(0xFF34C759), modifier = Modifier.size(40.dp)) {
+                                                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Call, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                                                }
+                                                Spacer(Modifier.height(3.dp))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Answer"), color = effectiveTextColor, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp))
+                                            }
+                                        }
+                                    }
+                                } else if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_DIAGONAL) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.padding(bottom = 8.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = previewElemBg,
+                                            modifier = Modifier.height(24.dp).width(80.dp)
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                                Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
+                                                Spacer(Modifier.width(4.dp))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                            }
+                                        }
+                                        Box(modifier = Modifier.size(100.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.size(90.dp).clip(CircleShape).background(previewElemBg.copy(alpha = 0.45f)))
+                                            Box(Modifier.align(Alignment.TopEnd).size(26.dp).clip(CircleShape).background(Color(0xFF34C759).copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Default.Call, null, tint = Color(0xFF34C759), modifier = Modifier.size(14.dp))
+                                            }
+                                            Box(Modifier.align(Alignment.BottomStart).size(26.dp).clip(CircleShape).background(Color(0xFFFF3B30).copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Default.CallEnd, null, tint = Color(0xFFFF3B30), modifier = Modifier.size(14.dp))
+                                            }
+                                            Surface(shape = CircleShape, color = previewHandleBg, modifier = Modifier.size(36.dp)) {
+                                                Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Call, null, tint = Color(0xFF34C759), modifier = Modifier.size(18.dp)) }
+                                            }
+                                        }
+                                    }
+                                } else if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                        modifier = Modifier.padding(bottom = 10.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = previewElemBg,
+                                            modifier = Modifier.height(24.dp).width(80.dp)
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                                Icon(Icons.Default.ChatBubble, null, tint = previewElemFg, modifier = Modifier.size(10.dp))
+                                                Spacer(Modifier.width(4.dp))
+                                                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Message"), color = previewElemFg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                            }
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Surface(shape = CircleShape, color = Color(0xFFFF3B30), modifier = Modifier.weight(1f).height(34.dp)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                                    Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(13.dp))
+                                                    Spacer(Modifier.width(4.dp))
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Decline"), color = Color.White, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                                }
+                                            }
+                                            Surface(shape = CircleShape, color = Color(0xFF34C759), modifier = Modifier.weight(1f).height(34.dp)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                                    Icon(Icons.Default.Call, null, tint = Color.White, modifier = Modifier.size(13.dp))
+                                                    Spacer(Modifier.width(4.dp))
+                                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Answer"), color = Color.White, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                                }
+                                            }
+                                        }
+                                    }
                                 } else {
                                     // ── Google Modern Style (Horizontal swipe pill) ──
                                     Column(
@@ -406,7 +545,23 @@ fun AnswerStyleScreen(
                         }
                     }
                 }
-            }
+
+            Spacer(Modifier.height(10.dp))
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+            )
+
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                com.coolappstore.everdialer.by.svhp.view.components.ProvideRivoVerticalScroll(scrollState) { scrollModifier ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(scrollModifier)
+                            .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp + navBarBottom),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        SettingsSearchEntryPoint(navigator = navigator)
 
             // ── Style Options Section ────────────────────────────────
             RivoAnimatedSection(delayMs = 25L) {
@@ -521,10 +676,67 @@ fun AnswerStyleScreen(
                                 }
                             )
                         }
+
+                        // Extra answer styles (3: iOS slide, 4: Direct buttons, 5: Diagonal swipe, 6: Answer & Decline buttons)
+                        listOf(
+                            Triple(PreferenceManager.ANSWER_STYLE_IOS_SLIDE, "iOS slide style", "Slide across to answer; tap below to decline") to Icons.Outlined.SwipeRight,
+                            Triple(PreferenceManager.ANSWER_STYLE_BUTTONS, "Direct buttons style", "Tap Answer or Decline buttons directly") to Icons.Outlined.TouchApp,
+                            Triple(PreferenceManager.ANSWER_STYLE_DIAGONAL, "Diagonal swipe style", "Drag up-right to answer or down-left to decline") to Icons.Outlined.OpenInFull,
+                            Triple(PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED, "Answer & Decline buttons", "Direct tap buttons labeled Answer and Decline") to Icons.Outlined.TouchApp
+                        ).forEach { (info, icon) ->
+                            val (styleId, title, desc) = info
+                            val isSelected = currentAnswerStyle == styleId
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, styleId) }
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            icon,
+                                            contentDescription = null,
+                                            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr(desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = { prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, styleId) }
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
         }
+        }
     }
+}
 }

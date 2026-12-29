@@ -237,14 +237,15 @@ class CallLogViewModel(
                         callEndRefreshJob?.cancel()
                         callEndRefreshJob = viewModelScope.launch(Dispatchers.IO) {
                             // Telecom writes the finished call row asynchronously after disconnect.
-                            // Fast sequence of retries with pendingRefresh protection ensures
-                            // the row is picked up the moment Telecom commits it to the provider.
+                            // The call-log ContentObserver already refetches the moment
+                            // Telecom commits that row, so a fast sequence of full-history
+                            // refetches here only repeated the same heavy query several
+                            // times in the first second after every call ended, competing
+                            // with the call screen closing. One immediate fetch plus one
+                            // delayed confirmation (in case the observer is not registered)
+                            // reaches the same result.
                             fetchLogsInternal()
-                            delay(250)
-                            fetchLogsInternal()
-                            delay(350)
-                            fetchLogsInternal()
-                            delay(600)
+                            delay(700)
                             fetchLogsInternal()
                         }
                     }

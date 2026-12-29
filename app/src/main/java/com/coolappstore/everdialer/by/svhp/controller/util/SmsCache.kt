@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 object SmsCache {
 
     private const val CACHE_FILE_NAME = "sms_conversations_cache.json"
+    private const val MAX_CACHED_THREADS = 20
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -52,6 +53,14 @@ object SmsCache {
     fun setThreadMessages(threadId: Long, messages: List<SmsMessage>, address: String? = null) {
         if (threadId > 0) {
             threadMessagesCache[threadId] = messages
+            if (threadMessagesCache.size > MAX_CACHED_THREADS) {
+                val evict = threadMessagesCache.keys.filter { it != threadId }
+                    .take(threadMessagesCache.size - MAX_CACHED_THREADS)
+                evict.forEach { threadMessagesCache.remove(it) }
+                if (evict.isNotEmpty()) {
+                    addressThreadMap.entries.removeAll { it.value in evict }
+                }
+            }
             if (!address.isNullOrBlank()) {
                 val normalized = normalizeAddress(address)
                 if (normalized.isNotBlank()) {

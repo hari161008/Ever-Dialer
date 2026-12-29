@@ -9,6 +9,17 @@ it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
+Additional Permission under GNU GPLv3 Section 7 (Linking Exception for Own Code):
+As a special exception, Hari Prabhu grants permission to link the code owned by
+Hari Prabhu in this project with the Google Play Billing Library
+(com.android.billingclient) and Google Play In-App Updates
+(com.google.android.play:app-update and com.google.android.play:app-update-ktx),
+and to distribute the resulting combined work for the Google Play (`play`) build
+flavor, provided that you otherwise comply with the GNU General Public License v3.0
+or later for all code covered by this license. This exception applies solely to
+code authored and owned by Hari Prabhu and does not modify the license terms of
+any upstream third-party GPLv3 projects listed below.
+
 Modification and Derivative Notice (GNU GPLv3 Section 5(a)):
 This work is a modified derivative work that incorporates, refactors, and builds upon
 code from the upstream projects listed below. Modifications, feature additions,

@@ -73,3 +73,10 @@
     <init>();
 }
 -keep class androidx.security.crypto.** { *; }
+
+# Strip verbose/debug/info logging in release (warn/error kept for crash diagnostics).
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

@@ -12,6 +12,18 @@ object MissedCallDurationStore {
     private const val PREFS_NAME = "missed_call_ringing_durations"
     private val memoryCache = ConcurrentHashMap<String, Long>()
 
+    /**
+     * Call-log provider writes run here, never on the caller's thread: the
+     * call-end path calls updateProviderDuration()/updateProviderBlockedCall()
+     * from the main thread, and a ContentResolver.update() against the
+     * call-log provider can block for a noticeable time right when the call
+     * screen is closing. Single thread keeps the retry attempts serialized
+     * in order, exactly as the old main-thread Handler did.
+     */
+    private val ioExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "missed-call-duration-io").apply { isDaemon = true }
+    }
+
     private fun normalize(number: String): String {
         return number.filter { it.isDigit() }.takeLast(10)
     }
@@ -36,6 +48,7 @@ object MissedCallDurationStore {
         val keyExact = "${digits}_$dateMillis"
         val keyLatest = "${digits}_latest"
 
+        if (memoryCache.size > 600) memoryCache.clear()
         memoryCache[keyMinute] = durationSec
         memoryCache[keyExact] = durationSec
         memoryCache[keyLatest] = durationSec
@@ -203,14 +216,15 @@ object MissedCallDurationStore {
                     CallLog.Calls.MISSED_TYPE.toString(),
                     (System.currentTimeMillis() - 90000L).toString()
                 )
-                context.contentResolver.update(CallLog.Calls.CONTENT_URI, values, where, args)
+                context.applicationContext.contentResolver.update(CallLog.Calls.CONTENT_URI, values, where, args)
             } catch (_: Throwable) {}
         }
 
-        // Run immediately and retry shortly after as telecom writes call log asynchronously
-        updateWork.run()
-        handler.postDelayed(updateWork, 600)
-        handler.postDelayed(updateWork, 1500)
+        // Run immediately and retry shortly after as telecom writes call log asynchronously.
+        // Same timing as before, but the provider write itself is off the main thread.
+        ioExecutor.execute(updateWork)
+        handler.postDelayed({ ioExecutor.execute(updateWork) }, 600)
+        handler.postDelayed({ ioExecutor.execute(updateWork) }, 1500)
     }
 
     fun updateProviderBlockedCall(context: Context, number: String, durationSec: Long, callDate: Long) {
@@ -232,7 +246,7 @@ object MissedCallDurationStore {
                         number,
                         (System.currentTimeMillis() - 90000L).toString()
                     )
-                    val rowsUpdated = context.contentResolver.update(CallLog.Calls.CONTENT_URI, values, where, args)
+                    val rowsUpdated = context.applicationContext.contentResolver.update(CallLog.Calls.CONTENT_URI, values, where, args)
                     if (rowsUpdated > 0) {
                         matched = true
                     }
@@ -248,14 +262,15 @@ object MissedCallDurationStore {
                             put(CallLog.Calls.TYPE, CallLog.Calls.BLOCKED_TYPE)
                             put(CallLog.Calls.NEW, 1)
                         }
-                        context.contentResolver.insert(CallLog.Calls.CONTENT_URI, values)
+                        context.applicationContext.contentResolver.insert(CallLog.Calls.CONTENT_URI, values)
                     } catch (_: Throwable) {}
                 }
             }
         }
 
-        updateWork.run()
-        handler.postDelayed(updateWork, 600)
-        handler.postDelayed(updateWork, 1600)
+        // Same timing as before, but the provider write itself is off the main thread.
+        ioExecutor.execute(updateWork)
+        handler.postDelayed({ ioExecutor.execute(updateWork) }, 600)
+        handler.postDelayed({ ioExecutor.execute(updateWork) }, 1600)
     }
 }

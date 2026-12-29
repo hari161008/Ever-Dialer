@@ -37,10 +37,12 @@ import androidx.core.app.Person
 import androidx.core.graphics.drawable.IconCompat
 import com.coolappstore.everdialer.by.svhp.MainActivity
 import com.coolappstore.everdialer.by.svhp.R
+import com.coolappstore.everdialer.by.svhp.controller.util.NotificationButtonPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.RingPriorityController
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForAccountHandle
 import com.coolappstore.everdialer.by.svhp.controller.util.getSimSlotForCall
+import com.coolappstore.everdialer.by.svhp.controller.util.restoreRingStreamIfMuted
 import com.coolappstore.everdialer.by.svhp.controller.UssdRepository
 import com.coolappstore.everdialer.by.svhp.modal.`interface`.IContactsRepository
 import com.coolappstore.everdialer.by.svhp.view.screen.BiometricCallActivity
@@ -49,6 +51,7 @@ import com.coolappstore.everdialer.by.svhp.view.screen.settings.KEY_SELECTED_APP
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -66,6 +69,9 @@ class CallService : InCallService() {
 
     private val contactsRepository: IContactsRepository by inject()
     private val prefs: PreferenceManager by inject()
+
+    /** Non-urgent call-end work (contact lookup for the post-call popup) runs here, never on the main thread. */
+    private val callEndScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val callRingStartTimes = mutableMapOf<Call, Long>()
     private val callAnsweredSet = mutableSetOf<Call>()
@@ -203,22 +209,25 @@ class CallService : InCallService() {
             val shouldShowPopup = ((isMissed && missedPopupEnabled) || alwaysAfterCallEnds) && android.provider.Settings.canDrawOverlays(this)
 
             if (shouldShowPopup && handledCallEndedPopups.add(call)) {
-                val contact = try { contactsRepository.getContactByNumber(number) } catch (_: Exception) { null }
-                val name = contact?.name ?: number
-                val photo = contact?.photoUri
-                val contactId = contact?.id
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                // getContactByNumber() is a synchronous contacts-provider query
+                // (with a full phone-table scan fallback on a miss). Doing it on
+                // the main thread here froze the UI right as the call ended.
+                // Same 300ms delay and same popup, lookup on IO instead.
+                val appContext = applicationContext
+                callEndScope.launch {
+                    delay(300)
+                    val contact = try { contactsRepository.getContactByNumber(number) } catch (_: Exception) { null }
                     MissedCallPopupService.start(
-                        context = this,
+                        context = appContext,
                         number = number,
-                        name = name,
-                        photoUri = photo,
-                        contactId = contactId,
+                        name = contact?.name ?: number,
+                        photoUri = contact?.photoUri,
+                        contactId = contact?.id,
                         callDate = callDate,
                         ringDurationSec = ringDurationSec,
                         isMissedCall = isMissed
                     )
-                }, 300)
+                }
             }
         }
     }
@@ -241,6 +250,10 @@ class CallService : InCallService() {
     private var mLastProximityNear: Boolean? = null
     private var mInclinationValue: Int? = null
     private var mIsSlanted: Boolean = false
+    private var proxSensorsRegistered = false
+    private var proxAccelRegistered = false
+    private var cachedPhotoUri: String? = null
+    private var cachedPhotoBitmap: android.graphics.Bitmap? = null
 
     private fun acquireProxWakeLock() {
         try {
@@ -260,12 +273,69 @@ class CallService : InCallService() {
         } catch (_: Throwable) {}
     }
 
+    /** Fresh proximity state for every new call: a stale near/orientation reading
+     *  from the previous call must never gate the next one. */
+    private fun resetProximityState() {
+        mLastProximityNear = null
+        mInclinationValue = null
+        mIsSlanted = false
+        releaseProxWakeLock()
+    }
+
+    /** Sensors run only while a call exists. Previously they were registered for
+     *  the whole lifetime of this service, so the gate re-ran on every accelerometer
+     *  event even with no call at all. */
+    private fun ensureProximitySensors(hasCall: Boolean) {
+        val sm = proxSensorManager ?: return
+        if (!hasCall) {
+            if (proxSensorsRegistered || proxAccelRegistered) {
+                try { sm.unregisterListener(proxSensorListener) } catch (_: Throwable) {}
+                proxSensorsRegistered = false
+                proxAccelRegistered = false
+            }
+            resetProximityState()
+            return
+        }
+        if (!proxSensorsRegistered) {
+            proxProximitySensor?.let {
+                proxSensorsRegistered = try {
+                    sm.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_UI)
+                } catch (_: Throwable) { false }
+            }
+        }
+        val orientationGateEnabled = prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_ORIENTATION_BG, false)
+        if (orientationGateEnabled && !proxAccelRegistered) {
+            proxAccelerometer?.let {
+                proxAccelRegistered = try {
+                    sm.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_UI)
+                } catch (_: Throwable) { false }
+            }
+        } else if (!orientationGateEnabled && proxAccelRegistered) {
+            proxAccelerometer?.let { try { sm.unregisterListener(proxSensorListener, it) } catch (_: Throwable) {} }
+            proxAccelRegistered = false
+            mInclinationValue = null
+            mIsSlanted = false
+        }
+    }
+
+    /** Deterministic cleanup when the last call ends, on every removal path. */
+    private fun cleanupAfterAllCallsEnded() {
+        ensureProximitySensors(false)
+        try { FloatingCallService.stop(this) } catch (_: Throwable) {}
+        removeForeground()
+        cancelNotification()
+        resetAudioModeIfIdle()
+    }
+
     /** Re-evaluates from the latest cached sensor readings + current call/audio state and
      *  directly acquires/releases the real proximity wake lock. Called on every proximity and
      *  accelerometer update (so either sensor changing, or the phone leaving the ear, reacts
      *  immediately), and whenever call state or audio route changes. */
     private fun updateProximityScreenOffGate() {
         val session = _currentCallSession.value
+        val hasCall = session != null || _heldCallSession.value != null || _incomingCallSession.value != null
+        ensureProximitySensors(hasCall)
+        if (!hasCall) return
         val callState = session?.state
         val currentRoute = _audioState.value?.route
         val isEarActive = when (currentRoute) {
@@ -350,12 +420,6 @@ class CallService : InCallService() {
         proxSensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         proxProximitySensor = proxSensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
         proxAccelerometer = proxSensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        proxProximitySensor?.let {
-            proxSensorManager?.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_NORMAL, 0)
-        }
-        proxAccelerometer?.let {
-            proxSensorManager?.registerListener(proxSensorListener, it, SensorManager.SENSOR_DELAY_UI)
-        }
 
         // Also re-evaluate whenever the call/audio state or the relevant settings change —
         // covers the moments proxSensorListener alone wouldn't (e.g. the call just went ACTIVE,
@@ -402,13 +466,17 @@ class CallService : InCallService() {
     /** Loads the contact's photo (if any) as a square bitmap suitable for a Person/large icon. */
     private fun loadContactPhotoBitmap(photoUri: String?): android.graphics.Bitmap? {
         if (photoUri.isNullOrEmpty()) return null
-        return try {
+        if (photoUri == cachedPhotoUri) return cachedPhotoBitmap
+        val bitmap = try {
             contentResolver.openInputStream(android.net.Uri.parse(photoUri))?.use { stream ->
                 android.graphics.BitmapFactory.decodeStream(stream)
             }
         } catch (e: Exception) {
             null
         }
+        cachedPhotoUri = photoUri
+        cachedPhotoBitmap = bitmap
+        return bitmap
     }
 
     
@@ -1012,6 +1080,9 @@ class CallService : InCallService() {
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
             LiftToReduceVolumeManager.onCallsChanged(this@CallService, managedCalls(this@CallService))
+            // Answered / rejected / missed / held: ringing is over for this
+            // call, so clear any ring-stream mute stuck from older versions.
+            if (state != Call.STATE_RINGING) restoreRingStreamIfMuted(this@CallService)
 
             // Normal state update
             when {
@@ -1088,10 +1159,8 @@ class CallService : InCallService() {
                 } else if (_heldCallSession.value?.call == call) {
                     _heldCallSession.value = null
                 }
-                if (_currentCallSession.value == null) {
-                    removeForeground()
-                    cancelNotification()
-                    resetAudioModeIfIdle()
+                if (_currentCallSession.value == null && _heldCallSession.value == null && _incomingCallSession.value == null) {
+                    cleanupAfterAllCallsEnded()
                 }
             } else {
                 updateNotification(call)
@@ -1132,6 +1201,9 @@ class CallService : InCallService() {
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
             LiftToReduceVolumeManager.onCallsChanged(this@CallService, managedCalls(this@CallService))
+            // Answered / rejected / missed / held: ringing is over for this
+            // call, so clear any ring-stream mute stuck from older versions.
+            if (state != Call.STATE_RINGING) restoreRingStreamIfMuted(this@CallService)
             if (state == Call.STATE_RINGING) {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             } else if (state == Call.STATE_ACTIVE) {
@@ -1162,6 +1234,9 @@ class CallService : InCallService() {
             RaiseToAnswerManager.onCallStateChanged(this@CallService, call)
             RainModeManager.onCallStateChanged(this@CallService, call)
             LiftToReduceVolumeManager.onCallsChanged(this@CallService, managedCalls(this@CallService))
+            // Answered / rejected / missed / held: ringing is over for this
+            // call, so clear any ring-stream mute stuck from older versions.
+            if (state != Call.STATE_RINGING) restoreRingStreamIfMuted(this@CallService)
             if (state == Call.STATE_RINGING) {
                 callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
                 _incomingCallSession.value = CallSession(call, state)
@@ -1186,6 +1261,9 @@ class CallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         if (isThirdPartySelfManagedCall(this, call)) return
+        // Final safety net for every end path (answered, rejected, missed,
+        // call-waiting): never leave the ring stream muted after a call.
+        restoreRingStreamIfMuted(this)
         val hasAnotherRingingCall = try {
             calls.any { it != call && it.state == Call.STATE_RINGING }
         } catch (_: Throwable) { false }
@@ -1201,11 +1279,21 @@ class CallService : InCallService() {
         call.unregisterCallback(heldCallCallback)
         call.unregisterCallback(incomingCallCallback)
         callConnectTimes.remove(call)
+        try { call.children.forEach { callConnectTimes.remove(it) } } catch (_: Throwable) {}
+        callRingStartTimes.remove(call)
+        callAnsweredSet.remove(call)
+        defaultAudioAppliedForCall.remove(call)
         pendingAccountSelectionCalls.remove(call)
 
         if (_incomingCallSession.value?.call == call) {
             _incomingCallSession.value = null
-            _currentCallSession.value?.call?.let { updateNotification(it) }
+            val current = _currentCallSession.value?.call
+            if (current != null) {
+                updateNotification(current)
+            } else if (_heldCallSession.value == null) {
+                instance = null
+                cleanupAfterAllCallsEnded()
+            }
             return
         }
 
@@ -1255,9 +1343,7 @@ class CallService : InCallService() {
                 com.coolappstore.everdialer.by.svhp.feature.AppFeatures.onAllCallsEnded(this)
             }
             instance = null
-            removeForeground()
-            cancelNotification()
-            resetAudioModeIfIdle()
+            cleanupAfterAllCallsEnded()
         }
 
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
@@ -1289,6 +1375,23 @@ class CallService : InCallService() {
 
     private fun isNumberBlocked(number: String): Boolean =
         com.coolappstore.everdialer.by.svhp.controller.util.BlockedNumbersManager.isBlocked(this, prefs, number)
+
+    /** Ringing UI must appear even when the full-screen-intent notification
+     *  cannot: device locked/screen off, or the FSI permission is not granted
+     *  (Android 14+ restricts it). In those cases launch the call screen
+     *  directly from this InCallService instead of relying on the
+     *  notification, which otherwise only surfaces after unlocking. */
+    private fun shouldLaunchIncomingUiDirectly(): Boolean {
+        if (prefs.getBoolean(PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS, false)) return true
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+        if (km?.isKeyguardLocked == true || pm?.isInteractive == false) return true
+        if (Build.VERSION.SDK_INT >= 34) {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            if (nm != null && !nm.canUseFullScreenIntent()) return true
+        }
+        return false
+    }
 
     private fun launchCallActivity(
         answeredFromNotification: Boolean = false,
@@ -1404,6 +1507,7 @@ class CallService : InCallService() {
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
         instance = this
+        resetProximityState()
         val direction = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) call.details?.callDirection else null
         android.util.Log.d(
             "EverDialerCall",
@@ -1446,6 +1550,9 @@ class CallService : InCallService() {
         }
 
         if (call.state == Call.STATE_RINGING) {
+            // A ring-stream mute stuck from an older version would silence
+            // this call too; clear it so the incoming call can ring.
+            restoreRingStreamIfMuted(this)
             resetAudioModeIfIdle(ignoreRinging = true)
             callRingStartTimes.getOrPut(call) { System.currentTimeMillis() }
             RaiseToAnswerManager.onCallStateChanged(this, call)
@@ -1498,7 +1605,7 @@ class CallService : InCallService() {
                 call.registerCallback(incomingCallCallback)
                 _incomingCallSession.value = CallSession(call, call.state)
                 updateNotification(call)
-                if (prefs.getBoolean(PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS, false)) {
+                if (shouldLaunchIncomingUiDirectly()) {
                     launchCallActivity()
                 }
             }
@@ -1520,7 +1627,7 @@ class CallService : InCallService() {
         updateNotification(call)
         if (call.state != Call.STATE_RINGING) {
             launchCallActivity()
-        } else if (prefs.getBoolean(PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS, false)) {
+        } else if (shouldLaunchIncomingUiDirectly()) {
             launchCallActivity()
         }
     }
@@ -1678,6 +1785,9 @@ class CallService : InCallService() {
         val isOnHold  = call.state == Call.STATE_HOLDING
         val bluetoothAvailable = (_audioState.value?.supportedRouteMask ?: 0) and android.telecom.CallAudioState.ROUTE_BLUETOOTH != 0
         val isBluetooth = _audioState.value?.route == android.telecom.CallAudioState.ROUTE_BLUETOOTH
+        val effectiveNotifIds = NotificationButtonPrefs.getActiveIds(prefs)
+            .filter { it != NotificationButtonPrefs.ID_BLUETOOTH || bluetoothAvailable }
+            .take(NotificationButtonPrefs.MAX_ACTIVE)
         val isFullScreenIncoming = isRinging && prefs.getBoolean(PreferenceManager.KEY_SHOW_FULL_SCREEN_INCOMING_ON_ANY_APPS, false)
         val channelId = if (isRinging && !isFullScreenIncoming) CHANNEL_INCOMING_ID else CHANNEL_ID
 
@@ -1725,8 +1835,13 @@ class CallService : InCallService() {
             .setUsesChronometer(showChronometer)
             .setStyle(
                 if (isRinging) NotificationCompat.CallStyle.forIncomingCall(person, declinePi, answerPi)
-                else           NotificationCompat.CallStyle.forOngoingCall(person, declinePi)
+                else           null
             )
+            .apply {
+                if (!isRinging && contactPhotoBitmap != null) {
+                    setLargeIcon(contactPhotoBitmap)
+                }
+            }
             .setColorized(false)
 
         val showIncomingMute = prefs.getBoolean(PreferenceManager.KEY_INCOMING_SHOW_MUTE_BUTTON, false)
@@ -1740,44 +1855,36 @@ class CallService : InCallService() {
             )
         }
 
-        // Add extra action buttons for ongoing calls
+        // Ongoing call: up-to-three user-chosen buttons (Settings → Notifications),
+        // in the saved order, no End button.
         if (!isRinging) {
-            builder.addAction(
-                NotificationCompat.Action.Builder(
-                    R.drawable.ic_notif_note,
-                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Notes"),
-                    notesPi
-                ).build()
-            )
-            builder.addAction(
-                NotificationCompat.Action.Builder(
-                    if (isMuted) R.drawable.ic_notif_mic_on else R.drawable.ic_notif_mic_off,
-                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isMuted) "Unmute" else "Mute"),
-                    mutePi
-                ).build()
-            )
-            builder.addAction(
-                NotificationCompat.Action.Builder(
-                    R.drawable.ic_notif_speaker,
-                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isSpeaker) "Earpiece" else "Speaker"),
-                    speakerPi
-                ).build()
-            )
-            builder.addAction(
-                NotificationCompat.Action.Builder(
-                    R.drawable.ic_notif_hold,
-                    com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isOnHold) "Resume" else "Hold"),
-                    holdPi
-                ).build()
-            )
-            if (bluetoothAvailable) {
-                builder.addAction(
-                    NotificationCompat.Action.Builder(
-                        R.drawable.ic_notif_bluetooth,
-                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isBluetooth) "Speaker" else "Bluetooth"),
-                        bluetoothPi
-                    ).build()
-                )
+            val t = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
+            for (id in effectiveNotifIds) {
+                val action = when (id) {
+                    NotificationButtonPrefs.ID_NOTES -> NotificationCompat.Action.Builder(
+                        R.drawable.ic_notif_note, t.t("Notes"), notesPi
+                    )
+                    NotificationButtonPrefs.ID_MUTE -> NotificationCompat.Action.Builder(
+                        if (isMuted) R.drawable.ic_notif_mic_on else R.drawable.ic_notif_mic_off,
+                        t.t(if (isMuted) "Unmute" else "Mute"), mutePi
+                    )
+                    NotificationButtonPrefs.ID_SPEAKER -> NotificationCompat.Action.Builder(
+                        R.drawable.ic_notif_speaker,
+                        t.t(if (isSpeaker) "Earpiece" else "Speaker"), speakerPi
+                    )
+                    NotificationButtonPrefs.ID_HOLD -> NotificationCompat.Action.Builder(
+                        R.drawable.ic_notif_hold,
+                        t.t(if (isOnHold) "Resume" else "Hold"), holdPi
+                    )
+                    NotificationButtonPrefs.ID_BLUETOOTH -> if (bluetoothAvailable) {
+                        NotificationCompat.Action.Builder(
+                            R.drawable.ic_notif_bluetooth,
+                            t.t(if (isBluetooth) "Speaker" else "Bluetooth"), bluetoothPi
+                        )
+                    } else null
+                    else -> null
+                }
+                if (action != null) builder.addAction(action.build())
             }
         }
 

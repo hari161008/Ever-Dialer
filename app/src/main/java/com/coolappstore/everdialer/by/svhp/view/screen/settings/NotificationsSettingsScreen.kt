@@ -64,6 +64,13 @@ fun NotificationsSettingsScreen(
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     var highlightedKey by remember { mutableStateOf(highlightKey) }
+    var showOngoingCallButtonsDialog by remember { mutableStateOf(false) }
+
+    if (showOngoingCallButtonsDialog) {
+        com.coolappstore.everdialer.by.svhp.view.components.OngoingCallNotifButtonsDialog(
+            onDismissRequest = { showOngoingCallButtonsDialog = false }
+        )
+    }
 
     // Missed Call notification state (default on, provider default system)
     var missedCallNotification by remember {
@@ -135,6 +142,27 @@ fun NotificationsSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             com.coolappstore.everdialer.by.svhp.view.components.SettingsSearchEntryPoint(navigator = navigator)
+
+            // ── Ongoing Call ──────────────────────────────────────────────────────
+            RivoAnimatedSection(delayMs = 0L) {
+                Column {
+                    Text(
+                        com.coolappstore.everdialer.by.svhp.controller.util.tr("Ongoing Call"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = rivoHeadingColor(),
+                        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                    )
+                    RivoExpressiveCard {
+                        RivoListItem(
+                            headline = "Notification buttons",
+                            leadingIcon = Icons.Outlined.Notifications,
+                            iconContainerColor = ColorTeal,
+                            modifier = Modifier.settingsSearchHighlight("notif_buttons", highlightedKey) { highlightedKey = null },
+                            onClick = { showOngoingCallButtonsDialog = true }
+                        )
+                    }
+                }
+            }
 
             // ── Missed Calls ──────────────────────────────────────────────────────
             RivoAnimatedSection(delayMs = 0L) {

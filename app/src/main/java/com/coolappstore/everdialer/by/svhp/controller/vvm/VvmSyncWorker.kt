@@ -76,6 +76,13 @@ class VvmSyncWorker(
         }
 
         fun ensurePeriodicSync(context: Context) {
+            // Don't wake the process when no voicemail subscription is provisioned;
+            // cancel any previously scheduled work.
+            if (VvmCredentialsStore(context).listProvisionedSubscriptions().isEmpty()) {
+                WorkManager.getInstance(context.applicationContext)
+                    .cancelUniqueWork(WORK_PERIODIC_SYNC)
+                return
+            }
             val request = PeriodicWorkRequestBuilder<VvmSyncWorker>(PERIODIC_INTERVAL_HOURS, TimeUnit.HOURS)
                 .setConstraints(networkConstraints())
                 .setInputData(syncInputData(notifyOnNew = true, trigger = "periodic"))

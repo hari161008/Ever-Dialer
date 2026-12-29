@@ -72,7 +72,13 @@ internal fun buildContactsIcons(context: android.content.Context) = listOf(
     ContactsAppIconEntry("amoled", if (AppFeatures.isFdroidOrPlay) "Black" else "GrapheneOS", context.resources.getIdentifier("ic_launcher_contacts_amoled", "mipmap", context.packageName)),
     ContactsAppIconEntry("coral", "Coral Sunset", context.resources.getIdentifier("ic_launcher_contacts_coral", "mipmap", context.packageName)),
     ContactsAppIconEntry("neon_green", "Neon Mint", context.resources.getIdentifier("ic_launcher_contacts_neon_green", "mipmap", context.packageName)),
-    ContactsAppIconEntry("yellow", "Yellow", context.resources.getIdentifier("ic_launcher_contacts_yellow", "mipmap", context.packageName))
+    ContactsAppIconEntry("yellow", "Yellow", context.resources.getIdentifier("ic_launcher_contacts_yellow", "mipmap", context.packageName)),
+    ContactsAppIconEntry("violet_gradient", "Violet Gradient", context.resources.getIdentifier("ic_launcher_contacts_violet_gradient", "mipmap", context.packageName)),
+    ContactsAppIconEntry("black_gold", "Black Gold", context.resources.getIdentifier("ic_launcher_contacts_black_gold", "mipmap", context.packageName)),
+    ContactsAppIconEntry("ios_green", if (AppFeatures.isFdroidOrPlay) "Classic Green" else "iOS Green", context.resources.getIdentifier("ic_launcher_contacts_ios_green", "mipmap", context.packageName)),
+    ContactsAppIconEntry("samsung_blue", if (AppFeatures.isFdroidOrPlay) "Ocean Blue" else "Samsung Blue", context.resources.getIdentifier("ic_launcher_contacts_samsung_blue", "mipmap", context.packageName)),
+    ContactsAppIconEntry("sunset", "Sunset", context.resources.getIdentifier("ic_launcher_contacts_sunset", "mipmap", context.packageName)),
+    ContactsAppIconEntry("white_minimal", "White Minimal", context.resources.getIdentifier("ic_launcher_contacts_white_minimal", "mipmap", context.packageName))
 )
 
 internal fun updateContactsLauncherAliasFull(
@@ -90,7 +96,7 @@ internal fun updateContactsLauncherAliasFull(
         "Address Book" to "AddressBook"
     )
     val appNames = listOf("Ever Contacts", "Contacts", "Phonebook", "People", "Address Book")
-    val icons = listOf("default", "google", "nothing", "blue_contacts", "windows_phone", "bubble_blue", "purple", "amoled", "coral", "neon_green", "yellow")
+    val icons = listOf("default", "google", "nothing", "blue_contacts", "windows_phone", "bubble_blue", "purple", "amoled", "coral", "neon_green", "yellow", "violet_gradient", "black_gold", "ios_green", "samsung_blue", "sunset", "white_minimal")
 
     val nameSuffix = nameKeyMap[appName] ?: "EverContacts"
     val iconSuffix = when (iconKey) {
@@ -104,6 +110,12 @@ internal fun updateContactsLauncherAliasFull(
         "coral" -> "_Coral"
         "neon_green" -> "_NeonGreen"
         "yellow" -> "_Yellow"
+        "violet_gradient" -> "_VioletGradient"
+        "black_gold" -> "_BlackGold"
+        "ios_green" -> "_IosGreen"
+        "samsung_blue" -> "_SamsungBlue"
+        "sunset" -> "_Sunset"
+        "white_minimal" -> "_WhiteMinimal"
         else -> ""
     }
     val manifestNamespace = "com.coolappstore.everdialer.by.svhp"
@@ -134,6 +146,12 @@ internal fun updateContactsLauncherAliasFull(
                 "coral" -> "_Coral"
                 "neon_green" -> "_NeonGreen"
                 "yellow" -> "_Yellow"
+                "violet_gradient" -> "_VioletGradient"
+                "black_gold" -> "_BlackGold"
+                "ios_green" -> "_IosGreen"
+                "samsung_blue" -> "_SamsungBlue"
+                "sunset" -> "_Sunset"
+                "white_minimal" -> "_WhiteMinimal"
                 else -> ""
             }
             val aliasComponentStr = "$manifestNamespace.ContactsLauncherAlias${curNameSuffix}${curIconSuffix}"

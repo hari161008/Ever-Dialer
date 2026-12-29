@@ -62,7 +62,13 @@ fun RecordingsScreen(
     navigator: DestinationsNavigator
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    // Observe the Activity lifecycle, not this destination's: a NavBackStackEntry
+    // reaches ON_STOP as soon as the user navigates away, which re-locked the
+    // recorder while its exit transition was still on screen and made the
+    // fingerprint prompt appear again on the way out. Locking on Activity
+    // ON_STOP keeps the gate for backgrounding; leaving the recorder pops the
+    // destination (and its AppLockViewModel), so a fresh entry prompts again.
+    val lifecycleOwner = (context as? androidx.activity.ComponentActivity) ?: LocalLifecycleOwner.current
 
     val appNavViewModel: AppNavigationViewModel = viewModel()
     val onboardingStatus by appNavViewModel.onboardingStatus.collectAsState()

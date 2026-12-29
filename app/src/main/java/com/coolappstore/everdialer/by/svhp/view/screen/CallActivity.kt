@@ -77,6 +77,10 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.coolappstore.everdialer.by.svhp.controller.CallService
 import com.coolappstore.everdialer.by.svhp.controller.CallSession
+import com.coolappstore.everdialer.by.svhp.view.components.DiagonalSwipeToAnswer
+import com.coolappstore.everdialer.by.svhp.view.components.DirectButtonsAnswer
+import com.coolappstore.everdialer.by.svhp.view.components.DirectNamedButtonsAnswer
+import com.coolappstore.everdialer.by.svhp.view.components.IosSlideToAnswer
 import com.coolappstore.everdialer.by.svhp.controller.util.CallButtonPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -2787,34 +2791,37 @@ fun ExpressiveCallScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            if (incomingAnswerStyle == PreferenceManager.ANSWER_STYLE_CLASSIC) {
-                                ClassicSwipeToAnswer(
-                                    onAnswer = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                handleOngoingUiAfterAnswer(context, prefs)
-                                            } else {
-                                                pendingAction = {
-                                                    try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                    handleOngoingUiAfterAnswer(context, prefs)
-                                                }
-                                                showCallBiometricUnlock = true
-                                            }
+                            val performAnswer = {
+                                if (!isPocketBlocked()) {
+                                    if (callBiometricUnlocked) {
+                                        try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
+                                        handleOngoingUiAfterAnswer(context, prefs)
+                                    } else {
+                                        pendingAction = {
+                                            try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
+                                            handleOngoingUiAfterAnswer(context, prefs)
                                         }
-                                    },
-                                    onDecline = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.disconnect() } catch (_: Exception) {}
-                                            } else {
-                                                pendingAction = { try { call.disconnect() } catch (_: Exception) {} }
-                                                showCallBiometricUnlock = true
-                                            }
-                                        }
-                                    },
+                                        showCallBiometricUnlock = true
+                                    }
+                                }
+                            }
+                            val performDecline = {
+                                if (!isPocketBlocked()) {
+                                    if (callBiometricUnlocked) {
+                                        try { call.disconnect() } catch (_: Exception) {}
+                                    } else {
+                                        pendingAction = { try { call.disconnect() } catch (_: Exception) {} }
+                                        showCallBiometricUnlock = true
+                                    }
+                                }
+                            }
+                            val onMuteRinger = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) }
+                            when (incomingAnswerStyle) {
+                                PreferenceManager.ANSWER_STYLE_CLASSIC -> ClassicSwipeToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
                                     onMessage = onMessageButtonClick,
-                                    onMute = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) },
+                                    onMute = onMuteRinger,
                                     showMuteButton = showIncomingMuteButton,
                                     labelColor = incomingElemFgColor,
                                     bgColor = incomingElemBgColor,
@@ -2822,34 +2829,53 @@ fun ExpressiveCallScreen(
                                     isDark = isIncomingElementsDark,
                                     handleColor = if (isSaturatedSolidBrightDark) Color.Black else null
                                 )
-                            } else {
-                                NewSwipeToAnswer(
-                                    onAnswer = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                handleOngoingUiAfterAnswer(context, prefs)
-                                            } else {
-                                                pendingAction = {
-                                                    try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                    handleOngoingUiAfterAnswer(context, prefs)
-                                                }
-                                                showCallBiometricUnlock = true
-                                            }
-                                        }
-                                    },
-                                    onDecline = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.disconnect() } catch (_: Exception) {}
-                                            } else {
-                                                pendingAction = { try { call.disconnect() } catch (_: Exception) {} }
-                                                showCallBiometricUnlock = true
-                                            }
-                                        }
-                                    },
+                                PreferenceManager.ANSWER_STYLE_IOS_SLIDE -> IosSlideToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
                                     onMessage = onMessageButtonClick,
-                                    onMute = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) },
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked
+                                )
+                                PreferenceManager.ANSWER_STYLE_BUTTONS -> DirectButtonsAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked
+                                )
+                                PreferenceManager.ANSWER_STYLE_DIAGONAL -> DiagonalSwipeToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked,
+                                    isDark = isIncomingElementsDark,
+                                    handleColor = if (isSaturatedSolidBrightDark) Color.Black else null
+                                )
+                                PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED -> DirectNamedButtonsAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked
+                                )
+                                else -> NewSwipeToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
                                     showMuteButton = showIncomingMuteButton,
                                     labelColor = incomingElemFgColor,
                                     bgColor = incomingElemBgColor,
@@ -3209,34 +3235,37 @@ fun ExpressiveCallScreen(
                                 .align(Alignment.BottomCenter)
                                 .graphicsLayer { alpha = incomingControlsAlpha }
                         ) {
-                            if (incomingAnswerStyle == PreferenceManager.ANSWER_STYLE_CLASSIC) {
-                                ClassicSwipeToAnswer(
-                                    onAnswer = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                handleOngoingUiAfterAnswer(context, prefs)
-                                            } else {
-                                                pendingAction = {
-                                                    try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                    handleOngoingUiAfterAnswer(context, prefs)
-                                                }
-                                                showCallBiometricUnlock = true
-                                            }
+                            val performAnswer = {
+                                if (!isPocketBlocked()) {
+                                    if (callBiometricUnlocked) {
+                                        try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
+                                        handleOngoingUiAfterAnswer(context, prefs)
+                                    } else {
+                                        pendingAction = {
+                                            try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
+                                            handleOngoingUiAfterAnswer(context, prefs)
                                         }
-                                    },
-                                    onDecline = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.disconnect() } catch (_: Exception) {}
-                                            } else {
-                                                pendingAction = { try { call.disconnect() } catch (_: Exception) {} }
-                                                showCallBiometricUnlock = true
-                                            }
-                                        }
-                                    },
+                                        showCallBiometricUnlock = true
+                                    }
+                                }
+                            }
+                            val performDecline = {
+                                if (!isPocketBlocked()) {
+                                    if (callBiometricUnlocked) {
+                                        try { call.disconnect() } catch (_: Exception) {}
+                                    } else {
+                                        pendingAction = { try { call.disconnect() } catch (_: Exception) {} }
+                                        showCallBiometricUnlock = true
+                                    }
+                                }
+                            }
+                            val onMuteRinger = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) }
+                            when (incomingAnswerStyle) {
+                                PreferenceManager.ANSWER_STYLE_CLASSIC -> ClassicSwipeToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
                                     onMessage = onMessageButtonClick,
-                                    onMute = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) },
+                                    onMute = onMuteRinger,
                                     showMuteButton = showIncomingMuteButton,
                                     labelColor = incomingElemFgColor,
                                     bgColor = incomingElemBgColor,
@@ -3244,34 +3273,53 @@ fun ExpressiveCallScreen(
                                     isDark = isIncomingElementsDark,
                                     handleColor = if (isSaturatedSolidBrightDark) Color.Black else null
                                 )
-                            } else {
-                                NewSwipeToAnswer(
-                                    onAnswer = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                handleOngoingUiAfterAnswer(context, prefs)
-                                            } else {
-                                                pendingAction = {
-                                                    try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
-                                                    handleOngoingUiAfterAnswer(context, prefs)
-                                                }
-                                                showCallBiometricUnlock = true
-                                            }
-                                        }
-                                    },
-                                    onDecline = {
-                                        if (!isPocketBlocked()) {
-                                            if (callBiometricUnlocked) {
-                                                try { call.disconnect() } catch (_: Exception) {}
-                                            } else {
-                                                pendingAction = { try { call.disconnect() } catch (_: Exception) {} }
-                                                showCallBiometricUnlock = true
-                                            }
-                                        }
-                                    },
+                                PreferenceManager.ANSWER_STYLE_IOS_SLIDE -> IosSlideToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
                                     onMessage = onMessageButtonClick,
-                                    onMute = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) },
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked
+                                )
+                                PreferenceManager.ANSWER_STYLE_BUTTONS -> DirectButtonsAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked
+                                )
+                                PreferenceManager.ANSWER_STYLE_DIAGONAL -> DiagonalSwipeToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked,
+                                    isDark = isIncomingElementsDark,
+                                    handleColor = if (isSaturatedSolidBrightDark) Color.Black else null
+                                )
+                                PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED -> DirectNamedButtonsAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
+                                    showMuteButton = showIncomingMuteButton,
+                                    labelColor = incomingElemFgColor,
+                                    bgColor = incomingElemBgColor,
+                                    isPocketBlocked = isPocketBlocked
+                                )
+                                else -> NewSwipeToAnswer(
+                                    onAnswer = performAnswer,
+                                    onDecline = performDecline,
+                                    onMessage = onMessageButtonClick,
+                                    onMute = onMuteRinger,
                                     showMuteButton = showIncomingMuteButton,
                                     labelColor = incomingElemFgColor,
                                     bgColor = incomingElemBgColor,

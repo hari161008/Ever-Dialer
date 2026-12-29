@@ -748,6 +748,9 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 > **Based on / Forked from RivoPhoneApp by Grinch_ (https://github.com/user-grinch/RivoPhoneApp)**  
 > **Copyright (C) 2025-2026 RivoPhone Project.**  
 > This application is a modified derivative work that incorporates, refactors, and builds upon code from RivoPhoneApp and the open-source projects listed below. Modified and maintained by Hari Prabhu and contributors (modifications began July 2026 through the present) under the GNU General Public License v3.0.
+>
+> **Additional Permission under GNU GPLv3 Section 7 (Linking Exception for Own Code):**  
+> As a special exception, Hari Prabhu grants permission to link the code owned by Hari Prabhu in this project with the **Google Play Billing Library** (`com.android.billingclient`) and **Google Play In-App Updates** (`com.google.android.play:app-update` / `app-update-ktx`) for the Google Play (`play`) build flavor, provided all other terms of the GNU General Public License v3.0 or later are met. This exception applies solely to code authored and owned by Hari Prabhu and does not alter the license terms of the upstream GPLv3 projects listed below.
 
 ### Upstream Projects:
 ┈➤ [RivoPhoneApp / Revo Dialer](https://github.com/user-grinch/RivoPhoneApp) — GNU GPLv3 with Section 7 terms  

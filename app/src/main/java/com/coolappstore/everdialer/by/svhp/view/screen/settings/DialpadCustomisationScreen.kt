@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -298,22 +299,35 @@ fun DialpadCustomisationScreen(
                 val previewScale = minOf(178f / frameW, targetPreviewH / frameH)
                 val currentDensity = LocalDensity.current
 
-                // Frame-locked canvas shadow so there is zero hardware RenderNode lag during screen transitions
+                // Smooth diffused ambient + key shadow (no stepped concentric bands or RenderNode lag)
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
                         .drawBehind {
                             val baseCorner = (44f * previewScale).dp.toPx()
-                            for (step in 3 downTo 1) {
-                                val spread = (step * 2.5f).dp.toPx()
-                                val yOff = (step * 1.2f).dp.toPx()
-                                drawRoundRect(
-                                    color = Color.Black.copy(alpha = 0.045f * (4 - step)),
-                                    topLeft = Offset(-spread, -spread + yOff),
-                                    size = Size(size.width + spread * 2f, size.height + spread * 2f),
-                                    cornerRadius = CornerRadius(baseCorner + spread, baseCorner + spread)
-                                )
+                            val canvas = drawContext.canvas.nativeCanvas
+                            val keyPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                color = android.graphics.Color.argb(46, 0, 0, 0)
+                                maskFilter = android.graphics.BlurMaskFilter(14.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
                             }
+                            val ambientPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                color = android.graphics.Color.argb(24, 0, 0, 0)
+                                maskFilter = android.graphics.BlurMaskFilter(6.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
+                            }
+                            val keyRect = android.graphics.RectF(
+                                0f,
+                                5.dp.toPx(),
+                                size.width,
+                                size.height + 5.dp.toPx()
+                            )
+                            val ambientRect = android.graphics.RectF(
+                                0f,
+                                1.5.dp.toPx(),
+                                size.width,
+                                size.height + 1.5.dp.toPx()
+                            )
+                            canvas.drawRoundRect(keyRect, baseCorner, baseCorner, keyPaint)
+                            canvas.drawRoundRect(ambientRect, baseCorner, baseCorner, ambientPaint)
                         }
                 ) {
                     CompositionLocalProvider(

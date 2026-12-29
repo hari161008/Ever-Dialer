@@ -428,122 +428,6 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                 }
             },
         topBar = { TopBar(navController, navigator) },
-        floatingActionButton = {
-            val settingsVer by prefs.settingsChanged.collectAsState()
-            val liquidGlass = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_LIQUID_GLASS, false) }
-            val lgRecentsFab = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_LG_RECENTS_FAB, true) }
-            val blurEffects = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_BLUR_EFFECTS, false) }
-            val blurRecentsFab = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_BLUR_RECENTS_FAB, true) }
-            val lgRecentsConfig = remember(settingsVer) { prefs.getLiquidGlassConfig(PreferenceManager.KEY_LG_RECENTS_FAB) }
-            val blurRecentsConfig = remember(settingsVer) { prefs.getBlurConfig(PreferenceManager.KEY_BLUR_RECENTS_FAB) }
-            val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
-            val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
-            val isDynamic = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_DYNAMIC_COLORS, true) }
-            val usePrimary = isSaturatedActive || !isDynamic
-            val fabBg = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
-            val fabFg = if (isSaturatedActive && isDark) Color.Black else if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
-            val fabShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp)
-            val useLiquidGlass = liquidGlass && lgRecentsFab && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            val useBlur = blurEffects && blurRecentsFab && !useLiquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            val onOpenDialpad: () -> Unit = {
-                performAppHaptic(
-                    context,
-                    prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
-                    prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
-                )
-                dialpadClosing = false
-                showDialpad = true
-            }
-            val baseModifier = Modifier
-                .onGloballyPositioned { coordinates ->
-                    fabCenter = coordinates.boundsInRoot().center
-                }
-                .scale(fabScale * dialpadExpandScale)
-                .then(
-                    if (isLandscape) {
-                        Modifier.navigationBarsPadding().padding(bottom = 12.dp, end = 8.dp)
-                    } else if (pillNav) {
-                        Modifier.navigationBarsPadding().padding(bottom = 92.dp)
-                    } else {
-                        Modifier.navigationBarsPadding().padding(bottom = 80.dp)
-                    }
-                )
-            if (useLiquidGlass) {
-                FloatingActionButton(
-                    onClick = onOpenDialpad,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                    shape = fabShape,
-                    elevation = FloatingActionButtonDefaults.elevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        focusedElevation = 0.dp,
-                        hoveredElevation = 0.dp
-                    ),
-                    modifier = baseModifier.drawBackdrop(
-                        backdrop = recentsBackdrop,
-                        shape = { fabShape },
-                        effects = {
-                            val d = density
-                            colorControls(brightness = lgRecentsConfig.brightness, saturation = lgRecentsConfig.saturation)
-                            if (lgRecentsConfig.blurRadiusDp > 0f) blur(lgRecentsConfig.blurRadiusDp * d)
-                            lens(
-                                refractionHeight = lgRecentsConfig.refractionHeightDp * d,
-                                refractionAmount = lgRecentsConfig.refractionAmountDp * d,
-                                chromaticAberration = lgRecentsConfig.chromaticAberration,
-                                depthEffect = lgRecentsConfig.depthEffect
-                            )
-                        },
-                        highlight = { Highlight.Default }
-                    )
-                ) { Icon(Icons.Default.Dialpad, "Dialpad") }
-            } else if (useBlur) {
-                Box(
-                    modifier = baseModifier.drawBackdrop(
-                        backdrop = recentsBackdrop,
-                        shape = { fabShape },
-                        effects = {
-                            val d = density
-                            colorControls(saturation = blurRecentsConfig.saturation)
-                            blur(blurRecentsConfig.blurRadiusDp * d)
-                        },
-                        highlight = { Highlight.Default }
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .background(fabBg.copy(alpha = 0.35f), fabShape)
-                    )
-                    FloatingActionButton(
-                        onClick = onOpenDialpad,
-                        containerColor = Color.Transparent,
-                        contentColor = fabFg,
-                        shape = fabShape,
-                        elevation = FloatingActionButtonDefaults.elevation(
-                            defaultElevation = 0.dp,
-                            pressedElevation = 0.dp,
-                            focusedElevation = 0.dp,
-                            hoveredElevation = 0.dp
-                        ),
-                    ) { Icon(Icons.Default.Dialpad, "Dialpad") }
-                }
-            } else {
-                FloatingActionButton(
-                    onClick = onOpenDialpad,
-                    containerColor = fabBg,
-                    contentColor = fabFg,
-                    shape = fabShape,
-                    elevation = FloatingActionButtonDefaults.elevation(
-                        defaultElevation = dialpadFabElevation,
-                        pressedElevation = dialpadFabElevation,
-                        focusedElevation = dialpadFabElevation,
-                        hoveredElevation = dialpadFabElevation
-                    ),
-                    modifier = baseModifier
-                ) { Icon(Icons.Default.Dialpad, "Dialpad") }
-            }
-        },
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
@@ -581,6 +465,145 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                 showSelectionDeleteConfirm = showSelectionDeleteConfirm,
                 onShowSelectionDeleteConfirmChange = { showSelectionDeleteConfirm = it }
             )
+        }
+    }
+    // Floating dialpad button overlay (outside Scaffold so its physical
+    // position is computed from the real container width; forced LTR so
+    // BottomStart is always the physical left).
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .zIndex(5f)
+        ) {
+            val settingsVer by prefs.settingsChanged.collectAsState()
+            val liquidGlass = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_LIQUID_GLASS, false) }
+            val lgRecentsFab = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_LG_RECENTS_FAB, true) }
+            val blurEffects = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_BLUR_EFFECTS, false) }
+            val blurRecentsFab = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_BLUR_RECENTS_FAB, true) }
+            val lgRecentsConfig = remember(settingsVer) { prefs.getLiquidGlassConfig(PreferenceManager.KEY_LG_RECENTS_FAB) }
+            val blurRecentsConfig = remember(settingsVer) { prefs.getBlurConfig(PreferenceManager.KEY_BLUR_RECENTS_FAB) }
+            val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
+            val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
+            val isDynamic = remember(settingsVer) { prefs.getBoolean(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_DYNAMIC_COLORS, true) }
+            val usePrimary = isSaturatedActive || !isDynamic
+            val fabBg = if (usePrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+            val fabFg = if (isSaturatedActive && isDark) Color.Black else if (usePrimary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
+            val fabShape = RoundedCornerShape((LocalCardCornerRadius.current.value.coerceAtLeast(0f) * (17f / 28f)).dp)
+            val useLiquidGlass = liquidGlass && lgRecentsFab && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            val useBlur = blurEffects && blurRecentsFab && !useLiquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            val onOpenDialpad: () -> Unit = {
+                performAppHaptic(
+                    context,
+                    prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                    prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                )
+                dialpadClosing = false
+                showDialpad = true
+            }
+            val dialpadFabX = remember(settingsVer, isRtl) {
+                prefs.getFloat(PreferenceManager.KEY_RECENTS_DIALPAD_FAB_X, if (isRtl) 0f else 1f).coerceIn(0f, 1f)
+            }
+            val dialpadFabSizeScale = remember(settingsVer) {
+                prefs.getFloat(PreferenceManager.KEY_RECENTS_DIALPAD_FAB_SIZE, PreferenceManager.DEFAULT_RECENTS_DIALPAD_FAB_SIZE)
+                    .coerceIn(PreferenceManager.MIN_RECENTS_DIALPAD_FAB_SIZE, PreferenceManager.MAX_RECENTS_DIALPAD_FAB_SIZE)
+            }
+            val fabSize = (56f * dialpadFabSizeScale).dp
+            val fabIconSize = (24f * dialpadFabSizeScale).dp
+            val fabMargin = 16.dp
+            val fabTravel = (maxWidth - fabSize - fabMargin * 2).coerceAtLeast(0.dp)
+            val fabBottomPad = when {
+                isLandscape -> 28.dp
+                pillNav -> 108.dp
+                else -> 96.dp
+            }
+            val baseModifier = Modifier
+                .align(Alignment.BottomStart)
+                .absoluteOffset(x = fabMargin + fabTravel * dialpadFabX, y = -fabBottomPad)
+                .size(fabSize)
+                .onGloballyPositioned { coordinates ->
+                    fabCenter = coordinates.boundsInRoot().center
+                }
+                .scale(fabScale * dialpadExpandScale)
+            if (useLiquidGlass) {
+                FloatingActionButton(
+                    onClick = onOpenDialpad,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    shape = fabShape,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 0.dp,
+                        pressedElevation = 0.dp,
+                        focusedElevation = 0.dp,
+                        hoveredElevation = 0.dp
+                    ),
+                    modifier = baseModifier.drawBackdrop(
+                        backdrop = recentsBackdrop,
+                        shape = { fabShape },
+                        effects = {
+                            val d = density
+                            colorControls(brightness = lgRecentsConfig.brightness, saturation = lgRecentsConfig.saturation)
+                            if (lgRecentsConfig.blurRadiusDp > 0f) blur(lgRecentsConfig.blurRadiusDp * d)
+                            lens(
+                                refractionHeight = lgRecentsConfig.refractionHeightDp * d,
+                                refractionAmount = lgRecentsConfig.refractionAmountDp * d,
+                                chromaticAberration = lgRecentsConfig.chromaticAberration,
+                                depthEffect = lgRecentsConfig.depthEffect
+                            )
+                        },
+                        highlight = { Highlight.Default }
+                    )
+                ) { Icon(Icons.Default.Dialpad, "Dialpad", modifier = Modifier.size(fabIconSize)) }
+            } else if (useBlur) {
+                Box(
+                    modifier = baseModifier.drawBackdrop(
+                        backdrop = recentsBackdrop,
+                        shape = { fabShape },
+                        effects = {
+                            val d = density
+                            colorControls(saturation = blurRecentsConfig.saturation)
+                            blur(blurRecentsConfig.blurRadiusDp * d)
+                        },
+                        highlight = { Highlight.Default }
+                    )
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(fabBg.copy(alpha = 0.35f), fabShape)
+                    )
+                    FloatingActionButton(
+                        onClick = onOpenDialpad,
+                        containerColor = Color.Transparent,
+                        contentColor = fabFg,
+                        shape = fabShape,
+                        elevation = FloatingActionButtonDefaults.elevation(
+                            defaultElevation = 0.dp,
+                            pressedElevation = 0.dp,
+                            focusedElevation = 0.dp,
+                            hoveredElevation = 0.dp
+                        ),
+                        modifier = Modifier.fillMaxSize()
+                    ) { Icon(Icons.Default.Dialpad, "Dialpad", modifier = Modifier.size(fabIconSize)) }
+                }
+            } else {
+                FloatingActionButton(
+                    onClick = onOpenDialpad,
+                    containerColor = fabBg,
+                    contentColor = fabFg,
+                    shape = fabShape,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = dialpadFabElevation,
+                        pressedElevation = dialpadFabElevation,
+                        focusedElevation = dialpadFabElevation,
+                        hoveredElevation = dialpadFabElevation
+                    ),
+                    modifier = baseModifier
+                ) { Icon(Icons.Default.Dialpad, "Dialpad", modifier = Modifier.size(fabIconSize)) }
+            }
         }
     }
     // Selection bar overlays at screen root level (outside Scaffold)

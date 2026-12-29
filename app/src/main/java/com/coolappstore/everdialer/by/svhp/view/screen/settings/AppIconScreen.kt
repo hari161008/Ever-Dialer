@@ -69,7 +69,13 @@ internal fun buildIcons(context: android.content.Context) = listOf(
     AppIconEntry("radium_green_phone", "Radium Green Phone", "MainActivityRadiumGreenPhoneIcon", context.resources.getIdentifier("ic_launcher_radium_green_phone", "mipmap", context.packageName)),
     AppIconEntry("google",   if (AppFeatures.isFdroidOrPlay) "Ggl" else "Google",  "MainActivityGoogleDialerIcon", context.resources.getIdentifier("ic_launcher_google_dialer","mipmap", context.packageName)),
     AppIconEntry("nothing",  "NOTHING", "MainActivityNothingIcon",      context.resources.getIdentifier("ic_launcher_nothing",      "mipmap", context.packageName)),
-    AppIconEntry("lineageos", if (AppFeatures.isFdroidOrPlay) "Line" else "LineageOS Dialer", "MainActivityLineageOSIcon", context.resources.getIdentifier("ic_launcher_lineageos", "mipmap", context.packageName))
+    AppIconEntry("lineageos", if (AppFeatures.isFdroidOrPlay) "Line" else "LineageOS Dialer", "MainActivityLineageOSIcon", context.resources.getIdentifier("ic_launcher_lineageos", "mipmap", context.packageName)),
+    AppIconEntry("violet_gradient", "Violet Gradient", "MainActivityVioletGradientIcon", context.resources.getIdentifier("ic_launcher_violet_gradient", "mipmap", context.packageName)),
+    AppIconEntry("black_gold", "Black Gold", "MainActivityBlackGoldIcon", context.resources.getIdentifier("ic_launcher_black_gold", "mipmap", context.packageName)),
+    AppIconEntry("ios_green", if (AppFeatures.isFdroidOrPlay) "Classic Green" else "iOS Green", "MainActivityIosGreenIcon", context.resources.getIdentifier("ic_launcher_ios_green", "mipmap", context.packageName)),
+    AppIconEntry("samsung_blue", if (AppFeatures.isFdroidOrPlay) "Ocean Blue" else "Samsung Blue", "MainActivitySamsungBlueIcon", context.resources.getIdentifier("ic_launcher_samsung_blue", "mipmap", context.packageName)),
+    AppIconEntry("sunset", "Sunset", "MainActivitySunsetIcon", context.resources.getIdentifier("ic_launcher_sunset", "mipmap", context.packageName)),
+    AppIconEntry("white_minimal", "White Minimal", "MainActivityWhiteMinimalIcon", context.resources.getIdentifier("ic_launcher_white_minimal", "mipmap", context.packageName))
 )
 
 // Curated App Name presets. "default" reuses the same alias as the Default app icon in
@@ -94,6 +100,12 @@ private fun iconSuffix(iconKey: String): String = when (iconKey) {
     "google"             -> "Google"
     "nothing"            -> "Nothing"
     "lineageos"          -> "LineageOS"
+    "violet_gradient"    -> "VioletGradient"
+    "black_gold"         -> "BlackGold"
+    "ios_green"          -> "IosGreen"
+    "samsung_blue"       -> "SamsungBlue"
+    "sunset"             -> "Sunset"
+    "white_minimal"      -> "WhiteMinimal"
     else                 -> "Default"
 }
 
@@ -106,6 +118,12 @@ private fun plainIconAliasName(iconKey: String): String = when (iconKey) {
     "google"             -> "MainActivityGoogleDialerIcon"
     "nothing"            -> "MainActivityNothingIcon"
     "lineageos"          -> "MainActivityLineageOSIcon"
+    "violet_gradient"    -> "MainActivityVioletGradientIcon"
+    "black_gold"         -> "MainActivityBlackGoldIcon"
+    "ios_green"          -> "MainActivityIosGreenIcon"
+    "samsung_blue"       -> "MainActivitySamsungBlueIcon"
+    "sunset"             -> "MainActivitySunsetIcon"
+    "white_minimal"      -> "MainActivityWhiteMinimalIcon"
     else                 -> "MainActivityDefaultIcon"
 }
 
@@ -125,7 +143,7 @@ internal fun aliasNameFor(iconKey: String, nameKey: String): String {
     return "MainActivityName$nSuffix${iconSuffix(iconKey)}"
 }
 
-private val ALL_ICON_KEYS = listOf("default", "phone", "blue_phone", "custom_phone", "radium_green_phone", "google", "nothing", "lineageos")
+private val ALL_ICON_KEYS = listOf("default", "phone", "blue_phone", "custom_phone", "radium_green_phone", "google", "nothing", "lineageos", "violet_gradient", "black_gold", "ios_green", "samsung_blue", "sunset", "white_minimal")
 private val ALL_NAME_KEYS = listOf("default", "name_phone", "name_dialer", "name_call", "name_dial", "name_truephone", "name_phonedialer")
 
 private fun allLauncherAliasNames(): List<String> =

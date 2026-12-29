@@ -260,6 +260,45 @@ object AppStrings {
         Regex("""^rang (\d+)s$""").matchEntire(key)?.let { m ->
             return dyn(lang, "dyn_rang_s", m.groupValues[1])
         }
+        Regex("""^Deletes call log entries from unsaved numbers older than (\d+) hour\(s\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_deletes_unsaved_older_hours", m.groupValues[1])
+        }
+        Regex("""^Deletes call log entries from unsaved numbers older than (\d+) day\(s\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_deletes_unsaved_older_days", m.groupValues[1])
+        }
+        Regex("""^(\d+) of (\d+) apps selected$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_apps_selected", m.groupValues[1], m.groupValues[2])
+        }
+        Regex("""^(\d+) app\(s\) excluded$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_apps_excluded", m.groupValues[1])
+        }
+        Regex("""^Key (\d+)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_key_label", m.groupValues[1])
+        }
+        Regex("""^Missed calls \((\d+)\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_missed_calls_count", m.groupValues[1])
+        }
+        Regex("""^(\d+) callers$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_callers_count", m.groupValues[1])
+        }
+        Regex("""^(\d+) new messages$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_new_messages_count", m.groupValues[1])
+        }
+        Regex("""^Verify your identity to run (.+)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_verify_run", m.groupValues[1])
+        }
+        Regex("""^Contact deleted \((\d+)\)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_contact_deleted_count", m.groupValues[1])
+        }
+        Regex("""^Languages · (\d+)$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_languages_count", m.groupValues[1])
+        }
+        Regex("""^Backup saved to:\n(.+)$""", RegexOption.DOT_MATCHES_ALL).matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_backup_saved_to", m.groupValues[1])
+        }
+        Regex("""^(\d+) contact\(s\) selected · Tap to edit$""").matchEntire(key)?.let { m ->
+            return dyn(lang, "dyn_contacts_selected_edit", m.groupValues[1])
+        }
         Regex("""^Missed call (.+), (.+)$""").matchEntire(key)?.let { m ->
             val rel = trInner(m.groupValues[1], lang)
             val ring = translateDynamic(m.groupValues[2], lang) ?: trInner(m.groupValues[2], lang)
@@ -558,16 +597,16 @@ object AppStrings {
                 "5" to "МНОП", "6" to "РСТУ", "7" to "ФХЦЧ", "8" to "ШЩЪЫ", "9" to "ЬЭЮЯ", "0" to "+"
             )
             PreferenceManager.LANGUAGE_ARABIC -> mapOf(
-                "1" to "   ", "2" to "أبتث", "3" to "جحخد", "4" to "ذررزس",
-                "5" to "شصضط", "6" to "ظعغف", "7" to "قكلم", "8" to "نهوي", "9" to "ءآةى", "0" to "+"
+                "1" to "   ", "2" to "أ‌ب‌ت‌ث", "3" to "ج‌ح‌خ‌د", "4" to "ذ‌ر‌ر‌ز‌س",
+                "5" to "ش‌ص‌ض‌ط", "6" to "ظ‌ع‌غ‌ف", "7" to "ق‌ك‌ل‌م", "8" to "ن‌ه‌و‌ي", "9" to "ء‌آ‌ة‌ى", "0" to "+"
             )
             PreferenceManager.LANGUAGE_PERSIAN -> mapOf(
-                "1" to "   ", "2" to "ابپت", "3" to "ثجچح", "4" to "خدذر",
-                "5" to "زژسش", "6" to "صضطظ", "7" to "عغفق", "8" to "کگلم", "9" to "نوهی", "0" to "+"
+                "1" to "   ", "2" to "ا‌ب‌پ‌ت", "3" to "ث‌ج‌چ‌ح", "4" to "خ‌د‌ذ‌ر",
+                "5" to "ز‌ژ‌س‌ش", "6" to "ص‌ض‌ط‌ظ", "7" to "ع‌غ‌ف‌ق", "8" to "ک‌گ‌ل‌م", "9" to "ن‌و‌ه‌ی", "0" to "+"
             )
             PreferenceManager.LANGUAGE_URDU -> mapOf(
-                "1" to "   ", "2" to "ابپت", "3" to "ٹثجچ", "4" to "حخدڈ",
-                "5" to "ذرڑز", "6" to "ژسشص", "7" to "ضطظع", "8" to "غفقک", "9" to "گلمنوہی", "0" to "+"
+                "1" to "   ", "2" to "ا‌ب‌پ‌ت", "3" to "ٹ‌ث‌ج‌چ", "4" to "ح‌خ‌د‌ڈ",
+                "5" to "ذ‌ر‌ڑ‌ز", "6" to "ژ‌س‌ش‌ص", "7" to "ض‌ط‌ظ‌ع", "8" to "غ‌ف‌ق‌ک", "9" to "گ‌ل‌م‌ن‌و‌ہ‌ی", "0" to "+"
             )
             PreferenceManager.LANGUAGE_HINDI,
             PreferenceManager.LANGUAGE_MARATHI -> mapOf(

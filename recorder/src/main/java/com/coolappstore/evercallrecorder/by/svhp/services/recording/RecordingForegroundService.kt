@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -69,6 +70,14 @@ class RecordingForegroundService : Service() {
 
         private val _globalServiceState = MutableStateFlow<RecordingServiceState>(RecordingServiceState.Standby(null))
         val globalServiceState = _globalServiceState.asStateFlow()
+
+        /**
+         * Process-wide scope for finalizing a stopped recording session.
+         * Deliberately NOT tied to the service lifecycle: stopRecordingSessionAndService()
+         * stops the service immediately (so the UI is responsive right after a call ends),
+         * and onDestroy() cancelling serviceScope must not cancel the finalization.
+         */
+        private val releaseScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 
     // ── Dependencies ──────────────────────────────────────────────────────────
@@ -88,6 +97,22 @@ class RecordingForegroundService : Service() {
     /** Scope for service lifecycle operations (binding, etc.) */
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var startSessionJob: kotlinx.coroutines.Job? = null
+
+    /** Guards the read-and-flip of the active session in stopRecordingSessionAndService(). */
+    private val stopLock = Any()
+
+    /**
+     * Incremented on every stop request. A recording session that finishes starting
+     * after a stop was requested (start now runs off the main thread, so a STOP can
+     * arrive while it is still being created) must release itself instead of going
+     * Active inside an already-stopped service.
+     */
+    @Volatile
+    private var stopGeneration = 0
+
+    /** Most recent startId, so stopping never kills a newer start command. */
+    @Volatile
+    private var lastStartId = -1
 
     // ── Recording session state ────────────────────────────────────────────────────────
 
@@ -157,6 +182,7 @@ class RecordingForegroundService : Service() {
      * @return [Service.START_NOT_STICKY].
      */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
         val action = intent?.action
         val state = _serviceState.value
 
@@ -246,6 +272,7 @@ class RecordingForegroundService : Service() {
                 }
 
                 startSessionJob?.cancel()
+                val startGeneration = stopGeneration
                 startSessionJob = serviceScope.launch {
                     try {
                         val service = if (isRootMode) {
@@ -256,7 +283,14 @@ class RecordingForegroundService : Service() {
                             shizukuManager.getShellService()
                         }
                         shellService = service // update local ref
-                        startNewRecordingSession(service, currentMeta)
+                        // Session creation does SAF file creation, metadata-store
+                        // read/write and a synchronous binder startRecording() that
+                        // can wait on the shell engine's lock while a previous
+                        // recording is still finalizing. None of that may block
+                        // the main thread.
+                        withContext(Dispatchers.IO) {
+                            startNewRecordingSession(service, currentMeta, startGeneration)
+                        }
                     } catch (e: SecurityException) {
                         if (isRootMode) {
                             AppLogger.e("Root permission was denied / device not rooted", e)
@@ -377,7 +411,23 @@ class RecordingForegroundService : Service() {
      * @param service The [IShellService] instance to use for recording.
      * @param metadata The [EnrichedCallData] containing call information for the recording session.
      */
-    private fun startNewRecordingSession(service: IShellService, metadata: EnrichedCallData) {
+    private fun hasRecentSuccessfulRecording(metadata: EnrichedCallData): Boolean {
+        return try {
+            val now = System.currentTimeMillis()
+            val number = metadata.getBestNumber().filter { it.isDigit() }.takeLast(9)
+            com.coolappstore.evercallrecorder.by.svhp.services.call.RecordingMetadataStore
+                .getAllMap(this).any { entry ->
+                    if (now - entry.timestamp !in 0..180_000L) return@any false
+                    val entryNumber = entry.phoneNumber.orEmpty().filter { it.isDigit() }.takeLast(9)
+                    if (number.isNotEmpty() && entryNumber.isNotEmpty() && number != entryNumber) return@any false
+                    val doc = DocumentFile.fromSingleUri(
+                        applicationContext, android.net.Uri.parse(entry.uri))
+                    doc != null && doc.exists() && doc.length() > 8192L
+                }
+        } catch (_: Exception) { false }
+    }
+
+    private fun startNewRecordingSession(service: IShellService, metadata: EnrichedCallData, startGeneration: Int) {
         if (_serviceState.value.isRecordingActive) {
             AppLogger.w("startNewRecordingSession() called while a session is already active – ignoring")
             return
@@ -396,6 +446,14 @@ class RecordingForegroundService : Service() {
                 // Handle events reported by the remote recording engine
                 listener = object : RecordingSession.SessionListener {
                     override fun onSessionFailed(failure: RecordingFailure) {
+                        // Silence from one session is not an error when the
+                        // call already has a successful recording.
+                        if (failure == RecordingFailure.CAPTURE_IS_SILENT &&
+                            hasRecentSuccessfulRecording(metadata)) {
+                            AppLogger.w("Suppressing silence failure: a successful recording already exists for this call.")
+                            stopRecordingSessionAndService()
+                            return
+                        }
                         val userFriendlyMessage = getString(failure.descriptionResId)
                         AppLogger.w("Recording session was notified of a failure with error: $failure. Showing user-friendly message: $userFriendlyMessage")
                         notificationHelper.showErrorNotification(userFriendlyMessage)
@@ -410,12 +468,25 @@ class RecordingForegroundService : Service() {
             return
         }
 
-        _serviceState.update {
-            RecordingServiceState.Active(
-                session = activeSession,
-                isPaused = false,
-                metadata = metadata
-            )
+        // A stop may have been requested while this session was being created
+        // off the main thread. In that case release it right away instead of
+        // going Active inside a service that has already stopped.
+        val stopAlreadyRequested = synchronized(stopLock) {
+            if (startGeneration != stopGeneration) {
+                true
+            } else {
+                _serviceState.value = RecordingServiceState.Active(
+                    session = activeSession,
+                    isPaused = false,
+                    metadata = metadata
+                )
+                false
+            }
+        }
+        if (stopAlreadyRequested) {
+            AppLogger.w("Stop was requested while the recording session was starting; releasing it immediately.")
+            activeSession.release()
+            return
         }
 
         AppLogger.i("The recording session has been started successfully. Service state updated to Active.")
@@ -427,46 +498,64 @@ class RecordingForegroundService : Service() {
     private fun stopRecordingSessionAndService() {
         startSessionJob?.cancel()
         startSessionJob = null
-        val activeSession = (_serviceState.value as? RecordingServiceState.Active)?.session
+        // Capture-and-flip atomically: only the first stop request gets the
+        // session, so a duplicate STOP (the dialer and the recorder's own
+        // InCallService both send one) can never release it twice.
+        val activeSession = synchronized(stopLock) {
+            stopGeneration++
+            val session = (_serviceState.value as? RecordingServiceState.Active)?.session
+            _serviceState.value = RecordingServiceState.Standby(null)
+            session
+        }
+        // The visible end of the session is immediate: state, notification and
+        // service all stop now, exactly as before, without waiting for the
+        // recording file to finalize.
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        // Stop only if no newer start command (e.g. the next call already
+        // starting to record) has arrived since this stop was requested.
+        val startIdToStop = lastStartId
+        if (startIdToStop >= 0) stopSelf(startIdToStop) else stopSelf()
 
         if (activeSession == null) {
             AppLogger.d("No active session, exiting standby state, removing foreground notification and stopping service.")
-            _serviceState.update { RecordingServiceState.Standby(null) }
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
             return
         }
 
-        AppLogger.i("Stopping active recording session, removing foreground notification and stopping service...")
-        activeSession.release()
+        AppLogger.i("Stopping active recording session in the background, foreground notification and service already stopped...")
+        // release() is a synchronous binder call into the shell process, whose
+        // stop() joins the capture thread (up to 2s) and the encoder thread
+        // (up to 4s) and then finalizes the encoder/muxer and closes the file.
+        // Running that on the main thread froze the whole UI for 1-2s (and
+        // longer on slower devices) right after a call ended. Finalize on a
+        // process-wide IO scope instead; the shell engine serializes a
+        // following startRecording() against this stop on its own lock.
+        val prefs = appPreferences
+        val notifHelper = notificationHelper
+        val appContext = applicationContext
+        releaseScope.launch {
+            activeSession.release()
 
-        // If the user has enabled post-recording file actions, show a notification with options.
-        if (appPreferences.isPostRecordingFileActionsNotificationEnabled()) {
-            activeSession.currentRecordingUri?.let { filePathUri ->
-                activeSession.initializationMetadata.let { metadata ->
+            // If the user has enabled post-recording file actions, show a notification with options.
+            if (prefs.isPostRecordingFileActionsNotificationEnabled()) {
+                activeSession.currentRecordingUri?.let { filePathUri ->
+                    activeSession.initializationMetadata.let { metadata ->
 
-                    // Ensure the file was written and exists
-                    val docFile = DocumentFile.fromSingleUri(applicationContext, filePathUri)
-                    if (docFile != null && docFile.exists() && docFile.length() > 0) {
-                        AppLogger.d("Showing post-recording notification for user actions.")
+                        // Ensure the file was written and exists
+                        val docFile = DocumentFile.fromSingleUri(appContext, filePathUri)
+                        if (docFile != null && docFile.exists() && docFile.length() > 0) {
+                            AppLogger.d("Showing post-recording notification for user actions.")
 
-                        notificationHelper.showPostCallNotification(
-                            filePathUri,
-                            metadata
-                        )
+                            notifHelper.showPostCallNotification(
+                                filePathUri,
+                                metadata
+                            )
+                        }
                     }
                 }
             }
+
+            AppLogger.i("Recording session stopped and resources released.")
         }
-
-        _serviceState.update {
-            RecordingServiceState.Standby(null)
-        }
-
-        AppLogger.i("Recording session stopped and resources released. Stopping foreground service.")
-
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf() // Stop the service since the session is over
     }
 
     /**

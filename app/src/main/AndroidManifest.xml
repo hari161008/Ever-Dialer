@@ -2974,6 +2974,1333 @@
             </intent-filter>
         </service>
 
+
+    <activity-alias
+            android:name=".SmsLauncherAliasEverSms_VioletGradient"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever SMS"
+            android:icon="@mipmap/ic_launcher_sms_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_sms_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverSms_BlackGold"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever SMS"
+            android:icon="@mipmap/ic_launcher_sms_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_sms_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverSms_IosGreen"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever SMS"
+            android:icon="@mipmap/ic_launcher_sms_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_sms_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverSms_SamsungBlue"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever SMS"
+            android:icon="@mipmap/ic_launcher_sms_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_sms_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverSms_Sunset"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever SMS"
+            android:icon="@mipmap/ic_launcher_sms_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sms_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverSms_WhiteMinimal"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever SMS"
+            android:icon="@mipmap/ic_launcher_sms_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_sms_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverMessages_VioletGradient"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever Messages"
+            android:icon="@mipmap/ic_launcher_sms_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_sms_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverMessages_BlackGold"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever Messages"
+            android:icon="@mipmap/ic_launcher_sms_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_sms_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverMessages_IosGreen"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever Messages"
+            android:icon="@mipmap/ic_launcher_sms_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_sms_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverMessages_SamsungBlue"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever Messages"
+            android:icon="@mipmap/ic_launcher_sms_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_sms_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverMessages_Sunset"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever Messages"
+            android:icon="@mipmap/ic_launcher_sms_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sms_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasEverMessages_WhiteMinimal"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Ever Messages"
+            android:icon="@mipmap/ic_launcher_sms_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_sms_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasSms_VioletGradient"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="SMS"
+            android:icon="@mipmap/ic_launcher_sms_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_sms_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasSms_BlackGold"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="SMS"
+            android:icon="@mipmap/ic_launcher_sms_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_sms_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasSms_IosGreen"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="SMS"
+            android:icon="@mipmap/ic_launcher_sms_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_sms_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasSms_SamsungBlue"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="SMS"
+            android:icon="@mipmap/ic_launcher_sms_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_sms_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasSms_Sunset"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="SMS"
+            android:icon="@mipmap/ic_launcher_sms_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sms_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasSms_WhiteMinimal"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="SMS"
+            android:icon="@mipmap/ic_launcher_sms_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_sms_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasMessages_VioletGradient"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Messages"
+            android:icon="@mipmap/ic_launcher_sms_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_sms_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasMessages_BlackGold"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Messages"
+            android:icon="@mipmap/ic_launcher_sms_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_sms_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasMessages_IosGreen"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Messages"
+            android:icon="@mipmap/ic_launcher_sms_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_sms_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasMessages_SamsungBlue"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Messages"
+            android:icon="@mipmap/ic_launcher_sms_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_sms_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasMessages_Sunset"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Messages"
+            android:icon="@mipmap/ic_launcher_sms_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sms_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasMessages_WhiteMinimal"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Messages"
+            android:icon="@mipmap/ic_launcher_sms_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_sms_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasChats_VioletGradient"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Chats"
+            android:icon="@mipmap/ic_launcher_sms_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_sms_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasChats_BlackGold"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Chats"
+            android:icon="@mipmap/ic_launcher_sms_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_sms_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasChats_IosGreen"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Chats"
+            android:icon="@mipmap/ic_launcher_sms_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_sms_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasChats_SamsungBlue"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Chats"
+            android:icon="@mipmap/ic_launcher_sms_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_sms_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasChats_Sunset"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Chats"
+            android:icon="@mipmap/ic_launcher_sms_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sms_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".SmsLauncherAliasChats_WhiteMinimal"
+            android:targetActivity=".SmsLauncherEntryActivity"
+            android:label="Chats"
+            android:icon="@mipmap/ic_launcher_sms_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_sms_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasContacts_VioletGradient"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_contacts_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasContacts_BlackGold"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_contacts_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasContacts_IosGreen"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasContacts_SamsungBlue"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasContacts_Sunset"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_sunset"
+            android:roundIcon="@mipmap/ic_launcher_contacts_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasContacts_WhiteMinimal"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_contacts_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_VioletGradient"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_contacts_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_BlackGold"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_contacts_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_IosGreen"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_SamsungBlue"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_Sunset"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_sunset"
+            android:roundIcon="@mipmap/ic_launcher_contacts_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasEverContacts_WhiteMinimal"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Ever Contacts"
+            android:icon="@mipmap/ic_launcher_contacts_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_contacts_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_VioletGradient"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_contacts_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_BlackGold"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_contacts_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_IosGreen"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_SamsungBlue"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_Sunset"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_sunset"
+            android:roundIcon="@mipmap/ic_launcher_contacts_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPhonebook_WhiteMinimal"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Phonebook"
+            android:icon="@mipmap/ic_launcher_contacts_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_contacts_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPeople_VioletGradient"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_contacts_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPeople_BlackGold"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_contacts_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPeople_IosGreen"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPeople_SamsungBlue"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPeople_Sunset"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_sunset"
+            android:roundIcon="@mipmap/ic_launcher_contacts_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasPeople_WhiteMinimal"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="People"
+            android:icon="@mipmap/ic_launcher_contacts_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_contacts_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_VioletGradient"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_contacts_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_BlackGold"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_contacts_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_IosGreen"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_contacts_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_SamsungBlue"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_contacts_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_Sunset"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_sunset"
+            android:roundIcon="@mipmap/ic_launcher_contacts_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".ContactsLauncherAliasAddressBook_WhiteMinimal"
+            android:targetActivity=".ContactsLauncherEntryActivity"
+            android:label="Address Book"
+            android:icon="@mipmap/ic_launcher_contacts_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_contacts_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityVioletGradientIcon"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameCallVioletGradient"
+            android:targetActivity=".MainActivity"
+            android:label="Call"
+            android:icon="@mipmap/ic_launcher_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialVioletGradient"
+            android:targetActivity=".MainActivity"
+            android:label="Dial"
+            android:icon="@mipmap/ic_launcher_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameTruePhoneVioletGradient"
+            android:targetActivity=".MainActivity"
+            android:label="True Phone"
+            android:icon="@mipmap/ic_launcher_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneDialerVioletGradient"
+            android:targetActivity=".MainActivity"
+            android:label="Phone Dialer"
+            android:icon="@mipmap/ic_launcher_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneVioletGradient"
+            android:targetActivity=".MainActivity"
+            android:label="Phone"
+            android:icon="@mipmap/ic_launcher_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialerVioletGradient"
+            android:targetActivity=".MainActivity"
+            android:label="Dialer"
+            android:icon="@mipmap/ic_launcher_violet_gradient"
+            android:roundIcon="@mipmap/ic_launcher_violet_gradient_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityBlackGoldIcon"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameCallBlackGold"
+            android:targetActivity=".MainActivity"
+            android:label="Call"
+            android:icon="@mipmap/ic_launcher_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialBlackGold"
+            android:targetActivity=".MainActivity"
+            android:label="Dial"
+            android:icon="@mipmap/ic_launcher_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameTruePhoneBlackGold"
+            android:targetActivity=".MainActivity"
+            android:label="True Phone"
+            android:icon="@mipmap/ic_launcher_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneDialerBlackGold"
+            android:targetActivity=".MainActivity"
+            android:label="Phone Dialer"
+            android:icon="@mipmap/ic_launcher_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneBlackGold"
+            android:targetActivity=".MainActivity"
+            android:label="Phone"
+            android:icon="@mipmap/ic_launcher_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialerBlackGold"
+            android:targetActivity=".MainActivity"
+            android:label="Dialer"
+            android:icon="@mipmap/ic_launcher_black_gold"
+            android:roundIcon="@mipmap/ic_launcher_black_gold_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityIosGreenIcon"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameCallIosGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Call"
+            android:icon="@mipmap/ic_launcher_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialIosGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Dial"
+            android:icon="@mipmap/ic_launcher_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameTruePhoneIosGreen"
+            android:targetActivity=".MainActivity"
+            android:label="True Phone"
+            android:icon="@mipmap/ic_launcher_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneDialerIosGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Phone Dialer"
+            android:icon="@mipmap/ic_launcher_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneIosGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Phone"
+            android:icon="@mipmap/ic_launcher_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialerIosGreen"
+            android:targetActivity=".MainActivity"
+            android:label="Dialer"
+            android:icon="@mipmap/ic_launcher_ios_green"
+            android:roundIcon="@mipmap/ic_launcher_ios_green_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivitySamsungBlueIcon"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameCallSamsungBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Call"
+            android:icon="@mipmap/ic_launcher_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialSamsungBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Dial"
+            android:icon="@mipmap/ic_launcher_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameTruePhoneSamsungBlue"
+            android:targetActivity=".MainActivity"
+            android:label="True Phone"
+            android:icon="@mipmap/ic_launcher_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneDialerSamsungBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Phone Dialer"
+            android:icon="@mipmap/ic_launcher_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneSamsungBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Phone"
+            android:icon="@mipmap/ic_launcher_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialerSamsungBlue"
+            android:targetActivity=".MainActivity"
+            android:label="Dialer"
+            android:icon="@mipmap/ic_launcher_samsung_blue"
+            android:roundIcon="@mipmap/ic_launcher_samsung_blue_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivitySunsetIcon"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameCallSunset"
+            android:targetActivity=".MainActivity"
+            android:label="Call"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialSunset"
+            android:targetActivity=".MainActivity"
+            android:label="Dial"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameTruePhoneSunset"
+            android:targetActivity=".MainActivity"
+            android:label="True Phone"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneDialerSunset"
+            android:targetActivity=".MainActivity"
+            android:label="Phone Dialer"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneSunset"
+            android:targetActivity=".MainActivity"
+            android:label="Phone"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialerSunset"
+            android:targetActivity=".MainActivity"
+            android:label="Dialer"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityWhiteMinimalIcon"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameCallWhiteMinimal"
+            android:targetActivity=".MainActivity"
+            android:label="Call"
+            android:icon="@mipmap/ic_launcher_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialWhiteMinimal"
+            android:targetActivity=".MainActivity"
+            android:label="Dial"
+            android:icon="@mipmap/ic_launcher_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameTruePhoneWhiteMinimal"
+            android:targetActivity=".MainActivity"
+            android:label="True Phone"
+            android:icon="@mipmap/ic_launcher_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneDialerWhiteMinimal"
+            android:targetActivity=".MainActivity"
+            android:label="Phone Dialer"
+            android:icon="@mipmap/ic_launcher_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNamePhoneWhiteMinimal"
+            android:targetActivity=".MainActivity"
+            android:label="Phone"
+            android:icon="@mipmap/ic_launcher_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    <activity-alias
+            android:name=".MainActivityNameDialerWhiteMinimal"
+            android:targetActivity=".MainActivity"
+            android:label="Dialer"
+            android:icon="@mipmap/ic_launcher_white_minimal"
+            android:roundIcon="@mipmap/ic_launcher_white_minimal_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
 </manifest>

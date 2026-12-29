@@ -917,13 +917,14 @@ fun openLink(context: Context, link: String) {
 
 fun silenceRingingCall(context: Context) {
     RingPriorityController.stopRinging(context)
+    // TelecomManager.silenceRinger() silences only the currently ringing call;
+    // the next incoming call rings normally again. Do NOT also mute the whole
+    // STREAM_RING channel with ADJUST_MUTE: that mutes the phone globally and
+    // stays muted after the call ends (nothing unmuted it), so later calls
+    // never rang.
     try {
         val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
         tm?.silenceRinger()
-    } catch (_: Exception) {}
-    try {
-        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
-        am?.adjustStreamVolume(android.media.AudioManager.STREAM_RING, android.media.AudioManager.ADJUST_MUTE, 0)
     } catch (_: Exception) {}
     try {
         val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
@@ -934,6 +935,30 @@ fun silenceRingingCall(context: Context) {
             context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
         }
         vibrator?.cancel()
+    } catch (_: Exception) {}
+}
+
+/**
+ * Heals a STREAM_RING mute left behind by older versions, whose mute-ringer
+ * button muted the whole ring channel and never unmuted it. Only acts when
+ * the ringer mode is NORMAL (the user expects the phone to ring) yet the
+ * stream mute flag is still set; the user's chosen ring volume, and the
+ * vibrate/silent ringer modes, are never touched. Safe to call on every
+ * call-state transition: it is a no-op when nothing is stuck.
+ */
+fun restoreRingStreamIfMuted(context: Context) {
+    try {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            ?: return
+        if (am.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL &&
+            am.isStreamMute(android.media.AudioManager.STREAM_RING)
+        ) {
+            am.adjustStreamVolume(
+                android.media.AudioManager.STREAM_RING,
+                android.media.AudioManager.ADJUST_UNMUTE,
+                0
+            )
+        }
     } catch (_: Exception) {}
 }
 
