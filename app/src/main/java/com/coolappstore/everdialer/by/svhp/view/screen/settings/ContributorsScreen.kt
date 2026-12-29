@@ -46,7 +46,8 @@ fun ContributorsScreen(
     navigator: DestinationsNavigator
 ) {
     val context = LocalContext.current
-    var socialExpanded by remember { mutableStateOf(false) }
+    var modiprincekrExpanded by remember { mutableStateOf(false) }
+    var alaataheriExpanded by remember { mutableStateOf(false) }
 
     com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
         modifier = Modifier.settingsMotionBlur(),
@@ -71,55 +72,89 @@ fun ContributorsScreen(
 
             item {
                 com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
-                RivoExpressiveCard {
-                    RivoListItem(
-                        headline = "@modiprincekr",
+                    ContributorCard(
+                        handle = "@modiprincekr",
                         supporting = "Co-Developer • UI/UX Architect",
-                        leadingIcon = Icons.Outlined.Code,
                         iconContainerColor = Color(0xFF7C4DFF),
-                        trailingIcon = if (socialExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                        trailingIconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        onClick = { socialExpanded = !socialExpanded }
+                        expanded = modiprincekrExpanded,
+                        onToggleExpand = { modiprincekrExpanded = !modiprincekrExpanded },
+                        socialLinks = listOf(
+                            ContributorSocialLink("Instagram", Icons.Rounded.CameraAlt, "https://instagram.com/modiprincekr"),
+                            ContributorSocialLink("Telegram", Icons.AutoMirrored.Rounded.Send, "https://t.me/modiprincekr"),
+                            ContributorSocialLink("GitHub", Icons.Rounded.Code, "https://github.com/modiprincekr-07")
+                        )
                     )
-
-                    AnimatedVisibility(
-                        visible = socialExpanded,
-                        enter = expandVertically(animationSpec = tween(200, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(160)),
-                        exit = shrinkVertically(animationSpec = tween(150, easing = FastOutLinearInEasing)) + fadeOut(animationSpec = tween(110))
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SocialPlatformPill(
-                                label = "Instagram",
-                                icon = Icons.Rounded.CameraAlt,
-                                url = "https://instagram.com/modiprincekr",
-                                modifier = Modifier.weight(1f)
-                            )
-                            SocialPlatformPill(
-                                label = "Telegram",
-                                icon = Icons.AutoMirrored.Rounded.Send,
-                                url = "https://t.me/modiprincekr",
-                                modifier = Modifier.weight(1f)
-                            )
-                            SocialPlatformPill(
-                                label = "GitHub",
-                                icon = Icons.Rounded.Code,
-                                url = "https://github.com/modiprincekr-07",
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
                 }
+            }
+
+            item {
+                com.coolappstore.everdialer.by.svhp.view.components.RivoScrollAnimatedItem {
+                    ContributorCard(
+                        handle = "@Alaataheri",
+                        supporting = "Contributor",
+                        iconContainerColor = Color(0xFF7C4DFF),
+                        expanded = alaataheriExpanded,
+                        onToggleExpand = { alaataheriExpanded = !alaataheriExpanded },
+                        socialLinks = listOf(
+                            ContributorSocialLink("Telegram", Icons.AutoMirrored.Rounded.Send, "https://t.me/Alaataheri")
+                        )
+                    )
                 }
             }
 
             item {
                 Spacer(modifier = Modifier.height(100.dp))
+            }
+        }
+    }
+}
+
+private data class ContributorSocialLink(
+    val label: String,
+    val icon: ImageVector,
+    val url: String
+)
+
+@Composable
+private fun ContributorCard(
+    handle: String,
+    supporting: String? = null,
+    iconContainerColor: Color,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+    socialLinks: List<ContributorSocialLink>
+) {
+    RivoExpressiveCard {
+        RivoListItem(
+            headline = handle,
+            supporting = supporting,
+            leadingIcon = Icons.Outlined.Code,
+            iconContainerColor = iconContainerColor,
+            trailingIcon = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+            trailingIconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+            onClick = onToggleExpand
+        )
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(animationSpec = tween(200, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(160)),
+            exit = shrinkVertically(animationSpec = tween(150, easing = FastOutLinearInEasing)) + fadeOut(animationSpec = tween(110))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                socialLinks.forEach { link ->
+                    SocialPlatformPill(
+                        label = link.label,
+                        icon = link.icon,
+                        url = link.url,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }
