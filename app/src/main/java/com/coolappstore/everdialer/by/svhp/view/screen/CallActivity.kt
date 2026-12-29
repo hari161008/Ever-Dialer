@@ -1256,8 +1256,8 @@ private fun CallBackgroundLayer(
     config: CallBackgroundConfig,
     photoUri: String?,
     isDark: Boolean,
-    driftX: Float,
-    driftY: Float,
+    driftX: () -> Float,
+    driftY: () -> Float,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -1320,8 +1320,8 @@ private fun CallBackgroundLayer(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            translationX = driftX
-                            translationY = driftY
+                            translationX = driftX()
+                            translationY = driftY()
                             scaleX = 1.4f
                             scaleY = 1.4f
                         }
@@ -2425,8 +2425,11 @@ fun ExpressiveCallScreen(
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "bg")
-    val driftX by infiniteTransition.animateFloat(-35f, 35f, infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Reverse), label = "x")
-    val driftY by infiniteTransition.animateFloat(-25f, 25f, infiniteRepeatable(tween(25000, easing = LinearEasing), RepeatMode.Reverse), label = "y")
+    val driftXState = infiniteTransition.animateFloat(-35f, 35f, infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Reverse), label = "x")
+    val driftYState = infiniteTransition.animateFloat(-25f, 25f, infiniteRepeatable(tween(25000, easing = LinearEasing), RepeatMode.Reverse), label = "y")
+    // Read only inside graphicsLayer; reading the values here recomposed the whole call screen every frame.
+    val driftX = remember(driftXState) { { driftXState.value } }
+    val driftY = remember(driftYState) { { driftYState.value } }
 
     if (showMergeConfirm) {
         AlertDialog(
