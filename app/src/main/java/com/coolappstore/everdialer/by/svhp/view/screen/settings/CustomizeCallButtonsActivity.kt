@@ -121,7 +121,6 @@ private fun CustomizeCallButtonsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(0.55f)
-                    .align(Alignment.CenterHorizontally)
                     .padding(horizontal = 20.dp, vertical = 14.dp)
             ) {
                 Row(

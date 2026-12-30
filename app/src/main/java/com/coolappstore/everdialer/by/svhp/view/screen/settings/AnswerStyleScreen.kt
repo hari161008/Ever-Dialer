@@ -492,7 +492,9 @@ fun AnswerStyleScreen(
                                     }
                                 } else if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_STATIC_BUTTONS) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, bottom = 8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                            .padding(horizontal = 24.dp)
+                                            .padding(bottom = 8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
