@@ -33,6 +33,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -747,6 +748,7 @@ fun RivoSettingsSectionTitle(title: String, modifier: Modifier = Modifier) {
 
 // ─── Expressive Button ─────────────────────────────────────────────────────────
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun RivoExpressiveButton(
     onClick: () -> Unit,
@@ -757,7 +759,8 @@ fun RivoExpressiveButton(
     size: Dp = 64.dp,
     iconSize: Dp = 24.dp,
     modifier: Modifier = Modifier,
-    iconBitmap: androidx.compose.ui.graphics.ImageBitmap? = null
+    iconBitmap: androidx.compose.ui.graphics.ImageBitmap? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -774,13 +777,31 @@ fun RivoExpressiveButton(
     )
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        val btnShape = RoundedCornerShape(cornerRadius)
         Surface(
-            onClick = onClick,
-            modifier = Modifier.size(size).scale(scale),
-            shape = RoundedCornerShape(cornerRadius),
+            modifier = Modifier
+                .size(size)
+                .scale(scale)
+                .clip(btnShape)
+                .then(
+                    if (onLongClick != null) {
+                        Modifier.combinedClickable(
+                            interactionSource = interactionSource,
+                            indication = androidx.compose.foundation.LocalIndication.current,
+                            onClick = onClick,
+                            onLongClick = onLongClick
+                        )
+                    } else {
+                        Modifier.clickable(
+                            interactionSource = interactionSource,
+                            indication = androidx.compose.foundation.LocalIndication.current,
+                            onClick = onClick
+                        )
+                    }
+                ),
+            shape = btnShape,
             color = if (iconBitmap != null) Color.Transparent else containerColor,
             contentColor = contentColor,
-            interactionSource = interactionSource,
             shadowElevation = 0.dp
         ) {
             Box(contentAlignment = Alignment.Center) {

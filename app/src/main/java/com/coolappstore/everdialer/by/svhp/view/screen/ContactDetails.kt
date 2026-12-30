@@ -109,7 +109,9 @@ import com.coolappstore.everdialer.by.svhp.controller.util.getPhoneAccountForSim
 import com.coolappstore.everdialer.by.svhp.controller.util.placeCallWithSimPreference
 import com.coolappstore.everdialer.by.svhp.controller.util.placeCallWithContactSimPreference
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.filled.Videocam
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.view.components.rememberVideoCallLauncher
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.IconShapeRegistry
 import com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle
 import com.coolappstore.everdialer.by.svhp.controller.util.WHATSAPP_PACKAGES
@@ -386,7 +388,23 @@ fun ContactDetailsScreen(
     val meetInstalled = remember(context) { isGoogleMeetInstalled(context) }
     val truecallerInstalled = remember(context) { isTruecallerInstalled(context) }
     val linkedInInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isLinkedInInstalled(context) }
-    val hasAnySocialApp = whatsAppInstalled || whatsAppBusinessInstalled || telegramInstalled || meetInstalled || truecallerInstalled || true
+    val signalInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.SIGNAL_PACKAGE) }
+    val viberInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.VIBER_PACKAGE) }
+    val skypeInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.SKYPE_PACKAGE) }
+    val wechatInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.WECHAT_PACKAGE) }
+    val lineInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.LINE_PACKAGE) }
+    val imoInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.IMO_PACKAGE) }
+    val zoomInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.ZOOM_PACKAGE) }
+    val discordInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.DISCORD_PACKAGE) }
+    val instagramInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.INSTAGRAM_PACKAGE) }
+    val messengerInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.MESSENGER_PACKAGE) }
+    val snapchatInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.SNAPCHAT_PACKAGE) }
+    val xInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isPackageInstalled(context, com.coolappstore.everdialer.by.svhp.controller.util.X_TWITTER_PACKAGE) }
+
+    val hasAnySocialApp = whatsAppInstalled || whatsAppBusinessInstalled || telegramInstalled || meetInstalled ||
+        truecallerInstalled || signalInstalled || viberInstalled || skypeInstalled || wechatInstalled ||
+        lineInstalled || imoInstalled || zoomInstalled || discordInstalled || instagramInstalled ||
+        messengerInstalled || snapchatInstalled || xInstalled || true
 
     val whatsAppIcon = remember(context, whatsAppInstalled) { if (whatsAppInstalled) getWhatsAppIcon(context) else null }
     val whatsAppBusinessIcon = remember(context, whatsAppBusinessInstalled) { if (whatsAppBusinessInstalled) getWhatsAppBusinessIcon(context) else null }
@@ -394,6 +412,25 @@ fun ContactDetailsScreen(
     val meetIcon = remember(context, meetInstalled) { if (meetInstalled) getGoogleMeetIcon(context) else null }
     val truecallerIcon = remember(context, truecallerInstalled) { if (truecallerInstalled) getTruecallerIcon(context) else null }
     val linkedInIcon = remember(context, linkedInInstalled) { if (linkedInInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getLinkedInIcon(context) else null }
+    val signalIcon = remember(context, signalInstalled) { if (signalInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.SIGNAL_PACKAGE) else null }
+    val viberIcon = remember(context, viberInstalled) { if (viberInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.VIBER_PACKAGE) else null }
+    val skypeIcon = remember(context, skypeInstalled) { if (skypeInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.SKYPE_PACKAGE) else null }
+    val wechatIcon = remember(context, wechatInstalled) { if (wechatInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.WECHAT_PACKAGE) else null }
+    val lineIcon = remember(context, lineInstalled) { if (lineInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.LINE_PACKAGE) else null }
+    val imoIcon = remember(context, imoInstalled) { if (imoInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.IMO_PACKAGE) else null }
+    val zoomIcon = remember(context, zoomInstalled) { if (zoomInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.ZOOM_PACKAGE) else null }
+    val discordIcon = remember(context, discordInstalled) { if (discordInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.DISCORD_PACKAGE) else null }
+    val instagramIcon = remember(context, instagramInstalled) { if (instagramInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.INSTAGRAM_PACKAGE) else null }
+    val messengerIcon = remember(context, messengerInstalled) { if (messengerInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.MESSENGER_PACKAGE) else null }
+    val snapchatIcon = remember(context, snapchatInstalled) { if (snapchatInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.SNAPCHAT_PACKAGE) else null }
+    val xIcon = remember(context, xInstalled) { if (xInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getAppIconCached(context, com.coolappstore.everdialer.by.svhp.controller.util.X_TWITTER_PACKAGE) else null }
+
+    val videoCallLauncher = rememberVideoCallLauncher()
+    val videoCallTarget = contactDefaultNumber
+        ?: contactPhoneNumbers.firstOrNull()
+        ?: phoneNumber?.takeIf { it.isNotBlank() && it != "Unknown" }
+        ?: displayPhone.takeIf { it != "Unknown" }
+        ?: ""
 
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
@@ -422,12 +459,16 @@ fun ContactDetailsScreen(
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CONTACTS,
             listOf("select", "view_contact", "edit_contact", "copy_number", "share_contact", "move_contact", "toggle_favorite", "fake_call", "delete_contact")
         ).filter { it in setOf("copy_number", "share_contact", "move_contact", "delete_contact") }
+        val copyIdx = base.indexOf("copy_number")
         val shareIdx = base.indexOf("share_contact")
         val moveIdx = base.indexOf("move_contact")
         base.toMutableList().apply {
+            if (copyIdx >= 0) add(copyIdx + 1, "video_call") else add(0, "video_call")
+            val adjShareIdx = indexOf("share_contact")
+            val adjMoveIdx = indexOf("move_contact")
             when {
-                shareIdx >= 0 -> add(shareIdx + 1, "search_web")
-                moveIdx >= 0 -> add(moveIdx, "search_web")
+                adjShareIdx >= 0 -> add(adjShareIdx + 1, "search_web")
+                adjMoveIdx >= 0 -> add(adjMoveIdx, "search_web")
                 else -> add("search_web")
             }
         }
@@ -533,13 +574,8 @@ fun ContactDetailsScreen(
     }
 
     fun launchSocialApp(app: String, number: String) {
-        if (app == "truecaller") {
-            val opened = openTruecaller(context, number)
-            if (!opened) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Truecaller isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
-        } else {
-            socialSelectedNumber = number
-            showAppQuickActions = app
-        }
+        socialSelectedNumber = number
+        showAppQuickActions = app
     }
 
     fun chooseSocialApp(app: String) {
@@ -703,48 +739,180 @@ fun ContactDetailsScreen(
             }
         )
     }
-    if (showAppQuickActions != null && socialSelectedNumber != null) {
+    if (showAppQuickActions != null) {
         val app = showAppQuickActions!!
-        val socialPhone = socialSelectedNumber!!
-        val appLabel = when (app) {
-            "whatsapp" -> "WhatsApp"
-            "whatsapp_business" -> "WhatsApp Business"
-            "telegram" -> "Telegram"
-            else -> "Google Meet"
+        val socialPhone = socialSelectedNumber ?: displayPhone
+        val socialQuery = if (displayName.isNotBlank() && displayName != "Unknown") displayName else socialPhone
+        val subtitleText = if (displayName.isNotBlank() && displayName != "Unknown" && socialPhone.isNotBlank() && socialPhone != "Unknown") {
+            "$displayName • $socialPhone"
+        } else {
+            socialQuery
         }
+        val (appLabel, appBitmap) = when (app) {
+            "whatsapp" -> "WhatsApp" to whatsAppIcon
+            "whatsapp_business" -> "WhatsApp Business" to whatsAppBusinessIcon
+            "telegram" -> "Telegram" to telegramIcon
+            "googlemeet" -> "Google Meet" to meetIcon
+            "signal" -> "Signal" to signalIcon
+            "viber" -> "Viber" to viberIcon
+            "skype" -> "Skype" to skypeIcon
+            "wechat" -> "WeChat" to wechatIcon
+            "line" -> "LINE" to lineIcon
+            "imo" -> "imo" to imoIcon
+            "truecaller" -> "Truecaller" to truecallerIcon
+            "linkedin" -> "LinkedIn" to linkedInIcon
+            "discord" -> "Discord" to discordIcon
+            "instagram" -> "Instagram" to instagramIcon
+            "messenger" -> "Messenger" to messengerIcon
+            "snapchat" -> "Snapchat" to snapchatIcon
+            "x" -> "X" to xIcon
+            "zoom" -> "Zoom" to zoomIcon
+            else -> app to null
+        }
+
+        val hasChatAction = app in setOf("whatsapp", "whatsapp_business", "telegram", "signal", "viber", "skype")
+        val hasCallActions = app in setOf("whatsapp", "whatsapp_business", "telegram", "googlemeet", "signal", "viber", "skype", "wechat", "line", "imo")
+        val extraActions = when (app) {
+            "truecaller" -> listOf(
+                com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.Search,
+                    label = "Lookup Number",
+                    subtitle = "Search caller details in Truecaller",
+                    onClick = {
+                        showAppQuickActions = null
+                        openTruecaller(context, socialPhone)
+                    }
+                ),
+                com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.OpenInNew,
+                    label = "Open Truecaller",
+                    subtitle = "Launch the Truecaller app",
+                    onClick = {
+                        showAppQuickActions = null
+                        com.coolappstore.everdialer.by.svhp.controller.util.launchInstalledApp(context, com.coolappstore.everdialer.by.svhp.controller.util.TRUECALLER_PACKAGE)
+                    }
+                )
+            )
+            "linkedin" -> listOf(
+                com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.Search,
+                    label = "Search on LinkedIn",
+                    subtitle = "Find $socialQuery on LinkedIn",
+                    onClick = {
+                        showAppQuickActions = null
+                        com.coolappstore.everdialer.by.svhp.controller.util.openLinkedInSearch(context, socialQuery)
+                    }
+                ),
+                if (linkedInInstalled) com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.OpenInNew,
+                    label = "Open LinkedIn",
+                    subtitle = "Launch the LinkedIn app",
+                    onClick = {
+                        showAppQuickActions = null
+                        com.coolappstore.everdialer.by.svhp.controller.util.launchInstalledApp(context, com.coolappstore.everdialer.by.svhp.controller.util.LINKEDIN_PACKAGE)
+                    }
+                ) else null
+            ).filterNotNull()
+            "instagram" -> listOf(
+                com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.OpenInNew,
+                    label = "Open Instagram",
+                    subtitle = "Launch Instagram",
+                    onClick = {
+                        showAppQuickActions = null
+                        com.coolappstore.everdialer.by.svhp.controller.util.launchInstalledApp(context, com.coolappstore.everdialer.by.svhp.controller.util.INSTAGRAM_PACKAGE)
+                    }
+                ),
+                com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.Search,
+                    label = "Search Profile",
+                    subtitle = "Search $socialQuery on Instagram",
+                    onClick = {
+                        showAppQuickActions = null
+                        com.coolappstore.everdialer.by.svhp.controller.util.openWebUrl(context, "https://www.instagram.com/${Uri.encode(socialQuery.replace(" ", ""))}/")
+                    }
+                )
+            )
+            "x" -> listOf(
+                com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.OpenInNew,
+                    label = "Open X",
+                    subtitle = "Launch X",
+                    onClick = {
+                        showAppQuickActions = null
+                        com.coolappstore.everdialer.by.svhp.controller.util.launchInstalledApp(context, com.coolappstore.everdialer.by.svhp.controller.util.X_TWITTER_PACKAGE)
+                    }
+                ),
+                com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                    icon = Icons.Default.Search,
+                    label = "Search on X",
+                    subtitle = "Search $socialQuery on X",
+                    onClick = {
+                        showAppQuickActions = null
+                        com.coolappstore.everdialer.by.svhp.controller.util.openWebUrl(context, "https://x.com/search?q=${Uri.encode(socialQuery)}")
+                    }
+                )
+            )
+            "discord", "messenger", "snapchat", "zoom" -> {
+                val pkg = when (app) {
+                    "discord" -> com.coolappstore.everdialer.by.svhp.controller.util.DISCORD_PACKAGE
+                    "messenger" -> com.coolappstore.everdialer.by.svhp.controller.util.MESSENGER_PACKAGE
+                    "snapchat" -> com.coolappstore.everdialer.by.svhp.controller.util.SNAPCHAT_PACKAGE
+                    else -> com.coolappstore.everdialer.by.svhp.controller.util.ZOOM_PACKAGE
+                }
+                listOf(
+                    com.coolappstore.everdialer.by.svhp.view.components.QuickActionItem(
+                        icon = Icons.Default.OpenInNew,
+                        label = if (app == "zoom") "Start Meeting in Zoom" else "Open $appLabel",
+                        subtitle = "Launch $appLabel",
+                        onClick = {
+                            showAppQuickActions = null
+                            com.coolappstore.everdialer.by.svhp.controller.util.launchInstalledApp(context, pkg)
+                        }
+                    )
+                )
+            }
+            else -> emptyList()
+        }
+
         AppQuickActionsDialog(
             appName = appLabel,
-            onChat = if (app == "googlemeet") null else {
+            appIcon = appBitmap,
+            subtitle = subtitleText,
+            onChat = if (!hasChatAction) null else {
                 {
                     showAppQuickActions = null
                     val opened = when (app) {
                         "whatsapp" -> openWhatsAppChat(context, socialPhone)
                         "whatsapp_business" -> openWhatsAppBusinessChat(context, socialPhone)
-                        else -> openTelegramChat(context, socialPhone)
+                        "telegram" -> openTelegramChat(context, socialPhone)
+                        "signal" -> com.coolappstore.everdialer.by.svhp.controller.util.openSignalChat(context, socialPhone)
+                        "viber" -> com.coolappstore.everdialer.by.svhp.controller.util.openViberChat(context, socialPhone)
+                        else -> com.coolappstore.everdialer.by.svhp.controller.util.openSkypeChat(context, socialPhone)
                     }
                     if (!opened) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
-            onVoiceCall = {
-                showAppQuickActions = null
-                val started = when (app) {
-                    "whatsapp" -> startWhatsAppVoiceCall(context, socialPhone)
-                    "whatsapp_business" -> startWhatsAppBusinessVoiceCall(context, socialPhone)
-                    "telegram" -> startTelegramVoiceCall(context, socialPhone)
-                    else -> startGoogleMeetVoiceCall(context, socialPhone)
+            onVoiceCall = if (!hasCallActions || app in setOf("wechat", "line", "imo")) null else {
+                {
+                    showAppQuickActions = null
+                    val started = when (app) {
+                        "whatsapp" -> startWhatsAppVoiceCall(context, socialPhone)
+                        "whatsapp_business" -> startWhatsAppBusinessVoiceCall(context, socialPhone)
+                        "telegram" -> startTelegramVoiceCall(context, socialPhone)
+                        "googlemeet" -> startGoogleMeetVoiceCall(context, socialPhone)
+                        else -> com.coolappstore.everdialer.by.svhp.controller.util.launchVideoCall(context, app, socialPhone)
+                    }
+                    if (started == false) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
                 }
-                if (!started) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             },
-            onVideoCall = {
-                showAppQuickActions = null
-                val started = when (app) {
-                    "whatsapp" -> startWhatsAppVideoCall(context, socialPhone)
-                    "whatsapp_business" -> startWhatsAppBusinessVideoCall(context, socialPhone)
-                    "telegram" -> startTelegramVideoCall(context, socialPhone)
-                    else -> startGoogleMeetVideoCall(context, socialPhone)
+            onVideoCall = if (!hasCallActions) null else {
+                {
+                    showAppQuickActions = null
+                    com.coolappstore.everdialer.by.svhp.controller.util.launchVideoCall(context, app, socialPhone)
                 }
-                if (!started) android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("$appLabel isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
             },
+            extraActions = extraActions,
             onDismiss = { showAppQuickActions = null }
         )
     }
@@ -1516,6 +1684,20 @@ fun ContactDetailsScreen(
                                             expanded = showCallLongPressMenu,
                                             onDismissRequest = { showCallLongPressMenu = false }
                                         ) {
+                                            RivoDropdownMenuItem(
+                                                text = "Video call",
+                                                icon = Icons.Default.Videocam,
+                                                onClick = {
+                                                    showCallLongPressMenu = false
+                                                    if (videoCallTarget.isNotBlank()) {
+                                                        videoCallLauncher.chooseVideoApp(videoCallTarget, contact?.name)
+                                                    }
+                                                }
+                                            )
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                            )
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
@@ -2276,8 +2458,11 @@ fun ContactDetailsScreen(
                                     if (contact != null && contactInfoActionKeys.isNotEmpty()) {
                                         HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                         Row(
-                                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                            horizontalArrangement = Arrangement.SpaceEvenly
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .horizontalScroll(rememberScrollState())
+                                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
                                         ) {
                                             contactInfoActionKeys.forEach { key ->
                                                 when (key) {
@@ -2286,7 +2471,7 @@ fun ContactDetailsScreen(
                                                         label = "Copy",
                                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                         contentColor = MaterialTheme.colorScheme.onSurface,
-                                                        size = 52.dp,
+                                                        size = 48.dp,
                                                         iconSize = 20.dp,
                                                         onClick = {
                                                             val number = contact.phoneNumbers.firstOrNull() ?: displayPhone
@@ -2295,12 +2480,28 @@ fun ContactDetailsScreen(
                                                             android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                                                         }
                                                     )
+                                                    "video_call" -> if (videoCallTarget.isNotBlank()) {
+                                                        RivoExpressiveButton(
+                                                            icon = Icons.Default.Videocam,
+                                                            label = "Video",
+                                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                                            size = 48.dp,
+                                                            iconSize = 20.dp,
+                                                            onClick = {
+                                                                videoCallLauncher.startVideoCall(videoCallTarget, contact?.name)
+                                                            },
+                                                            onLongClick = {
+                                                                videoCallLauncher.chooseVideoApp(videoCallTarget, contact?.name)
+                                                            }
+                                                        )
+                                                    }
                                                     "share_contact" -> RivoExpressiveButton(
                                                         icon = Icons.Default.Share,
                                                         label = "Share",
                                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                         contentColor = MaterialTheme.colorScheme.onSurface,
-                                                        size = 52.dp,
+                                                        size = 48.dp,
                                                         iconSize = 20.dp,
                                                         onClick = {
                                                             val numbersToShare = if (contactPhoneNumbers.isNotEmpty()) contactPhoneNumbers else contact.phoneNumbers
@@ -2314,10 +2515,10 @@ fun ContactDetailsScreen(
                                                     "search_web" -> if (displayPhone.isNotBlank() && displayPhone != "Unknown") {
                                                         RivoExpressiveButton(
                                                             icon = Icons.Default.Search,
-                                                            label = null,
+                                                            label = "Web",
                                                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                             contentColor = MaterialTheme.colorScheme.onSurface,
-                                                            size = 52.dp,
+                                                            size = 48.dp,
                                                             iconSize = 20.dp,
                                                             onClick = {
                                                                 com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, displayPhone)
@@ -2329,7 +2530,7 @@ fun ContactDetailsScreen(
                                                         label = "Move",
                                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                         contentColor = MaterialTheme.colorScheme.onSurface,
-                                                        size = 52.dp,
+                                                        size = 48.dp,
                                                         iconSize = 20.dp,
                                                         onClick = { showMoveDialog = true }
                                                     )
@@ -2338,7 +2539,7 @@ fun ContactDetailsScreen(
                                                         label = "Delete",
                                                         containerColor = if (isSaturatedActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.errorContainer,
                                                         contentColor = if (isSaturatedActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onErrorContainer,
-                                                        size = 52.dp,
+                                                        size = 48.dp,
                                                         iconSize = 20.dp,
                                                         onClick = { showDeleteConfirm = true }
                                                     )
@@ -2433,10 +2634,111 @@ fun ContactDetailsScreen(
                                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                 contentColor = MaterialTheme.colorScheme.onSurface,
                                                 onClick = {
-                                                    val query = if (displayName.isNotBlank() && displayName != "Unknown") displayName else displayPhone
-                                                    com.coolappstore.everdialer.by.svhp.controller.util.openLinkedInSearch(context, query)
+                                                    showAppQuickActions = "linkedin"
                                                 }
                                             )
+                                            if (signalInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Chat, iconBitmap = signalIcon, label = "Signal", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        chooseSocialApp("signal")
+                                                    }
+                                                )
+                                            }
+                                            if (viberInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Call, iconBitmap = viberIcon, label = "Viber", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        chooseSocialApp("viber")
+                                                    }
+                                                )
+                                            }
+                                            if (skypeInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Videocam, iconBitmap = skypeIcon, label = "Skype", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        chooseSocialApp("skype")
+                                                    }
+                                                )
+                                            }
+                                            if (wechatInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Chat, iconBitmap = wechatIcon, label = "WeChat", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        chooseSocialApp("wechat")
+                                                    }
+                                                )
+                                            }
+                                            if (lineInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Chat, iconBitmap = lineIcon, label = "LINE", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        chooseSocialApp("line")
+                                                    }
+                                                )
+                                            }
+                                            if (imoInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Videocam, iconBitmap = imoIcon, label = "imo", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        if (displayPhone == "Unknown") return@RivoExpressiveButton
+                                                        chooseSocialApp("imo")
+                                                    }
+                                                )
+                                            }
+                                            if (instagramInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Share, iconBitmap = instagramIcon, label = "Instagram", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        showAppQuickActions = "instagram"
+                                                    }
+                                                )
+                                            }
+                                            if (messengerInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Chat, iconBitmap = messengerIcon, label = "Messenger", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        showAppQuickActions = "messenger"
+                                                    }
+                                                )
+                                            }
+                                            if (snapchatInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Chat, iconBitmap = snapchatIcon, label = "Snapchat", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        showAppQuickActions = "snapchat"
+                                                    }
+                                                )
+                                            }
+                                            if (discordInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Chat, iconBitmap = discordIcon, label = "Discord", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        showAppQuickActions = "discord"
+                                                    }
+                                                )
+                                            }
+                                            if (xInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Share, iconBitmap = xIcon, label = "X", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        showAppQuickActions = "x"
+                                                    }
+                                                )
+                                            }
+                                            if (zoomInstalled) {
+                                                RivoExpressiveButton(
+                                                    modifier = Modifier.widthIn(min = 76.dp),
+                                                    icon = Icons.Default.Videocam, iconBitmap = zoomIcon, label = "Zoom", size = 56.dp, iconSize = 22.dp, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, onClick = {
+                                                        showAppQuickActions = "zoom"
+                                                    }
+                                                )
+                                            }
                                         }
                                         if (isScrollable) {
                                             Spacer(Modifier.height(6.dp))

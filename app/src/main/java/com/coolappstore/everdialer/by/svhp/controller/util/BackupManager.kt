@@ -143,7 +143,12 @@ object BackupManager {
                 key.startsWith("call_buttons_") ||
                 key.startsWith("hangup_") ||
                 key.startsWith("ongoing_container_") ||
-                key.startsWith("proximity_")
+                key.startsWith("proximity_") ||
+                key.startsWith("call_log_dialpad_") ||
+                key.startsWith("dialpad_fab_") ||
+                key == PreferenceManager.KEY_INCOMING_ANSWER_STYLE ||
+                key == PreferenceManager.KEY_GHOST_MODE_MAIN_BUTTON ||
+                key == PreferenceManager.KEY_TAB_SHOW_GHOST_MODE
     }
 
     fun isContactGroupKey(key: String): Boolean {

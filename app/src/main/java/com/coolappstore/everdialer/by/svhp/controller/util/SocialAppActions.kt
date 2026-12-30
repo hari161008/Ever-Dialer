@@ -708,3 +708,91 @@ fun searchNumberOnWeb(context: Context, query: String): Boolean {
         }
     }
 }
+
+const val DISCORD_PACKAGE = "com.discord"
+const val INSTAGRAM_PACKAGE = "com.instagram.android"
+const val MESSENGER_PACKAGE = "com.facebook.orca"
+const val SNAPCHAT_PACKAGE = "com.snapchat.android"
+const val X_TWITTER_PACKAGE = "com.twitter.android"
+const val GOOGLE_CHAT_PACKAGE = "com.google.android.apps.dynamite"
+
+fun getAppIconCached(context: Context, pkg: String): ImageBitmap? {
+    if (!isPackageInstalled(context, pkg)) return null
+    return SocialAppCache.getCachedIcon(pkg) {
+        try { drawableToImageBitmap(context.packageManager.getApplicationIcon(pkg)) } catch (_: Exception) { null }
+    }
+}
+
+fun getAppLabelOrFallback(context: Context, pkg: String, fallback: String): String =
+    try {
+        context.packageManager.getApplicationLabel(
+            context.packageManager.getApplicationInfo(pkg, 0)
+        ).toString()
+    } catch (_: Exception) { fallback }
+
+fun launchInstalledApp(context: Context, pkg: String): Boolean = try {
+    val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
+    true
+} catch (_: Exception) { false }
+
+fun openSignalChat(context: Context, phoneNumber: String): Boolean {
+    if (!isPackageInstalled(context, SIGNAL_PACKAGE)) return false
+    val digits = phoneNumber.filter { it.isDigit() || it == '+' }
+    if (digits.isNotEmpty()) {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("sgnl://signal.me/#p/$digits")).apply {
+                    setPackage(SIGNAL_PACKAGE)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            return true
+        } catch (_: Exception) { }
+    }
+    return launchInstalledApp(context, SIGNAL_PACKAGE)
+}
+
+fun openViberChat(context: Context, phoneNumber: String): Boolean {
+    if (!isPackageInstalled(context, VIBER_PACKAGE)) return false
+    val digits = phoneNumber.filter { it.isDigit() }
+    if (digits.isNotEmpty()) {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("viber://chat?number=%2B$digits")).apply {
+                    setPackage(VIBER_PACKAGE)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            return true
+        } catch (_: Exception) { }
+    }
+    return launchInstalledApp(context, VIBER_PACKAGE)
+}
+
+fun openSkypeChat(context: Context, phoneNumber: String): Boolean {
+    if (!isPackageInstalled(context, SKYPE_PACKAGE)) return false
+    val digits = phoneNumber.filter { it.isDigit() }
+    if (digits.isNotEmpty()) {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("skype:+$digits?chat")).apply {
+                    setPackage(SKYPE_PACKAGE)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            return true
+        } catch (_: Exception) { }
+    }
+    return launchInstalledApp(context, SKYPE_PACKAGE)
+}
+
+fun openWebUrl(context: Context, url: String): Boolean = try {
+    context.startActivity(
+        Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    )
+    true
+} catch (_: Exception) { false }

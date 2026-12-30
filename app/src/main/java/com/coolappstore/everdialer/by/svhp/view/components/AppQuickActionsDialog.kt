@@ -3,12 +3,19 @@ package com.coolappstore.everdialer.by.svhp.view.components
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Message
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
@@ -24,17 +31,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.window.DialogProperties
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.PfpShapeRegistry
+import com.coolappstore.everdialer.by.svhp.view.theme.expressive.toPfpShape
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.deduplicatePhoneNumbers
@@ -63,26 +88,60 @@ import com.coolappstore.everdialer.by.svhp.controller.util.startWhatsAppBusiness
 import com.coolappstore.everdialer.by.svhp.controller.util.startWhatsAppVideoCall
 import com.coolappstore.everdialer.by.svhp.controller.util.startWhatsAppVoiceCall
 
+data class QuickActionItem(
+    val icon: ImageVector,
+    val label: String,
+    val subtitle: String? = null,
+    val onClick: () -> Unit
+)
+
 /**
- * Floating popup shown after tapping WhatsApp/Telegram/Google Meet (Contact Info → Social, or the
- * Dialpad's long-press menu), offering the ways to reach the person through that app. [onChat] is
- * null for apps that don't have a chat concept (Google Meet), which hides that row — matching how
- * Google's own Contacts app only offers "Voice call" / "Video call" for Meet.
+ * Material 3 Expressive floating popup shown after tapping a Social app or "Call/Chat Via" entry.
  */
 @Composable
 fun AppQuickActionsDialog(
     appName: String,
+    appIcon: ImageBitmap? = null,
+    subtitle: String? = null,
     onChat: (() -> Unit)? = null,
-    onVoiceCall: () -> Unit,
-    onVideoCall: () -> Unit,
+    onVoiceCall: (() -> Unit)? = null,
+    onVideoCall: (() -> Unit)? = null,
+    extraActions: List<QuickActionItem> = emptyList(),
     onDismiss: () -> Unit
 ) {
     val prefs = koinInject<PreferenceManager>()
     val predictiveBackEnabled = remember { prefs.getBoolean(PreferenceManager.KEY_PREDICTIVE_BACK_GESTURE, true) }
     val backScale = remember { Animatable(1f) }
     val backAlpha = remember { Animatable(1f) }
+    var contentVisible by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    LaunchedEffect(Unit) {
+        contentVisible = true
+    }
+
+    val actions = remember(onChat, onVoiceCall, onVideoCall, extraActions) {
+        buildList {
+            if (onChat != null) {
+                add(QuickActionItem(Icons.AutoMirrored.Filled.Chat, "Chat", "Send a message", onChat))
+            }
+            if (onVoiceCall != null) {
+                add(QuickActionItem(Icons.Default.Call, "Voice Call", "Start an audio call", onVoiceCall))
+            }
+            if (onVideoCall != null) {
+                add(QuickActionItem(Icons.Default.Videocam, "Video Call", "Start a video call", onVideoCall))
+            }
+            addAll(extraActions)
+        }
+    }
+
+    val cardCorner = LocalCardCornerRadius.current.value.coerceAtLeast(20f)
+    val dialogShape = RoundedCornerShape((cardCorner * 1.15f).dp)
+    val heroBadgeShape = remember { PfpShapeRegistry.Clover4.shape }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         com.coolappstore.everdialer.by.svhp.view.theme.ProvideScaledDensity {
             PredictiveBackHandler(enabled = predictiveBackEnabled) { progressFlow ->
                 try {
@@ -98,32 +157,137 @@ fun AppQuickActionsDialog(
                 }
             }
 
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .scale(backScale.value)
-                    .alpha(backAlpha.value)
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text(
-                        appName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
-                    )
-                    if (onChat != null) {
-                        AppQuickActionRow(icon = Icons.AutoMirrored.Filled.Chat, label = "Chat", onClick = onChat)
+                AnimatedVisibility(
+                    visible = contentVisible,
+                    enter = fadeIn(tween(260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))) +
+                        scaleIn(
+                            initialScale = 0.86f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
+                        )
+                ) {
+                    Surface(
+                        shape = dialogShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        tonalElevation = 6.dp,
+                        shadowElevation = 12.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 360.dp)
+                            .scale(backScale.value)
+                            .alpha(backAlpha.value)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            // Expressive Hero Badge + App Name
+                            Box(
+                                modifier = Modifier
+                                    .size(68.dp)
+                                    .clip(heroBadgeShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (appIcon != null) {
+                                    Image(
+                                        bitmap = appIcon,
+                                        contentDescription = appName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(50.dp)
+                                            .clip(CircleShape)
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.Chat,
+                                        contentDescription = appName,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                text = appName,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (!subtitle.isNullOrBlank()) {
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            Spacer(Modifier.height(18.dp))
+
+                            // Staggered Expressive Action Pills
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                actions.forEachIndexed { idx, action ->
+                                    var rowVisible by remember { mutableStateOf(false) }
+                                    LaunchedEffect(Unit) {
+                                        delay(idx * 45L)
+                                        rowVisible = true
+                                    }
+                                    val (badgeBg, badgeFg) = when (idx % 3) {
+                                        0 -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+                                        1 -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+                                        else -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+                                    }
+                                    AnimatedVisibility(
+                                        visible = rowVisible,
+                                        enter = fadeIn(tween(240, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))) +
+                                            slideInVertically(tween(260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))) { it / 2 }
+                                    ) {
+                                        AppQuickActionCard(
+                                            icon = action.icon,
+                                            label = action.label,
+                                            subtitle = action.subtitle,
+                                            badgeContainerColor = badgeBg,
+                                            badgeContentColor = badgeFg,
+                                            onClick = action.onClick
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(Modifier.height(16.dp))
+
+                            FilledTonalButton(
+                                onClick = onDismiss,
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(46.dp)
+                            ) {
+                                Text(
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
                     }
-                    AppQuickActionRow(icon = Icons.Default.Call, label = "Voice Call", onClick = onVoiceCall)
-                    AppQuickActionRow(icon = Icons.Default.Videocam, label = "Video Call", onClick = onVideoCall)
-                    Spacer(Modifier.height(8.dp))
-                    TextButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
-                    ) { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel")) }
                 }
             }
         }
@@ -131,17 +295,84 @@ fun AppQuickActionsDialog(
 }
 
 @Composable
-private fun AppQuickActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Row(
+private fun AppQuickActionCard(
+    icon: ImageVector,
+    label: String,
+    subtitle: String?,
+    badgeContainerColor: Color,
+    badgeContentColor: Color,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.96f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "quickActionCardScale"
+    )
+    val cardShape = RoundedCornerShape(22.dp)
+    Surface(
+        shape = cardShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(cardShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick
+            )
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(16.dp))
-        Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(label), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(badgeContainerColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = badgeContentColor,
+                    modifier = Modifier.size(21.dp)
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr(label),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 }
 
