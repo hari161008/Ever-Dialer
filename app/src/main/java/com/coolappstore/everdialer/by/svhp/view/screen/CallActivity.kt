@@ -26,9 +26,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -5314,6 +5317,7 @@ private enum class CallCalcUnitPair(val fromLabel: String, val toLabel: String, 
     F_TO_C("°F", "°C", { (it - 32.0) * 5.0 / 9.0 })
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CallCalculatorDialog(
     history: List<String>,
@@ -5323,6 +5327,7 @@ private fun CallCalculatorDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var expression by remember { mutableStateOf("") }
     var showHistory by remember { mutableStateOf(false) }
     var mode by remember { mutableStateOf(CallCalcMode.CALC) }
@@ -5347,7 +5352,7 @@ private fun CallCalculatorDialog(
                     val converted = formatCalcDouble(unitPair.convert(num))
                     "${formatCalcDouble(num)} ${unitPair.fromLabel}" to "= $converted ${unitPair.toLabel}"
                 } else {
-                    "0 ${unitPair.fromLabel}" to unitPair.toLabel
+                    "0 ${unitPair.fromLabel}" to null
                 }
             }
         }
@@ -5363,7 +5368,21 @@ private fun CallCalculatorDialog(
     }
 
     fun appendToken(token: String) {
-        expression += token
+        val operators = setOf("+", "-", "×", "÷", "%")
+        if (token in operators) {
+            if (expression.isEmpty() && token != "-") return
+            if (expression.isNotEmpty() && expression.last().toString() in operators) {
+                expression = expression.dropLast(1) + token
+            } else {
+                expression += token
+            }
+        } else if (token == ".") {
+            val lastNumber = expression.split('+', '-', '×', '÷', '%').lastOrNull().orEmpty()
+            if ('.' in lastNumber) return
+            expression += if (lastNumber.isEmpty()) "0." else "."
+        } else {
+            expression += token
+        }
         val res = evaluateCallCalcExpression(expression)
         val line = if (res != null) "$expression = $res" else expression
         onSaveToNote(taggedNote(line), false)
@@ -5396,6 +5415,8 @@ private fun CallCalculatorDialog(
     val cookieShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Cookie9Sided.toShape() }
     val sunnyShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Sunny.toShape() }
     val cloverShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Clover4Leaf.toShape() }
+    val pentagonShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Pentagon.toShape() }
+    val softBurstShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.SoftBurst.toShape() }
     val squircleShape = remember { RoundedCornerShape(20.dp) }
 
     Dialog(
@@ -5430,9 +5451,15 @@ private fun CallCalculatorDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        val badgeRot by animateFloatAsState(
+                            targetValue = if (showHistory) 45f else 0f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                            label = "calcBadgeRot"
+                        )
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
+                                .graphicsLayer { rotationZ = badgeRot }
                                 .clip(cookieShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
@@ -5451,10 +5478,17 @@ private fun CallCalculatorDialog(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (showHistory && history.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AnimatedVisibility(
+                            visible = showHistory && history.isNotEmpty(),
+                            enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.8f),
+                            exit = fadeOut(tween(140)) + scaleOut(targetScale = 0.8f)
+                        ) {
                             Surface(
-                                onClick = onClearHistory,
+                                onClick = {
+                                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                    onClearHistory()
+                                },
                                 shape = cookieShape,
                                 color = MaterialTheme.colorScheme.errorContainer,
                                 modifier = Modifier.size(38.dp)
@@ -5469,17 +5503,30 @@ private fun CallCalculatorDialog(
                                 }
                             }
                         }
+                        val historyBg by animateColorAsState(
+                            targetValue = if (showHistory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+                            animationSpec = tween(220),
+                            label = "histBg"
+                        )
+                        val historyFg by animateColorAsState(
+                            targetValue = if (showHistory) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            animationSpec = tween(220),
+                            label = "histFg"
+                        )
                         Surface(
-                            onClick = { showHistory = !showHistory },
+                            onClick = {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                showHistory = !showHistory
+                            },
                             shape = cookieShape,
-                            color = if (showHistory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+                            color = historyBg,
                             modifier = Modifier.size(38.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.History,
                                     contentDescription = "History",
-                                    tint = if (showHistory) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = historyFg,
                                     modifier = Modifier.size(19.dp)
                                 )
                             }
@@ -5508,343 +5555,481 @@ private fun CallCalculatorDialog(
                     }
                 }
 
-                // Minimal single-row mode pill bar (Calc, Tip/Tax, Units)
-                if (!showHistory) {
-                    Row(
+                // Symmetrical single-row mode pill bar with fluid sliding indicator
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .padding(4.dp)
+                ) {
+                    val modes = CallCalcMode.entries
+                    val tabWidth = maxWidth / modes.size
+                    val indicatorOffset by animateDpAsState(
+                        targetValue = tabWidth * modes.indexOf(mode),
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+                        label = "calcPillIndicator"
+                    )
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .offset(x = indicatorOffset)
+                            .width(tabWidth)
+                            .fillMaxHeight()
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                            .padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CallCalcMode.entries.forEach { m ->
+                        modes.forEach { m ->
                             val selected = mode == m
-                            Surface(
-                                onClick = { mode = m },
-                                shape = CircleShape,
-                                color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                modifier = Modifier.weight(1f)
+                            val labelColor by animateColorAsState(
+                                targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                animationSpec = tween(200),
+                                label = "calcPillText"
+                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) {
+                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                        mode = m
+                                        if (showHistory) showHistory = false
+                                    }
                             ) {
                                 Text(
                                     text = m.label,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                    modifier = Modifier.padding(vertical = 8.dp)
+                                    color = labelColor,
+                                    maxLines = 1
                                 )
                             }
                         }
                     }
                 }
 
-                // Expressive Display (tap result to copy)
+                // Fixed-height Display (never resizes calculator when typing)
+                val exprScroll = rememberScrollState()
+                LaunchedEffect(modeOutput.first) {
+                    exprScroll.animateScrollTo(exprScroll.maxValue)
+                }
                 Surface(
                     shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(112.dp)
                 ) {
                     Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        horizontalAlignment = Alignment.End
+                            .fillMaxSize()
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = modeOutput.first,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val resultLine = modeOutput.second
-                        if (!resultLine.isNullOrBlank()) {
-                            Spacer(Modifier.height(6.dp))
-                            Surface(
-                                onClick = {
-                                    val cleanCopy = resultLine.removePrefix("= ").trim()
-                                    if (cleanCopy.isNotEmpty()) copyText(cleanCopy)
-                                },
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(exprScroll),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            Text(
+                                text = modeOutput.first,
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        Box(
+                            modifier = Modifier.height(34.dp),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            val resultLine = modeOutput.second
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = !resultLine.isNullOrBlank(),
+                                enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.9f),
+                                exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.9f)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                                ) {
-                                    Text(
-                                        text = resultLine,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        maxLines = 1
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = "Copy result",
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(14.dp)
-                                    )
+                                if (!resultLine.isNullOrBlank()) {
+                                    Surface(
+                                        onClick = {
+                                            val cleanCopy = resultLine.removePrefix("= ").trim()
+                                            if (cleanCopy.isNotEmpty()) copyText(cleanCopy)
+                                        },
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                        ) {
+                                            Text(
+                                                text = resultLine,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                maxLines = 1
+                                            )
+                                            Icon(
+                                                imageVector = Icons.Default.ContentCopy,
+                                                contentDescription = "Copy result",
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
 
-                if (showHistory) {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(290.dp)
-                    ) {
-                        if (history.isEmpty()) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No calculations yet"),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize().padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                items(history) { item ->
-                                    Surface(
-                                        onClick = {
-                                            expression = item.substringBefore(" =").substringBefore(" (").trim()
-                                            showHistory = false
-                                        },
-                                        shape = RoundedCornerShape(16.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(
-                                            text = item,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    // Contextual minimal 1-row quick bar per mode
-                    when (mode) {
-                        CallCalcMode.CALC -> {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf("Quote", "Total", "Price").forEach { tag ->
-                                    val selected = noteTag == tag
-                                    Surface(
-                                        onClick = { noteTag = if (selected) "" else tag },
-                                        shape = CircleShape,
-                                        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(
-                                            text = if (selected) "✓ $tag" else "#$tag",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                            modifier = Modifier.padding(vertical = 7.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        CallCalcMode.TAX -> {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                listOf(5.0 to "+5%", 10.0 to "+10%", 18.0 to "+18%", -10.0 to "-10%", -20.0 to "-20%").forEach { (pct, label) ->
-                                    Surface(
-                                        onClick = { applyPercentDelta(pct) },
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                            modifier = Modifier.padding(vertical = 7.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        CallCalcMode.UNITS -> {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf(
-                                    CallCalcUnitPair.KM_TO_MI to "km↔mi",
-                                    CallCalcUnitPair.KG_TO_LB to "kg↔lb",
-                                    CallCalcUnitPair.C_TO_F to "°C↔°F"
-                                ).forEach { (pair, label) ->
-                                    val isCurrent = unitPair == pair ||
-                                        (pair == CallCalcUnitPair.KM_TO_MI && unitPair == CallCalcUnitPair.MI_TO_KM) ||
-                                        (pair == CallCalcUnitPair.KG_TO_LB && unitPair == CallCalcUnitPair.LB_TO_KG) ||
-                                        (pair == CallCalcUnitPair.C_TO_F && unitPair == CallCalcUnitPair.F_TO_C)
-                                    Surface(
-                                        onClick = {
-                                            unitPair = when (unitPair) {
-                                                CallCalcUnitPair.KM_TO_MI -> if (pair == CallCalcUnitPair.KM_TO_MI) CallCalcUnitPair.MI_TO_KM else pair
-                                                CallCalcUnitPair.MI_TO_KM -> if (pair == CallCalcUnitPair.KM_TO_MI) CallCalcUnitPair.KM_TO_MI else pair
-                                                CallCalcUnitPair.KG_TO_LB -> if (pair == CallCalcUnitPair.KG_TO_LB) CallCalcUnitPair.LB_TO_KG else pair
-                                                CallCalcUnitPair.LB_TO_KG -> if (pair == CallCalcUnitPair.KG_TO_LB) CallCalcUnitPair.KG_TO_LB else pair
-                                                CallCalcUnitPair.C_TO_F -> if (pair == CallCalcUnitPair.C_TO_F) CallCalcUnitPair.F_TO_C else pair
-                                                CallCalcUnitPair.F_TO_C -> if (pair == CallCalcUnitPair.C_TO_F) CallCalcUnitPair.C_TO_F else pair
-                                            }
-                                            val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull()
-                                            if (num != null) {
-                                                val entry = "${formatCalcDouble(num)} ${unitPair.fromLabel} = ${formatCalcDouble(unitPair.convert(num))} ${unitPair.toLabel}"
-                                                onSaveToNote(taggedNote(entry), true)
-                                            }
-                                        },
-                                        shape = CircleShape,
-                                        color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (isCurrent) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                            modifier = Modifier.padding(vertical = 7.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    val rows = listOf(
-                        listOf("C", "±", "%", "÷"),
-                        listOf("7", "8", "9", "×"),
-                        listOf("4", "5", "6", "-"),
-                        listOf("1", "2", "3", "+"),
-                        listOf(".", "0", "⌫", "=")
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        rows.forEach { row ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                row.forEach { key ->
-                                    val isOperator = key in setOf("÷", "×", "-", "+", "%", "±")
-                                    val isEquals = key == "="
-                                    val isClear = key == "C"
-                                    val isBackspace = key == "⌫"
-                                    val keyShape = when {
-                                        isEquals -> sunnyShape
-                                        isClear -> cookieShape
-                                        isOperator -> cloverShape
-                                        isBackspace -> squircleShape
-                                        else -> squircleShape
-                                    }
-                                    val bg = when {
-                                        isEquals -> MaterialTheme.colorScheme.primary
-                                        isClear -> MaterialTheme.colorScheme.errorContainer
-                                        isOperator -> MaterialTheme.colorScheme.secondaryContainer
-                                        isBackspace -> MaterialTheme.colorScheme.tertiaryContainer
-                                        else -> MaterialTheme.colorScheme.surfaceContainerLow
-                                    }
-                                    val fg = when {
-                                        isEquals -> MaterialTheme.colorScheme.onPrimary
-                                        isClear -> MaterialTheme.colorScheme.onErrorContainer
-                                        isOperator -> MaterialTheme.colorScheme.onSecondaryContainer
-                                        isBackspace -> MaterialTheme.colorScheme.onTertiaryContainer
-                                        else -> MaterialTheme.colorScheme.onSurface
-                                    }
-                                    val keyInteraction = remember { MutableInteractionSource() }
-                                    val keyPressed by keyInteraction.collectIsPressedAsState()
-                                    val keyScale by animateFloatAsState(
-                                        targetValue = if (keyPressed) 0.90f else 1f,
-                                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                        label = "calcKeyScale"
+                // Fixed-height body area so History & Keypad never change dialog height
+                AnimatedContent(
+                    targetState = showHistory,
+                    transitionSpec = {
+                        (fadeIn(tween(220)) + scaleIn(initialScale = 0.96f))
+                            .togetherWith(fadeOut(tween(160)) + scaleOut(targetScale = 0.96f))
+                    },
+                    label = "calcBodySwitch",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(396.dp)
+                ) { isHistoryPage ->
+                    if (isHistoryPage) {
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            if (history.isEmpty()) {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No calculations yet"),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Surface(
-                                        onClick = {
-                                            when (key) {
-                                                "C" -> {
-                                                    expression = ""
-                                                    onSaveToNote("", true)
-                                                }
-                                                "±" -> toggleSign()
-                                                "⌫" -> if (expression.isNotEmpty()) {
-                                                    expression = expression.dropLast(1)
-                                                    val res = evaluateCallCalcExpression(expression)
-                                                    if (expression.isNotEmpty()) {
-                                                        onSaveToNote(taggedNote(if (res != null) "$expression = $res" else expression), false)
+                                }
+                            } else {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize().padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(history) { item ->
+                                        Surface(
+                                            onClick = {
+                                                expression = item.substringBefore(" =").substringBefore(" (").trim()
+                                                showHistory = false
+                                            },
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(
+                                                text = item,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            // Contextual minimal 1-row quick bar per mode with fluid transition
+                            AnimatedContent(
+                                targetState = mode,
+                                transitionSpec = {
+                                    (fadeIn(tween(180)) + slideInVertically { it / 3 })
+                                        .togetherWith(fadeOut(tween(140)) + slideOutVertically { -it / 3 })
+                                },
+                                label = "calcModeBar",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(34.dp)
+                            ) { activeMode ->
+                                when (activeMode) {
+                                    CallCalcMode.CALC -> {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            listOf("Quote", "Total", "Price").forEach { tag ->
+                                                val selected = noteTag == tag
+                                                val chipBg by animateColorAsState(
+                                                    targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                                    animationSpec = tween(180),
+                                                    label = "tagBg"
+                                                )
+                                                Surface(
+                                                    onClick = {
+                                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                                        noteTag = if (selected) "" else tag
+                                                    },
+                                                    shape = CircleShape,
+                                                    color = chipBg,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .fillMaxHeight()
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Text(
+                                                            text = if (selected) "✓ $tag" else "#$tag",
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1
+                                                        )
                                                     }
                                                 }
-                                                "=" -> {
-                                                    val entry = when (mode) {
-                                                        CallCalcMode.UNITS -> {
-                                                            val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull()
-                                                            if (num != null) "${formatCalcDouble(num)} ${unitPair.fromLabel} = ${formatCalcDouble(unitPair.convert(num))} ${unitPair.toLabel}" else null
-                                                        }
-                                                        else -> {
-                                                            val res = evaluateCallCalcExpression(expression)
-                                                            if (res != null && expression.isNotBlank()) {
-                                                                val line = "$expression = $res"
-                                                                expression = res
-                                                                line
-                                                            } else if (expression.isNotBlank()) expression else null
-                                                        }
-                                                    }
-                                                    if (!entry.isNullOrBlank()) {
-                                                        onRecordHistory(entry)
-                                                        onSaveToNote(taggedNote(entry), true)
-                                                    }
-                                                }
-                                                else -> appendToken(key)
                                             }
-                                        },
-                                        shape = keyShape,
-                                        color = bg,
-                                        interactionSource = keyInteraction,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(56.dp)
-                                            .scale(keyScale)
+                                        }
+                                    }
+                                    CallCalcMode.TAX -> {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            listOf(5.0 to "+5%", 10.0 to "+10%", 18.0 to "+18%", -10.0 to "-10%", -20.0 to "-20%").forEach { (pct, label) ->
+                                                Surface(
+                                                    onClick = {
+                                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                                        applyPercentDelta(pct)
+                                                    },
+                                                    shape = CircleShape,
+                                                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .fillMaxHeight()
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Text(
+                                                            text = label,
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                            maxLines = 1
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    CallCalcMode.UNITS -> {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            listOf(
+                                                CallCalcUnitPair.KM_TO_MI to "km↔mi",
+                                                CallCalcUnitPair.KG_TO_LB to "kg↔lb",
+                                                CallCalcUnitPair.C_TO_F to "°C↔°F"
+                                            ).forEach { (pair, label) ->
+                                                val isCurrent = unitPair == pair ||
+                                                    (pair == CallCalcUnitPair.KM_TO_MI && unitPair == CallCalcUnitPair.MI_TO_KM) ||
+                                                    (pair == CallCalcUnitPair.KG_TO_LB && unitPair == CallCalcUnitPair.LB_TO_KG) ||
+                                                    (pair == CallCalcUnitPair.C_TO_F && unitPair == CallCalcUnitPair.F_TO_C)
+                                                Surface(
+                                                    onClick = {
+                                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                                        unitPair = when (unitPair) {
+                                                            CallCalcUnitPair.KM_TO_MI -> if (pair == CallCalcUnitPair.KM_TO_MI) CallCalcUnitPair.MI_TO_KM else pair
+                                                            CallCalcUnitPair.MI_TO_KM -> if (pair == CallCalcUnitPair.KM_TO_MI) CallCalcUnitPair.KM_TO_MI else pair
+                                                            CallCalcUnitPair.KG_TO_LB -> if (pair == CallCalcUnitPair.KG_TO_LB) CallCalcUnitPair.LB_TO_KG else pair
+                                                            CallCalcUnitPair.LB_TO_KG -> if (pair == CallCalcUnitPair.KG_TO_LB) CallCalcUnitPair.KG_TO_LB else pair
+                                                            CallCalcUnitPair.C_TO_F -> if (pair == CallCalcUnitPair.C_TO_F) CallCalcUnitPair.F_TO_C else pair
+                                                            CallCalcUnitPair.F_TO_C -> if (pair == CallCalcUnitPair.C_TO_F) CallCalcUnitPair.C_TO_F else pair
+                                                        }
+                                                        val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull()
+                                                        if (num != null) {
+                                                            val entry = "${formatCalcDouble(num)} ${unitPair.fromLabel} = ${formatCalcDouble(unitPair.convert(num))} ${unitPair.toLabel}"
+                                                            onSaveToNote(taggedNote(entry), true)
+                                                        }
+                                                    },
+                                                    shape = CircleShape,
+                                                    color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .fillMaxHeight()
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Text(
+                                                            text = label,
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = if (isCurrent) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            val rows = listOf(
+                                listOf("C", "±", "%", "÷"),
+                                listOf("7", "8", "9", "×"),
+                                listOf("4", "5", "6", "-"),
+                                listOf("1", "2", "3", "+"),
+                                listOf(".", "0", "⌫", "=")
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                rows.forEach { row ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceEvenly,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            if (isBackspace) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Backspace,
-                                                    contentDescription = "Backspace",
-                                                    tint = fg,
-                                                    modifier = Modifier.size(22.dp)
-                                                )
-                                            } else {
-                                                Text(
-                                                    text = key,
-                                                    style = MaterialTheme.typography.titleLarge,
-                                                    fontWeight = if (isEquals || isClear || isOperator) FontWeight.Bold else FontWeight.SemiBold,
-                                                    color = fg
-                                                )
+                                        row.forEach { key ->
+                                            val isOperator = key in setOf("÷", "×", "-", "+", "%", "±")
+                                            val isEquals = key == "="
+                                            val isClear = key == "C"
+                                            val isBackspace = key == "⌫"
+                                            val keyShape = when {
+                                                isEquals -> sunnyShape
+                                                isClear -> cookieShape
+                                                key == "±" || key == "%" -> pentagonShape
+                                                isOperator -> cloverShape
+                                                isBackspace -> softBurstShape
+                                                else -> squircleShape
+                                            }
+                                            val bg = when {
+                                                isEquals -> MaterialTheme.colorScheme.primary
+                                                isClear -> MaterialTheme.colorScheme.errorContainer
+                                                isOperator -> MaterialTheme.colorScheme.secondaryContainer
+                                                isBackspace -> MaterialTheme.colorScheme.tertiaryContainer
+                                                else -> MaterialTheme.colorScheme.surfaceContainerLow
+                                            }
+                                            val fg = when {
+                                                isEquals -> MaterialTheme.colorScheme.onPrimary
+                                                isClear -> MaterialTheme.colorScheme.onErrorContainer
+                                                isOperator -> MaterialTheme.colorScheme.onSecondaryContainer
+                                                isBackspace -> MaterialTheme.colorScheme.onTertiaryContainer
+                                                else -> MaterialTheme.colorScheme.onSurface
+                                            }
+                                            val keyInteraction = remember { MutableInteractionSource() }
+                                            val keyPressed by keyInteraction.collectIsPressedAsState()
+                                            val keyScale by animateFloatAsState(
+                                                targetValue = if (keyPressed) 0.86f else 1f,
+                                                animationSpec = spring(
+                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                    stiffness = Spring.StiffnessMedium
+                                                ),
+                                                label = "calcKeyScale"
+                                            )
+                                            val keyRot by animateFloatAsState(
+                                                targetValue = if (keyPressed && (isEquals || isClear || isOperator || isBackspace)) 8f else 0f,
+                                                animationSpec = spring(
+                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                    stiffness = Spring.StiffnessMedium
+                                                ),
+                                                label = "calcKeyRot"
+                                            )
+                                            val performKeyClick: () -> Unit = {
+                                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                                when (key) {
+                                                    "C" -> {
+                                                        expression = ""
+                                                        onSaveToNote("", true)
+                                                    }
+                                                    "±" -> toggleSign()
+                                                    "⌫" -> if (expression.isNotEmpty()) {
+                                                        expression = expression.dropLast(1)
+                                                        val res = evaluateCallCalcExpression(expression)
+                                                        if (expression.isNotEmpty()) {
+                                                            onSaveToNote(taggedNote(if (res != null) "$expression = $res" else expression), false)
+                                                        }
+                                                    }
+                                                    "=" -> {
+                                                        val entry = when (mode) {
+                                                            CallCalcMode.UNITS -> {
+                                                                val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull()
+                                                                if (num != null) "${formatCalcDouble(num)} ${unitPair.fromLabel} = ${formatCalcDouble(unitPair.convert(num))} ${unitPair.toLabel}" else null
+                                                            }
+                                                            else -> {
+                                                                val res = evaluateCallCalcExpression(expression)
+                                                                if (res != null && expression.isNotBlank()) {
+                                                                    val line = "$expression = $res"
+                                                                    expression = res
+                                                                    line
+                                                                } else if (expression.isNotBlank()) expression else null
+                                                            }
+                                                        }
+                                                        if (!entry.isNullOrBlank()) {
+                                                            onRecordHistory(entry)
+                                                            onSaveToNote(taggedNote(entry), true)
+                                                        }
+                                                    }
+                                                    else -> appendToken(key)
+                                                }
+                                            }
+                                            Box(
+                                                modifier = Modifier.weight(1f),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Surface(
+                                                    shape = keyShape,
+                                                    color = bg,
+                                                    modifier = Modifier
+                                                        .size(62.dp)
+                                                        .graphicsLayer {
+                                                            scaleX = keyScale
+                                                            scaleY = keyScale
+                                                            rotationZ = keyRot
+                                                        }
+                                                        .clip(keyShape)
+                                                        .combinedClickable(
+                                                            interactionSource = keyInteraction,
+                                                            indication = ripple(),
+                                                            onClick = performKeyClick,
+                                                            onLongClick = if (isBackspace) ({
+                                                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                                                expression = ""
+                                                                onSaveToNote("", true)
+                                                            }) else null
+                                                        )
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        if (isBackspace) {
+                                                            Icon(
+                                                                imageVector = Icons.Default.Backspace,
+                                                                contentDescription = "Backspace",
+                                                                tint = fg,
+                                                                modifier = Modifier.size(22.dp)
+                                                            )
+                                                        } else {
+                                                            Text(
+                                                                text = key,
+                                                                style = MaterialTheme.typography.titleLarge,
+                                                                fontWeight = if (isEquals || isClear || isOperator) FontWeight.Bold else FontWeight.SemiBold,
+                                                                color = fg
+                                                            )
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
