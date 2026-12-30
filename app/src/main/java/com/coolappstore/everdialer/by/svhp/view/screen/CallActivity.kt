@@ -85,6 +85,7 @@ import com.coolappstore.everdialer.by.svhp.view.components.DiagonalSwipeToAnswer
 import com.coolappstore.everdialer.by.svhp.view.components.DirectButtonsAnswer
 import com.coolappstore.everdialer.by.svhp.view.components.DirectNamedButtonsAnswer
 import com.coolappstore.everdialer.by.svhp.view.components.IosSlideToAnswer
+import com.coolappstore.everdialer.by.svhp.view.components.StaticCallButtonsOverlay
 import com.coolappstore.everdialer.by.svhp.controller.util.CallButtonPrefs
 import com.coolappstore.everdialer.by.svhp.controller.util.NoteManager
 import com.coolappstore.everdialer.by.svhp.controller.util.makeCall
@@ -2154,6 +2155,18 @@ fun ExpressiveCallScreen(
     val incomingAnswerStyle = remember(settingsVersion) {
         prefs?.getString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_MODERN) ?: PreferenceManager.ANSWER_STYLE_MODERN
     }
+    val useStaticCallButtons = remember(settingsVersion) {
+        incomingAnswerStyle == PreferenceManager.ANSWER_STYLE_STATIC_BUTTONS ||
+            prefs?.useStaticCallButtons() == true
+    }
+    val staticCallButtonSize = remember(settingsVersion) { prefs?.getStaticCallButtonSizeDp() ?: 72 }
+    val staticCallButtonPositions = remember(settingsVersion) {
+        listOf(
+            (prefs?.getLeftAnswerBtnXPercent() ?: 0.05f) to (prefs?.getLeftAnswerBtnYPercent() ?: 0.80f),
+            (prefs?.getRightAnswerBtnXPercent() ?: 0.75f) to (prefs?.getRightAnswerBtnYPercent() ?: 0.80f),
+            (prefs?.getOngoingEndBtnXPercent() ?: 0.08f) to (prefs?.getOngoingEndBtnYPercent() ?: 0.82f)
+        )
+    }
 
     val isIncomingElementsDark = when (incomingBgConfig.elementsTheme) {
         "light" -> false
@@ -2175,6 +2188,26 @@ fun ExpressiveCallScreen(
         isSaturatedActive -> MaterialTheme.colorScheme.onPrimary
         isIncomingElementsDark -> MaterialTheme.colorScheme.onSurface
         else -> MaterialTheme.colorScheme.onPrimaryContainer
+    }
+    val performStaticAnswer = {
+        if (!isPocketBlocked()) {
+            val answer = {
+                try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (_: Exception) {}
+                handleOngoingUiAfterAnswer(context, prefs)
+            }
+            if (callBiometricUnlocked) {
+                answer()
+            } else {
+                pendingAction = answer
+                showCallBiometricUnlock = true
+            }
+        }
+    }
+    val performStaticEndCall = {
+        if (noteText.isNotBlank() && phoneNumber.isNotEmpty()) {
+            NoteManager.writeNote(context, contactName, phoneNumber, noteText)
+        }
+        try { call.disconnect() } catch (_: Exception) {}
     }
 
     val currentBgLuminance = remember(currentBgConfig, settingsVersion) {
@@ -2769,7 +2802,7 @@ fun ExpressiveCallScreen(
                                         LocalCallIconShapeAnimate provides callIconShapeAnimate
                                     ) {
                                         FeatureButtonsLayout(
-                                            activeButtonIds = if (freeformEnabled) displayedButtonIds + CallButtonPrefs.ID_HANGUP else displayedButtonIds,
+                                            activeButtonIds = if (freeformEnabled && !useStaticCallButtons) displayedButtonIds + CallButtonPrefs.ID_HANGUP else displayedButtonIds,
                                             freeformEnabled = freeformEnabled,
                                             freeformPositions = freeformPositions,
                                             rowSpacing = 16.dp,
@@ -2781,7 +2814,7 @@ fun ExpressiveCallScreen(
                                 // by how tall the scrollable content above is, regardless of
                                 // system font/display scale. Hidden in Freeform mode, where Hang
                                 // Up is instead a draggable tile inside FeatureButtonsLayout above.
-                                if (!freeformEnabled) {
+                                if (!freeformEnabled && !useStaticCallButtons) {
                                 Box(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
                                     contentAlignment = Alignment.Center
@@ -2840,6 +2873,7 @@ fun ExpressiveCallScreen(
                             }
                             val onMuteRinger = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) }
                             when (incomingAnswerStyle) {
+                                PreferenceManager.ANSWER_STYLE_STATIC_BUTTONS -> Spacer(Modifier.height(1.dp))
                                 PreferenceManager.ANSWER_STYLE_CLASSIC -> ClassicSwipeToAnswer(
                                     onAnswer = performAnswer,
                                     onDecline = performDecline,
@@ -3176,7 +3210,7 @@ fun ExpressiveCallScreen(
                                     LocalCallIconShapeAnimate provides callIconShapeAnimate
                                 ) {
                                     FeatureButtonsLayout(
-                                        activeButtonIds = if (freeformEnabled) displayedButtonIds + CallButtonPrefs.ID_HANGUP else displayedButtonIds,
+                                        activeButtonIds = if (freeformEnabled && !useStaticCallButtons) displayedButtonIds + CallButtonPrefs.ID_HANGUP else displayedButtonIds,
                                         freeformEnabled = freeformEnabled,
                                         freeformPositions = freeformPositions,
                                         rowSpacing = buttonRowSpacing,
@@ -3184,7 +3218,7 @@ fun ExpressiveCallScreen(
                                     ) { id -> RenderFeatureButton(id) }
                                 }
 
-                                if (!freeformEnabled) {
+                                if (!freeformEnabled && !useStaticCallButtons) {
                                 Spacer(modifier = Modifier.height(hangupSpacing))
 
                                 // ── Hangup Button with configurable width ──────────────
@@ -3283,6 +3317,7 @@ fun ExpressiveCallScreen(
                             }
                             val onMuteRinger = { com.coolappstore.everdialer.by.svhp.controller.util.silenceRingingCall(context) }
                             when (incomingAnswerStyle) {
+                                PreferenceManager.ANSWER_STYLE_STATIC_BUTTONS -> Spacer(Modifier.height(1.dp))
                                 PreferenceManager.ANSWER_STYLE_CLASSIC -> ClassicSwipeToAnswer(
                                     onAnswer = performAnswer,
                                     onDecline = performDecline,
@@ -3352,6 +3387,24 @@ fun ExpressiveCallScreen(
                             }
                         }
                     }
+                    }
+
+                    if (useStaticCallButtons &&
+                        !isCallEnded &&
+                        callState != Call.STATE_SELECT_PHONE_ACCOUNT
+                    ) {
+                        StaticCallButtonsOverlay(
+                            incoming = isIncomingMode,
+                            buttonSize = staticCallButtonSize.dp,
+                            leftAnswerX = staticCallButtonPositions[0].first,
+                            leftAnswerY = staticCallButtonPositions[0].second,
+                            rightAnswerX = staticCallButtonPositions[1].first,
+                            rightAnswerY = staticCallButtonPositions[1].second,
+                            ongoingEndX = staticCallButtonPositions[2].first,
+                            ongoingEndY = staticCallButtonPositions[2].second,
+                            onAnswer = performStaticAnswer,
+                            onEndCall = performStaticEndCall
+                        )
                     }
 
                     // Floating Notes Box centered on screen, adapts to keyboard

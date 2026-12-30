@@ -315,6 +315,12 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity
+            android:name=".view.screen.settings.CustomizeCallButtonsActivity"
+            android:exported="false"
+            android:label="Customize Call Buttons"
+            android:theme="@style/Theme.RivoPhone" />
+
+        <activity
             android:name=".view.screen.CallActivity"
             android:exported="true"
             android:launchMode="singleInstance"

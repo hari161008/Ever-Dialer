@@ -1,0 +1,86 @@
+name: Build and release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Tag name to create or update the release for
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Prepare release signing key
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD_SECRET: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS_SECRET: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD_SECRET: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          STORE_FILE="$RUNNER_TEMP/ever-dialer-release.jks"
+          if [[ -n "$RELEASE_KEYSTORE_BASE64" &&
+                -n "$RELEASE_STORE_PASSWORD_SECRET" &&
+                -n "$RELEASE_KEY_ALIAS_SECRET" &&
+                -n "$RELEASE_KEY_PASSWORD_SECRET" ]]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$STORE_FILE"
+            STORE_PASSWORD="$RELEASE_STORE_PASSWORD_SECRET"
+            KEY_ALIAS="$RELEASE_KEY_ALIAS_SECRET"
+            KEY_PASSWORD="$RELEASE_KEY_PASSWORD_SECRET"
+          else
+            STORE_PASSWORD="$(openssl rand -hex 24)"
+            KEY_ALIAS="ever-dialer-release"
+            KEY_PASSWORD="$STORE_PASSWORD"
+            keytool -genkeypair \
+              -keystore "$STORE_FILE" \
+              -storepass "$STORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Ever Dialer Release, OU=Android, O=Ever Dialer, C=US"
+          fi
+          {
+            echo "RELEASE_STORE_FILE=$STORE_FILE"
+            echo "RELEASE_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed GitHub release APK
+        run: bash gradlew --no-daemon assembleGithubRelease
+
+      - name: Name release APK
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/outputs/apk/github/release/app-github-release.apk"
+          test -f "$APK_PATH"
+          cp "$APK_PATH" "Ever-Dialer-CustomButtons-${RELEASE_TAG}.apk"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: Ever-Dialer-CustomButtons-${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}.apk
