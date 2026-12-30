@@ -407,21 +407,25 @@ open class MainActivity : FragmentActivity() {
                 }
 
                 var globalRotationAngle by remember {
-                    mutableFloatStateOf(((android.os.SystemClock.uptimeMillis() % 14000L) / 14000f) * 360f)
+                    mutableFloatStateOf(rotationAngleAt(android.os.SystemClock.uptimeMillis()))
                 }
-                val rotationAnimEnabled = remember(settingsVer) {
-                    !PreferenceManager.currentAnimationsDisabled &&
-                        prefs.isAnyShapeRotationEnabled()
-                }
-                LaunchedEffect(rotationAnimEnabled) {
-                    if (!rotationAnimEnabled) return@LaunchedEffect
+                // The frame loop runs only while a rotating avatar has read the angle recently.
+                val rotationReads = remember { RotationReads() }
+                LaunchedEffect(rotationReads) {
                     while (true) {
-                        withFrameMillis {
-                            globalRotationAngle = ((android.os.SystemClock.uptimeMillis() % 14000L) / 14000f) * 360f
+                        rotationReads.wakeups.receive()
+                        while (android.os.SystemClock.uptimeMillis() - rotationReads.lastReadMs < ROTATION_IDLE_STOP_MS) {
+                            withFrameMillis { frameMs -> globalRotationAngle = rotationAngleAt(frameMs) }
                         }
                     }
                 }
-                val globalPfpRotationAngle: () -> Float = remember { { globalRotationAngle } }
+                val globalPfpRotationAngle: () -> Float = remember {
+                    {
+                        rotationReads.lastReadMs = android.os.SystemClock.uptimeMillis()
+                        rotationReads.wakeups.trySend(Unit)
+                        globalRotationAngle
+                    }
+                }
 
                 CompositionLocalProvider(
                     com.coolappstore.everdialer.by.svhp.view.theme.expressive.LocalPfpRotationAngle provides globalPfpRotationAngle,
@@ -2284,3 +2288,13 @@ private fun RailVerticalScrollIndicator(
         }
     }
 }
+
+private class RotationReads {
+    var lastReadMs = 0L
+    val wakeups = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+}
+
+private const val ROTATION_PERIOD_MS = 14_000L
+private const val ROTATION_IDLE_STOP_MS = 500L
+
+private fun rotationAngleAt(timeMs: Long) = (timeMs % ROTATION_PERIOD_MS) / ROTATION_PERIOD_MS.toFloat() * 360f

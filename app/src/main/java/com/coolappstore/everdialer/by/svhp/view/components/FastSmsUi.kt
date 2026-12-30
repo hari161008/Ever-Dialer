@@ -7,16 +7,34 @@ import android.provider.Telephony
 import android.telecom.PhoneAccountHandle
 import android.telephony.SubscriptionInfo
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,9 +48,11 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DoneAll
@@ -57,8 +77,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -573,6 +595,8 @@ fun FastChatBubble(
     onCopyClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onDownloadClick: (() -> Unit)? = null,
+    onOpenReactionPicker: () -> Unit = {},
+    onSetReaction: (String?) -> Unit = {},
     prefs: PreferenceManager,
     smsVM: SmsViewModel
 ) {
@@ -605,11 +629,25 @@ fun FastChatBubble(
     }
     val timeColor = textColor.copy(alpha = 0.7f)
 
+    val rowInteractionSource = remember { MutableInteractionSource() }
+    val bubbleInteractionSource = remember { MutableInteractionSource() }
+    val isBubblePressed by bubbleInteractionSource.collectIsPressedAsState()
+    val bubblePressScale by animateFloatAsState(
+        targetValue = if (isBubblePressed) 0.975f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "bubblePressScale"
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (isSelected) Modifier.background(rowBg, rowShape) else Modifier)
             .combinedClickable(
+                interactionSource = rowInteractionSource,
+                indication = null,
                 onClick = { if (isSelectionMode) onBubbleClick() },
                 onLongClick = {
                     if (!isSelectionMode) onOpenMenu() else onBubbleClick()
@@ -650,7 +688,14 @@ fun FastChatBubble(
                 color = bubbleColor,
                 modifier = Modifier
                     .widthIn(max = 300.dp)
+                    .graphicsLayer {
+                        scaleX = bubblePressScale
+                        scaleY = bubblePressScale
+                    }
+                    .clip(bubbleShape)
                     .combinedClickable(
+                        interactionSource = bubbleInteractionSource,
+                        indication = LocalIndication.current,
                         onClick = { if (isSelectionMode) onBubbleClick() },
                         onLongClick = {
                             if (!isSelectionMode) onOpenMenu() else onBubbleClick()
@@ -704,6 +749,7 @@ fun FastChatBubble(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(bottom = 6.dp)
+                                        .clip(mmsImageShape)
                                         .combinedClickable(
                                             onClick = { if (isSelectionMode) onBubbleClick() },
                                             onLongClick = { if (!isSelectionMode) onOpenMenu() else onBubbleClick() }
@@ -788,7 +834,14 @@ fun FastChatBubble(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        if (isPinned) {
+                        AnimatedVisibility(
+                            visible = isPinned,
+                            enter = fadeIn(tween(220)) + scaleIn(
+                                initialScale = 0.5f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+                            ) + expandHorizontally(tween(220)),
+                            exit = fadeOut(tween(180)) + scaleOut(targetScale = 0.5f, animationSpec = tween(180)) + shrinkHorizontally(tween(180))
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.PushPin,
                                 contentDescription = "Pinned",
@@ -796,7 +849,14 @@ fun FastChatBubble(
                                 modifier = Modifier.size(11.dp)
                             )
                         }
-                        if (isStarred) {
+                        AnimatedVisibility(
+                            visible = isStarred,
+                            enter = fadeIn(tween(220)) + scaleIn(
+                                initialScale = 0.5f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+                            ) + expandHorizontally(tween(220)),
+                            exit = fadeOut(tween(180)) + scaleOut(targetScale = 0.5f, animationSpec = tween(180)) + shrinkHorizontally(tween(180))
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = "Starred",
@@ -846,149 +906,283 @@ fun FastChatBubble(
                                 else -> timeColor
                             }
                             val iconSize = if (isDelivered) 14.dp else 13.dp
-                            Icon(
-                                imageVector = iconVector,
-                                contentDescription = when {
-                                    isFailed -> "Failed"
-                                    isSending -> "Sending"
-                                    isDelivered -> "Delivered"
-                                    else -> "Sent"
+                            AnimatedContent(
+                                targetState = Triple(iconVector, iconTint, iconSize),
+                                transitionSpec = {
+                                    (fadeIn(tween(240)) + scaleIn(initialScale = 0.72f, animationSpec = tween(240))) togetherWith
+                                        (fadeOut(tween(160)) + scaleOut(targetScale = 0.72f, animationSpec = tween(160)))
                                 },
-                                tint = iconTint,
-                                modifier = Modifier.size(iconSize)
-                            )
+                                label = "deliveryStatusAnim"
+                            ) { (vec, tint, sz) ->
+                                Icon(
+                                    imageVector = vec,
+                                    contentDescription = when {
+                                        isFailed -> "Failed"
+                                        isSending -> "Sending"
+                                        isDelivered -> "Delivered"
+                                        else -> "Sent"
+                                    },
+                                    tint = tint,
+                                    modifier = Modifier.size(sz)
+                                )
+                            }
                         }
                     }
-                    if (!reactionEmoji.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                            shadowElevation = 1.dp,
-                            modifier = Modifier
-                                .align(if (isOut) Alignment.End else Alignment.Start)
-                                .clickable { prefs.setSmsMessageReaction(message.id, null) }
-                        ) {
-                            Text(
-                                text = reactionEmoji,
-                                fontSize = 14.sp,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
+                    AnimatedVisibility(
+                        visible = !reactionEmoji.isNullOrBlank(),
+                        enter = fadeIn(tween(280, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))) +
+                            scaleIn(
+                                initialScale = 0.35f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessMediumLow
+                                )
+                            ) +
+                            expandVertically(
+                                expandFrom = Alignment.Top,
+                                animationSpec = tween(280, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
+                            ),
+                        exit = fadeOut(tween(200)) +
+                            scaleOut(targetScale = 0.35f, animationSpec = tween(200)) +
+                            shrinkVertically(
+                                shrinkTowards = Alignment.Top,
+                                animationSpec = tween(220)
+                            ),
+                        modifier = Modifier.align(if (isOut) Alignment.End else Alignment.Start)
+                    ) {
+                        val badgeInteraction = remember { MutableInteractionSource() }
+                        val isBadgePressed by badgeInteraction.collectIsPressedAsState()
+                        val badgeScale by animateFloatAsState(
+                            targetValue = if (isBadgePressed) 0.85f else 1f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            ),
+                            label = "reactionBadgeScale"
+                        )
+                        Column {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                                shadowElevation = 1.dp,
+                                modifier = Modifier
+                                    .graphicsLayer {
+                                        scaleX = badgeScale
+                                        scaleY = badgeScale
+                                    }
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        interactionSource = badgeInteraction,
+                                        indication = LocalIndication.current
+                                    ) { onSetReaction(null) }
+                            ) {
+                                AnimatedContent(
+                                    targetState = reactionEmoji.orEmpty(),
+                                    transitionSpec = {
+                                        (fadeIn(tween(260)) + scaleIn(
+                                            initialScale = 0.45f,
+                                            animationSpec = spring(
+                                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                stiffness = Spring.StiffnessMediumLow
+                                            )
+                                        )) togetherWith (fadeOut(tween(150)) + scaleOut(targetScale = 0.55f, animationSpec = tween(150)))
+                                    },
+                                    label = "reactionEmojiContent"
+                                ) { emoji ->
+                                    Text(
+                                        text = emoji,
+                                        fontSize = 14.sp,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            if (isMenuOpen) {
-                val visibleMsgKeys = remember {
-                    ContextMenuPrefs.resolvedKeys(
-                        prefs,
-                        ContextMenuPrefs.SECTION_SMS_CHAT,
-                        listOf("pin_message", "star_message", "select", "copy_text", "delete")
+            val visibleMsgKeys = remember {
+                ContextMenuPrefs.resolvedKeys(
+                    prefs,
+                    ContextMenuPrefs.SECTION_SMS_CHAT,
+                    listOf("pin_message", "star_message", "select", "copy_text", "delete")
+                )
+            }
+            val hasDownloadableAttachments = message.isMms && message.parts.any { !it.uri.isNullOrBlank() }
+            val menuScope = rememberCoroutineScope()
+            RivoDropdownMenu(
+                expanded = isMenuOpen,
+                onDismissRequest = onDismissMenu,
+                slowAnimation = true
+            ) {
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf("❤️", "👍", "😂", "😮", "😢", "🙏").forEach { emoji ->
+                        val isSelectedEmoji = reactionEmoji == emoji
+                        val emojiInteraction = remember { MutableInteractionSource() }
+                        val isPressed by emojiInteraction.collectIsPressedAsState()
+                        val clickPopScale = remember { Animatable(1f) }
+                        val pressScale by animateFloatAsState(
+                            targetValue = if (isPressed) 0.82f else 1f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            ),
+                            label = "emojiPressScale"
+                        )
+                        val emojiBg by animateColorAsState(
+                            targetValue = if (isSelectedEmoji) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                            animationSpec = tween(220),
+                            label = "emojiBg"
+                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = emojiBg,
+                            modifier = Modifier
+                                .size(30.dp)
+                                .graphicsLayer {
+                                    val s = pressScale * clickPopScale.value
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                                .clip(CircleShape)
+                                .clickable(
+                                    interactionSource = emojiInteraction,
+                                    indication = LocalIndication.current
+                                ) {
+                                    menuScope.launch {
+                                        clickPopScale.animateTo(
+                                            1.28f,
+                                            spring(
+                                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                stiffness = Spring.StiffnessMedium
+                                            )
+                                        )
+                                        onSetReaction(if (isSelectedEmoji) null else emoji)
+                                        onDismissMenu()
+                                        clickPopScale.snapTo(1f)
+                                    }
+                                }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(text = emoji, fontSize = 15.sp)
+                            }
+                        }
+                    }
+
+                    // Plus button to open the full emoji selector window
+                    val plusInteraction = remember { MutableInteractionSource() }
+                    val isPlusPressed by plusInteraction.collectIsPressedAsState()
+                    val plusScale by animateFloatAsState(
+                        targetValue = if (isPlusPressed) 0.85f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "plusReactionScale"
+                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier
+                            .size(30.dp)
+                            .graphicsLayer {
+                                scaleX = plusScale
+                                scaleY = plusScale
+                            }
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = plusInteraction,
+                                indication = LocalIndication.current
+                            ) {
+                                onDismissMenu()
+                                onOpenReactionPicker()
+                            }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "More emojis",
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+                    }
+                }
+                androidx.compose.material3.HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 2.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                )
+                if (hasDownloadableAttachments && onDownloadClick != null) {
+                    RivoDropdownMenuItem(
+                        text = "Download",
+                        icon = Icons.Outlined.Download,
+                        iconTint = Color(0xFF4CAF50),
+                        onClick = {
+                            onDismissMenu()
+                            onDownloadClick()
+                        }
                     )
                 }
-                val hasDownloadableAttachments = message.isMms && message.parts.any { !it.uri.isNullOrBlank() }
-                RivoDropdownMenu(
-                    expanded = true,
-                    onDismissRequest = onDismissMenu
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        listOf("❤️", "👍", "😂", "😮", "😢", "🙏").forEach { emoji ->
-                            val isSelectedEmoji = reactionEmoji == emoji
-                            Surface(
-                                shape = CircleShape,
-                                color = if (isSelectedEmoji) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        onDismissMenu()
-                                        prefs.setSmsMessageReaction(
-                                            message.id,
-                                            if (isSelectedEmoji) null else emoji
-                                        )
-                                    }
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(text = emoji, fontSize = 17.sp)
-                                }
-                            }
-                        }
-                    }
-                    androidx.compose.material3.HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 2.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                    )
-                    if (hasDownloadableAttachments && onDownloadClick != null) {
-                        RivoDropdownMenuItem(
-                            text = "Download",
-                            icon = Icons.Outlined.Download,
-                            iconTint = Color(0xFF4CAF50),
+                visibleMsgKeys.forEach { key ->
+                    when (key) {
+                        "pin_message" -> RivoDropdownMenuItem(
+                            text = if (isPinned) "Unpin message" else "Pin message",
+                            icon = Icons.Default.PushPin,
+                            iconTint = Color(0xFFFF9800),
                             onClick = {
                                 onDismissMenu()
-                                onDownloadClick()
+                                prefs.setSmsMessagePinned(message.id, !isPinned)
                             }
                         )
-                    }
-                    visibleMsgKeys.forEach { key ->
-                        when (key) {
-                            "pin_message" -> RivoDropdownMenuItem(
-                                text = if (isPinned) "Unpin message" else "Pin message",
-                                icon = Icons.Default.PushPin,
-                                iconTint = Color(0xFFFF9800),
-                                onClick = {
-                                    onDismissMenu()
-                                    prefs.setSmsMessagePinned(message.id, !isPinned)
-                                }
-                            )
-                            "star_message" -> RivoDropdownMenuItem(
-                                text = if (isStarred) "Unstar message" else "Star message",
-                                icon = if (isStarred) Icons.Default.StarOutline else Icons.Default.Star,
-                                iconTint = Color(0xFFFFB300),
-                                onClick = {
-                                    onDismissMenu()
-                                    prefs.setSmsMessageStarred(message.id, !isStarred)
-                                    smsVM.refreshStarredMessages(prefs.getStarredSmsMessages())
-                                }
-                            )
-                            "select" -> RivoDropdownMenuItem(
-                                text = "Select",
-                                icon = Icons.Default.SelectAll,
-                                iconTint = Color(0xFF2196F3),
-                                onClick = {
-                                    onDismissMenu()
-                                    onSelectClick()
-                                }
-                            )
-                            "copy_text" -> RivoDropdownMenuItem(
-                                text = "Copy text",
-                                icon = Icons.Default.ContentCopy,
-                                iconTint = Color(0xFF009688),
-                                onClick = {
-                                    onDismissMenu()
-                                    onCopyClick()
-                                }
-                            )
-                            "delete" -> RivoDropdownMenuItem(
-                                text = "Delete",
-                                icon = Icons.Outlined.Delete,
-                                iconTint = MaterialTheme.colorScheme.error,
-                                isDestructive = true,
-                                onClick = {
-                                    onDismissMenu()
-                                    onDeleteClick()
-                                }
-                            )
-                        }
+                        "star_message" -> RivoDropdownMenuItem(
+                            text = if (isStarred) "Unstar message" else "Star message",
+                            icon = if (isStarred) Icons.Default.StarOutline else Icons.Default.Star,
+                            iconTint = Color(0xFFFFB300),
+                            onClick = {
+                                onDismissMenu()
+                                prefs.setSmsMessageStarred(message.id, !isStarred)
+                                smsVM.refreshStarredMessages(prefs.getStarredSmsMessages())
+                            }
+                        )
+                        "select" -> RivoDropdownMenuItem(
+                            text = "Select",
+                            icon = Icons.Default.SelectAll,
+                            iconTint = Color(0xFF2196F3),
+                            onClick = {
+                                onDismissMenu()
+                                onSelectClick()
+                            }
+                        )
+                        "copy_text" -> RivoDropdownMenuItem(
+                            text = "Copy text",
+                            icon = Icons.Default.ContentCopy,
+                            iconTint = Color(0xFF009688),
+                            onClick = {
+                                onDismissMenu()
+                                onCopyClick()
+                            }
+                        )
+                        "delete" -> RivoDropdownMenuItem(
+                            text = "Delete",
+                            icon = Icons.Outlined.Delete,
+                            iconTint = MaterialTheme.colorScheme.error,
+                            isDestructive = true,
+                            onClick = {
+                                onDismissMenu()
+                                onDeleteClick()
+                            }
+                        )
                     }
                 }
             }

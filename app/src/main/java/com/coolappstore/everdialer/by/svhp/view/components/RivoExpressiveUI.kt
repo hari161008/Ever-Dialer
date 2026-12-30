@@ -2088,6 +2088,7 @@ fun RivoDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    slowAnimation: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val prefs = koinInject<PreferenceManager>()
@@ -2099,16 +2100,31 @@ fun RivoDropdownMenu(
     val lgDropdownConfig = remember(settingsVer) { prefs.getLiquidGlassConfig(PreferenceManager.KEY_LG_DROPDOWN_MENU) }
     val blurDropdownConfig = remember(settingsVer) { prefs.getBlurConfig(PreferenceManager.KEY_BLUR_DROPDOWN_MENU) }
     var showContent by remember { mutableStateOf(false) }
+    var animateIn by remember { mutableStateOf(false) }
     val animationsDisabled = remember(settingsVer) {
         PreferenceManager.currentAnimationsDisabled || prefs.isAnimationDisabled()
     }
 
     LaunchedEffect(expanded, animationsDisabled) {
-        if (expanded) showContent = true
-        else if (animationsDisabled) showContent = false
+        if (expanded) {
+            showContent = true
+            if (animationsDisabled) {
+                animateIn = true
+            } else {
+                withFrameNanos { }
+                animateIn = true
+            }
+        } else {
+            animateIn = false
+            if (animationsDisabled) showContent = false
+        }
     }
 
     if (showContent) {
+        val enterDuration = if (slowAnimation) 520 else 280
+        val exitDuration = if (slowAnimation) 360 else 200
+        val dimDuration = if (slowAnimation) 520 else 320
+        val smoothEaseOut = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
         Dialog(
             onDismissRequest = onDismissRequest,
             properties = DialogProperties(
@@ -2138,10 +2154,10 @@ fun RivoDropdownMenu(
                 }
 
                 val dimAlpha by animateFloatAsState(
-                    targetValue = if (expanded) 0.45f else 0f,
-                    animationSpec = tween(if (animationsDisabled) 0 else 320),
+                    targetValue = if (animateIn) 0.45f else 0f,
+                    animationSpec = tween(if (animationsDisabled) 0 else dimDuration, easing = smoothEaseOut),
                     label = "dimAlpha",
-                    finishedListener = { if (!expanded) showContent = false }
+                    finishedListener = { if (!expanded && !animateIn) showContent = false }
                 )
 
                 Box(
@@ -2158,23 +2174,27 @@ fun RivoDropdownMenu(
                     contentAlignment = Alignment.Center
                 ) {
                     AnimatedVisibility(
-                        visible = expanded,
+                        visible = animateIn,
                         enter = if (animationsDisabled) EnterTransition.None else (
                             scaleIn(
-                                animationSpec = spring(
-                                    stiffness = Spring.StiffnessLow,
-                                    dampingRatio = Spring.DampingRatioMediumBouncy
-                                ),
-                                initialScale = 0.75f,
+                                animationSpec = if (slowAnimation) {
+                                    tween(durationMillis = enterDuration, easing = smoothEaseOut)
+                                } else {
+                                    spring(
+                                        stiffness = Spring.StiffnessLow,
+                                        dampingRatio = Spring.DampingRatioMediumBouncy
+                                    )
+                                },
+                                initialScale = if (slowAnimation) 0.84f else 0.75f,
                                 transformOrigin = TransformOrigin(0.5f, 0.5f)
-                            ) + fadeIn(tween(280))
+                            ) + fadeIn(tween(enterDuration, easing = smoothEaseOut))
                         ),
                         exit = if (animationsDisabled) ExitTransition.None else (
                             scaleOut(
-                                animationSpec = tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                                targetScale = 0.85f,
+                                animationSpec = tween(exitDuration, easing = smoothEaseOut),
+                                targetScale = 0.86f,
                                 transformOrigin = TransformOrigin(0.5f, 0.5f)
-                            ) + fadeOut(tween(200))
+                            ) + fadeOut(tween(exitDuration, easing = smoothEaseOut))
                         )
                     ) {
                         val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)

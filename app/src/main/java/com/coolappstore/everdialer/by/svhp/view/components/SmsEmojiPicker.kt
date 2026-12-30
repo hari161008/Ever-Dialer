@@ -105,7 +105,8 @@ fun SmsEmojiPicker(
     modifier: Modifier = Modifier,
     isCompactHeight: Boolean = false,
     heightOverride: Dp? = null,
-    onSearchFocusChanged: (Boolean) -> Unit = {}
+    onSearchFocusChanged: (Boolean) -> Unit = {},
+    showBackspace: Boolean = true
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -329,57 +330,59 @@ fun SmsEmojiPicker(
                     }
                 }
 
-                val currentOnBackspace by rememberUpdatedState(onBackspace)
-                val currentHapticsEnabled by rememberUpdatedState(hapticsEnabled)
-                val currentHapticsStrength by rememberUpdatedState(hapticsStrength)
-                val currentHapticsCustom by rememberUpdatedState(hapticsCustom)
-                val backspaceInteractionSource = remember { MutableInteractionSource() }
+                if (showBackspace) {
+                    val currentOnBackspace by rememberUpdatedState(onBackspace)
+                    val currentHapticsEnabled by rememberUpdatedState(hapticsEnabled)
+                    val currentHapticsStrength by rememberUpdatedState(hapticsStrength)
+                    val currentHapticsCustom by rememberUpdatedState(hapticsCustom)
+                    val backspaceInteractionSource = remember { MutableInteractionSource() }
 
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .semantics { role = Role.Button }
-                        .indication(backspaceInteractionSource, LocalIndication.current)
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                val press = PressInteraction.Press(down.position)
-                                val pressEmitJob = scope.launch { backspaceInteractionSource.emit(press) }
-                                val repeatJob = scope.launch {
-                                    if (currentHapticsEnabled) {
-                                        performAppHaptic(context, currentHapticsStrength, currentHapticsCustom)
-                                    }
-                                    currentOnBackspace()
-                                    delay(380L)
-                                    while (isActive) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .semantics { role = Role.Button }
+                            .indication(backspaceInteractionSource, LocalIndication.current)
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    val press = PressInteraction.Press(down.position)
+                                    val pressEmitJob = scope.launch { backspaceInteractionSource.emit(press) }
+                                    val repeatJob = scope.launch {
                                         if (currentHapticsEnabled) {
                                             performAppHaptic(context, currentHapticsStrength, currentHapticsCustom)
                                         }
                                         currentOnBackspace()
-                                        delay(55L)
+                                        delay(380L)
+                                        while (isActive) {
+                                            if (currentHapticsEnabled) {
+                                                performAppHaptic(context, currentHapticsStrength, currentHapticsCustom)
+                                            }
+                                            currentOnBackspace()
+                                            delay(55L)
+                                        }
+                                    }
+                                    val up = waitForUpOrCancellation()
+                                    repeatJob.cancel()
+                                    pressEmitJob.cancel()
+                                    scope.launch {
+                                        backspaceInteractionSource.emit(
+                                            if (up != null) PressInteraction.Release(press) else PressInteraction.Cancel(press)
+                                        )
                                     }
                                 }
-                                val up = waitForUpOrCancellation()
-                                repeatJob.cancel()
-                                pressEmitJob.cancel()
-                                scope.launch {
-                                    backspaceInteractionSource.emit(
-                                        if (up != null) PressInteraction.Release(press) else PressInteraction.Cancel(press)
-                                    )
-                                }
                             }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.Backspace,
+                                contentDescription = tr("Delete"),
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.Backspace,
-                            contentDescription = tr("Delete"),
-                            modifier = Modifier.size(18.dp)
-                        )
                     }
                 }
             }
