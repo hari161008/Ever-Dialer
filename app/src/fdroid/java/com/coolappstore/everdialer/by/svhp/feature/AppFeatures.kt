@@ -6,7 +6,9 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import com.coolappstore.everdialer.by.svhp.modal.data.RecordingItem
 
@@ -342,7 +344,11 @@ object AppFeatures {
         onOpenSettings: () -> Unit,
         onOpenDiagnostics: () -> Unit,
         onOpenLog: () -> Unit,
-        onOpenStats: () -> Unit
+        onOpenStats: () -> Unit,
+        showMainButton: Boolean? = null,
+        onToggleMainButton: ((Boolean) -> Unit)? = null,
+        longPressAction: String? = null,
+        onSelectLongPressAction: ((String) -> Unit)? = null
     ) {
         val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
         val cornerRadius = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current
@@ -357,7 +363,11 @@ object AppFeatures {
             onOpenDiagnostics = onOpenDiagnostics,
             onOpenLog = onOpenLog,
             onOpenStats = onOpenStats,
-            iconStyle = rememberGhostIconStyle()
+            iconStyle = rememberGhostIconStyle(),
+            showMainButton = showMainButton,
+            onToggleMainButton = onToggleMainButton,
+            longPressAction = longPressAction,
+            onSelectLongPressAction = onSelectLongPressAction
         )
     }
 
@@ -479,6 +489,80 @@ object AppFeatures {
             topPadding = topPadding,
             bottomPadding = bottomPadding,
             iconStyle = rememberGhostIconStyle()
+        )
+    }
+
+    fun observeGhostModeOn(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> =
+        com.ghostmode.app.GhostModeGraph.get(context).state.isOn
+
+    fun observeGhostModeBusy(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> =
+        com.ghostmode.app.GhostModeGraph.get(context).controller.isBusy
+
+    fun getGhostModeSimLabel(context: Context): String =
+        when (com.ghostmode.app.GhostModeGraph.get(context).state.simSlotMode.value) {
+            com.ghostmode.app.data.SimSlotMode.ALL -> context.getString(com.ghostmode.app.R.string.sim_all)
+            com.ghostmode.app.data.SimSlotMode.SIM_1 -> "SIM 1"
+            com.ghostmode.app.data.SimSlotMode.SIM_2 -> "SIM 2"
+        }
+
+    fun toggleGhostMode(context: Context) {
+        val appContext = context.applicationContext
+        val graph = com.ghostmode.app.GhostModeGraph.get(appContext)
+        val wasOn = graph.state.isOn.value
+        graph.scope.launch {
+            val outcome = graph.actions.toggle()
+            val messageRes = when (outcome) {
+                is com.ghostmode.app.domain.TurnOutcome.Success -> null
+                is com.ghostmode.app.domain.TurnOutcome.Partial -> when {
+                    wasOn -> com.ghostmode.app.R.string.message_partial_off
+                    outcome.volteForcedOn -> com.ghostmode.app.R.string.message_volte_forced
+                    outcome.imsStillActive -> com.ghostmode.app.R.string.message_ims_still_active
+                    else -> com.ghostmode.app.R.string.message_partial_on
+                }
+                is com.ghostmode.app.domain.TurnOutcome.Failure -> when (outcome.reason) {
+                    com.ghostmode.app.domain.FailureReason.BUSY -> com.ghostmode.app.R.string.message_busy
+                    com.ghostmode.app.domain.FailureReason.NOT_READY -> com.ghostmode.app.R.string.message_not_ready
+                    com.ghostmode.app.domain.FailureReason.NO_PRESET -> com.ghostmode.app.R.string.message_no_preset
+                    com.ghostmode.app.domain.FailureReason.ALL_COMMANDS_FAILED -> com.ghostmode.app.R.string.message_all_failed
+                    com.ghostmode.app.domain.FailureReason.PENDING_RESTORE -> com.ghostmode.app.R.string.message_restore_pending
+                }
+            }
+            if (messageRes != null) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    android.widget.Toast.makeText(appContext, appContext.getString(messageRes), android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun GhostModeIcon(
+        modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+        tint: androidx.compose.ui.graphics.Color
+    ) {
+        androidx.compose.material3.Icon(
+            painter = androidx.compose.ui.res.painterResource(com.ghostmode.app.R.drawable.ic_ghost),
+            contentDescription = "Ghost Mode",
+            tint = tint,
+            modifier = modifier
+        )
+    }
+
+    @Composable
+    fun GhostModeSimPickerSheetHost(onDismiss: () -> Unit) {
+        val vm: com.ghostmode.app.ui.MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+        androidx.compose.runtime.LaunchedEffect(vm) {
+            vm.onResume()
+        }
+        val mode by vm.simSlotMode.collectAsState()
+        val isOn by vm.isOn.collectAsState()
+        val cards by vm.simCards.collectAsState()
+        com.ghostmode.app.ui.SimSheet(
+            current = mode,
+            cards = cards,
+            locked = isOn,
+            onSelect = vm::setSimSlotMode,
+            onDismiss = onDismiss
         )
     }
 }

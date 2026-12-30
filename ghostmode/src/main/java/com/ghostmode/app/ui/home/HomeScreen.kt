@@ -28,10 +28,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,20 +57,26 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Troubleshoot
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.AlarmOff
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.Button
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +98,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -116,7 +125,10 @@ import com.ghostmode.app.ui.components.IconBadge
 import com.ghostmode.app.ui.components.InfoChip
 import com.ghostmode.app.ui.components.LocalGhostCornerRadius
 import com.ghostmode.app.ui.components.ScreenPadding
+import com.ghostmode.app.ui.components.SettingsGroup
+import com.ghostmode.app.ui.components.SettingsRow
 import com.ghostmode.app.ui.components.StatusPill
+import com.ghostmode.app.ui.components.SwitchRow
 import com.ghostmode.app.ui.components.cloverBlobShape
 import com.ghostmode.app.ui.components.ghostCardColor
 import com.ghostmode.app.ui.components.scallopedShape
@@ -127,6 +139,7 @@ import com.ghostmode.app.ui.theme.LocalGhostColors
 import kotlinx.coroutines.delay
 import java.util.Calendar
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     vm: MainViewModel,
@@ -139,7 +152,11 @@ fun HomeScreen(
     onOpenUrl: (String) -> Unit,
     showHeaderTitle: Boolean = true,
     onOpenLog: (() -> Unit)? = null,
-    onOpenSettings: (() -> Unit)? = null
+    onOpenSettings: (() -> Unit)? = null,
+    showMainButton: Boolean? = null,
+    onToggleMainButton: ((Boolean) -> Unit)? = null,
+    longPressAction: String? = null,
+    onSelectLongPressAction: ((String) -> Unit)? = null
 ) {
     val isOn by vm.isOn.collectAsStateWithLifecycle()
     val isBusy by vm.isBusy.collectAsStateWithLifecycle()
@@ -162,6 +179,7 @@ fun HomeScreen(
     val updateState by vm.updateState.collectAsStateWithLifecycle()
     val systemStatus by vm.systemStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var showLongPressPicker by rememberSaveable { mutableStateOf(false) }
 
     val now by produceState(System.currentTimeMillis(), isOn, timerFireAt) {
         while (true) {
@@ -545,6 +563,33 @@ fun HomeScreen(
                 }
             }
         }
+        if (showMainButton != null && onToggleMainButton != null) {
+            SettingsGroup {
+                SwitchRow(
+                    icon = Icons.Outlined.VisibilityOff,
+                    title = stringResource(R.string.home_show_main_button_title),
+                    summary = stringResource(R.string.home_show_main_button_summary),
+                    checked = showMainButton,
+                    iconTint = if (isLight) Color(0xFF6B4FA2) else Color(0xFFD0BCFF),
+                    onCheckedChange = onToggleMainButton
+                )
+                if (longPressAction != null && onSelectLongPressAction != null) {
+                    SettingsRow(
+                        icon = Icons.Outlined.TouchApp,
+                        title = stringResource(R.string.home_long_press_title),
+                        summary = stringResource(
+                            if (longPressAction == "open_page") {
+                                R.string.home_long_press_open_page
+                            } else {
+                                R.string.home_long_press_feature_menu
+                            }
+                        ),
+                        iconTint = if (isLight) Color(0xFF2E6B52) else Color(0xFF8CD9B8),
+                        onClick = { showLongPressPicker = true }
+                    )
+                }
+            }
+        }
         if (showHeaderTitle && onOpenLog != null && onOpenSettings != null) {
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuickTile(
@@ -566,6 +611,58 @@ fun HomeScreen(
             }
         }
         Spacer(Modifier.height(8.dp))
+    }
+
+    if (showLongPressPicker && longPressAction != null && onSelectLongPressAction != null) {
+        val options = listOf(
+            "feature_menu" to (R.string.home_long_press_feature_menu to R.string.home_long_press_feature_menu_desc),
+            "open_page" to (R.string.home_long_press_open_page to R.string.home_long_press_open_page_desc)
+        )
+        ModalBottomSheet(
+            onDismissRequest = { showLongPressPicker = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 24.dp)
+                    .navigationBarsPadding()
+            ) {
+                Text(
+                    stringResource(R.string.home_long_press_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Spacer(Modifier.height(12.dp))
+                options.forEach { (value, labels) ->
+                    val (titleRes, descRes) = labels
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = longPressAction == value,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onSelectLongPressAction(value)
+                                    showLongPressPicker = false
+                                }
+                            )
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = longPressAction == value, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(stringResource(titleRes), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(descRes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -630,6 +727,7 @@ private fun TimerCard(
     onCancel: () -> Unit
 ) {
     val context = LocalContext.current
+    var showLongPressPicker by rememberSaveable { mutableStateOf(false) }
     var showCustomDialog by rememberSaveable { mutableStateOf(false) }
 
     GhostCard(modifier = Modifier.animateContentSize()) {
@@ -696,6 +794,7 @@ private fun CustomTimerDialog(
     onConfirmTimer: (delayMs: Long) -> Unit
 ) {
     val context = LocalContext.current
+    var showLongPressPicker by rememberSaveable { mutableStateOf(false) }
     val defaultCal = remember {
         Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1) }
     }

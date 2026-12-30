@@ -655,6 +655,7 @@ fun RivoExpressiveCard(
     icon: ImageVector? = null,
     shape: androidx.compose.ui.graphics.Shape? = null,
     containerColor: Color? = null,
+    contentHorizontalPadding: Dp = 16.dp,
     trailingContent: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -668,13 +669,15 @@ fun RivoExpressiveCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = contentHorizontalPadding, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (title != null || icon != null || trailingContent != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = (16.dp - contentHorizontalPadding).coerceAtLeast(0.dp) + 4.dp, vertical = 4.dp)
                 ) {
                     if (icon != null) {
                         Icon(

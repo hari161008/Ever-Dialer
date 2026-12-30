@@ -11,13 +11,20 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,7 +38,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -386,59 +402,82 @@ fun PlayPermissionsScreen(
                             )
                         )
                 ) {
-                    // Decorative circles (clean, no blur)
-                    // Large ring top-right
+                    // Decorative expressive shapes with continuous rotation
+                    val bannerTransition = rememberInfiniteTransition(label = "playPermBannerRot")
+                    val rotCw by bannerTransition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = 360f,
+                        animationSpec = infiniteRepeatable(tween(22000, easing = LinearEasing), RepeatMode.Restart),
+                        label = "rotCw"
+                    )
+                    val rotCcw by bannerTransition.animateFloat(
+                        initialValue = 360f,
+                        targetValue = 0f,
+                        animationSpec = infiniteRepeatable(tween(28000, easing = LinearEasing), RepeatMode.Restart),
+                        label = "rotCcw"
+                    )
+                    val cookie9Shape = remember { playScallopShape(9, 0.80f) }
+                    val cloverShape = remember { playScallopShape(4, 0.72f) }
+                    val sunnyShape = remember { playScallopShape(12, 0.82f) }
+
+                    // Large scalloped ring top-right
                     Box(
                         Modifier
                             .size(130.dp)
                             .align(Alignment.TopEnd)
                             .offset(x = 36.dp, y = (-36).dp)
-                            .clip(CircleShape)
-                            .background(onPrimaryCont.copy(alpha = 0.10f))
+                            .graphicsLayer { rotationZ = rotCw }
+                            .clip(sunnyShape)
+                            .background(onPrimaryCont.copy(alpha = 0.11f))
                     )
-                    // Medium circle top-right inner
+                    // Medium cookie top-right inner
                     Box(
                         Modifier
-                            .size(70.dp)
+                            .size(72.dp)
                             .align(Alignment.TopEnd)
                             .offset(x = 10.dp, y = (-4).dp)
-                            .clip(CircleShape)
-                            .background(primary.copy(alpha = 0.16f))
+                            .graphicsLayer { rotationZ = rotCcw }
+                            .clip(cookie9Shape)
+                            .background(primary.copy(alpha = 0.18f))
                     )
-                    // Large ring bottom-left
+                    // Large clover bottom-left
                     Box(
                         Modifier
                             .size(110.dp)
                             .align(Alignment.BottomStart)
                             .offset(x = (-32).dp, y = 32.dp)
-                            .clip(CircleShape)
-                            .background(onPrimaryCont.copy(alpha = 0.09f))
+                            .graphicsLayer { rotationZ = rotCcw }
+                            .clip(cloverShape)
+                            .background(onPrimaryCont.copy(alpha = 0.10f))
                     )
-                    // Small accent circle bottom-left inner
+                    // Small accent cookie bottom-left inner
                     Box(
                         Modifier
                             .size(50.dp)
                             .align(Alignment.BottomStart)
                             .offset(x = (-8).dp, y = 8.dp)
-                            .clip(CircleShape)
-                            .background(primary.copy(alpha = 0.14f))
+                            .graphicsLayer { rotationZ = rotCw }
+                            .clip(cookie9Shape)
+                            .background(primary.copy(alpha = 0.16f))
                     )
-                    // Tiny dot centre-right
+                    // Floating scalloped dot centre-right
                     Box(
                         Modifier
-                            .size(18.dp)
+                            .size(22.dp)
                             .align(Alignment.CenterEnd)
                             .offset(x = (-28).dp, y = (-20).dp)
-                            .clip(CircleShape)
-                            .background(onPrimaryCont.copy(alpha = 0.22f))
+                            .graphicsLayer { rotationZ = rotCw }
+                            .clip(cookie9Shape)
+                            .background(onPrimaryCont.copy(alpha = 0.24f))
                     )
-                    // Tiny dot top-left
+                    // Floating scalloped dot top-left
                     Box(
                         Modifier
-                            .size(12.dp)
+                            .size(16.dp)
                             .offset(x = 28.dp, y = 32.dp)
-                            .clip(CircleShape)
-                            .background(onPrimaryCont.copy(alpha = 0.18f))
+                            .graphicsLayer { rotationZ = rotCcw }
+                            .clip(cloverShape)
+                            .background(onPrimaryCont.copy(alpha = 0.20f))
                     )
 
                     // Skip button in header
@@ -468,12 +507,12 @@ fun PlayPermissionsScreen(
                             .padding(horizontal = 24.dp, vertical = 20.dp),
                         verticalArrangement = Arrangement.Bottom
                     ) {
-                        // Circle icon badge
+                        // Expressive scalloped icon badge
                         Box(
                             modifier = Modifier
                                 .size(50.dp)
-                                .clip(CircleShape)
-                                .background(onPrimaryCont.copy(alpha = 0.18f)),
+                                .clip(cookie9Shape)
+                                .background(onPrimaryCont.copy(alpha = 0.20f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -527,14 +566,13 @@ fun PlayPermissionsScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    LinearProgressIndicator(
-                        progress = { animatedProgress },
+                    PlayWavyProgressIndicator(
+                        progress = animatedProgress,
+                        color = primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(CircleShape),
-                        color = primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                            .height(12.dp)
                     )
                 }
 
@@ -611,45 +649,53 @@ private fun PermissionRow(
     statusOverride: String? = null,
     onClick: () -> Unit
 ) {
-    val primary = MaterialTheme.colorScheme.primary
+    val error = MaterialTheme.colorScheme.error
     val onSurface = MaterialTheme.colorScheme.onSurface
     val onSurfaceVar = MaterialTheme.colorScheme.onSurfaceVariant
+    val isLight = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
+    val grantedAccent = if (isLight) Color(0xFF2E7D32) else Color(0xFF81C784)
+    val grantedContainer = if (isLight) Color(0xFFD9F0DD) else Color(0xFF1D3B22)
+    val grantedBadgeBg = if (isLight) Color(0xFFBBE3C2) else Color(0xFF2B5432)
 
     val bgColor by animateColorAsState(
-        targetValue = if (granted) MaterialTheme.colorScheme.surfaceContainerHigh
-        else Color.Transparent,
+        targetValue = if (granted) grantedContainer
+        else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.28f),
         animationSpec = tween(400),
         label = "bg"
     )
     val iconBgColor by animateColorAsState(
-        targetValue = if (granted) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        targetValue = if (granted) grantedBadgeBg
+        else MaterialTheme.colorScheme.errorContainer,
         animationSpec = tween(400),
         label = "iconBg"
     )
     val iconTint by animateColorAsState(
-        targetValue = if (granted) primary else onSurfaceVar,
+        targetValue = if (granted) grantedAccent else error,
         animationSpec = tween(400),
         label = "iconTint"
     )
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val ampPx = remember(density) { with(density) { 2.5.dp.toPx() } }
+    val rowShape = remember(ampPx) { playWavyPillShape(waves = 8, amplitudePx = ampPx) }
+    val badgeShape = remember { playScallopShape(9, 0.80f) }
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = rowShape,
         color = bgColor,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(rowShape)
             .then(if (!granted) Modifier.clickable { onClick() } else Modifier)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
                     .size(42.dp)
-                    .clip(CircleShape)
+                    .clip(badgeShape)
                     .background(iconBgColor),
                 contentAlignment = Alignment.Center
             ) {
@@ -671,28 +717,118 @@ private fun PermissionRow(
             }
             Surface(
                 shape = CircleShape,
-                color = if (granted) primary.copy(alpha = 0.12f) else onSurface.copy(alpha = 0.08f),
+                color = if (granted) grantedAccent.copy(alpha = 0.16f) else error.copy(alpha = 0.14f),
                 modifier = Modifier.then(if (!granted) Modifier.clickable { onClick() } else Modifier)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
                         imageVector = if (granted) Icons.Filled.CheckCircle else Icons.Outlined.ErrorOutline,
                         contentDescription = null,
-                        tint = if (granted) primary else onSurfaceVar,
-                        modifier = Modifier.size(12.dp)
+                        tint = if (granted) grantedAccent else error,
+                        modifier = Modifier.size(13.dp)
                     )
                     Text(
                         text = statusOverride ?: com.coolappstore.everdialer.by.svhp.controller.util.tr(if (granted) "Granted" else "Required"),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (granted) primary else onSurfaceVar,
+                        color = if (granted) grantedAccent else error,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
+        }
+    }
+}
+
+private fun playScallopShape(lobes: Int, innerRatio: Float): Shape = GenericShape { size, _ ->
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    val maxR = minOf(cx, cy)
+    val steps = lobes * 16
+    for (i in 0..steps) {
+        val t = (i.toFloat() / steps) * (2f * PI.toFloat())
+        val wave = (1f + cos(lobes * t)) * 0.5f
+        val r = maxR * (innerRatio + (1f - innerRatio) * wave)
+        val x = cx + r * cos(t)
+        val y = cy + r * sin(t)
+        if (i == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
+}
+
+private fun playWavyPillShape(waves: Int = 8, amplitudePx: Float): Shape = GenericShape { size, _ ->
+    val w = size.width
+    val h = size.height
+    val r = h / 2f
+    val amp = amplitudePx.coerceAtMost(h * 0.12f)
+    val flatStart = r.coerceAtMost(w * 0.3f)
+    val flatEnd = (w - r).coerceAtLeast(flatStart)
+    val span = (flatEnd - flatStart).coerceAtLeast(1f)
+    val steps = (waves * 10).coerceAtLeast(24)
+
+    moveTo(flatStart, amp)
+    for (i in 1..steps) {
+        val frac = i.toFloat() / steps
+        val x = flatStart + span * frac
+        val y = amp * (1f - cos(frac * waves * 2f * PI.toFloat())) * 0.5f
+        lineTo(x, y)
+    }
+    for (i in 1..16) {
+        val a = -PI.toFloat() / 2f + (i.toFloat() / 16f) * PI.toFloat()
+        lineTo(flatEnd + r * cos(a), h / 2f + (h / 2f - amp) * sin(a))
+    }
+    for (i in 1..steps) {
+        val frac = i.toFloat() / steps
+        val x = flatEnd - span * frac
+        val y = h - amp * (1f - cos(frac * waves * 2f * PI.toFloat())) * 0.5f
+        lineTo(x, y)
+    }
+    for (i in 1..16) {
+        val a = PI.toFloat() / 2f + (i.toFloat() / 16f) * PI.toFloat()
+        lineTo(flatStart + r * cos(a), h / 2f + (h / 2f - amp) * sin(a))
+    }
+    close()
+}
+
+@Composable
+private fun PlayWavyProgressIndicator(
+    progress: Float,
+    color: Color,
+    trackColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val cy = h / 2f
+        val strokeW = 5.dp.toPx()
+        val amp = (h - strokeW) * 0.35f
+        val waves = 9f
+        val steps = 120
+
+        val trackPath = Path()
+        for (i in 0..steps) {
+            val frac = i.toFloat() / steps
+            val x = w * frac
+            val y = cy + amp * sin(frac * waves * 2f * PI.toFloat())
+            if (i == 0) trackPath.moveTo(x, y) else trackPath.lineTo(x, y)
+        }
+        drawPath(trackPath, color = trackColor, style = Stroke(width = strokeW, cap = StrokeCap.Round))
+
+        val clamped = progress.coerceIn(0f, 1f)
+        if (clamped > 0.005f) {
+            val activeSteps = (steps * clamped).toInt().coerceAtLeast(1)
+            val activePath = Path()
+            for (i in 0..activeSteps) {
+                val frac = (i.toFloat() / activeSteps) * clamped
+                val x = w * frac
+                val y = cy + amp * sin(frac * waves * 2f * PI.toFloat())
+                if (i == 0) activePath.moveTo(x, y) else activePath.lineTo(x, y)
+            }
+            drawPath(activePath, color = color, style = Stroke(width = strokeW, cap = StrokeCap.Round))
         }
     }
 }

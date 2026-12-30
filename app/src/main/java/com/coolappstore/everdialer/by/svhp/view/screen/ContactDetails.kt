@@ -385,13 +385,15 @@ fun ContactDetailsScreen(
     val telegramInstalled = remember(context) { isTelegramInstalled(context) }
     val meetInstalled = remember(context) { isGoogleMeetInstalled(context) }
     val truecallerInstalled = remember(context) { isTruecallerInstalled(context) }
-    val hasAnySocialApp = whatsAppInstalled || whatsAppBusinessInstalled || telegramInstalled || meetInstalled || truecallerInstalled
+    val linkedInInstalled = remember(context) { com.coolappstore.everdialer.by.svhp.controller.util.isLinkedInInstalled(context) }
+    val hasAnySocialApp = whatsAppInstalled || whatsAppBusinessInstalled || telegramInstalled || meetInstalled || truecallerInstalled || true
 
     val whatsAppIcon = remember(context, whatsAppInstalled) { if (whatsAppInstalled) getWhatsAppIcon(context) else null }
     val whatsAppBusinessIcon = remember(context, whatsAppBusinessInstalled) { if (whatsAppBusinessInstalled) getWhatsAppBusinessIcon(context) else null }
     val telegramIcon = remember(context, telegramInstalled) { if (telegramInstalled) getTelegramIcon(context) else null }
     val meetIcon = remember(context, meetInstalled) { if (meetInstalled) getGoogleMeetIcon(context) else null }
     val truecallerIcon = remember(context, truecallerInstalled) { if (truecallerInstalled) getTruecallerIcon(context) else null }
+    val linkedInIcon = remember(context, linkedInInstalled) { if (linkedInInstalled) com.coolappstore.everdialer.by.svhp.controller.util.getLinkedInIcon(context) else null }
 
     val isDark = androidx.core.graphics.ColorUtils.calculateLuminance(MaterialTheme.colorScheme.surface.toArgb()) < 0.5
     val isSaturatedActive = remember(settingsVer, isDark) { prefs.isSaturatedForTheme(isDark) }
@@ -415,11 +417,20 @@ fun ContactDetailsScreen(
     }
     val isCustomBgBright = hasCustomBg && customBgLuminance > 0.48f
     val contactInfoActionKeys = remember(settingsVer) {
-        com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+        val base = com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
             prefs,
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CONTACTS,
             listOf("select", "view_contact", "edit_contact", "copy_number", "share_contact", "move_contact", "toggle_favorite", "fake_call", "delete_contact")
         ).filter { it in setOf("copy_number", "share_contact", "move_contact", "delete_contact") }
+        val shareIdx = base.indexOf("share_contact")
+        val moveIdx = base.indexOf("move_contact")
+        base.toMutableList().apply {
+            when {
+                shareIdx >= 0 -> add(shareIdx + 1, "search_web")
+                moveIdx >= 0 -> add(moveIdx, "search_web")
+                else -> add("search_web")
+            }
+        }
     }
 
     val callLogRepo: com.coolappstore.everdialer.by.svhp.modal.`interface`.ICallLogRepository = koinInject()
@@ -1811,6 +1822,15 @@ fun ContactDetailsScreen(
                                                 android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         )
+                                        RivoDropdownMenuItem(
+                                            text = "Search web",
+                                            icon = Icons.Default.Search,
+                                            iconTint = Color(0xFF1976D2),
+                                            onClick = {
+                                                selectedNumberForMenu = null
+                                                com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, menuNum)
+                                            }
+                                        )
                                         if (contact != null) {
                                             RivoDropdownMenuItem(
                                                 text = "Edit contact",
@@ -2291,6 +2311,19 @@ fun ContactDetailsScreen(
                                                             context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
                                                         }
                                                     )
+                                                    "search_web" -> if (displayPhone.isNotBlank() && displayPhone != "Unknown") {
+                                                        RivoExpressiveButton(
+                                                            icon = Icons.Default.Search,
+                                                            label = null,
+                                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                                            size = 52.dp,
+                                                            iconSize = 20.dp,
+                                                            onClick = {
+                                                                com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, displayPhone)
+                                                            }
+                                                        )
+                                                    }
                                                     "move_contact" -> RivoExpressiveButton(
                                                         icon = Icons.Default.DriveFileMove,
                                                         label = "Move",
@@ -2325,15 +2358,23 @@ fun ContactDetailsScreen(
                         if (showSocial && hasAnySocialApp) {
                             item {
                                 RivoScrollAnimatedItem(enabled = isScrollAnimEnabled) {
-                                RivoExpressiveCard(title = "Social", icon = Icons.Default.Share, containerColor = cardBg) {
+                                RivoExpressiveCard(
+                                    title = "Social",
+                                    icon = Icons.Default.Share,
+                                    containerColor = cardBg,
+                                    contentHorizontalPadding = 0.dp
+                                ) {
                                     val socialScrollState = rememberScrollState()
                                     val isScrollable = socialScrollState.maxValue > 0
-                                    Box(modifier = Modifier.fillMaxWidth()) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .horizontalScroll(socialScrollState)
-                                                .padding(vertical = 4.dp),
+                                                .padding(horizontal = 16.dp, vertical = 4.dp),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
@@ -2382,21 +2423,42 @@ fun ContactDetailsScreen(
                                                     }
                                                 )
                                             }
+                                            RivoExpressiveButton(
+                                                modifier = Modifier.widthIn(min = 76.dp),
+                                                icon = Icons.Default.Work,
+                                                iconBitmap = linkedInIcon,
+                                                label = "LinkedIn",
+                                                size = 56.dp,
+                                                iconSize = 22.dp,
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                                onClick = {
+                                                    val query = if (displayName.isNotBlank() && displayName != "Unknown") displayName else displayPhone
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.openLinkedInSearch(context, query)
+                                                }
+                                            )
                                         }
-                                        androidx.compose.animation.AnimatedVisibility(
-                                            visible = isScrollable && socialScrollState.canScrollForward,
-                                            enter = fadeIn(),
-                                            exit = fadeOut(),
-                                            modifier = Modifier
-                                                .align(Alignment.CenterEnd)
-                                                .padding(end = 4.dp)
-                                        ) {
-                                            Surface(
-                                                shape = CircleShape,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                shadowElevation = 3.dp,
-                                                modifier = Modifier.size(7.dp)
-                                            ) {}
+                                        if (isScrollable) {
+                                            Spacer(Modifier.height(6.dp))
+                                            val trackWidth = 48.dp
+                                            val thumbWidth = 18.dp
+                                            val progress = (socialScrollState.value.toFloat() / socialScrollState.maxValue.toFloat()).coerceIn(0f, 1f)
+                                            Box(
+                                                modifier = Modifier
+                                                    .width(trackWidth)
+                                                    .height(4.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .offset(x = (trackWidth - thumbWidth) * progress)
+                                                        .width(thumbWidth)
+                                                        .fillMaxHeight()
+                                                        .clip(CircleShape)
+                                                        .background(MaterialTheme.colorScheme.primary)
+                                                )
+                                            }
                                         }
                                     }
                                 }

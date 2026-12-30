@@ -96,7 +96,11 @@ fun GhostModeHubHostContent(
     onOpenDiagnostics: () -> Unit,
     onOpenLog: () -> Unit,
     onOpenStats: () -> Unit,
-    iconStyle: GhostIconStyle = GhostIconStyle()
+    iconStyle: GhostIconStyle = GhostIconStyle(),
+    showMainButton: Boolean? = null,
+    onToggleMainButton: ((Boolean) -> Unit)? = null,
+    longPressAction: String? = null,
+    onSelectLongPressAction: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -131,7 +135,11 @@ fun GhostModeHubHostContent(
                 onOpenUrl = { url -> openUrlSafely(context, url) },
                 showHeaderTitle = false,
                 onOpenLog = onOpenLog,
-                onOpenSettings = onOpenSettings
+                onOpenSettings = onOpenSettings,
+                showMainButton = showMainButton,
+                onToggleMainButton = onToggleMainButton,
+                longPressAction = longPressAction,
+                onSelectLongPressAction = onSelectLongPressAction
             )
             SnackbarHost(
                 hostState = snackbar,

@@ -59,6 +59,7 @@ fun TabSectionsDialog(
     var tabShowVoicemail  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)) }
     var tabShowGroups     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)) }
     var tabShowRecordings by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)) }
+    var tabShowGhostMode  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE,  false)) }
     var tabShowSearch     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)) }
     var tabShowNotes      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)) }
     var tabShowDialpad    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)) }
@@ -79,6 +80,9 @@ fun TabSectionsDialog(
             if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
                 add(TabSectionItem("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
             }
+            if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isGhostModeAvailable) {
+                add(TabSectionItem("ghost_mode", "Ghost Mode", Icons.Outlined.VisibilityOff))
+            }
             add(TabSectionItem("search",     "Search",     Icons.Default.Search))
             add(TabSectionItem("notes",      "Note",       Icons.Outlined.Note))
             add(TabSectionItem("dialpad",    "Dialpad",    Icons.Outlined.Dialpad))
@@ -96,10 +100,20 @@ fun TabSectionsDialog(
                     if (key == "voicemail") {
                         val smsIdx = indexOf("sms")
                         if (smsIdx >= 0) add(smsIdx + 1, key) else add(key)
-                    } else if (key == "search") {
+                    } else if (key == "ghost_mode") {
                         val recIdx = indexOf("recordings")
                         val grpIdx = indexOf("groups")
                         when {
+                            recIdx >= 0 -> add(recIdx + 1, key)
+                            grpIdx >= 0 -> add(grpIdx + 1, key)
+                            else -> add(key)
+                        }
+                    } else if (key == "search") {
+                        val ghostIdx = indexOf("ghost_mode")
+                        val recIdx = indexOf("recordings")
+                        val grpIdx = indexOf("groups")
+                        when {
+                            ghostIdx >= 0 -> add(ghostIdx + 1, key)
                             recIdx >= 0 -> add(recIdx + 1, key)
                             grpIdx >= 0 -> add(grpIdx + 1, key)
                             else -> add(key)
@@ -124,6 +138,7 @@ fun TabSectionsDialog(
         "voicemail"  -> tabShowVoicemail
         "groups"     -> tabShowGroups
         "recordings" -> tabShowRecordings
+        "ghost_mode" -> tabShowGhostMode
         "search"     -> tabShowSearch
         "notes"      -> tabShowNotes
         "dialpad"    -> tabShowDialpad
@@ -139,6 +154,7 @@ fun TabSectionsDialog(
             "voicemail"  -> { tabShowVoicemail = value;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  value) }
             "groups"     -> { tabShowGroups = value;     prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     value) }
             "recordings" -> { tabShowRecordings = value; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, value) }
+            "ghost_mode" -> { tabShowGhostMode = value;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, value) }
             "search"     -> { tabShowSearch = value;     prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     value) }
             "notes"      -> { tabShowNotes = value;      prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      value) }
             "dialpad"    -> { tabShowDialpad = value;    prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    value) }
@@ -157,6 +173,7 @@ fun TabSectionsDialog(
         tabShowVoicemail  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)
         tabShowGroups     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)
         tabShowRecordings = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+        tabShowGhostMode  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, false)
         tabShowSearch     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)
         tabShowNotes      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)
         tabShowDialpad    = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)
@@ -582,7 +599,7 @@ fun DefaultTabSectionDialog(
     }
 
     val tabOptions = remember {
-        listOf(
+        listOfNotNull(
             TabSectionItem("favorites",  "Favourites", Icons.Outlined.FavoriteBorder),
             TabSectionItem("calls",      "Calls",      Icons.Outlined.History),
             TabSectionItem("contacts",   "Contacts",   Icons.Outlined.Person),
@@ -590,6 +607,7 @@ fun DefaultTabSectionDialog(
             TabSectionItem("voicemail",  "Voicemail",  Icons.Outlined.Voicemail),
             TabSectionItem("groups",     "Groups",     Icons.Outlined.Group),
             TabSectionItem("recordings", "Recordings", Icons.Outlined.FiberManualRecord),
+            if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isGhostModeAvailable) TabSectionItem("ghost_mode", "Ghost Mode", Icons.Outlined.VisibilityOff) else null,
             TabSectionItem("notes",      "Note",       Icons.Outlined.Note)
         )
     }
@@ -604,6 +622,7 @@ fun DefaultTabSectionDialog(
                 "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
                 "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
                 "recordings" -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+                "ghost_mode" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isGhostModeAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, false)
                 "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)
                 else         -> true
             }

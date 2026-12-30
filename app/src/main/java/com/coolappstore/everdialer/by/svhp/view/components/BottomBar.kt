@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Note
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FiberManualRecord
@@ -65,6 +66,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Note
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -99,6 +101,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.ramcosta.composedestinations.generated.destinations.ContactScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.FavoritesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.GroupsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NotesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecentScreenDestination
@@ -136,6 +139,7 @@ private val TAB_ROUTES = setOf(
     VoicemailScreenDestination.route,
     GroupsScreenDestination.route,
     RecordingsScreenDestination.route,
+    GhostModeScreenDestination.route,
     NotesScreenDestination.route,
     DialPadScreenDestination.route
 )
@@ -188,6 +192,9 @@ fun BottomBar(navController: NavController) {
     val showRecordingsTab = remember(settingsState) {
         AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
     }
+    val showGhostModeTab = remember(settingsState) {
+        AppFeatures.isGhostModeAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, false)
+    }
     val showSearchTab     = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false) }
     val showNotesTab      = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true) }
     val showDialpadTab    = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false) }
@@ -205,12 +212,13 @@ fun BottomBar(navController: NavController) {
     val isVoicemailSelected  = currentDestination?.hierarchy?.any { it.route == VoicemailScreenDestination.route } == true
     val isGroupsSelected     = currentDestination?.hierarchy?.any { it.route == GroupsScreenDestination.route } == true
     val isRecordingsSelected = currentDestination?.hierarchy?.any { it.route == RecordingsScreenDestination.route } == true
+    val isGhostModeSelected  = currentDestination?.hierarchy?.any { it.route == GhostModeScreenDestination.route } == true
     val isSearchSelected     = currentDestination?.hierarchy?.any { it.route == SearchScreenDestination.route } == true
     val isNotesSelected      = currentDestination?.hierarchy?.any { it.route == NotesScreenDestination.route } == true
     val isDialpadSelected    = currentDestination?.hierarchy?.any { it.route == DialPadScreenDestination.route } == true
 
     // Build visible tab routes dynamically based on prefs
-    val visibleTabRoutes = remember(showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showVoicemailTab, showGroupsTab, showRecordingsTab, showNotesTab, showDialpadTab) {
+    val visibleTabRoutes = remember(showFavoritesTab, showCallsTab, showContactsTab, showSmsTab, showVoicemailTab, showGroupsTab, showRecordingsTab, showGhostModeTab, showNotesTab, showDialpadTab) {
         buildSet {
             if (showFavoritesTab)  add(FavoritesScreenDestination.route)
             if (showCallsTab)      add(RecentScreenDestination.route)
@@ -219,6 +227,7 @@ fun BottomBar(navController: NavController) {
             if (showVoicemailTab)  add(VoicemailScreenDestination.route)
             if (showGroupsTab)     add(GroupsScreenDestination.route)
             if (showRecordingsTab) add(RecordingsScreenDestination.route)
+            if (showGhostModeTab)  add(GhostModeScreenDestination.route)
             if (showNotesTab)      add(NotesScreenDestination.route)
             if (showDialpadTab)    add(DialPadScreenDestination.route)
         }
@@ -229,24 +238,26 @@ fun BottomBar(navController: NavController) {
          navBackStackEntry?.arguments?.getString("openedFromSettings") == "true" ||
          NavBarVisibilityState.hideForSettingsEntry)
 
+    val isGhostModeFromSettings = currentRoute.contains("ghost_mode_screen", ignoreCase = true) &&
+        (navBackStackEntry?.arguments?.getBoolean("openedFromSettings", false) == true ||
+         navBackStackEntry?.arguments?.getString("openedFromSettings") == "true" ||
+         NavBarVisibilityState.hideForSettingsEntry)
+
     // Only render pill when a visible tab screen is active, and not while a tab screen
     // (e.g. Recordings) is showing its own full-screen onboarding content or opened from settings.
     val isOnTabScreen = visibleTabRoutes.any { currentRoute.contains(it, ignoreCase = true) } &&
         !isRecordingsFromSettings &&
+        !isGhostModeFromSettings &&
         !NavBarVisibilityState.hideForOnboarding &&
         !NavBarVisibilityState.hideForSelectionMode &&
         !NavBarVisibilityState.hideForSettingsEntry &&
         !NavBarVisibilityState.hideForSearchResult &&
         !NavBarVisibilityState.hideForDialpad
 
-    // If current tab is now hidden, redirect to first visible tab. This must only fire for
-    // tabs the user actually disabled in Settings > Tab Sections — not for a visible tab that's
-    // just temporarily hiding the nav bar for its own onboarding content (e.g. Recordings'
-    // disclaimer/permissions gate), otherwise tapping that tab would immediately get redirected
-    // away again in a loop.
     val isOnHiddenTab = TAB_ROUTES.any { currentRoute.contains(it, ignoreCase = true) } &&
         visibleTabRoutes.none { currentRoute.contains(it, ignoreCase = true) } &&
         !isRecordingsFromSettings &&
+        !isGhostModeFromSettings &&
         !NavBarVisibilityState.hideForSettingsEntry &&
         !NavBarVisibilityState.hideForSearchResult &&
         !currentRoute.contains(GroupsScreenDestination.route, ignoreCase = true) &&
@@ -352,6 +363,12 @@ fun BottomBar(navController: NavController) {
                     selectedIcon = Icons.Filled.FiberManualRecord, unselectedIcon = Icons.Outlined.FiberManualRecord,
                     selected = isRecordingsSelected,
                     onClick = { doHaptic(); navigate(RecordingsScreenDestination.route) }
+                ) else null
+                "ghost_mode" -> if (showGhostModeTab) TabSpec(
+                    key = key, route = GhostModeScreenDestination.route, label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Ghost Mode", appLang),
+                    selectedIcon = Icons.Filled.VisibilityOff, unselectedIcon = Icons.Outlined.VisibilityOff,
+                    selected = isGhostModeSelected,
+                    onClick = { doHaptic(); navigate(GhostModeScreenDestination(openedFromSettings = false).route) }
                 ) else null
                 "search" -> if (showSearchTab) TabSpec(
                     key = key, route = SearchScreenDestination.route, label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Search", appLang),

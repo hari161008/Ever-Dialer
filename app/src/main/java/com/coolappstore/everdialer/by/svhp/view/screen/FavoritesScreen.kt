@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SelectAll
@@ -1040,15 +1041,16 @@ private fun FavoriteContactCard(
 
     // Respect Settings → Appearance → "Context Menu Elements" customization (show/hide + order)
     val favContextMenuKeys = remember(settingsVer, phoneNumber, fakeCallInContextMenu) {
-        com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+        (com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
             prefs,
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_FAVORITES,
-            listOf("select", "call", "send_sms", "call_chat_via", "view_details", "fake_call", "remove_favorite")
-        ).filter { key ->
+            listOf("select", "call", "send_sms", "call_chat_via", "search_web", "view_details", "fake_call", "remove_favorite")
+        ) + "search_web").distinct().filter { key ->
             when (key) {
                 "send_sms" -> !phoneNumber.isNullOrEmpty()
                 "fake_call" -> fakeCallInContextMenu
                 "call_chat_via" -> !phoneNumber.isNullOrEmpty()
+                "search_web" -> !phoneNumber.isNullOrEmpty()
                 else -> true
             }
         }
@@ -1155,6 +1157,17 @@ private fun FavoriteContactCard(
                     onClick = {
                         showMenu = false
                         showCallChatViaPicker = true
+                    }
+                )
+                "search_web" -> RivoDropdownMenuItem(
+                    text = "Search web",
+                    icon = Icons.Default.Search,
+                    iconTint = Color(0xFF1976D2),
+                    onClick = {
+                        showMenu = false
+                        if (!phoneNumber.isNullOrEmpty()) {
+                            com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, phoneNumber)
+                        }
                     }
                 )
                 "view_details" -> RivoDropdownMenuItem(

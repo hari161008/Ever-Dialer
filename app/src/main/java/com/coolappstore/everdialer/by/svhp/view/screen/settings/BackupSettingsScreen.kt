@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.BackupManager
+import com.coolappstore.everdialer.by.svhp.controller.util.ContactsBackupHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.RivoAnimatedSection
 import com.coolappstore.everdialer.by.svhp.view.components.RivoExpressiveCard
@@ -96,6 +97,54 @@ fun BackupSettingsScreen(
     var restoreContacts by remember { mutableStateOf(false) }
     var restoreCallLogs by remember { mutableStateOf(false) }
     var restoreSms by remember { mutableStateOf(false) }
+
+    var showContactsExportFormatDialog by remember { mutableStateOf(false) }
+    var pendingExportFormat by remember { mutableStateOf(ContactsBackupHelper.Format.VCF) }
+
+    val exportContactsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("*/*")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val format = pendingExportFormat
+            screenState = BackupScreenState.Creating
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val count = ContactsBackupHelper.exportContacts(context, uri, format)
+                    withContext(Dispatchers.Main) {
+                        screenState = BackupScreenState.BackupSuccess("Exported $count contacts (${format.label})")
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        screenState = BackupScreenState.Error(e.message ?: "Failed to export contacts")
+                    }
+                }
+            }
+        }
+    }
+
+    val importContactsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            screenState = BackupScreenState.Restoring
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val count = ContactsBackupHelper.importContacts(context, uri)
+                    withContext(Dispatchers.Main) {
+                        screenState = if (count > 0) {
+                            BackupScreenState.BackupSuccess("Imported $count contacts")
+                        } else {
+                            BackupScreenState.Error("No contacts found in file")
+                        }
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        screenState = BackupScreenState.Error(e.message ?: "Failed to import contacts")
+                    }
+                }
+            }
+        }
+    }
 
     val hasAnyRestoreSelected = restoreContents != null && (
             (restoreSettings && (restoreContents!!.hasSettings || restoreContents!!.hasLiquidGlass)) ||
@@ -348,6 +397,24 @@ fun BackupSettingsScreen(
                     }
                 }
 
+                // 1b. Backup Contacts (VCF, CSV, JSON)
+                item {
+                    RivoAnimatedSection(delayMs = 45L) {
+                        RivoExpressiveCard {
+                            RivoListItem(
+                                headline = "Backup contacts",
+                                supporting = "Export contacts as VCF, CSV, or JSON",
+                                leadingIcon = Icons.Outlined.Contacts,
+                                iconContainerColor = Color(0xFF00897B),
+                                trailingIcon = Icons.Default.ChevronRight,
+                                onClick = {
+                                    showContactsExportFormatDialog = true
+                                }
+                            )
+                        }
+                    }
+                }
+
                 // 2. Data to include
                 item {
                     RivoAnimatedSection(delayMs = 60L) {
@@ -542,6 +609,34 @@ fun BackupSettingsScreen(
                     }
                 }
 
+                // 2. Restore Contacts (VCF, CSV, JSON)
+                item {
+                    RivoAnimatedSection(delayMs = 60L) {
+                        RivoExpressiveCard {
+                            RivoListItem(
+                                headline = "Restore contacts",
+                                supporting = "Import contacts from VCF, CSV, or JSON file",
+                                leadingIcon = Icons.Outlined.PersonAdd,
+                                iconContainerColor = Color(0xFF0288D1),
+                                trailingIcon = Icons.Default.UploadFile,
+                                onClick = {
+                                    importContactsLauncher.launch(
+                                        arrayOf(
+                                            "text/x-vcard",
+                                            "text/vcard",
+                                            "text/csv",
+                                            "text/comma-separated-values",
+                                            "application/json",
+                                            "text/plain",
+                                            "*/*"
+                                        )
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+
                 if (restoreContents != null) {
                     val contents = restoreContents!!
                     item {
@@ -727,5 +822,64 @@ fun BackupSettingsScreen(
             )
         }
         BackupScreenState.Idle -> {}
+    }
+
+    if (showContactsExportFormatDialog) {
+        val appRoundness = com.coolappstore.everdialer.by.svhp.view.components.LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+        AlertDialog(
+            onDismissRequest = { showContactsExportFormatDialog = false },
+            title = {
+                Text(text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Backup contacts"))
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ContactsBackupHelper.Format.entries.forEach { format ->
+                        val isSelected = pendingExportFormat == format
+                        val onSelect = {
+                            showContactsExportFormatDialog = false
+                            pendingExportFormat = format
+                            val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                            exportContactsLauncher.launch("EverDialer_Contacts_$timestamp.${format.extension}")
+                        }
+                        Surface(
+                            shape = RoundedCornerShape((appRoundness * (12f / 28f)).dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelect() }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = { onSelect() }
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = format.label,
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    Text(
+                                        text = com.coolappstore.everdialer.by.svhp.controller.util.tr(format.description),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showContactsExportFormatDialog = false }) {
+                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Cancel"))
+                }
+            }
+        )
     }
 }

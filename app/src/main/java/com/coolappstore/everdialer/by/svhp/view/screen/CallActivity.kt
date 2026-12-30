@@ -35,8 +35,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.core.view.WindowCompat
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -1716,6 +1720,8 @@ fun ExpressiveCallScreen(
         .observeRecordingActive()
         .collectAsState(initial = com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isRecordingActive())
     var showNoteWindow by remember { mutableStateOf(false) }
+    var showCalculatorDialog by remember { mutableStateOf(false) }
+    val calcHistory = remember { mutableStateListOf<String>() }
 
     // ── Call-lock biometric ────────────────────────────────────────────────
     val callLockEnabled = remember {
@@ -2379,18 +2385,35 @@ fun ExpressiveCallScreen(
                     isIncoming = !wasOutgoingCall
                 )
             }
+            CallButtonPrefs.ID_CALCULATOR -> AnimatedCallButton(
+                icon = Icons.Default.Calculate, label = "Calculator", isActive = showCalculatorDialog,
+                btnColor = controlBtnColor, activeBtnColor = controlBtnActiveColor,
+                fgColor = controlBtnFg, activeFgColor = controlBtnActiveFg
+            ) { showCalculatorDialog = true }
             // Only reached when Freeform is on — Hang Up is otherwise rendered separately as the
-            // fixed, dedicated end-call action below/beside the grid.
-            CallButtonPrefs.ID_HANGUP -> AnimatedCallButton(
-                icon = Icons.Default.CallEnd, label = "Hang Up", isActive = true,
-                btnColor = Color(0xFFD32F2F), activeBtnColor = Color(0xFFD32F2F),
-                fgColor = Color.White, activeFgColor = Color.White,
-                labelColor = controlBtnFg
-            ) {
-                if (noteText.isNotBlank() && phoneNumber.isNotEmpty()) {
-                    NoteManager.writeNote(context, contactName, phoneNumber, noteText)
+            // fixed, dedicated end-call action below/beside the grid, obeying hangupWidthFraction.
+            CallButtonPrefs.ID_HANGUP -> {
+                val isCircleHangup = hangupWidthFraction <= 0.1f
+                val hangupBtnWidth = if (isCircleHangup) 76.dp else (280.dp * hangupWidthFraction.coerceIn(0.1f, 1.0f)).coerceAtLeast(76.dp)
+                val endInteractionFf = remember { MutableInteractionSource() }
+                val endPressedFf by endInteractionFf.collectIsPressedAsState()
+                Surface(
+                    onClick = {
+                        if (noteText.isNotBlank() && phoneNumber.isNotEmpty()) {
+                            NoteManager.writeNote(context, contactName, phoneNumber, noteText)
+                        }
+                        try { call.disconnect() } catch (_: Exception) {}
+                    },
+                    modifier = (if (isCircleHangup) Modifier.size(76.dp) else Modifier.width(hangupBtnWidth).height(76.dp))
+                        .scale(if (endPressedFf) 0.96f else 1f),
+                    shape = if (isCircleHangup) CircleShape else RoundedCornerShape(32.dp),
+                    color = Color(0xFFD32F2F),
+                    interactionSource = endInteractionFf
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
                 }
-                try { call.disconnect() } catch (_: Exception) {}
             }
             CallButtonPrefs.ID_MORE -> Box {
                 AnimatedCallButton(
@@ -2911,27 +2934,28 @@ fun ExpressiveCallScreen(
                         .scale(acceptScale)
                         .alpha(acceptAlpha)
                 ) {
-                    // ── Top: caller info — top-anchored, with user-adjustable PFP height ──
+                    Column(modifier = Modifier.fillMaxSize()) {
+                    // ── Top: caller info — occupies remaining space above controls, scrolls if needed so it never overlaps ──
                     val isIncomingRinging = isIncomingMode
-                    val baseTopPadding = if (isIncomingRinging) (if (showContactPfp) 130.dp else 180.dp) else (if (showContactPfp) 100.dp else 140.dp)
+                    val baseTopPadding = if (isIncomingRinging) (if (showContactPfp) 48.dp else 72.dp) else (if (showContactPfp) 36.dp else 56.dp)
                     val pfpVOffset = currentBgConfig.pfpVerticalOffset.coerceIn(-1f, 1f)
                     val callerTopPadding = if (showContactPfp) {
                         if (pfpVOffset < 0f) {
-                            androidx.compose.ui.unit.lerp(baseTopPadding, 12.dp, -pfpVOffset)
+                            androidx.compose.ui.unit.lerp(baseTopPadding, 8.dp, -pfpVOffset)
                         } else {
-                            baseTopPadding + (140.dp * pfpVOffset)
+                            baseTopPadding + (80.dp * pfpVOffset)
                         }
                     } else {
                         baseTopPadding
                     }
                     Column(
                         modifier = Modifier
+                            .weight(1f)
                             .fillMaxWidth()
-                            .wrapContentHeight()
-                            .align(Alignment.TopCenter)
-                            .padding(top = callerTopPadding),
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = callerTopPadding, bottom = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Top
+                        verticalArrangement = Arrangement.Center
                     ) {
                         val pfpFraction = currentBgConfig.pfpSize.coerceIn(0.1f, 1.0f)
                         val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
@@ -3133,7 +3157,6 @@ fun ExpressiveCallScreen(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .align(Alignment.BottomCenter)
                                 .defaultMinSize(minHeight = targetMinHeight)
                                 .clip(RoundedCornerShape(topStart = ongoingContainerRadius, topEnd = ongoingContainerRadius)),
                             color = overlayColor
@@ -3232,7 +3255,6 @@ fun ExpressiveCallScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .align(Alignment.BottomCenter)
                                 .graphicsLayer { alpha = incomingControlsAlpha }
                         ) {
                             val performAnswer = {
@@ -3329,6 +3351,7 @@ fun ExpressiveCallScreen(
                                 )
                             }
                         }
+                    }
                     }
 
                     // Floating Notes Box centered on screen, adapts to keyboard
@@ -3797,6 +3820,34 @@ fun ExpressiveCallScreen(
             }
         )
     }
+    if (showCalculatorDialog) {
+        var lastCalcLine by remember { mutableStateOf<String?>(null) }
+        CallCalculatorDialog(
+            history = calcHistory,
+            onSaveToNote = { entry, finalize ->
+                if (entry.isNotBlank()) {
+                    val currentLines = noteText.lines().filter { it.isNotBlank() }.toMutableList()
+                    if (lastCalcLine != null && currentLines.lastOrNull() == lastCalcLine) {
+                        currentLines[currentLines.lastIndex] = entry
+                    } else if (currentLines.lastOrNull() != entry) {
+                        currentLines.add(entry)
+                    }
+                    lastCalcLine = if (finalize) null else entry
+                    noteText = currentLines.joinToString("\n")
+                    if (phoneNumber.isNotEmpty()) {
+                        NoteManager.writeNote(context, contactName, phoneNumber, noteText)
+                    }
+                } else if (finalize) {
+                    lastCalcLine = null
+                }
+            },
+            onRecordHistory = { entry ->
+                calcHistory.add(0, entry)
+            },
+            onClearHistory = { calcHistory.clear() },
+            onDismiss = { showCalculatorDialog = false }
+        )
+    }
     }
 }
 
@@ -3817,10 +3868,59 @@ private fun FeatureButtonsLayout(
     content: @Composable (String) -> Unit
 ) {
     if (!freeformEnabled) {
-        activeButtonIds.chunked(3).forEachIndexed { rowIndex, rowIds ->
-            if (rowIndex > 0) Spacer(modifier = Modifier.height(rowSpacing))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                rowIds.forEach { id -> content(id) }
+        val pages = activeButtonIds.chunked(6)
+        if (pages.size <= 1) {
+            activeButtonIds.chunked(3).forEachIndexed { rowIndex, rowIds ->
+                if (rowIndex > 0) Spacer(modifier = Modifier.height(rowSpacing))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    rowIds.forEach { id -> content(id) }
+                }
+            }
+        } else {
+            val pagerState = rememberPagerState(pageCount = { pages.size })
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxWidth()
+                ) { pageIndex ->
+                    val pageIds = pages[pageIndex]
+                    val pageRows = pageIds.chunked(3)
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        pageRows.forEachIndexed { rowIndex, rowIds ->
+                            if (rowIndex > 0) Spacer(modifier = Modifier.height(rowSpacing))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                rowIds.forEach { id -> content(id) }
+                            }
+                        }
+                        if (pageRows.size < 2 && pages.first().size > 3) {
+                            Spacer(modifier = Modifier.height(rowSpacing))
+                            Box(modifier = Modifier.alpha(0f)) {
+                                content(pages.first().first())
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(pages.size) { idx ->
+                        val isSelected = pagerState.currentPage == idx
+                        Box(
+                            modifier = Modifier
+                                .size(if (isSelected) 8.dp else 6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
+                                )
+                        )
+                    }
+                }
             }
         }
         return
@@ -5196,5 +5296,623 @@ fun MaterialYouHeldCallBadge(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+}
+
+private enum class CallCalcMode(val label: String) {
+    CALC("Calc"),
+    TAX("Tip/Tax"),
+    UNITS("Units")
+}
+
+private enum class CallCalcUnitPair(val fromLabel: String, val toLabel: String, val convert: (Double) -> Double) {
+    KM_TO_MI("km", "mi", { it * 0.621371 }),
+    MI_TO_KM("mi", "km", { it / 0.621371 }),
+    KG_TO_LB("kg", "lb", { it * 2.20462 }),
+    LB_TO_KG("lb", "kg", { it / 2.20462 }),
+    C_TO_F("°C", "°F", { it * 9.0 / 5.0 + 32.0 }),
+    F_TO_C("°F", "°C", { (it - 32.0) * 5.0 / 9.0 })
+}
+
+@Composable
+private fun CallCalculatorDialog(
+    history: List<String>,
+    onSaveToNote: (String, Boolean) -> Unit,
+    onRecordHistory: (String) -> Unit,
+    onClearHistory: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    var expression by remember { mutableStateOf("") }
+    var showHistory by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf(CallCalcMode.CALC) }
+    var unitPair by remember { mutableStateOf(CallCalcUnitPair.KM_TO_MI) }
+    var noteTag by remember { mutableStateOf("") }
+
+    val baseValue = remember(expression) {
+        evaluateCallCalcExpression(expression)
+    }
+
+    val modeOutput: Pair<String, String?> = remember(mode, expression, baseValue, unitPair) {
+        val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull()
+        when (mode) {
+            CallCalcMode.CALC -> {
+                (expression.ifEmpty { "0" }) to baseValue?.let { "= $it" }
+            }
+            CallCalcMode.TAX -> {
+                (expression.ifEmpty { "0" }) to baseValue?.let { "= $it" }
+            }
+            CallCalcMode.UNITS -> {
+                if (num != null) {
+                    val converted = formatCalcDouble(unitPair.convert(num))
+                    "${formatCalcDouble(num)} ${unitPair.fromLabel}" to "= $converted ${unitPair.toLabel}"
+                } else {
+                    "0 ${unitPair.fromLabel}" to unitPair.toLabel
+                }
+            }
+        }
+    }
+
+    fun taggedNote(raw: String): String =
+        if (noteTag.isNotBlank()) "$noteTag: $raw" else raw
+
+    fun copyText(text: String) {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("Calculator", text))
+        android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied: $text"), android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    fun appendToken(token: String) {
+        expression += token
+        val res = evaluateCallCalcExpression(expression)
+        val line = if (res != null) "$expression = $res" else expression
+        onSaveToNote(taggedNote(line), false)
+    }
+
+    fun toggleSign() {
+        if (expression.isEmpty()) {
+            expression = "-"
+        } else if (expression.startsWith("-")) {
+            expression = expression.drop(1)
+        } else {
+            expression = "-$expression"
+        }
+        val res = evaluateCallCalcExpression(expression)
+        if (expression.isNotBlank()) {
+            onSaveToNote(taggedNote(if (res != null) "$expression = $res" else expression), false)
+        }
+    }
+
+    fun applyPercentDelta(pct: Double) {
+        val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull() ?: return
+        val updated = formatCalcDouble(num * (1.0 + pct / 100.0))
+        val sign = if (pct >= 0) "+${pct.toInt()}%" else "${pct.toInt()}%"
+        val entry = "${formatCalcDouble(num)} ($sign) = $updated"
+        onRecordHistory(entry)
+        onSaveToNote(taggedNote(entry), true)
+        expression = updated
+    }
+
+    val cookieShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Cookie9Sided.toShape() }
+    val sunnyShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Sunny.toShape() }
+    val cloverShape = remember { com.coolappstore.everdialer.by.svhp.view.theme.expressive.PetalMaterialShapes.Clover4Leaf.toShape() }
+    val squircleShape = remember { RoundedCornerShape(20.dp) }
+
+    Dialog(
+        onDismissRequest = {
+            if (expression.isNotBlank()) {
+                val formatted = if (baseValue != null) "$expression = $baseValue" else expression
+                onSaveToNote(taggedNote(formatted), true)
+            }
+            onDismiss()
+        },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(32.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 8.dp,
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .widthIn(max = 420.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Expressive Header: Scalloped Badge + Title + History + Close
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(cookieShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Calculate,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Text(
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Calculator"),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (showHistory && history.isNotEmpty()) {
+                            Surface(
+                                onClick = onClearHistory,
+                                shape = cookieShape,
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.DeleteSweep,
+                                        contentDescription = "Clear history",
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Surface(
+                            onClick = { showHistory = !showHistory },
+                            shape = cookieShape,
+                            color = if (showHistory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.size(38.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.History,
+                                    contentDescription = "History",
+                                    tint = if (showHistory) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                        }
+                        Surface(
+                            onClick = {
+                                if (expression.isNotBlank()) {
+                                    val formatted = if (baseValue != null) "$expression = $baseValue" else expression
+                                    onSaveToNote(taggedNote(formatted), true)
+                                }
+                                onDismiss()
+                            },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.size(38.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Close",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Minimal single-row mode pill bar (Calc, Tip/Tax, Units)
+                if (!showHistory) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        CallCalcMode.entries.forEach { m ->
+                            val selected = mode == m
+                            Surface(
+                                onClick = { mode = m },
+                                shape = CircleShape,
+                                color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = m.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Expressive Display (tap result to copy)
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 16.dp),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        Text(
+                            text = modeOutput.first,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        val resultLine = modeOutput.second
+                        if (!resultLine.isNullOrBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Surface(
+                                onClick = {
+                                    val cleanCopy = resultLine.removePrefix("= ").trim()
+                                    if (cleanCopy.isNotEmpty()) copyText(cleanCopy)
+                                },
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                ) {
+                                    Text(
+                                        text = resultLine,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.ContentCopy,
+                                        contentDescription = "Copy result",
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (showHistory) {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(290.dp)
+                    ) {
+                        if (history.isEmpty()) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = com.coolappstore.everdialer.by.svhp.controller.util.tr("No calculations yet"),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize().padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(history) { item ->
+                                    Surface(
+                                        onClick = {
+                                            expression = item.substringBefore(" =").substringBefore(" (").trim()
+                                            showHistory = false
+                                        },
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = item,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Contextual minimal 1-row quick bar per mode
+                    when (mode) {
+                        CallCalcMode.CALC -> {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf("Quote", "Total", "Price").forEach { tag ->
+                                    val selected = noteTag == tag
+                                    Surface(
+                                        onClick = { noteTag = if (selected) "" else tag },
+                                        shape = CircleShape,
+                                        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = if (selected) "✓ $tag" else "#$tag",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            modifier = Modifier.padding(vertical = 7.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        CallCalcMode.TAX -> {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                listOf(5.0 to "+5%", 10.0 to "+10%", 18.0 to "+18%", -10.0 to "-10%", -20.0 to "-20%").forEach { (pct, label) ->
+                                    Surface(
+                                        onClick = { applyPercentDelta(pct) },
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            modifier = Modifier.padding(vertical = 7.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        CallCalcMode.UNITS -> {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(
+                                    CallCalcUnitPair.KM_TO_MI to "km↔mi",
+                                    CallCalcUnitPair.KG_TO_LB to "kg↔lb",
+                                    CallCalcUnitPair.C_TO_F to "°C↔°F"
+                                ).forEach { (pair, label) ->
+                                    val isCurrent = unitPair == pair ||
+                                        (pair == CallCalcUnitPair.KM_TO_MI && unitPair == CallCalcUnitPair.MI_TO_KM) ||
+                                        (pair == CallCalcUnitPair.KG_TO_LB && unitPair == CallCalcUnitPair.LB_TO_KG) ||
+                                        (pair == CallCalcUnitPair.C_TO_F && unitPair == CallCalcUnitPair.F_TO_C)
+                                    Surface(
+                                        onClick = {
+                                            unitPair = when (unitPair) {
+                                                CallCalcUnitPair.KM_TO_MI -> if (pair == CallCalcUnitPair.KM_TO_MI) CallCalcUnitPair.MI_TO_KM else pair
+                                                CallCalcUnitPair.MI_TO_KM -> if (pair == CallCalcUnitPair.KM_TO_MI) CallCalcUnitPair.KM_TO_MI else pair
+                                                CallCalcUnitPair.KG_TO_LB -> if (pair == CallCalcUnitPair.KG_TO_LB) CallCalcUnitPair.LB_TO_KG else pair
+                                                CallCalcUnitPair.LB_TO_KG -> if (pair == CallCalcUnitPair.KG_TO_LB) CallCalcUnitPair.KG_TO_LB else pair
+                                                CallCalcUnitPair.C_TO_F -> if (pair == CallCalcUnitPair.C_TO_F) CallCalcUnitPair.F_TO_C else pair
+                                                CallCalcUnitPair.F_TO_C -> if (pair == CallCalcUnitPair.C_TO_F) CallCalcUnitPair.C_TO_F else pair
+                                            }
+                                            val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull()
+                                            if (num != null) {
+                                                val entry = "${formatCalcDouble(num)} ${unitPair.fromLabel} = ${formatCalcDouble(unitPair.convert(num))} ${unitPair.toLabel}"
+                                                onSaveToNote(taggedNote(entry), true)
+                                            }
+                                        },
+                                        shape = CircleShape,
+                                        color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isCurrent) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            modifier = Modifier.padding(vertical = 7.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    val rows = listOf(
+                        listOf("C", "±", "%", "÷"),
+                        listOf("7", "8", "9", "×"),
+                        listOf("4", "5", "6", "-"),
+                        listOf("1", "2", "3", "+"),
+                        listOf(".", "0", "⌫", "=")
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        rows.forEach { row ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                row.forEach { key ->
+                                    val isOperator = key in setOf("÷", "×", "-", "+", "%", "±")
+                                    val isEquals = key == "="
+                                    val isClear = key == "C"
+                                    val isBackspace = key == "⌫"
+                                    val keyShape = when {
+                                        isEquals -> sunnyShape
+                                        isClear -> cookieShape
+                                        isOperator -> cloverShape
+                                        isBackspace -> squircleShape
+                                        else -> squircleShape
+                                    }
+                                    val bg = when {
+                                        isEquals -> MaterialTheme.colorScheme.primary
+                                        isClear -> MaterialTheme.colorScheme.errorContainer
+                                        isOperator -> MaterialTheme.colorScheme.secondaryContainer
+                                        isBackspace -> MaterialTheme.colorScheme.tertiaryContainer
+                                        else -> MaterialTheme.colorScheme.surfaceContainerLow
+                                    }
+                                    val fg = when {
+                                        isEquals -> MaterialTheme.colorScheme.onPrimary
+                                        isClear -> MaterialTheme.colorScheme.onErrorContainer
+                                        isOperator -> MaterialTheme.colorScheme.onSecondaryContainer
+                                        isBackspace -> MaterialTheme.colorScheme.onTertiaryContainer
+                                        else -> MaterialTheme.colorScheme.onSurface
+                                    }
+                                    val keyInteraction = remember { MutableInteractionSource() }
+                                    val keyPressed by keyInteraction.collectIsPressedAsState()
+                                    val keyScale by animateFloatAsState(
+                                        targetValue = if (keyPressed) 0.90f else 1f,
+                                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                                        label = "calcKeyScale"
+                                    )
+                                    Surface(
+                                        onClick = {
+                                            when (key) {
+                                                "C" -> {
+                                                    expression = ""
+                                                    onSaveToNote("", true)
+                                                }
+                                                "±" -> toggleSign()
+                                                "⌫" -> if (expression.isNotEmpty()) {
+                                                    expression = expression.dropLast(1)
+                                                    val res = evaluateCallCalcExpression(expression)
+                                                    if (expression.isNotEmpty()) {
+                                                        onSaveToNote(taggedNote(if (res != null) "$expression = $res" else expression), false)
+                                                    }
+                                                }
+                                                "=" -> {
+                                                    val entry = when (mode) {
+                                                        CallCalcMode.UNITS -> {
+                                                            val num = baseValue?.toDoubleOrNull() ?: expression.toDoubleOrNull()
+                                                            if (num != null) "${formatCalcDouble(num)} ${unitPair.fromLabel} = ${formatCalcDouble(unitPair.convert(num))} ${unitPair.toLabel}" else null
+                                                        }
+                                                        else -> {
+                                                            val res = evaluateCallCalcExpression(expression)
+                                                            if (res != null && expression.isNotBlank()) {
+                                                                val line = "$expression = $res"
+                                                                expression = res
+                                                                line
+                                                            } else if (expression.isNotBlank()) expression else null
+                                                        }
+                                                    }
+                                                    if (!entry.isNullOrBlank()) {
+                                                        onRecordHistory(entry)
+                                                        onSaveToNote(taggedNote(entry), true)
+                                                    }
+                                                }
+                                                else -> appendToken(key)
+                                            }
+                                        },
+                                        shape = keyShape,
+                                        color = bg,
+                                        interactionSource = keyInteraction,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(56.dp)
+                                            .scale(keyScale)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            if (isBackspace) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Backspace,
+                                                    contentDescription = "Backspace",
+                                                    tint = fg,
+                                                    modifier = Modifier.size(22.dp)
+                                                )
+                                            } else {
+                                                Text(
+                                                    text = key,
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                    fontWeight = if (isEquals || isClear || isOperator) FontWeight.Bold else FontWeight.SemiBold,
+                                                    color = fg
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatCalcDouble(value: Double): String {
+    if (!value.isFinite()) return "0"
+    return if (value == value.toLong().toDouble()) {
+        value.toLong().toString()
+    } else {
+        java.math.BigDecimal.valueOf(value).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+    }
+}
+
+private fun evaluateCallCalcExpression(raw: String): String? {
+    val clean = raw.replace('×', '*').replace('÷', '/').replace(" ", "")
+    if (clean.isEmpty()) return null
+    return try {
+        val parser = object {
+            var pos = 0
+            fun parseExpr(): Double {
+                var x = parseTerm()
+                while (pos < clean.length) {
+                    when (clean[pos]) {
+                        '+' -> { pos++; x += parseTerm() }
+                        '-' -> { pos++; x -= parseTerm() }
+                        else -> return x
+                    }
+                }
+                return x
+            }
+            fun parseTerm(): Double {
+                var x = parseFactor()
+                while (pos < clean.length) {
+                    when (clean[pos]) {
+                        '*' -> { pos++; x *= parseFactor() }
+                        '/' -> { pos++; val d = parseFactor(); if (d == 0.0) throw ArithmeticException() else x /= d }
+                        '%' -> { pos++; x /= 100.0 }
+                        else -> return x
+                    }
+                }
+                return x
+            }
+            fun parseFactor(): Double {
+                if (pos < clean.length && clean[pos] == '+') { pos++; return parseFactor() }
+                if (pos < clean.length && clean[pos] == '-') { pos++; return -parseFactor() }
+                val start = pos
+                while (pos < clean.length && (clean[pos].isDigit() || clean[pos] == '.')) pos++
+                if (start == pos) throw IllegalArgumentException()
+                return clean.substring(start, pos).toDouble()
+            }
+        }
+        val value = parser.parseExpr()
+        if (parser.pos != clean.length || !value.isFinite()) return null
+        if (value == value.toLong().toDouble()) {
+            value.toLong().toString()
+        } else {
+            java.math.BigDecimal.valueOf(value).setScale(6, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+        }
+    } catch (_: Throwable) {
+        null
     }
 }

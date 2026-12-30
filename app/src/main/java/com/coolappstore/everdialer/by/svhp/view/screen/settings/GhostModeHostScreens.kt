@@ -16,15 +16,20 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.controller.util.tr
+import org.koin.compose.koinInject
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.components.NavBarVisibilityState
 import com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold
@@ -48,20 +53,39 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
-fun GhostModeScreen(navigator: DestinationsNavigator) {
-    DisposableEffect(Unit) {
-        NavBarVisibilityState.hideForSettingsEntry = true
-        onDispose { NavBarVisibilityState.hideForSettingsEntry = false }
+fun GhostModeScreen(
+    navigator: DestinationsNavigator,
+    openedFromSettings: Boolean = true
+) {
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val showMainButton = remember(settingsVer) {
+        prefs.getBoolean(PreferenceManager.KEY_GHOST_MODE_MAIN_BUTTON, false)
+    }
+    val longPressAction = remember(settingsVer) {
+        prefs.getString(
+            PreferenceManager.KEY_GHOST_MODE_LONG_PRESS_ACTION,
+            PreferenceManager.GHOST_MODE_LONG_PRESS_FEATURE_MENU
+        ) ?: PreferenceManager.GHOST_MODE_LONG_PRESS_FEATURE_MENU
     }
 
-    ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
+    DisposableEffect(openedFromSettings) {
+        NavBarVisibilityState.hideForSettingsEntry = openedFromSettings
+        onDispose {
+            if (openedFromSettings) {
+                NavBarVisibilityState.hideForSettingsEntry = false
+            }
+        }
+    }
+
+    ExpandingScreenContainer(onClose = { if (openedFromSettings) navigator.navigateUp() }) { closeWithAnimation ->
         RivoSettingsScaffold(
             modifier = Modifier.settingsMotionBlur(),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 SettingsPillTopAppBar(
                     title = "Ghost Mode",
-                    onBackClick = { closeWithAnimation() },
+                    onBackClick = if (openedFromSettings) ({ closeWithAnimation() }) else null,
                     endActions = {
                         IconButton(
                             onClick = {
@@ -94,7 +118,7 @@ fun GhostModeScreen(navigator: DestinationsNavigator) {
             val navBarBottom = maxOf(
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                 padding.calculateBottomPadding()
-            )
+            ) + if (openedFromSettings) 0.dp else 84.dp
             AppFeatures.GhostModeHubHost(
                 topPadding = padding.calculateTopPadding(),
                 bottomPadding = navBarBottom,
@@ -121,6 +145,14 @@ fun GhostModeScreen(navigator: DestinationsNavigator) {
                 onOpenStats = {
                     SettingsClickTracker.recordNormalized(0.27f, 0.72f)
                     navigator.navigate(GhostModeStatsScreenDestination())
+                },
+                showMainButton = showMainButton,
+                onToggleMainButton = { enabled ->
+                    prefs.setBoolean(PreferenceManager.KEY_GHOST_MODE_MAIN_BUTTON, enabled)
+                },
+                longPressAction = longPressAction,
+                onSelectLongPressAction = { action ->
+                    prefs.setString(PreferenceManager.KEY_GHOST_MODE_LONG_PRESS_ACTION, action)
                 }
             )
         }

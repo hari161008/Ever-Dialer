@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.coolappstore.everdialer.by.svhp.view.components.*
@@ -97,6 +98,20 @@ fun SimAndCallPlacementScreen(
     }
     var showDefaultSpeakerMicDialog by remember { mutableStateOf(false) }
     var showDefaultRingPriorityDialog by remember { mutableStateOf(false) }
+    var showCallConnectToneDialog by remember { mutableStateOf(false) }
+    var showCallDisconnectToneDialog by remember { mutableStateOf(false) }
+    val callConnectToneKey = remember(settingsVersion) {
+        prefs.getString(PreferenceManager.KEY_CALL_CONNECT_TONE, com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.NONE.key)
+    }
+    val callConnectVibration = remember(settingsVersion) {
+        prefs.getBoolean(PreferenceManager.KEY_CALL_CONNECT_VIBRATION, false)
+    }
+    val callDisconnectToneKey = remember(settingsVersion) {
+        prefs.getString(PreferenceManager.KEY_CALL_DISCONNECT_TONE, com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.NONE.key)
+    }
+    val callDisconnectVibration = remember(settingsVersion) {
+        prefs.getBoolean(PreferenceManager.KEY_CALL_DISCONNECT_VIBRATION, false)
+    }
     val defaultSpeakerRoute = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_DEFAULT_SPEAKER_ROUTE, PreferenceManager.SPEAKER_ROUTE_EXTERNAL) ?: PreferenceManager.SPEAKER_ROUTE_EXTERNAL
     }
@@ -191,6 +206,40 @@ fun SimAndCallPlacementScreen(
     if (showSimColorDialog) {
         SimColorsCustomizationDialog(
             onDismissRequest = { showSimColorDialog = false }
+        )
+    }
+
+    if (showCallConnectToneDialog) {
+        CallEventTonePickerDialog(
+            title = "Call connect tone",
+            vibrationSummary = "Vibrate when call connects",
+            selectedToneKey = callConnectToneKey ?: com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.NONE.key,
+            vibrationEnabled = callConnectVibration,
+            isDisconnect = false,
+            onToggleVibration = { enabled ->
+                prefs.setBoolean(PreferenceManager.KEY_CALL_CONNECT_VIBRATION, enabled)
+            },
+            onSelectTone = { tone ->
+                prefs.setString(PreferenceManager.KEY_CALL_CONNECT_TONE, tone.key)
+            },
+            onDismiss = { showCallConnectToneDialog = false }
+        )
+    }
+
+    if (showCallDisconnectToneDialog) {
+        CallEventTonePickerDialog(
+            title = "Call disconnect tone",
+            vibrationSummary = "Vibrate when call disconnects",
+            selectedToneKey = callDisconnectToneKey ?: com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.NONE.key,
+            vibrationEnabled = callDisconnectVibration,
+            isDisconnect = true,
+            onToggleVibration = { enabled ->
+                prefs.setBoolean(PreferenceManager.KEY_CALL_DISCONNECT_VIBRATION, enabled)
+            },
+            onSelectTone = { tone ->
+                prefs.setString(PreferenceManager.KEY_CALL_DISCONNECT_TONE, tone.key)
+            },
+            onDismiss = { showCallDisconnectToneDialog = false }
         )
     }
 
@@ -411,6 +460,32 @@ fun SimAndCallPlacementScreen(
                             modifier = Modifier.settingsSearchHighlight("bluetooth_priority_answer", highlightedKey) { highlightedKey = null },
                             onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_BLUETOOTH_PRIORITY_ANSWER, it) }
                         )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        val connectTone = com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.fromKey(callConnectToneKey)
+                        RivoListItem(
+                            headline = "Call connect tone",
+                            supporting = if (callConnectVibration) "${connectTone.label} · Vibration on" else connectTone.label,
+                            leadingIcon = Icons.Outlined.PhoneInTalk,
+                            iconContainerColor = Color(0xFF4CAF50),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = { showCallConnectToneDialog = true }
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        val disconnectTone = com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.fromKey(callDisconnectToneKey)
+                        RivoListItem(
+                            headline = "Call disconnect tone",
+                            supporting = if (callDisconnectVibration) "${disconnectTone.label} · Vibration on" else disconnectTone.label,
+                            leadingIcon = Icons.Outlined.CallEnd,
+                            iconContainerColor = Color(0xFFE53935),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = { showCallDisconnectToneDialog = true }
+                        )
                     }
                     Spacer(Modifier.height(12.dp))
                     RivoExpressiveCard {
@@ -459,6 +534,102 @@ fun SimAndCallPlacementScreen(
         }
         }
     }
+}
+
+@Composable
+private fun CallEventTonePickerDialog(
+    title: String,
+    vibrationSummary: String,
+    selectedToneKey: String,
+    vibrationEnabled: Boolean,
+    isDisconnect: Boolean,
+    onToggleVibration: (Boolean) -> Unit,
+    onSelectTone: (com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val roundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(roundness.dp),
+        title = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr(title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape((roundness * 0.5f).dp))
+                        .clickable {
+                            val next = !vibrationEnabled
+                            onToggleVibration(next)
+                            if (next) {
+                                com.coolappstore.everdialer.by.svhp.controller.util.CallEventTonePlayer.playPreview(
+                                    context,
+                                    com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.NONE,
+                                    vibrate = true,
+                                    isDisconnect = isDisconnect
+                                )
+                            }
+                        }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr("Vibration"),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = com.coolappstore.everdialer.by.svhp.controller.util.tr(vibrationSummary),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    RivoSwitch(
+                        checked = vibrationEnabled,
+                        onCheckedChange = { next ->
+                            onToggleVibration(next)
+                            if (next) {
+                                com.coolappstore.everdialer.by.svhp.controller.util.CallEventTonePlayer.playPreview(
+                                    context,
+                                    com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.NONE,
+                                    vibrate = true,
+                                    isDisconnect = isDisconnect
+                                )
+                            }
+                        }
+                    )
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                com.coolappstore.everdialer.by.svhp.controller.util.CallEventTone.entries.forEach { tone ->
+                    AppNameStyleRadioOptionRow(
+                        label = com.coolappstore.everdialer.by.svhp.controller.util.tr(tone.label),
+                        selected = selectedToneKey == tone.key,
+                        cornerRadiusDp = roundness,
+                        onClick = {
+                            onSelectTone(tone)
+                            com.coolappstore.everdialer.by.svhp.controller.util.CallEventTonePlayer.playPreview(
+                                context,
+                                tone,
+                                vibrate = vibrationEnabled,
+                                isDisconnect = isDisconnect
+                            )
+                        }
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Done"))
+            }
+        }
+    )
 }
 
 @Composable

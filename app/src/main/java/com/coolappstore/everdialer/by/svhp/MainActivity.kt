@@ -59,9 +59,11 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -455,6 +457,7 @@ open class MainActivity : FragmentActivity() {
                                     "voicemail"  -> VoicemailScreenDestination
                                     "groups"     -> GroupsScreenDestination
                                     "recordings" -> if (AppFeatures.isCallRecorderAvailable) RecordingsScreenDestination() else RecentScreenDestination
+                                    "ghost_mode" -> if (AppFeatures.isGhostModeAvailable) com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination(openedFromSettings = false) else RecentScreenDestination
                                     "notes"      -> NotesScreenDestination()
                                     else         -> RecentScreenDestination
                                 }
@@ -885,6 +888,10 @@ open class MainActivity : FragmentActivity() {
                             prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true) &&
                             !(isStrangerActiveMain && com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideRecorderEnabled(prefs2))
                     }
+                    val showGhostModeRail = remember(settingsVer) {
+                        AppFeatures.isGhostModeAvailable &&
+                            prefs2.getBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, false)
+                    }
                     val hideSettingsInRail = remember(settingsVer, isStrangerActiveMain) {
                         isStrangerActiveMain && (
                             com.coolappstore.everdialer.by.svhp.controller.util.StrangerModeManager.isHideSettingsIconEnabled(prefs2) ||
@@ -1097,6 +1104,18 @@ open class MainActivity : FragmentActivity() {
                                                         paddingStart = railPaddingStart,
                                                         paddingEnd = railPaddingEnd,
                                                         onClick = { navTo(RecordingsScreenDestination.route) },
+                                                        onLongClick = {
+                                                            doHaptic()
+                                                            showTabSectionsDialog = true
+                                                        }
+                                                    )
+                                                    "ghost_mode" -> if (showGhostModeRail) RailItem(
+                                                        selected = currentDest?.hierarchy?.any { it.route == com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination.route } == true,
+                                                        icon = { sel -> Icon(if (sel) Icons.Filled.VisibilityOff else Icons.Outlined.VisibilityOff, "Ghost Mode", modifier = Modifier.size(24.dp)) },
+                                                        label = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("Ghost Mode", railAppLang),
+                                                        paddingStart = railPaddingStart,
+                                                        paddingEnd = railPaddingEnd,
+                                                        onClick = { navTo(com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination(openedFromSettings = false).route) },
                                                         onLongClick = {
                                                             doHaptic()
                                                             showTabSectionsDialog = true

@@ -18,7 +18,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import com.coolappstore.everdialer.by.svhp.liquidglass.backdrops.LayerBackdrop
@@ -39,6 +41,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.SimCard
 import com.coolappstore.everdialer.by.svhp.controller.util.VoiceSearchHelper
 import com.coolappstore.everdialer.by.svhp.controller.util.rememberVoiceSearchLauncher
 import androidx.compose.material3.*
@@ -51,6 +56,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,8 +70,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
+import com.coolappstore.everdialer.by.svhp.controller.util.tr
 import com.coolappstore.everdialer.by.svhp.feature.AppFeatures
 import com.coolappstore.everdialer.by.svhp.view.theme.SnigletFontFamily
+import com.ramcosta.composedestinations.generated.destinations.GhostModePresetsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeSchedulesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SearchScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -180,7 +191,12 @@ fun SearchBarPill(
 }
 
 @Composable
-fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
+fun TopBar(
+    navController: NavController,
+    navigator: DestinationsNavigator,
+    applyStatusBarPadding: Boolean = true,
+    trailingAction: (@Composable () -> Unit)? = null
+) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -188,6 +204,10 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
     val settingsVer by prefs.settingsChanged.collectAsState()
     val showMainSearchBar = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SHOW_MAIN_SEARCH_BAR, true)
+    }
+    val showGhostModeButton = remember(settingsVer) {
+        AppFeatures.isGhostModeAvailable &&
+            prefs.getBoolean(PreferenceManager.KEY_GHOST_MODE_MAIN_BUTTON, false)
     }
     val standaloneMode = com.coolappstore.everdialer.by.svhp.LocalStandaloneAppMode.current
     // In landscape (when not standalone), Settings is reachable from the NavigationRail, and each
@@ -233,7 +253,7 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
         modifier = Modifier
             .fillMaxWidth()
             .zIndex(if (isSettingsRunning) 1000f else 1f)
-            .windowInsetsPadding(WindowInsets.statusBars)
+            .then(if (applyStatusBarPadding) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
             .alpha(alpha)
             .offset(y = offsetY),
         color = Color.Transparent
@@ -256,14 +276,26 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
                     Spacer(modifier = Modifier.weight(1f))
                 }
 
+                if (showGhostModeButton) {
+                    GhostModeTopBarButton(navigator = navigator)
+                }
+
                 // Spacer placeholder preserving identical SearchBarPill width and alignment
-                if (!hideSettingsForStranger) {
+                if (trailingAction != null || !hideSettingsForStranger) {
                     Spacer(modifier = Modifier.size(52.dp))
                 }
             }
 
-            // Settings button rendered in floating top layer above row and search bar
-            if (!hideSettingsForStranger) {
+            // Settings button (or custom trailing action) rendered in floating top layer above row and search bar
+            if (trailingAction != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .zIndex(2f)
+                ) {
+                    trailingAction()
+                }
+            } else if (!hideSettingsForStranger) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
@@ -273,6 +305,160 @@ fun TopBar(navController: NavController, navigator: DestinationsNavigator) {
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun GhostModeTopBarButton(
+    navigator: DestinationsNavigator,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val prefs = koinInject<PreferenceManager>()
+    val settingsVer by prefs.settingsChanged.collectAsState()
+    val isGhostOn by AppFeatures.observeGhostModeOn(context).collectAsState()
+    val isGhostBusy by AppFeatures.observeGhostModeBusy(context).collectAsState()
+
+    var showFeatureMenu by remember { mutableStateOf(false) }
+    var showSimPicker by remember { mutableStateOf(false) }
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.88f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "ghostModeTopBarScale"
+    )
+
+    val iconShape = remember(settingsVer) { prefs.getIconShape() }
+    val bgColor = if (isGhostOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fgColor = if (isGhostOn) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+
+    val isExpressive = com.coolappstore.everdialer.by.svhp.view.theme.isMaterialExpressive()
+    val appRoundness = LocalCardCornerRadius.current.value.coerceAtLeast(0f)
+    val defaultShape = if (isExpressive) {
+        PetalMaterialShapes.Cookie9Sided.toShape()
+    } else {
+        RoundedCornerShape((appRoundness * (16f / 28f)).dp)
+    }
+    val iconSizeScale = remember(settingsVer) { prefs.getIconSizeScale() }
+    val iconBgShapeScale = remember(settingsVer) { prefs.getIconBgShapeScale() }
+    val safeContainerSize = (50.dp * iconBgShapeScale).coerceIn(40.dp, 56.dp)
+    val safeIconSize = (22.dp * iconSizeScale).coerceIn(16.dp, 28.dp)
+    val shapeKey = remember(iconShape) {
+        IconShapeRegistry.resolveShapeKey(iconShape, "top_bar_settings")
+    }
+    val buttonShape = IconShapeRegistry.resolveShape(shapeKey, defaultShape, 0.dp)
+
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier
+                .size(safeContainerSize)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .clip(buttonShape)
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(),
+                    onClick = {
+                        if (prefs.getBoolean(PreferenceManager.KEY_APP_HAPTICS, true)) {
+                            performAppHaptic(
+                                context,
+                                prefs.getString(PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light",
+                                prefs.getFloat(PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f)
+                            )
+                        }
+                        AppFeatures.toggleGhostMode(context)
+                    },
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        val action = prefs.getString(
+                            PreferenceManager.KEY_GHOST_MODE_LONG_PRESS_ACTION,
+                            PreferenceManager.GHOST_MODE_LONG_PRESS_FEATURE_MENU
+                        )
+                        if (action == PreferenceManager.GHOST_MODE_LONG_PRESS_OPEN_PAGE) {
+                            SettingsClickTracker.recordNormalized(0.80f, 0.05f)
+                            navigator.navigate(GhostModeScreenDestination())
+                        } else {
+                            showFeatureMenu = true
+                        }
+                    }
+                ),
+            shape = buttonShape,
+            color = bgColor,
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (isGhostBusy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(safeIconSize),
+                        color = fgColor,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    AppFeatures.GhostModeIcon(
+                        modifier = Modifier.size(safeIconSize),
+                        tint = fgColor
+                    )
+                }
+            }
+        }
+
+        RivoDropdownMenu(
+            expanded = showFeatureMenu,
+            onDismissRequest = { showFeatureMenu = false }
+        ) {
+            val simLabel = remember(showFeatureMenu) { AppFeatures.getGhostModeSimLabel(context) }
+            RivoDropdownMenuItem(
+                text = tr("SIMs"),
+                icon = Icons.Outlined.SimCard,
+                iconTint = Color(0xFF7E57C2),
+                trailingContent = if (simLabel.isNotBlank()) {
+                    {
+                        Text(
+                            text = simLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else null,
+                onClick = {
+                    showFeatureMenu = false
+                    showSimPicker = true
+                }
+            )
+            RivoDropdownMenuItem(
+                text = tr("Schedule"),
+                icon = Icons.Outlined.Schedule,
+                iconTint = Color(0xFF2E6B52),
+                onClick = {
+                    showFeatureMenu = false
+                    SettingsClickTracker.recordNormalized(0.80f, 0.05f)
+                    navigator.navigate(GhostModeSchedulesScreenDestination())
+                }
+            )
+            RivoDropdownMenuItem(
+                text = tr("Presets"),
+                icon = Icons.Outlined.Layers,
+                iconTint = Color(0xFF3362B5),
+                onClick = {
+                    showFeatureMenu = false
+                    SettingsClickTracker.recordNormalized(0.80f, 0.05f)
+                    navigator.navigate(GhostModePresetsScreenDestination())
+                }
+            )
+        }
+    }
+
+    if (showSimPicker) {
+        AppFeatures.GhostModeSimPickerSheetHost(
+            onDismiss = { showSimPicker = false }
+        )
     }
 }
 

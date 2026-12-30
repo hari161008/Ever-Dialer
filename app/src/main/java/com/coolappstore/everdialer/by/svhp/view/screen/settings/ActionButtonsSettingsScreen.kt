@@ -1,10 +1,14 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,10 +22,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -616,21 +626,21 @@ private fun FeatureButtonsPreview(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(22.dp),
             color = Color(0xFF2E2622),
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 340.dp)
-                .defaultMinSize(minHeight = 170.dp + 150.dp * (containerHeight - 0.6f))
+                .widthIn(max = 280.dp)
+                .defaultMinSize(minHeight = 120.dp + 90.dp * (containerHeight - 0.6f))
         ) {
-            val previewVerticalPadding = (10.dp + 42.dp * (containerHeight - 0.6f)).coerceIn(8.dp, 60.dp)
-            val rowSpacing = (8.dp + 26.dp * (containerHeight - 0.6f)).coerceIn(6.dp, 40.dp)
-            val hangupSpacing = (12.dp + 34.dp * (containerHeight - 0.6f)).coerceIn(8.dp, 50.dp)
+            val previewVerticalPadding = (8.dp + 24.dp * (containerHeight - 0.6f)).coerceIn(6.dp, 34.dp)
+            val rowSpacing = (6.dp + 16.dp * (containerHeight - 0.6f)).coerceIn(4.dp, 24.dp)
+            val hangupSpacing = (8.dp + 20.dp * (containerHeight - 0.6f)).coerceIn(6.dp, 30.dp)
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = previewVerticalPadding, horizontal = 12.dp),
+                    .padding(vertical = previewVerticalPadding, horizontal = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (freeformEnabled) {
@@ -641,67 +651,181 @@ private fun FeatureButtonsPreview(
                         onPositionsChanged = onFreeformPositionsChanged,
                         elementSize = elementSize,
                         containerHeight = containerHeight,
-                        showNamesEnabled = showNamesEnabled
+                        showNamesEnabled = showNamesEnabled,
+                        hangupWidth = hangupWidth
                     )
                 } else {
-                    gridIds.chunked(3).forEachIndexed { rowIndex, rowIds ->
-                        if (rowIndex > 0) Spacer(Modifier.height(rowSpacing))
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            rowIds.forEach { id ->
-                                val spec = CallButtonPrefs.specFor(id) ?: return@forEach
-                                val isSelected = selectedId == id
+                    val haptic = LocalHapticFeedback.current
+                    val pages = gridIds.chunked(6)
+                    val pagerState = rememberPagerState(pageCount = { pages.size.coerceAtLeast(1) })
+                    var draggingId by remember { mutableStateOf<String?>(null) }
+                    var dragOffset by remember { mutableStateOf(Offset.Zero) }
+                    val slotBounds = remember { mutableStateMapOf<String, Rect>() }
 
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier
-                                        .width((56.dp * elementSize + 20.dp).coerceAtLeast(76.dp))
-                                        .clickable(
-                                            interactionSource = remember { MutableInteractionSource() },
-                                            indication = null
-                                        ) {
-                                            if (selectedId == null) {
-                                                selectedId = id
-                                            } else if (selectedId == id) {
-                                                selectedId = null
-                                            } else {
-                                                val firstId = selectedId!!
-                                                val i1 = buttonOrder.indexOf(firstId)
-                                                val i2 = buttonOrder.indexOf(id)
-                                                if (i1 != -1 && i2 != -1) {
-                                                    buttonOrder[i1] = id
-                                                    buttonOrder[i2] = firstId
-                                                    onOrderChanged()
+                    val renderPageContent: @Composable (List<String>) -> Unit = { pageIds ->
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            val pageRows = pageIds.chunked(3)
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                pageRows.forEachIndexed { rowIndex, rowIds ->
+                                    if (rowIndex > 0) Spacer(Modifier.height(rowSpacing))
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                        rowIds.forEach { id ->
+                                            val spec = CallButtonPrefs.specFor(id) ?: return@forEach
+                                            val isSelected = selectedId == id
+                                            val isDragging = draggingId == id
+
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                modifier = Modifier
+                                                    .width((44.dp * elementSize + 18.dp).coerceAtLeast(64.dp))
+                                                    .zIndex(if (isDragging) 10f else 0f)
+                                                    .onGloballyPositioned { coords ->
+                                                        if (!isDragging) {
+                                                            slotBounds[id] = coords.boundsInParent()
+                                                        }
+                                                    }
+                                                    .graphicsLayer {
+                                                        if (isDragging) {
+                                                            translationX = dragOffset.x
+                                                            translationY = dragOffset.y
+                                                            scaleX = 1.08f
+                                                            scaleY = 1.08f
+                                                        }
+                                                    }
+                                                    .pointerInput(id, pageIds) {
+                                                        detectDragGesturesAfterLongPress(
+                                                            onDragStart = {
+                                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                draggingId = id
+                                                                dragOffset = Offset.Zero
+                                                                selectedId = null
+                                                            },
+                                                            onDrag = { change, dragAmount ->
+                                                                change.consume()
+                                                                dragOffset += dragAmount
+                                                                val startRect = slotBounds[id] ?: return@detectDragGesturesAfterLongPress
+                                                                val currentCenter = startRect.center + dragOffset
+                                                                val targetEntry = slotBounds.entries
+                                                                    .filter { it.key != id && it.key in pageIds }
+                                                                    .firstOrNull { (_, rect) -> rect.contains(currentCenter) }
+                                                                if (targetEntry != null) {
+                                                                    val targetId = targetEntry.key
+                                                                    val fromIdx = buttonOrder.indexOf(id)
+                                                                    val toIdx = buttonOrder.indexOf(targetId)
+                                                                    if (fromIdx != -1 && toIdx != -1 && fromIdx != toIdx) {
+                                                                        val targetRect = targetEntry.value
+                                                                        buttonOrder.removeAt(fromIdx)
+                                                                        buttonOrder.add(toIdx, id)
+                                                                        dragOffset += (startRect.center - targetRect.center)
+                                                                        slotBounds[id] = targetRect
+                                                                        slotBounds[targetId] = startRect
+                                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                                    }
+                                                                }
+                                                            },
+                                                            onDragEnd = {
+                                                                draggingId = null
+                                                                dragOffset = Offset.Zero
+                                                                onOrderChanged()
+                                                            },
+                                                            onDragCancel = {
+                                                                draggingId = null
+                                                                dragOffset = Offset.Zero
+                                                            }
+                                                        )
+                                                    }
+                                                    .clickable(
+                                                        interactionSource = remember { MutableInteractionSource() },
+                                                        indication = null
+                                                    ) {
+                                                        if (selectedId == null) {
+                                                            selectedId = id
+                                                        } else if (selectedId == id) {
+                                                            selectedId = null
+                                                        } else {
+                                                            val firstId = selectedId!!
+                                                            val i1 = buttonOrder.indexOf(firstId)
+                                                            val i2 = buttonOrder.indexOf(id)
+                                                            if (i1 != -1 && i2 != -1) {
+                                                                buttonOrder[i1] = id
+                                                                buttonOrder[i2] = firstId
+                                                                onOrderChanged()
+                                                            }
+                                                            selectedId = null
+                                                        }
+                                                    }
+                                            ) {
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = when {
+                                                        isDragging -> MaterialTheme.colorScheme.primary
+                                                        isSelected -> MaterialTheme.colorScheme.primaryContainer
+                                                        else -> Color.White.copy(alpha = 0.16f)
+                                                    },
+                                                    border = if (isSelected && !isDragging) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                                                    modifier = Modifier.size(44.dp * elementSize)
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Icon(
+                                                            spec.icon,
+                                                            contentDescription = null,
+                                                            tint = when {
+                                                                isDragging -> MaterialTheme.colorScheme.onPrimary
+                                                                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                                                                else -> Color.White
+                                                            },
+                                                            modifier = Modifier.size(20.dp * elementSize)
+                                                        )
+                                                    }
                                                 }
-                                                selectedId = null
+                                                if (showNamesEnabled) {
+                                                    Text(
+                                                        spec.label,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = if (isSelected || isDragging) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.85f),
+                                                        fontWeight = if (isSelected || isDragging) FontWeight.Bold else FontWeight.Normal,
+                                                        maxLines = 1,
+                                                        modifier = Modifier.padding(top = 4.dp)
+                                                    )
+                                                }
                                             }
                                         }
-                                ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.White.copy(alpha = 0.16f),
-                                        border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-                                        modifier = Modifier.size(56.dp * elementSize)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                spec.icon,
-                                                contentDescription = null,
-                                                tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-                                                modifier = Modifier.size(24.dp * elementSize)
-                                            )
-                                        }
-                                    }
-                                    if (showNamesEnabled) {
-                                        Text(
-                                            spec.label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.85f),
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            maxLines = 1,
-                                            modifier = Modifier.padding(top = 6.dp)
-                                        )
                                     }
                                 }
+                                if (pageRows.size < 2 && pages.size > 1 && pages.first().size > 3) {
+                                    Spacer(Modifier.height(rowSpacing))
+                                    Spacer(Modifier.height(44.dp * elementSize + if (showNamesEnabled) 20.dp else 0.dp))
+                                }
+                            }
+                        }
+                    }
+
+                    if (pages.size <= 1) {
+                        renderPageContent(gridIds)
+                    } else {
+                        HorizontalPager(
+                            state = pagerState,
+                            userScrollEnabled = draggingId == null,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { pageIndex ->
+                            renderPageContent(pages[pageIndex])
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            repeat(pages.size) { idx ->
+                                val isCurrent = pagerState.currentPage == idx
+                                Box(
+                                    modifier = Modifier
+                                        .size(if (isCurrent) 7.dp else 5.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (isCurrent) MaterialTheme.colorScheme.primary
+                                            else Color.White.copy(alpha = 0.35f)
+                                        )
+                                )
                             }
                         }
                     }
@@ -710,16 +834,16 @@ private fun FeatureButtonsPreview(
 
                     val isCircle = hangupWidth <= 0.1f
                     Surface(
-                        shape = if (isCircle) CircleShape else RoundedCornerShape(28.dp),
+                        shape = if (isCircle) CircleShape else RoundedCornerShape(22.dp),
                         color = Color(0xFFD32F2F),
-                        modifier = if (isCircle) Modifier.size(56.dp)
-                            else Modifier.fillMaxWidth(hangupWidth.coerceIn(0.1f, 1.0f)).height(56.dp)
+                        modifier = if (isCircle) Modifier.size(44.dp)
+                            else Modifier.fillMaxWidth(hangupWidth.coerceIn(0.1f, 1.0f)).height(44.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(20.dp))
                                 if (hangupWidth > 0.5f) {
-                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("End Call"), color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                    Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("End Call"), color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -735,7 +859,7 @@ private fun FeatureButtonsPreview(
             if (freeformEnabled)
                 "Drag any button — including Hang Up — anywhere in the preview to place it."
             else
-                "Tap a button, then tap another to swap their positions. Hang Up always stays last."
+                "Long-press and drag a button to rearrange, or tap two buttons to swap. Hang Up always stays last."
         ),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -750,7 +874,8 @@ private fun FreeformButtonsArea(
     onPositionsChanged: () -> Unit,
     elementSize: Float,
     containerHeight: Float = 1.0f,
-    showNamesEnabled: Boolean
+    showNamesEnabled: Boolean,
+    hangupWidth: Float = 0.8f
 ) {
     val density = LocalDensity.current
     val rows = if (gridIds.isEmpty()) 1 else ((gridIds.size + 2) / 3)
@@ -779,17 +904,21 @@ private fun FreeformButtonsArea(
             val isHangup = id == CallButtonPrefs.ID_HANGUP
             val fraction = freeformPositions[id] ?: defaultFraction(id, index)
             val isDragging = draggingId == id
+            val isCircleHangup = hangupWidth <= 0.1f
+            val hangupBtnWidth = if (isCircleHangup) 44.dp else (220.dp * hangupWidth.coerceIn(0.1f, 1.0f)).coerceAtLeast(44.dp)
+            val effectiveWidth = if (isHangup) hangupBtnWidth else tileWidth
+            val effectiveWidthPx = with(density) { effectiveWidth.toPx() }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .zIndex(if (isDragging) 1f else 0f)
                     .offset {
-                        val cx = fraction.x * containerWidthPx - tileWidthPx / 2f
+                        val cx = fraction.x * containerWidthPx - effectiveWidthPx / 2f
                         val cy = fraction.y * containerHeightPx - tileHeightPx / 2f
                         IntOffset(cx.roundToInt(), cy.roundToInt())
                     }
-                    .width(tileWidth)
+                    .width(effectiveWidth)
                     .immediateDrag(
                         key = id,
                         onDragStart = {
@@ -809,28 +938,56 @@ private fun FreeformButtonsArea(
                         }
                     )
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = if (isHangup) Color(0xFFD32F2F) else Color.White.copy(alpha = 0.16f),
-                    modifier = Modifier.size(56.dp * elementSize)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            spec.icon,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp * elementSize)
+                if (isHangup) {
+                    Surface(
+                        shape = if (isCircleHangup) CircleShape else RoundedCornerShape(22.dp),
+                        color = Color(0xFFD32F2F),
+                        modifier = if (isCircleHangup) Modifier.size(44.dp)
+                        else Modifier.width(hangupBtnWidth).height(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(
+                                    spec.icon,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                if (hangupWidth > 0.5f) {
+                                    Text(
+                                        com.coolappstore.everdialer.by.svhp.controller.util.tr("End Call"),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.16f),
+                        modifier = Modifier.size(44.dp * elementSize)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                spec.icon,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp * elementSize)
+                            )
+                        }
+                    }
+                    if (showNamesEnabled) {
+                        Text(
+                            spec.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.85f),
+                            maxLines = 1,
+                            modifier = Modifier.padding(top = 4.dp)
                         )
                     }
-                }
-                if (showNamesEnabled) {
-                    Text(
-                        spec.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.85f),
-                        maxLines = 1,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
                 }
             }
         }

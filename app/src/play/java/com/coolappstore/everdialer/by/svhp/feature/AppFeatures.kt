@@ -232,7 +232,11 @@ object AppFeatures {
         onOpenSettings: () -> Unit,
         onOpenDiagnostics: () -> Unit,
         onOpenLog: () -> Unit,
-        onOpenStats: () -> Unit
+        onOpenStats: () -> Unit,
+        showMainButton: Boolean? = null,
+        onToggleMainButton: ((Boolean) -> Unit)? = null,
+        longPressAction: String? = null,
+        onSelectLongPressAction: ((String) -> Unit)? = null
     ) {}
 
     @Composable
@@ -283,4 +287,23 @@ object AppFeatures {
         topPadding: androidx.compose.ui.unit.Dp,
         bottomPadding: androidx.compose.ui.unit.Dp
     ) {}
+
+    private val ghostModeFalseFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    fun observeGhostModeOn(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> = ghostModeFalseFlow
+
+    fun observeGhostModeBusy(context: Context): kotlinx.coroutines.flow.StateFlow<Boolean> = ghostModeFalseFlow
+
+    fun getGhostModeSimLabel(context: Context): String = ""
+
+    fun toggleGhostMode(context: Context) {}
+
+    @Composable
+    fun GhostModeIcon(
+        modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+        tint: androidx.compose.ui.graphics.Color
+    ) {}
+
+    @Composable
+    fun GhostModeSimPickerSheetHost(onDismiss: () -> Unit) {}
 }

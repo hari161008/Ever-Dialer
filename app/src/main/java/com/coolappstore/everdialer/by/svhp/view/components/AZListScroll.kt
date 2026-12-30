@@ -662,11 +662,11 @@ fun ContactListItem(
             val hasAnySocialApp = hasWhatsApp || hasTelegram || hasGoogleMeet || hasTruecaller
 
             val contactContextMenuKeys = remember(settingsVer, hasNumber, fakeCallInContextMenu, contact.isFavorite, hasAnySocialApp) {
-                com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+                (com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
                     prefs,
                     com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CONTACTS,
-                    listOf("select", "call", "view_contact", "edit_contact", "copy_number", "share_contact", "call_chat_via", "send_text", "move_contact", "toggle_favorite", "block_contact", "fake_call", "delete_contact")
-                ).filter { key ->
+                    listOf("select", "call", "view_contact", "edit_contact", "copy_number", "share_contact", "call_chat_via", "send_text", "search_web", "move_contact", "toggle_favorite", "block_contact", "fake_call", "delete_contact")
+                ) + "search_web").distinct().filter { key ->
                     when (key) {
                         "call" -> hasNumber
                         "copy_number" -> hasNumber
@@ -674,6 +674,7 @@ fun ContactListItem(
                         "fake_call" -> fakeCallInContextMenu
                         "call_chat_via" -> hasNumber && hasAnySocialApp
                         "send_text" -> hasNumber
+                        "search_web" -> hasNumber
                         else -> true
                     }
                 }
@@ -829,6 +830,17 @@ fun ContactListItem(
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("sms:$numToSend"))
                                 context.startActivity(intent)
                             }
+                        }
+                    )
+                    "search_web" -> RivoDropdownMenuItem(
+                        text     = "Search web",
+                        icon     = Icons.Default.Search,
+                        iconTint = Color(0xFF1976D2),
+                        onClick  = {
+                            showMenu = false
+                            val primaryNum = prefs.getContactDefaultNumber(contact.id)?.takeIf { it in contact.phoneNumbers }
+                            val numToSearch = primaryNum ?: contact.phoneNumbers.firstOrNull() ?: ""
+                            com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, numToSearch)
                         }
                     )
                     "share_contact" -> RivoDropdownMenuItem(

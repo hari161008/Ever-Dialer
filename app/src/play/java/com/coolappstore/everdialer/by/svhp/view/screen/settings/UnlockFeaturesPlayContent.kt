@@ -969,16 +969,12 @@ private fun WhatItUnlocksBentoCard(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = fgColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        color = fgColor
                     )
                     Text(
                         text = tr("View All The Unlockable Features"),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                        color = fgColor.copy(alpha = 0.78f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        color = fgColor.copy(alpha = 0.78f)
                     )
                 }
             }
@@ -1084,16 +1080,12 @@ private fun EasterEggBentoCard(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = fgColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        color = fgColor
                     )
                     Text(
                         text = tr("Show banner in settings"),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                        color = fgColor.copy(alpha = 0.78f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        color = fgColor.copy(alpha = 0.78f)
                     )
                 }
             }
@@ -1196,16 +1188,12 @@ private fun FreeTrialBentoCard(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = fgColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        color = fgColor
                     )
                     Text(
                         text = tr(supporting),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                        color = fgColor.copy(alpha = 0.78f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        color = fgColor.copy(alpha = 0.78f)
                     )
                 }
             }

@@ -71,6 +71,9 @@ fun NavigationSettingsScreen(
             if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
                 add(TabOption("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
             }
+            if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isGhostModeAvailable) {
+                add(TabOption("ghost_mode", "Ghost Mode", Icons.Outlined.VisibilityOff))
+            }
             add(TabOption("search",     "Search",     Icons.Outlined.Search))
             add(TabOption("notes",      "Note",       Icons.Outlined.Note))
             add(TabOption("dialpad",    "Dialpad",    Icons.Outlined.Dialpad))
@@ -86,6 +89,7 @@ fun NavigationSettingsScreen(
             "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
             "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
             "recordings" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+            "ghost_mode" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isGhostModeAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, false)
             "search"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH, false)
             "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)
             "dialpad"    -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD, false)

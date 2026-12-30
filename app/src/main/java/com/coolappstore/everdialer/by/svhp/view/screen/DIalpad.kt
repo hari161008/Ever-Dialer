@@ -3436,9 +3436,18 @@ fun DialerActionExpressive(
                         indication = null
                     )
             ) {
+                val glassSurfaceColor = if (isCallButton) {
+                    if (isDark) {
+                        androidx.compose.ui.graphics.lerp(animatedBgColor, Color(0xFF69F0AE), 0.28f).copy(alpha = 0.72f)
+                    } else {
+                        androidx.compose.ui.graphics.lerp(animatedBgColor, Color(0xFF0B4F24), 0.32f).copy(alpha = 0.78f)
+                    }
+                } else {
+                    animatedBgColor.copy(alpha = 0.5f)
+                }
                 Surface(
                     shape = buttonShape,
-                    color = animatedBgColor.copy(alpha = 0.5f),
+                    color = glassSurfaceColor,
                     contentColor = animatedContentColor,
                     modifier = Modifier.matchParentSize()
                 ) {

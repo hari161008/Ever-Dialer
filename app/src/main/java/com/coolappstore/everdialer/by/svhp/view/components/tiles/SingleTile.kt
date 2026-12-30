@@ -305,6 +305,15 @@ fun SingleTile(
                         context.startActivity(intent)
                     }
                 )
+                RivoDropdownMenuItem(
+                    text     = "Search web",
+                    icon     = Icons.Default.Search,
+                    iconTint = Color(0xFF1976D2),
+                    onClick  = {
+                        showMenu = false
+                        com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, numberForMenu)
+                    }
+                )
             }
         }
     }

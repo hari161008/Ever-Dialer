@@ -921,20 +921,21 @@ internal fun CallLogContextMenuDropdown(
 
     val defaultCallLogOrder = listOf(
         "select", "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts",
-        "share", "call_chat_via", "send_text", "search_truecaller", "move_contact", "toggle_favorite",
+        "share", "call_chat_via", "send_text", "search_truecaller", "search_web", "move_contact", "toggle_favorite",
         "block_number", "fake_call", "delete_call_log"
     )
     val callLogContextMenuKeys = remember(settingsVer, isContact, matchedContact, fakeCallInContextMenu, hasAnySocialApp, hasTruecaller) {
-        com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+        (com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
             prefs,
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CALL_LOGS,
             defaultCallLogOrder
-        ).filter { key ->
+        ) + "search_web").distinct().filter { key ->
             when (key) {
                 "view_contact"      -> isContact
                 "edit_contact"      -> isContact
                 "add_to_contacts"   -> !isContact
                 "search_truecaller" -> !isContact && log.number.isNotBlank() && hasTruecaller
+                "search_web"        -> log.number.isNotBlank()
                 "move_contact"      -> isContact && matchedContact != null
                 "toggle_favorite"   -> isContact && matchedContact != null
                 "fake_call"         -> fakeCallInContextMenu
@@ -951,7 +952,7 @@ internal fun CallLogContextMenuDropdown(
     ) {
         fun groupOf(key: String) = when (key) {
             "select" -> 0
-            "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts", "share", "call_chat_via", "send_text", "search_truecaller" -> 1
+            "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts", "share", "call_chat_via", "send_text", "search_truecaller", "search_web" -> 1
             "move_contact", "toggle_favorite", "block_number", "fake_call" -> 2
             "delete_call_log" -> 3
             else -> 1
@@ -1214,6 +1215,15 @@ internal fun CallLogContextMenuDropdown(
                     onClick = {
                         onDismiss()
                         onShowFakeCallSheet()
+                    }
+                )
+                "search_web" -> RivoDropdownMenuItem(
+                    text = "Search web",
+                    icon = Icons.Default.Search,
+                    iconTint = Color(0xFF1976D2),
+                    onClick = {
+                        onDismiss()
+                        com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, log.number)
                     }
                 )
                 "delete_call_log" -> RivoDropdownMenuItem(

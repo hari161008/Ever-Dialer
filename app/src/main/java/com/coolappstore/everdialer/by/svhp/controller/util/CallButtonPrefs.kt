@@ -2,6 +2,7 @@ package com.coolappstore.everdialer.by.svhp.controller.util
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.EditNote
@@ -41,6 +42,7 @@ object CallButtonPrefs {
     const val ID_BLUETOOTH = "bluetooth"
     const val ID_MORE      = "more"
     const val ID_RECORD    = "record"
+    const val ID_CALCULATOR = "calculator"
     const val ID_HANGUP    = "hangup"
 
     /** Buttons that can never be hidden by the user. */
@@ -54,12 +56,13 @@ object CallButtonPrefs {
         CallButtonSpec(ID_MUTE,      "Mute",       Icons.Default.Mic,        Color(0xFFE53935)),
         CallButtonSpec(ID_SPEAKER,   "Speaker",    Icons.Default.VolumeDown, Color(0xFF4CAF50)),
         CallButtonSpec(ID_RECORD,    "Record",     Icons.Default.FiberManualRecord, Color(0xFFE53935)),
-        CallButtonSpec(ID_HANGUP,    "Hang Up",    Icons.Default.CallEnd,    Color(0xFFD32F2F))
+        CallButtonSpec(ID_CALCULATOR,"Calculator", Icons.Default.Calculate,         Color(0xFF00ACC1)),
+        CallButtonSpec(ID_HANGUP,    "Hang Up",    Icons.Default.CallEnd,           Color(0xFFD32F2F))
     )
 
     val ALL_IDS: List<String> = SPECS.map { it.id }
 
-    const val DEFAULT_ORDER = "hold,add,dialpad,note,mute,speaker,record,hangup"
+    const val DEFAULT_ORDER = "hold,add,dialpad,note,mute,speaker,record,calculator,hangup"
     // "more" removed from active buttons; "record" is on by default when call recording is enabled.
     const val DEFAULT_DISABLED = "more"
 

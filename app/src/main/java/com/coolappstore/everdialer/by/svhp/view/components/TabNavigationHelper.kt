@@ -7,6 +7,7 @@ import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import com.ramcosta.composedestinations.generated.destinations.ContactScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.FavoritesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.GhostModeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.GroupsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NotesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecentScreenDestination
@@ -24,6 +25,7 @@ object TabNavigationHelper {
         "voicemail"  -> VoicemailScreenDestination.route
         "groups"     -> GroupsScreenDestination.route
         "recordings" -> RecordingsScreenDestination.route
+        "ghost_mode" -> GhostModeScreenDestination(openedFromSettings = false).route
         "notes"      -> NotesScreenDestination.route
         "dialpad"    -> DialPadScreenDestination.route
         else         -> null
@@ -40,6 +42,7 @@ object TabNavigationHelper {
             base.contains(VoicemailScreenDestination.route, ignoreCase = true) -> "voicemail"
             base.contains(GroupsScreenDestination.route, ignoreCase = true)    -> "groups"
             base.contains(RecordingsScreenDestination.route, ignoreCase = true)-> "recordings"
+            base.contains(GhostModeScreenDestination.route, ignoreCase = true) -> "ghost_mode"
             base.contains(NotesScreenDestination.route, ignoreCase = true)     -> "notes"
             base.contains(DialPadScreenDestination.route, ignoreCase = true)   -> "dialpad"
             else -> null
@@ -54,6 +57,7 @@ object TabNavigationHelper {
         "voicemail"  -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL, false)
         "groups"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS, false)
         "recordings" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+        "ghost_mode" -> com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isGhostModeAvailable && prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, false)
         "search"     -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH, false)
         "notes"      -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES, true)
         "dialpad"    -> prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD, false)

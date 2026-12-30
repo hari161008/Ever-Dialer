@@ -540,6 +540,7 @@ class CallService : InCallService() {
         @Volatile private var isMerging = false
 
         private val callConnectTimes = java.util.concurrent.ConcurrentHashMap<Call, Long>()
+        private val callDisconnectTonePlayed = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Call, Boolean>())
 
         /**
          * Records the moment a call first enters a connected state (ACTIVE/HOLDING) if not already
@@ -555,6 +556,17 @@ class CallService : InCallService() {
                 .mapNotNull { it.details?.connectTimeMillis?.takeIf { t -> t > 0L } ?: callConnectTimes[it] }
                 .minOrNull()
             callConnectTimes.putIfAbsent(call, detailsConnect ?: childConnect ?: System.currentTimeMillis())
+            instance?.let { svc ->
+                com.coolappstore.everdialer.by.svhp.controller.util.CallEventTonePlayer.onCallConnected(svc, svc.prefs)
+            }
+        }
+
+        private fun playDisconnectToneIfNeeded(call: Call) {
+            if (callDisconnectTonePlayed.add(call)) {
+                instance?.let { svc ->
+                    com.coolappstore.everdialer.by.svhp.controller.util.CallEventTonePlayer.onCallDisconnected(svc, svc.prefs)
+                }
+            }
         }
 
         /**
@@ -1127,6 +1139,7 @@ class CallService : InCallService() {
             }
 
             if (state == Call.STATE_DISCONNECTED) {
+                playDisconnectToneIfNeeded(call)
                 RingPriorityController.stopRinging(this@CallService)
                 com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
                 defaultAudioAppliedForCall.remove(call)
@@ -1212,6 +1225,7 @@ class CallService : InCallService() {
             }
             _heldCallSession.value = CallSession(call, state)
             if (state == Call.STATE_DISCONNECTED) {
+                playDisconnectToneIfNeeded(call)
                 recordMissedCallDurationIfNeeded(call)
                 _heldCallSession.value = null
             } else {
@@ -1250,6 +1264,7 @@ class CallService : InCallService() {
                 _currentCallSession.value = CallSession(call, state)
                 updateNotification(call)
             } else if (state == Call.STATE_DISCONNECTED) {
+                playDisconnectToneIfNeeded(call)
                 com.coolappstore.everdialer.by.svhp.haptics.RingHapticManager.stopIncomingCallHaptics()
                 recordMissedCallDurationIfNeeded(call)
                 _incomingCallSession.value = null
@@ -1279,6 +1294,7 @@ class CallService : InCallService() {
         call.unregisterCallback(heldCallCallback)
         call.unregisterCallback(incomingCallCallback)
         callConnectTimes.remove(call)
+        callDisconnectTonePlayed.remove(call)
         try { call.children.forEach { callConnectTimes.remove(it) } } catch (_: Throwable) {}
         callRingStartTimes.remove(call)
         callAnsweredSet.remove(call)

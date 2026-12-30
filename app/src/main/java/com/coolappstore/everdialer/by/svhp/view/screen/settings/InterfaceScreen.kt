@@ -228,6 +228,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
     var tabShowVoicemail  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)) }
     var tabShowGroups     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)) }
     var tabShowRecordings by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)) }
+    var tabShowGhostMode  by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE,  false)) }
     var tabShowSearch     by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)) }
     var tabShowNotes      by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)) }
     var tabShowDialpad    by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)) }
@@ -241,6 +242,9 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         add(TabOption("groups",     "Groups",     Icons.Outlined.Group))
         if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isCallRecorderAvailable) {
             add(TabOption("recordings", "Recordings", Icons.Outlined.FiberManualRecord))
+        }
+        if (com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isGhostModeAvailable) {
+            add(TabOption("ghost_mode", "Ghost Mode", Icons.Outlined.VisibilityOff))
         }
         add(TabOption("search",     "Search",     Icons.Outlined.Search))
         add(TabOption("notes",      "Note",       Icons.Outlined.Note))
@@ -290,6 +294,7 @@ fun InterfaceScreen(navigator: DestinationsNavigator, highlightKey: String? = nu
         tabShowVoicemail  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_VOICEMAIL,  false)
         tabShowGroups     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GROUPS,     false)
         tabShowRecordings = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_RECORDINGS, true)
+        tabShowGhostMode  = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_GHOST_MODE, false)
         tabShowSearch     = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_SEARCH,     false)
         tabShowNotes      = true;  prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_NOTES,      true)
         tabShowDialpad    = false; prefs.setBoolean(PreferenceManager.KEY_TAB_SHOW_DIALPAD,    false)

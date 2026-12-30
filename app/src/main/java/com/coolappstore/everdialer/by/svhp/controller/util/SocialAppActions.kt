@@ -24,6 +24,7 @@ val WHATSAPP_PACKAGES = setOf(WHATSAPP_PACKAGE, WHATSAPP_BUSINESS_PACKAGE)
 const val OFFICIAL_TELEGRAM_PACKAGE = "org.telegram.messenger"
 const val GOOGLE_MEET_PACKAGE = "com.google.android.apps.tachyon"
 const val TRUECALLER_PACKAGE = "com.truecaller"
+const val LINKEDIN_PACKAGE = "com.linkedin.android"
 
 object SocialAppCache {
     private val installMap = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
@@ -652,4 +653,58 @@ fun openTruecaller(context: Context, phoneNumber: String): Boolean {
     }
 
     return false
+}
+
+fun isLinkedInInstalled(context: Context): Boolean = isPackageInstalled(context, LINKEDIN_PACKAGE)
+
+fun getLinkedInIcon(context: Context): ImageBitmap? {
+    if (!isLinkedInInstalled(context)) return null
+    return SocialAppCache.getCachedIcon(LINKEDIN_PACKAGE) {
+        try { drawableToImageBitmap(context.packageManager.getApplicationIcon(LINKEDIN_PACKAGE)) } catch (_: Exception) { null }
+    }
+}
+
+fun openLinkedInSearch(context: Context, query: String): Boolean {
+    val clean = query.trim()
+    val url = if (clean.isNotEmpty()) {
+        "https://www.linkedin.com/search/results/all/?keywords=${Uri.encode(clean)}"
+    } else {
+        "https://www.linkedin.com/"
+    }
+    return try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+        true
+    } catch (_: Exception) {
+        false
+    }
+}
+
+fun searchNumberOnWeb(context: Context, query: String): Boolean {
+    val clean = query.trim()
+    if (clean.isEmpty()) return false
+    return try {
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://www.google.com/search?q=${Uri.encode(clean)}")
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+        true
+    } catch (_: Exception) {
+        try {
+            val fallback = Intent(android.app.SearchManager.QUERY).apply {
+                action = Intent.ACTION_WEB_SEARCH
+                putExtra(android.app.SearchManager.QUERY, clean)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(fallback)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
 }

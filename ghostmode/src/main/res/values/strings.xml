@@ -389,4 +389,13 @@
         <item quantity="one">%d window</item>
         <item quantity="other">%d windows</item>
     </plurals>
+
+    <!-- Main screen button settings -->
+    <string name="home_show_main_button_title">Show Ghost Mode button in main screen</string>
+    <string name="home_show_main_button_summary">Show a quick toggle button between the search bar and settings icon</string>
+    <string name="home_long_press_title">Long press ghost button to</string>
+    <string name="home_long_press_feature_menu">Open feature menu</string>
+    <string name="home_long_press_feature_menu_desc">Show a quick menu with SIMs picker, Schedule, and Presets</string>
+    <string name="home_long_press_open_page">Open this page</string>
+    <string name="home_long_press_open_page_desc">Open the Ghost Mode screen directly</string>
 </resources>
