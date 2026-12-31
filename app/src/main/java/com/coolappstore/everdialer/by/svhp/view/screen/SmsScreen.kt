@@ -2255,7 +2255,7 @@ internal fun SmsConversationContextMenuItems(
     onDeleteRequest: () -> Unit
 ) {
     val defaultKeys = remember {
-        listOf("call", "float", "pin_chat", "mute_notifications", "mark_read_unread", "select", "block_number", "archive", "delete")
+        listOf("call", "float", "pin_chat", "mute_notifications", "mark_read_unread", "select", "search_web", "block_number", "archive", "delete")
     }
     val visibleKeys = remember {
         ContextMenuPrefs.resolvedKeys(prefs, ContextMenuPrefs.SECTION_SMS_SECTION, defaultKeys)
@@ -2396,6 +2396,19 @@ internal fun SmsConversationContextMenuItems(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                 )
+            }
+            "search_web" -> {
+                if (conv.address.isNotBlank()) {
+                    RivoDropdownMenuItem(
+                        text = "Search web",
+                        icon = Icons.Default.Search,
+                        iconTint = Color(0xFF1976D2),
+                        onClick = {
+                            onDismiss()
+                            com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, conv.address)
+                        }
+                    )
+                }
             }
             "block_number" -> {
                 RivoDropdownMenuItem(

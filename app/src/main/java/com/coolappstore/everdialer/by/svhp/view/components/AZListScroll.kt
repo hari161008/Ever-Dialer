@@ -662,11 +662,11 @@ fun ContactListItem(
             val hasAnySocialApp = hasWhatsApp || hasTelegram || hasGoogleMeet || hasTruecaller
 
             val contactContextMenuKeys = remember(settingsVer, hasNumber, fakeCallInContextMenu, contact.isFavorite, hasAnySocialApp) {
-                (com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+                com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
                     prefs,
                     com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CONTACTS,
                     listOf("select", "call", "view_contact", "edit_contact", "copy_number", "share_contact", "call_chat_via", "send_text", "search_web", "move_contact", "toggle_favorite", "block_contact", "fake_call", "delete_contact")
-                ) + "search_web").distinct().filter { key ->
+                ).filter { key ->
                     when (key) {
                         "call" -> hasNumber
                         "copy_number" -> hasNumber
@@ -686,7 +686,7 @@ fun ContactListItem(
             ) {
             fun groupOf(key: String) = when (key) {
                 "select" -> 0
-                "call", "view_contact", "edit_contact", "copy_number", "share_contact", "call_chat_via", "send_text" -> 1
+                "call", "view_contact", "edit_contact", "copy_number", "share_contact", "call_chat_via", "send_text", "search_web" -> 1
                 "move_contact", "toggle_favorite", "block_contact", "fake_call" -> 2
                 "delete_contact" -> 3
                 else -> 1

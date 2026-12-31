@@ -457,20 +457,11 @@ fun ContactDetailsScreen(
         val base = com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
             prefs,
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CONTACTS,
-            listOf("select", "view_contact", "edit_contact", "copy_number", "share_contact", "move_contact", "toggle_favorite", "fake_call", "delete_contact")
-        ).filter { it in setOf("copy_number", "share_contact", "move_contact", "delete_contact") }
+            listOf("select", "view_contact", "edit_contact", "copy_number", "share_contact", "search_web", "move_contact", "toggle_favorite", "fake_call", "delete_contact")
+        ).filter { it in setOf("copy_number", "share_contact", "search_web", "move_contact", "delete_contact") }
         val copyIdx = base.indexOf("copy_number")
-        val shareIdx = base.indexOf("share_contact")
-        val moveIdx = base.indexOf("move_contact")
         base.toMutableList().apply {
             if (copyIdx >= 0) add(copyIdx + 1, "video_call") else add(0, "video_call")
-            val adjShareIdx = indexOf("share_contact")
-            val adjMoveIdx = indexOf("move_contact")
-            when {
-                adjShareIdx >= 0 -> add(adjShareIdx + 1, "search_web")
-                adjMoveIdx >= 0 -> add(adjMoveIdx, "search_web")
-                else -> add("search_web")
-            }
         }
     }
 

@@ -156,6 +156,7 @@ fun MainScreenSettingsScreen(
             ContextMenuItemOption("call",             "Call",                      Icons.Default.Call),
             ContextMenuItemOption("send_sms",         "Send SMS",                  Icons.Default.Message),
             ContextMenuItemOption("call_chat_via",    "Call/Chat Via",             Icons.AutoMirrored.Filled.Chat),
+            ContextMenuItemOption("search_web",       "Web search",                Icons.Default.Search),
             ContextMenuItemOption("view_details",     "View Details",              Icons.Default.Info),
             ContextMenuItemOption("fake_call",        "Fake Call",                 Icons.Outlined.PhoneCallback),
             ContextMenuItemOption("remove_favorite",  "Remove from Favourites",    Icons.Default.Favorite)
@@ -171,6 +172,7 @@ fun MainScreenSettingsScreen(
             ContextMenuItemOption("call_chat_via",     "Call/Chat Via",             Icons.AutoMirrored.Filled.Chat),
             ContextMenuItemOption("send_text",         "Send text",                 Icons.AutoMirrored.Filled.Message),
             ContextMenuItemOption("search_truecaller", "Search Truecaller",         Icons.Default.Search),
+            ContextMenuItemOption("search_web",        "Web search",                Icons.Default.Search),
             ContextMenuItemOption("move_contact",      "Move contact",              Icons.Default.DriveFileMove),
             ContextMenuItemOption("toggle_favorite",   "Add/Remove Favourites",     Icons.Default.Favorite),
             ContextMenuItemOption("block_number",      "Block/Unblock number",      Icons.Default.Block),
@@ -186,6 +188,7 @@ fun MainScreenSettingsScreen(
             ContextMenuItemOption("share_contact",     "Share contact",             Icons.Default.Share),
             ContextMenuItemOption("call_chat_via",     "Call/Chat Via",             Icons.AutoMirrored.Filled.Chat),
             ContextMenuItemOption("send_text",         "Send text",                 Icons.AutoMirrored.Filled.Message),
+            ContextMenuItemOption("search_web",        "Web search",                Icons.Default.Search),
             ContextMenuItemOption("move_contact",      "Move contact",              Icons.Default.DriveFileMove),
             ContextMenuItemOption("toggle_favorite",   "Add/Remove Favourites",     Icons.Default.Favorite),
             ContextMenuItemOption("block_contact",     "Block/Unblock contact",     Icons.Default.Block),
@@ -199,6 +202,7 @@ fun MainScreenSettingsScreen(
             ContextMenuItemOption("mute_notifications", "Mute notifications",        Icons.Default.NotificationsOff),
             ContextMenuItemOption("mark_read_unread",   "Mark as read/unread",       Icons.Outlined.MarkChatRead),
             ContextMenuItemOption("select",             "Select",                    Icons.Default.CheckBox),
+            ContextMenuItemOption("search_web",         "Web search",                Icons.Default.Search),
             ContextMenuItemOption("block_number",       "Block number",              Icons.Outlined.Block),
             ContextMenuItemOption("delete",             "Delete",                    Icons.Outlined.Delete)
         ),
@@ -207,6 +211,7 @@ fun MainScreenSettingsScreen(
             ContextMenuItemOption("star_message",       "Star message",              Icons.Default.Star),
             ContextMenuItemOption("select",             "Select",                    Icons.Default.CheckBox),
             ContextMenuItemOption("copy_text",          "Copy text",                 Icons.Default.ContentCopy),
+            ContextMenuItemOption("search_web",         "Web search",                Icons.Default.Search),
             ContextMenuItemOption("delete",             "Delete",                    Icons.Outlined.Delete)
         )
     )

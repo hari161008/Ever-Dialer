@@ -152,7 +152,7 @@ fun PermissionsScreen(
     val autoGrantable = privilegeReady &&
         (!status.notificationsGranted || !status.contactsGranted ||
          !status.phoneStateGranted   || !status.callLogGranted ||
-         !status.batteryExempted     || !status.storageSelected)
+         !status.storageSelected)
 
     LaunchedEffect(status) {
         if (autoGrantable) {
@@ -163,6 +163,7 @@ fun PermissionsScreen(
     PermissionsContent(
         status = status,
         onGrantAccessButtonClick = grantAccess,
+        onBatteryRowClick = { viewModel.openBatteryOptimizationSettings() },
         onModeSelected = { mode ->
             AppPreferences(activityContext).setPrivilegeMode(mode)
             onPermissionGranted()
@@ -191,6 +192,7 @@ fun PermissionsScreen(
 fun PermissionsContent(
     status: OnboardingStatus.Status,
     onGrantAccessButtonClick: () -> Unit,
+    onBatteryRowClick: () -> Unit = {},
     onModeSelected: (AppPreferences.PrivilegeMode) -> Unit = {},
     onSkipButtonClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -210,9 +212,9 @@ fun PermissionsContent(
         privilegeReady,
         status.notificationsGranted, status.contactsGranted,
         status.phoneStateGranted,    status.callLogGranted,
-        status.batteryExempted,      status.storageSelected
+        status.storageSelected
     ).count { it }
-    val totalCount = 7
+    val totalCount = 6
 
     val animatedProgress by animateFloatAsState(
         targetValue = grantedCount.toFloat() / totalCount,
@@ -447,7 +449,15 @@ fun PermissionsContent(
                 PermissionRow(Icons.Outlined.Contacts,            com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_contacts_label),      com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_contacts_description),      status.contactsGranted)
                 PermissionRow(Icons.Outlined.Phone,               com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_phone_state_label),   com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_phone_state_description),   status.phoneStateGranted)
                 PermissionRow(Icons.Outlined.History,             com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_call_log_label),      com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_call_log_description),      status.callLogGranted)
-                PermissionRow(Icons.Outlined.BatteryChargingFull, com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_battery_label),       com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_battery_description),       status.batteryExempted)
+                PermissionRow(
+                    icon = Icons.Outlined.BatteryChargingFull,
+                    label = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_battery_label),
+                    description = com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_battery_description),
+                    granted = status.batteryExempted,
+                    statusOverride = if (!status.batteryExempted) "Optional" else null,
+                    isOptional = !status.batteryExempted,
+                    onClick = if (!status.batteryExempted) onBatteryRowClick else null
+                )
                 PermissionRow(Icons.Outlined.FolderOpen,          com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.settings_recording_folder_label), com.coolappstore.evercallrecorder.by.svhp.ui.theme.rtrRes(R.string.permission_storage_description),     status.storageSelected)
             }
 
@@ -556,7 +566,9 @@ private fun PermissionRow(
     label: String,
     description: String,
     granted: Boolean,
-    statusOverride: String? = null
+    statusOverride: String? = null,
+    isOptional: Boolean = false,
+    onClick: (() -> Unit)? = null
 ) {
     val primary      = MaterialTheme.colorScheme.primary
     val error        = MaterialTheme.colorScheme.error
@@ -568,17 +580,27 @@ private fun PermissionRow(
     val grantedBadgeBg = if (isLight) Color(0xFFBBE3C2) else Color(0xFF2B5432)
 
     val bgColor by animateColorAsState(
-        targetValue = if (granted) grantedContainer
-                      else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.28f),
+        targetValue = when {
+            granted -> grantedContainer
+            isOptional -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+            else -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.28f)
+        },
         animationSpec = tween(400), label = "bg"
     )
     val iconBgColor by animateColorAsState(
-        targetValue = if (granted) grantedBadgeBg
-                      else MaterialTheme.colorScheme.errorContainer,
+        targetValue = when {
+            granted -> grantedBadgeBg
+            isOptional -> MaterialTheme.colorScheme.surfaceVariant
+            else -> MaterialTheme.colorScheme.errorContainer
+        },
         animationSpec = tween(400), label = "iconBg"
     )
     val iconTint by animateColorAsState(
-        targetValue = if (granted) grantedAccent else error,
+        targetValue = when {
+            granted -> grantedAccent
+            isOptional -> onSurfaceVar
+            else -> error
+        },
         animationSpec = tween(400), label = "iconTint"
     )
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -586,7 +608,13 @@ private fun PermissionRow(
     val rowShape = remember(ampPx) { recorderWavyPillShape(waves = 8, amplitudePx = ampPx) }
     val badgeShape = remember { recorderScallopShape(9, 0.80f) }
 
-    Surface(shape = rowShape, color = bgColor, modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        shape = rowShape,
+        color = bgColor,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+    ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -602,9 +630,14 @@ private fun PermissionRow(
                 Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = onSurface)
                 Text(description, style = MaterialTheme.typography.bodySmall, color = onSurfaceVar, lineHeight = 15.sp)
             }
+            val badgeTint = when {
+                granted -> grantedAccent
+                isOptional -> onSurfaceVar
+                else -> error
+            }
             Surface(
                 shape = CircleShape,
-                color = if (granted) grantedAccent.copy(alpha = 0.16f) else error.copy(alpha = 0.14f)
+                color = badgeTint.copy(alpha = if (granted) 0.16f else 0.14f)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
@@ -613,12 +646,12 @@ private fun PermissionRow(
                 ) {
                     Icon(
                         if (granted) Icons.Filled.CheckCircle else Icons.Outlined.ErrorOutline,
-                        null, tint = if (granted) grantedAccent else error, modifier = Modifier.size(13.dp)
+                        null, tint = badgeTint, modifier = Modifier.size(13.dp)
                     )
                     Text(
                         text = statusOverride ?: if (granted) "Granted" else "Required",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (granted) grantedAccent else error,
+                        color = badgeTint,
                         fontWeight = FontWeight.Bold
                     )
                 }

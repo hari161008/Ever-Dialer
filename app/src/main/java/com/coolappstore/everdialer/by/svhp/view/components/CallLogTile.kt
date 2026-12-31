@@ -925,11 +925,11 @@ internal fun CallLogContextMenuDropdown(
         "block_number", "fake_call", "delete_call_log"
     )
     val callLogContextMenuKeys = remember(settingsVer, isContact, matchedContact, fakeCallInContextMenu, hasAnySocialApp, hasTruecaller) {
-        (com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+        com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
             prefs,
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CALL_LOGS,
             defaultCallLogOrder
-        ) + "search_web").distinct().filter { key ->
+        ).filter { key ->
             when (key) {
                 "view_contact"      -> isContact
                 "edit_contact"      -> isContact

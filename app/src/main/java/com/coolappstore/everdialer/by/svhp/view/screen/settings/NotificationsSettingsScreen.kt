@@ -154,7 +154,7 @@ fun NotificationsSettingsScreen(
                     )
                     RivoExpressiveCard {
                         RivoListItem(
-                            headline = "Notification buttons",
+                            headline = "Ongoing call buttons",
                             leadingIcon = Icons.Outlined.Notifications,
                             iconContainerColor = ColorTeal,
                             modifier = Modifier.settingsSearchHighlight("notif_buttons", highlightedKey) { highlightedKey = null },

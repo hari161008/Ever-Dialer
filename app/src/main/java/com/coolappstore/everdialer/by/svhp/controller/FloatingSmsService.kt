@@ -2982,10 +2982,10 @@ private fun FloatingChatOverlay(
                             ContextMenuPrefs.resolvedKeys(
                                 prefs,
                                 ContextMenuPrefs.SECTION_SMS_CHAT,
-                                listOf("pin_message", "star_message", "select", "copy_text", "delete")
+                                listOf("pin_message", "star_message", "select", "copy_text", "search_web", "delete")
                             )
                         } else {
-                            listOf("pin_message", "star_message", "select", "copy_text", "delete")
+                            listOf("pin_message", "star_message", "select", "copy_text", "search_web", "delete")
                         }
                     }
 
@@ -3070,6 +3070,17 @@ private fun FloatingChatOverlay(
                                                 Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Copied to clipboard"), Toast.LENGTH_SHORT).show()
                                             }
                                         )
+                                        "search_web" -> if (menuMsg.body.isNotBlank()) {
+                                            RivoDropdownMenuItem(
+                                                text = "Search web",
+                                                icon = Icons.Default.Search,
+                                                iconTint = Color(0xFF1976D2),
+                                                onClick = {
+                                                    activeMenuMessage = null
+                                                    com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(context, menuMsg.body)
+                                                }
+                                            )
+                                        }
                                         "delete" -> Unit // handled below Share divider
                                     }
                                 }

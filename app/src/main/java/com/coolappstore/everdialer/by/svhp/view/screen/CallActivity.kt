@@ -147,12 +147,15 @@ class CallActivity : FragmentActivity() {
     private val prefs: PreferenceManager by inject()
 
     companion object {
+        const val EXTRA_OPEN_CALCULATOR = "OPEN_CALCULATOR"
         /** FloatingCallService observes this to hide the bubble when CallActivity is visible. */
         val isInForeground = kotlinx.coroutines.flow.MutableStateFlow(false)
         /** Keep the activity alive while an auto-redial dialog or job is pending. */
         val keepAliveForRedial = kotlinx.coroutines.flow.MutableStateFlow(false)
         /** Keep the activity alive while the calling card popup is displayed. */
         val keepAliveForCallingCard = kotlinx.coroutines.flow.MutableStateFlow(false)
+        /** Trigger to open the in-call calculator dialog from a notification action. */
+        val openCalculatorRequest = kotlinx.coroutines.flow.MutableStateFlow(false)
     }
 
     // Pocket mode prevention
@@ -311,6 +314,15 @@ class CallActivity : FragmentActivity() {
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_OPEN_CALCULATOR, false)) {
+            intent.removeExtra(EXTRA_OPEN_CALCULATOR)
+            openCalculatorRequest.value = true
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val incomingWallpaper = prefs.getString(PreferenceManager.KEY_INCOMING_BG_TYPE, "none") == "wallpaper"
         val ongoingWallpaper = prefs.getString(PreferenceManager.KEY_ONGOING_BG_TYPE, "none") == "wallpaper"
@@ -320,6 +332,10 @@ class CallActivity : FragmentActivity() {
             window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
         }
         super.onCreate(savedInstanceState)
+        if (intent?.getBooleanExtra(EXTRA_OPEN_CALCULATOR, false) == true) {
+            intent?.removeExtra(EXTRA_OPEN_CALCULATOR)
+            openCalculatorRequest.value = true
+        }
         showWhenLockedAndTurnScreenOn()
         enableEdgeToEdge()
 
@@ -1724,6 +1740,13 @@ fun ExpressiveCallScreen(
         .collectAsState(initial = com.coolappstore.everdialer.by.svhp.feature.AppFeatures.isRecordingActive())
     var showNoteWindow by remember { mutableStateOf(false) }
     var showCalculatorDialog by remember { mutableStateOf(false) }
+    val openCalcReq by CallActivity.openCalculatorRequest.collectAsState()
+    LaunchedEffect(openCalcReq) {
+        if (openCalcReq) {
+            showCalculatorDialog = true
+            CallActivity.openCalculatorRequest.value = false
+        }
+    }
     val calcHistory = remember { mutableStateListOf<String>() }
 
     // ── Call-lock biometric ────────────────────────────────────────────────

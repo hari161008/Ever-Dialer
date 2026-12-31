@@ -60,6 +60,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarOutline
@@ -1006,11 +1007,12 @@ fun FastChatBubble(
                 ContextMenuPrefs.resolvedKeys(
                     prefs,
                     ContextMenuPrefs.SECTION_SMS_CHAT,
-                    listOf("pin_message", "star_message", "select", "copy_text", "delete")
+                    listOf("pin_message", "star_message", "select", "copy_text", "search_web", "delete")
                 )
             }
             val hasDownloadableAttachments = message.isMms && message.parts.any { !it.uri.isNullOrBlank() }
             val menuScope = rememberCoroutineScope()
+            val menuCtx = LocalContext.current
             RivoDropdownMenu(
                 expanded = isMenuOpen,
                 onDismissRequest = onDismissMenu,
@@ -1173,6 +1175,17 @@ fun FastChatBubble(
                                 onCopyClick()
                             }
                         )
+                        "search_web" -> if (message.body.isNotBlank()) {
+                            RivoDropdownMenuItem(
+                                text = "Search web",
+                                icon = Icons.Default.Search,
+                                iconTint = Color(0xFF1976D2),
+                                onClick = {
+                                    onDismissMenu()
+                                    com.coolappstore.everdialer.by.svhp.controller.util.searchNumberOnWeb(menuCtx, message.body)
+                                }
+                            )
+                        }
                         "delete" -> RivoDropdownMenuItem(
                             text = "Delete",
                             icon = Icons.Outlined.Delete,

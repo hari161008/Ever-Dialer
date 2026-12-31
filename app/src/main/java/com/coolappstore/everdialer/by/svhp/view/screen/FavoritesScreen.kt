@@ -1041,11 +1041,11 @@ private fun FavoriteContactCard(
 
     // Respect Settings → Appearance → "Context Menu Elements" customization (show/hide + order)
     val favContextMenuKeys = remember(settingsVer, phoneNumber, fakeCallInContextMenu) {
-        (com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
+        com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
             prefs,
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_FAVORITES,
             listOf("select", "call", "send_sms", "call_chat_via", "search_web", "view_details", "fake_call", "remove_favorite")
-        ) + "search_web").distinct().filter { key ->
+        ).filter { key ->
             when (key) {
                 "send_sms" -> !phoneNumber.isNullOrEmpty()
                 "fake_call" -> fakeCallInContextMenu

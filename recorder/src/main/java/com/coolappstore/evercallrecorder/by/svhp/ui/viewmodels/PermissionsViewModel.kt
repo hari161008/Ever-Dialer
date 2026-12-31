@@ -36,6 +36,27 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
      * app process, unlike an Activity context which is destroyed and recreated on every rotation.
      */
     private val appContext = application.applicationContext
+    private var batteryPromptAttempted = false
+
+    fun openBatteryOptimizationSettings() {
+        batteryPromptAttempted = true
+        try {
+            appContext.startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = "package:${appContext.packageName}".toUri()
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+        } catch (_: Throwable) {
+            try {
+                appContext.startActivity(
+                    Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
+            } catch (_: Throwable) {}
+        }
+    }
 
     /**
      * Works through each missing setup step in the correct order and invokes the matching
@@ -73,14 +94,7 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
             !status.contactsGranted          -> requestRuntimePermission(Manifest.permission.READ_CONTACTS)
             !status.phoneStateGranted        -> requestRuntimePermission(Manifest.permission.READ_PHONE_STATE)
             !status.callLogGranted           -> requestRuntimePermission(Manifest.permission.READ_CALL_LOG)
-            !status.batteryExempted          -> {
-                appContext.startActivity(
-                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                        data = "package:${appContext.packageName}".toUri()
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                )
-            }
+            !status.batteryExempted && !batteryPromptAttempted -> openBatteryOptimizationSettings()
             !status.storageSelected          -> showStorageChoice()
             else                             -> { /* All steps completed, all permission granted.*/ }
         }

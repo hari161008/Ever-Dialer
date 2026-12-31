@@ -65,7 +65,6 @@ object OnboardingStatus {
                 contactsGranted &&
                 phoneStateGranted &&
                 callLogGranted &&
-                batteryExempted &&
                 storageSelected &&
                 privilegeSatisfied
         }

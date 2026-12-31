@@ -98,9 +98,6 @@ class CallService : InCallService() {
         val isExternalConnected = hasBluetooth || hasWired
 
         val audioManager = try { getSystemService(Context.AUDIO_SERVICE) as? AudioManager } catch (_: Throwable) { null }
-        try {
-            audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
-        } catch (_: Throwable) {}
 
         val btPriorityOnAnswer = prefs.getBoolean(PreferenceManager.KEY_BLUETOOTH_PRIORITY_ANSWER, false)
         if (btPriorityOnAnswer && hasBluetooth) {
@@ -1720,6 +1717,7 @@ class CallService : InCallService() {
                     FloatingNotesService.start(this, name, number)
                 }
             }
+            "HANGUP_CALL"  -> declineCall()
         }
         return super.onStartCommand(intent, flags, startId)
     }
@@ -1787,6 +1785,15 @@ class CallService : InCallService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val bluetoothPi = PendingIntent.getService(this, 7,
             Intent(this, CallService::class.java).apply { action = "BLUETOOTH_CALL" },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val hangupPi = PendingIntent.getService(this, 9,
+            Intent(this, CallService::class.java).apply { action = "HANGUP_CALL" },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val calculatorPi = PendingIntent.getActivity(this, 10,
+            Intent(this, CallActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                putExtra(CallActivity.EXTRA_OPEN_CALCULATOR, true)
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         val contactPhotoBitmap = loadContactPhotoBitmap(if (isHiddenContact && hideNames) null else contact?.photoUri)
@@ -1872,7 +1879,7 @@ class CallService : InCallService() {
         }
 
         // Ongoing call: up-to-three user-chosen buttons (Settings → Notifications),
-        // in the saved order, no End button.
+        // in the saved order.
         if (!isRinging) {
             val t = com.coolappstore.everdialer.by.svhp.controller.util.AppStrings
             for (id in effectiveNotifIds) {
@@ -1898,6 +1905,14 @@ class CallService : InCallService() {
                             t.t(if (isBluetooth) "Speaker" else "Bluetooth"), bluetoothPi
                         )
                     } else null
+                    NotificationButtonPrefs.ID_HANGUP -> NotificationCompat.Action.Builder(
+                        R.drawable.ic_notif_hangup,
+                        t.t("Hang Up"), hangupPi
+                    )
+                    NotificationButtonPrefs.ID_CALCULATOR -> NotificationCompat.Action.Builder(
+                        R.drawable.ic_notif_calculator,
+                        t.t("Calculator"), calculatorPi
+                    )
                     else -> null
                 }
                 if (action != null) builder.addAction(action.build())
