@@ -1,5 +1,6 @@
 package com.coolappstore.everdialer.by.svhp.view.screen.settings
 
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
@@ -36,6 +38,7 @@ import org.koin.compose.koinInject
 @Destination<RootGraph>(style = SettingsTransitionStyle::class)
 @Composable
 fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String? = null) {
+    val context = LocalContext.current
     val prefs: PreferenceManager = koinInject()
     val settingsVersion by prefs.settingsChanged.collectAsState()
     var highlightedKey by remember { mutableStateOf(highlightKey) }
@@ -202,6 +205,7 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                             PreferenceManager.ANSWER_STYLE_BUTTONS -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Direct buttons style")
                             PreferenceManager.ANSWER_STYLE_DIAGONAL -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Diagonal swipe style")
                             PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Answer & Decline buttons")
+                            PreferenceManager.ANSWER_STYLE_STATIC_BUTTONS -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Static Custom Buttons")
                             else -> com.coolappstore.everdialer.by.svhp.controller.util.tr("Google modern style")
                         }
 
@@ -213,6 +217,22 @@ fun IncomingCallUIScreen(navigator: DestinationsNavigator, highlightKey: String?
                             trailingIcon = Icons.Default.ChevronRight,
                             modifier = Modifier.settingsSearchHighlight("incoming_answer_style", highlightedKey) { highlightedKey = null },
                             onClick = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.AnswerStyleScreenDestination) }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        RivoListItem(
+                            headline = "Customize Call Button Position & Size",
+                            supporting = "Drag the static answer and end-call buttons and adjust their size",
+                            leadingIcon = Icons.Outlined.TouchApp,
+                            iconContainerColor = Color(0xFF2E7D32),
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = {
+                                context.startActivity(
+                                    Intent(context, CustomizeCallButtonsActivity::class.java)
+                                )
+                            }
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),

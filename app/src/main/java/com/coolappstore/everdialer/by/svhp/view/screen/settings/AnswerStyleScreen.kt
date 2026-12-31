@@ -53,6 +53,10 @@ fun AnswerStyleScreen(
 
     val settingsVersion by prefs.settingsChanged.collectAsState()
 
+    fun selectAnswerStyle(styleId: String) {
+        prefs.setIncomingAnswerStyle(styleId)
+    }
+
     val currentAnswerStyle = remember(settingsVersion) {
         prefs.getString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_MODERN)
             ?: PreferenceManager.ANSWER_STYLE_MODERN
@@ -486,6 +490,26 @@ fun AnswerStyleScreen(
                                             }
                                         }
                                     }
+                                } else if (currentAnswerStyle == PreferenceManager.ANSWER_STYLE_STATIC_BUTTONS) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .padding(horizontal = 24.dp)
+                                            .padding(bottom = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        repeat(2) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = Color(0xFF2E7D32),
+                                                modifier = Modifier.size(42.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(Icons.Default.Call, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                                }
+                                            }
+                                        }
+                                    }
                                 } else {
                                     // ── Google Modern Style (Horizontal swipe pill) ──
                                     Column(
@@ -580,7 +604,7 @@ fun AnswerStyleScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_MODERN)
+                                    selectAnswerStyle(PreferenceManager.ANSWER_STYLE_MODERN)
                                 }
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -618,7 +642,7 @@ fun AnswerStyleScreen(
                             RadioButton(
                                 selected = isModernSelected,
                                 onClick = {
-                                    prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_MODERN)
+                                    selectAnswerStyle(PreferenceManager.ANSWER_STYLE_MODERN)
                                 }
                             )
                         }
@@ -634,7 +658,7 @@ fun AnswerStyleScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_CLASSIC)
+                                    selectAnswerStyle(PreferenceManager.ANSWER_STYLE_CLASSIC)
                                 }
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -672,7 +696,7 @@ fun AnswerStyleScreen(
                             RadioButton(
                                 selected = isClassicSelected,
                                 onClick = {
-                                    prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, PreferenceManager.ANSWER_STYLE_CLASSIC)
+                                    selectAnswerStyle(PreferenceManager.ANSWER_STYLE_CLASSIC)
                                 }
                             )
                         }
@@ -682,7 +706,8 @@ fun AnswerStyleScreen(
                             Triple(PreferenceManager.ANSWER_STYLE_IOS_SLIDE, "iOS slide style", "Slide across to answer; tap below to decline") to Icons.Outlined.SwipeRight,
                             Triple(PreferenceManager.ANSWER_STYLE_BUTTONS, "Direct buttons style", "Tap Answer or Decline buttons directly") to Icons.Outlined.TouchApp,
                             Triple(PreferenceManager.ANSWER_STYLE_DIAGONAL, "Diagonal swipe style", "Drag up-right to answer or down-left to decline") to Icons.Outlined.OpenInFull,
-                            Triple(PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED, "Answer & Decline buttons", "Direct tap buttons labeled Answer and Decline") to Icons.Outlined.TouchApp
+                            Triple(PreferenceManager.ANSWER_STYLE_BUTTONS_NAMED, "Answer & Decline buttons", "Direct tap buttons labeled Answer and Decline") to Icons.Outlined.TouchApp,
+                            Triple(PreferenceManager.ANSWER_STYLE_STATIC_BUTTONS, "Static Custom Buttons", "Place two answer buttons and an end-call button anywhere on screen") to Icons.Outlined.TouchApp
                         ).forEach { (info, icon) ->
                             val (styleId, title, desc) = info
                             val isSelected = currentAnswerStyle == styleId
@@ -693,7 +718,7 @@ fun AnswerStyleScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, styleId) }
+                                    .clickable { selectAnswerStyle(styleId) }
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -727,7 +752,7 @@ fun AnswerStyleScreen(
                                 }
                                 RadioButton(
                                     selected = isSelected,
-                                    onClick = { prefs.setString(PreferenceManager.KEY_INCOMING_ANSWER_STYLE, styleId) }
+                                    onClick = { selectAnswerStyle(styleId) }
                                 )
                             }
                         }

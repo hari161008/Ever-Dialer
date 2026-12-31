@@ -149,7 +149,7 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 
 ---
 
-# Features of Ever Dialer & Ever SMS (422 + 🔥) .✦ ݁˖
+# Features of Ever Dialer & Ever SMS (429 + 🔥) .✦ ݁˖
 
 ### 1. 📞 Core Telephony & Call Placement <br><br>
 1. 📞 **Make & Receive Phone Calls** – Full-featured, reliable default phone dialer and call manager for Android.
@@ -728,6 +728,10 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 427. 🤖 **Automation, Diagnostics, Sanitized Command Log & Statistics** – Supports Tasker / Automate / MacroDroid / `adb` broadcasts, per-SIM IMS/data diagnostics, sanitized shell command logs, and daily/total usage statistics.
 
 ---
+
+### 39. 📞 Static Call Buttons & Release Automation <br><br>
+428. 📍 **Custom Static Answer & End-Call Buttons** – Choose the static custom answer style, drag both answer buttons and the in-call end-call button to preferred screen positions, and adjust their size with saved settings.
+429. 📦 **Automated GitHub Release APK Builds** – Build and attach a GitHub-release APK when a `v*` tag is pushed or when the release workflow is manually triggered.
 
 # For those who are wondering how Rate and Review works
 

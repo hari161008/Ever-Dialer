@@ -150,6 +150,31 @@ class PreferenceManager(context: Context) {
     fun remove(key: String)                            { prefs.edit().remove(key).apply(); if (key.startsWith("text_anim_")) syncTextAnimationFlows(); _settingsChanged.value += 1 }
     fun contains(key: String): Boolean                 = prefs.contains(key)
     fun getAllKeys(): Set<String>                      = prefs.all.keys
+
+    fun useStaticCallButtons(): Boolean = getBoolean(KEY_USE_STATIC_CALL_BUTTONS, false)
+    fun setUseStaticCallButtons(enabled: Boolean) = setBoolean(KEY_USE_STATIC_CALL_BUTTONS, enabled)
+    fun setIncomingAnswerStyle(style: String) {
+        prefs.edit()
+            .putString(KEY_INCOMING_ANSWER_STYLE, style)
+            .putBoolean(KEY_USE_STATIC_CALL_BUTTONS, style == ANSWER_STYLE_STATIC_BUTTONS)
+            .apply()
+        _settingsChanged.value += 1
+    }
+
+    fun getLeftAnswerBtnXPercent(): Float = getFloat(KEY_LEFT_ANSWER_BTN_X_PERCENT, 0.05f).coerceIn(0f, 1f)
+    fun setLeftAnswerBtnXPercent(value: Float) = setFloat(KEY_LEFT_ANSWER_BTN_X_PERCENT, value.coerceIn(0f, 1f))
+    fun getLeftAnswerBtnYPercent(): Float = getFloat(KEY_LEFT_ANSWER_BTN_Y_PERCENT, 0.80f).coerceIn(0f, 1f)
+    fun setLeftAnswerBtnYPercent(value: Float) = setFloat(KEY_LEFT_ANSWER_BTN_Y_PERCENT, value.coerceIn(0f, 1f))
+    fun getRightAnswerBtnXPercent(): Float = getFloat(KEY_RIGHT_ANSWER_BTN_X_PERCENT, 0.75f).coerceIn(0f, 1f)
+    fun setRightAnswerBtnXPercent(value: Float) = setFloat(KEY_RIGHT_ANSWER_BTN_X_PERCENT, value.coerceIn(0f, 1f))
+    fun getRightAnswerBtnYPercent(): Float = getFloat(KEY_RIGHT_ANSWER_BTN_Y_PERCENT, 0.80f).coerceIn(0f, 1f)
+    fun setRightAnswerBtnYPercent(value: Float) = setFloat(KEY_RIGHT_ANSWER_BTN_Y_PERCENT, value.coerceIn(0f, 1f))
+    fun getOngoingEndBtnXPercent(): Float = getFloat(KEY_ONGOING_END_BTN_X_PERCENT, 0.08f).coerceIn(0f, 1f)
+    fun setOngoingEndBtnXPercent(value: Float) = setFloat(KEY_ONGOING_END_BTN_X_PERCENT, value.coerceIn(0f, 1f))
+    fun getOngoingEndBtnYPercent(): Float = getFloat(KEY_ONGOING_END_BTN_Y_PERCENT, 0.82f).coerceIn(0f, 1f)
+    fun setOngoingEndBtnYPercent(value: Float) = setFloat(KEY_ONGOING_END_BTN_Y_PERCENT, value.coerceIn(0f, 1f))
+    fun getStaticCallButtonSizeDp(): Int = getInt(KEY_STATIC_CALL_BUTTON_SIZE_DP, 72).coerceIn(48, 120)
+    fun setStaticCallButtonSizeDp(value: Int) = setInt(KEY_STATIC_CALL_BUTTON_SIZE_DP, value.coerceIn(48, 120))
     fun notifyChanged() {
         currentAnimationScale = prefs.getFloat(KEY_ANIMATION_SCALE, DEFAULT_ANIMATION_SCALE).coerceIn(0.2f, 4.0f)
         currentAnimationsDisabled = getAnimationStyle() == ANIMATION_STYLE_NONE
@@ -2234,12 +2259,21 @@ class PreferenceManager(context: Context) {
         const val KEY_INCOMING_ELEMENTS_THEME   = "incoming_elements_theme"  // "auto" | "light" | "dark"
         const val KEY_INCOMING_AUTO_REFRESH_WALLPAPER = "incoming_auto_refresh_wallpaper"
         const val KEY_INCOMING_ANSWER_STYLE    = "incoming_answer_style"   // "google_modern" | "google_classic"
+        const val KEY_USE_STATIC_CALL_BUTTONS = "use_static_call_buttons"
+        const val KEY_LEFT_ANSWER_BTN_X_PERCENT = "left_answer_btn_x_percent"
+        const val KEY_LEFT_ANSWER_BTN_Y_PERCENT = "left_answer_btn_y_percent"
+        const val KEY_RIGHT_ANSWER_BTN_X_PERCENT = "right_answer_btn_x_percent"
+        const val KEY_RIGHT_ANSWER_BTN_Y_PERCENT = "right_answer_btn_y_percent"
+        const val KEY_ONGOING_END_BTN_X_PERCENT = "ongoing_end_btn_x_percent"
+        const val KEY_ONGOING_END_BTN_Y_PERCENT = "ongoing_end_btn_y_percent"
+        const val KEY_STATIC_CALL_BUTTON_SIZE_DP = "static_call_button_size_dp"
         const val ANSWER_STYLE_MODERN           = "google_modern"
         const val ANSWER_STYLE_CLASSIC          = "google_classic"
         const val ANSWER_STYLE_IOS_SLIDE        = "ios_slide"
         const val ANSWER_STYLE_BUTTONS          = "direct_buttons"
         const val ANSWER_STYLE_DIAGONAL         = "diagonal_swipe"
         const val ANSWER_STYLE_BUTTONS_NAMED    = "direct_buttons_named"
+        const val ANSWER_STYLE_STATIC_BUTTONS   = "static_custom_buttons"
 
         // Dialpad Customization (Height Scale, Spacing, Button Size, Custom Shapes & Custom Background)
         const val DEFAULT_DIALPAD_SLIDER_PERCENT     = 0.50f
