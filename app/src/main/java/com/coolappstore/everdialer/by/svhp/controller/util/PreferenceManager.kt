@@ -1206,6 +1206,31 @@ class PreferenceManager(context: Context) {
         setString(KEY_SMS_ARCHIVED_THREAD_IDS, current.joinToString(","))
     }
 
+    fun getSmsHiddenThreadIds(): Set<Long> =
+        getString(KEY_SMS_HIDDEN_THREAD_IDS, "")?.split(",")?.mapNotNull { it.trim().toLongOrNull() }?.toSet() ?: emptySet()
+
+    fun isSmsThreadHidden(threadId: Long): Boolean =
+        getSmsHiddenThreadIds().contains(threadId)
+
+    fun setSmsThreadHidden(threadId: Long, hidden: Boolean) {
+        val current = getSmsHiddenThreadIds().toMutableSet()
+        if (hidden) current.add(threadId) else current.remove(threadId)
+        setString(KEY_SMS_HIDDEN_THREAD_IDS, current.joinToString(","))
+    }
+
+    fun resetAllSmsDefaultSim(slotIndex: Int, subId: Int) {
+        val editor = prefs.edit()
+        prefs.all.keys.filter { it.startsWith("last_used_sms_sub_id_") }.forEach { editor.remove(it) }
+        if (subId >= 0) {
+            editor.putInt("last_used_sms_sub_id", subId)
+        } else {
+            editor.remove("last_used_sms_sub_id")
+        }
+        editor.putInt(KEY_SMS_DEFAULT_SIM_SLOT, slotIndex)
+        editor.apply()
+        _settingsChanged.value++
+    }
+
     fun getSmsTrashThreadIds(): Set<Long> =
         getString(KEY_SMS_TRASH_THREAD_IDS, "")?.split(",")?.mapNotNull { it.trim().toLongOrNull() }?.toSet() ?: emptySet()
 
@@ -2084,6 +2109,18 @@ class PreferenceManager(context: Context) {
         const val KEY_CONTACTS_HIDER_HIDE_IN_CONTACTS = "contacts_hider_hide_in_contacts" // bool, default false
         const val KEY_CONTACTS_HIDER_HIDE_EVERYWHERE  = "contacts_hider_hide_everywhere"  // bool, default false
         const val KEY_CONTACTS_HIDER_BACKED_UP_DATA   = "contacts_hider_backed_up_data"   // json map of backed-up contacts
+
+        // Hidden SMS Chats (separate from Archive, with its own Biometric/Passcode auth)
+        const val KEY_SMS_HIDDEN_THREAD_IDS           = "sms_hidden_thread_ids"
+        const val KEY_HIDDEN_CHATS_CODE               = "hidden_chats_code"
+        const val KEY_HIDDEN_CHATS_AUTH_TYPE          = "hidden_chats_auth_type"          // "", "system", "pin", "password", "pattern"
+        const val KEY_HIDDEN_CHATS_PIN                = "hidden_chats_pin"
+        const val KEY_HIDDEN_CHATS_PASSWORD           = "hidden_chats_password"
+        const val KEY_HIDDEN_CHATS_PATTERN            = "hidden_chats_pattern"
+        const val KEY_HIDDEN_CHATS_BACKUP_TYPE        = "hidden_chats_backup_type"        // "pin", "password", "pattern"
+
+        // Dual-SIM SMS default slot (-1 = Auto, 0 = SIM 1, 1 = SIM 2)
+        const val KEY_SMS_DEFAULT_SIM_SLOT            = "sms_default_sim_slot"
 
         // Search filter (Dialpad / Calls / Contacts / Favourites search bars) — the "Filter"
         // button beside the search bar. All four default to true (checked) so search behaves

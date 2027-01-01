@@ -2,12 +2,19 @@ package com.coolappstore.everdialer.by.svhp.controller.sms
 
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.Telephony
+import androidx.core.content.ContextCompat
 import com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicBoolean
 
 data class SuppressedSmsLogEntry(
     val timestamp: Long,
@@ -223,5 +231,151 @@ object SmsNotificationExtrasHelper {
                 vibrator.vibrate(timings, -1)
             }
         } catch (_: Throwable) {}
+    }
+
+    private val smsSyncObserverRegistered = AtomicBoolean(false)
+
+    /**
+     * Registers a global ContentObserver on the system SMS/MMS provider so that if the user
+     * deletes or reads a message in another messaging app, Ever Dialer's stale notifications
+     * are automatically cleared.
+     */
+    fun ensureSmsSyncObserverRegistered(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val appContext = context.applicationContext ?: context
+        if (ContextCompat.checkSelfPermission(appContext, android.Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        if (!smsSyncObserverRegistered.compareAndSet(false, true)) return
+
+        try {
+            val handler = Handler(Looper.getMainLooper())
+            val syncRunnable = Runnable {
+                CoroutineScope(Dispatchers.IO).launch {
+                    syncActiveNotificationsWithSmsDb(appContext)
+                }
+            }
+            val observer = object : ContentObserver(handler) {
+                override fun onChange(selfChange: Boolean, uri: Uri?) {
+                    handler.removeCallbacks(syncRunnable)
+                    handler.postDelayed(syncRunnable, 300L)
+                }
+            }
+            val cr = appContext.contentResolver
+            cr.registerContentObserver(Telephony.Sms.CONTENT_URI, true, observer)
+            cr.registerContentObserver(Telephony.Mms.CONTENT_URI, true, observer)
+            cr.registerContentObserver(Uri.parse("content://mms-sms/conversations"), true, observer)
+        } catch (_: Throwable) {
+            smsSyncObserverRegistered.set(false)
+        }
+    }
+
+    fun syncActiveNotificationsWithSmsDb(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        val activeSmsNotifs = try {
+            nm.activeNotifications.filter {
+                it.id != SmsReceiver.SMS_SUMMARY_NOTIF_ID &&
+                    it.notification.group == SmsReceiver.SMS_NOTIFICATION_GROUP
+            }
+        } catch (_: Throwable) {
+            return
+        }
+        if (activeSmsNotifs.isEmpty()) return
+
+        val cr = context.contentResolver
+        var cancelledAny = false
+        for (sbn in activeSmsNotifs) {
+            val extras = sbn.notification.extras
+            val threadId = extras?.getLong(SmsReceiver.EXTRA_NOTIF_THREAD_ID, -1L)
+                ?.takeIf { it > 0L }
+                ?: sbn.id.toLong().takeIf { it > 0L }
+                ?: -1L
+            val messageId = extras?.getLong(SmsReceiver.EXTRA_NOTIF_MESSAGE_ID, -1L) ?: -1L
+
+            val shouldCancel = if (threadId > 0L) {
+                isThreadClearedInDb(cr, threadId)
+            } else if (messageId > 0L) {
+                isMessageClearedInDb(cr, messageId)
+            } else {
+                false
+            }
+
+            if (shouldCancel) {
+                try {
+                    nm.cancel(sbn.id)
+                    cancelledAny = true
+                } catch (_: Throwable) {}
+            }
+        }
+
+        if (cancelledAny && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                val remaining = nm.activeNotifications.count {
+                    it.id != SmsReceiver.SMS_SUMMARY_NOTIF_ID &&
+                        it.notification.group == SmsReceiver.SMS_NOTIFICATION_GROUP
+                }
+                if (remaining == 0) {
+                    nm.cancel(SmsReceiver.SMS_SUMMARY_NOTIF_ID)
+                }
+            } catch (_: Throwable) {}
+        }
+    }
+
+    private fun isThreadClearedInDb(cr: android.content.ContentResolver, threadId: Long): Boolean {
+        var smsQueryOk = false
+        var hasUnreadSms = false
+        try {
+            cr.query(
+                Telephony.Sms.CONTENT_URI,
+                arrayOf(Telephony.Sms._ID),
+                "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = 0",
+                arrayOf(threadId.toString()),
+                "${Telephony.Sms._ID} LIMIT 1"
+            )?.use { cursor ->
+                smsQueryOk = true
+                hasUnreadSms = cursor.moveToFirst()
+            }
+        } catch (_: Throwable) {
+            return false
+        }
+        if (!smsQueryOk) return false
+        if (hasUnreadSms) return false
+
+        var mmsQueryOk = false
+        var hasUnreadMms = false
+        try {
+            cr.query(
+                Telephony.Mms.CONTENT_URI,
+                arrayOf(Telephony.Mms._ID),
+                "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.READ} = 0",
+                arrayOf(threadId.toString()),
+                "${Telephony.Mms._ID} LIMIT 1"
+            )?.use { cursor ->
+                mmsQueryOk = true
+                hasUnreadMms = cursor.moveToFirst()
+            }
+        } catch (_: Throwable) {
+            return false
+        }
+        return mmsQueryOk && !hasUnreadMms
+    }
+
+    private fun isMessageClearedInDb(cr: android.content.ContentResolver, messageId: Long): Boolean {
+        try {
+            cr.query(
+                Telephony.Sms.CONTENT_URI,
+                arrayOf(Telephony.Sms._ID),
+                "${Telephony.Sms._ID} = ? AND ${Telephony.Sms.READ} = 0",
+                arrayOf(messageId.toString()),
+                "${Telephony.Sms._ID} LIMIT 1"
+            )?.use { cursor ->
+                return !cursor.moveToFirst()
+            }
+        } catch (_: Throwable) {}
+        return false
     }
 }

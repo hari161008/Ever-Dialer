@@ -169,6 +169,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.HiddenContactsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsHiddenChatsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
@@ -1192,6 +1193,12 @@ fun DialPadContent(
             navigator?.navigate(HiddenContactsScreenDestination)
             return
         }
+        val hiddenChatsCode = prefs.getString(PreferenceManager.KEY_HIDDEN_CHATS_CODE, "") ?: ""
+        if (hiddenChatsCode.isNotEmpty() && cleanNum == hiddenChatsCode) {
+            replaceNumber("")
+            navigator?.navigate(SmsHiddenChatsScreenDestination)
+            return
+        }
         if (prefs.shouldGateUssdWithBiometric(cleanNum)) {
             pendingAuthUssdCode = cleanNum
             return
@@ -1269,6 +1276,12 @@ fun DialPadContent(
         if (secretCode.isNotEmpty() && cleanNum == secretCode) {
             replaceNumber("")
             navigator?.navigate(HiddenContactsScreenDestination)
+            return
+        }
+        val hiddenChatsCode = prefs.getString(PreferenceManager.KEY_HIDDEN_CHATS_CODE, "") ?: ""
+        if (hiddenChatsCode.isNotEmpty() && cleanNum == hiddenChatsCode) {
+            replaceNumber("")
+            navigator?.navigate(SmsHiddenChatsScreenDestination)
             return
         }
         if (prefs.shouldGateUssdWithBiometric(cleanNum)) {
@@ -2708,25 +2721,10 @@ fun DialPadContent(
             val keyHeight: Dp = if (isCircleButtons) circleDiameter else baseKeyHeight
             val callH: Dp = if (isCircleButtons || isGridButtons) minOf(keyWidth, keyHeight) else keyHeight
 
-            // Digit row total width
-            val digitRowWidth = keyWidth * 3 + effectiveKeySpacingH * 2
-
-            // SIM button width for 4 buttons in a row with 3 gaps
-            val simBtnW: Dp = if (isCircleButtons) {
-                minOf(circleDiameter * 0.88f, ((digitRowWidth.value - 24f) / 4f).dp).coerceIn(36.dp, 64.dp)
-            } else {
-                minOf(
-                    keyWidth,
-                    ((availableRowWidth - effectiveKeySpacingH.value * 3f) / 4f).coerceAtLeast(32f).dp
-                )
-            }
-            val effectiveSimCallH: Dp = if (isCircleButtons) simBtnW else callH
-            val simRowSpacingH: Dp = if (isCircleButtons) {
-                (((digitRowWidth.value - simBtnW.value * 4f) / 3f).coerceIn(6f, 20f) * spacingWidthScale)
-                    .coerceIn(0f, ((availableRowWidth - simBtnW.value * 4f) / 3f).coerceAtLeast(0f)).dp
-            } else {
-                effectiveKeySpacingH.value.coerceAtMost(((availableRowWidth - simBtnW.value * 4f) / 3f).coerceAtLeast(0f)).dp
-            }
+            // SIM action row has 3 buttons (Add Contact, SIM 1, SIM 2) matching the 3 dialpad columns
+            val simBtnW: Dp = keyWidth
+            val effectiveSimCallH: Dp = callH
+            val simRowSpacingH: Dp = effectiveKeySpacingH
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -3105,12 +3103,6 @@ fun DialPadContent(
                             maxCustomWidth = simMaxCustomW,
                             maxCustomHeight = 98.dp
                         )
-
-                        if (isGridButtons) {
-                            Spacer(modifier = Modifier.size(effectiveSimCallH))
-                        } else {
-                            Spacer(modifier = Modifier.width(simBtnW))
-                        }
                     }
                 } else {
                     val actionMaxCustomW = keyWidth + maxOf(4.dp, effectiveKeySpacingH * 0.85f)
@@ -3409,6 +3401,16 @@ fun DialerActionExpressive(
             else Modifier
         )
 
+        val callSurfaceColor = if (isCallButton) {
+            if (isDark) {
+                androidx.compose.ui.graphics.lerp(animatedBgColor, Color(0xFF69F0AE), 0.28f).copy(alpha = 0.72f)
+            } else {
+                androidx.compose.ui.graphics.lerp(animatedBgColor, Color(0xFF0B4F24), 0.32f).copy(alpha = 0.78f)
+            }
+        } else {
+            null
+        }
+
         if (useLiquidGlass && liquidGlassBackdrop != null) {
             Box(
                 modifier = btnModifier
@@ -3436,15 +3438,7 @@ fun DialerActionExpressive(
                         indication = null
                     )
             ) {
-                val glassSurfaceColor = if (isCallButton) {
-                    if (isDark) {
-                        androidx.compose.ui.graphics.lerp(animatedBgColor, Color(0xFF69F0AE), 0.28f).copy(alpha = 0.72f)
-                    } else {
-                        androidx.compose.ui.graphics.lerp(animatedBgColor, Color(0xFF0B4F24), 0.32f).copy(alpha = 0.78f)
-                    }
-                } else {
-                    animatedBgColor.copy(alpha = 0.5f)
-                }
+                val glassSurfaceColor = callSurfaceColor ?: animatedBgColor.copy(alpha = 0.5f)
                 Surface(
                     shape = buttonShape,
                     color = glassSurfaceColor,
@@ -3476,12 +3470,15 @@ fun DialerActionExpressive(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(animatedBgColor.copy(alpha = 0.45f), buttonShape)
-                )
-                actionContent()
+                val blurSurfaceColor = callSurfaceColor ?: animatedBgColor.copy(alpha = 0.45f)
+                Surface(
+                    shape = buttonShape,
+                    color = blurSurfaceColor,
+                    contentColor = animatedContentColor,
+                    modifier = Modifier.matchParentSize()
+                ) {
+                    actionContent()
+                }
             }
         } else {
             Surface(

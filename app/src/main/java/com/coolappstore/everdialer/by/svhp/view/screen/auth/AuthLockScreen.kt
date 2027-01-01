@@ -52,17 +52,22 @@ fun AuthLockScreen(
     onStrangerSuccess: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     canDismiss: Boolean = true,
+    authTypeOverride: String? = null,
+    backupTypeOverride: String? = null,
+    expectedPinOverride: String? = null,
+    expectedPasswordOverride: String? = null,
+    expectedPatternOverride: String? = null,
     modifier: Modifier = Modifier
 ) {
     val prefs: PreferenceManager = koinInject()
     val context = LocalContext.current
     val activity = context as? FragmentActivity
 
-    val biometricType = remember { prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: "" }
-    val backupType = remember { prefs.getBiometricsBackupType() }
-    val expectedPin = remember { prefs.getString(PreferenceManager.KEY_BIOMETRICS_PIN, "") ?: "" }
-    val expectedPassword = remember { prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "" }
-    val expectedPattern = remember { prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "" }
+    val biometricType = remember(authTypeOverride) { authTypeOverride ?: (prefs.getString(PreferenceManager.KEY_BIOMETRICS_TYPE, "") ?: "") }
+    val backupType = remember(backupTypeOverride) { backupTypeOverride ?: prefs.getBiometricsBackupType() }
+    val expectedPin = remember(expectedPinOverride) { expectedPinOverride ?: (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PIN, "") ?: "") }
+    val expectedPassword = remember(expectedPasswordOverride) { expectedPasswordOverride ?: (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PASSWORD, "") ?: "") }
+    val expectedPattern = remember(expectedPatternOverride) { expectedPatternOverride ?: (prefs.getString(PreferenceManager.KEY_BIOMETRICS_PATTERN, "") ?: "") }
     val strangerPin = remember(onStrangerSuccess) { if (onStrangerSuccess != null) prefs.getString(PreferenceManager.KEY_STRANGER_PIN, "") ?: "" else "" }
     val strangerPassword = remember(onStrangerSuccess) { if (onStrangerSuccess != null) prefs.getString(PreferenceManager.KEY_STRANGER_PASSWORD, "") ?: "" else "" }
     val strangerPattern = remember(onStrangerSuccess) { if (onStrangerSuccess != null) prefs.getString(PreferenceManager.KEY_STRANGER_PATTERN, "") ?: "" else "" }

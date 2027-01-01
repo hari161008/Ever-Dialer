@@ -826,30 +826,39 @@ fun SmsChatScreen(
 
     var userSelectedSimManually by remember { mutableStateOf(false) }
 
-    val initialSubId = remember(sortedSims) {
+    val initialSubId = remember(sortedSims, settingsVer) {
         if (sortedSims.isEmpty()) null
         else {
             val perAddressSubId = if (address.isNotBlank()) prefs.getInt("last_used_sms_sub_id_$address", -1) else -1
             if (perAddressSubId != -1 && sortedSims.any { it.subscriptionId == perAddressSubId }) {
                 perAddressSubId
             } else {
-                val globalSubId = prefs.getInt("last_used_sms_sub_id", -1)
-                if (globalSubId != -1 && sortedSims.any { it.subscriptionId == globalSubId }) {
-                    globalSubId
+                val forcedSlot = prefs.getInt(PreferenceManager.KEY_SMS_DEFAULT_SIM_SLOT, -1)
+                val forcedSubId = if (forcedSlot in 0..1) {
+                    sortedSims.firstOrNull { it.simSlotIndex == forcedSlot }?.subscriptionId
+                } else null
+                if (forcedSubId != null) {
+                    forcedSubId
                 } else {
-                    sortedSims.firstOrNull()?.subscriptionId
+                    val globalSubId = prefs.getInt("last_used_sms_sub_id", -1)
+                    if (globalSubId != -1 && sortedSims.any { it.subscriptionId == globalSubId }) {
+                        globalSubId
+                    } else {
+                        sortedSims.firstOrNull()?.subscriptionId
+                    }
                 }
             }
         }
     }
 
-    var selectedSubId by remember(sortedSims) {
+    var selectedSubId by remember(sortedSims, initialSubId) {
         mutableStateOf(initialSubId)
     }
 
     LaunchedEffect(messages) {
         val hasStoredPref = address.isNotBlank() && prefs.getInt("last_used_sms_sub_id_$address", -1) != -1
-        if (!userSelectedSimManually && !hasStoredPref && messages.isNotEmpty() && sortedSims.size == 2) {
+        val hasForcedDefaultSlot = prefs.getInt(PreferenceManager.KEY_SMS_DEFAULT_SIM_SLOT, -1) in 0..1
+        if (!userSelectedSimManually && !hasStoredPref && !hasForcedDefaultSlot && messages.isNotEmpty() && sortedSims.size == 2) {
             val lastUsedInChat = messages.lastOrNull { m ->
                 m.subId != null && sortedSims.any { it.subscriptionId == m.subId }
             }?.subId
@@ -1796,20 +1805,38 @@ fun SmsChatScreen(
                                                     size = 40.dp
                                                 )
                                             }
+                                            val conversationsList by smsVM.conversations.collectAsState()
+                                            val currentConv = remember(conversationsList, effectiveThreadId) {
+                                                conversationsList.firstOrNull { it.threadId == effectiveThreadId }
+                                            }
+                                            val groupAddresses = currentConv?.allAddresses?.takeIf { it.size > 1 } ?: emptyList()
+                                            val headerTitle = if (groupAddresses.isNotEmpty()) {
+                                                currentConv?.contactName?.takeIf { it.isNotBlank() } ?: groupAddresses.joinToString(", ")
+                                            } else {
+                                                contactName ?: address
+                                            }
+                                            val headerSubtitle = if (groupAddresses.isNotEmpty()) {
+                                                "${groupAddresses.size} participants"
+                                            } else if (!contactName.isNullOrBlank()) {
+                                                address
+                                            } else {
+                                                null
+                                            }
                                             Column(modifier = Modifier.padding(end = 10.dp)) {
                                                 Text(
-                                                    text = contactName ?: address,
+                                                    text = headerTitle,
                                                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
-                                                if (!contactName.isNullOrBlank()) {
+                                                if (!headerSubtitle.isNullOrBlank()) {
                                                     Text(
-                                                        text = address,
+                                                        text = headerSubtitle,
                                                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 1
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
                                                     )
                                                 }
                                             }

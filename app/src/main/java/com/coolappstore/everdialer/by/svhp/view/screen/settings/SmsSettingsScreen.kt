@@ -66,6 +66,7 @@ import com.ramcosta.composedestinations.generated.destinations.SmsChatCustomizat
 import com.ramcosta.composedestinations.generated.destinations.SmsNotificationsSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsSendingReceivingSettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SmsArchiveSettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SmsHiddenChatsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
@@ -546,6 +547,17 @@ fun SmsSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = 
                                     trailingIcon = Icons.Default.ChevronRight,
                                     onClick = {
                                         navigator.navigate(SmsArchiveSettingsScreenDestination)
+                                    }
+                                )
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                                RivoListItem(
+                                    headline = "Hidden Chats",
+                                    supporting = "Private chats with separate lock, dialpad code, and zero notifications",
+                                    leadingIcon = Icons.Outlined.VisibilityOff,
+                                    iconContainerColor = ColorTeal,
+                                    trailingIcon = Icons.Default.ChevronRight,
+                                    onClick = {
+                                        navigator.navigate(SmsHiddenChatsScreenDestination)
                                     }
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))

@@ -244,15 +244,16 @@ fun SmsScreen(
 
     val pinnedThreads = remember(settingsVer) { prefs.getPinnedSmsThreads() }
     val archivedThreads = remember(settingsVer) { prefs.getSmsArchivedThreadIds() }
+    val hiddenThreads = remember(settingsVer) { prefs.getSmsHiddenThreadIds() }
     val trashThreads = remember(settingsVer) { prefs.getSmsTrashThreadIds() }
     val locallyHiddenThreads = remember { mutableStateListOf<Long>() }
     val showArchiveDotPref = remember(settingsVer) { prefs.getBoolean(PreferenceManager.KEY_SMS_ARCHIVE_NOTIF_DOT, true) }
     val hasArchivedUnread = remember(rawConversations, archivedThreads, showArchiveDotPref) {
         showArchiveDotPref && rawConversations.any { archivedThreads.contains(it.threadId) && (!it.isRead || it.unreadCount > 0) }
     }
-    val activeRawConversations = remember(rawConversations, archivedThreads, trashThreads, locallyHiddenThreads.toList()) {
+    val activeRawConversations = remember(rawConversations, archivedThreads, hiddenThreads, trashThreads, locallyHiddenThreads.toList()) {
         rawConversations.filterNot {
-            archivedThreads.contains(it.threadId) || trashThreads.contains(it.threadId) || locallyHiddenThreads.contains(it.threadId)
+            archivedThreads.contains(it.threadId) || hiddenThreads.contains(it.threadId) || trashThreads.contains(it.threadId) || locallyHiddenThreads.contains(it.threadId)
         }
     }
     val starredMessages by smsVM.starredMessages.collectAsState()
@@ -2435,6 +2436,20 @@ internal fun SmsConversationContextMenuItems(
                         android.widget.Toast.makeText(
                             context,
                             com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t(if (isArchived) "Unarchived chat" else "Chat archived"),
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                )
+                RivoDropdownMenuItem(
+                    text = "Hide chat",
+                    icon = Icons.Outlined.VisibilityOff,
+                    iconTint = Color(0xFF009688),
+                    onClick = {
+                        onDismiss()
+                        prefs.setSmsThreadHidden(conv.threadId, true)
+                        android.widget.Toast.makeText(
+                            context,
+                            com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Chat hidden"),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
                     }

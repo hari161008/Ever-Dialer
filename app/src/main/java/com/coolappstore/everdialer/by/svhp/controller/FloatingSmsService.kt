@@ -1340,11 +1340,19 @@ private fun FloatingChatOverlay(
             if (perAddressSubId != -1 && sortedSims.any { it.subscriptionId == perAddressSubId }) {
                 perAddressSubId
             } else {
-                val globalSubId = prefs?.getInt("last_used_sms_sub_id", -1) ?: -1
-                if (globalSubId != -1 && sortedSims.any { it.subscriptionId == globalSubId }) {
-                    globalSubId
+                val forcedSlot = prefs?.getInt(PreferenceManager.KEY_SMS_DEFAULT_SIM_SLOT, -1) ?: -1
+                val forcedSubId = if (forcedSlot in 0..1) {
+                    sortedSims.firstOrNull { it.simSlotIndex == forcedSlot }?.subscriptionId
+                } else null
+                if (forcedSubId != null) {
+                    forcedSubId
                 } else {
-                    sortedSims.firstOrNull()?.subscriptionId
+                    val globalSubId = prefs?.getInt("last_used_sms_sub_id", -1) ?: -1
+                    if (globalSubId != -1 && sortedSims.any { it.subscriptionId == globalSubId }) {
+                        globalSubId
+                    } else {
+                        sortedSims.firstOrNull()?.subscriptionId
+                    }
                 }
             }
         }
@@ -1353,7 +1361,8 @@ private fun FloatingChatOverlay(
     var selectedSubId by remember(sortedSims) { mutableStateOf(initialSubId) }
     LaunchedEffect(messages) {
         val hasStoredPref = address.isNotBlank() && (prefs?.getInt("last_used_sms_sub_id_$address", -1) ?: -1) != -1
-        if (!userSelectedSimManually && !hasStoredPref && messages.isNotEmpty() && sortedSims.size == 2) {
+        val hasForcedDefaultSlot = (prefs?.getInt(PreferenceManager.KEY_SMS_DEFAULT_SIM_SLOT, -1) ?: -1) in 0..1
+        if (!userSelectedSimManually && !hasStoredPref && !hasForcedDefaultSlot && messages.isNotEmpty() && sortedSims.size == 2) {
             val lastUsedInChat = messages.lastOrNull { m ->
                 m.subId != null && sortedSims.any { it.subscriptionId == m.subId }
             }?.subId

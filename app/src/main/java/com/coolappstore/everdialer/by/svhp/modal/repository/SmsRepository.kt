@@ -224,15 +224,16 @@ class SmsRepository(
                     val isRead = if (readCol >= 0) cursor.getInt(readCol) == 1 else true
                     val snippet = if (snippetCol >= 0) cursor.getString(snippetCol) ?: "" else ""
 
-                    // Resolve contact details
+                    // Resolve contact details (and all participants for group MMS)
                     val contactInfo = resolveContact(primaryAddress)
+                    val resolvedName = resolveGroupDisplayName(addresses, contactInfo?.first)
                     val unreadCount = if (!isRead) 1 else 0
 
                     result.add(
                         SmsConversation(
                             threadId = threadId,
                             address = primaryAddress,
-                            contactName = contactInfo?.first,
+                            contactName = resolvedName,
                             photoUri = contactInfo?.second,
                             snippet = snippet,
                             date = date,
@@ -358,11 +359,12 @@ class SmsRepository(
                     } else {
                         threadAddressCache[threadId] = primaryAddress
                         val contactInfo = resolveContactFast(primaryAddress)
+                        val resolvedName = resolveGroupDisplayName(addresses, contactInfo?.first)
                         result.add(
                             SmsConversation(
                                 threadId = threadId,
                                 address = primaryAddress,
-                                contactName = contactInfo?.first,
+                                contactName = resolvedName,
                                 photoUri = contactInfo?.second,
                                 snippet = snippet,
                                 date = date,
@@ -440,6 +442,14 @@ class SmsRepository(
                 }
             }
         } catch (_: Throwable) {}
+    }
+
+    private fun resolveGroupDisplayName(addresses: List<String>, primaryName: String?): String? {
+        if (addresses.size <= 1) return primaryName
+        val names = addresses.map { addr ->
+            resolveContactFast(addr)?.first?.takeIf { it.isNotBlank() } ?: addr
+        }.distinct()
+        return names.joinToString(", ").takeIf { it.isNotBlank() } ?: primaryName
     }
 
     private fun resolveContactFast(phoneNumber: String): Pair<String, String?>? {

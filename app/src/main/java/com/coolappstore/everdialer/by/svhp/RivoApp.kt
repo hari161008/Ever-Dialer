@@ -45,6 +45,7 @@ class RivoApp : Application() {
         } catch (_: Throwable) {}
 
         initMissedCallBadgeObserver()
+        com.coolappstore.everdialer.by.svhp.controller.sms.SmsNotificationExtrasHelper.ensureSmsSyncObserverRegistered(this)
 
         try {
             registerReceiver(

@@ -47,6 +47,8 @@ class SmsReceiver : BroadcastReceiver() {
         const val SMS_SILENT_CHANNEL_ID = "ever_sms_silent_channel"
         const val SMS_NOTIFICATION_GROUP = "ever_dialer_sms_group"
         const val SMS_SUMMARY_NOTIF_ID = 3999
+        const val EXTRA_NOTIF_THREAD_ID = "sms_thread_id"
+        const val EXTRA_NOTIF_MESSAGE_ID = "sms_message_id"
         private val lastNotifSortTime = java.util.concurrent.atomic.AtomicLong(0L)
         private val lastAlertTimeByNotif = java.util.concurrent.ConcurrentHashMap<Int, Long>()
 
@@ -581,6 +583,35 @@ class SmsReceiver : BroadcastReceiver() {
         } catch (_: Throwable) {}
     }
 
+    private fun isSenderHiddenContact(context: Context, prefs: PreferenceManager, sender: String): Boolean {
+        val hiddenIds = com.coolappstore.everdialer.by.svhp.controller.util.ContactsHiderManager.getHiddenIds(prefs)
+        if (hiddenIds.isEmpty() || sender.isBlank()) return false
+
+        val backedUp = com.coolappstore.everdialer.by.svhp.controller.util.ContactsHiderManager.getBackedUpContacts(prefs)
+        if (backedUp.any { (id, contact) ->
+                id in hiddenIds && contact.phoneNumbers.any { num ->
+                    @Suppress("DEPRECATION")
+                    android.telephony.PhoneNumberUtils.compare(context, num, sender)
+                }
+            }
+        ) {
+            return true
+        }
+
+        if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try {
+                val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(sender))
+                context.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup.CONTACT_ID), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) {
+                        val cid = c.getLong(0).toString()
+                        if (cid in hiddenIds) return true
+                    }
+                }
+            } catch (_: Throwable) {}
+        }
+        return false
+    }
+
     private fun showSmsNotification(
         context: Context,
         sender: String,
@@ -595,6 +626,10 @@ class SmsReceiver : BroadcastReceiver() {
     ) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         val prefs = PreferenceManager(context)
+
+        // Never notify for hidden chats or hidden contacts
+        if (threadId > 0L && prefs.isSmsThreadHidden(threadId)) return
+        if (isSenderHiddenContact(context, prefs, sender)) return
 
         val isOtp = isOtpMessage(message)
         val otpCode = if (isOtp) extractOtpCode(message) else null
@@ -897,6 +932,10 @@ class SmsReceiver : BroadcastReceiver() {
             .setOnlyAlertOnce(isSilent || shouldSilenceCooldown)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
+            .addExtras(android.os.Bundle().apply {
+                putLong(EXTRA_NOTIF_THREAD_ID, threadId)
+                putLong(EXTRA_NOTIF_MESSAGE_ID, messageId)
+            })
 
         if (!simLabel.isNullOrBlank()) {
             notificationBuilder.setSubText(simLabel)
@@ -920,6 +959,7 @@ class SmsReceiver : BroadcastReceiver() {
         notificationBuilder.addAction(extraAction)
 
         nm.notify(notifId, notificationBuilder.build())
+        SmsNotificationExtrasHelper.ensureSmsSyncObserverRegistered(context)
 
         if (isOtp) {
             SmsNotificationExtrasHelper.trackActiveOtpNotif(prefs, notifId)

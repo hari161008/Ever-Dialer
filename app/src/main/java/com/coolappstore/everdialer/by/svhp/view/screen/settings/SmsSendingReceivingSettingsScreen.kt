@@ -24,6 +24,8 @@ import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Mms
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.AlertDialog
@@ -104,10 +106,31 @@ fun SmsSendingReceivingSettingsScreen(
     val mobileOnly = remember(settingsVer) {
         prefs.getBoolean(PreferenceManager.KEY_SMS_MOBILE_ONLY, false)
     }
+    val defaultSimSlot = remember(settingsVer) {
+        prefs.getInt(PreferenceManager.KEY_SMS_DEFAULT_SIM_SLOT, -1)
+    }
 
     var showSendDelayDialog by remember { mutableStateOf(false) }
     var showSignatureDialog by remember { mutableStateOf(false) }
     var showMmsSizeDialog by remember { mutableStateOf(false) }
+    var showDefaultSimDialog by remember { mutableStateOf(false) }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activeSims = remember {
+        try {
+            val hasPerm = androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.READ_PHONE_STATE
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (hasPerm) {
+                val sm = context.getSystemService(android.content.Context.TELEPHONY_SUBSCRIPTION_SERVICE) as? android.telephony.SubscriptionManager
+                @Suppress("DEPRECATION")
+                (sm?.activeSubscriptionInfoList ?: emptyList()).sortedBy { it.simSlotIndex }
+            } else emptyList()
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
 
     com.coolappstore.everdialer.by.svhp.view.theme.ExpandingScreenContainer(onClose = { navigator.navigateUp() }) { closeWithAnimation ->
         com.coolappstore.everdialer.by.svhp.view.components.RivoSettingsScaffold(
@@ -251,11 +274,97 @@ fun SmsSendingReceivingSettingsScreen(
                         }
                     }
                 }
+                // Section 4: Dual SIM
+                item {
+                    RivoAnimatedSection(delayMs = 110L) {
+                        Column {
+                            RivoSectionHeader("Dual SIM")
+                            RivoExpressiveCard {
+                                Column {
+                                    val defaultSimLabel = when (defaultSimSlot) {
+                                        0 -> "SIM 1"
+                                        1 -> "SIM 2"
+                                        else -> "Auto (Per conversation)"
+                                    }
+                                    RivoListItem(
+                                        headline = "Default SIM for all conversations",
+                                        supporting = defaultSimLabel,
+                                        leadingIcon = Icons.Outlined.SimCard,
+                                        iconContainerColor = ColorIndigo,
+                                        trailingIcon = Icons.Default.ChevronRight,
+                                        onClick = { showDefaultSimDialog = true }
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                                    RivoListItem(
+                                        headline = "Reset SIM for all conversations",
+                                        supporting = "Clear per-chat SIM overrides and apply default SIM across all chats",
+                                        leadingIcon = Icons.Outlined.RestartAlt,
+                                        iconContainerColor = ColorAmber,
+                                        onClick = {
+                                            val targetSlot = if (defaultSimSlot in 0..1) defaultSimSlot else 0
+                                            val targetSubId = activeSims.firstOrNull { it.simSlotIndex == targetSlot }?.subscriptionId ?: -1
+                                            prefs.resetAllSmsDefaultSim(targetSlot, targetSubId)
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("All SMS conversations reset to SIM ${targetSlot + 1}"),
+                                                android.widget.Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
+    }
+
+    if (showDefaultSimDialog) {
+        val options = listOf(
+            -1 to "Auto (Per conversation)",
+            0 to "SIM 1",
+            1 to "SIM 2"
+        )
+        AlertDialog(
+            onDismissRequest = { showDefaultSimDialog = false },
+            title = { Text("Default SMS SIM") },
+            text = {
+                Column {
+                    options.forEach { (slot, label) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val subId = if (slot in 0..1) {
+                                        activeSims.firstOrNull { it.simSlotIndex == slot }?.subscriptionId ?: -1
+                                    } else -1
+                                    prefs.resetAllSmsDefaultSim(slot, subId)
+                                    showDefaultSimDialog = false
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Default SMS SIM set to $label"),
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = defaultSimSlot == slot, onClick = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(label)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDefaultSimDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 
     if (showSendDelayDialog) {

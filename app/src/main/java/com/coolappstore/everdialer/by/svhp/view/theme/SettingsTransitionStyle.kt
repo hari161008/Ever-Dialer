@@ -279,6 +279,8 @@ val settingsRoutes = setOf(
     "auto_haptics_settings_screen",
     "custom_haptic_editor_screen",
     "biometric_screen",
+    "sms_hidden_chats_screen",
+    "sms_hidden_chats_security_screen",
     "call_settings_screen",
     "caller_ui_screen",
     "caller_u_i_screen",
