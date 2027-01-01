@@ -1,6 +1,7 @@
 package com.coolappstore.everdialer.by.svhp.view.screen
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -34,7 +36,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.coolappstore.everdialer.by.svhp.controller.SmsViewModel
@@ -102,6 +109,7 @@ fun SmsHiddenChatsScreen(
 
     var selectedConvForMenu by remember { mutableStateOf<SmsConversation?>(null) }
     var threadToDelete by remember { mutableStateOf<SmsConversation?>(null) }
+    var settingsBtnBounds by remember { mutableStateOf<Rect?>(null) }
 
     if (!isUnlocked && hiddenAuthType.isNotEmpty()) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -130,11 +138,38 @@ fun SmsHiddenChatsScreen(
                     title = "Hidden Chats",
                     onBackClick = { closeWithAnimation() },
                     endActions = {
-                        IconButton(onClick = { navigator.navigate(SmsHiddenChatsSecurityScreenDestination) }) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .onGloballyPositioned { coords ->
+                                    settingsBtnBounds = coords.boundsInRoot()
+                                }
+                                .clickable {
+                                    val dm = context.resources.displayMetrics
+                                    val sw = dm.widthPixels.toFloat()
+                                    val sh = dm.heightPixels.toFloat()
+                                    settingsBtnBounds?.let { b ->
+                                        val cx = (b.left + b.right) / 2f
+                                        val cy = (b.top + b.bottom) / 2f
+                                        com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.recordTap(cx, cy, sw, sh)
+                                        if (sw > 0f && sh > 0f) {
+                                            com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.setOriginForRoute(
+                                                "sms_hidden_chats_security_screen",
+                                                TransformOrigin((cx / sw).coerceIn(0f, 1f), (cy / sh).coerceIn(0f, 1f))
+                                            )
+                                        }
+                                    }
+                                    com.coolappstore.everdialer.by.svhp.view.theme.SettingsClickTracker.triggerSettingsOpenBounce()
+                                    navigator.navigate(SmsHiddenChatsSecurityScreenDestination)
+                                }
+                        ) {
                             Icon(
                                 imageVector = Icons.Outlined.Settings,
                                 contentDescription = "Hidden Chats Security",
-                                tint = MaterialTheme.colorScheme.onSurface
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                     }
