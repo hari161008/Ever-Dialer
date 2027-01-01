@@ -1277,7 +1277,7 @@ fun CallLogFullContent(
                                     performAppHaptic(context, prefs.getString(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_APP_HAPTICS_STRENGTH, "light") ?: "light", prefs.getFloat(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_HAPTICS_CUSTOM_INTENSITY, 0.5f))
                                 }
                                 prefs.setLong(com.coolappstore.everdialer.by.svhp.controller.util.PreferenceManager.KEY_MISSED_CALL_RESET_TIME, System.currentTimeMillis())
-                                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsRead(context)
+                                com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.markMissedCallsAsReadAsync(context)
                             }
                         )
                         "incoming" -> AnimatedStatCard(delayMs, com.coolappstore.everdialer.by.svhp.controller.util.tr("Incoming"), incomingToday.toString(), Icons.AutoMirrored.Filled.CallReceived, Color(0xFF00ACC1), Modifier.size(statCardSize)) { viewModel.setFilter(CallLogFilter.Incoming) }

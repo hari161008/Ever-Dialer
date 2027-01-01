@@ -271,8 +271,21 @@ open class MainActivity : FragmentActivity() {
             } else {
                 val intent = Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null))
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                startActivity(intent)
+                safeStartActivity(intent)
             }
+        }
+    }
+
+    private fun safeStartActivity(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            val lang = GlobalContext.get().get<PreferenceManager>().getAppLanguage()
+            android.widget.Toast.makeText(
+                this,
+                com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.get("No app available to handle this action", lang),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -525,7 +538,7 @@ open class MainActivity : FragmentActivity() {
                             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                                 data = Uri.fromParts("package", packageName, null)
                             }
-                            startActivity(intent)
+                            safeStartActivity(intent)
                         },
                         onContinue = {
                             prefs.setBoolean(PreferenceManager.KEY_FIRST_LAUNCH_DONE, true)
@@ -549,7 +562,7 @@ open class MainActivity : FragmentActivity() {
                     TelegramJoinDialog(
                         onJoin = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_SUPPORT_URL))
-                            startActivity(intent)
+                            safeStartActivity(intent)
                             prefs.setBoolean(PreferenceManager.KEY_TELEGRAM_SHOWN, true)
                             showTelegramDialog = false
                             if (!prefs.getBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, false)) {
@@ -575,7 +588,7 @@ open class MainActivity : FragmentActivity() {
                     com.coolappstore.everdialer.by.svhp.view.components.TelegramChannelDialog(
                         onJoin = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_ANNOUNCEMENTS_CHANNEL_URL))
-                            startActivity(intent)
+                            safeStartActivity(intent)
                             prefs.setBoolean(PreferenceManager.KEY_TELEGRAM_CHANNEL_SHOWN, true)
                             showTelegramChannelDialog = false
                             if (needsFullScreenIntentPermission()) {
@@ -606,7 +619,7 @@ open class MainActivity : FragmentActivity() {
                                 val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                                     data = Uri.fromParts("package", packageName, null)
                                 }
-                                startActivity(fallback)
+                                safeStartActivity(fallback)
                             }
                         },
                         onSkip = { showFullScreenIntentDialog = false }
@@ -782,7 +795,7 @@ open class MainActivity : FragmentActivity() {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://hariprabhu.com/Ever-Dialer/#donate")).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
-                            startActivity(intent)
+                            safeStartActivity(intent)
                         },
                         onLater = {
                             prefs.setBoolean(PreferenceManager.KEY_DONATE_POPUP_SHOWN_INSTALL, true)

@@ -125,6 +125,9 @@ fun ContactPfpPreviewDialog(
         PredictiveBackHandler(enabled = !isClosing) { progressFlow ->
             try {
                 if (zoom > 1.05f) {
+                    // PredictiveBackHandler requires progressFlow to be collected before returning,
+                    // otherwise OnBackInstance throws IllegalStateException.
+                    progressFlow.collect { }
                     zoom = 1f
                     panX = 0f
                     panY = 0f

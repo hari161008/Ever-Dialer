@@ -709,10 +709,8 @@ class SmsReceiver : BroadcastReceiver() {
         val avatarBitmap = try {
             if (!photoUri.isNullOrBlank()) {
                 val uri = Uri.parse(photoUri)
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val raw = BitmapFactory.decodeStream(stream)
-                    if (raw != null) getCircularBitmap(raw) else null
-                }
+                val raw = com.coolappstore.everdialer.by.svhp.controller.util.decodeSampledBitmapFromUri(context, uri, 256)
+                if (raw != null) getCircularBitmap(raw) else null
             } else null
         } catch (_: Throwable) {
             null

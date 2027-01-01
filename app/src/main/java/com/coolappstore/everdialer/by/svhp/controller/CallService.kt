@@ -465,9 +465,11 @@ class CallService : InCallService() {
         if (photoUri.isNullOrEmpty()) return null
         if (photoUri == cachedPhotoUri) return cachedPhotoBitmap
         val bitmap = try {
-            contentResolver.openInputStream(android.net.Uri.parse(photoUri))?.use { stream ->
-                android.graphics.BitmapFactory.decodeStream(stream)
-            }
+            com.coolappstore.everdialer.by.svhp.controller.util.decodeSampledBitmapFromUri(
+                this,
+                android.net.Uri.parse(photoUri),
+                512
+            )
         } catch (e: Exception) {
             null
         }

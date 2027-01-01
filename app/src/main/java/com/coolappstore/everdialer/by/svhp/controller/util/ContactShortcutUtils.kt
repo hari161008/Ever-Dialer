@@ -99,12 +99,13 @@ object ContactShortcutUtils {
         val size = 192
         if (!photoUri.isNullOrBlank()) {
             try {
-                context.contentResolver.openInputStream(Uri.parse(photoUri))?.use { input ->
-                    val decoded = BitmapFactory.decodeStream(input)
-                    if (decoded != null) {
-                        val scaled = Bitmap.createScaledBitmap(decoded, size, size, true)
-                        return cropToCircle(scaled)
-                    }
+                val decoded = decodeSampledBitmapFromUri(context, Uri.parse(photoUri), size)
+                if (decoded != null) {
+                    val scaled = Bitmap.createScaledBitmap(decoded, size, size, true)
+                    val circled = cropToCircle(scaled)
+                    if (scaled !== decoded) decoded.recycle()
+                    scaled.recycle()
+                    return circled
                 }
             } catch (_: Exception) {
                 // Fall through to initials avatar below.

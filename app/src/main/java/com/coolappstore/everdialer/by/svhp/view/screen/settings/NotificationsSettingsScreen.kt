@@ -193,14 +193,14 @@ fun NotificationsSettingsScreen(
                                 if (isChecked) {
                                     if (missedCallProvider == PreferenceManager.MISSED_CALL_PROVIDER_EVER_DIALER) {
                                         MissedCallBadgeManager.cancelSystemMissedCallNotification(context)
-                                        MissedCallBadgeManager.updateBadge(context)
+                                        MissedCallBadgeManager.updateBadgeAsync(context)
                                     }
                                 } else {
                                     (context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancel(
                                         MissedCallBadgeManager.MISSED_CALLS_NOTIF_ID
                                     )
                                     MissedCallBadgeManager.cancelSystemMissedCallNotification(context)
-                                    MissedCallBadgeManager.markMissedCallsAsRead(context)
+                                    MissedCallBadgeManager.markMissedCallsAsReadAsync(context)
                                 }
                             }
                         )
@@ -254,7 +254,7 @@ fun NotificationsSettingsScreen(
                                                     PreferenceManager.MISSED_CALL_PROVIDER_EVER_DIALER
                                                 )
                                                 MissedCallBadgeManager.cancelSystemMissedCallNotification(context)
-                                                MissedCallBadgeManager.updateBadge(context)
+                                                MissedCallBadgeManager.updateBadgeAsync(context)
                                             },
                                             label = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Ever Dialer")) },
                                             leadingIcon = if (missedCallProvider == PreferenceManager.MISSED_CALL_PROVIDER_EVER_DIALER) {

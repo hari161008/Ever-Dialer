@@ -510,6 +510,18 @@ object MissedCallBadgeManager {
     }
 
     private fun applyOemBadges(context: Context, count: Int) {
+        // Never run synchronous launcher ContentProvider / broadcast IPCs on the main thread.
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            val appContext = context.applicationContext
+            badgeScope.launch {
+                applyOemBadgesInternal(appContext, count)
+            }
+            return
+        }
+        applyOemBadgesInternal(context, count)
+    }
+
+    private fun applyOemBadgesInternal(context: Context, count: Int) {
         val packageName = context.packageName
         val className = getLauncherActivityName(context)
 

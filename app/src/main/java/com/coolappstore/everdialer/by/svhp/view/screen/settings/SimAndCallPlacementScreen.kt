@@ -383,7 +383,7 @@ fun SimAndCallPlacementScreen(
                                 missedCallNotification = it
                                 prefs.setBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATION, it)
                                 if (it) {
-                                    com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadge(context)
+                                    com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.updateBadgeAsync(context)
                                 } else {
                                     (context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager)?.cancel(
                                         com.coolappstore.everdialer.by.svhp.controller.util.MissedCallBadgeManager.MISSED_CALLS_NOTIF_ID

@@ -958,29 +958,29 @@ class PcBluetoothSyncManager(
 
         return try {
             val uri = Uri.parse(photoUriString)
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                val originalBitmap = BitmapFactory.decodeStream(stream) ?: return null
-                val maxDim = 96
-                val width = originalBitmap.width
-                val height = originalBitmap.height
-                val scaledBitmap = if (width > maxDim || height > maxDim) {
-                    val ratio = width.toFloat() / height.toFloat()
-                    val (newW, newH) = if (ratio > 1) {
-                        Pair(maxDim, (maxDim / ratio).toInt().coerceAtLeast(1))
-                    } else {
-                        Pair((maxDim * ratio).toInt().coerceAtLeast(1), maxDim)
-                    }
-                    Bitmap.createScaledBitmap(originalBitmap, newW, newH, true)
+            val maxDim = 96
+            val originalBitmap = decodeSampledBitmapFromUri(context, uri, maxDim) ?: return null
+            val width = originalBitmap.width
+            val height = originalBitmap.height
+            val scaledBitmap = if (width > maxDim || height > maxDim) {
+                val ratio = width.toFloat() / height.toFloat()
+                val (newW, newH) = if (ratio > 1) {
+                    Pair(maxDim, (maxDim / ratio).toInt().coerceAtLeast(1))
                 } else {
-                    originalBitmap
+                    Pair((maxDim * ratio).toInt().coerceAtLeast(1), maxDim)
                 }
-                val outputStream = ByteArrayOutputStream()
-                scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 70, outputStream)
-                val bytes = outputStream.toByteArray()
-                val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-                photoCache[photoUriString] = b64
-                b64
+                Bitmap.createScaledBitmap(originalBitmap, newW, newH, true)
+            } else {
+                originalBitmap
             }
+            val outputStream = ByteArrayOutputStream()
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 70, outputStream)
+            if (scaledBitmap !== originalBitmap) originalBitmap.recycle()
+            scaledBitmap.recycle()
+            val bytes = outputStream.toByteArray()
+            val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            photoCache[photoUriString] = b64
+            b64
         } catch (_: Exception) {
             null
         }

@@ -446,19 +446,20 @@ class ContactsRepository(private val contentResolver: ContentResolver, private v
         if (uriString.isNullOrBlank()) return null
         return try {
             val uri = Uri.parse(uriString)
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                val bitmap = android.graphics.BitmapFactory.decodeStream(stream) ?: return null
-                val maxDim = 720
-                val scaled = if (bitmap.width > maxDim || bitmap.height > maxDim) {
-                    val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
-                    val targetW = if (ratio >= 1f) maxDim else (maxDim * ratio).toInt()
-                    val targetH = if (ratio >= 1f) (maxDim / ratio).toInt() else maxDim
-                    android.graphics.Bitmap.createScaledBitmap(bitmap, targetW, targetH, true)
-                } else bitmap
-                val baos = java.io.ByteArrayOutputStream()
-                scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, baos)
-                baos.toByteArray()
-            }
+            val maxDim = 720
+            val bitmap = com.coolappstore.everdialer.by.svhp.controller.util.decodeSampledBitmapFromUri(context, uri, maxDim)
+                ?: return null
+            val scaled = if (bitmap.width > maxDim || bitmap.height > maxDim) {
+                val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
+                val targetW = if (ratio >= 1f) maxDim else (maxDim * ratio).toInt().coerceAtLeast(1)
+                val targetH = if (ratio >= 1f) (maxDim / ratio).toInt().coerceAtLeast(1) else maxDim
+                android.graphics.Bitmap.createScaledBitmap(bitmap, targetW, targetH, true)
+            } else bitmap
+            val baos = java.io.ByteArrayOutputStream()
+            scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, baos)
+            if (scaled !== bitmap) bitmap.recycle()
+            scaled.recycle()
+            baos.toByteArray()
         } catch (e: Exception) {
             android.util.Log.e("ContactsRepo", "Error reading photo bytes", e)
             null
