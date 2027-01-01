@@ -149,7 +149,7 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 
 ---
 
-# Features of Ever Dialer & Ever SMS (422 + 🔥) .✦ ݁˖
+# Features of Ever Dialer & Ever SMS (432 + 🔥) .✦ ݁˖
 
 ### 1. 📞 Core Telephony & Call Placement <br><br>
 1. 📞 **Make & Receive Phone Calls** – Full-featured, reliable default phone dialer and call manager for Android.
@@ -726,6 +726,15 @@ Play Store: [Download](https://play.google.com/store/apps/details?id=com.everlas
 425. 🧩 **Built-in & Custom Device Presets** – Includes Universal, Stock Android / Pixel, Xiaomi HyperOS / MIUI, Samsung One UI, OnePlus / OxygenOS, vivo / iQOO, and Android 9–11 presets, plus custom preset editor with JSON import/export.
 426. 📶 **Dual SIM, Schedules, Auto-Off Timer & Work Profile Trigger** – Choose SIM 1, SIM 2, or both; configure alarm-style weekly schedule windows, quick auto turn-off timers, Quick Settings tile, home screen widget, and automatic activation when pausing your Work Profile.
 427. 🤖 **Automation, Diagnostics, Sanitized Command Log & Statistics** – Supports Tasker / Automate / MacroDroid / `adb` broadcasts, per-SIM IMS/data diagnostics, sanitized shell command logs, and daily/total usage statistics.
+
+---
+
+### 39. 🔒 Hidden Chats, Group MMS & Dual-SIM SMS Refinements <br><br>
+428. 🕵️ **Hidden Chats with Separate Authentication & Dialpad Secret Code** – Hide private SMS conversations separately from Archive via long-press, protected by an independent Biometric, PIN, Password, or Pattern lock and a configurable dialpad secret code.
+429. 🔕 **Zero-Notification Privacy for Hidden Chats & Hidden Contacts** – Completely suppresses incoming SMS notifications, vibrations, and flash alerts for both hidden conversations and hidden contacts.
+430. 👥 **Multi-Participant Group MMS Display** – Resolves and displays all group MMS participants in the Messages list and chat header with a live participant count.
+431. 📶 **Dual-SIM Default SMS SIM & All-Conversations Reset** – Choose a default SIM (`Auto`, `SIM 1`, or `SIM 2`) and reset per-chat SIM overrides across all SMS conversations in one tap after backup restores.
+432. 🔄 **External SMS Notification Sync & Dialpad Blur/Dual-SIM Polish** – Automatically clears Ever Dialer SMS notifications when messages are deleted or read in another app, centers dual-SIM dialpad action buttons, and improves Dialpad Call button contrast in Blur Effects.
 
 ---
 
